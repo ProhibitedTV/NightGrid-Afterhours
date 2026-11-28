@@ -38,8 +38,11 @@ var _walked := {}
 var _foot_index := 0
 var _occluded := 0
 var _paused_mix := false
+# Private query reused only on this owner\'s synchronous update path.
+var _site_ray := PhysicsRayQueryParameters3D.new()
 
 func _ready() -> void:
+	_site_ray.collision_mask = 1
 	for key in ["VENT", "SERVICE", "GARDEN"]:
 		_streams[key] = Foley.sound(key)
 	var harbor := load("res://assets/audio/morrow_bay/harbor.ogg") as AudioStreamOggVorbis
@@ -98,8 +101,9 @@ func _update_sites() -> void:
 		if next < 0:
 			continue
 		var site: Dictionary = SITES[next]
-		var ray := PhysicsRayQueryParameters3D.create(listener + Vector3.UP * 0.35, site["at"], 1)
-		var result := space.intersect_ray(ray)
+		_site_ray.from = listener + Vector3.UP * 0.35
+		_site_ray.to = site["at"]
+		var result := space.intersect_ray(_site_ray)
 		var blocked := result.get("collider") is StaticBody3D and (result["position"] as Vector3).distance_to(site["at"]) > 0.40
 		_occluded += int(blocked)
 		_targets[slot] = float(site["db"]) - (15.0 if blocked else 0.0) - (13.0 if _paused_mix else 0.0)
@@ -143,10 +147,14 @@ func _process(delta: float) -> void:
 		var voice := _voices[slot]
 		var next := _selected[slot]
 		var target := _targets[slot] if _owners[slot] == next else QUIET
-		voice.volume_db = move_toward(voice.volume_db, target, delta * 105.0)
+		var current_db := voice.volume_db
+		var next_db := move_toward(current_db, target, delta * 105.0)
+		if next_db != current_db:
+			voice.volume_db = next_db
 		if voice.volume_db > QUIET + 0.5 or _owners[slot] == next:
 			continue
-		voice.stop()
+		if voice.playing:
+			voice.stop()
 		_owners[slot] = next
 		if next >= 0:
 			var site: Dictionary = SITES[next]
