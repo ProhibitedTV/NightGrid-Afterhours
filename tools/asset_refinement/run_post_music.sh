@@ -46,7 +46,7 @@ logs="$visual_home/guard-logs"
 mkdir -p "$logs"
 guarded() {
   local label="$1"; shift
-  python3 "$guard" --log "$logs/$batch-$label-$(date -u +%Y%m%dT%H%M%S)-$$.jsonl" --require-gpu -- "$@"
+  python3 "$guard" --log "$logs/$batch-$label.jsonl" --unique-log --require-gpu -- "$@"
 }
 if [[ "$lane" == all || "$lane" == buildings ]]; then
   guarded buildings python3 tools/asset_refinement/building_candidates.py --out "$build" --execute
