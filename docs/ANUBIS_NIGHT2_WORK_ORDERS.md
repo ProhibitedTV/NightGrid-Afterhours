@@ -13,7 +13,7 @@ The five catalogs and queue use the existing Factory schema. After all earlier w
 ```bash
 export ANUBIS_PROJECT_NORMALS=1 ANUBIS_BAKE_AO=1 ANUBIS_PREVIEWS=1
 # Set ANUBIS_GODOT to the existing verified Linux Godot 4.7.2 binary.
-bash tools/asset_refinement/run_queue.sh tools/visual_studio/catalogs/night2/queue.json
+bash tools/asset_refinement/run_queue.sh tools/visual_studio/catalogs/night2/queue-reuse-001.json
 ```
 The current queue stops on a failed batch; do not bypass or mark it complete. Recover individual failures using existing guards/cache and reviewed exception evidence, then resume the same queue. No new scheduler behavior in this PR. Material profiles are provisional artistic estimates, not measured PBR. Run offline tokenizer audit for each selected catalog before launching; fix truncation in a reviewed new revision before sealing. Do not regenerate already-verified outputs merely to change prompts.
 
@@ -25,3 +25,6 @@ For each job return status (reused, generated, quarantined, blocked), exact sour
 
 ## Operator handoff
 One short instruction to Codex: Execute the reviewed Night 2 work order at its pinned revision using existing environments, reuse verified assets, respect the production locks and guards, and return the evidence. Do not begin until Night 1 is finished and the package is accepted.
+
+## Operator reuse decision, November 28
+The original 120-subject request remains recorded. The dispatch queue is now `queue-reuse-001.json` (118 subjects, 236 concepts, 196 meshes and 40 material candidates). Retain existing authored visitor kiosk; defer new industrial window fan until the two existing variants have been checked for mounting/function/scale. Record exact private hashes and source paths locally. This is not runtime acceptance. The two filtered catalogs have distinct batch IDs. Do not launch the original queue or both queues. Fresh CI and quiescent preflight required; prior tokenizer audit covered the original 120 subjects and the remaining prompts are unchanged.

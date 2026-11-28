@@ -41,3 +41,24 @@ class Night2WorkOrders(unittest.TestCase):
         for key,count in (("vegetation",12),("sfx",80),("music",24)):
             self.assertEqual(len(d[key]),count)
             self.assertEqual(len({x["id"] for x in d[key]}),count)
+
+    def test_reuse_adjusted_dispatch(self):
+        decision=json.loads((NIGHT/"reuse-decisions-001.json").read_text())
+        _,original=plan(NIGHT/"queue.json")
+        ident,rows=plan(NIGHT/"queue-reuse-001.json")
+        self.assertEqual(ident,decision["id"])
+        def read_jobs(rows):
+            return {a["id"]:(a,d["variants"]) for row in rows
+                    for d in [json.loads(Path(row["catalog"]).read_text())]
+                    for a in d["assets"]}
+        original_jobs,new_jobs=read_jobs(original),read_jobs(rows)
+        removed={x["id"] for x in decision["excluded"]}
+        self.assertEqual(set(original_jobs)-set(new_jobs),removed)
+        self.assertEqual(set(new_jobs),set(original_jobs)-removed)
+        self.assertTrue(all(new_jobs[k]==original_jobs[k] for k in new_jobs))
+        self.assertEqual(sum(v for a,v in new_jobs.values()),236)
+        self.assertEqual(sum(v for a,v in new_jobs.values() if a["kind"]=="prop"),196)
+        self.assertEqual(sum(v for a,v in new_jobs.values() if a["kind"]=="material"),40)
+        for old,new in zip(original,rows):
+            if old["catalog_sha256"]!=new["catalog_sha256"]:
+                self.assertNotEqual(old["batch"],new["batch"])
