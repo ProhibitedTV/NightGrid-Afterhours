@@ -54,6 +54,20 @@ func _verify() -> void:
 		full[a.ids()[i]]=focus
 	if not _check(a.plan_changes(focus,focus,false,full,empty,allow,hide)["activate"].is_empty(),"active ceiling"):
 		return
+	# A full pool with a permitted release still plans replacement normally.
+	var released: String = a.ids()[0]
+	full[released] = Vector3(999,0,999)
+	var replacement: Dictionary = a.plan_changes(focus,focus,false,full,empty,allow,hide)
+	if not _check(replacement["recycle"]==[released] and replacement["activate"].size()<=1,"full pool release preserves replacement budget"):
+		return
+	for phase_pass in range(3):
+		for resident in a.ids():
+			if not _check(a.position_for(resident)==a.sample(resident)["position"],"position-only sampling preserves exact path position"):
+				return
+		a.advance(7.25,[])
+	if not _check(a.position_for("unknown")==Vector3.INF,"unknown position rejected"):
+		return
+	b.restore(a.snapshot())
 	var routines = preload("res://scripts/civilian_routines.gd")
 	if not _check(routines.PROFILES.size()==8 and routines.demand("AFTERHOURS",0.0)>routines.demand("AFTERHOURS",8.0) and routines.demand("GLASSLINE",8.0)>routines.demand("GLASSLINE",0.0),"district day/night demand"):
 		return

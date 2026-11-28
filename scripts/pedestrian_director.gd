@@ -76,8 +76,7 @@ func _local_candidates(focus: Vector3, camera: Camera3D, active: Dictionary, hou
 	for id in _population.ids():
 		if active.has(id) or (hour>=0.0 and not _population.available_at(id,hour)):
 			continue
-		var entry: Dictionary = _population.sample(id)
-		var at: Vector3 = entry["position"]
+		var at: Vector3 = _population.position_for(id)
 		var distance := at.distance_to(focus)
 		if distance<Pop.MIN_DISTANCE or distance>Pop.LOAD_DISTANCE or at.distance_to(camera.global_position)<Pop.MIN_DISTANCE:
 			continue
@@ -85,6 +84,7 @@ func _local_candidates(focus: Vector3, camera: Camera3D, active: Dictionary, hou
 		# checked again at activation, never rely on an old camera sample.
 		if not Safety.outside_expanded_view(camera,at,Safety.PEDESTRIAN_RADIUS):
 			continue
+		var entry: Dictionary = _population.sample(id)
 		entry["distance"] = distance
 		entries.append(entry)
 	entries.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
