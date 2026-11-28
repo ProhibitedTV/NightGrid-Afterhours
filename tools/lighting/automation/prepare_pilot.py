@@ -58,61 +58,14 @@ def add_return_fixture(source, center):
     if block.count("transform = Transform3D(")!=1 or block.count('material_override = SubResource("Diffuser")')!=1:
         raise ValueError("Fixture transform or emission override changed")
     block=re.sub(r' unique_id=\d+', '',block).replace("ReceptionLuminaire","ReturnTrialLuminaire")
-    block=re.sub(r'^transform = Transform3D\([^\n]+\)
-    out=out.resolve()
-    if out==ROOT or ROOT in out.parents or out in ROOT.parents or out.exists():
-        raise ValueError("Use a new scratch directory outside checkout")
-    scene_path, node_path, receivers, probes = PROFILES[profile]
-    source=(ROOT/scene_path).read_text(encoding="utf-8")
-    paths=re.findall(r'path="res://([^"]+)"',source)
-    if not paths or not any(x.endswith(".lmbake") for x in paths):
-        raise ValueError("Pilot scene dependencies changed")
-    source=re.sub(r'^\[ext_resource type="LightmapGIData"[^\n]*\]\n','',source,flags=re.M)
-    source=re.sub(r'^light_data = ExtResource\("[^"]+"\)\n','',source,flags=re.M)
-    source=experimental_source(source,profile,experiment)
-    receivers+=EXPERIMENTS[experiment].get("additional_receivers",0)
-    out.mkdir(parents=True)
-    hashes={}
-    for relative in [*paths,VALIDATOR,CAPTURE]:
-        if relative.endswith(".lmbake"): continue
-        src=ROOT/relative
-        if not src.is_file() or ROOT not in src.resolve().parents:
-            raise ValueError("Missing or unsafe dependency "+relative)
-        for p in (src,src.with_name(src.name+".import")):
-            if p.is_file():
-                rel=p.relative_to(ROOT)
-                dest=out/rel; dest.parent.mkdir(parents=True,exist_ok=True)
-                shutil.copy2(p,dest); hashes[str(rel)]=hashlib.sha256(p.read_bytes()).hexdigest()
-    scene=out/scene_path; scene.parent.mkdir(parents=True,exist_ok=True)
-    scene.write_text(source,encoding="utf-8")
-    plugin=out/"addons/nightgrid_bake"; plugin.mkdir(parents=True)
-    shutil.copy2(Path(__file__).with_name("pilot_plugin.gd.txt"),plugin/"pilot_plugin.gd")
-    (plugin/"plugin.cfg").write_text('[plugin]\nname="NightGrid Bake Pilot"\ndescription="Isolated editor lightmap automation"\nauthor="BitRiver"\nversion="1.0"\nscript="pilot_plugin.gd"\n',encoding="utf-8")
-    (out/"project.godot").write_text('config_version=5\n[application]\nconfig/name="NightGrid Isolated Bake Pilot"\n[editor_plugins]\nenabled=PackedStringArray("res://addons/nightgrid_bake/plugin.cfg")\n[rendering]\nrenderer/rendering_method="forward_plus"\n',encoding="utf-8")
-    (out/"nightgrid_bake_pilot.marker").write_text("isolated candidate\n",encoding="utf-8")
-    (out/"inputs.json").write_text(json.dumps({
-        "profile": profile, "scene": scene_path, "gi_node": node_path,
-        "experiment": experiment, "experiment_settings": EXPERIMENTS[experiment],
-        "receivers": receivers, "probes": probes,
-        "scene_sha256": hashlib.sha256((ROOT/scene_path).read_bytes()).hexdigest(),
-        "dependencies": hashes,
-        "unbaked_scene_sha256": hashlib.sha256(scene.read_bytes()).hexdigest(),
-    },indent=2)+"\n",encoding="utf-8")
-    print(out)
-
-if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out",type=Path,required=True)
-    p.add_argument("--profile", choices=PROFILES, default="reception")
-    p.add_argument("--experiment",choices=EXPERIMENTS,default="baseline")
-    args = p.parse_args()
-    prepare(args.out, args.profile, args.experiment)
-,
-        "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, "+", ".join(map(str,center))+")",block,flags=re.M)
-    editable='[editable path="ReceptionLuminaire"]'
-    if source.count(editable)!=1:
+    transform = "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, " + ", ".join(map(str, center)) + ")"
+    block = re.sub(r'^transform = Transform3D\([^\n]+\)$', lambda _: transform, block, flags=re.M)
+    editable = '[editable path="ReceptionLuminaire"]'
+    if source.count(editable) != 1:
         raise ValueError("Fixture editability changed")
-    return (source[:end]+block+source[end:]).replace(editable,editable+'\n[editable path="ReturnTrialLuminaire"]')
+    return (source[:end] + block + source[end:]).replace(
+        editable, editable + '\n[editable path="ReturnTrialLuminaire"]')
+
 
 def prepare(out, profile="reception", experiment="baseline"):
     out=out.resolve()
@@ -126,6 +79,7 @@ def prepare(out, profile="reception", experiment="baseline"):
     source=re.sub(r'^\[ext_resource type="LightmapGIData"[^\n]*\]\n','',source,flags=re.M)
     source=re.sub(r'^light_data = ExtResource\("[^"]+"\)\n','',source,flags=re.M)
     source=experimental_source(source,profile,experiment)
+    receivers+=EXPERIMENTS[experiment].get("additional_receivers",0)
     out.mkdir(parents=True)
     hashes={}
     for relative in [*paths,VALIDATOR,CAPTURE]:
