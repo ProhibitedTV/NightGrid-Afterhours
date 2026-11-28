@@ -32,7 +32,36 @@ func _check_interior_upload() -> bool:
 	candidate.free()
 	return valid
 
+func _check_occluder_pilot() -> bool:
+	var opaque := Lot.new()
+	var glass := Lot.new()
+	var baseline := Lot.new()
+	opaque.set("_opaque_occlusion_pilot", true)
+	glass.set("_opaque_occlusion_pilot", true)
+	baseline.set("_opaque_occlusion_pilot", false)
+	opaque.configure(16.0, 24.0, 23.0, Color("777777"), "CONCRETE")
+	glass.configure(16.0, 24.0, 23.0, Color("777777"), "GLASS")
+	baseline.configure(16.0, 24.0, 23.0, Color("777777"), "CONCRETE")
+	var occluders := opaque.find_children("*", "OccluderInstance3D", false, false)
+	var valid: bool = occluders.size() == 2 and glass.find_children("*", "OccluderInstance3D", false, false).is_empty() and baseline.find_children("*", "OccluderInstance3D", false, false).is_empty()
+	for node in occluders:
+		var instance := node as OccluderInstance3D
+		var label := str(instance.name).trim_suffix("Occluder")
+		var solid := opaque.get_node_or_null(label) as MeshInstance3D
+		if solid == null or not instance.occluder is BoxOccluder3D:
+			valid = false
+			break
+		var box := instance.occluder as BoxOccluder3D
+		valid = valid and instance.position == solid.position and box.size.is_equal_approx(solid.scale - Vector3.ONE * .20) and label in ["RearMass", "UpperMass"]
+	valid = valid and opaque.find_children("*", "CollisionShape3D", true, false).size() == baseline.find_children("*", "CollisionShape3D", true, false).size()
+	opaque.free()
+	glass.free()
+	baseline.free()
+	return valid
+
 func _verify() -> void:
+	if not check(_check_occluder_pilot(), "opaque parcel occluders stay inside solid geometry and exclude glass"):
+		return
 	if not check(_check_interior_upload(), "scalar and bulk interior submission parity"):
 		return
 	var expanded_catalog=preload("res://scripts/wardrobe_catalog.gd")
