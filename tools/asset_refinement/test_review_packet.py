@@ -4,6 +4,7 @@ import tempfile
 import unittest
 import zipfile
 from review_packet import digest, export
+from verify_review_packet import verify
 
 
 class ReviewPacketTests(unittest.TestCase):
@@ -76,3 +77,55 @@ class ReviewPacketTests(unittest.TestCase):
     def test_no_write_into_input(self):
         with self.assertRaisesRegex(ValueError,"separate"):
             export(self.refined,self.previews,1024,self.refined/"packet.zip")
+
+    def test_read_only_verification(self):
+        export(self.refined,self.previews,1024,self.out)
+        before=self.out.read_bytes()
+        result=verify(self.out)
+        self.assertEqual((result["versions"],result["pages"]),(1,1))
+        self.assertEqual(self.out.read_bytes(),before)
+
+    def rewrite(self, fn):
+        with zipfile.ZipFile(self.out) as z:
+            files={n:z.read(n) for n in z.namelist()}
+        fn(files)
+        with zipfile.ZipFile(self.out,"w") as z:
+            for name,data in files.items():
+                z.writestr(name,data)
+
+    def test_verify_tampered_payload(self):
+        export(self.refined,self.previews,1024,self.out)
+        self.rewrite(lambda f:f.update({"sheets/page-001.jpg":b"corrupt"}))
+        with self.assertRaisesRegex(ValueError,"hash mismatch"):
+            verify(self.out)
+
+    def test_verify_unlisted_or_unsafe_member(self):
+        export(self.refined,self.previews,1024,self.out)
+        self.rewrite(lambda f:f.update({"../escape":b"unsafe"}))
+        with self.assertRaisesRegex(ValueError,"unsafe"):
+            verify(self.out)
+
+    def test_verify_duplicate_member(self):
+        import warnings
+        export(self.refined,self.previews,1024,self.out)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore",UserWarning)
+            with zipfile.ZipFile(self.out,"a") as z:
+                z.writestr("packet.json",b"{}")
+        with self.assertRaisesRegex(ValueError,"Duplicate"):
+            verify(self.out)
+
+    def test_verify_size_bound(self):
+        export(self.refined,self.previews,1024,self.out)
+        with self.assertRaisesRegex(ValueError,"size limit"):
+            verify(self.out,10)
+
+    def test_verify_huge_version_count_is_bounded(self):
+        export(self.refined,self.previews,1024,self.out)
+        def corrupt(files):
+            index=json.loads(files["packet.json"])
+            index["versions"]=10**15
+            files["packet.json"]=json.dumps(index).encode()
+        self.rewrite(corrupt)
+        with self.assertRaisesRegex(ValueError,"Manifest count mismatch"):
+            verify(self.out)
