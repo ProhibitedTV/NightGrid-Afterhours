@@ -9,8 +9,8 @@ func _check_static_primitives() -> bool:
 	var size := Vector3(1.25, 2.5, 3.75)
 	var shape: BoxShape3D = fixture.call("_static_box_shape", size)
 	var mesh: BoxMesh = fixture.call("_static_box_mesh", size)
-	var same := shape == fixture.call("_static_box_shape", size) and mesh == fixture.call("_static_box_mesh", size)
-	var distinct := shape != fixture.call("_static_box_shape", size + Vector3.ONE) and mesh != fixture.call("_static_box_mesh", size + Vector3.ONE)
+	var same: bool = shape == fixture.call("_static_box_shape", size) and mesh == fixture.call("_static_box_mesh", size)
+	var distinct: bool = shape != fixture.call("_static_box_shape", size + Vector3.ONE) and mesh != fixture.call("_static_box_mesh", size + Vector3.ONE)
 	for i in range(150):
 		var extent := Vector3(float(i) + 10.0, 2.0, 3.0)
 		var other_shape: BoxShape3D = fixture.call("_static_box_shape", extent)
