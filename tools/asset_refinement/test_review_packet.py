@@ -168,3 +168,39 @@ class ReviewPacketTests(unittest.TestCase):
         self.rewrite_rehashed("sheets/index.json",lambda x:x.update(source_sha256="d"*64))
         with self.assertRaisesRegex(ValueError,"Contact sheet index binding"):
             verify(self.out)
+
+    def sealed_raw_fixture(self):
+        from hashlib import sha256
+        raw=self.out.parent/"visual-test"
+        raw.mkdir()
+        # Keep the fixture's reviewed candidate ID and add a material-only job.
+        catalog={"schema":1,"batch":"visual-test","variants":1,"assets":[
+            {"id":self.key.removesuffix(".v1"),"kind":"prop","group":"test","subject":"fixture"},
+            {"id":"material.test","kind":"material","group":"material","subject":"fixture"}]}
+        identity=sha256(json.dumps(catalog,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+        self.put(raw/"catalog.lock.json",{"batch":"visual-test","catalog":catalog,"sha256":identity})
+        p=self.refined/"review-1024.json"
+        doc=json.loads(p.read_text())
+        doc["rows"].append({"candidate":"material.test.v1","status":"no-complete-mesh"})
+        self.put(p,doc)
+        return raw
+
+    def test_factory_packet_complete_and_exclusive(self):
+        from pack_verified_review import pack
+        raw=self.sealed_raw_fixture()
+        result=pack(raw,self.refined,self.previews,self.out)
+        self.assertEqual((result["prop_candidates"],result["versions"]),(1,1))
+        self.assertEqual(result["archive_sha256"],digest(self.out.read_bytes()))
+        with self.assertRaises(FileExistsError):
+            pack(raw,self.refined,self.previews,self.out)
+
+    def test_factory_packet_rejects_missing_prop(self):
+        from pack_verified_review import pack
+        raw=self.sealed_raw_fixture()
+        p=self.refined/"review-1024.json"
+        doc=json.loads(p.read_text())
+        doc["rows"][0].update(status="pending-refinement",versions=[])
+        self.put(p,doc)
+        with self.assertRaisesRegex(ValueError,"Missing reviewed prop"):
+            pack(raw,self.refined,self.previews,self.out)
+        self.assertFalse(self.out.exists())
