@@ -94,11 +94,17 @@ func _eye_surface_depth(model: MeshInstance3D) -> float:
 		return depth / float(indices.size())
 	return -INF
 
-func _walk_to(start: Vector3, yaw: float, inputs: Array, ticks: int, strength: float = 1.0) -> Vector3:
+func _walk_to(start: Vector3, yaw: float, inputs: Array, ticks: int, strength: float = 1.0, settle: bool = false) -> Vector3:
 	player.global_position = start
 	player.velocity = Vector3.ZERO
 	world.set("yaw", yaw)
 	player.set("camera_yaw", yaw)
+	if settle:
+		# Teleporting to START can drop the capsule onto the street, triggering
+		# a real landing action. Test sustained walking from a settled stance.
+		await _ticks(60)
+		_expect(player.is_on_floor() and visual.get("current_pose") == &"idle", "Analogue gait setup must settle on the floor in idle")
+		start = player.global_position
 	for action in inputs:
 		Input.action_press(action, strength)
 	await _ticks(ticks)
@@ -141,8 +147,9 @@ func _check_controls() -> void:
 	world.set("yaw", 2.764)
 	await _ticks(13)
 	_expect(visual.global_basis.z.dot(facing) > 0.999, "Stationary camera orbit rotated the courier")
-	await _walk_to(START, 0.0, ["move_forward"], 28, 0.23)
+	var analogue_displacement := await _walk_to(START, 0.0, ["move_forward"], 28, 0.23, true)
 	_expect(visual.get("current_pose") == &"walk", "Analogue-strength movement did not select the authored walk")
+	_expect(analogue_displacement.z < -0.12 and visual.global_basis.z.dot(Vector3.FORWARD) > 0.98, "Low-strength walk must advance and face its movement direction")
 	await _capture("walk")
 	Input.action_press("sprint")
 	await _walk_to(START, 0.0, ["move_forward"], 39)
