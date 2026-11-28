@@ -5,6 +5,8 @@ extends StaticBody3D
 const Materials = preload("res://scripts/material_library.gd")
 const PhotoMasonry = preload("res://scripts/photo_masonry.gd")
 const Door = preload("res://scripts/storefront_door.gd")
+const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
+const StreamProfile = preload("res://scripts/streaming_profile.gd")
 const DOOR_WIDTH = 2.8
 const DOOR_HEIGHT = 3.05
 const ROOM_WIDTH = 9.6
@@ -39,6 +41,8 @@ var _lamp: OmniLight3D
 var _pending_visuals: Dictionary = {}
 var _opaque_occlusion_pilot := "--opaque-parcel-occlusion" in OS.get_cmdline_user_args()
 var _opaque_exterior := false
+# Independent native A/B switch: exterior batching may be tested separately.
+var _bulk_interior_upload := "--bulk-interior-instances" in OS.get_cmdline_user_args()
 var _interior_batches := 0
 var _interior_instances := 0
 static var _unit := BoxMesh.new()
@@ -578,8 +582,13 @@ func _flush_interior_visuals() -> void:
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = _unit
 		batch.instance_count = transforms.size()
-		for i in transforms.size():
-			batch.set_instance_transform(i,transforms[i])
+		var upload_started := StreamProfile.begin()
+		if _bulk_interior_upload:
+			batch.buffer = RenderBatchOwner.pack_transforms(transforms)
+		else:
+			for i in transforms.size():
+				batch.set_instance_transform(i,transforms[i])
+		StreamProfile.end(upload_started, "interior_bulk_upload" if _bulk_interior_upload else "interior_scalar_upload", transforms.size())
 		var view := MultiMeshInstance3D.new()
 		view.name = "InteriorBatch"
 		view.multimesh = batch

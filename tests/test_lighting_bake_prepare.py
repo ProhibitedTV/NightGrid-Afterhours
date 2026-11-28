@@ -29,3 +29,24 @@ class LightingBakeStageTests(unittest.TestCase):
                         self.assertEqual(hashlib.sha256((output / relative).read_bytes()).hexdigest(), digest)
                     with self.assertRaises(ValueError):
                         prepare(output, profile)
+
+    def test_return_fixture_is_isolated_and_preserves_probe_count(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            baseline = Path(scratch) / "baseline"
+            candidate = Path(scratch) / "candidate"
+            prepare(baseline, "synaxis-ground")
+            prepare(candidate, "synaxis-ground", return_fixture=True)
+            data = json.loads((candidate / "inputs.json").read_text("utf-8"))
+            original = (baseline / data["scene"]).read_text("utf-8")
+            variant = (candidate / data["scene"]).read_text("utf-8")
+            self.assertNotIn("ReturnLuminaire", original)
+            self.assertIn('name="ReturnLuminaire"', variant)
+            self.assertIn("6.55, 3.294, 8.55)", variant)
+            self.assertEqual(variant.count('parent="ReturnLuminaire"'), 5)
+            self.assertEqual(variant.count('type="LightmapProbe"'), 7)
+            self.assertEqual(data["receivers"], 16)
+            self.assertEqual(data["experiment"], "return-fixture")
+            self.assertEqual(hashlib.sha256((candidate / data["scene"]).read_bytes()).hexdigest(),
+                             data["unbaked_scene_sha256"])
+            with self.assertRaises(ValueError):
+                prepare(Path(scratch) / "invalid", "reception", return_fixture=True)

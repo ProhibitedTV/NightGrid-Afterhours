@@ -16,6 +16,18 @@ def revision(home,model):
         raise ValueError("Invalid existing revision: "+model)
     return rev
 
+def worker_revision(path):
+    # The Windows linked-worktree launcher exports repository-local Git
+    # variables for the game. They must not redirect an independent worker.
+    env = dict(os.environ)
+    keys = subprocess.check_output(["git", "rev-parse", "--local-env-vars"],
+                                   text=True).splitlines()
+    for key in keys:
+        env.pop(key, None)
+    return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"],
+                                   env=env, text=True).strip()
+
+
 def check(home=HOME):
     for marker in ("setup-v1.ok","sdxl-ready","triposr-ready"):
         if not (home/marker).is_file():
@@ -25,7 +37,7 @@ def check(home=HOME):
             raise ValueError("Existing worker or environment record missing: "+stage)
     if not (home/"rembg/u2net.onnx").is_file():
         raise ValueError("Existing U2Net checkpoint missing")
-    actual=subprocess.check_output(["git","-C",str(home/"TripoSR"),"rev-parse","HEAD"],text=True).strip()
+    actual=worker_revision(home/"TripoSR")
     if actual!=SOURCE:raise ValueError("TripoSR checkout revision differs")
     env=dict(os.environ,HF_HOME=str(home/"hf"),U2NET_HOME=str(home/"rembg"),
         HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",PIP_NO_INDEX="1")
