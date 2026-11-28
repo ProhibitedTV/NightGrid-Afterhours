@@ -12,5 +12,10 @@ command -v blender >/dev/null || { echo "Install Blender in Ubuntu first (sudo a
 if [[ $(command -v blender) == /usr/bin/blender ]]; then
   export PYTHONPATH=/usr/lib/python3/dist-packages
 fi
+reuse_args=()
+if [[ -n "${ANUBIS_REUSE_REFINEMENT_SCRIPT_SHA:-}" ]]; then
+  [[ "$ANUBIS_REUSE_REFINEMENT_SCRIPT_SHA" =~ ^[0-9a-f]{64}$ ]] || { echo "Invalid refinement reuse SHA" >&2; exit 2; }
+  reuse_args=(--reuse-script-sha "$ANUBIS_REUSE_REFINEMENT_SCRIPT_SHA")
+fi
 exec blender -b -t 2 --python-use-system-env --python-exit-code 1 --python refine.py -- \
-  --input "$input" --output "$output" "$@"
+  --input "$input" --output "$output" "${reuse_args[@]}" "$@"
