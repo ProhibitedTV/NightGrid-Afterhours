@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "morrow-night2-urban-reuse-001",
+  "batches": [
+    {
+      "batch": "visual-night2-brickwater-reuse-001",
+      "mode": "full",
+      "catalog": "brickwater-reuse-001.json"
+    },
+    {
+      "batch": "visual-night2-glassline-reuse-001",
+      "mode": "full",
+      "catalog": "glassline-reuse-001.json"
+    },
+    {
+      "batch": "visual-night2-horizon",
+      "mode": "full",
+      "catalog": "horizon.json"
+    },
+    {
+      "batch": "visual-night2-north-quay",
+      "mode": "full",
+      "catalog": "north-quay.json"
+    },
+    {
+      "batch": "visual-night2-afterhours",
+      "mode": "full",
+      "catalog": "afterhours.json"
+    }
+  ]
+}

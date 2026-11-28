@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "morrow-night2-urban-reuse-001",
+  "status": "approved-dispatch-scope; local source evidence pending",
+  "report": "2026-11-28 11:35 Mountain operator report",
+  "original_queue": "queue.json",
+  "dispatch_queue": "queue-reuse-001.json",
+  "excluded": [
+    {
+      "district": "brickwater",
+      "id": "night2-brickwater.industrial-window-fan",
+      "disposition": "deferred",
+      "reason": "Local audit reported two hash-verified industrial fan variants. Inspect cage, mounting, intended wall/window function and dimensions; if not equivalent, commission a new focused batch. No fan variant approved yet."
+    },
+    {
+      "district": "glassline",
+      "id": "night2-glassline.reception-visitor-kiosk",
+      "disposition": "reuse-authored",
+      "reason": "Local audit reported existing authored visitor kiosk. Retain it; record actual resource path and hash locally before fitting. No private source path or hash available in report."
+    }
+  ],
+  "expected": {
+    "subjects": 118,
+    "props": 98,
+    "materials": 20,
+    "concepts": 236,
+    "meshes": 196
+  },
+  "policy": "Original request catalog is retained as evidence. Do not execute original queue in parallel or subsequently. If further audit requires exclusions, use a new reviewed queue and unsealed/new batch IDs. Verify actual reuse path/hash and fit later; deferred requests are not accepted runtime assets."
+}

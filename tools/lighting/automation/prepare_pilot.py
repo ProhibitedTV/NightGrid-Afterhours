@@ -14,7 +14,24 @@ PROFILES={
     "synaxis-ground": ("scenes/synaxis/ground_envelope.tscn", "Indirect", 11, 7),
 }
 
-def prepare(out, profile="reception"):
+def add_return_fixture(source):
+    """Duplicate the authored emissive fixture only in the isolated candidate."""
+    start = source.index('[node name="ReceptionLuminaire"')
+    end = source.index('[node name="Indirect"', start)
+    fixture = source[start:end]
+    if fixture.count('3.7, 3.294, 7.5)') != 1 or fixture.count('parent="ReceptionLuminaire"') != 5:
+        raise ValueError("Reception fixture source changed; review the experiment")
+    fixture = re.sub(r' unique_id=\d+', '', fixture)
+    fixture = fixture.replace("ReceptionLuminaire", "ReturnLuminaire").replace(
+        "3.7, 3.294, 7.5)", "6.55, 3.294, 8.55)")
+    if 'ReturnLuminaire' in source:
+        raise ValueError("Return fixture already present")
+    return source[:end] + fixture + source[end:] + '\n[editable path="ReturnLuminaire"]\n'
+
+
+def prepare(out, profile="reception", return_fixture=False):
+    if return_fixture and profile != "synaxis-ground":
+        raise ValueError("Return fixture requires synaxis-ground")
     out=out.resolve()
     if out==ROOT or ROOT in out.parents or out in ROOT.parents or out.exists():
         raise ValueError("Use a new scratch directory outside checkout")
@@ -25,6 +42,9 @@ def prepare(out, profile="reception"):
         raise ValueError("Pilot scene dependencies changed")
     source=re.sub(r'^\[ext_resource type="LightmapGIData"[^\n]*\]\n','',source,flags=re.M)
     source=re.sub(r'^light_data = ExtResource\("[^"]+"\)\n','',source,flags=re.M)
+    if return_fixture:
+        source = add_return_fixture(source)
+        receivers += 5
     out.mkdir(parents=True)
     hashes={}
     for relative in [*paths,VALIDATOR,CAPTURE]:
@@ -46,6 +66,7 @@ def prepare(out, profile="reception"):
     (out/"nightgrid_bake_pilot.marker").write_text("isolated candidate\n",encoding="utf-8")
     (out/"inputs.json").write_text(json.dumps({
         "profile": profile, "scene": scene_path, "gi_node": node_path,
+        "experiment": "return-fixture" if return_fixture else "baseline",
         "receivers": receivers, "probes": probes,
         "scene_sha256": hashlib.sha256((ROOT/scene_path).read_bytes()).hexdigest(),
         "dependencies": hashes,
@@ -57,5 +78,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--profile", choices=PROFILES, default="reception")
+    p.add_argument("--return-fixture", action="store_true", help="Isolated second emissive fixture experiment")
     args = p.parse_args()
-    prepare(args.out, args.profile)
+    prepare(args.out, args.profile, args.return_fixture)

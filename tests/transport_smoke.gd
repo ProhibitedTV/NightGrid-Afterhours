@@ -61,6 +61,75 @@ func _check_signal_grid(signals: Node3D) -> bool:
 			return false
 	return true
 
+func _check_signal_visual_phases(signals: Node3D) -> bool:
+	var groups: Dictionary = signals.get("_phase_groups")
+	if groups.size() != 34:
+		return false
+	var lamps: Dictionary = signals.get("_lamps")
+	# Include backward jumps (save/clock changes), wrap and repeated refresh.
+	# Verify all heads and every lens, including the two dark lenses.
+	for time in [0.0, 30.0, 34.0, 36.0, 66.0, 70.0, 71.99, 0.0, 0.0, 12.5]:
+		signals.set("elapsed", time)
+		signals.call("_refresh")
+		for ix in range(-4, 5):
+			for iz in range(-4, 5):
+				if ix == 0 and iz == 0:
+					continue
+				for side in [-1, 1]:
+					var mast := signals.get_node("SignalMast_%d_%d_%d" % [ix, iz, side])
+					for axis in ["NS", "EW"]:
+						var head := mast.get_node(axis)
+						if head.get_child_count() != 4:
+							return false
+						var phase: String = signals.call("phase_at", ix, iz, axis)
+						for index in range(3):
+							var color_name: String = ["RED", "YELLOW", "GREEN"][index]
+							var lens := head.get_child(index + 1) as MeshInstance3D
+							if lens == null or lens.material_override != lamps[color_name if color_name == phase else "OFF"]:
+								return false
+	return true
+
+func _check_train_visual_updates(hero: Node3D) -> bool:
+	var lamps: Array = hero.get("_cab_lights")
+	var spots: Array = hero.get("_headlight_spots")
+	var doors: Array = hero.get("_doors")
+	if lamps.size() != 4 or spots.size() != 2 or doors.is_empty():
+		return false
+	# Exercise settled repeats, fractional motion and direction/speed changes.
+	for sample in [[1, 0.0, true, 0.5], [1, 0.0, true, 0.5],
+			[-1, 0.5, false, 0.1], [-1, 0.51, false, 0.5],
+			[-1, 0.51, false, 0.5], [1, 2.0, false, 0.1]]:
+		hero.call("set_operational_state", sample[0], sample[1], sample[2])
+		hero.call("_process", sample[3])
+		for entry: Dictionary in lamps:
+			var lamp := entry["mesh"] as MeshInstance3D
+			var material := lamp.material_override as StandardMaterial3D
+			var color := Color("e2ffeb") if int(entry["end"]) == int(sample[0]) else Color("ff5269")
+			if material == null or material.emission != color:
+				return false
+		for spot: SpotLight3D in spots:
+			if spot.visible != (float(sample[1]) > 0.5 and int(spot.get_meta("end")) == int(sample[0])):
+				return false
+		for door: Dictionary in doors:
+			var panel := door["node"] as Node3D
+			var expected := Vector3(float(door["center"]) + float(door["half"]) * 0.66 * float(hero.call("door_open_fraction")), panel.position.y, panel.position.z)
+			if panel.position != expected:
+				return false
+	# A direct visual edit must not poison a cached state; live nodes are
+	# authoritative, so the next unchanged operational update repairs them.
+	var first_lamp := lamps[0]["mesh"] as MeshInstance3D
+	var first_spot := spots[0] as SpotLight3D
+	var first_door := doors[0]["node"] as Node3D
+	var old_material := first_lamp.material_override
+	var old_visibility := first_spot.visible
+	var old_position := first_door.position
+	first_lamp.material_override = null
+	first_spot.visible = not old_visibility
+	first_door.position.x += 0.25
+	hero.call("set_operational_state", 1, 2.0, false)
+	hero.call("_process", 0.1)
+	return first_lamp.material_override == old_material and first_spot.visible == old_visibility and first_door.position == old_position
+
 func _check() -> void:
 	var scene: PackedScene = load("res://scenes/main.tscn")
 	if scene == null:
@@ -164,9 +233,15 @@ func _check() -> void:
 	if float(hero.call("door_open_fraction")) > 0.1:
 		_fail("Train doors must visually close for departure")
 		return
+	if not _check_train_visual_updates(hero):
+		_fail("Train visual state and settled update parity regression")
+		return
 	rail.call("_sync_train_visual")
 	if not _check_signal_grid(signals):
 		_fail("Citywide signal mounting, phase separation or approach speed regression")
+		return
+	if not _check_signal_visual_phases(signals):
+		_fail("Shared signal phase visual parity regression")
 		return
 	for step in range(72):
 		signals.set("elapsed", float(step))

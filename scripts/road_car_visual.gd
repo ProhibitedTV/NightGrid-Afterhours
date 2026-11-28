@@ -214,8 +214,13 @@ func _update_cabin_light(occupied: bool, delta: float) -> void:
 	if occupied and _night:
 		target = maxf(target, .08)
 	_cabin_glow = move_toward(_cabin_glow, target, maxf(delta, 0.0) * .75)
-	_cabin_light.light_energy = _cabin_glow
-	_cabin_light.visible = _cabin_glow > .001
+	# Compare the actual node state, not just cached targets, so a reset
+	# or externally restored lamp still gets corrected.
+	if _cabin_light.light_energy != _cabin_glow:
+		_cabin_light.light_energy = _cabin_glow
+	var lit := _cabin_glow > .001
+	if _cabin_light.visible != lit:
+		_cabin_light.visible = lit
 
 func _finish_material(tint: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -399,7 +404,10 @@ func update_motion(speed: float, steer: float, braking: bool, occupied: bool,
 	for index in _steering.size():
 		var wanted: float = targets.x if index == 0 else targets.y
 		var knuckle := _steering[index]
-		knuckle.rotation.y = move_toward(knuckle.rotation.y, wanted, maxf(delta, 0.0) * 1.55)
+		var current := knuckle.rotation.y
+		var next := move_toward(current, wanted, maxf(delta, 0.0) * 1.55)
+		if next != current:
+			knuckle.rotation.y = next
 	_update_cockpit_steering(delta)
 	if occupied or _occupied:
 		if braking != _braking or (speed < -0.35) != (_velocity < -0.35) or occupied != _occupied:
@@ -424,8 +432,13 @@ func _update_body_pose(loads: Vector2, delta: float) -> void:
 		var envelope := absf(target.x) * 1.94 + absf(target.z) * 1.06
 		if envelope > BODY_VERTICAL_BUDGET:
 			target *= BODY_VERTICAL_BUDGET / envelope
+	var current := _shell.rotation
+	if current == target:
+		return
 	var blend := 1.0 - exp(-8.0 * maxf(delta, 0.0))
-	_shell.rotation = _shell.rotation.lerp(target, blend)
+	var next := current.lerp(target, blend)
+	if next != current:
+		_shell.rotation = next
 
 func reset_body_pose() -> void:
 	_shell.rotation = Vector3.ZERO
@@ -446,7 +459,9 @@ func _update_cockpit_steering(delta: float) -> void:
 	var target := clampf((_steering[0].rotation.y + _steering[1].rotation.y) * .5 * 13.0, -TAU, TAU)
 	_cockpit_angle = move_toward(_cockpit_angle, target, maxf(delta, 0.0) * 18.0)
 	if is_instance_valid(_steering_wheel):
-		_steering_wheel.quaternion = Quaternion(Vector3(0, -.032, .171).normalized(), _cockpit_angle)
+		var pose := Quaternion(Vector3(0, -.032, .171).normalized(), _cockpit_angle)
+		if _steering_wheel.quaternion != pose:
+			_steering_wheel.quaternion = pose
 
 ## Road-height visual sampling only. The character controller still owns
 ## collision and vertical movement; four rays only for the occupied car.

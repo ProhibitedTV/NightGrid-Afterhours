@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "batch": "visual-night2-brickwater-reuse-001",
+  "variants": 2,
+  "assets": [
+    {
+      "id": "night2-brickwater.workshop-bench",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "steel workshop bench with timber top and lower shelf"
+    },
+    {
+      "id": "night2-brickwater.bench-vise",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "cast iron bench vise with screw handle"
+    },
+    {
+      "id": "night2-brickwater.drill-press",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "floor standing workshop drill press"
+    },
+    {
+      "id": "night2-brickwater.industrial-parts-washer",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "closed industrial parts washer basin and cabinet"
+    },
+    {
+      "id": "night2-brickwater.steel-storage-cage",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "freestanding lockable wire mesh equipment cage"
+    },
+    {
+      "id": "night2-brickwater.loading-dock-leveler",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "recessed steel dock leveling plate module"
+    },
+    {
+      "id": "night2-brickwater.freight-pallet-jack",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "manual warehouse pallet jack"
+    },
+    {
+      "id": "night2-brickwater.steel-drum-bund",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "steel spill containment pallet for two drums"
+    },
+    {
+      "id": "night2-brickwater.workshop-punch-clock",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "wall mounted mechanical time clock"
+    },
+    {
+      "id": "night2-brickwater.roof-vent-cowl",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "weathered rooftop mushroom vent cowl"
+    },
+    {
+      "id": "night2-brickwater.roof-access-hatch",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "closed curb mounted roof access hatch"
+    },
+    {
+      "id": "night2-brickwater.brick-wall-tie-plate",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "cast iron star shaped masonry tie plate"
+    },
+    {
+      "id": "night2-brickwater.workshop-parts-drawer",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "steel small-parts drawer cabinet"
+    },
+    {
+      "id": "night2-brickwater.hose-coupling-station",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "wall mounted compressed air coupling manifold"
+    },
+    {
+      "id": "night2-brickwater.warehouse-pallet-rack",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "empty single warehouse pallet rack bay"
+    },
+    {
+      "id": "night2-brickwater.folding-loading-ramp",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "folded portable warehouse loading ramp"
+    },
+    {
+      "id": "night2-brickwater.shop-safety-barrier",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "yellow painted workshop pedestrian safety rail"
+    },
+    {
+      "id": "night2-brickwater.freight-platform-scale",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "low profile industrial platform scale"
+    },
+    {
+      "id": "night2-brickwater.service-stair-guard",
+      "kind": "prop",
+      "group": "brickwater",
+      "subject": "freestanding industrial stair toe-board guardrail section"
+    },
+    {
+      "id": "material.clinker-brick-dark",
+      "kind": "material",
+      "group": "material",
+      "subject": "dark irregular fired clinker brick mortar"
+    },
+    {
+      "id": "material.oil-stained-workshop-concrete",
+      "kind": "material",
+      "group": "material",
+      "subject": "oil stained rough concrete shop floor"
+    },
+    {
+      "id": "material.industrial-diamond-plate",
+      "kind": "material",
+      "group": "material",
+      "subject": "unpainted raised steel diamond plate"
+    },
+    {
+      "id": "material.aged-warehouse-timber",
+      "kind": "material",
+      "group": "material",
+      "subject": "aged warehouse timber plank floor"
+    }
+  ]
+}

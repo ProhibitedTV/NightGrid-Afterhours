@@ -27,5 +27,24 @@ class InventoryTest(unittest.TestCase):
             self.assertEqual(refs["assets/b.bin"], [])
             self.assertEqual((root / "assets/b.bin").read_bytes(), b"same")
 
+    def test_transitive_frame_helpers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "scripts").mkdir()
+            (root / "scripts/hot.gd").write_text(
+                'func _process(delta):\n\tstep()\n\t# unused()\n\tvar label = "unused()"\n'
+                'func _physics_process(delta):\n\tdeep()\n'
+                'func step():\n\tdeep()\n\tpeer.unused()\n'
+                'func deep():\n\tstep()\n\tvar resource = load("res://a.tres")\n'
+                'func unused():\n\tvar x = Thing.new()\n',
+                encoding="utf-8")
+            report = inventory(root)
+            findings = report["frame_helper_cost_candidates"]
+            self.assertEqual(len(findings), 2)
+            self.assertEqual({tuple(x["call_chain"]) for x in findings}, {
+                ("_process", "step", "deep"), ("_physics_process", "deep")})
+            self.assertTrue(all(x["category"] == "resource load" for x in findings))
+            self.assertFalse(report["frame_callback_cost_candidates"])
+
 if __name__ == "__main__":
     unittest.main()
