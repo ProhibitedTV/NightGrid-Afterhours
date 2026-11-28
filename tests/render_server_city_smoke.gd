@@ -4,6 +4,7 @@ extends SceneTree
 ## collision-preserving streamed chunks, reload equivalence and RID cleanup.
 ## GPU frame-time claims still require an RTX 3060 Windows playtest.
 const WorldPlan = preload("res://scripts/world_plan.gd")
+const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
 
 func _initialize() -> void:
 	call_deferred("_verify")
@@ -12,7 +13,37 @@ func _fail(reason: String) -> void:
 	push_error("RENDER_SERVER_CITY_SMOKE: " + reason)
 	quit(1)
 
+func _check_buffer_layout() -> bool:
+	# Asymmetric basis detects transposition; negative origin and nonuniform
+	# scales exercise values not covered by an identity fixture.
+	var poses: Array = [
+		Transform3D(Basis(Vector3(1,2,3), Vector3(4,5,6), Vector3(7,8,10)), Vector3(-11,12,-13)),
+		Transform3D(Basis().scaled(Vector3(2,3,4)), Vector3(19,-20,21))]
+	var expected := PackedFloat32Array([1,4,7,-11,2,5,8,12,3,6,10,-13,
+		2,0,0,19,0,3,0,-20,0,0,4,21])
+	if RenderBatchOwner.pack_transforms(poses) != expected or not RenderBatchOwner.pack_transforms([]).is_empty():
+		return false
+	# Dummy headless rendering does not guarantee buffer readback.
+	# Native runs compare real buffers against the original API path.
+	if DisplayServer.get_name() != "headless":
+		var baseline := MultiMesh.new()
+		var candidate := MultiMesh.new()
+		var mesh := BoxMesh.new()
+		for batch: MultiMesh in [baseline, candidate]:
+			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.mesh = mesh
+			batch.instance_count = poses.size()
+		for i in range(poses.size()):
+			baseline.set_instance_transform(i, poses[i])
+		candidate.buffer = RenderBatchOwner.pack_transforms(poses)
+		if baseline.buffer != candidate.buffer or baseline.get_aabb() != candidate.get_aabb():
+			return false
+	return true
+
 func _verify() -> void:
+	if not _check_buffer_layout():
+		_fail("Bulk transform layout or native MultiMesh parity changed")
+		return
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	if packed == null:
 		_fail("Playable source scene unavailable")
