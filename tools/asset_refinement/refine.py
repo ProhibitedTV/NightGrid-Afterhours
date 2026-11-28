@@ -158,16 +158,23 @@ class TriangleBudgetError(ValueError):
     pass
 
 
-def reduce(obj, target):
+def reduce(obj, target, *, attempts=1):
     import bpy
     count = triangles(obj)
-    if count > target:
+    for attempt in range(attempts):
+        if count <= target:
+            break
         select(obj)
         mod = obj.modifiers.new("Triangle budget", "DECIMATE")
-        mod.ratio = target / count
+        # Keep the first pass unchanged; increasingly conservative ratios
+        # account for topology constraints and decimation rounding.
+        mod.ratio = target / count * (0.75 ** attempt)
         bpy.ops.object.modifier_apply(modifier=mod.name)
-    if triangles(obj) == 0 or triangles(obj) > target:
-        raise TriangleBudgetError(f"{obj.name}: decimation produced {triangles(obj)} triangles; limit {target}")
+        count = triangles(obj)
+        if count > target and attempt + 1 < attempts:
+            print(f"{obj.name}: {count} triangles exceed {target}; retry {attempt + 2}/{attempts}", flush=True)
+    if count == 0 or count > target:
+        raise TriangleBudgetError(f"{obj.name}: decimation produced {count} triangles; limit {target}")
 
 
 def png_size(path):
@@ -440,13 +447,13 @@ def build(src, dest, height, bake_size=0, project_normals=False, bake_ao=False):
         for face in high.data.polygons:
             face.use_smooth = True
     obj.data.validate(clean_customdata=False)
-    reduce(obj, BUDGETS[0])
+    reduce(obj, BUDGETS[0], attempts=5)
     obj.data.validate(clean_customdata=False)
     unwrap(obj)
     outputs = {}
     for i, target in enumerate(BUDGETS):
         lod = duplicate(obj, "LOD" + str(i))
-        reduce(lod, target)
+        reduce(lod, target, attempts=5)
         lod.data.validate(clean_customdata=False)
         name = "lod%d.glb" % i
         if bake_size:
