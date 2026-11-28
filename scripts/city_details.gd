@@ -56,6 +56,8 @@ const DARK_GLASS = Color("1d3449")
 
 var _rng := RandomNumberGenerator.new()
 var _detail_unit_mesh := BoxMesh.new()
+# Opt-in native A/B; keep the baseline until construction timing and visuals agree.
+var _bulk_instance_upload := "--bulk-city-instances" in OS.get_cmdline_user_args()
 var _batches: Dictionary = {}
 var _palette: Dictionary = {}
 var _emissive_materials: Array[StandardMaterial3D] = []
@@ -620,8 +622,13 @@ func _flush_instance_key(key: String) -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = _detail_unit_mesh
 	multimesh.instance_count = transforms.size()
-	for index in range(transforms.size()):
-		multimesh.set_instance_transform(index, transforms[index])
+	if _bulk_instance_upload:
+		var upload_started := StreamProfile.begin()
+		multimesh.buffer = RenderBatchOwner.pack_transforms(transforms)
+		StreamProfile.end(upload_started, "bulk_instance_upload", transforms.size())
+	else:
+		for index in range(transforms.size()):
+			multimesh.set_instance_transform(index, transforms[index])
 	# One owner per chunk (or global road paint) replaces dozens of
 	# MultiMeshInstance3D children; all batches still render through the
 	# existing material-keyed, spatially grouped MultiMesh assets.
