@@ -16,7 +16,11 @@ concurrency:
   group: title-gallery-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  capture:
+  render-shot:
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: [01-title-night.png, 02-title-dawn.png, 03-title-day.png, 04-title-neon-dip.png]
     runs-on: ubuntu-22.04
     timeout-minutes: 35
     steps:
@@ -41,36 +45,30 @@ jobs:
           VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
           NIGHTGRID_SOURCE_REVISION: ${{ github.sha }}
           NIGHTGRID_TITLE_CAPTURE_DIR: ${{ runner.temp }}/title-gallery
+          NIGHTGRID_TITLE_CAPTURE_SHOT: ${{ matrix.shot }}
         run: |
           set -o pipefail
-          xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --display-driver x11 --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --script res://tools/capture_title_gallery.gd -- --software-capture 2>&1 | tee /tmp/title-capture.log
+          xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --display-driver x11 --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --resolution 1280x720 --script res://tools/capture_title_gallery.gd -- --software-capture 2>&1 | tee /tmp/title-capture.log
           if grep -q 'SCRIPT ERROR:' /tmp/title-capture.log; then exit 1; fi
-          grep -q 'TITLE_CAPTURE PASS: 4' /tmp/title-capture.log
-      - name: Verify actual framebuffer bytes
-        env:
-          NIGHTGRID_TITLE_CAPTURE_DIR: ${{ runner.temp }}/title-gallery
+          grep -q 'TITLE_CAPTURE PASS: 1' /tmp/title-capture.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.shot }}
+          path: ${{ runner.temp }}/title-gallery
+          if-no-files-found: error
+          retention-days: 7
+  capture:
+    needs: render-shot
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: ${{ runner.temp }}/title-parts
+      - name: Assemble and verify actual framebuffer bytes
         run: |
-          python3 - <<'PY'
-          import hashlib, json, os, struct
-          from pathlib import Path
-          p=Path(os.environ["NIGHTGRID_TITLE_CAPTURE_DIR"])
-          m=json.loads((p/"capture.json").read_text())
-          assert m["source_revision"]==os.environ["GITHUB_SHA"]
-          assert m["renderer"]=="forward_plus"
-          assert m["volumetric_fog"] is True
-          names=["01-title-night.png","02-title-dawn.png","03-title-day.png","04-title-neon-dip.png"]
-          assert [s["file"] for s in m["shots"]]==names
-          hashes=set()
-          for s in m["shots"]:
-              b=(p/s["file"]).read_bytes()
-              assert b[:8]==bytes.fromhex("89504e470d0a1a0a")
-              assert struct.unpack(">II",b[16:24])==(1280,720)
-              assert len(b)>16000 and len(b)==s["bytes"]
-              digest=hashlib.sha256(b).hexdigest()
-              assert digest==s["sha256"] and digest not in hashes
-              hashes.add(digest)
-          print("TITLE GALLERY VERIFIED: four unique real Forward+ images")
-          PY
+          python3 tools/check_title_gallery.py "${RUNNER_TEMP}/title-gallery" --revision "$GITHUB_SHA" --assemble-from "${RUNNER_TEMP}/title-parts"
       - uses: actions/upload-artifact@v4
         with:
           name: title-gallery-forward-plus

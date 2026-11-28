@@ -1,12 +1,19 @@
 extends SceneTree
 ## Real title-screen framebuffer evidence. No compositing or replacement art.
 var records: Array[Dictionary] = []
+var _capture_menu: Node
+var _failed := false
 
 func _initialize() -> void:
 	call_deferred("_capture")
 
 func _fail(reason: String) -> void:
+	if _failed:
+		return
+	_failed = true
 	push_error("TITLE_CAPTURE: " + reason)
+	if is_instance_valid(_capture_menu):
+		_capture_menu.call("hide_for_game")
 	quit(1)
 
 func _capture() -> void:
@@ -20,18 +27,20 @@ func _capture() -> void:
 	if DirAccess.make_dir_recursive_absolute(output) != OK:
 		_fail("Cannot create capture output")
 		return
-	create_timer(900.0, true, false, true).timeout.connect(func() -> void: _fail("Capture timed out"))
+	var software := "--software-capture" in OS.get_cmdline_user_args()
+	create_timer(1500.0 if software else 900.0, true, false, true).timeout.connect(func() -> void: _fail("Capture timed out"))
 	var session := root.get_node("GameSession")
 	session.set("boot_menu_shown", true)
 	var world := (load("res://scenes/main.tscn") as PackedScene).instantiate() as Node3D
 	root.add_child(world)
 	await process_frame
 	var menu: Node = world.get_node("GameMenus")
+	_capture_menu = menu
 	var clock: Node = world.get("day_night")
 	# Software Vulkan can be much slower than a gaming GPU. This explicit
 	# capture-only option reduces convolution resolution, not artwork.
 	var sky := clock.get("_panorama_resource") as Sky
-	var low_radiance := "--software-capture" in OS.get_cmdline_user_args()
+	var low_radiance := software
 	if low_radiance and sky != null:
 		sky.radiance_size = Sky.RADIANCE_SIZE_32
 	menu.get("settings")["title_motion"] = false
@@ -46,13 +55,25 @@ func _capture() -> void:
 		{"file":"03-title-day.png","hour":12.5,"phase":0.0},
 		{"file":"04-title-neon-dip.png","hour":22.1,"phase":9.825}
 	]
+	var selected := OS.get_environment("NIGHTGRID_TITLE_CAPTURE_SHOT")
+	if not selected.is_empty():
+		if not software:
+			_fail("Single-shot mode is reserved for software CI")
+			return
+		shots = shots.filter(func(shot: Dictionary) -> bool: return shot["file"] == selected)
+		if shots.size() != 1:
+			_fail("Unknown capture shot")
+			return
 	for shot in shots:
+		print("TITLE_CAPTURE BEGIN: ", shot["file"])
 		preview.call("_set_visual_hour", float(shot["hour"]))
 		var faults: RefCounted = preview.get("_neon")
 		faults.call("apply", float(shot["phase"]), 1.0 - float(clock.call("daylight_amount")), true)
 		for frame in range(5):
 			await process_frame
 			await RenderingServer.frame_post_draw
+			if _failed:
+				return
 		var image := root.get_texture().get_image()
 		if image == null or image.is_empty():
 			_fail("Empty framebuffer")
@@ -79,5 +100,5 @@ func _capture() -> void:
 	file.store_string(JSON.stringify({"source_revision":OS.get_environment("NIGHTGRID_SOURCE_REVISION"),"renderer":RenderingServer.get_current_rendering_method(),"adapter":RenderingServer.get_video_adapter_name(),"driver":RenderingServer.get_current_rendering_driver_name(),"engine":Engine.get_version_info().get("string"),"volumetric_fog":env.environment.volumetric_fog_enabled,"capture_only_low_radiance":low_radiance,"shots":records}, "\t"))
 	file.close()
 	menu.call("hide_for_game")
-	print("TITLE_CAPTURE PASS: 4 real title framebuffers")
+	print("TITLE_CAPTURE PASS: ", records.size(), " real title framebuffers")
 	quit(0)

@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import struct
+import shutil
 import sys
 
 EXPECTED = {
@@ -67,14 +68,47 @@ def verify(folder, revision, native=False):
             "status": "integrity verified; human visual review still required"}
 
 
+def assemble(parts, output, revision):
+    """Combine independent software-rendered shots, then verify the entire gallery."""
+    require(not output.exists(), "Gallery output already exists")
+    records = []
+    metadata = None
+    for name in EXPECTED:
+        part = parts / name
+        record = json.loads((part / "capture.json").read_text(encoding="utf-8"))
+        require(record["source_revision"] == revision, "Capture revision mismatch")
+        require(record["capture_only_low_radiance"] is True, "Expected software capture")
+        require([s["file"] for s in record["shots"]] == [name], "Wrong single-shot inventory")
+        require({p.name for p in part.glob("*.png")} == {name}, "Unexpected shot PNG inventory")
+        require((part / name).resolve(strict=True).parent == part.resolve(strict=True), "Image resolves outside part")
+        common = {k: v for k, v in record.items() if k != "shots"}
+        if metadata is None:
+            metadata = common
+        require(common == metadata, "Mixed capture provenance")
+        records.extend(record["shots"])
+    output.mkdir(parents=True)
+    for name in EXPECTED:
+        shutil.copyfile(parts / name / name, output / name)
+    (output / "capture.json").write_text(json.dumps(dict(metadata, shots=records), indent=2), encoding="utf-8")
+    result = verify(output, revision)
+    require(result["resolution"] == [1280, 720], "Unexpected CI capture resolution")
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--native-3060", action="store_true")
+    parser.add_argument("--assemble-from", type=Path, help="Combine exact single-shot software CI artifacts")
     args = parser.parse_args()
     try:
-        print(json.dumps(verify(args.folder, args.revision, args.native_3060), indent=2))
+        if args.assemble_from:
+            require(not args.native_3060, "Single-shot assembly is software CI only")
+            result = assemble(args.assemble_from, args.folder, args.revision)
+        else:
+            result = verify(args.folder, args.revision, args.native_3060)
+        print(json.dumps(result, indent=2))
     except (OSError, ValueError, TypeError, KeyError, AttributeError, struct.error) as exc:
         print("TITLE GALLERY FAILED:", exc, file=sys.stderr)
         return 1

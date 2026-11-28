@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import shutil
 import sys
 import tempfile
 import unittest
@@ -64,6 +65,27 @@ class TitleGalleryTest(unittest.TestCase):
         path.write_bytes(raw)
         with self.assertRaisesRegex(ValueError, "changed PNG"):
             gallery.verify(self.root, self.sha)
+
+    def test_software_assembly_rejects_mixed_revision(self):
+        parts = self.root / "parts"
+        parts.mkdir()
+        for shot in self.record["shots"]:
+            name = shot["file"]
+            part = parts / name
+            part.mkdir()
+            shutil.copyfile(self.root / name, part / name)
+            record = dict(self.record, capture_only_low_radiance=True, shots=[shot])
+            (part / "capture.json").write_text(json.dumps(record), encoding="utf-8")
+        # Native fixture is 1920x1080; software CI insists on 1280x720.
+        with self.assertRaisesRegex(ValueError, "Unexpected CI capture resolution"):
+            gallery.assemble(parts, self.root / "wrong-resolution", self.sha)
+        part = parts / next(iter(gallery.EXPECTED)) / "capture.json"
+        record = json.loads(part.read_text())
+        record["source_revision"] = "b"*40
+        part.write_text(json.dumps(record))
+        with self.assertRaisesRegex(ValueError, "revision mismatch"):
+            gallery.assemble(parts, self.root / "wrong-revision", self.sha)
+        self.assertFalse((self.root / "wrong-revision").exists())
 
 
 if __name__ == "__main__":
