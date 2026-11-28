@@ -10,6 +10,14 @@ KEY=re.compile(r"[a-z0-9][a-z0-9.-]{0,100}")
 BATCH=re.compile(r"visual-[a-z0-9][a-z0-9-]{0,40}")
 HEX=re.compile(r"[a-f0-9]{64}")
 
+def unique_pairs(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key: "+key)
+        result[key]=value
+    return result
+
 def read_json(path,limit=16*1024**2):
     if path.is_symlink() or not path.is_file():
         raise ValueError("Missing or unsafe metadata: "+str(path))
@@ -17,7 +25,7 @@ def read_json(path,limit=16*1024**2):
         data=f.read(limit+1)
     if len(data)>limit:
         raise ValueError("Oversized metadata: "+str(path))
-    return json.loads(data)
+    return json.loads(data,object_pairs_hook=unique_pairs)
 
 def sha(path):
     with path.open("rb") as f:
@@ -80,12 +88,20 @@ def inspect(folder,job,stage,input_sha=None):
 def audit(root,expected_lock=None):
     if root.is_symlink() or not root.is_dir():
         raise ValueError("Missing or unsafe batch root")
-    root=root.absolute()
-    if Path("/mnt/z") in root.parents and not os.path.ismount("/mnt/z"):
+    # Check both the supplied and canonical path, so an alias to an
+    # unmounted NAS cannot silently audit a local fallback directory.
+    supplied=root.absolute()
+    root=root.resolve(strict=True)
+    mount=Path("/mnt/z")
+    if any(mount==p or mount in p.parents for p in (supplied,root)) and not os.path.ismount(mount):
         raise ValueError("NAS not mounted")
+    if supplied!=root:
+        raise ValueError("Use a canonical batch path without symlink or traversal components")
     lockpath=root/"catalog.lock.json"
     if lockpath.is_symlink() or not lockpath.is_file():
         raise ValueError("Missing or unsafe sealed catalog")
+    if lockpath.stat().st_size>16*1024**2:
+        raise ValueError("Oversized sealed catalog")
     lock_sha=sha(lockpath)
     if expected_lock is not None and (not HEX.fullmatch(expected_lock) or lock_sha!=expected_lock):
         raise ValueError("Recorded catalog lock file hash mismatch")
@@ -101,7 +117,8 @@ def audit(root,expected_lock=None):
         if job["kind"]=="prop":
             mesh,_=inspect(folder,job,"mesh",image_sha) if image=="verified" else ("blocked-by-image",None)
         rows.append({"key":job["key"],"kind":job["kind"],"image":image,"mesh":mesh})
-    if sha(lockpath)!=lock_sha:
+    if (lockpath.is_symlink() or not lockpath.is_file() or lockpath.stat().st_size>16*1024**2
+            or sha(lockpath)!=lock_sha):
         raise ValueError("Catalog lock changed during audit")
     expected_keys={j["key"] for j in jobs}
     extras=sorted(p.name for p in bank.iterdir() if p.name not in expected_keys) if bank.is_dir() else []

@@ -70,3 +70,25 @@ class AuditTests(unittest.TestCase):
         r=audit(self.root)
         self.assertEqual(r["unexpected_entries"],["unknown.v1"])
         self.assertFalse(r["complete"])
+
+    def test_duplicate_lock_keys_rejected(self):
+        p=self.root/"catalog.lock.json"
+        raw=p.read_text()
+        p.write_text('{"batch":"visual-test",'+raw[1:])
+        with self.assertRaisesRegex(ValueError,"Duplicate JSON key"):
+            audit(self.root)
+
+    def test_symlink_parent_rejected(self):
+        alias=self.root.parent/"alias"
+        alias.symlink_to(self.root.parent,target_is_directory=True)
+        with self.assertRaisesRegex(ValueError,"canonical batch path"):
+            audit(alias/self.root.name)
+
+    def test_oversized_lock_rejected_before_hashing(self):
+        from unittest.mock import patch
+        p=self.root/"catalog.lock.json"
+        with p.open("wb") as f:
+            f.truncate(16*1024**2+1)
+        with patch("sealed_batch_audit.sha",side_effect=AssertionError("must not hash")):
+            with self.assertRaisesRegex(ValueError,"Oversized sealed catalog"):
+                audit(self.root)
