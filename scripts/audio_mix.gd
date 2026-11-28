@@ -69,7 +69,7 @@ static func set_exterior_cutoff(hz: float) -> void:
 	for bus in [OUTSIDE_BEDS, OUTSIDE_EFFECTS]:
 		var index := AudioServer.get_bus_index(bus)
 		var filter := AudioServer.get_bus_effect(index, 0) as AudioEffectLowPassFilter
-		if filter != null:
+		if filter != null and filter.cutoff_hz != hz:
 			filter.cutoff_hz = hz
 
 static func exterior_cutoff() -> float:
