@@ -64,10 +64,10 @@ func _ready() -> void:
 	# The bus receives a separate lower-frequency bed but uses the same cache.
 	var car_loop := CarAudio.sound()
 	var bus_loop := bus_sound()
+	AudioMix.ensure()
 	for index in range(VOICE_LIMIT):
 		var voice := AudioStreamPlayer3D.new()
 		voice.name = "PassingTrafficVoice_%d" % index
-		AudioMix.ensure()
 		voice.bus = AudioMix.OUTSIDE_EFFECTS
 		voice.max_distance = 74.0
 		voice.unit_size = 6.0
@@ -105,8 +105,8 @@ func _candidate_vehicles() -> Array[Dictionary]:
 		var bus: bool = bool(actor.get("buses"))
 		if bus and float(actor.get("dwell_remaining")) > 0.05:
 			continue
-		var gap := Vector2(actor.global_position.x - _listener.x,
-			actor.global_position.z - _listener.z).length()
+		var at := actor.global_position
+		var gap := Vector2(at.x - _listener.x, at.z - _listener.z).length()
 		if gap > KEEP_DISTANCE:
 			continue
 		matches.append({
@@ -175,14 +175,21 @@ func _process(delta: float) -> void:
 	for index in range(_owners.size()):
 		var source: Node3D = _owners[index]
 		var voice: AudioStreamPlayer3D = _voices[index]
+		# A vacant, silent slot has no envelope or emitter state to advance.
+		# Keep the periodic acquisition path above and retire stale pooled IDs.
+		if not is_instance_valid(source) and _owner_ids[index].is_empty() and not voice.playing and voice.volume_db == -80.0:
+			continue
 		if _retiring[index] or not _same_vehicle(index):
 			voice.volume_db = move_toward(voice.volume_db, -80.0, delta * 94.0)
 			if voice.volume_db < -72.0:
-				voice.stop()
+				if voice.playing:
+					voice.stop()
 				_owners[index] = null
 				_owner_ids[index] = ""
 			continue
-		voice.global_position = source.global_position + Vector3(0.0, 0.55, 0.0)
+		var position := source.global_position + Vector3(0.0, 0.55, 0.0)
+		if voice.global_position != position:
+			voice.global_position = position
 		var speed := absf(float(source.get("speed")))
 		var bus: bool = bool(source.get("buses"))
 		var moving := speed >= MIN_SPEED and (not bus or float(source.get("dwell_remaining")) <= 0.05)

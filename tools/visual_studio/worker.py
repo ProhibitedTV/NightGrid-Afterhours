@@ -10,6 +10,7 @@ import time
 import traceback
 import types
 from batch import HOME, digest, verified, write_json, guard_storage
+from prompts import positive, NEGATIVE
 
 IMAGE_MODEL = "stabilityai/stable-diffusion-xl-base-1.0"
 MESH_MODEL = "stabilityai/TripoSR"
@@ -38,15 +39,8 @@ def image_backend():
     pipe.enable_model_cpu_offload()
     pipe.enable_vae_slicing()
     def generate(job, folder):
-        if job["kind"] == "prop":
-            prompt = ("Photoreal industrial product catalog photograph of a single original "
-                + job["subject"] + ", believable contemporary near-future Morrow Bay design, "
-                "functional engineering, physically plausible detail, entire object centered, "
-                "three quarter view, isolated on uniform neutral gray studio backdrop, diffuse light, no shadows on background, no lettering")
-        else:
-            prompt = ("Photoreal flat orthographic material reference of " + job["subject"] +
-                ", uniform diffuse illumination, surface fills entire square, realistic fine detail, no perspective, no objects, no lettering, no directional shadows")
-        image = pipe(prompt, negative_prompt="cartoon, illustration, logo, watermark, text, multiple objects, cropped, dramatic shadows, blurry, deformed",
+        prompt = positive(job)
+        image = pipe(prompt, negative_prompt=NEGATIVE,
                      width=768, height=768, num_inference_steps=28, guidance_scale=6.5,
                      generator=torch.Generator(device="cpu").manual_seed(job["seed"])).images[0]
         tmp = folder / "concept.tmp.png"

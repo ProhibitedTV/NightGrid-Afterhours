@@ -38,7 +38,38 @@ func _geometry_signature(chunk: Node3D) -> Dictionary:
 			pending.append(child)
 	return result
 
+func _frame_counters_match(city: Node3D) -> bool:
+	var full: Dictionary = city.call("get_streaming_stats")
+	var light: Dictionary = city.call("get_frame_streaming_stats")
+	var required := ["loaded_blocks", "loads", "pending_blocks", "staging_blocks", "stage_steps", "total_build_usec", "last_build_usec", "peak_build_usec", "occupied_collision_fallback_stages"]
+	if light.size() != required.size() or not full.has("loaded_buildings") or light.has("loaded_buildings"):
+		return false
+	for key in required:
+		if not light.has(key) or not full.has(key) or light[key] != full[key]:
+			return false
+	return true
+
+func _check_profile_cache() -> bool:
+	var fixture := preload("res://scripts/city_details.gd").new()
+	fixture.call("set_world_seed", 123)
+	var first: Dictionary = fixture.call("_block_lot_profile", 0, -3, 0)
+	var expected := WorldPlan.lot_profile(0, -3, 0)
+	var valid: bool = first == expected and first.is_read_only() and is_same(first, fixture.call("_block_lot_profile", 0, -3, 0))
+	fixture.call("set_world_seed", 456)
+	var second: Dictionary = fixture.call("_block_lot_profile", 0, -3, 0)
+	valid = valid and second == expected and is_same(first, second)
+	var manifest := WorldPlan.build_manifest(456)
+	manifest["blocks"]["0,-3"][0]["height"] = 73.0
+	fixture.call("set_world_manifest", manifest)
+	var saved: Dictionary = fixture.call("_block_lot_profile", 0, -3, 0)
+	valid = valid and saved == expected and saved.is_read_only() and is_same(first, saved)
+	fixture.free()
+	return valid
+
 func _verify() -> void:
+	if not _check_profile_cache():
+		_fail("Lot descriptor cache broke saved precedence, fallback, identity or invalidation")
+		return
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	if packed == null:
 		_fail("Playable scene unavailable")
@@ -63,6 +94,9 @@ func _verify() -> void:
 
 	# First of the staged tasks must create two real physical building shells,
 	# while leaving both expensive façades and all batched details uncommitted.
+	if not _frame_counters_match(city):
+		_fail("Lightweight frame counters differ before staging")
+		return
 	var before: Dictionary = city.call("get_streaming_stats")
 	if bool(city.call("_run_build_stage", block)):
 		_fail("First stage incorrectly completed an entire neighborhood block")
@@ -93,6 +127,9 @@ func _verify() -> void:
 	if int(early_geometry["doors"]) != 2 or int(early_geometry["collision_shapes"]) < 40:
 		_fail("Stage zero lacks entrance and furnished physical room collision")
 		return
+	if not _frame_counters_match(city):
+		_fail("Lightweight frame counters differ during partial staging")
+		return
 	var after_first: Dictionary = city.call("get_streaming_stats")
 	if int(after_first["stage_steps"]) != int(before["stage_steps"]) + 1 or int(after_first["loads"]) != int(before["loads"]):
 		_fail("One stage advanced multiple completed chunk builds")
@@ -118,6 +155,7 @@ func _verify() -> void:
 	if original != partial:
 		_fail("A forced arrival duplicated the staged colliders instead of completing them")
 		return
+	var cached_profile: Dictionary = city.call("_block_lot_profile", block.x, block.y, 0)
 	var before_reload := _geometry_signature(original)
 	if int(before_reload["solid"]) != 2 or int(before_reload["doors"]) != 2 or int(before_reload["collision_shapes"]) < int(early_geometry["collision_shapes"]) or int(before_reload["dumpsters"]) != 1 or int(before_reload["instances"]) < 40:
 		_fail("Completed staged lot lost its solid buildings, alley dumpster or visual material batches: " + str(before_reload))
@@ -136,6 +174,12 @@ func _verify() -> void:
 		return
 	city.call("set_focus", Vector3(203.0, 0.0, 87.0))
 	var recreated: Node3D = (city.get("_loaded") as Dictionary)[block]
+	if not _frame_counters_match(city):
+		_fail("Lightweight frame counters differ after unloading and reloading")
+		return
+	if not is_same(cached_profile, city.call("_block_lot_profile", block.x, block.y, 0)):
+		_fail("Unloading a chunk discarded its immutable lot descriptor")
+		return
 	var after_reload := _geometry_signature(recreated)
 	if before_reload != after_reload:
 		_fail("Seeded geometry changed when a staged block was reloaded: %s vs %s" % [before_reload, after_reload])

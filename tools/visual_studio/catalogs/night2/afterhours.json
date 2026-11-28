@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "batch": "visual-night2-afterhours",
+  "variants": 2,
+  "assets": [
+    {
+      "id": "night2-afterhours.stage-road-case",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "closed reinforced touring equipment flight case"
+    },
+    {
+      "id": "night2-afterhours.stage-rack-case",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "portable touring audio rack case"
+    },
+    {
+      "id": "night2-afterhours.stage-cable-snake",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "coiled stage audio multicore cable with breakout box"
+    },
+    {
+      "id": "night2-afterhours.stage-drum-riser",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "modular low stage drum platform"
+    },
+    {
+      "id": "night2-afterhours.stage-lighting-clamp",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "stage lighting truss clamp"
+    },
+    {
+      "id": "night2-afterhours.stage-led-par",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "compact stage LED par can luminaire"
+    },
+    {
+      "id": "night2-afterhours.stage-microphone-boom",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "adjustable microphone boom stand"
+    },
+    {
+      "id": "night2-afterhours.stage-drum-throne",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "round padded adjustable drummer seat"
+    },
+    {
+      "id": "night2-afterhours.studio-nearfield-monitor",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "single studio nearfield loudspeaker"
+    },
+    {
+      "id": "night2-afterhours.studio-mic-pop-filter",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "studio microphone pop shield and flexible arm"
+    },
+    {
+      "id": "night2-afterhours.studio-headphone-distribution",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "desktop headphone distribution amplifier"
+    },
+    {
+      "id": "night2-afterhours.studio-acoustic-diffuser",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "wooden quadratic acoustic diffuser panel"
+    },
+    {
+      "id": "night2-afterhours.studio-patchbay",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "rack mount audio patchbay"
+    },
+    {
+      "id": "night2-afterhours.studio-reel-to-reel",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "unbranded reel to reel tape recorder"
+    },
+    {
+      "id": "night2-afterhours.club-velvet-rope",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "portable velvet rope stanchion"
+    },
+    {
+      "id": "night2-afterhours.club-coat-check-rack",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "commercial cloakroom garment rack"
+    },
+    {
+      "id": "night2-afterhours.club-bottle-speed-rail",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "stainless bar bottle speed rail"
+    },
+    {
+      "id": "night2-afterhours.club-ice-well",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "recessed bar ice well with lid"
+    },
+    {
+      "id": "night2-afterhours.arcade-cabinet-service-door",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "vented metal arcade cabinet service door"
+    },
+    {
+      "id": "night2-afterhours.arcade-ticket-dispenser",
+      "kind": "prop",
+      "group": "afterhours",
+      "subject": "countertop arcade ticket counting machine"
+    },
+    {
+      "id": "material.black-stage-plywood",
+      "kind": "material",
+      "group": "material",
+      "subject": "scuffed matte black stage plywood"
+    },
+    {
+      "id": "material.studio-perforated-wood",
+      "kind": "material",
+      "group": "material",
+      "subject": "perforated timber acoustic panel surface"
+    },
+    {
+      "id": "material.burgundy-velvet-upholstery",
+      "kind": "material",
+      "group": "material",
+      "subject": "deep burgundy velvet upholstery"
+    },
+    {
+      "id": "material.club-mosaic-tile",
+      "kind": "material",
+      "group": "material",
+      "subject": "dark small mosaic ceramic tiles"
+    }
+  ]
+}

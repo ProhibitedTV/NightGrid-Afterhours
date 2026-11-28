@@ -130,6 +130,23 @@ func _verify() -> void:
 	if int(soundfield.call("get_stats")["active_voices"]) != 0:
 		_fail("Remote vehicles still consume audible voices")
 		return
+	# Vacant slots must stay silent over repeated frames and still acquire
+	# a nearby moving source on the ordinary refresh cadence.
+	var idle_reassignments: int = soundfield.call("get_stats")["reassignments"]
+	for tick in range(60):
+		soundfield.call("_process", 1.0 / 60.0)
+	for i in range(voices.size()):
+		if owners[i] != null or voices[i].playing or voices[i].volume_db != -80.0:
+			_fail("Vacant traffic voice changed settled state")
+			return
+	if int(soundfield.call("get_stats")["reassignments"]) != idle_reassignments:
+		_fail("Vacant traffic voice churned assignments")
+		return
+	soundfield.call("update_listener", point, false, false, 0.7)
+	soundfield.call("_process", 0.2)
+	if int(soundfield.call("get_stats")["active_voices"]) != 5:
+		_fail("Idle traffic audio failed to reacquire moving fleet")
+		return
 	# Changing saved SFX volume should be routed through WorldAudio and
 	# applied to street emitters on the following listener update.
 	director.call("set_preferences", 0.65, 0.0)
