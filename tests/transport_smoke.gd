@@ -61,6 +61,34 @@ func _check_signal_grid(signals: Node3D) -> bool:
 			return false
 	return true
 
+func _check_signal_visual_phases(signals: Node3D) -> bool:
+	var groups: Dictionary = signals.get("_phase_groups")
+	if groups.size() != 34:
+		return false
+	var lamps: Dictionary = signals.get("_lamps")
+	# Include backward jumps (save/clock changes), wrap and repeated refresh.
+	# Verify all heads and every lens, including the two dark lenses.
+	for time in [0.0, 30.0, 34.0, 36.0, 66.0, 70.0, 71.99, 0.0, 0.0, 12.5]:
+		signals.set("elapsed", time)
+		signals.call("_refresh")
+		for ix in range(-4, 5):
+			for iz in range(-4, 5):
+				if ix == 0 and iz == 0:
+					continue
+				for side in [-1, 1]:
+					var mast := signals.get_node("SignalMast_%d_%d_%d" % [ix, iz, side])
+					for axis in ["NS", "EW"]:
+						var head := mast.get_node(axis)
+						if head.get_child_count() != 4:
+							return false
+						var phase: String = signals.call("phase_at", ix, iz, axis)
+						for index in range(3):
+							var color_name: String = ["RED", "YELLOW", "GREEN"][index]
+							var lens := head.get_child(index + 1) as MeshInstance3D
+							if lens == null or lens.material_override != lamps[color_name if color_name == phase else "OFF"]:
+								return false
+	return true
+
 func _check() -> void:
 	var scene: PackedScene = load("res://scenes/main.tscn")
 	if scene == null:
@@ -167,6 +195,9 @@ func _check() -> void:
 	rail.call("_sync_train_visual")
 	if not _check_signal_grid(signals):
 		_fail("Citywide signal mounting, phase separation or approach speed regression")
+		return
+	if not _check_signal_visual_phases(signals):
+		_fail("Shared signal phase visual parity regression")
 		return
 	for step in range(72):
 		signals.set("elapsed", float(step))
