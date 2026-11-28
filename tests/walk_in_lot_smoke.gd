@@ -8,7 +8,33 @@ func check(ok: bool, label: String) -> bool:
 		push_error("WALK_IN_LOT: "+label)
 		quit(1)
 	return ok
+func _check_interior_upload() -> bool:
+	var material := StandardMaterial3D.new()
+	var baseline := Lot.new()
+	var candidate := Lot.new()
+	baseline.set("_bulk_interior_upload", false)
+	candidate.set("_bulk_interior_upload", true)
+	for fixture: Node3D in [baseline, candidate]:
+		# Include nonuniform, rotated fixtures on each floor, in real lot-local coordinates.
+		fixture.call("_visual", "Furnishing", Vector3(-3, 1, 2), Vector3(2, .4, .8), material, .35)
+		fixture.call("_visual", "Worktop", Vector3(2, 2, 5), Vector3(.6, .2, 1.2), material)
+		fixture.call("_visual", "UpperFixture", Vector3(1, 5, 3), Vector3(.8, .2, 2), material, -.2)
+		fixture.call("_flush_interior_visuals")
+	var valid: bool = baseline.call("get_interior_batch_stats") == candidate.call("get_interior_batch_stats") and baseline.get_child_count() == 2 and candidate.get_child_count() == 2
+	if valid:
+		for i in range(2):
+			var a := baseline.get_child(i) as MultiMeshInstance3D
+			var b := candidate.get_child(i) as MultiMeshInstance3D
+			valid = valid and a.multimesh.instance_count == b.multimesh.instance_count and a.material_override == b.material_override and a.visibility_range_end == b.visibility_range_end and a.visibility_range_end_margin == b.visibility_range_end_margin and a.cast_shadow == b.cast_shadow
+			if DisplayServer.get_name() != "headless":
+				valid = valid and a.multimesh.buffer == b.multimesh.buffer and a.multimesh.get_aabb() == b.multimesh.get_aabb()
+	baseline.free()
+	candidate.free()
+	return valid
+
 func _verify() -> void:
+	if not check(_check_interior_upload(), "scalar and bulk interior submission parity"):
+		return
 	var expanded_catalog=preload("res://scripts/wardrobe_catalog.gd")
 	var expanded_store=preload("res://scripts/clothing_store.gd")
 	var sold:Dictionary={}
