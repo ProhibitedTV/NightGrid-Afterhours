@@ -33,6 +33,12 @@ def report(rows,tokenizers):
             "subjects":len(by_asset),"truncated_subjects":sum(any(x["truncated"] for x in r["encoders"].values()) for r in by_asset.values()),
             "negative":negative,"rows":list(by_asset.values())}
 
+def load_tokenizers(factory_home,revision,loader):
+    cache=factory_home/"hf/hub"
+    return {name:loader(MODEL,subfolder=name,revision=revision,
+                        cache_dir=str(cache),local_files_only=True)
+            for name in ("tokenizer","tokenizer_2")}
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--factory-home",type=Path,default=HOME)
@@ -43,8 +49,7 @@ def main():
         raise ValueError("Invalid pinned model revision")
     # Import only the tokenizer; never load the diffusion pipeline or weights.
     from transformers import CLIPTokenizer
-    tokenizers={name:CLIPTokenizer.from_pretrained(MODEL,subfolder=name,
-                revision=revision,local_files_only=True) for name in ("tokenizer","tokenizer_2")}
+    tokenizers=load_tokenizers(a.factory_home,revision,CLIPTokenizer.from_pretrained)
     result=report(jobs(),tokenizers)
     result["model"]=MODEL
     result["revision"]=revision

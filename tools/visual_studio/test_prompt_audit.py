@@ -1,5 +1,7 @@
 import unittest
-from prompt_audit import inspect_text,report
+from prompt_audit import inspect_text,report,load_tokenizers,MODEL
+from pathlib import Path
+from unittest.mock import Mock
 from prompts import positive,NEGATIVE
 
 class Tokenizer:
@@ -29,3 +31,12 @@ class PromptTests(unittest.TestCase):
         self.assertEqual(positive({"kind":"prop","subject":"desk lamp"}),"Photoreal industrial product catalog photograph of a single original desk lamp, believable contemporary near-future Morrow Bay design, functional engineering, physically plausible detail, entire object centered, three quarter view, isolated on uniform neutral gray studio backdrop, diffuse light, no shadows on background, no lettering")
         self.assertEqual(positive({"kind":"material","subject":"stone"}),"Photoreal flat orthographic material reference of stone, uniform diffuse illumination, surface fills entire square, realistic fine detail, no perspective, no objects, no lettering, no directional shadows")
         self.assertEqual(NEGATIVE,"cartoon, illustration, logo, watermark, text, multiple objects, cropped, dramatic shadows, blurry, deformed")
+
+    def test_selected_factory_cache_used_for_both_tokenizers(self):
+        loader=Mock(side_effect=["first","second"])
+        root=Path("/custom/factory")
+        revision="a"*40
+        self.assertEqual(load_tokenizers(root,revision,loader),{"tokenizer":"first","tokenizer_2":"second"})
+        for name,call in zip(("tokenizer","tokenizer_2"),loader.call_args_list):
+            self.assertEqual(call.args,(MODEL,))
+            self.assertEqual(call.kwargs,{"subfolder":name,"revision":revision,"cache_dir":str(root/"hf/hub"),"local_files_only":True})
