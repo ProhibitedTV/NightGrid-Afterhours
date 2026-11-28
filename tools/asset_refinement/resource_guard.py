@@ -10,6 +10,7 @@ import signal
 import subprocess
 import sys
 import time
+import uuid
 from telemetry import snapshot
 
 GIB=1024**3
@@ -55,7 +56,7 @@ def stop(proc, grace):
 
 
 def supervise(command, log, interval=15, min_ssd=25, min_nas=10,
-              max_temp=85, grace=20, require_gpu=False):
+              max_temp=85, grace=20, require_gpu=False, unique_log=False):
     if not command:
         raise ValueError("Missing stage command")
     if not 5<=interval<=300 or not 1<=grace<=120 or not 60<=max_temp<=95 or min_ssd<10 or min_nas<5:
@@ -68,7 +69,10 @@ def supervise(command, log, interval=15, min_ssd=25, min_nas=10,
     try:
         # NAS log is intentionally not reopened after mount loss. This local
         # file is small and bounded by one stage's duration.
+        if unique_log:
+            log = log.with_name(f"{log.stem}-{uuid.uuid4().hex}{log.suffix}")
         with log.open("x",encoding="utf-8") as handle:
+            print(f"Resource guard log: {log}",flush=True)
             next_sample=0
             warned_temperature=False
             while True:
@@ -113,6 +117,7 @@ def supervise(command, log, interval=15, min_ssd=25, min_nas=10,
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--log",type=Path,required=True)
+    p.add_argument("--unique-log",action="store_true",help="Append a unique attempt ID to the log filename; preserve old logs")
     p.add_argument("--interval",type=int,default=15)
     p.add_argument("--min-ssd",type=int,default=25)
     p.add_argument("--min-nas",type=int,default=10)
@@ -121,7 +126,7 @@ def main():
     p.add_argument("command",nargs=argparse.REMAINDER)
     a=p.parse_args()
     command=a.command[1:] if a.command[:1]==["--"] else a.command
-    return supervise(command,a.log,a.interval,a.min_ssd,a.min_nas,a.max_temp,require_gpu=a.require_gpu)
+    return supervise(command,a.log,a.interval,a.min_ssd,a.min_nas,a.max_temp,require_gpu=a.require_gpu,unique_log=a.unique_log)
 
 
 if __name__=="__main__":
