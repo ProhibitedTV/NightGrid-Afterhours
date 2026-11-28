@@ -67,6 +67,8 @@ var _statistics := {"buildings": 0, "storefronts": 0, "street_props": 0, "batche
 var _initialized := false
 var world_seed: int = 834726
 var world_manifest: Dictionary = {}
+# City-local immutable lot descriptors, independent of streamed node lifetime.
+var _lot_profile_cache: Dictionary = {}
 const STREAM_RADIUS = 2
 const UNLOAD_RADIUS = 3
 # Preload the approach before a car crosses the next block boundary. A single
@@ -106,11 +108,13 @@ var _server_detail_instances_created := 0
 func set_world_seed(value: int) -> void:
 	assert(not _initialized)
 	world_seed = value
+	_lot_profile_cache.clear()
 
 func set_world_manifest(value: Dictionary) -> void:
 	assert(not _initialized)
 	if WorldPlan.valid_manifest(value):
 		world_manifest = value.duplicate(true)
+		_lot_profile_cache.clear()
 
 func _ready() -> void:
 	# Called from world.gd after attaching this node; never regenerate on reload.
@@ -718,11 +722,22 @@ func _build_block_base(ix: int, iz: int) -> void:
 			_detail(center + Vector3(offset, 0.151, side * 19.3), Vector3(3.3, 0.018, 0.065), Color("747c81"))
 
 func _block_lot_profile(ix: int, iz: int, which: int) -> Dictionary:
-	var profile: Dictionary = WorldPlan.lot_profile(ix, iz, which, world_seed)
+	assert(WorldPlan.is_valid_block(ix, iz) and (which == 0 or which == 1))
+	var key := Vector3i(ix, iz, which)
+	if _lot_profile_cache.has(key):
+		return _lot_profile_cache[key]
+	# Resolve the saved descriptor first: do not parse or construct a seeded
+	# fallback that will immediately be discarded. All building consumers read
+	# scalar descriptor fields; only the private cached copy is made read-only.
 	var blocks: Dictionary = world_manifest.get("blocks", {})
 	var parcel: Variant = blocks.get("%d,%d" % [ix, iz], [])
+	var profile: Dictionary
 	if parcel is Array and parcel.size() == 2:
 		profile = (parcel[which] as Dictionary).duplicate(true)
+	else:
+		profile = WorldPlan.lot_profile(ix, iz, which, world_seed)
+	profile.make_read_only()
+	_lot_profile_cache[key] = profile
 	return profile
 
 func _build_block_shells(ix: int, iz: int) -> void:

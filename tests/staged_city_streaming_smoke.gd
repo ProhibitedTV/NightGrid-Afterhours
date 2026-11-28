@@ -49,7 +49,28 @@ func _frame_counters_match(city: Node3D) -> bool:
 			return false
 	return true
 
+func _check_profile_cache() -> bool:
+	var fixture := preload("res://scripts/city_details.gd").new()
+	fixture.call("set_world_seed", 123)
+	var first: Dictionary = fixture.call("_block_lot_profile", 0, -3, 0)
+	var expected := WorldPlan.lot_profile(0, -3, 0, 123)
+	var valid: bool = first == expected and first.is_read_only() and is_same(first, fixture.call("_block_lot_profile", 0, -3, 0))
+	fixture.call("set_world_seed", 456)
+	var second: Dictionary = fixture.call("_block_lot_profile", 0, -3, 0)
+	valid = valid and second == WorldPlan.lot_profile(0, -3, 0, 456) and not is_same(first, second)
+	var manifest := WorldPlan.build_manifest(456)
+	manifest["blocks"]["0,-3"][0]["height"] = 73.0
+	fixture.call("set_world_manifest", manifest)
+	var saved: Dictionary = fixture.call("_block_lot_profile", 0, -3, 0)
+	manifest["blocks"]["0,-3"][0]["height"] = 74.0
+	valid = valid and float(saved["height"]) == 73.0 and saved.is_read_only() and is_same(saved, fixture.call("_block_lot_profile", 0, -3, 0))
+	fixture.free()
+	return valid
+
 func _verify() -> void:
+	if not _check_profile_cache():
+		_fail("Lot descriptor cache broke saved precedence, fallback, identity or invalidation")
+		return
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	if packed == null:
 		_fail("Playable scene unavailable")
@@ -135,6 +156,7 @@ func _verify() -> void:
 	if original != partial:
 		_fail("A forced arrival duplicated the staged colliders instead of completing them")
 		return
+	var cached_profile: Dictionary = city.call("_block_lot_profile", block.x, block.y, 0)
 	var before_reload := _geometry_signature(original)
 	if int(before_reload["solid"]) != 2 or int(before_reload["doors"]) != 2 or int(before_reload["collision_shapes"]) < int(early_geometry["collision_shapes"]) or int(before_reload["dumpsters"]) != 1 or int(before_reload["instances"]) < 40:
 		_fail("Completed staged lot lost its solid buildings, alley dumpster or visual material batches: " + str(before_reload))
@@ -155,6 +177,9 @@ func _verify() -> void:
 	var recreated: Node3D = (city.get("_loaded") as Dictionary)[block]
 	if not _frame_counters_match(city):
 		_fail("Lightweight frame counters differ after unloading and reloading")
+		return
+	if not is_same(cached_profile, city.call("_block_lot_profile", block.x, block.y, 0)):
+		_fail("Unloading a chunk discarded its immutable lot descriptor")
 		return
 	var after_reload := _geometry_signature(recreated)
 	if before_reload != after_reload:
