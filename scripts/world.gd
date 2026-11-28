@@ -275,6 +275,7 @@ var transit_kind := ""
 var _active_station_lift: Node3D
 var _rail_platform_rider := false
 var _camera_probe := PhysicsShapeQueryParameters3D.new()
+var _camera_ray := PhysicsRayQueryParameters3D.new()
 var session: Node
 var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
@@ -311,6 +312,7 @@ func _ready() -> void:
 	_camera_probe.shape = clearance_ball
 	_camera_probe.margin = 0.02
 	_camera_probe.collision_mask = 1
+	_camera_ray.collision_mask = 1
 	GameInput.install()
 	AudioMix.ensure()
 	session = get_node("/root/GameSession")
@@ -1920,8 +1922,12 @@ func _camera_clearance(focus: Vector3, target: Vector3) -> Vector3:
 		return focus + motion * clearance[0]
 	# A sweep ignores a collider overlapping its starting volume. Check
 	# the centreline so an avatar tight against a wall cannot orbit through it.
-	var ray := PhysicsRayQueryParameters3D.create(focus, target, 1, ignored)
-	var obstruction := space.intersect_ray(ray)
+	# Reuse the query object just like the sphere sweep; rebuild all dynamic
+	# input on each fallback so teleports and vehicle changes cannot retain RIDs.
+	_camera_ray.from = focus
+	_camera_ray.to = target
+	_camera_ray.exclude = ignored
+	var obstruction := space.intersect_ray(_camera_ray)
 	if obstruction.is_empty():
 		return target
 	var hit: Vector3 = obstruction["position"]
