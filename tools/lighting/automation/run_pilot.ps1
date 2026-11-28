@@ -50,6 +50,11 @@ function Run-Guarded([string]$Name,[string]$Arguments) {
         $proc.WaitForExit()
         $code = $proc.ExitCode
         if ($null -eq $code) { throw "$Name exited but its exit code is unavailable; inspect logs" }
+        if ($Name -eq 'capture' -and $code -eq 42) {
+            Assert-Resources
+            Write-Host 'Native lighting quality rejected; keeping the isolated candidate for diagnosis'
+            exit 42
+        }
         if ($code -ne 0) { throw "$Name failed: $code" }
         Write-Host "$Name completed (exit $code)"
     } finally {
