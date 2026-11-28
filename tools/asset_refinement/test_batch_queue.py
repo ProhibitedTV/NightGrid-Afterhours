@@ -52,7 +52,7 @@ class QueueTests(unittest.TestCase):
                 candidate=batch_root/ident
                 candidate.mkdir(parents=True)
                 (batch_root/"latest.json").write_text(json.dumps({"id":ident}))
-                factory={"id":ident,"status":"running","started":"2000-01-01T00:00:00+00:00",
+                factory={"id":ident,"mode":"full","status":"running","started":"2000-01-01T00:00:00+00:00",
                          "stages":{"generation":{"status":"running"}}}
                 (candidate/"run.json").write_text(json.dumps(factory))
                 self.assertNotIn("stages",status(manifest,ledger)["entries"][0])
@@ -68,3 +68,31 @@ class QueueTests(unittest.TestCase):
             manifest.write_text(json.dumps(data))
             with self.assertRaises(ValueError):
                 status(manifest,ledger)
+
+    def test_retry_clears_terminal_fields_and_reads_legacy_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            manifest=root/"queue.json"
+            manifest.write_text(json.dumps({"schema":1,"id":"fixture","batches":[{"batch":"visual-001"}]}))
+            ledger=root/"FactoryQueues"
+            self.assertEqual(run(manifest,ledger,root/"launcher",lambda *a,**k: SimpleNamespace(returncode=7)),7)
+            self.assertEqual(status(manifest,ledger)["entries"][0]["exit_code"],7)
+            def retry(args,env):
+                path=ledger/"fixture.json"
+                state=json.loads(path.read_text())
+                entry=state["entries"]["visual-001"]
+                self.assertEqual(entry["attempts"],2)
+                self.assertNotIn("finished",entry)
+                self.assertNotIn("exit_code",entry)
+                # Simulate an older dispatcher which retained terminal fields.
+                entry.update(finished="2000-01-01T00:00:00+00:00",exit_code=7)
+                path.write_text(json.dumps(state))
+                before=path.read_bytes()
+                item=status(manifest,ledger)["entries"][0]
+                self.assertEqual(item["status"],"running")
+                self.assertNotIn("finished",item)
+                self.assertNotIn("exit_code",item)
+                self.assertEqual(path.read_bytes(),before)
+                return SimpleNamespace(returncode=0)
+            self.assertEqual(run(manifest,ledger,root/"launcher",retry),0)
+            self.assertEqual(status(manifest,ledger)["entries"][0]["exit_code"],0)

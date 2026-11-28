@@ -74,6 +74,9 @@ def run(path,root,launcher,invoke=subprocess.run):
             env.pop("ANUBIS_VISUAL_CATALOG",None)
             if row["catalog"]:
                 env["ANUBIS_VISUAL_CATALOG"]=row["catalog"]
+            # A retry has no terminal outcome until this invocation returns.
+            entry.pop("finished",None)
+            entry.pop("exit_code",None)
             entry.update(status="running",started=now(),attempts=entry["attempts"]+1)
             atomic(state_path,state)
             print("Queue batch:",batch,flush=True)
@@ -111,8 +114,13 @@ def status(path,root):
         entry=state["entries"][batch]
         if entry["status"] not in ("pending","running","completed","failed","interrupted"):
             raise ValueError("Invalid queue entry status")
-        item={"batch":batch,**{k:entry[k] for k in
-              ("status","attempts","started","finished","exit_code") if k in entry}}
+        # Old dispatchers retained terminal fields from earlier attempts.
+        # Keep compatibility with their live ledgers without reporting them
+        # as the current attempt outcome.
+        keys=("status","attempts","started")
+        if entry["status"] in ("completed","failed","interrupted"):
+            keys+=("finished","exit_code")
+        item={"batch":batch,**{k:entry[k] for k in keys if k in entry}}
         if entry["status"]=="running":
             # The previous attempt's latest pointer can survive until the new
             # factory process starts. Never attribute its stages to this attempt.
@@ -128,7 +136,7 @@ def status(path,root):
                 factory=json.loads((run_dir/"run.json").read_text(encoding="utf-8"))
                 if factory["id"]!=run_id:
                     raise ValueError("Factory run identity mismatch")
-                if factory["started"]>=entry["started"]:
+                if factory["started"]>=entry["started"] and factory.get("mode")==row["mode"]:
                     item["factory_run"]=run_id
                     item["factory_status"]=factory["status"]
                     item["stages"]={name:factory["stages"][name]["status"]
