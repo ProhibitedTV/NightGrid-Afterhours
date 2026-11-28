@@ -13,6 +13,8 @@ const MAX_LATERAL_OFFSET = 0.6
 const SIDEWALK_RENDER_TOP = 0.14
 var _slots: Array[CharacterBody3D] = []
 var _leases: Dictionary = {}
+var _live_rid_snapshot: Array[RID] = []
+var _live_rids_dirty := true
 var _visuals: Array[Node3D] = []
 var _model_count := 1
 const MAX_INCIDENT_RADIUS = 24.0
@@ -125,6 +127,7 @@ func activate(population, id: String, ground_y: float, allowed: Callable) -> boo
 			"alert_facing":Vector3.ZERO,"alert_cooldown":0.0,"retreat":0.0,
 			"bark_index":posmod(id.hash(),3),"bark_cooldown":0.0,
 			"context":"","context_ttl":0.0,"context_cooldown":0.0}
+		_live_rids_dirty = true
 		body.collision_layer = 1
 		body.collision_mask = 1
 		body.process_mode = Node.PROCESS_MODE_INHERIT
@@ -331,11 +334,21 @@ func socialize_nearby(space: PhysicsDirectSpaceState3D) -> void:
 				lease["social_cooldown"] = 18.0
 			return
 
+## Read-only membership snapshot: stable across movement, replaced on lease
+## transitions. Retained readers never observe a later mutation.
+func live_body_rid_snapshot() -> Array[RID]:
+	if _live_rids_dirty:
+		var next: Array[RID] = []
+		for id in _leases:
+			next.append(_slots[int(_leases[id]["slot"])].get_rid())
+		next.make_read_only()
+		_live_rid_snapshot = next
+		_live_rids_dirty = false
+	return _live_rid_snapshot
+
+## Preserve the independent mutable copy contract for other callers.
 func live_body_rids() -> Array[RID]:
-	var result: Array[RID] = []
-	for lease in _leases.values():
-		result.append(_slots[int(lease["slot"])].get_rid())
-	return result
+	return live_body_rid_snapshot().duplicate()
 
 func witness_candidates(target: Vector3, camera: Camera3D) -> Array[Dictionary]:
 	var candidates: Array[Dictionary] = []
@@ -367,6 +380,7 @@ func recycle(population, id: String, hidden: Callable) -> bool:
 	if not bool(hidden.call(body.global_position)) or not population.capture_live(id,body.global_position,lease["heading"]):
 		return false
 	_leases.erase(id)
+	_live_rids_dirty = true
 	body.velocity = Vector3.ZERO
 	body.collision_layer = 0
 	body.collision_mask = 0
@@ -388,6 +402,7 @@ func disable_all() -> void:
 		body.hide()
 		body.process_mode = Node.PROCESS_MODE_DISABLED
 	_leases.clear()
+	_live_rids_dirty = true
 
 func capture_active(population) -> bool:
 	var ok := true

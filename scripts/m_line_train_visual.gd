@@ -22,6 +22,8 @@ var _cab_lights: Array[Dictionary] = []
 var _headlight_spots: Array[SpotLight3D] = []
 var _destination_labels: Array[Label3D] = []
 var _destination_text := ""
+var _leading_marker: StandardMaterial3D
+var _trailing_marker: StandardMaterial3D
 var _rolling_audio: AudioStreamPlayer3D
 var _arrival_audio: AudioStreamPlayer3D
 var _previously_stopped := true
@@ -41,6 +43,8 @@ func _ready() -> void:
 		_build_car(float(center))
 	_build_connection()
 	_build_cabs()
+	_leading_marker = _surface("EMISSION", Color("e2ffeb"))
+	_trailing_marker = _surface("EMISSION", Color("ff5269"))
 	_initialize_audio()
 	set_operational_state(1, 0.0, true)
 
@@ -52,9 +56,13 @@ func set_operational_state(travel_direction: int, velocity: float, stopped_at_st
 	for lamp in _cab_lights:
 		var leading: bool = int(lamp["end"]) == _last_direction
 		var light_node: MeshInstance3D = lamp["mesh"]
-		light_node.material_override = _surface("EMISSION", Color("e2ffeb") if leading else Color("ff5269"))
+		var material := _leading_marker if leading else _trailing_marker
+		if light_node.material_override != material:
+			light_node.material_override = material
 	for spot in _headlight_spots:
-		spot.visible = _speed > 0.5 and int(spot.get_meta("end")) == _last_direction
+		var lit := _speed > 0.5 and int(spot.get_meta("end")) == _last_direction
+		if spot.visible != lit:
+			spot.visible = lit
 	if _stopped and not _previously_stopped:
 		_arrival_pending = true
 	_previously_stopped = _stopped
@@ -94,7 +102,7 @@ func _process(delta: float) -> void:
 		var roll_db := lerpf(-36.0, -13.0, clampf(_speed / 17.0, 0.0, 1.0)) if rolling else -80.0
 		_rolling_audio.volume_db = move_toward(_rolling_audio.volume_db, roll_db, delta * 94.0)
 		_rolling_audio.pitch_scale = clampf(0.64 + 0.038 * _speed, 0.67, 1.28)
-		if not rolling and _rolling_audio.volume_db <= -75.0:
+		if not rolling and _rolling_audio.volume_db <= -75.0 and _rolling_audio.playing:
 			_rolling_audio.stop()
 	if _arrival_pending:
 		_arrival_pending = false
@@ -105,7 +113,12 @@ func _process(delta: float) -> void:
 	_door_fraction = move_toward(_door_fraction, target, delta * 2.4)
 	for door in _doors:
 		var panel: Node3D = door["node"]
-		panel.position.x = float(door["center"]) + float(door["half"]) * 0.66 * _door_fraction
+		# Convert through Vector3 before comparison: its components have the
+		# same storage precision as Node3D.position, unlike a scalar float.
+		var position := panel.position
+		var desired := Vector3(float(door["center"]) + float(door["half"]) * 0.66 * _door_fraction, position.y, position.z)
+		if position != desired:
+			panel.position = desired
 
 func door_open_fraction() -> float:
 	return _door_fraction

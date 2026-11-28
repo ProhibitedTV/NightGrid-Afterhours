@@ -54,6 +54,10 @@ static func clip_segment(a: Vector2, b: Vector2, radius: float) -> PackedVector2
 	var aa := d.length_squared()
 	if not a.is_finite() or not b.is_finite() or not is_finite(radius) or radius <= 0.0 or aa < 0.000001:
 		return PackedVector2Array()
+	# Reject segments wholly beyond one side of the bounding square before
+	# solving the circle quadratic. Tangencies remain governed by the solver.
+	if (a.x > radius and b.x > radius) or (a.x < -radius and b.x < -radius) or (a.y > radius and b.y > radius) or (a.y < -radius and b.y < -radius):
+		return PackedVector2Array()
 	var bb := 2.0 * a.dot(d)
 	var cc := a.length_squared() - radius * radius
 	var disc := bb * bb - 4.0 * aa * cc
@@ -118,7 +122,7 @@ func _draw() -> void:
 	if _office_mode:
 		_draw_office()
 	elif is_instance_valid(world_node):
-		var state: Dictionary = world_node.call("get_map_state")
+		var state: Dictionary = world_node.call("get_radar_state")
 		_origin = state["player"]
 		var extent: float = float(Plan.GRID_RADIUS) * Plan.BLOCK_SIZE
 		for i in range(-Plan.GRID_RADIUS, Plan.GRID_RADIUS + 1):

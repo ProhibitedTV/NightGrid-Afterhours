@@ -58,6 +58,10 @@ func _verify() -> void:
 		full[a.ids()[i]]=focus
 	if not _check(a.plan_changes(focus,focus,0.0,false,full,empty,allow,allow)["activate"].is_empty(),"active budget"):
 		return
+	full[id] = Vector3(999,1,999)
+	var replacement: Dictionary = a.plan_changes(focus,focus,0.0,false,full,empty,allow,allow)
+	if not _check(replacement["recycle"]==[id] and replacement["activate"].size()<=1,"full pool release preserves admission budget"):
+		return
 	traffic.free()
 	print("LOGICAL_TRAFFIC_SMOKE PASS: deterministic population, phase continuity, JSON, occupancy/visibility, active cap and bounded work")
 	quit(0)

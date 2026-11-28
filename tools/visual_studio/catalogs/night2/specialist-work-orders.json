@@ -1,0 +1,780 @@
+{
+  "schema": 1,
+  "id": "morrow-night2-specialists",
+  "status": "work-orders-only",
+  "architecture": [
+    {
+      "id": "MB-N2-BRICKWATER",
+      "district": "brickwater",
+      "purpose": "Historic industrial conversion and service courtyards",
+      "catalog": "brickwater.json",
+      "architecture_components": [
+        "brick pier",
+        "steel lintel",
+        "tall industrial window bay",
+        "masonry parapet",
+        "sawtooth roof segment",
+        "freight dock opening",
+        "recessed service bay",
+        "workshop clerestory",
+        "party-wall junction",
+        "external stair landing",
+        "roof plant screen",
+        "loading canopy"
+      ],
+      "building_assemblies": [
+        "converted machine shop",
+        "corner repair garage",
+        "small industrial warehouse",
+        "mixed-use brick loft"
+      ],
+      "interior_programs": [
+        "repair workshop",
+        "warehouse loading office",
+        "converted corner shop"
+      ],
+      "status": "survey-and-authoring-required",
+      "acceptance": "Real metre scale and repeatable modular joins, UV/UV2, LODs, native import, collision and clearance, source/license record, matched native visual/performance evidence before promotion."
+    },
+    {
+      "id": "MB-N2-GLASSLINE",
+      "district": "glassline",
+      "purpose": "Corporate futurism, plazas and executive/public interiors",
+      "catalog": "glassline.json",
+      "architecture_components": [
+        "curtain wall vision bay",
+        "opaque spandrel bay",
+        "corner glazing bay",
+        "podium stone pier",
+        "tower setback joint",
+        "lobby entry portal",
+        "slab edge",
+        "plaza stair module",
+        "roof crown screen",
+        "elevator core envelope",
+        "glazed canopy frame",
+        "service yard screen"
+      ],
+      "building_assemblies": [
+        "corporate podium and tower",
+        "compact midrise office",
+        "public-facing technology showroom",
+        "office annex"
+      ],
+      "interior_programs": [
+        "corporate lobby",
+        "executive meeting suite",
+        "public technology showroom"
+      ],
+      "status": "survey-and-authoring-required",
+      "acceptance": "Real metre scale and repeatable modular joins, UV/UV2, LODs, native import, collision and clearance, source/license record, matched native visual/performance evidence before promotion."
+    },
+    {
+      "id": "MB-N2-HORIZON",
+      "district": "horizon",
+      "purpose": "Hillside residential streets and everyday domestic life",
+      "catalog": "horizon.json",
+      "architecture_components": [
+        "bay-window wall",
+        "porch bay",
+        "raised entry stair",
+        "garage frontage",
+        "sloped foundation wall",
+        "retaining-wall segment",
+        "residential cornice",
+        "sash-window bay",
+        "party-wall junction",
+        "balcony bay",
+        "roof dormer",
+        "garden fence section"
+      ],
+      "building_assemblies": [
+        "narrow hillside rowhouse",
+        "duplex",
+        "stepped apartment wing",
+        "neighborhood corner residence"
+      ],
+      "interior_programs": [
+        "small apartment",
+        "residential entry and laundry",
+        "garage and utility room"
+      ],
+      "status": "survey-and-authoring-required",
+      "acceptance": "Real metre scale and repeatable modular joins, UV/UV2, LODs, native import, collision and clearance, source/license record, matched native visual/performance evidence before promotion."
+    },
+    {
+      "id": "MB-N2-NORTH-QUAY",
+      "district": "north-quay",
+      "purpose": "Working waterfront, covered markets and food commerce",
+      "catalog": "north-quay.json",
+      "architecture_components": [
+        "market timber truss",
+        "waterfront masonry pier",
+        "stall frontage",
+        "market service door",
+        "glazed clerestory",
+        "quay retaining edge",
+        "gangway landing",
+        "canopy span",
+        "cold-room envelope",
+        "market roof ridge",
+        "dock canopy post",
+        "public arcade bay"
+      ],
+      "building_assemblies": [
+        "covered market hall",
+        "fish wholesale store",
+        "small waterfront restaurant",
+        "dock service shed"
+      ],
+      "interior_programs": [
+        "market hall and cold storage",
+        "waterfront restaurant"
+      ],
+      "status": "survey-and-authoring-required",
+      "acceptance": "Real metre scale and repeatable modular joins, UV/UV2, LODs, native import, collision and clearance, source/license record, matched native visual/performance evidence before promotion."
+    },
+    {
+      "id": "MB-N2-AFTERHOURS",
+      "district": "afterhours",
+      "purpose": "Music culture, venues, recording and arcade back-of-house",
+      "catalog": "afterhours.json",
+      "architecture_components": [
+        "venue street portal",
+        "acoustic double-door vestibule",
+        "stage proscenium",
+        "backstage partition",
+        "bar service opening",
+        "booth alcove",
+        "recording isolation window",
+        "ceiling rigging bay",
+        "emergency egress opening",
+        "arcade shopfront",
+        "rooftop exhaust screen",
+        "club stair bay"
+      ],
+      "building_assemblies": [
+        "small live music venue",
+        "recording studio",
+        "neighborhood dive bar",
+        "entertainment arcade"
+      ],
+      "interior_programs": [
+        "live venue and backstage"
+      ],
+      "status": "survey-and-authoring-required",
+      "acceptance": "Real metre scale and repeatable modular joins, UV/UV2, LODs, native import, collision and clearance, source/license record, matched native visual/performance evidence before promotion."
+    }
+  ],
+  "vegetation": [
+    {
+      "id": "veg-01",
+      "brief": "coastal live oak specimen",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-02",
+      "brief": "coastal live oak street-pruned",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-03",
+      "brief": "Monterey cypress wind-shaped",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-04",
+      "brief": "Monterey cypress young",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-05",
+      "brief": "California fan palm juvenile",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-06",
+      "brief": "California fan palm mature",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-07",
+      "brief": "date palm compact crown",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-08",
+      "brief": "date palm tall crown",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-09",
+      "brief": "coastal sage shrub",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-10",
+      "brief": "ornamental flax clump",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-11",
+      "brief": "dune grass clump",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    },
+    {
+      "id": "veg-12",
+      "brief": "agave cluster",
+      "disposition": "reuse existing species/mesh where suitable; generate only unmet variants"
+    }
+  ],
+  "sfx": [
+    {
+      "id": "night2.brickwater.sfx-01",
+      "district": "brickwater",
+      "brief": "rolling shutter open"
+    },
+    {
+      "id": "night2.brickwater.sfx-02",
+      "district": "brickwater",
+      "brief": "rolling shutter close"
+    },
+    {
+      "id": "night2.brickwater.sfx-03",
+      "district": "brickwater",
+      "brief": "pallet jack roll"
+    },
+    {
+      "id": "night2.brickwater.sfx-04",
+      "district": "brickwater",
+      "brief": "pallet jack stop"
+    },
+    {
+      "id": "night2.brickwater.sfx-05",
+      "district": "brickwater",
+      "brief": "bench vise turn"
+    },
+    {
+      "id": "night2.brickwater.sfx-06",
+      "district": "brickwater",
+      "brief": "workshop drill press idle"
+    },
+    {
+      "id": "night2.brickwater.sfx-07",
+      "district": "brickwater",
+      "brief": "workshop drill press stop"
+    },
+    {
+      "id": "night2.brickwater.sfx-08",
+      "district": "brickwater",
+      "brief": "steel drawer slide"
+    },
+    {
+      "id": "night2.brickwater.sfx-09",
+      "district": "brickwater",
+      "brief": "freight dock plate settle"
+    },
+    {
+      "id": "night2.brickwater.sfx-10",
+      "district": "brickwater",
+      "brief": "warehouse room tone"
+    },
+    {
+      "id": "night2.brickwater.sfx-11",
+      "district": "brickwater",
+      "brief": "rain on corrugated roof"
+    },
+    {
+      "id": "night2.brickwater.sfx-12",
+      "district": "brickwater",
+      "brief": "shop air compressor cycle"
+    },
+    {
+      "id": "night2.brickwater.sfx-13",
+      "district": "brickwater",
+      "brief": "steel stair footsteps"
+    },
+    {
+      "id": "night2.brickwater.sfx-14",
+      "district": "brickwater",
+      "brief": "wood workshop footsteps"
+    },
+    {
+      "id": "night2.brickwater.sfx-15",
+      "district": "brickwater",
+      "brief": "loading yard ambience"
+    },
+    {
+      "id": "night2.brickwater.sfx-16",
+      "district": "brickwater",
+      "brief": "roof vent hum"
+    },
+    {
+      "id": "night2.glassline.sfx-01",
+      "district": "glassline",
+      "brief": "lobby revolving door"
+    },
+    {
+      "id": "night2.glassline.sfx-02",
+      "district": "glassline",
+      "brief": "lobby door latch"
+    },
+    {
+      "id": "night2.glassline.sfx-03",
+      "district": "glassline",
+      "brief": "visitor kiosk confirm"
+    },
+    {
+      "id": "night2.glassline.sfx-04",
+      "district": "glassline",
+      "brief": "visitor kiosk deny"
+    },
+    {
+      "id": "night2.glassline.sfx-05",
+      "district": "glassline",
+      "brief": "conference room door close"
+    },
+    {
+      "id": "night2.glassline.sfx-06",
+      "district": "glassline",
+      "brief": "conference chair slide"
+    },
+    {
+      "id": "night2.glassline.sfx-07",
+      "district": "glassline",
+      "brief": "office elevator arrival"
+    },
+    {
+      "id": "night2.glassline.sfx-08",
+      "district": "glassline",
+      "brief": "elevator motor room tone"
+    },
+    {
+      "id": "night2.glassline.sfx-09",
+      "district": "glassline",
+      "brief": "atrium fountain loop"
+    },
+    {
+      "id": "night2.glassline.sfx-10",
+      "district": "glassline",
+      "brief": "roof cooling tower loop"
+    },
+    {
+      "id": "night2.glassline.sfx-11",
+      "district": "glassline",
+      "brief": "office ventilation loop"
+    },
+    {
+      "id": "night2.glassline.sfx-12",
+      "district": "glassline",
+      "brief": "glass lobby footsteps"
+    },
+    {
+      "id": "night2.glassline.sfx-13",
+      "district": "glassline",
+      "brief": "polished stone footsteps"
+    },
+    {
+      "id": "night2.glassline.sfx-14",
+      "district": "glassline",
+      "brief": "office booth door"
+    },
+    {
+      "id": "night2.glassline.sfx-15",
+      "district": "glassline",
+      "brief": "plaza wind loop"
+    },
+    {
+      "id": "night2.glassline.sfx-16",
+      "district": "glassline",
+      "brief": "quiet executive office room tone"
+    },
+    {
+      "id": "night2.horizon.sfx-01",
+      "district": "horizon",
+      "brief": "porch timber steps"
+    },
+    {
+      "id": "night2.horizon.sfx-02",
+      "district": "horizon",
+      "brief": "garage motor opening"
+    },
+    {
+      "id": "night2.horizon.sfx-03",
+      "district": "horizon",
+      "brief": "garage motor closing"
+    },
+    {
+      "id": "night2.horizon.sfx-04",
+      "district": "horizon",
+      "brief": "residential door latch"
+    },
+    {
+      "id": "night2.horizon.sfx-05",
+      "district": "horizon",
+      "brief": "doorbell original chime"
+    },
+    {
+      "id": "night2.horizon.sfx-06",
+      "district": "horizon",
+      "brief": "mailbox flap"
+    },
+    {
+      "id": "night2.horizon.sfx-07",
+      "district": "horizon",
+      "brief": "domestic kettle click"
+    },
+    {
+      "id": "night2.horizon.sfx-08",
+      "district": "horizon",
+      "brief": "laundry rack fold"
+    },
+    {
+      "id": "night2.horizon.sfx-09",
+      "district": "horizon",
+      "brief": "residential water pipe hum"
+    },
+    {
+      "id": "night2.horizon.sfx-10",
+      "district": "horizon",
+      "brief": "garden leaves rustle"
+    },
+    {
+      "id": "night2.horizon.sfx-11",
+      "district": "horizon",
+      "brief": "garden hose water"
+    },
+    {
+      "id": "night2.horizon.sfx-12",
+      "district": "horizon",
+      "brief": "residential courtyard ambience"
+    },
+    {
+      "id": "night2.horizon.sfx-13",
+      "district": "horizon",
+      "brief": "hillside wind"
+    },
+    {
+      "id": "night2.horizon.sfx-14",
+      "district": "horizon",
+      "brief": "apartment room tone"
+    },
+    {
+      "id": "night2.horizon.sfx-15",
+      "district": "horizon",
+      "brief": "wheelie bin roll"
+    },
+    {
+      "id": "night2.horizon.sfx-16",
+      "district": "horizon",
+      "brief": "residential stair steps"
+    },
+    {
+      "id": "night2.north-quay.sfx-01",
+      "district": "north-quay",
+      "brief": "dock timber creak"
+    },
+    {
+      "id": "night2.north-quay.sfx-02",
+      "district": "north-quay",
+      "brief": "dock rope tension"
+    },
+    {
+      "id": "night2.north-quay.sfx-03",
+      "district": "north-quay",
+      "brief": "water lapping pier loop"
+    },
+    {
+      "id": "night2.north-quay.sfx-04",
+      "district": "north-quay",
+      "brief": "gangway steel footsteps"
+    },
+    {
+      "id": "night2.north-quay.sfx-05",
+      "district": "north-quay",
+      "brief": "market hall room tone"
+    },
+    {
+      "id": "night2.north-quay.sfx-06",
+      "district": "north-quay",
+      "brief": "cold room compressor loop"
+    },
+    {
+      "id": "night2.north-quay.sfx-07",
+      "district": "north-quay",
+      "brief": "cold room door seal"
+    },
+    {
+      "id": "night2.north-quay.sfx-08",
+      "district": "north-quay",
+      "brief": "market crate set down"
+    },
+    {
+      "id": "night2.north-quay.sfx-09",
+      "district": "north-quay",
+      "brief": "market hand truck wheels"
+    },
+    {
+      "id": "night2.north-quay.sfx-10",
+      "district": "north-quay",
+      "brief": "market scale button"
+    },
+    {
+      "id": "night2.north-quay.sfx-11",
+      "district": "north-quay",
+      "brief": "canvas canopy wind"
+    },
+    {
+      "id": "night2.north-quay.sfx-12",
+      "district": "north-quay",
+      "brief": "market tile footsteps"
+    },
+    {
+      "id": "night2.north-quay.sfx-13",
+      "district": "north-quay",
+      "brief": "shore washdown water"
+    },
+    {
+      "id": "night2.north-quay.sfx-14",
+      "district": "north-quay",
+      "brief": "dock fender creak"
+    },
+    {
+      "id": "night2.north-quay.sfx-15",
+      "district": "north-quay",
+      "brief": "waterfront wind loop"
+    },
+    {
+      "id": "night2.north-quay.sfx-16",
+      "district": "north-quay",
+      "brief": "market stall table fold"
+    },
+    {
+      "id": "night2.afterhours.sfx-01",
+      "district": "afterhours",
+      "brief": "flight case latch"
+    },
+    {
+      "id": "night2.afterhours.sfx-02",
+      "district": "afterhours",
+      "brief": "flight case wheels"
+    },
+    {
+      "id": "night2.afterhours.sfx-03",
+      "district": "afterhours",
+      "brief": "stage cable plug"
+    },
+    {
+      "id": "night2.afterhours.sfx-04",
+      "district": "afterhours",
+      "brief": "mic stand adjust"
+    },
+    {
+      "id": "night2.afterhours.sfx-05",
+      "district": "afterhours",
+      "brief": "drum throne adjust"
+    },
+    {
+      "id": "night2.afterhours.sfx-06",
+      "district": "afterhours",
+      "brief": "stage riser footsteps"
+    },
+    {
+      "id": "night2.afterhours.sfx-07",
+      "district": "afterhours",
+      "brief": "club door muffled room tone"
+    },
+    {
+      "id": "night2.afterhours.sfx-08",
+      "district": "afterhours",
+      "brief": "club empty room tone"
+    },
+    {
+      "id": "night2.afterhours.sfx-09",
+      "district": "afterhours",
+      "brief": "backstage ventilation loop"
+    },
+    {
+      "id": "night2.afterhours.sfx-10",
+      "district": "afterhours",
+      "brief": "bar ice scoop"
+    },
+    {
+      "id": "night2.afterhours.sfx-11",
+      "district": "afterhours",
+      "brief": "bar bottle set down"
+    },
+    {
+      "id": "night2.afterhours.sfx-12",
+      "district": "afterhours",
+      "brief": "studio isolation door"
+    },
+    {
+      "id": "night2.afterhours.sfx-13",
+      "district": "afterhours",
+      "brief": "studio switch click"
+    },
+    {
+      "id": "night2.afterhours.sfx-14",
+      "district": "afterhours",
+      "brief": "arcade service door latch"
+    },
+    {
+      "id": "night2.afterhours.sfx-15",
+      "district": "afterhours",
+      "brief": "arcade ticket counter"
+    },
+    {
+      "id": "night2.afterhours.sfx-16",
+      "district": "afterhours",
+      "brief": "coat check hanger slide"
+    }
+  ],
+  "music": [
+    {
+      "id": "night2.brickwater.cue-01",
+      "district": "brickwater",
+      "brief": "shift change",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.brickwater.cue-02",
+      "district": "brickwater",
+      "brief": "loading yard after dark",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.brickwater.cue-03",
+      "district": "brickwater",
+      "brief": "machine shop sunrise",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.brickwater.cue-04",
+      "district": "brickwater",
+      "brief": "warehouse echoes",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.brickwater.cue-05",
+      "district": "brickwater",
+      "brief": "service alley pulse",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.glassline.cue-01",
+      "district": "glassline",
+      "brief": "atrium arrival",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.glassline.cue-02",
+      "district": "glassline",
+      "brief": "corporate ascent",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.glassline.cue-03",
+      "district": "glassline",
+      "brief": "executive glass",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.glassline.cue-04",
+      "district": "glassline",
+      "brief": "late-night systems",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.glassline.cue-05",
+      "district": "glassline",
+      "brief": "plaza lights",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.horizon.cue-01",
+      "district": "horizon",
+      "brief": "hillside dusk",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.horizon.cue-02",
+      "district": "horizon",
+      "brief": "courtyard morning",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.horizon.cue-03",
+      "district": "horizon",
+      "brief": "last train home",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.horizon.cue-04",
+      "district": "horizon",
+      "brief": "apartment windows",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.horizon.cue-05",
+      "district": "horizon",
+      "brief": "coastal neighborhood",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.north-quay.cue-01",
+      "district": "north-quay",
+      "brief": "market opening",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.north-quay.cue-02",
+      "district": "north-quay",
+      "brief": "tidal fog",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.north-quay.cue-03",
+      "district": "north-quay",
+      "brief": "dockside twilight",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.north-quay.cue-04",
+      "district": "north-quay",
+      "brief": "waterfront departures",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.north-quay.cue-05",
+      "district": "north-quay",
+      "brief": "salt air",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.afterhours.cue-01",
+      "district": "afterhours",
+      "brief": "backstage nerves",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.afterhours.cue-02",
+      "district": "afterhours",
+      "brief": "underground soundcheck",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.afterhours.cue-03",
+      "district": "afterhours",
+      "brief": "last call",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    },
+    {
+      "id": "night2.afterhours.cue-04",
+      "district": "afterhours",
+      "brief": "afterhours closing",
+      "direction": "Original instrumental adaptive cue; district identity, loop/edit points, no artist imitation or samples without clearance"
+    }
+  ],
+  "execution": "Specialist work orders are not executable by current visual queue; local Art Department must turn briefs into pinned worker recipes after reuse audit and survey. Do not auto-dispatch unqualified workers or modify existing game locations."
+}
