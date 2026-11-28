@@ -547,6 +547,8 @@ def main(args):
                    help="Reuse verified cache entries from this prior refine.py SHA-256")
     p.add_argument("--omit-projected-normal", action="append", default=[], metavar="CANDIDATE",
                    help="Explicitly omit projected normals for a candidate with a failed bake")
+    p.add_argument("--quarantine-budget-failure", action="append", default=[], metavar="CANDIDATE",
+                   help="Allow only this exact candidate's reproduced triangle-budget failure to be recorded and withheld")
     opt = p.parse_args(args)
     if (opt.project_normals or opt.bake_ao) and not opt.bake_size:
         p.error("Normal projection and AO require a texture bake size")
@@ -555,7 +557,7 @@ def main(args):
         p.error("Input must exist; output must be a separate sibling or unrelated directory")
     if opt.limit < 0:
         p.error("Limit must be nonnegative")
-    for key in opt.candidate + opt.omit_projected_normal:
+    for key in opt.candidate + opt.omit_projected_normal + opt.quarantine_budget_failure:
         if not KEY.fullmatch(key) or ".." in key or not (src / "candidates" / key).is_dir():
             p.error(f"Unknown candidate ID: {key}")
     if opt.omit_projected_normal and not opt.project_normals:
@@ -571,7 +573,7 @@ def main(args):
         lock.mkdir()
     except FileExistsError:
         p.error("Refinement lock exists; inspect running processes before removing it")
-    failures = attempted = cached = skipped = 0
+    failures = attempted = cached = skipped = quarantined = 0
     try:
         for folder in sorted((src / "candidates").iterdir()):
             if opt.limit and attempted >= opt.limit:
@@ -622,7 +624,20 @@ def main(args):
                 stage = Path(tempfile.mkdtemp(prefix=".stage-", dir=parent))
                 try:
                     print("Refining", folder.name, flush=True)
-                    info = build(folder / "mesh.glb", stage, height, opt.bake_size, project_normals, opt.bake_ao)
+                    try:
+                        info = build(folder / "mesh.glb", stage, height, opt.bake_size, project_normals, opt.bake_ao)
+                    except TriangleBudgetError as exc:
+                        if folder.name not in opt.quarantine_budget_failure:
+                            raise
+                        if source(folder) != hashes:
+                            raise ValueError("Source changed during failed refinement") from exc
+                        record = stage / "quarantine.json"
+                        write(record, {"schema": 1, "candidate": folder.name, "status": "quarantined-budget",
+                                       "settings": settings, "reason": str(exc)})
+                        record.replace(parent / ("quarantine-%d.json" % opt.bake_size))
+                        quarantined += 1
+                        print("QUARANTINED (no refined outputs):", folder.name, str(exc), flush=True)
+                        continue
                     if source(folder) != hashes:
                         raise ValueError("Source changed during refinement")
                     write(stage / "refinement.json", dict(info, signature=signature, settings=settings,
@@ -639,7 +654,7 @@ def main(args):
                 failures += 1
                 print("FAILED:", folder.name, file=sys.stderr)
                 traceback.print_exc()
-        print("Attempted=%d cached=%d incomplete=%d failures=%d" % (attempted, cached, skipped, failures), flush=True)
+        print("Attempted=%d cached=%d incomplete=%d failures=%d quarantined=%d" % (attempted, cached, skipped, failures, quarantined), flush=True)
     finally:
         lock.rmdir()
     return int(bool(failures))
