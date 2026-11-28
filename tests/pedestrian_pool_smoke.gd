@@ -44,11 +44,18 @@ func _verify() -> void:
 		return
 	var body := pool.get_child(0) as CharacterBody3D
 	var instance := body.get_instance_id()
+	var camera_rids := pool.live_body_rid_snapshot()
+	var mutable_copy := pool.live_body_rids()
+	mutable_copy.clear()
+	if not _check(camera_rids.is_read_only() and camera_rids.size()==1 and camera_rids[0]==body.get_rid() and is_same(camera_rids,pool.live_body_rid_snapshot()),"stable read-only camera membership; mutable copy remains independent"):
+		return
 	var before: Vector3 = body.global_position
 	for i in range(30):
 		await physics_frame
 		pool.step(1.0/60.0)
 	if not _check(body.global_position.distance_to(before)>0.15 and body.is_on_floor(),"physics movement and ground contact"):
+		return
+	if not _check(is_same(camera_rids,pool.live_body_rid_snapshot()),"movement does not rebuild camera exclusion membership"):
 		return
 	var satire=preload("res://scripts/street_satire.gd")
 	var seen:Dictionary={}
@@ -161,9 +168,16 @@ func _verify() -> void:
 	var last := body.global_position
 	if not _check(pool.recycle(pop,id,hide) and pool.stats()["active"]==0 and body.collision_layer==0 and not body.visible,"inactive body has no collision or rendering"):
 		return
+	if not _check(pool.live_body_rid_snapshot().is_empty() and camera_rids.size()==1,"recycle replaces snapshot without mutating retained readers"):
+		return
 	if not _check((pop.sample(id)["position"] as Vector3).distance_to(last)<0.5,"live phase preserved"):
 		return
 	if not _check(pool.activate(pop,other,0.0,allow) and body.get_instance_id()==instance,"same physical body reused"):
+		return
+	if not _check(pool.live_body_rid_snapshot().size()==1 and pool.live_body_rid_snapshot()[0]==body.get_rid(),"reacquisition restores exclusion membership"):
+		return
+	pool.disable_all()
+	if not _check(pool.live_body_rid_snapshot().is_empty(),"shutdown clears exclusion membership"):
 		return
 	print("PEDESTRIAN_POOL_SMOKE PASS: guarded activation, bounded leases, grounded motion, hidden recycle and phase handoff")
 	quit(0)

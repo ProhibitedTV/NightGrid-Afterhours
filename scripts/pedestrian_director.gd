@@ -197,9 +197,10 @@ func react_to_traffic(vehicles: Array[CharacterBody3D]) -> void:
 		_pool.call("react_to_traffic", vehicles)
 		_pool.call("socialize_nearby", get_world_3d().direct_space_state)
 
+## Read-only camera exclusion snapshot. Append into a separate query array.
 func camera_exclusions() -> Array[RID]:
 	if _running:
-		return _pool.call("live_body_rids")
+		return _pool.call("live_body_rid_snapshot")
 	return []
 
 func witness_candidates(target: Vector3, camera: Camera3D) -> Array[Dictionary]:
