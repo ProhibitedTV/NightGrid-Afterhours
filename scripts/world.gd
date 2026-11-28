@@ -306,6 +306,8 @@ var notification_time := 8.0
 var police_cooldown := 4.0
 
 func _ready() -> void:
+	if "--opaque-parcel-occlusion" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		get_tree().root.use_occlusion_culling = true
 	var clearance_ball := SphereShape3D.new()
 	clearance_ball.radius = 0.30
 	_camera_probe.shape = clearance_ball
