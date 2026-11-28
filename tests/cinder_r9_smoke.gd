@@ -438,13 +438,13 @@ func _verify() -> void:
 	rig.call("reset_body_pose")
 	rig.call("reset_instrument_cluster")
 	rig.call("update_motion", 0.0, 0.0, false, false, 0.0, 0.0, 1.0)
-	var settled: Dictionary = rig.call("get_motion_state")
+	var parked_state: Dictionary = rig.call("get_motion_state")
 	var coach := rig.get_node("Coachwork") as Node3D
 	var settled_rotation := coach.rotation
 	var settled_wheel := steering_wheel.quaternion
 	for repeat in range(30):
 		rig.call("update_motion", 0.0, 0.0, false, false, 0.0, 0.0, .016)
-	if rig.call("get_motion_state") != settled or coach.rotation != settled_rotation or steering_wheel.quaternion != settled_wheel:
+	if rig.call("get_motion_state") != parked_state or coach.rotation != settled_rotation or steering_wheel.quaternion != settled_wheel:
 		_fail("Settled parked visual pose drifted")
 		return
 	rig.call("update_motion", 0.0, .8, false, true, 0.0, 0.0, .2, 0.0, Vector2(10.0,10.0))
