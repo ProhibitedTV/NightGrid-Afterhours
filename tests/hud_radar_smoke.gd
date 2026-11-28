@@ -8,12 +8,25 @@ func check(ok: bool, message: String) -> bool:
 		push_error("HUD_RADAR: "+message)
 		quit(1)
 	return ok
+func _radar_matches_atlas(world: Node3D) -> bool:
+	var atlas: Dictionary = world.call("get_map_state")
+	var local: Dictionary = world.call("get_radar_state")
+	if not atlas.has("police_stations") or local.has("police_stations"):
+		return false
+	atlas.erase("police_stations")
+	return atlas == local
+
 func _verify() -> void:
 	var across := Radar.clip_segment(Vector2(-20,0),Vector2(20,0),10)
 	if not check(across.size()==2 and across[0].is_equal_approx(Vector2(-10,0)) and across[1].is_equal_approx(Vector2(10,0)),"diameter clipping"):
 		return
 	if not check(Radar.clip_segment(Vector2(-20,12),Vector2(20,12),10).is_empty(),"offscreen road rejected"):
 		return
+	for side in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+		var offset: Vector2 = side * 12.0
+		var tangent: Vector2 = side.orthogonal() * 20.0
+		if not check(Radar.clip_segment(offset-tangent,offset+tangent,10).is_empty(), "offscreen bounds reject on all four sides"):
+			return
 	var inside := Radar.clip_segment(Vector2.ZERO,Vector2(20,0),10)
 	if not check(inside.size()==2 and inside[0]==Vector2.ZERO and inside[1].is_equal_approx(Vector2(10,0)),"outgoing route clipped"):
 		return
@@ -46,6 +59,8 @@ func _verify() -> void:
 		return
 	if not check(context.offset_left == -320.0 and context.offset_right == 320.0 and context.offset_bottom == -24.0 and notice.anchor_left == 1.0,"reserved context and notice positions"):
 		return
+	if not check(_radar_matches_atlas(world),"local snapshot retains atlas pins, routes and actor state without station directory"):
+		return
 	var state: Dictionary = world.call("get_map_state")
 	if not check(state.has("player_heading") and (state["player_heading"] as Vector2).is_finite(),"live actor heading"):
 		return
@@ -60,6 +75,8 @@ func _verify() -> void:
 	car.global_rotation = Vector3(0, -PI * 0.5, 0)
 	state = world.call("get_map_state")
 	if not check((state["player_heading"] as Vector2).normalized().is_equal_approx(Vector2.RIGHT), "vehicle arrow follows vehicle forward axis"):
+		return
+	if not check(_radar_matches_atlas(world),"vehicle radar snapshot parity"):
 		return
 	world.set("current_car", null)
 	var dialogue: Control = world.get("venue_panel")
