@@ -1388,7 +1388,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	if is_instance_valid(_opening_office):
-		var opening_stream:Dictionary=city_details.call("get_streaming_stats")
+		var opening_stream:Dictionary=city_details.call("get_frame_streaming_stats")
 		frame_time_recorder.sample_frame(delta,opening_stream,player.global_position,false)
 		playtest_logger.sample_frame(delta,opening_stream,player.global_position,"synaxis_opening")
 		_update_opening_audio()
@@ -1422,7 +1422,7 @@ func _process(delta: float) -> void:
 	if current_car != null and current_car.get("model_id") == RoadCars.R9:
 		current_car.set("road_wetness", day_night.call("surface_film"))
 		current_car.get("hero_visual").call("set_lighting_hour", float(day_night.get("hour")))
-	var stream_snapshot: Dictionary = city_details.call("get_streaming_stats")
+	var stream_snapshot: Dictionary = city_details.call("get_frame_streaming_stats")
 	frame_time_recorder.sample_frame(delta, stream_snapshot, actor.global_position, current_car != null)
 	playtest_logger.sample_frame(delta, stream_snapshot, actor.global_position,
 		"car" if current_car != null else ("transit_" + transit_kind.to_lower() if current_transit != null else "on_foot"))
@@ -5614,7 +5614,14 @@ func navigation_text() -> String:
 		return line + "\nLeave transit at a stop to follow street route"
 	return line + "\n%d m by street  |  %s" % [roundi(float(route["road_m"])), StreetRoute.guidance(route, origin, destination)]
 
+func get_radar_state() -> Dictionary:
+	# Local radar does not render the detailed police-station directory.
+	return _map_state(false)
+
 func get_map_state() -> Dictionary:
+	return _map_state(true)
+
+func _map_state(include_station_directory: bool) -> Dictionary:
 	var car_positions: Array[Vector2] = []
 	var patrol_positions: Array[Vector2] = []
 	for patrol in routine_patrols:
@@ -5626,12 +5633,13 @@ func get_map_state() -> Dictionary:
 	var actor := _actor()
 	var map_actor: Vector3 = interiors.get("exterior_position") if interiors.call("is_inside") else actor.global_position
 	var quest: Vector3 = _venue_job_target()
+	var civic_quest: Vector3 = _civic_job_target() if not civic_job_active.is_empty() else Vector3.ZERO
 	var heading: Vector3 = -actor.global_basis.z
 	if actor == player:
 		var visual: Node3D = player.get("visual")
 		if is_instance_valid(visual):
 			heading = visual.global_basis.z
-	return {
+	var state := {
 		"player": Vector2(map_actor.x, map_actor.z),
 		"player_heading": Vector2(heading.x, heading.z),
 		"mission": Vector2(mission_position.x, mission_position.z), "mission_active":courier_mission.mission_active(),
@@ -5641,7 +5649,6 @@ func get_map_state() -> Dictionary:
 		"road_restrictions": road_restrictions.catalog(),
 		"officers": car_positions,
 		"routine_patrols": patrol_positions,
-		"police_stations": dispatch.catalog(),
 		"wanted_stars": Wanted.stars(heat),
 		"wanted_seen": wanted.police_seen,
 		"wanted_last_known": Vector2(wanted.last_known.x, wanted.last_known.z) if wanted.last_known.is_finite() else Vector2.INF,
@@ -5654,8 +5661,11 @@ func get_map_state() -> Dictionary:
 		"rail_stations": rail.call("get_map_stations"),
 		"indoors": interiors.call("is_inside"),
 		"civic_quest_active": not civic_job_active.is_empty(),
-		"civic_quest": Vector2(_civic_job_target().x, _civic_job_target().z)
+		"civic_quest": Vector2(civic_quest.x, civic_quest.z)
 	}
+	if include_station_directory:
+		state["police_stations"] = dispatch.catalog()
+	return state
 
 func _synaxis_contact_objective() -> String:
 	if not progression.has_receipt(Opening.RECEIPT) or progression.synaxis_contact==0:
