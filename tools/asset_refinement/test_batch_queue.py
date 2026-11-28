@@ -47,7 +47,7 @@ class QueueTests(unittest.TestCase):
                 snapshot=status(manifest,ledger)
                 self.assertEqual(snapshot["status"],"running")
                 self.assertEqual(snapshot["entries"][0]["attempts"],1)
-                batch_root=root/"FactoryRuns"/"visual-001"
+                batch_root=root/"FactoryRuns"
                 ident="20261128T215259Z-4c9d17e89b59"
                 candidate=batch_root/ident
                 candidate.mkdir(parents=True)
@@ -96,3 +96,36 @@ class QueueTests(unittest.TestCase):
                 return SimpleNamespace(returncode=0)
             self.assertEqual(run(manifest,ledger,root/"launcher",retry),0)
             self.assertEqual(status(manifest,ledger)["entries"][0]["exit_code"],0)
+
+    def test_custom_batch_same_second_retry_ignores_previous_pointer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            batch="visual-002"
+            (root/"catalog.json").write_text(json.dumps({"batch":batch}))
+            manifest=root/"queue.json"
+            manifest.write_text(json.dumps({"schema":1,"id":"fixture","batches":[{"batch":batch,"catalog":"catalog.json"}]}))
+            ledger=root/"FactoryQueues"
+            runs=root/"FactoryRuns"/batch
+            old="20261128T215259Z-4c9d17e89b59"
+            new="20261128T215259Z-4c9d17e89b60"
+            (runs/old).mkdir(parents=True)
+            (runs/"latest.json").write_text(json.dumps({"id":old}))
+            def fake(args,env):
+                state=json.loads((ledger/"fixture.json").read_text())
+                entry=state["entries"][batch]
+                self.assertEqual(entry["previous_factory_run"],old)
+                factory={"id":old,"mode":"full","status":"failed","started":entry["started"],
+                         "stages":{"generation":{"status":"failed"}}}
+                (runs/old/"run.json").write_text(json.dumps(factory))
+                self.assertNotIn("factory_run",status(manifest,ledger)["entries"][0])
+                (runs/new).mkdir()
+                factory.update(id=new,status="running",stages={"generation":{"status":"running"}})
+                (runs/new/"run.json").write_text(json.dumps(factory))
+                (runs/"latest.json").write_text(json.dumps({"id":new}))
+                self.assertEqual(status(manifest,ledger)["entries"][0]["factory_run"],new)
+                # A legacy dispatch ledger cannot safely attribute same-second runs.
+                entry.pop("previous_factory_run")
+                (ledger/"fixture.json").write_text(json.dumps(state))
+                self.assertNotIn("factory_run",status(manifest,ledger)["entries"][0])
+                return SimpleNamespace(returncode=0)
+            self.assertEqual(run(manifest,ledger,root/"launcher",fake),0)

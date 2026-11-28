@@ -49,6 +49,26 @@ def plan(path):
     return data["id"],result
 
 
+def factory_root(root,batch):
+    # Match run_factory.sh: original visual-001 predates per-batch directories.
+    runs=root.parent/"FactoryRuns"
+    return runs if batch=="visual-001" else runs/batch
+
+
+def previous_run(root,batch):
+    """Optional telemetry boundary; never prevent dispatch on an unreadable pointer."""
+    try:
+        pointer=factory_root(root,batch)/"latest.json"
+        if not pointer.exists():
+            return None
+        ident=json.loads(pointer.read_text(encoding="utf-8"))["id"]
+        if isinstance(ident,str) and RUN_ID.fullmatch(ident):
+            return ident
+    except (OSError,ValueError,KeyError,TypeError):
+        pass
+    return "unknown"
+
+
 def run(path,root,launcher,invoke=subprocess.run):
     ident,rows=plan(path)
     root.mkdir(parents=True,exist_ok=True)
@@ -77,7 +97,8 @@ def run(path,root,launcher,invoke=subprocess.run):
             # A retry has no terminal outcome until this invocation returns.
             entry.pop("finished",None)
             entry.pop("exit_code",None)
-            entry.update(status="running",started=now(),attempts=entry["attempts"]+1)
+            entry.update(status="running",started=now(),attempts=entry["attempts"]+1,
+                         previous_factory_run=previous_run(root,batch))
             atomic(state_path,state)
             print("Queue batch:",batch,flush=True)
             try:
@@ -124,7 +145,7 @@ def status(path,root):
         if entry["status"]=="running":
             # The previous attempt's latest pointer can survive until the new
             # factory process starts. Never attribute its stages to this attempt.
-            batch_root=root.parent/"FactoryRuns"/batch
+            batch_root=factory_root(root,batch)
             latest=batch_root/"latest.json"
             if latest.is_file():
                 run_id=json.loads(latest.read_text(encoding="utf-8"))["id"]
@@ -136,7 +157,13 @@ def status(path,root):
                 factory=json.loads((run_dir/"run.json").read_text(encoding="utf-8"))
                 if factory["id"]!=run_id:
                     raise ValueError("Factory run identity mismatch")
-                if factory["started"]>=entry["started"] and factory.get("mode")==row["mode"]:
+                # Second-resolution timestamps alone cannot distinguish two
+                # attempts launched within one second. New dispatchers record
+                # the previous pointer; legacy/unknown boundaries are conservative.
+                previous=entry.get("previous_factory_run","unknown")
+                fresh=(factory["started"]>entry["started"] if previous=="unknown" else
+                       factory["started"]>=entry["started"] and run_id!=previous)
+                if fresh and factory.get("mode")==row["mode"]:
                     item["factory_run"]=run_id
                     item["factory_status"]=factory["status"]
                     item["stages"]={name:factory["stages"][name]["status"]
@@ -147,7 +174,7 @@ def status(path,root):
              "running" if any(e["status"]=="running" for e in entries) else
              "paused" if any(e["status"] in ("failed","interrupted") for e in entries) else "pending")
     return {"id":ident,"status":overall,"completed":completed,"total":len(rows),"entries":entries,
-            "scope":"ledger snapshot; running can be stale after interruption; not asset approval"}
+            "scope":"ledger snapshot; running can be stale after interruption; legacy same-second stage attribution may be omitted; not asset approval"}
 
 
 def main():
