@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from factory_ledger import atomic, now
+from factory_ledger import atomic, now, RUN_ID, STAGES
 
 BATCH = re.compile(r"visual-[a-z0-9][a-z0-9-]{0,40}")
 QUEUE = re.compile(r"[a-z0-9][a-z0-9-]{0,40}")
@@ -92,11 +92,65 @@ def run(path,root,launcher,invoke=subprocess.run):
         return 0
 
 
+def status(path,root):
+    """Read atomic queue snapshots without taking the dispatch lock or writing files."""
+    ident,rows=plan(path)
+    state_path=root/(ident+".json")
+    if not state_path.exists():
+        return {"id":ident,"status":"not-started","completed":0,"total":len(rows),
+                "entries":[{"batch":r["batch"],"status":"pending","attempts":0} for r in rows],
+                "scope":"ledger snapshot; not asset approval"}
+    state=json.loads(state_path.read_text(encoding="utf-8"))
+    if state["schema"]!=1 or state["id"]!=ident or state["plan"]!=rows:
+        raise ValueError("Queue ledger does not match the selected plan")
+    if set(state["entries"])!={r["batch"] for r in rows}:
+        raise ValueError("Queue ledger entries do not match the plan")
+    entries=[]
+    for row in rows:
+        batch=row["batch"]
+        entry=state["entries"][batch]
+        if entry["status"] not in ("pending","running","completed","failed","interrupted"):
+            raise ValueError("Invalid queue entry status")
+        item={"batch":batch,**{k:entry[k] for k in
+              ("status","attempts","started","finished","exit_code") if k in entry}}
+        if entry["status"]=="running":
+            # The previous attempt's latest pointer can survive until the new
+            # factory process starts. Never attribute its stages to this attempt.
+            batch_root=root.parent/"FactoryRuns"/batch
+            latest=batch_root/"latest.json"
+            if latest.is_file():
+                run_id=json.loads(latest.read_text(encoding="utf-8"))["id"]
+                if not RUN_ID.fullmatch(run_id):
+                    raise ValueError("Invalid factory run identity")
+                run_dir=batch_root/run_id
+                if run_dir.is_symlink():
+                    raise ValueError("Symlink run not allowed")
+                factory=json.loads((run_dir/"run.json").read_text(encoding="utf-8"))
+                if factory["id"]!=run_id:
+                    raise ValueError("Factory run identity mismatch")
+                if factory["started"]>=entry["started"]:
+                    item["factory_run"]=run_id
+                    item["factory_status"]=factory["status"]
+                    item["stages"]={name:factory["stages"][name]["status"]
+                                    for name in STAGES if name in factory["stages"]}
+        entries.append(item)
+    completed=sum(e["status"]=="completed" for e in entries)
+    overall=("completed" if completed==len(rows) else
+             "running" if any(e["status"]=="running" for e in entries) else
+             "paused" if any(e["status"] in ("failed","interrupted") for e in entries) else "pending")
+    return {"id":ident,"status":overall,"completed":completed,"total":len(rows),"entries":entries,
+            "scope":"ledger snapshot; running can be stale after interruption; not asset approval"}
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("manifest",type=Path)
     p.add_argument("--root",type=Path,required=True)
+    p.add_argument("--status",action="store_true",help="Read queue and current stage snapshots without starting work")
     a=p.parse_args()
+    if a.status:
+        print(json.dumps(status(a.manifest.resolve(),a.root.resolve()),indent=2))
+        return 0
     return run(a.manifest.resolve(),a.root.resolve(),Path(__file__).with_name("run_factory.sh"))
 
 
