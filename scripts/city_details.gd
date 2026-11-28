@@ -139,6 +139,17 @@ func get_city_stats() -> Dictionary:
 	result["loaded_buildings"] = _count_loaded_buildings()
 	return result
 
+func get_frame_streaming_stats() -> Dictionary:
+	# Frame recorder and playtest logger need only these live counters.
+	# Do not scan loaded landmarks/buildings on every rendered frame.
+	return {
+		"loaded_blocks": _loaded.size(), "loads": _loads,
+		"pending_blocks": _pending.size(), "staging_blocks": _staging.size(),
+		"stage_steps": _stream_steps, "total_build_usec": _total_build_usec,
+		"last_build_usec": _last_stream_build_usec, "peak_build_usec": _peak_stream_build_usec,
+		"occupied_collision_fallback_stages": _occupied_collision_fallback_stages
+	}
+
 func get_streaming_stats() -> Dictionary:
 	return {
 		"loaded_blocks": _loaded.size(),

@@ -38,6 +38,17 @@ func _geometry_signature(chunk: Node3D) -> Dictionary:
 			pending.append(child)
 	return result
 
+func _frame_counters_match(city: Node3D) -> bool:
+	var full: Dictionary = city.call("get_streaming_stats")
+	var light: Dictionary = city.call("get_frame_streaming_stats")
+	var required := ["loaded_blocks", "loads", "pending_blocks", "staging_blocks", "stage_steps", "total_build_usec", "last_build_usec", "peak_build_usec", "occupied_collision_fallback_stages"]
+	if light.size() != required.size() or not full.has("loaded_buildings") or light.has("loaded_buildings"):
+		return false
+	for key in required:
+		if not light.has(key) or not full.has(key) or light[key] != full[key]:
+			return false
+	return true
+
 func _verify() -> void:
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	if packed == null:
@@ -63,6 +74,9 @@ func _verify() -> void:
 
 	# First of the staged tasks must create two real physical building shells,
 	# while leaving both expensive façades and all batched details uncommitted.
+	if not _frame_counters_match(city):
+		_fail("Lightweight frame counters differ before staging")
+		return
 	var before: Dictionary = city.call("get_streaming_stats")
 	if bool(city.call("_run_build_stage", block)):
 		_fail("First stage incorrectly completed an entire neighborhood block")
@@ -92,6 +106,9 @@ func _verify() -> void:
 	var early_geometry := _geometry_signature(partial)
 	if int(early_geometry["doors"]) != 2 or int(early_geometry["collision_shapes"]) < 40:
 		_fail("Stage zero lacks entrance and furnished physical room collision")
+		return
+	if not _frame_counters_match(city):
+		_fail("Lightweight frame counters differ during partial staging")
 		return
 	var after_first: Dictionary = city.call("get_streaming_stats")
 	if int(after_first["stage_steps"]) != int(before["stage_steps"]) + 1 or int(after_first["loads"]) != int(before["loads"]):
@@ -136,6 +153,9 @@ func _verify() -> void:
 		return
 	city.call("set_focus", Vector3(203.0, 0.0, 87.0))
 	var recreated: Node3D = (city.get("_loaded") as Dictionary)[block]
+	if not _frame_counters_match(city):
+		_fail("Lightweight frame counters differ after unloading and reloading")
+		return
 	var after_reload := _geometry_signature(recreated)
 	if before_reload != after_reload:
 		_fail("Seeded geometry changed when a staged block was reloaded: %s vs %s" % [before_reload, after_reload])
