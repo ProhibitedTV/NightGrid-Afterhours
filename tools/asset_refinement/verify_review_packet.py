@@ -29,7 +29,79 @@ def unique_pairs(pairs):
         result[k] = v
     return result
 
-def verify(path, limit=DEFAULT_LIMIT):
+def verify_bindings(z, files, size, count, partial, candidates):
+    def read(name):
+        if name not in files:
+            raise ValueError("Missing referenced packet member: "+name)
+        return json.loads(z.read(name),object_pairs_hook=unique_pairs)
+
+    rn=f"refined/review-{size}.json"
+    pn=f"previews/review-{size}.json"
+    review, preview=read(rn),read(pn)
+    if (review.get("schema")!=1 or review.get("status")!="unapproved"
+            or review.get("bake_size")!=size or preview.get("schema")!=1
+            or preview.get("scope")!="Blender preview only"
+            or preview.get("partial") is not partial):
+        raise ValueError("Review index schema mismatch")
+    versions={}
+    for row in review["rows"]:
+        key=valid_id(row["candidate"],KEY)
+        for version in row.get("versions",[]):
+            sig=valid_id(version["signature"],HEX)
+            ident=(key,sig)
+            if row["status"]!="review-required" or ident in versions or len(versions)>=count:
+                raise ValueError("Duplicate or excessive indexed refinement")
+            name=f"refined/{key}/{sig}/refinement.json"
+            if files.get(name)!=valid_id(version["manifest_sha256"],HEX):
+                raise ValueError("Refinement index binding mismatch")
+            versions[ident]=name
+    if len(versions)!=count:
+        raise ValueError("Refinement index coverage mismatch")
+    seen=set()
+    used={rn,pn,"sheets/index.json"}
+    selected=[]
+    for row in preview["rows"]:
+        key=valid_id(row["candidate"],KEY)
+        sig=valid_id(row["refinement"],HEX)
+        pid=valid_id(row["preview"],HEX)
+        ident=(key,sig)
+        if ident in seen or ident not in versions or row["status"]!="review-only":
+            raise ValueError("Preview index coverage mismatch")
+        seen.add(ident)
+        rname=versions[ident]
+        pname=f"previews/{key}/{pid}/preview.json"
+        if files.get(pname)!=valid_id(row["manifest_sha256"],HEX):
+            raise ValueError("Preview index binding mismatch")
+        manifest,pinfo=read(rname),read(pname)
+        settings=pinfo["settings"]
+        glb=valid_id(manifest["outputs"]["lod0.glb"]["sha256"],HEX)
+        if (manifest["candidate"]!=key or manifest["settings"]["bake_size"]!=size
+                or pinfo["status"]!="review-only" or settings["candidate"]!=key
+                or settings["refinement"]!=sig or settings["manifest_sha256"]!=files[rname]
+                or settings["glb_sha256"]!=glb):
+            raise ValueError("Preview/refinement binding mismatch")
+        used.update((rname,pname))
+        if key in candidates:
+            selected.append({"candidate":key,"refinement":sig,"preview":pid,
+                             "refinement_sha256":files[rname],"preview_sha256":files[pname],
+                             "lod0_sha256":glb})
+    if seen!=set(versions):
+        raise ValueError("Preview index coverage mismatch")
+    sheets=read("sheets/index.json")
+    pages=sheets["pages"]
+    expected={n[7:] for n in files if n.startswith("sheets/page-")}
+    if (sheets["scope"]!="review-only" or sheets["source_sha256"]!=files[pn]
+            or set(pages)!=expected or any(files["sheets/"+n]!=v for n,v in pages.items())):
+        raise ValueError("Contact sheet index binding mismatch")
+    used.update("sheets/"+n for n in pages)
+    if used!=set(files):
+        raise ValueError("Unreferenced packet members")
+    if set(candidates)-{row["candidate"] for row in selected}:
+        raise ValueError("Requested candidate not present in verified packet")
+    return selected
+
+def verify(path, limit=DEFAULT_LIMIT, candidates=()):
+    candidates={valid_id(key,KEY) for key in candidates}
     if not 0 < limit <= 200*1024**2 or path.stat().st_size > limit:
         raise ValueError("Review packet size limit exceeded")
     with zipfile.ZipFile(path) as z:
@@ -74,16 +146,21 @@ def verify(path, limit=DEFAULT_LIMIT):
             raise ValueError("Manifest count mismatch")
         if set(files) != required|pages|{m[0] for m in manifests}:
             raise ValueError("Unexpected review packet member")
-        return {"status":"integrity-verified","scope":"archive integrity only; not asset approval or source authenticity",
+        selected=verify_bindings(z,files,size,versions,index["partial"],candidates)
+        result={"status":"integrity-verified","scope":"archive integrity and internal bindings only; not asset approval or source authenticity",
                 "versions":versions,"pages":len(pages),"bake_size":size,"partial":index["partial"],
                 "members":len(files)}
+        if candidates:
+            result["selected"]=selected
+        return result
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("packet",type=Path)
     p.add_argument("--max-mib",type=int,default=50)
+    p.add_argument("--candidate",action="append",default=[],help="Exact candidate key; list all matching refinement versions")
     a=p.parse_args()
-    print(json.dumps(verify(a.packet,a.max_mib*1024**2),indent=2))
+    print(json.dumps(verify(a.packet,a.max_mib*1024**2,a.candidate),indent=2))
 
 if __name__=="__main__":
     main()

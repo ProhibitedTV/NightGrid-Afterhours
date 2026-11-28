@@ -129,3 +129,42 @@ class ReviewPacketTests(unittest.TestCase):
         self.rewrite(corrupt)
         with self.assertRaisesRegex(ValueError,"Manifest count mismatch"):
             verify(self.out)
+
+    def rewrite_rehashed(self, name, edit):
+        def change(files):
+            data=json.loads(files[name])
+            edit(data)
+            files[name]=json.dumps(data).encode()
+            packet=json.loads(files["packet.json"])
+            packet["files"][name]=digest(files[name])
+            files["packet.json"]=json.dumps(packet).encode()
+        self.rewrite(change)
+
+    def test_exact_candidate_lookup(self):
+        export(self.refined,self.previews,1024,self.out)
+        result=verify(self.out,candidates=[self.key])
+        self.assertEqual(result["selected"][0]["candidate"],self.key)
+        self.assertEqual(result["selected"][0]["refinement"],self.sig)
+        self.assertEqual(result["selected"][0]["lod0_sha256"],"c"*64)
+        with self.assertRaisesRegex(ValueError,"not present"):
+            verify(self.out,candidates=["synaxis.test.v2"])
+
+    def test_rehashed_refinement_index_mismatch(self):
+        export(self.refined,self.previews,1024,self.out)
+        self.rewrite_rehashed("refined/review-1024.json",
+            lambda x:x["rows"][0]["versions"][0].update(manifest_sha256="d"*64))
+        with self.assertRaisesRegex(ValueError,"Refinement index binding"):
+            verify(self.out)
+
+    def test_rehashed_preview_manifest_mismatch(self):
+        export(self.refined,self.previews,1024,self.out)
+        self.rewrite_rehashed("previews/review-1024.json",
+            lambda x:x["rows"][0].update(manifest_sha256="d"*64))
+        with self.assertRaisesRegex(ValueError,"Preview index binding"):
+            verify(self.out)
+
+    def test_rehashed_contact_sheet_index_mismatch(self):
+        export(self.refined,self.previews,1024,self.out)
+        self.rewrite_rehashed("sheets/index.json",lambda x:x.update(source_sha256="d"*64))
+        with self.assertRaisesRegex(ValueError,"Contact sheet index binding"):
+            verify(self.out)
