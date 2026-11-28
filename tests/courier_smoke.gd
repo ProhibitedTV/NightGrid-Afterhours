@@ -102,6 +102,19 @@ func _walk_to(start: Vector3, yaw: float, inputs: Array, ticks: int, strength: f
 	for action in inputs:
 		Input.action_press(action, strength)
 	await _ticks(ticks)
+	if strength < 1.0:
+		var axes := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+		var motion := player.get_real_velocity()
+		evidence["analogue_walk"] = {
+			"raw_strength": strength, "input_vector": str(axes),
+			"deadzone": InputMap.action_get_deadzone("move_forward"),
+			"pose": str(visual.get("current_pose")), "action": str(visual.get("_action")),
+			"velocity": str(motion), "local_velocity": str(visual.get("_horizontal")),
+			"gait_speed": visual.get("_gait_speed"), "moving_gait": visual.get("_moving_gait"),
+			"on_floor": player.is_on_floor(), "facing": str(visual.global_basis.z),
+			"camera_yaw": player.get("camera_yaw"), "displacement": str(player.global_position - start)
+		}
+		print("COURIER_ANALOGUE ", JSON.stringify(evidence["analogue_walk"]))
 	for action in inputs:
 		Input.action_release(action)
 	return player.global_position - start
