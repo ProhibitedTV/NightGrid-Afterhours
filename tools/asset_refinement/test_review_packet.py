@@ -119,3 +119,13 @@ class ReviewPacketTests(unittest.TestCase):
         export(self.refined,self.previews,1024,self.out)
         with self.assertRaisesRegex(ValueError,"size limit"):
             verify(self.out,10)
+
+    def test_verify_huge_version_count_is_bounded(self):
+        export(self.refined,self.previews,1024,self.out)
+        def corrupt(files):
+            index=json.loads(files["packet.json"])
+            index["versions"]=10**15
+            files["packet.json"]=json.dumps(index).encode()
+        self.rewrite(corrupt)
+        with self.assertRaisesRegex(ValueError,"Manifest count mismatch"):
+            verify(self.out)

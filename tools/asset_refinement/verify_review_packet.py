@@ -60,6 +60,9 @@ def verify(path, limit=DEFAULT_LIMIT):
         for name, expected in files.items():
             if digest(z.read(name)) != valid_id(expected,HEX):
                 raise ValueError("Packet hash mismatch: "+name)
+        # Bound the claimed count by actual archive members before allocating pages.
+        if versions > len(files) // 2:
+            raise ValueError("Manifest count mismatch")
         required={f"refined/review-{size}.json",f"previews/review-{size}.json","sheets/index.json"}
         pages={f"sheets/page-{i:03d}.jpg" for i in range(1,(versions+7)//8+1)}
         if not required|pages <= set(files):
