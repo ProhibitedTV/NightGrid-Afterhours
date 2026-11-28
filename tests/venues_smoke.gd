@@ -28,6 +28,9 @@ func _verify() -> void:
 		return
 	var seen := {}
 	var kind_counts := {}
+	if not (venues.call("venue_by_id", "__missing_venue__") as Dictionary).is_empty() or venues.call("venue_position", "__missing_venue__") != Vector3.ZERO:
+		_fail("Unknown venue lookup contract changed")
+		return
 	for venue in catalog.VENUES:
 		var venue_id: String = venue["id"]
 		if seen.has(venue_id):
@@ -42,9 +45,13 @@ func _verify() -> void:
 		if not plan.landmark_for_block(ix, iz).is_empty():
 			_fail("Venue overlaps an immutable landmark block")
 			return
+		if venues.call("venue_by_id", venue_id) != venue:
+			_fail("Indexed venue catalog differs from canonical row")
+			return
 		var pos: Vector3 = venues.call("venue_position", venue_id)
 		var center := Vector3((float(ix) + 0.5) * 58.0, 0.0, (float(iz) + 0.5) * 58.0)
-		if absf(pos.x - center.x) > 12.0 or absf(pos.z - (center.z - 19.3)) > 0.01:
+		var expected := center + Vector3(-10.5 if int(venue["side"]) == 0 else 10.5, 1.15, -19.3)
+		if pos != expected:
 			_fail("Social hub marker is not on its fixed sidewalk frontage")
 			return
 		var near: Dictionary = venues.call("nearest_venue", pos)
