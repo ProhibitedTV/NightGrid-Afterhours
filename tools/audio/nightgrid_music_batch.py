@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """NightGrid original music candidate factory; ACE-Step 1.5, no publishing."""
-import argparse, fcntl, hashlib, json, os, shutil, subprocess, sys, tempfile, time
+import argparse, fcntl, hashlib, inspect, json, os, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from music_pcm import pcm_info
+from music_gpu_guard import gpu_guard
 
 # id, scene/title, duration, tempo, key, musical direction
 CUES = [
@@ -34,6 +35,84 @@ CUES = [
 HOME=Path('/home/anubis/AI/ACE-Step-1.5')
 NAS=Path('/mnt/z/NightGrid-Afterhours')
 DIT='acestep-v15-turbo'; LM='acestep-5Hz-lm-0.6B'
+PROFILES = {
+    'legacy': dict(dit=DIT, lm=LM, steps=8, guidance=1.0, lm_backend='vllm',
+                   lm_device='cuda', lm_offload=False, dit_offload=False,
+                   quantization='int8_weight_only'),
+    'studio': dict(dit='acestep-v15-sft', lm='acestep-5Hz-lm-1.7B',
+                   steps=50, guidance=7.0, lm_backend='pt', lm_device='cuda',
+                   lm_offload=True, dit_offload=True, quantization='int8_weight_only'),
+    'studio-4b-cpu': dict(dit='acestep-v15-sft', lm='acestep-5Hz-lm-4B',
+                   steps=50, guidance=7.0, lm_backend='pt', lm_device='cpu',
+                   lm_offload=False, dit_offload=True, quantization='int8_weight_only'),
+}
+
+def available_ram_gib():
+    for line in Path('/proc/meminfo').read_text().splitlines():
+        if line.startswith('MemAvailable:'):
+            return int(line.split()[1]) / 1024**2
+    raise RuntimeError('Unable to measure available host RAM')
+
+def check_profile_ram(name):
+    if name == 'legacy':
+        return
+    minimum = 16 if name == 'studio' else 24
+    available = available_ram_gib()
+    if available < minimum:
+        raise RuntimeError(f'{name} requires at least {minimum} GiB available WSL RAM for this pilot; found {available:.1f}')
+    print(f'Available WSL RAM: {available:.1f} GiB', flush=True)
+
+def check_call(api, args, kwargs, label):
+    """Fail before model loading on an incompatible installed public signature."""
+    try:
+        inspect.signature(api).bind(*args, **kwargs)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(f'Installed ACE-Step API incompatible: {label}: {exc}') from exc
+
+
+def source_format(name):
+    # ACE-Step wav32 uses soundfile FLOAT directly instead of torchaudio.save
+    # with its ignored backend argument on TorchAudio >=2.9.
+    return 'wav' if name == 'legacy' else 'wav32'
+
+
+def verify_studio_source(path):
+    data = json.loads(subprocess.check_output(
+        ['ffprobe', '-v', 'error', '-select_streams', 'a:0',
+         '-show_entries', 'stream=codec_name,sample_rate,channels', '-of', 'json', str(path)],
+        text=True, timeout=30))
+    streams = data.get('streams', [])
+    if (len(streams) != 1 or streams[0].get('codec_name') != 'pcm_f32le'
+            or int(streams[0].get('sample_rate', 0)) != 48000
+            or streams[0].get('channels') != 2):
+        raise RuntimeError('Studio WAV32 source is not stereo 48 kHz float PCM; refusing lower-precision fallback')
+    return streams[0]
+
+
+def initialize_models(dit, lm, profile, name):
+    dit_args = dict(project_root=str(HOME), config_path=profile['dit'],
+                    device='cuda', offload_to_cpu=True, quantization=profile['quantization'])
+    lm_args = dict(checkpoint_dir=str(HOME/'checkpoints'), lm_model_path=profile['lm'],
+                   backend=profile['lm_backend'], device=profile['lm_device'])
+    if name != 'legacy':
+        dit_args['offload_dit_to_cpu'] = profile['dit_offload']
+        lm_args['offload_to_cpu'] = profile['lm_offload']
+    check_call(dit.initialize_service, (), dit_args, 'AceStepHandler.initialize_service')
+    check_call(lm.initialize, (), lm_args, 'LLMHandler.initialize')
+    msg, ok = dit.initialize_service(**dit_args)
+    if not ok:
+        raise RuntimeError(str(msg))
+    msg, ok = lm.initialize(**lm_args)
+    if not ok:
+        raise RuntimeError(str(msg))
+    if name != 'legacy':
+        if getattr(lm, 'device', None) != profile['lm_device']:
+            raise RuntimeError('LM device differs from requested studio profile')
+        if bool(getattr(lm, 'offload_to_cpu', None)) != profile['lm_offload']:
+            raise RuntimeError('LM offload differs from requested studio profile')
+        if not getattr(dit, 'offload_to_cpu', False) or not getattr(dit, 'offload_dit_to_cpu', False):
+            raise RuntimeError('DiT offload configuration not confirmed')
+
 
 def sha(path):
     h=hashlib.sha256()
@@ -49,27 +128,47 @@ def atomic_json(path,obj):
     tmp.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
     os.replace(tmp,path)
 
-def checkpoint_record():
+def checkpoint_record(profile=PROFILES['legacy'], name='legacy'):
     files={}
-    for name in [DIT,LM,'vae','Qwen3-Embedding-0.6B']:
-        folder=HOME/'checkpoints'/name
+    for model_name in [profile['dit'],profile['lm'],'vae','Qwen3-Embedding-0.6B']:
+        folder=HOME/'checkpoints'/model_name
         weights=sorted(folder.rglob('*.safetensors'))
         if not weights: raise RuntimeError('Missing local weights: '+str(folder))
         for path in sorted(folder.rglob('*')):
             if path.is_file() and (path.suffix in ('.safetensors','.pt','.json','.py','.txt','.jinja') or path.name.startswith('LICENSE')):
                 files[str(path.relative_to(HOME/'checkpoints'))]=sha(path)
-    return {'source_commit':subprocess.check_output(['git','-C',str(HOME),'rev-parse','HEAD'],text=True).strip(),'dit':DIT,'lm':LM,'files_sha256':files}
+    record = {'source_commit':subprocess.check_output(['git','-C',str(HOME),'rev-parse','HEAD'],text=True).strip(),'dit':profile['dit'],'lm':profile['lm'],'files_sha256':files}
+    if name != 'legacy': record['generation_profile'] = dict(profile, name=name)
+    return record
 
-def gpu_guard():
-    smi=shutil.which('nvidia-smi') or '/usr/lib/wsl/lib/nvidia-smi'
-    lines=subprocess.check_output([smi,'--query-gpu=temperature.gpu,memory.used,memory.total','--format=csv,noheader,nounits'],text=True,timeout=10).strip().splitlines()
-    if len(lines)!=1: raise RuntimeError('Expected the one Anubis GPU')
-    temp,used,total=lines[0].split(',')
-    try: t=float(temp)
-    except ValueError: raise RuntimeError('GPU temperature unavailable; stop rather than run unmonitored')
-    if not 0<t<85: raise RuntimeError('GPU temperature guard: '+temp)
-    print(f'GPU: {t:.1f} C, {used.strip()}/{total.strip()} MiB',flush=True)
-    return float(used),float(total)
+def validate_initial_sync(before, after, profile):
+    """Only allow DiT Python changes from the installed authoritative source."""
+    if {k:v for k,v in before.items() if k != 'files_sha256'} != {k:v for k,v in after.items() if k != 'files_sha256'}:
+        raise RuntimeError('Checkpoint record metadata changed during initialization')
+    old, new = before['files_sha256'], after['files_sha256']
+    variant = {'acestep-v15-sft':'sft', 'acestep-v15-turbo':'turbo'}.get(profile['dit'])
+    for key in sorted(set(old) | set(new)):
+        if old.get(key) == new.get(key):
+            continue
+        rel = Path(key)
+        source = HOME/'acestep'/'models'/str(variant)/rel.name
+        if (variant is None or len(rel.parts) != 2 or rel.parts[0] != profile['dit']
+                or rel.suffix != '.py' or not source.is_file()
+                or new.get(key) != sha(source)):
+            raise RuntimeError('Unexpected checkpoint change during initialization: '+key)
+        print('Verified ACE-Step model code sync:', key, flush=True)
+
+
+def load_models(profile, name):
+    from acestep.handler import AceStepHandler
+    from acestep.llm_inference import LLMHandler
+    from acestep.inference import GenerationParams, GenerationConfig, generate_music
+    dit=AceStepHandler(); lm=LLMHandler()
+    check_call(GenerationConfig, (), dict(batch_size=1,use_random_seed=False,seeds=[271101],audio_format=source_format(name)), 'GenerationConfig')
+    check_call(generate_music, (dit,lm,None,None), dict(save_dir='/tmp'), 'generate_music')
+    initialize_models(dit, lm, profile, name)
+    return dit, lm, GenerationParams, GenerationConfig, generate_music
+
 
 def audio_info(path):
     info = pcm_info(path)
@@ -96,12 +195,20 @@ def main():
     p.add_argument('--plan',action='store_true'); p.add_argument('--limit',type=int,default=0,help='Maximum NEW takes this invocation; 0=all')
     p.add_argument('--takes',type=int,default=2); p.add_argument('--batch',default='music-001')
     p.add_argument('--palette', choices=['legacy','neon-grunge-v1'], default='legacy')
+    p.add_argument('--profile', choices=list(PROFILES), default='legacy')
     a=p.parse_args()
+    profile=PROFILES[a.profile]
     if not 1<=a.takes<=8 or a.limit<0 or not __import__('re').fullmatch(r'music-[a-zA-Z0-9-]+',a.batch): p.error('Invalid batch/takes/limit')
     if a.palette == 'neon-grunge-v1' and not a.batch.startswith('music-neon-grunge-'):
         p.error('Neon-grunge requires a separate --batch music-neon-grunge-001 (or another music-neon-grunge-* name)')
     if a.palette == 'legacy' and a.batch.startswith('music-neon-grunge-'):
         p.error('Neon-grunge batch names require --palette neon-grunge-v1')
+    if a.profile != 'legacy' and (a.palette != 'neon-grunge-v1' or not a.batch.startswith('music-neon-grunge-'+a.profile+'-')):
+        p.error('Studio profiles require --palette neon-grunge-v1 and a separate music-neon-grunge-'+a.profile+'-* batch')
+    if a.profile == 'legacy' and a.batch.startswith('music-neon-grunge-studio-'):
+        p.error('Studio batch requires its explicit matching --profile')
+    if a.profile == 'studio' and a.batch.startswith('music-neon-grunge-studio-4b-cpu-'):
+        p.error('4B batch requires --profile studio-4b-cpu')
     cues=cue_palette(a.palette)
     jobs=[]
     for i,(cue,scene,dur,bpm,key,direction) in enumerate(cues):
@@ -110,6 +217,7 @@ def main():
     print(f'{len(CUES)} cues, {len(jobs)} takes, {sum(j["duration"] for j in jobs)/60:.1f} minutes of target audio',flush=True)
     if a.plan:
         if a.palette != 'legacy': print('Palette:', a.palette, 'Batch:', a.batch)
+        if a.profile != 'legacy': print('Profile:', a.profile, json.dumps(profile, sort_keys=True))
         for j in jobs:
             print(j['id'],j['duration'],j['bpm'],j['seed'])
             if a.palette != 'legacy': print('  '+j['direction'])
@@ -122,6 +230,7 @@ def main():
     if (NAS/'Audio'/'factory-001'/'.audio.lock').exists(): raise RuntimeError('Audio stage lock present; inspect before retrying')
     if not HOME.is_dir(): raise RuntimeError('ACE-Step installation not found')
     if not shutil.which('ffmpeg'): raise RuntimeError('ffmpeg not found')
+    if a.profile != 'legacy' and not shutil.which('ffprobe'): raise RuntimeError('ffprobe required for studio source validation')
     with tempfile.TemporaryDirectory(prefix='nightgrid-wav-preflight-') as tmp:
         probe=Path(tmp)/'probe.wav'
         subprocess.run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-f','lavfi','-i','anullsrc=r=48000:cl=stereo','-t','0.1','-c:a','pcm_s24le',str(probe)],check=True)
@@ -133,15 +242,34 @@ def main():
     os.environ['HF_HUB_OFFLINE']='1'; os.environ['TRANSFORMERS_OFFLINE']='1'
     used,total=gpu_guard()
     if total-used<8*1024: raise RuntimeError('Less than 8 GiB VRAM free; close ACE-Step UI and other GPU jobs first')
+    check_profile_ram(a.profile)
     print('Fingerprinting installed checkpoints...',flush=True)
-    provenance=checkpoint_record(); checkpoint=digest(provenance)
+    provenance=checkpoint_record(profile, a.profile)
     provenance_path=out/'checkpoint.json'
-    if provenance_path.exists() and json.loads(provenance_path.read_text())!=provenance: raise RuntimeError('Checkpoint changed; choose a new --batch')
-    atomic_json(provenance_path,provenance)
+    prior = json.loads(provenance_path.read_text()) if provenance_path.exists() else None
+    if prior is not None and prior != provenance:
+        changed = sorted(k for k in set(prior.get('files_sha256', {})) | set(provenance['files_sha256'])
+                         if prior.get('files_sha256', {}).get(k) != provenance['files_sha256'].get(k))
+        print('Changed checkpoint files:', ', '.join(changed) or '(record metadata)', flush=True)
+        raise RuntimeError('Checkpoint changed; choose a new --batch')
+    # Initialize before sealing a new batch: ACE-Step may sync model code.
+    models = None
+    if prior is None:
+        if any(out.glob('*.wav')) or any(out.glob('*.json')):
+            raise RuntimeError('Batch has artifacts but no checkpoint record; preserve and inspect')
+        models = load_models(profile, a.profile)
+        effective = checkpoint_record(profile, a.profile)
+        validate_initial_sync(provenance, effective, profile)
+        provenance = effective
+        atomic_json(provenance_path, provenance)
+    checkpoint=digest(provenance)
     entries=[]; pending=[]
     for j in jobs:
         name=j['id']; wav=out/(name+'.wav'); meta=out/(name+'.json')
-        spec={'job':j,'checkpoint':checkpoint,'steps':8,'shift':3.0,'thinking':True,'instrumental':True,'batch_size':1,'encoding':'pcm_s24le/48000/stereo'}
+        spec={'job':j,'checkpoint':checkpoint,'steps':profile['steps'],'shift':3.0,'thinking':True,'instrumental':True,'batch_size':1,'encoding':'pcm_s24le/48000/stereo'}
+        if a.profile != 'legacy':
+            spec['generation_profile'] = dict(profile, name=a.profile)
+            spec['source_format'] = source_format(a.profile)
         fingerprint=digest(spec)
         if meta.exists():
             row=json.loads(meta.read_text(encoding='utf-8'))
@@ -152,24 +280,22 @@ def main():
     def manifest(): atomic_json(out/'manifest.json',{'schema':1,'candidates':entries})
     manifest()
     if not pending: print('Batch complete'); return
-    from acestep.handler import AceStepHandler
-    from acestep.llm_inference import LLMHandler
-    from acestep.inference import GenerationParams, GenerationConfig, generate_music
-    dit=AceStepHandler(); lm=LLMHandler()
-    msg,ok=dit.initialize_service(project_root=str(HOME),config_path=DIT,device='cuda',offload_to_cpu=True,quantization='int8_weight_only')
-    if not ok: raise RuntimeError(str(msg))
-    msg,ok=lm.initialize(checkpoint_dir=str(HOME/'checkpoints'),lm_model_path=LM,backend='vllm',device='cuda')
-    if not ok: raise RuntimeError(str(msg))
+    if models is None:
+        models = load_models(profile, a.profile)
+        if checkpoint_record(profile, a.profile) != provenance:
+            raise RuntimeError('Checkpoint changed during resumed initialization; preserve batch and inspect')
+    dit, lm, GenerationParams, GenerationConfig, generate_music = models
     for j,wav,meta,fingerprint in (pending[:a.limit] if a.limit else pending):
         if not os.path.ismount('/mnt/z'): raise RuntimeError('NAS mount lost')
         if shutil.disk_usage(out).free<10*1024**3 or shutil.disk_usage('/mnt/c').free<25*1024**3: raise RuntimeError('Disk reserve guard')
         gpu_guard(); print('GENERATE',j['id'],flush=True); start=time.monotonic()
         with tempfile.TemporaryDirectory(prefix='nightgrid-music-') as tmp:
-            params=GenerationParams(task_type='text2music',caption=j['direction'],lyrics='[Instrumental]',instrumental=True,thinking=True,bpm=j['bpm'],keyscale=j['key'],timesignature='4',duration=j['duration'],seed=j['seed'],inference_steps=8,guidance_scale=1.0,shift=3.0)
-            config=GenerationConfig(batch_size=1,use_random_seed=False,seeds=[j['seed']],audio_format='wav')
+            params=GenerationParams(task_type='text2music',caption=j['direction'],lyrics='[Instrumental]',instrumental=True,thinking=True,bpm=j['bpm'],keyscale=j['key'],timesignature='4',duration=j['duration'],seed=j['seed'],inference_steps=profile['steps'],guidance_scale=profile['guidance'],shift=3.0)
+            config=GenerationConfig(batch_size=1,use_random_seed=False,seeds=[j['seed']],audio_format=source_format(a.profile))
             result=generate_music(dit,lm,params,config,save_dir=tmp)
             if not result.success or len(result.audios)!=1: raise RuntimeError('Generation failed: '+str(result.status_message))
             item=result.audios[0]; source=Path(item['path']); partial=wav.with_name(wav.stem+'.partial.wav')
+            if a.profile != 'legacy': verify_studio_source(source)
             if partial.exists():
                 preserved=partial.with_name(partial.stem+f'.previous-{time.time_ns()}.wav')
                 os.replace(partial,preserved)
@@ -177,7 +303,10 @@ def main():
             subprocess.run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-i',str(source),'-ac','2','-ar','48000','-c:a','pcm_s24le',str(partial)],check=True)
             info=audio_info(partial)
             if abs(info['seconds']-j['duration'])>max(4,j['duration']*.12): raise RuntimeError(f'Unexpected duration for {j["id"]}: {info}')
-            row={'id':j['id'],'file':wav.name,'sha256':sha(partial),'model':'ace-step','checkpoint':f'{DIT}+{LM}; sha256:{checkpoint}','scene':j['scene'],'direction':j['direction'],'rights_notes':'Candidate only; exact model and output rights review pending; not for release','reviewed':False,'fingerprint':fingerprint,'requested_seed':j['seed'],'reported_seed':str(item.get('params',{}).get('seed','unknown')),'requested_duration':j['duration'],'audio':info,'elapsed_seconds':round(time.monotonic()-start,2)}
+            row={'id':j['id'],'file':wav.name,'sha256':sha(partial),'model':'ace-step','checkpoint':f'{profile["dit"]}+{profile["lm"]}; sha256:{checkpoint}','scene':j['scene'],'direction':j['direction'],'rights_notes':'Candidate only; exact model and output rights review pending; not for release','reviewed':False,'fingerprint':fingerprint,'requested_seed':j['seed'],'reported_seed':str(item.get('params',{}).get('seed','unknown')),'requested_duration':j['duration'],'audio':info,'elapsed_seconds':round(time.monotonic()-start,2)}
+            if a.profile != 'legacy':
+                row['generation_profile'] = dict(profile, name=a.profile)
+                row['source_format'] = source_format(a.profile)
             os.replace(partial,wav); atomic_json(meta,row); entries.append(row); manifest()
             print('SAVED',wav.name,info,flush=True)
         gpu_guard()

@@ -85,7 +85,7 @@ material_python="$ANUBIS_VISUAL_HOME/mesh/bin/python"
 "$material_python" tools/asset_refinement/readiness.py --generation "$generation" --batch "$batch" --raw "$ANUBIS_VISUAL_OUT"
 if [[ -n "${ANUBIS_GODOT:-}" ]]; then
   [[ -x "$ANUBIS_GODOT" ]] || { echo "Configured Godot executable missing"; exit 2; }
-  [[ "$("$ANUBIS_GODOT" --version)" =~ ^4\.7\.2([.\-+]|$) ]] || { echo "Godot 4.7.2 required"; exit 2; }
+  [[ "$("$ANUBIS_GODOT" --version)" =~ ^4\.7\.2([-.+]|$) ]] || { echo "Godot 4.7.2 required"; exit 2; }
 fi
 if [[ "$mode" == full ]]; then
   [[ -f "$generation/tools/visual_studio/batch.py" ]] || { echo "Missing generation checkout: $generation"; exit 2; }

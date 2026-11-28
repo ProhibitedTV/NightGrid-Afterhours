@@ -1,0 +1,1908 @@
+{
+  "schema": 1,
+  "id": "cascadia-travel-requisitions-001",
+  "status": "requisition-only",
+  "dispatch": false,
+  "source": "cascadia_regional_work_orders.json",
+  "route_plans": [
+    {
+      "corridor": "cs-link-01",
+      "from": "morrow-bay",
+      "to": "ironhaven",
+      "concept_modes": [
+        "road",
+        "rail",
+        "ferry"
+      ],
+      "first_activation": "road only; other modes require independent approval and route tests",
+      "character": "Bay crossing: dense city to working port",
+      "player_loop": "First supported road delivery: Morrow Bay electronics supplier to Ironhaven repair workshop. Optional view stop only off carriageway. Rail/ferry later.",
+      "beats": [
+        {
+          "id": "cs-link-01.city-threshold",
+          "order": 1,
+          "purpose": "Urban arterial merge and skyline reveal",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.01.city-threshold.1",
+              "brief": "safe approach pull-in"
+            },
+            {
+              "id": "cs.travel.01.city-threshold.2",
+              "brief": "original route board"
+            },
+            {
+              "id": "cs.travel.01.city-threshold.3",
+              "brief": "bridge departure sightline study"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-01.bay-span",
+          "order": 2,
+          "purpose": "Open-water bridge travel",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.01.bay-span.1",
+              "brief": "continuous deck collision and guard transition"
+            },
+            {
+              "id": "cs.travel.01.bay-span.2",
+              "brief": "matched fog and clear-water views"
+            },
+            {
+              "id": "cs.travel.01.bay-span.3",
+              "brief": "bridge wind and tire ambience"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-01.arrival",
+          "order": 3,
+          "purpose": "Industrial shore landing and freight interchange",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.01.arrival.1",
+              "brief": "safe arrival pull-in"
+            },
+            {
+              "id": "cs.travel.01.arrival.2",
+              "brief": "workshop delivery wayfinding"
+            },
+            {
+              "id": "cs.travel.01.arrival.3",
+              "brief": "destination skyline and yard approach"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-01.shore-transfer",
+          "order": 4,
+          "purpose": "Future rail/ferry interchange",
+          "mode_requirements": [
+            "rail",
+            "ferry"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.01.shore-transfer.1",
+              "brief": "platform and quay access concept"
+            },
+            {
+              "id": "cs.travel.01.shore-transfer.2",
+              "brief": "boarding shelter"
+            },
+            {
+              "id": "cs.travel.01.shore-transfer.3",
+              "brief": "original ticket and route map graphics"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "corridor": "cs-link-02",
+      "from": "morrow-bay",
+      "to": "redwood-heights",
+      "concept_modes": [
+        "road",
+        "ferry"
+      ],
+      "first_activation": "road only; other modes require independent approval and route tests",
+      "character": "Northern crossing: city to wooded ridges",
+      "player_loop": "Optional ranger supply trip, viewpoint and short walk; do not imply the ferry exists.",
+      "beats": [
+        {
+          "id": "cs-link-02.city-threshold",
+          "order": 1,
+          "purpose": "Bridge approach overlooking bay",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.02.city-threshold.1",
+              "brief": "coastal junction"
+            },
+            {
+              "id": "cs.travel.02.city-threshold.2",
+              "brief": "wind exposed verge"
+            },
+            {
+              "id": "cs.travel.02.city-threshold.3",
+              "brief": "original route information"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-02.headland",
+          "order": 2,
+          "purpose": "Wooded coastal road and scenic pullout",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.02.headland.1",
+              "brief": "headland overlook parking"
+            },
+            {
+              "id": "cs.travel.02.headland.2",
+              "brief": "trail map stand"
+            },
+            {
+              "id": "cs.travel.02.headland.3",
+              "brief": "coastal wind and ocean ambience"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-02.woodland",
+          "order": 3,
+          "purpose": "Shaded ridge road and forest trailhead",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.02.woodland.1",
+              "brief": "forest road shoulder"
+            },
+            {
+              "id": "cs.travel.02.woodland.2",
+              "brief": "trailhead parking and marked walking path"
+            },
+            {
+              "id": "cs.travel.02.woodland.3",
+              "brief": "ranger supply point"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-02.shore-transfer",
+          "order": 4,
+          "purpose": "Future small ferry landing",
+          "mode_requirements": [
+            "ferry"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.02.shore-transfer.1",
+              "brief": "shore landing shelter"
+            },
+            {
+              "id": "cs.travel.02.shore-transfer.2",
+              "brief": "boarding access study"
+            },
+            {
+              "id": "cs.travel.02.shore-transfer.3",
+              "brief": "tidal edge and waiting ambience"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "corridor": "cs-link-03",
+      "from": "morrow-bay",
+      "to": "saltmere",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "first_activation": "road only; other modes require independent approval and route tests",
+      "character": "Peninsula: city outskirts to commuter towns",
+      "player_loop": "Local shop resupply and optional wetland visit. Road first, commuter rail independent.",
+      "beats": [
+        {
+          "id": "cs-link-03.city-threshold",
+          "order": 1,
+          "purpose": "Mixed residential and small commercial transition",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.03.city-threshold.1",
+              "brief": "neighborhood edge street"
+            },
+            {
+              "id": "cs.travel.03.city-threshold.2",
+              "brief": "delivery layby"
+            },
+            {
+              "id": "cs.travel.03.city-threshold.3",
+              "brief": "pedestrian crossing refuge"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-03.junction",
+          "order": 2,
+          "purpose": "Regional arterial service exit",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.03.junction.1",
+              "brief": "off-carriageway service plaza entrance"
+            },
+            {
+              "id": "cs.travel.03.junction.2",
+              "brief": "vehicle parking"
+            },
+            {
+              "id": "cs.travel.03.junction.3",
+              "brief": "original service directory"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-03.marsh",
+          "order": 3,
+          "purpose": "Wetland margin and pedestrian boardwalk",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.03.marsh.1",
+              "brief": "marsh viewing pullout"
+            },
+            {
+              "id": "cs.travel.03.marsh.2",
+              "brief": "boardwalk access and boundary markers"
+            },
+            {
+              "id": "cs.travel.03.marsh.3",
+              "brief": "reed and water ambience"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-03.rail-transfer",
+          "order": 4,
+          "purpose": "Future commuter platform and local connection",
+          "mode_requirements": [
+            "rail"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.03.rail-transfer.1",
+              "brief": "station approach and boarding path"
+            },
+            {
+              "id": "cs.travel.03.rail-transfer.2",
+              "brief": "bike parking and timetable"
+            },
+            {
+              "id": "cs.travel.03.rail-transfer.3",
+              "brief": "station exterior ambience"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "corridor": "cs-link-04",
+      "from": "saltmere",
+      "to": "silica-valley",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "first_activation": "road only; other modes require independent approval and route tests",
+      "character": "South peninsula: commuter corridor to technology campuses",
+      "player_loop": "Optional equipment delivery and campus arrival; no automatic lab access.",
+      "beats": [
+        {
+          "id": "cs-link-04.city-threshold",
+          "order": 1,
+          "purpose": "Residential collector to regional road",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.04.city-threshold.1",
+              "brief": "residential departure landmark"
+            },
+            {
+              "id": "cs.travel.04.city-threshold.2",
+              "brief": "local transit stop"
+            },
+            {
+              "id": "cs.travel.04.city-threshold.3",
+              "brief": "road frontage transition"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-04.service-node",
+          "order": 2,
+          "purpose": "Low-rise service and commuter stop",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.04.service-node.1",
+              "brief": "coffee counter and service parking"
+            },
+            {
+              "id": "cs.travel.04.service-node.2",
+              "brief": "loading access"
+            },
+            {
+              "id": "cs.travel.04.service-node.3",
+              "brief": "quiet roadside ambience"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-04.campus-edge",
+          "order": 3,
+          "purpose": "Research campus and older commercial street transition",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.04.campus-edge.1",
+              "brief": "campus gateway"
+            },
+            {
+              "id": "cs.travel.04.campus-edge.2",
+              "brief": "equipment delivery staging"
+            },
+            {
+              "id": "cs.travel.04.campus-edge.3",
+              "brief": "landscaped approach and cooling plant silhouette"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-04.rail-transfer",
+          "order": 4,
+          "purpose": "Future commuter rail arrival",
+          "mode_requirements": [
+            "rail"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.04.rail-transfer.1",
+              "brief": "station pedestrian connection"
+            },
+            {
+              "id": "cs.travel.04.rail-transfer.2",
+              "brief": "shuttle shelter and route diagram"
+            },
+            {
+              "id": "cs.travel.04.rail-transfer.3",
+              "brief": "bounded passenger waiting area"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "corridor": "cs-link-05",
+      "from": "ironhaven",
+      "to": "ashford",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "first_activation": "road only; other modes require independent approval and route tests",
+      "character": "East shore: industry to university neighborhoods",
+      "player_loop": "Bookstore deliveries, campus gigs and walkable arrival; pedestrians separated from freight route.",
+      "beats": [
+        {
+          "id": "cs-link-05.city-threshold",
+          "order": 1,
+          "purpose": "Freight streets transition to local arterial",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.05.city-threshold.1",
+              "brief": "truck lane transition"
+            },
+            {
+              "id": "cs.travel.05.city-threshold.2",
+              "brief": "neighborhood junction"
+            },
+            {
+              "id": "cs.travel.05.city-threshold.3",
+              "brief": "industrial-to-residential visual study"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-05.mixed-use",
+          "order": 2,
+          "purpose": "Small commerce and neighborhood services",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.05.mixed-use.1",
+              "brief": "corner shop and café fronts"
+            },
+            {
+              "id": "cs.travel.05.mixed-use.2",
+              "brief": "bicycle parking"
+            },
+            {
+              "id": "cs.travel.05.mixed-use.3",
+              "brief": "local delivery curb"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-05.campus-edge",
+          "order": 3,
+          "purpose": "University approach and pedestrian network",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.05.campus-edge.1",
+              "brief": "campus gateway"
+            },
+            {
+              "id": "cs.travel.05.campus-edge.2",
+              "brief": "lawful off-street parking"
+            },
+            {
+              "id": "cs.travel.05.campus-edge.3",
+              "brief": "walkable courtyard connection"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-05.rail-transfer",
+          "order": 4,
+          "purpose": "Future urban rail station",
+          "mode_requirements": [
+            "rail"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.05.rail-transfer.1",
+              "brief": "station entrances and boarding route"
+            },
+            {
+              "id": "cs.travel.05.rail-transfer.2",
+              "brief": "campus wayfinding"
+            },
+            {
+              "id": "cs.travel.05.rail-transfer.3",
+              "brief": "bicycle transfer study"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "corridor": "cs-link-06",
+      "from": "ironhaven",
+      "to": "silica-valley",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "first_activation": "road only; other modes require independent approval and route tests",
+      "character": "East shore: industrial logistics to research valley",
+      "player_loop": "Repair parts and nonhazardous equipment deliveries; no mandatory toll or unrecoverable cost.",
+      "beats": [
+        {
+          "id": "cs-link-06.city-threshold",
+          "order": 1,
+          "purpose": "Port road departure",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.06.city-threshold.1",
+              "brief": "freight merge envelope"
+            },
+            {
+              "id": "cs.travel.06.city-threshold.2",
+              "brief": "original route sign"
+            },
+            {
+              "id": "cs.travel.06.city-threshold.3",
+              "brief": "dispatch staging area"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-06.service-node",
+          "order": 2,
+          "purpose": "Industrial service cluster",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.06.service-node.1",
+              "brief": "truck parking and workshop entrance"
+            },
+            {
+              "id": "cs.travel.06.service-node.2",
+              "brief": "freight rest area"
+            },
+            {
+              "id": "cs.travel.06.service-node.3",
+              "brief": "loading bay clearance"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-06.valley-edge",
+          "order": 3,
+          "purpose": "Drier open valley and research logistics edge",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.06.valley-edge.1",
+              "brief": "valley road verge"
+            },
+            {
+              "id": "cs.travel.06.valley-edge.2",
+              "brief": "equipment depot approach"
+            },
+            {
+              "id": "cs.travel.06.valley-edge.3",
+              "brief": "dry landscape transition"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-06.rail-transfer",
+          "order": 4,
+          "purpose": "Future freight and passenger rail interface study",
+          "mode_requirements": [
+            "rail"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.06.rail-transfer.1",
+              "brief": "separated public/freight access"
+            },
+            {
+              "id": "cs.travel.06.rail-transfer.2",
+              "brief": "platform or service yard concept"
+            },
+            {
+              "id": "cs.travel.06.rail-transfer.3",
+              "brief": "rail ambience"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "corridor": "cs-link-07",
+      "from": "ashford",
+      "to": "delta-junction",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "first_activation": "road only; other modes require independent approval and route tests",
+      "character": "Inland corridor: campus outskirts to river delta",
+      "player_loop": "Optional river overlook and local supply delivery. Flood infrastructure remains bounded scenic/functional geometry.",
+      "beats": [
+        {
+          "id": "cs-link-07.city-threshold",
+          "order": 1,
+          "purpose": "Campus residential fringe",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.07.city-threshold.1",
+              "brief": "small town collector"
+            },
+            {
+              "id": "cs.travel.07.city-threshold.2",
+              "brief": "local services entrance"
+            },
+            {
+              "id": "cs.travel.07.city-threshold.3",
+              "brief": "pedestrian refuge"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-07.open-country",
+          "order": 2,
+          "purpose": "Inland hills, drainage crossings and river views",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.07.open-country.1",
+              "brief": "safe overlook pocket"
+            },
+            {
+              "id": "cs.travel.07.open-country.2",
+              "brief": "rural drainage module"
+            },
+            {
+              "id": "cs.travel.07.open-country.3",
+              "brief": "inland slope and wind study"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-07.river-edge",
+          "order": 3,
+          "purpose": "Floodwall and river freight approach",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.07.river-edge.1",
+              "brief": "floodwall access boundary"
+            },
+            {
+              "id": "cs.travel.07.river-edge.2",
+              "brief": "freight road staging"
+            },
+            {
+              "id": "cs.travel.07.river-edge.3",
+              "brief": "riverside viewing point off haul route"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-07.rail-transfer",
+          "order": 4,
+          "purpose": "Future inland rail stop",
+          "mode_requirements": [
+            "rail"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.07.rail-transfer.1",
+              "brief": "public access path"
+            },
+            {
+              "id": "cs.travel.07.rail-transfer.2",
+              "brief": "platform shelter"
+            },
+            {
+              "id": "cs.travel.07.rail-transfer.3",
+              "brief": "river corridor route map"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "corridor": "cs-link-08",
+      "from": "ironhaven",
+      "to": "delta-junction",
+      "concept_modes": [
+        "road"
+      ],
+      "first_activation": "road only; other modes require independent approval and route tests",
+      "character": "Freight corridor: port to river logistics",
+      "player_loop": "Optional freight service and repair stops; active industrial areas only where explicitly authored and authorized.",
+      "beats": [
+        {
+          "id": "cs-link-08.city-threshold",
+          "order": 1,
+          "purpose": "Port freight gate and arterial exit",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.08.city-threshold.1",
+              "brief": "truck turning envelope"
+            },
+            {
+              "id": "cs.travel.08.city-threshold.2",
+              "brief": "loading queue staging"
+            },
+            {
+              "id": "cs.travel.08.city-threshold.3",
+              "brief": "freight identity signs"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-08.service-node",
+          "order": 2,
+          "purpose": "Truck stop and maintenance cluster",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.08.service-node.1",
+              "brief": "off-road truck parking"
+            },
+            {
+              "id": "cs.travel.08.service-node.2",
+              "brief": "rest facility entrance"
+            },
+            {
+              "id": "cs.travel.08.service-node.3",
+              "brief": "repair bay approach"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-08.utility-edge",
+          "order": 3,
+          "purpose": "Open industrial and utility landscape",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.08.utility-edge.1",
+              "brief": "utility easement boundary"
+            },
+            {
+              "id": "cs.travel.08.utility-edge.2",
+              "brief": "distant plant skyline"
+            },
+            {
+              "id": "cs.travel.08.utility-edge.3",
+              "brief": "roadside drainage and verge"
+            }
+          ]
+        },
+        {
+          "id": "cs-link-08.arrival",
+          "order": 4,
+          "purpose": "River freight terminal approach",
+          "mode_requirements": [
+            "road"
+          ],
+          "placement": "survey-required; no coordinates, distances or guaranteed access",
+          "work_orders": [
+            {
+              "id": "cs.travel.08.arrival.1",
+              "brief": "safe vehicle turnaround"
+            },
+            {
+              "id": "cs.travel.08.arrival.2",
+              "brief": "freight receiving doorway"
+            },
+            {
+              "id": "cs.travel.08.arrival.3",
+              "brief": "return route marker"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "stop_families": [
+    {
+      "id": "cs-stop-service-plaza",
+      "purpose": "Fuel/charging-compatible travel service plaza; no new mandatory fuel mechanic",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.service-plaza.01",
+          "brief": "public parking and safe entry"
+        },
+        {
+          "id": "cs.travel.stop.service-plaza.02",
+          "brief": "small shop interior"
+        },
+        {
+          "id": "cs.travel.stop.service-plaza.03",
+          "brief": "counter and inventory display"
+        },
+        {
+          "id": "cs.travel.stop.service-plaza.04",
+          "brief": "weather canopy"
+        },
+        {
+          "id": "cs.travel.stop.service-plaza.05",
+          "brief": "toilets and service access"
+        },
+        {
+          "id": "cs.travel.stop.service-plaza.06",
+          "brief": "fictional price and wayfinding graphic kit"
+        },
+        {
+          "id": "cs.travel.stop.service-plaza.07",
+          "brief": "parking bollard and kerb detail"
+        },
+        {
+          "id": "cs.travel.stop.service-plaza.08",
+          "brief": "outdoor road ambience"
+        },
+        {
+          "id": "cs.travel.stop.service-plaza.09",
+          "brief": "interior hum"
+        },
+        {
+          "id": "cs.travel.stop.service-plaza.10",
+          "brief": "staff and customer role briefs"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-roadside-diner",
+      "purpose": "Optional food, conversation and local jobs",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.roadside-diner.01",
+          "brief": "roadside diner shell"
+        },
+        {
+          "id": "cs.travel.stop.roadside-diner.02",
+          "brief": "booth and counter interior"
+        },
+        {
+          "id": "cs.travel.stop.roadside-diner.03",
+          "brief": "service kitchen layout"
+        },
+        {
+          "id": "cs.travel.stop.roadside-diner.04",
+          "brief": "original menu sign template"
+        },
+        {
+          "id": "cs.travel.stop.roadside-diner.05",
+          "brief": "coffee counter hardware"
+        },
+        {
+          "id": "cs.travel.stop.roadside-diner.06",
+          "brief": "accessible gameplay approach"
+        },
+        {
+          "id": "cs.travel.stop.roadside-diner.07",
+          "brief": "day/night window lighting"
+        },
+        {
+          "id": "cs.travel.stop.roadside-diner.08",
+          "brief": "parking and delivery area"
+        },
+        {
+          "id": "cs.travel.stop.roadside-diner.09",
+          "brief": "interior room tone"
+        },
+        {
+          "id": "cs.travel.stop.roadside-diner.10",
+          "brief": "cook and server role briefs"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-repair-stop",
+      "purpose": "Vehicle service and optional recovery, existing economy rules",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.repair-stop.01",
+          "brief": "small repair garage shell"
+        },
+        {
+          "id": "cs.travel.stop.repair-stop.02",
+          "brief": "service counter"
+        },
+        {
+          "id": "cs.travel.stop.repair-stop.03",
+          "brief": "mechanic bay clearance"
+        },
+        {
+          "id": "cs.travel.stop.repair-stop.04",
+          "brief": "parts storage and display"
+        },
+        {
+          "id": "cs.travel.stop.repair-stop.05",
+          "brief": "vehicle staging anchors"
+        },
+        {
+          "id": "cs.travel.stop.repair-stop.06",
+          "brief": "original repair signage"
+        },
+        {
+          "id": "cs.travel.stop.repair-stop.07",
+          "brief": "tool and lift static candidate briefs"
+        },
+        {
+          "id": "cs.travel.stop.repair-stop.08",
+          "brief": "compressor and workshop ambience"
+        },
+        {
+          "id": "cs.travel.stop.repair-stop.09",
+          "brief": "mechanic and customer roles"
+        },
+        {
+          "id": "cs.travel.stop.repair-stop.10",
+          "brief": "safe turnaround"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-scenic-overlook",
+      "purpose": "Optional landmark and photo stop",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.scenic-overlook.01",
+          "brief": "off-road parking pocket"
+        },
+        {
+          "id": "cs.travel.stop.scenic-overlook.02",
+          "brief": "pedestrian safety boundary"
+        },
+        {
+          "id": "cs.travel.stop.scenic-overlook.03",
+          "brief": "viewpoint bench"
+        },
+        {
+          "id": "cs.travel.stop.scenic-overlook.04",
+          "brief": "original interpretive sign"
+        },
+        {
+          "id": "cs.travel.stop.scenic-overlook.05",
+          "brief": "terrain/shoreline silhouette"
+        },
+        {
+          "id": "cs.travel.stop.scenic-overlook.06",
+          "brief": "walking path"
+        },
+        {
+          "id": "cs.travel.stop.scenic-overlook.07",
+          "brief": "day/night matched views"
+        },
+        {
+          "id": "cs.travel.stop.scenic-overlook.08",
+          "brief": "wind ambience"
+        },
+        {
+          "id": "cs.travel.stop.scenic-overlook.09",
+          "brief": "waste receptacle"
+        },
+        {
+          "id": "cs.travel.stop.scenic-overlook.10",
+          "brief": "distant landmark proxy"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-trailhead",
+      "purpose": "Short outdoor exploration loop",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.trailhead.01",
+          "brief": "trail entrance marker"
+        },
+        {
+          "id": "cs.travel.stop.trailhead.02",
+          "brief": "small parking lot"
+        },
+        {
+          "id": "cs.travel.stop.trailhead.03",
+          "brief": "path surfaces and grade transitions"
+        },
+        {
+          "id": "cs.travel.stop.trailhead.04",
+          "brief": "trail map template"
+        },
+        {
+          "id": "cs.travel.stop.trailhead.05",
+          "brief": "seating and shelter"
+        },
+        {
+          "id": "cs.travel.stop.trailhead.06",
+          "brief": "vegetation variation"
+        },
+        {
+          "id": "cs.travel.stop.trailhead.07",
+          "brief": "stream crossing candidate"
+        },
+        {
+          "id": "cs.travel.stop.trailhead.08",
+          "brief": "forest soundscape"
+        },
+        {
+          "id": "cs.travel.stop.trailhead.09",
+          "brief": "trail maintenance role"
+        },
+        {
+          "id": "cs.travel.stop.trailhead.10",
+          "brief": "route return landmark"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-marsh-boardwalk",
+      "purpose": "Low-impact waterfront exploration",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.01",
+          "brief": "boardwalk modular geometry"
+        },
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.02",
+          "brief": "handrail and toe edge"
+        },
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.03",
+          "brief": "viewing platform"
+        },
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.04",
+          "brief": "tidal vegetation"
+        },
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.05",
+          "brief": "water edge masks"
+        },
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.06",
+          "brief": "accessible gameplay route study"
+        },
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.07",
+          "brief": "interpretive sign"
+        },
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.08",
+          "brief": "bird and reed ambience"
+        },
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.09",
+          "brief": "sheltered bench"
+        },
+        {
+          "id": "cs.travel.stop.marsh-boardwalk.10",
+          "brief": "return path landmark"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-local-market",
+      "purpose": "Small settlements and regional trade",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.local-market.01",
+          "brief": "market storefront"
+        },
+        {
+          "id": "cs.travel.stop.local-market.02",
+          "brief": "small sales floor"
+        },
+        {
+          "id": "cs.travel.stop.local-market.03",
+          "brief": "loading/service route"
+        },
+        {
+          "id": "cs.travel.stop.local-market.04",
+          "brief": "goods shelving"
+        },
+        {
+          "id": "cs.travel.stop.local-market.05",
+          "brief": "original product packaging"
+        },
+        {
+          "id": "cs.travel.stop.local-market.06",
+          "brief": "counter interaction anchor"
+        },
+        {
+          "id": "cs.travel.stop.local-market.07",
+          "brief": "storefront hours graphic"
+        },
+        {
+          "id": "cs.travel.stop.local-market.08",
+          "brief": "local staff role"
+        },
+        {
+          "id": "cs.travel.stop.local-market.09",
+          "brief": "street ambience"
+        },
+        {
+          "id": "cs.travel.stop.local-market.10",
+          "brief": "weathered facade material"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-transit-hub",
+      "purpose": "Optional future road-to-rail or ferry transfer",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.transit-hub.01",
+          "brief": "safe passenger waiting area"
+        },
+        {
+          "id": "cs.travel.stop.transit-hub.02",
+          "brief": "original destination signs"
+        },
+        {
+          "id": "cs.travel.stop.transit-hub.03",
+          "brief": "timetable template"
+        },
+        {
+          "id": "cs.travel.stop.transit-hub.04",
+          "brief": "accessible boarding envelope study"
+        },
+        {
+          "id": "cs.travel.stop.transit-hub.05",
+          "brief": "sheltered walkway"
+        },
+        {
+          "id": "cs.travel.stop.transit-hub.06",
+          "brief": "bike rack and parking"
+        },
+        {
+          "id": "cs.travel.stop.transit-hub.07",
+          "brief": "ticket kiosk candidate"
+        },
+        {
+          "id": "cs.travel.stop.transit-hub.08",
+          "brief": "staff role"
+        },
+        {
+          "id": "cs.travel.stop.transit-hub.09",
+          "brief": "platform room tone"
+        },
+        {
+          "id": "cs.travel.stop.transit-hub.10",
+          "brief": "arrival/departure chime"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-rest-area",
+      "purpose": "Recovery and orientation without mandatory costs",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.rest-area.01",
+          "brief": "roadside rest shelter"
+        },
+        {
+          "id": "cs.travel.stop.rest-area.02",
+          "brief": "parking and turnaround"
+        },
+        {
+          "id": "cs.travel.stop.rest-area.03",
+          "brief": "seating"
+        },
+        {
+          "id": "cs.travel.stop.rest-area.04",
+          "brief": "water and restroom fixtures"
+        },
+        {
+          "id": "cs.travel.stop.rest-area.05",
+          "brief": "trash collection"
+        },
+        {
+          "id": "cs.travel.stop.rest-area.06",
+          "brief": "service cabinet"
+        },
+        {
+          "id": "cs.travel.stop.rest-area.07",
+          "brief": "readable route board"
+        },
+        {
+          "id": "cs.travel.stop.rest-area.08",
+          "brief": "lighting mounts"
+        },
+        {
+          "id": "cs.travel.stop.rest-area.09",
+          "brief": "open-air ambience"
+        },
+        {
+          "id": "cs.travel.stop.rest-area.10",
+          "brief": "maintenance worker role"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-utility-landmark",
+      "purpose": "Visible infrastructure establishing regional scale",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.utility-landmark.01",
+          "brief": "electrical substation exterior study"
+        },
+        {
+          "id": "cs.travel.stop.utility-landmark.02",
+          "brief": "fenced utility yard"
+        },
+        {
+          "id": "cs.travel.stop.utility-landmark.03",
+          "brief": "pump house shell"
+        },
+        {
+          "id": "cs.travel.stop.utility-landmark.04",
+          "brief": "overhead utility silhouette"
+        },
+        {
+          "id": "cs.travel.stop.utility-landmark.05",
+          "brief": "maintenance access boundary"
+        },
+        {
+          "id": "cs.travel.stop.utility-landmark.06",
+          "brief": "generic fictional warning signs"
+        },
+        {
+          "id": "cs.travel.stop.utility-landmark.07",
+          "brief": "weathered material set"
+        },
+        {
+          "id": "cs.travel.stop.utility-landmark.08",
+          "brief": "low-cost far proxy"
+        },
+        {
+          "id": "cs.travel.stop.utility-landmark.09",
+          "brief": "low machinery hum"
+        },
+        {
+          "id": "cs.travel.stop.utility-landmark.10",
+          "brief": "technician role"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-rural-residence",
+      "purpose": "Everyday life between cities",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.rural-residence.01",
+          "brief": "small farmhouse or rural bungalow shell"
+        },
+        {
+          "id": "cs.travel.stop.rural-residence.02",
+          "brief": "driveway and mailbox"
+        },
+        {
+          "id": "cs.travel.stop.rural-residence.03",
+          "brief": "garden fence"
+        },
+        {
+          "id": "cs.travel.stop.rural-residence.04",
+          "brief": "porch and outbuilding"
+        },
+        {
+          "id": "cs.travel.stop.rural-residence.05",
+          "brief": "local road frontage"
+        },
+        {
+          "id": "cs.travel.stop.rural-residence.06",
+          "brief": "rural vegetation kit"
+        },
+        {
+          "id": "cs.travel.stop.rural-residence.07",
+          "brief": "window lighting"
+        },
+        {
+          "id": "cs.travel.stop.rural-residence.08",
+          "brief": "wind and yard ambience"
+        },
+        {
+          "id": "cs.travel.stop.rural-residence.09",
+          "brief": "resident role"
+        },
+        {
+          "id": "cs.travel.stop.rural-residence.10",
+          "brief": "boundary and private access signs"
+        }
+      ]
+    },
+    {
+      "id": "cs-stop-roadwork-site",
+      "purpose": "Temporary believable road activity without blocking progression",
+      "placement": "not a placed location; reuse in surveyed route envelopes only",
+      "work_orders": [
+        {
+          "id": "cs.travel.stop.roadwork-site.01",
+          "brief": "work zone barrier family"
+        },
+        {
+          "id": "cs.travel.stop.roadwork-site.02",
+          "brief": "portable sign support"
+        },
+        {
+          "id": "cs.travel.stop.roadwork-site.03",
+          "brief": "temporary lane marking decal"
+        },
+        {
+          "id": "cs.travel.stop.roadwork-site.04",
+          "brief": "road maintenance vehicle static brief"
+        },
+        {
+          "id": "cs.travel.stop.roadwork-site.05",
+          "brief": "worker role"
+        },
+        {
+          "id": "cs.travel.stop.roadwork-site.06",
+          "brief": "material stockpile"
+        },
+        {
+          "id": "cs.travel.stop.roadwork-site.07",
+          "brief": "safe pedestrian boundary"
+        },
+        {
+          "id": "cs.travel.stop.roadwork-site.08",
+          "brief": "roadwork ambience"
+        },
+        {
+          "id": "cs.travel.stop.roadwork-site.09",
+          "brief": "clear alternate route study"
+        },
+        {
+          "id": "cs.travel.stop.roadwork-site.10",
+          "brief": "inactive state prop set"
+        }
+      ]
+    }
+  ],
+  "encounter_briefs": [
+    {
+      "id": "cs-encounter-courier-handoff",
+      "kind": "existing courier contract",
+      "brief": "Collect or deliver sealed nonhazardous goods at a staffed service point.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.courier-handoff.1",
+          "brief": "delivery counter anchor"
+        },
+        {
+          "id": "cs.travel.encounter.courier-handoff.2",
+          "brief": "original package label"
+        },
+        {
+          "id": "cs.travel.encounter.courier-handoff.3",
+          "brief": "parcel trolley"
+        },
+        {
+          "id": "cs.travel.encounter.courier-handoff.4",
+          "brief": "staff animation brief"
+        },
+        {
+          "id": "cs.travel.encounter.courier-handoff.5",
+          "brief": "delivery receipt UI art"
+        }
+      ],
+      "acceptance": "One receipt only; no payout on route crossing; recoverable closed destination."
+    },
+    {
+      "id": "cs-encounter-roadside-repair",
+      "kind": "optional recovery",
+      "brief": "Stop at a repair shop after ordinary wear or damage if supported.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.roadside-repair.1",
+          "brief": "repair estimate board"
+        },
+        {
+          "id": "cs.travel.encounter.roadside-repair.2",
+          "brief": "mechanic role"
+        },
+        {
+          "id": "cs.travel.encounter.roadside-repair.3",
+          "brief": "service bay markers"
+        },
+        {
+          "id": "cs.travel.encounter.roadside-repair.4",
+          "brief": "tool sounds"
+        },
+        {
+          "id": "cs.travel.encounter.roadside-repair.5",
+          "brief": "safe parking anchor"
+        }
+      ],
+      "acceptance": "Reuse existing repair and currency rules; no mandatory charge or stranded low-cash player."
+    },
+    {
+      "id": "cs-encounter-scenic-photo",
+      "kind": "optional discovery",
+      "brief": "Pull over and explore a viewpoint or short trail.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.scenic-photo.1",
+          "brief": "overlook marker"
+        },
+        {
+          "id": "cs.travel.encounter.scenic-photo.2",
+          "brief": "panorama landmark"
+        },
+        {
+          "id": "cs.travel.encounter.scenic-photo.3",
+          "brief": "path return sign"
+        },
+        {
+          "id": "cs.travel.encounter.scenic-photo.4",
+          "brief": "wind ambience"
+        }
+      ],
+      "acceptance": "Safe off-road stopping; not required for story progression."
+    },
+    {
+      "id": "cs-encounter-weather-change",
+      "kind": "ambient",
+      "brief": "Enter fog, drizzle or open clear skies during a journey.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.weather-change.1",
+          "brief": "fog transition study"
+        },
+        {
+          "id": "cs.travel.encounter.weather-change.2",
+          "brief": "wet road material"
+        },
+        {
+          "id": "cs.travel.encounter.weather-change.3",
+          "brief": "wiper sound brief"
+        },
+        {
+          "id": "cs.travel.encounter.weather-change.4",
+          "brief": "distant visibility markers"
+        }
+      ],
+      "acceptance": "Coherent time/weather; bounded visibility; no arbitrary control loss."
+    },
+    {
+      "id": "cs-encounter-commuter-flow",
+      "kind": "ambient",
+      "brief": "See daytime traffic and station activity change with time.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.commuter-flow.1",
+          "brief": "commuter role variants"
+        },
+        {
+          "id": "cs.travel.encounter.commuter-flow.2",
+          "brief": "station waiting poses"
+        },
+        {
+          "id": "cs.travel.encounter.commuter-flow.3",
+          "brief": "distant train audio"
+        },
+        {
+          "id": "cs.travel.encounter.commuter-flow.4",
+          "brief": "road traffic silhouette"
+        }
+      ],
+      "acceptance": "Nearby bounded actors; no full-region simulation or blocked transfer."
+    },
+    {
+      "id": "cs-encounter-freight-flow",
+      "kind": "ambient",
+      "brief": "Observe freight yards and trucks at plausible service times.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.freight-flow.1",
+          "brief": "freight worker role"
+        },
+        {
+          "id": "cs.travel.encounter.freight-flow.2",
+          "brief": "parked trailer variants"
+        },
+        {
+          "id": "cs.travel.encounter.freight-flow.3",
+          "brief": "loading props"
+        },
+        {
+          "id": "cs.travel.encounter.freight-flow.4",
+          "brief": "industrial ambience"
+        }
+      ],
+      "acceptance": "No duplicate vehicles; no unverified physics or active cargo machinery."
+    },
+    {
+      "id": "cs-encounter-local-gig",
+      "kind": "optional music career",
+      "brief": "Find a small venue or roadside event with an original gig offer.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.local-gig.1",
+          "brief": "venue poster templates"
+        },
+        {
+          "id": "cs.travel.encounter.local-gig.2",
+          "brief": "stage equipment"
+        },
+        {
+          "id": "cs.travel.encounter.local-gig.3",
+          "brief": "musician role"
+        },
+        {
+          "id": "cs.travel.encounter.local-gig.4",
+          "brief": "original music cue brief"
+        }
+      ],
+      "acceptance": "Reuse existing career and receipt; only offer at playable venue."
+    },
+    {
+      "id": "cs-encounter-local-conversation",
+      "kind": "optional social",
+      "brief": "Speak to shop staff, ranger, commuter or traveler.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.local-conversation.1",
+          "brief": "role dialogue brief"
+        },
+        {
+          "id": "cs.travel.encounter.local-conversation.2",
+          "brief": "neutral idle poses"
+        },
+        {
+          "id": "cs.travel.encounter.local-conversation.3",
+          "brief": "local voice requirements"
+        },
+        {
+          "id": "cs.travel.encounter.local-conversation.4",
+          "brief": "location-specific greeting"
+        }
+      ],
+      "acceptance": "Original character dialogue; no AI-generated real-person impersonation; no compulsory stop."
+    },
+    {
+      "id": "cs-encounter-roadwork",
+      "kind": "ambient or optional detour",
+      "brief": "Pass an authored maintenance site with clearly marked route.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.roadwork.1",
+          "brief": "cones and barriers"
+        },
+        {
+          "id": "cs.travel.encounter.roadwork.2",
+          "brief": "roadwork sign"
+        },
+        {
+          "id": "cs.travel.encounter.roadwork.3",
+          "brief": "inactive equipment"
+        },
+        {
+          "id": "cs.travel.encounter.roadwork.4",
+          "brief": "worker audio"
+        }
+      ],
+      "acceptance": "No arbitrary closure; route parity, safe alternate path and mission recovery tested."
+    },
+    {
+      "id": "cs-encounter-wildlife-observation",
+      "kind": "ambient",
+      "brief": "Notice distant birds or wildlife in suitable natural areas.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.wildlife-observation.1",
+          "brief": "species reference briefs"
+        },
+        {
+          "id": "cs.travel.encounter.wildlife-observation.2",
+          "brief": "distant animation silhouette"
+        },
+        {
+          "id": "cs.travel.encounter.wildlife-observation.3",
+          "brief": "wildlife sound"
+        },
+        {
+          "id": "cs.travel.encounter.wildlife-observation.4",
+          "brief": "habitat marker"
+        }
+      ],
+      "acceptance": "Non-interactive initially; no full wildlife simulation or collision hazards."
+    },
+    {
+      "id": "cs-encounter-public-transit-transfer",
+      "kind": "future optional travel",
+      "brief": "Transfer to a supported route at a staffed station or ferry terminal.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.public-transit-transfer.1",
+          "brief": "boarding marker"
+        },
+        {
+          "id": "cs.travel.encounter.public-transit-transfer.2",
+          "brief": "timetable UI graphic"
+        },
+        {
+          "id": "cs.travel.encounter.public-transit-transfer.3",
+          "brief": "announcement chime"
+        },
+        {
+          "id": "cs.travel.encounter.public-transit-transfer.4",
+          "brief": "waiting seats"
+        },
+        {
+          "id": "cs.travel.encounter.public-transit-transfer.5",
+          "brief": "ticket art"
+        }
+      ],
+      "acceptance": "Only available after independently validated boarding, arrival, return and state preservation."
+    },
+    {
+      "id": "cs-encounter-night-services",
+      "kind": "ambient and optional recovery",
+      "brief": "Find lit late-hour service points while most businesses close.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.night-services.1",
+          "brief": "open/closed window art"
+        },
+        {
+          "id": "cs.travel.encounter.night-services.2",
+          "brief": "service light fixtures"
+        },
+        {
+          "id": "cs.travel.encounter.night-services.3",
+          "brief": "nighttime ambience"
+        },
+        {
+          "id": "cs.travel.encounter.night-services.4",
+          "brief": "hours sign"
+        }
+      ],
+      "acceptance": "Actual schedule matches interaction availability; recovery route remains viable."
+    },
+    {
+      "id": "cs-encounter-regional-police-presence",
+      "kind": "ambient",
+      "brief": "Recognize local jurisdiction through original signage and occasional civic patrols.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.regional-police-presence.1",
+          "brief": "fictional jurisdiction identity"
+        },
+        {
+          "id": "cs.travel.encounter.regional-police-presence.2",
+          "brief": "patrol vehicle livery brief"
+        },
+        {
+          "id": "cs.travel.encounter.regional-police-presence.3",
+          "brief": "dispatch ambience"
+        }
+      ],
+      "acceptance": "Reuse verified wanted/dispatch rules; boundary never clears heat or duplicates units."
+    },
+    {
+      "id": "cs-encounter-roadside-market",
+      "kind": "optional commerce",
+      "brief": "Visit a roadside farm or neighborhood shop for ordinary items.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.roadside-market.1",
+          "brief": "produce stand"
+        },
+        {
+          "id": "cs.travel.encounter.roadside-market.2",
+          "brief": "packaging"
+        },
+        {
+          "id": "cs.travel.encounter.roadside-market.3",
+          "brief": "cash counter"
+        },
+        {
+          "id": "cs.travel.encounter.roadside-market.4",
+          "brief": "shopkeeper role"
+        },
+        {
+          "id": "cs.travel.encounter.roadside-market.5",
+          "brief": "local sign"
+        }
+      ],
+      "acceptance": "No separate wallet; ordinary inventory and transaction receipts."
+    },
+    {
+      "id": "cs-encounter-rest-and-return",
+      "kind": "optional recovery",
+      "brief": "Turn around or take a break at a safe authored stop.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.rest-and-return.1",
+          "brief": "turnaround marker"
+        },
+        {
+          "id": "cs.travel.encounter.rest-and-return.2",
+          "brief": "shelter seating"
+        },
+        {
+          "id": "cs.travel.encounter.rest-and-return.3",
+          "brief": "local route map"
+        },
+        {
+          "id": "cs.travel.encounter.rest-and-return.4",
+          "brief": "return signage"
+        }
+      ],
+      "acceptance": "No mandatory survival mechanic; save only at approved existing save points."
+    },
+    {
+      "id": "cs-encounter-landmark-reveal",
+      "kind": "ambient discovery",
+      "brief": "See a landmark gradually emerge as the landscape changes.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.landmark-reveal.1",
+          "brief": "far skyline proxy"
+        },
+        {
+          "id": "cs.travel.encounter.landmark-reveal.2",
+          "brief": "near landmark source brief"
+        },
+        {
+          "id": "cs.travel.encounter.landmark-reveal.3",
+          "brief": "fog views"
+        },
+        {
+          "id": "cs.travel.encounter.landmark-reveal.4",
+          "brief": "authored approach composition"
+        }
+      ],
+      "acceptance": "Near/far continuity, no pop-in claims until measured."
+    },
+    {
+      "id": "cs-encounter-rail-crossing",
+      "kind": "ambient infrastructure",
+      "brief": "Pass a visible rail crossing where the surveyed route supports it.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.rail-crossing.1",
+          "brief": "crossing gate and light housing"
+        },
+        {
+          "id": "cs.travel.encounter.rail-crossing.2",
+          "brief": "original warning graphic"
+        },
+        {
+          "id": "cs.travel.encounter.rail-crossing.3",
+          "brief": "track surface"
+        },
+        {
+          "id": "cs.travel.encounter.rail-crossing.4",
+          "brief": "distant rail sound"
+        }
+      ],
+      "acceptance": "Initially scenic unless exact traffic/collision timing and safe route behavior pass."
+    },
+    {
+      "id": "cs-encounter-service-delivery",
+      "kind": "optional technical work",
+      "brief": "Visit a local workshop or utility office for an existing-style workboard task.",
+      "status": "proposed; no new system implied",
+      "work_orders": [
+        {
+          "id": "cs.travel.encounter.service-delivery.1",
+          "brief": "service counter"
+        },
+        {
+          "id": "cs.travel.encounter.service-delivery.2",
+          "brief": "fictional equipment exterior"
+        },
+        {
+          "id": "cs.travel.encounter.service-delivery.3",
+          "brief": "technical worker role"
+        },
+        {
+          "id": "cs.travel.encounter.service-delivery.4",
+          "brief": "original task terminal art"
+        }
+      ],
+      "acceptance": "No actual industrial operation instructions; one receipt and no inaccessible task."
+    }
+  ],
+  "placement_policy": "Road first. Route beats are ordered concepts, not surveyed coordinates, actual locations or travel times. Every stop optional; do not fill every empty space. No mandatory toll, survival or fuel system. Preserve recovery and return, progression, legal player ownership and local jurisdiction. No new gameplay feature implied.",
+  "return_contract": [
+    "work order ID",
+    "disposition: reuse/generated/quarantined/blocked",
+    "exact source and settings hashes",
+    "source rights and obligations",
+    "measured scale or explicit survey blocker",
+    "derivative hashes and budgets",
+    "native visual and performance acceptance evidence",
+    "no promotion without separate approval"
+  ],
+  "acceptance": [
+    "survey route anchors and vehicle/pedestrian envelopes before geometry",
+    "preserve safe return path and local zero-cash recovery",
+    "source city stays owned until destination ready; failed transfer recoverable",
+    "no duplicate vehicles, inventory, receipts or wanted state",
+    "match day/night/weather and original visual baseline",
+    "measure cold/warm crossings and camera turns; frame-time p95/p99/max, VRAM/RAM and stalls",
+    "no public promotion from work orders; exact native acceptance and separate integration PR"
+  ]
+}
