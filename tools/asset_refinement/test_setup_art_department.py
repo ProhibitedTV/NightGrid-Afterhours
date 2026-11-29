@@ -41,3 +41,17 @@ class SetupEntry(unittest.TestCase):
     def test_no_mount_fallback(self):
         with patch("setup_art_department.os.path.ismount",return_value=False),patch.object(Path,"is_dir",return_value=True):
             self.assertEqual(setup.disk("/mnt/z/Visual")["state"],"not-mounted")
+
+    def test_preserves_venv_entry_point(self):
+        self.add("voice")
+        interpreter=self.root/"venv"/"bin"/"python"
+        interpreter.parent.mkdir(parents=True)
+        target=self.root/"system-python"
+        target.write_text("fixture")
+        try:
+            interpreter.symlink_to(target)
+        except (OSError,NotImplementedError):
+            self.skipTest("Symlinks unavailable")
+        cmd=setup.command(self.root,"voice",str(interpreter),["--cache-dir","cache"])
+        self.assertEqual(cmd[0],str(interpreter))
+        self.assertNotEqual(cmd[0],str(target))
