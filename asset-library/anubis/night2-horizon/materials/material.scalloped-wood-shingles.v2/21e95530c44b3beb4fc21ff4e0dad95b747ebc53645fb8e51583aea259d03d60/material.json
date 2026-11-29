@@ -1,0 +1,93 @@
+{
+  "candidate": "material.scalloped-wood-shingles.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "6900da2441b4ee93ba054eede7d2f7620443de699eed282e91347ceaf3703feb",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "3a0deb97ee52b8cde5c14d5fc85e404c8a9209d58a1c89615a5d409d22ca38d3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "f54b36734c96fbec1b3c0d0bc71328f771e5f82aadf628520c7d59a773426549",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "4473844ca7a2c7157428e4a9f01191ea99bbd1ba29981c857686f2f2fd987a55",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "d2f54b27f0207882d2592b43f6cc690eba198e207ced3c08ca608d0661ce8733",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "58cf67812beae56268c7e1f647aa4bba273881dccb6e07109e12166352775790",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.84,
+      0,
+      1,
+      1.5
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "3d0dd78f39f7764bfafb19a96fb7f520a08c4724dc34e2c5df9ba9418491704b",
+      "kind": "scalloped-wood-shingles",
+      "metadata": "ef0a543b6708a9af0e23252ad0173861d283f6965c8e4c242b027206992cf758"
+    }
+  },
+  "signature": "21e95530c44b3beb4fc21ff4e0dad95b747ebc53645fb8e51583aea259d03d60",
+  "status": "unapproved"
+}

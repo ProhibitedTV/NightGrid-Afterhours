@@ -1,0 +1,93 @@
+{
+  "candidate": "material.buff-residential-stucco.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "36a764ad11348f119d03ce6e12df9ef3a46772df4e93e52c70522d244ce5e097",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "54b5098578d92ee0a74ac959792caa8609d4f1736334fdb082c31580d48b1451",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "edca26c774c1cc92c5a8be3cb1ff48b6f5dbcaa9b7a0b77bd49a78f88ddef467",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "8cc7d66da7015f1ad33239596cebd65b6fa5af366b316b2df5e54b31a870e875",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "22d871267a69a9589c290cfed9ef0bcab487609266df2faa74eda3f7a6885264",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "c7bdda4ea260b8a8a244f8e2bfbdae226d00468d8c2a760657bb704148904295",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.87,
+      0,
+      1,
+      1.1
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "dd0ee51ebc48134b30f62056fcf4d5f80ff0cb0e2501bcb191cdfc0db83098a0",
+      "kind": "buff-residential-stucco",
+      "metadata": "420bfe92642fc6a71f76b1c26b0dbeabee0b40367830d874e8c22d14777f0e3d"
+    }
+  },
+  "signature": "1800a7c4dfce207269bdfd324ac3c72b31c5cdd4efe1a86c874448812bb11f49",
+  "status": "unapproved"
+}

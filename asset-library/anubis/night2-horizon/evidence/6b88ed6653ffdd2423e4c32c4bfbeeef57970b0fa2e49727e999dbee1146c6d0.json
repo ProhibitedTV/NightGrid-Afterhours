@@ -1,0 +1,1293 @@
+{
+  "engine": {
+    "binary_sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+    "script_sha256": "f7e6a561a711b7ea0ad5615d973bd113df5e63c3bea5bfb58d9eca9cefd7620d",
+    "version": "4.7.2.stable.official.ed1daf0bf"
+  },
+  "failed": 0,
+  "passed": 40,
+  "rows": [
+    {
+      "candidate": "night2-horizon.apartment-shoe-rack.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "64d5c6a790a2a8b44fe0988ee035315db4ac4ba550b19d7ac10217b91009092c",
+          "surfaces": 1,
+          "vertices": 246
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "b72cfba876ea1b8c4b3f01882234d1ac973412851f15db85028535b598984dd1",
+          "surfaces": 1,
+          "vertices": 35995
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "d5a0ac7436de47c5196cb3ab8bcf2a86e921076cac733599e373de423ba12cb6",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "3e749ac7c847e375120c56c3315e4753a1aa557c4089ad2387545671dbb3039c",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "87e2c94d97118d822550d1d9415fc01812023083ac3e51e59d71f222d583f02d",
+      "signature": "26935d3d1f9301978eb8b54c87415e484e7cdc5d8c1094b6f9e42c6b786c277d",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.apartment-shoe-rack.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "bf9c3004af681f7d67d43e5bd9cc78bbfd02072704144773b12ceec4ee817d86",
+          "surfaces": 1,
+          "vertices": 162
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "05551c8a4667a30d7dabce365ba30804f68b3dec9b23bb29ab4fbcff3893a09b",
+          "surfaces": 1,
+          "vertices": 36000
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "a214a81e45d491da008661feaea7211fd0e44c6e8cae01f46320d716a74fb376",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "e9e20e1c68fe9edc81c61a2914eb165ccb63e81c1fe5ddefe501ac873bfffc86",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "ff3feffa9427fc2dd1f25b62432fc01fc64970044cd8c7c6ef33a0e64f3f0cec",
+      "signature": "e2337cda071896b49c9de61fe00390f68cbac7945d68beae9a272465e17d3d36",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.balcony-privacy-screen.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "f21687581ac936140da5c293cb8749b9e264a4196b92fb3e322fc15330c30de2",
+          "surfaces": 1,
+          "vertices": 288
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "6c889e964fbf9f64cdafe7e9c82ad37aa8e893fbd04d9d63b04025787244b3c2",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "60f7aaacc16b2a1c57c6d7845b05bfee20a9fcb2b3eed5d922e9ec636ecc6910",
+          "surfaces": 1,
+          "vertices": 14996
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "28f7cf13869fd9d551425a9cf2f5cf0231fbf1bafefd26fe49a6ebbb4a19d800",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "679b9ced22d668025ddb61e3087d7d1870bbfea218a5960feeccf3d219273797",
+      "signature": "1cdc9042073b9d0b2d8499b04c5ce92aff6ae8e19233374092c3dc20dbc12995",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.balcony-privacy-screen.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "5392a1cb0ce1976722e385cc75aeb1141a1eb4e2cbb3b4b8364a8c28ff56309f",
+          "surfaces": 1,
+          "vertices": 132
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "b2f7abdec2174d3daa74d0977027ed57ee3a6c63944268fdda6be69c2a26be50",
+          "surfaces": 1,
+          "vertices": 35987
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "9269bc5594f33587da3ab98aba6eaac8e3eee266b85d5d8fc7d62ade65b89bc6",
+          "surfaces": 1,
+          "vertices": 14960
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "09bd273ce3bb6efdb880921f5a3b734c7d2ba2cab67a27e4332105bbb818e28f",
+          "surfaces": 1,
+          "vertices": 4428
+        }
+      },
+      "manifest_sha256": "07a6b170a50eefb696a0ea0af195d65df51aee320163fc2c4db3d79f51452900",
+      "signature": "ae2a4cf4dd42bf89171c7c1be845a0e84f8c11b4c2768f9dcd225325265c267a",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.community-garden-tool-box.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "ff8570a521b9cdf599cebd3ca70eaddb39a2c493d34e434366772378219e1d54",
+          "surfaces": 1,
+          "vertices": 204
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "7d8bdb2d6d7a7b29c992b507c3783b1a458706c6a29e489749fcd3c22e63b321",
+          "surfaces": 1,
+          "vertices": 35995
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "ef8228db3b3af5ecbb5969488c925939a87545dd449000694d175ae35d63262a",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "c645574b5864f4cb20f28071818a84a03c2fcfb92999e86b87f25b93f5cd74d8",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "97b43cd745a84cc0c5f9624cdd178371b74b633a0baef72c614893f7f2fb83f3",
+      "signature": "1636e8783bd528e0b713fc41cda82dd15bb8ea0a17e0714ff4b114553923db1c",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.community-garden-tool-box.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "79f370e28069ade7242872c9e1d3482b52ac5c50f8196b6141888e7e96879936",
+          "surfaces": 1,
+          "vertices": 288
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "ff9026df19ecb60020aa02d2b3c1e7aa510220018b4250caffaec56d3b3a5e01",
+          "surfaces": 1,
+          "vertices": 35995
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "3b5f8b4aabb9ec6bd44ce7544aeffc73f9c646695759c4c52785dce5a52ebc57",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "6c32274cbcd11c3959744d3fe244fad2460d7d5c433165b36110ec8d8bf764c4",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "bac39403eb1fb8402faae60415dfe8b790360a01f9bb1a2c6ce4f994bb620471",
+      "signature": "723b1982813c7318a2e4a2a9af0edddbf2811e133fa01ad169a5603f9399fb4c",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.domestic-kettle.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "0fe0debd13ebb4f979778b4c264fc8f14bdc9ab44f755043015997208600f04b",
+          "surfaces": 1,
+          "vertices": 198
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "eb413d15f77576c0fa5b370d3b388b94c5e53c0fa19a291f15b105d2c03bf029",
+          "surfaces": 1,
+          "vertices": 35992
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "7f70aadd799f73d07e44f6d7420a847df2599a22b3ae32be1e828cec31de5c2b",
+          "surfaces": 1,
+          "vertices": 14993
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "df3cf997259dc547b059c55fcab05d570a365a15a6ab2c85140a08b384976944",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "d0a7c697f98aa27d4fea844336446aa4848ea35485510e486e8ccb0098531ff4",
+      "signature": "1300acab94a807ee9c3fce69dda75ddd55dc91365156ddb2fec30471e8e82079",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.domestic-kettle.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "fd39010bbf1eb1afa406dad8ce77f7e0f825567b71050a7a98c84c618abc5c61",
+          "surfaces": 1,
+          "vertices": 246
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "23fa4b344b75e2d19093459b4e34cf7d6edbd13512d1050c82d9db0c0d9e5d1b",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "078d9e0f11dd6726a407ac1bde1323de3429a5c278116cdc8e318f22f86b1b84",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "40ccae2c57e85b8cfad4bddf8465b3d5795e5510d103ce644ce27689a6e37db2",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "eec59d0aad4536ed8b8fbda78eaa6289843cb60b94621d8720e7cbde0b467c80",
+      "signature": "066f5466f62ca4e698cf51717fce5f909d16999117a00058ccdba1f40028cde1",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.domestic-toaster.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "7997a88ec26f2fc0a91b7c6f5889c3ed4a535fad2e867d9aada26fbefdbb4f49",
+          "surfaces": 1,
+          "vertices": 330
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "8483544e6f2edff8d894ec5f20eae4990adba153361507351f0ea738951bcf42",
+          "surfaces": 1,
+          "vertices": 35992
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "3ef4428992767b86b22fbdb87e2dc1c18d248a8e0a19c4ead47b25e7dd0ba2f0",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "cb9c01cf888c25a7d73b11a798fbfd02ad16fb787ad46c2bee1af584418313fa",
+          "surfaces": 1,
+          "vertices": 4492
+        }
+      },
+      "manifest_sha256": "cf9e5665e51533203095365ad1d77a9b3e6e1c7eb721fd1b99ee5b95c1de42dd",
+      "signature": "1de1a9997095017c5decdbd439efc730579baf414a09fa932c6078941b9fd997",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.domestic-toaster.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "9096df38e4ee524f774208376ff23ba465dd5532152efdea170cfb849121a488",
+          "surfaces": 1,
+          "vertices": 354
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "06254f1bc1cae01dec5ade7886f287fd2b05f838f2f8f76f93162047ca8abdc4",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "410bff50d76abd1a28d58432eced62615caa78ce637138a61806715835150a21",
+          "surfaces": 1,
+          "vertices": 14991
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "a3515f39308c21c7e86d030df9dd2552ddbcb2b524218e57569283fb0795ef0d",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "cc73765d76de60408fcfb3faabc6b5331c02dc26b535424555c65f0660241640",
+      "signature": "08072cefc5c3173198a2f65ea8be0b865b42cc8f048a42f64cf8b6d7e44b8dd3",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.entry-coat-stand.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "f0f6ad4217bbc2d8db5b5b9d2d6458e09168147a4238b829320273cf7ebc3229",
+          "surfaces": 1,
+          "vertices": 366
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "903f01d0103bc23398a1400d61647222fbc415b10417c6c55827d2389e9b7dde",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "60724b927502b3cbf5437ea8e7cd5db7697eb973db0c78528fa40afe6fac7f51",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "bf5138fbffe991fc9f3a047b52a8d103f9aa9f36bf807958bf086ab2d7c37728",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "74cf6b6c15c82c873474bc78b46bb28419f02530e656d90f758db310d1463430",
+      "signature": "2582d92218ac35495d0eae7d16d0cd1f33fa70b9b8d1e004547437cd8554ddc8",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.entry-coat-stand.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "f0588d72148101d5c2a82ac8b2b517b4e3100b90e38858c0617bde2ef4e8b271",
+          "surfaces": 1,
+          "vertices": 174
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "06a98c96fa1c879ab7be0822e6792adb401ce441e985093cb8c029792a56788c",
+          "surfaces": 1,
+          "vertices": 15954
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "037cf2dac424c9d40099825b92130fd36f098311ca0d73a478454b57d1662307",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "f061bd8d48e30c1751dd0a1ec73f7d116ae352c37b84e7ea2576cd3641c9cce6",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "4c65d5776360a16d0c2963804d926b4de8b1e1e0767efb9377a3d9835c4f2bd9",
+      "signature": "4c1eab071995ced3cbafdc2185645b904742cceec2131b14eebfe9ef4292b1fc",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.folding-laundry-rack.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "5431fe7e197814b12cd6be82849e37932246c6a106c7007271fce787d62edd3f",
+          "surfaces": 1,
+          "vertices": 168
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "80547835dd91aa8633feed5740556e9a8efea1fd9b098af6288ce90d5831137b",
+          "surfaces": 1,
+          "vertices": 35985
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "70a3d5c419754b40a80086a295ad223728b3a6521edd72c8b67818561d24ba5b",
+          "surfaces": 1,
+          "vertices": 14985
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "03321787ae9690103059fd1abbd3802527c3fde86aac45f0a1151a72e4489d52",
+          "surfaces": 1,
+          "vertices": 4476
+        }
+      },
+      "manifest_sha256": "24848be721dbd98025c1e86d796b099da26924f4c3b74b6d04646fe6c276b9b8",
+      "signature": "5865218ce4521de166a2eaccda22f1ac90b34c3a71d62541c3c4d5e745824a43",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.folding-laundry-rack.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "e75ca0d0f970cd1398e2966be6d8ab7e174604a46016287d2ba22ba8f9c26631",
+          "surfaces": 1,
+          "vertices": 120
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "04d5fdbc14b8d7aa745986e9ea5a8f42d1ec9b032bb5bff2abb8d83a6d0378c1",
+          "surfaces": 1,
+          "vertices": 35986
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "3fd4e43d61047941df3d3b2701b4e34996d67724a4565767e8dc9749ad085992",
+          "surfaces": 1,
+          "vertices": 14993
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "d244515f6df15f9289a6899de693c0b7f6b0bdce7b0b9924d19fcca0566d4eb9",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "e3a6f0646e40a43d9b2c03b88792518b737326d15b5b97f9551a56fefe1976df",
+      "signature": "4b34895ad59b5c0f619efc84665d6a154b331dfa8b956fa7dec6acbe319cc82f",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.garage-door-opener.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "463639da388d45a877c8dc49c17302d1c817b00dcf2a848d5abbfcb4a4748fb1",
+          "surfaces": 1,
+          "vertices": 342
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "812624f100bf11d7acf038c7fe353d036dccb6509fdd17763c3d97cbbb3183ed",
+          "surfaces": 1,
+          "vertices": 35980
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "12cf904f55e4d7992f9fcfdf0317b17f9d6416d9b12172462f3d8c54b9399365",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "334e49c117ca1efab9247fda98281e3fa7ccebb054af0558101b3d7b6fbee5a0",
+          "surfaces": 1,
+          "vertices": 4494
+        }
+      },
+      "manifest_sha256": "b74cb69f43ee579da62935abf85fda454c8484b664d72f7b41be6f17b75d81c1",
+      "signature": "33f2ecdbe4249891b7ec2a6e035b3df28519878eb405ce2556014eda9d655d21",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.garage-door-opener.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "3b1575592c9eefdf3cc11ed957951cff14426ba76c1d3a716e8858a3f3bfd0bd",
+          "surfaces": 1,
+          "vertices": 228
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "00da95b093f9d2e5d35d5300d5f9caddeb216190503c1fce6f00741aaa1ece87",
+          "surfaces": 1,
+          "vertices": 35977
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "a40b4307b9c4e2c723a305f076f383119e94b5f7f7f98cca316be21f57154373",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "a38c2d078ae6beb6a874bcf227fca4996aa9da243c976a8cb321695589cdf45e",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "f77801036d4242ff855707036920c8638416196ebaf94a4cf20839fa7209f8d5",
+      "signature": "122ef45cd90e230bd299abdcfb3f504d32f97fa94337bc07e1cc4fabc788a4ef",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.garage-wall-shelf.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "5b6821d3466b93bea0b69248d2d24664b022dd05edebc97924b68bfe581d2c98",
+          "surfaces": 1,
+          "vertices": 294
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "60e3325c757e9fa1b88c4792d1790483e9498195052be178bd93ba0d3aca104a",
+          "surfaces": 1,
+          "vertices": 35907
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "1b1c5fe5421e2c82cfe468ec9fc429293643d591ca132036b54c4f34f5a74618",
+          "surfaces": 1,
+          "vertices": 14985
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "446e71d8a3020cab4bbae7476284f570b03dd2a4f610a5f3be278cea27cca66e",
+          "surfaces": 1,
+          "vertices": 4488
+        }
+      },
+      "manifest_sha256": "9131baaf42ab9a0ed6cdf6f622c80f256ff76e3a87a45d31fea909a6325808c4",
+      "signature": "eafad33526f3201723b369c5a58262d151c73324c58a57c930d70c83cca50b02",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.garage-wall-shelf.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "95cc27eacd25c2023fb5822647fd9dc4d23f65cb629bdcb6812f9bcdca5df4b5",
+          "surfaces": 1,
+          "vertices": 198
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "d9fe9fb647c55d661073f9ce6b561871f891c1dd564c5f6a5fbdaced5ccc1738",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "883aac833a084f6ba501610f189f4f2746b2cc51066177fca6fc4db0a68fd0a1",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "ecc32bda28e4e76283cfdc5eb01b2b3402fea74583aaaa686f4b39754490da35",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "34a4e51b4329731d0a49fec8a3a3948dbfee0b5ae5ee9658bd848bae3fb668fd",
+      "signature": "420ea4370f9fadd0bd6db2e80a93419cb22ec55e90972759203a279d29c1e52c",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.garden-hose-pot.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "b6b4efc057698d8a18aecce46944c5fa3107e6df2034c2baf5d84996d6de89a1",
+          "surfaces": 1,
+          "vertices": 474
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "44e1bf4afcd2391bf08f0a83b497752692c288a964186140d8943493c09e9e4f",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "2c70efa901c43c6d8a528ea96adf6bc3d912ca9eb1e80fe3f88a9cccd5819626",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "04d27e4455b57f22dfefdec92257dfd24fd9937f55f5d91c48d4cc63064d0fd4",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "9c1e71edf471eaeb54a83dc5d2f5e4baad3e9b403e0df05cadf795a6efe62322",
+      "signature": "8e0fc1bddb89b80dae80dc40c43db0d3445ab9674890f799a01a297e50de3205",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.garden-hose-pot.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "8dc72e84eb0f0c8b4aea71f343984e3b20a728fb439ce1050f96121acfc887b6",
+          "surfaces": 1,
+          "vertices": 288
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "0ce392c5aa3ae88b9a3b5416186a068e74cb8fcd39b2c58ac40469d27a803dd5",
+          "surfaces": 1,
+          "vertices": 35989
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "b930c3e15acedabeef7c4b33825f056f378b610fc255ca97898149a751fbfe3a",
+          "surfaces": 1,
+          "vertices": 14996
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "268b48306272c59fd0c8bc3a5d498bf0693426d401fd7839847f94fb7329f489",
+          "surfaces": 1,
+          "vertices": 4498
+        }
+      },
+      "manifest_sha256": "52749c36365f6f46368ed8035255c1d6bef35f54db03b21b79bd1746b88f7291",
+      "signature": "5c333060e00cc8b0c6c1b9f19b00be6fe2d6a0a0cae882cd3781ec7e0843151e",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.garden-raised-bed.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "93d627ce0bfb9a7d8a09783bc88571cc652ca072fe5ae05a4ac3e02df858f78d",
+          "surfaces": 1,
+          "vertices": 234
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "62afa6963152e5f3f5392bfbc27753aea2e25b53c7be1b098b4f49d0df4e0d35",
+          "surfaces": 1,
+          "vertices": 35806
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "eb1fbce476abf78db93fb525e5ed5870aa2e0d780413708459d896938a77a810",
+          "surfaces": 1,
+          "vertices": 14979
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "c64008c19047401faa96f725f16e932207b09dec539483b3ea01af46b7a47dfd",
+          "surfaces": 1,
+          "vertices": 4470
+        }
+      },
+      "manifest_sha256": "783ed1c0098cb0a693081c54d033496928a578fce53a8ab7aac3714bceefa353",
+      "signature": "d1facf61b81e20c7ae55ea1e55f812fda921a6dd4790c08ed269a027de757153",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.garden-raised-bed.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "dac2986153968c2f90f4400b669a78cb9c6d7ae1ed828a98f1808a41cfa32552",
+          "surfaces": 1,
+          "vertices": 270
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "4e56db425e38b8a4ac15afaa730fc3f73c6a87e67af4e52e2889172393e4ab8f",
+          "surfaces": 1,
+          "vertices": 35918
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "6b3dc630c0afad7794bf15880d03cd021918876132061ba7580ee17a2065eb2e",
+          "surfaces": 1,
+          "vertices": 14961
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "ada595d9792dc3c4d522c8ece30854f9a7cd4c4b4c6a6f354a5a1031d244e16f",
+          "surfaces": 1,
+          "vertices": 4413
+        }
+      },
+      "manifest_sha256": "76766063674f614ad5cd32d91fe27e0309da07ae7fb0d6bcedc66b7c33f1cf83",
+      "signature": "b275be74241cdd979fbd5abe87d5c63c91605bb9be9a4eb891dca43b6831aee0",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.kitchen-dish-drainer.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "8f96c67c9bc39d41f0f0790ab77f43b8bb2b5e64b320ddd8e2e71dec89802f45",
+          "surfaces": 1,
+          "vertices": 228
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e83df197d229e848ead3fb41b6cfeacbeaa77949f59a5f2cda6bcc7033c48fab",
+          "surfaces": 1,
+          "vertices": 35966
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "805020388a97c5f8f785af4c8b334fa2f1166edf64410e6924b18180bbe6de76",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "04e3630b68bf2b4750331e1ac39fac77d738b08970729eed8f8e5dd405b2b85f",
+          "surfaces": 1,
+          "vertices": 4494
+        }
+      },
+      "manifest_sha256": "fd7cd66bdcc7a1d21503c4295c0ba3a793ac40f4b54ea9c6823fc40780fdff08",
+      "signature": "f3a9138975ffd6ae09bf887c8b7bddfa246c659ef7677735d7f8adeeb17aa850",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.kitchen-dish-drainer.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "c9c5731520678e6508d31b40e52ecd0e4da14a3e811e283985d5599640e03fdb",
+          "surfaces": 1,
+          "vertices": 282
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "c6ace012011e95c84e8a39791dc499202abcb89aab6ba102cdc9e6e2f7093b1a",
+          "surfaces": 1,
+          "vertices": 35939
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "770f79e383224d874760832a37f15098934684445083d04cfa76c2041a3cf839",
+          "surfaces": 1,
+          "vertices": 14985
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "9b9f5d0ceaf2b400a8f32a3cf6c1ce21a260de73a2ac5975cc7f24526fe4d692",
+          "surfaces": 1,
+          "vertices": 4485
+        }
+      },
+      "manifest_sha256": "19b7711d6ea7986edf7b8aa90fe1cb94ef5eb7d32b1067c88b518693f2959168",
+      "signature": "0888fab8c938cfa16c144bd847196bd321e63143fa7e0d5cf30e900a807f1b3c",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.porch-doorbell.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "4ec4b7e415f986d652dd1b31402c6ea0cd6324316c4dffe85f51ec916486ccf0",
+          "surfaces": 1,
+          "vertices": 282
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "94a19fc27223a4728af81528c41f413fd12747b131055b8876960a1bd80764bb",
+          "surfaces": 1,
+          "vertices": 35990
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "cc75c9a4153da6436256e3a63ef9e00ecbb0ca12b7b6712fe94ce94682727b7c",
+          "surfaces": 1,
+          "vertices": 14992
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "25dcc61c330e88ee2619b14b16551f97198c3146519336568c3269225666f276",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "38cf2d58715516d3a1abe4117728287c098d8ec15100fc226c3b2df0920d6303",
+      "signature": "6d0d25eb053e8a30e94f041dcc94befe8a94c30e82d58d5182e8084959d7c136",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.porch-doorbell.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "f83701a315fca65f5cb27c1987c56a2713bc9668806eb480658fffb65cb25a1e",
+          "surfaces": 1,
+          "vertices": 384
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "434a9fe62a024ef69d551495b71ea4ee9123541616d8a589624a290477e2df8a",
+          "surfaces": 1,
+          "vertices": 35992
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "f122735e5dea32953ede0246fd62f621a327763c17455e9f09046ebac4d806bf",
+          "surfaces": 1,
+          "vertices": 14992
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "e33a5e737086d4864bc030a6c78ccb0efffef5992879a901ea8ef7f94f1037b5",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "6cfe1f7ffd231510dc7d8972543a569aa8bddffab72614699db26426f6563af5",
+      "signature": "435301c5a056a656be09060e321819bb169b2bff99731bdc9234027744a82fda",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.porch-parcel-box.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "fae2326769a643807dd40214a422fe88f9fe4acd1a61a1c4ae00283eda46e59c",
+          "surfaces": 1,
+          "vertices": 414
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "d114d10d2c58973e41e98fbda3817f1f393777fae8f5f907a2ddb9aa4fd78fa7",
+          "surfaces": 1,
+          "vertices": 35995
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "1fedb0f784fb5b542e5b828912d8d6a9a53244b81de3b6f1483c03da34acf6eb",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "c7e3bc62dd9f8255cf2979e49a32ccab4926119340ed9e377c80ff9695246a32",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "c0e76a6a27ab3970a8c6af6e98e3ec32d25b24369293a38a1d55c5b335412ce5",
+      "signature": "36f0611cc8f3c3c16b6742df170b6f4c60a3e3b24a6d39bc310f20fdf34345a7",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.porch-parcel-box.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "9b2ed84ad0fbf396f04b18c2269ac2c0b7a9e0857b78f9d014f608c65ccb477e",
+          "surfaces": 1,
+          "vertices": 352
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "20c732b3532a14231913abb2231ccef4f51b1c68304d8523440f1b207ebeb03c",
+          "surfaces": 1,
+          "vertices": 35990
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "38737a9091196c95000696c37cbbbaa9dc57858d18e2306cd1f025ed93b313a8",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "53836253200867d26c6aafbda4f33b0f0514e970e4737756fc76125d0b71174d",
+          "surfaces": 1,
+          "vertices": 4498
+        }
+      },
+      "manifest_sha256": "5e13697f99d60f3c0077df626a7580cb57a11183ecf3338aa6c322d2269838c0",
+      "signature": "b34764994dfd0ff2bdaf753049e5bd5839c007bca3838934a97d7301ddfd940d",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.residential-electrical-meter.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "9dca242e9e961db4b2d9ac0e256c465cea4f1b55eb2939bea7da9bdab4034863",
+          "surfaces": 1,
+          "vertices": 480
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "bfbdc563ab4a6003ae746f71ceede2e413e27bf152db368cae1675f4846d597a",
+          "surfaces": 1,
+          "vertices": 35992
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "c271ee41899081ea14559f43a022173d3d844da4a5698a4ae5b1293e5f069e24",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "6b1855e50c0433cd80e44d11147b75882c02b122830589f431cbbd46bd4e9978",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "32e5543ca15785f676719cd479cb7bffe0421c1c955bc0f6e897949f0a80f0e9",
+      "signature": "6b3c9a3c0b6b7435bbbf1b9990aa4208c6447d675f990148c9e9358b573c876d",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.residential-electrical-meter.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "276fd3f236ecd6efdd0c749d2586c87cfd6bbb0e8377f96d4a2e8f37adc1b2d1",
+          "surfaces": 1,
+          "vertices": 462
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "229b336ee23bfe148660ae5e3d7137deffa7c9e1621955d4e82e9f55cceb7721",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "36c16ee1dd103372dc89035a9d0fa4b3540aae5ea72a8c23ddc41a7a12355085",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "26e78cc0af90c9478d62f56617e0f5f017b45c0608dc1b0f9e43b1e4cf0cb07f",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "c8e231257f7d3498b2a8026cf3b73106ff7b031f5aec169e28d7a6205ac691e1",
+      "signature": "24aee7d46c64d5c68f37f6082ce64b3546a4132460f83734e78448b71c045698",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.residential-gas-meter.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "cb3bc5a257a9a0bd5cf84fd1b218a9a7e83781e8ff58cf27b6e167d7d357c3e1",
+          "surfaces": 1,
+          "vertices": 462
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "2444fc8ed88efa30d90a45b2fbf77dd03a399db872d61a92d060496a81a728cf",
+          "surfaces": 1,
+          "vertices": 35993
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "8d074e7dc0021d9e84cfec85f496c0f3af0d734ca5bdab5f6f5ae059b4028703",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "31aca414c6e572e1a843654065ba138538642a0340b7312edeae1bcaa0b513cc",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "ab17e4faf657718d8b7f8648b067bf85f9358213b33d109bc4cb030e8344bea4",
+      "signature": "5c6a7e190ce75c0ee0d47794d6fd15e605623196a4e42da7e25b9e43100c44db",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.residential-gas-meter.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "140f25ce12bb0b24c4704c1e008f07aabd14f5ca39a81f2b0513589beafaaa66",
+          "surfaces": 1,
+          "vertices": 372
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "5085fc45c2b147d4d559706ced8a96b319e26bd45e6329f337f9ce7b8b2c2cc4",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "966103e70b69264b822b4651d4d37b79985d13618364dea9b9e5eee94b386acc",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "ca3c0bb63b6264e7442644b338b19f8a2622cf4416e1750bcc047f6a3d6a315d",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "79c35a911923035d8e7cffbf898c6ccade572ef4407ee641ec3a5022a462921a",
+      "signature": "25b36a36d4c3771986b6bd847673fa12f1e59c74f50c0a95e82e9555193609f4",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.residential-water-heater.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "bb6114bf044114c395229d4c424d5fbbf35053613b0e93d870b1500eee0d2a2e",
+          "surfaces": 1,
+          "vertices": 222
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "c5b9ecd8ba767ec8df0310a9ddf4e9196c0aaa4ced7461d54753fbf534875a8c",
+          "surfaces": 1,
+          "vertices": 35979
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "2f28815ceb479a8849b7dd0cc7c62ba2fcd23bebd7123d27452d237fbac72126",
+          "surfaces": 1,
+          "vertices": 14985
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "d8aba5b4149b811e49714727ae814682ea8b4d818de8cb0580f87ca5b9a4f472",
+          "surfaces": 1,
+          "vertices": 4482
+        }
+      },
+      "manifest_sha256": "c2ab3ae3e0f4f4d32b3df2716c6874f874fdbd9f913a1aaeb00e374d9eb5a437",
+      "signature": "0e866bcade7fcc15e70b1a87b34a135373d213b37f339b4e8d684bb144f21325",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.residential-water-heater.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "55f544192193816e06baeb6007da31c9dfe652b1c14342faa1d601c2b7a408c2",
+          "surfaces": 1,
+          "vertices": 324
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "d6c55c80c902d18756f648fab3ab457b4a982cba708057f40b54e755ed179479",
+          "surfaces": 1,
+          "vertices": 35985
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "2ecae1fb630938d7123ad8aad11a1cd24a98bcf75135f0e863e0e751a5718cbc",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "3381e64fe9a6419e5375cb1bfc13a32344392d1a020bc34a58af28ce08cef82c",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "a6e44964ca6e44891eae1450b0ab4fd39185f6f919b46e34e7929128eb553258",
+      "signature": "b5b981c69786d346e24c3df4942eabe196b47a8d83ec206c1ea7c9afa88da3ec",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.residential-wheelie-bin.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "8e668db95afef659f06b88feca49b14f74489978649ac056e5f9a2c8c76616b2",
+          "surfaces": 1,
+          "vertices": 282
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "af9956a920b3c2b802e4390ade0282924901e5d3f787df52f1f5973389df16bd",
+          "surfaces": 1,
+          "vertices": 35988
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "b00d54c03a7c48b2bc1e5a16673d71d1a8d7f862558f60a4d472fd47ec232f58",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "eb164444d10aebf132c27a95e278b4a8d9e084d75ce1613c0b326a5cf75df890",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "0fb24f4463f43a0fbf5025501eaa5198a15746e2d5f3de89bb4000b068656c78",
+      "signature": "014cd89ebcaaab62ab695ed83855ad676ccf5c280796963e8b417efd892ea94e",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.residential-wheelie-bin.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "7c6e1f1af14287afe376de949d9f75e71cc5d4f89a1fb77dc6389d7191557893",
+          "surfaces": 1,
+          "vertices": 222
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e38faffdefa40a846dca53d3699dd8c7c987b807ba252f99fe42c4b19b3d5e07",
+          "surfaces": 1,
+          "vertices": 35990
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "61b5a936db87f8b924dbb0af2820b3c37a96dbc75c21d632cbde4f96b6e2ddee",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "aae80bd24eac963958a73f1324aab5f353343e7741dfae5f24d5ee4575282b38",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "e0b7fe4a9eb9de516ff2fab470bcdac9fea34f6ab1ee92f84273d98a3be4f134",
+      "signature": "1d92f8960312e20168b1559c15f61f2ce711c873b45574646e33ffabaec87472",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.wall-radiator.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "f2c77aba9698913eb94c39f0d7a8c7cb9b910a8a4ee7f3411bc0f8743261b44e",
+          "surfaces": 1,
+          "vertices": 306
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e226b6ff4f67b3a4840c79f314fbd34c33fd2e17f9e649081eba66aeada76278",
+          "surfaces": 1,
+          "vertices": 35981
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "ea64fb06016b966d0081086d01c1225309cb8f136682436f4b705bb7588794db",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "c74b669c70fef658fcc818b0977c640200ed9bf367671745612bb775ded5928f",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "35168355b60984ec0af323063011a470d6ed79a3c269d521aa0dea9fb5eaa9da",
+      "signature": "8138d04a1613b619bb795020fc26745ca332ec0108d2ced32b95b5d6e3e5a8b7",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.wall-radiator.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "373c399564f5ef4eff1a2864e025874536a2a9b78629e224dcf863e2d9c7598d",
+          "surfaces": 1,
+          "vertices": 234
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "6caeab63f0b5210db88e929b09b0a5ed1558cb6718dde900b45c97188acf1bce",
+          "surfaces": 1,
+          "vertices": 35987
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "72fe6a8cd9df94925ed61669a823e3a4d3e653b41fee986af06df6666537e63a",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "e1890012127f8b46fb1d3446806a50110cf890b0bed96775c51b74283a19dd0a",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "32f781f9ba447a1bb4f03d48625041b7b6a45ff1b240d0a9496813637b13243c",
+      "signature": "e0cb2cba520a00c8cb038e3ca74314c4cfa7c6316f63a5f20b8ebe21f8f04401",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.wooden-porch-swing.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "8a90722c26b30375de7014b8a741b54155e47104c974dc1449261423924bb2d8",
+          "surfaces": 1,
+          "vertices": 156
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "af368bbb3e48668a22c22cab2baf3f139763c4c5941db5ff48f1149f9b2e740f",
+          "surfaces": 1,
+          "vertices": 35988
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "6b18ff937e135d43d76300de8acdd3722093ca9eaf935aa09b77d4af8a7e5809",
+          "surfaces": 1,
+          "vertices": 14990
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "b6041ecd416d8f71b0879100afdc9cdfdf1c617233f3987f8917348b43ab1685",
+          "surfaces": 1,
+          "vertices": 4494
+        }
+      },
+      "manifest_sha256": "2dac19af416aed2430d407e038baf6bca31bd8400b48ca4eb898f45b72d0b262",
+      "signature": "21c92874b7a3569eb90198772d1dcfef9f5fe1cbfb24ea35839563d1fdf3f152",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-horizon.wooden-porch-swing.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "131fbcc7974d0676643895de02f79656079f47704cdd0f9a126885a699bcab43",
+          "surfaces": 1,
+          "vertices": 108
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "de11f01aa8539141fe80cb3eb6330b017d67be419e07b730acb0adbb64bdfad0",
+          "surfaces": 1,
+          "vertices": 35989
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "a8d006c62abedc028d980f92d2eb2ea6f35c5f682e499450519326ac2f79815c",
+          "surfaces": 1,
+          "vertices": 14991
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "bcc62faaac4b92bb79d06099b0a69e4ce563321c154e3dd35394a4b45d0c68fa",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "efe40ec75c01d846943559434dc40244948dcd30eb32a6506a7641b12b627588",
+      "signature": "e999fec5f8a2c7febe9d7098d76c50206a60f6c6510dc898de330015df7a3253",
+      "status": "import-passed"
+    }
+  ],
+  "schema": 1,
+  "scope": "headless structural import only"
+}

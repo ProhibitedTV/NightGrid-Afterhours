@@ -1,0 +1,93 @@
+{
+  "candidate": "material.terracotta-roof-tile.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "6056cae195df9ef17ff4029cc93a2f7ea35f8537c7b98f041552e39b46f7b6a6",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "2de13af6a47014a9dc5b9410590ccbf5350f6a8b0d8f510dcaed9530cf1f09bd",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "a7376e01487444c63b7c17804436eb5a161472374657591b3586049e95a4cb08",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "2f540fa582bd2cde2f7f529ef800e0af56c5d4df065f74f64c1c60e6ca0c0294",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "cd61a565d42b64b59cb523952faa0e5cb04a63b5a994af7711ac1ef811df255c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "3934108f25610685228ad89b8c02f408b0a9e7d12842afd00d507282e0dc4bc2",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.77,
+      0,
+      1,
+      1.3
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "81ed2e05e149031451d4e6f7186586e311db647a1952118c8e66d80f7f56acbe",
+      "kind": "terracotta-roof-tile",
+      "metadata": "fd142775bcc6084dc8458ba7298df358af94b07275635cce1aa06866083fb9d5"
+    }
+  },
+  "signature": "a42c809dc85e03972a46611e1d0acd684398ee6b17dab94709804cd26f106b32",
+  "status": "unapproved"
+}

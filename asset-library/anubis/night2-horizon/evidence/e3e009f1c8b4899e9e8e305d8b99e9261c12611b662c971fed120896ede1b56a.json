@@ -1,0 +1,55 @@
+{
+  "partial": false,
+  "rows": [
+    {
+      "candidate": "material.buff-residential-stucco.v1",
+      "manifest_sha256": "2d850c9d0a9f6c98677748aa8aa88546dbfb28e7ac7954f4d0c7c08f22fef7e8",
+      "signature": "88b78507d6a85ce3ef2c5b544ba0059751548f8f4d94b427b4433982b55fda05",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.buff-residential-stucco.v2",
+      "manifest_sha256": "5b6d7f39b7f1f93fbae32f80db96f084d0a7879920da77fc0a4807c75f3e7ed6",
+      "signature": "1800a7c4dfce207269bdfd324ac3c72b31c5cdd4efe1a86c874448812bb11f49",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.painted-wood-clapboard.v1",
+      "manifest_sha256": "eacc2f6160fcaf55563955ab3a23c47e0835e297f379cf07e0ad545ca708afee",
+      "signature": "fa27397e717c9ee9945b28bc9979500455426392b88529a11f6109b4c31efb46",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.painted-wood-clapboard.v2",
+      "manifest_sha256": "9239c46d58df9c477297107dbee45203e3267ff713f6181b240473b767d7d509",
+      "signature": "a1cbd341b14e61d1198051c12f842aa91b7706ef86e63c1e1edc5b14035b7d5d",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.scalloped-wood-shingles.v1",
+      "manifest_sha256": "a4b0ccb9176805e307ba15fdcf85a8ed74046bba5f07aa76eff3fea06961754d",
+      "signature": "2cae9996a7a25fa7aa85bc0a8d648c9ce9f0f788cfe0dfaff54b86b37a16e197",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.scalloped-wood-shingles.v2",
+      "manifest_sha256": "642e2ad318d9e29d2a333044f51dad5a1ac9e4f67c32b0194e204d047f9dfb43",
+      "signature": "21e95530c44b3beb4fc21ff4e0dad95b747ebc53645fb8e51583aea259d03d60",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.terracotta-roof-tile.v1",
+      "manifest_sha256": "d031f100a1a05ee74449104e491bea71fe0eee46d4ce39264605b6e386f3c22a",
+      "signature": "a42c809dc85e03972a46611e1d0acd684398ee6b17dab94709804cd26f106b32",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.terracotta-roof-tile.v2",
+      "manifest_sha256": "2f1a7ed8617ffebf4cdc16ee6b5fc0d14439123062a8019b2aa7be8f60c39414",
+      "signature": "8ab63e5897e566bbd961fcbbf65f9e2c4fda0c23bfd5aa4ed5a505b8a18381d5",
+      "status": "review-required"
+    }
+  ],
+  "size": 1024,
+  "status": "unapproved"
+}

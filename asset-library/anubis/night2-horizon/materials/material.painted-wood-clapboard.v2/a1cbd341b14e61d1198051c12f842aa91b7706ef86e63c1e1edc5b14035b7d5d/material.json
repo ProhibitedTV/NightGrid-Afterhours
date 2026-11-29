@@ -1,0 +1,93 @@
+{
+  "candidate": "material.painted-wood-clapboard.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "6cdd92b8730bd787e2331c9d56ebd46398de1258cc481c8c7c68a939d7fef1f9",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "b68f2a2acb7956bc27eab2e70dcefd66cce20dad07e1d8ad81ca7bf325e1493a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "17f191ff9292952e088c57226a9aedd66697c20da7d7c5ffddca09542954ea3f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "0b6fed30e4d1572b0bffe95a30b59c60d819517aba6aa5d30d22c4f93da9808a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "cb5d4750ef7b4fd11ad1ada61ae3e61deb90d3a8c46b2b2924808ba468518dce",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "81f6168fc2975576c928350044d60711c3893f006e9df107c8f600567ceda5be",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.78,
+      0,
+      1,
+      0.9
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "5ef128951a78567a82b2c3a755d72eb5d6878359f6ff219b95b4a83888dc6afc",
+      "kind": "painted-wood-clapboard",
+      "metadata": "08052b8f3187d63b00ee78b1d27df3df72572e44ccab742902eb9457736a8edb"
+    }
+  },
+  "signature": "a1cbd341b14e61d1198051c12f842aa91b7706ef86e63c1e1edc5b14035b7d5d",
+  "status": "unapproved"
+}
