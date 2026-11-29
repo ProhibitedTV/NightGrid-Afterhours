@@ -7,6 +7,32 @@ func _fail(message: String) -> void:
 	push_error("TRANSPORT_SMOKE: " + message)
 	quit(1)
 
+func _check_signal_shape_reuse(signals: Node3D) -> bool:
+	# All 160 masts retain eight independently positioned attachments.
+	# Exact shape dimensions are the cache key; collision geometry is unchanged.
+	var by_size: Dictionary = {}
+	var attachments := 0
+	var mast_count := 0
+	for mast in signals.get_children():
+		if not mast is StaticBody3D:
+			continue
+		mast_count += 1
+		var count := 0
+		for child in mast.get_children():
+			if not child is CollisionShape3D:
+				continue
+			if not child.shape is BoxShape3D:
+				return false
+			var size: Vector3 = child.shape.size
+			if by_size.has(size) and by_size[size] != child.shape:
+				return false
+			by_size[size] = child.shape
+			count += 1
+		if count != 8:
+			return false
+		attachments += count
+	return mast_count == 160 and attachments == 1280 and by_size.size() == 6 and by_size == signals.get("_collider_shapes")
+
 func _check_signal_grid(signals: Node3D) -> bool:
 	# All 80 ordinary intersections have two solid corner masts; the authored
 	# Central Exchange assembly owns its own geometry.
@@ -281,6 +307,9 @@ func _check() -> void:
 		_fail("Train visual state and settled update parity regression")
 		return
 	rail.call("_sync_train_visual")
+	if not _check_signal_shape_reuse(signals):
+		_fail("Shared immutable signal collision resources changed geometry or attachment count")
+		return
 	if not _check_signal_grid(signals):
 		_fail("Citywide signal mounting, phase separation or approach speed regression")
 		return
