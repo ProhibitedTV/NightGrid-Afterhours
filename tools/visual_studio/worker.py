@@ -12,6 +12,7 @@ import traceback
 import types
 from batch import HOME, digest, verified, write_json, guard_storage
 from prompts import positive, NEGATIVE
+from concept_review import approved
 
 IMAGE_MODEL = "stabilityai/stable-diffusion-xl-base-1.0"
 MESH_MODEL = "stabilityai/TripoSR"
@@ -130,6 +131,13 @@ def main():
     stage, plan, output = sys.argv[1:]
     output = Path(output)
     jobs = json.loads(Path(plan).read_text())
+    if stage == "mesh":
+        waiting = [job["key"] for job in jobs
+                   if job.get("require_concept_review") is True
+                   and not approved(output/"candidates"/job["key"], job)]
+        if waiting:
+            print("CONCEPT REVIEW REQUIRED before mesh reconstruction:", ", ".join(waiting), flush=True)
+            return 2
     import torch
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA required")

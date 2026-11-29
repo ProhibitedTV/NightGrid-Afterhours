@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 
+from setup_hardware_plan import available_ram_mib, recommend
+
 ROOT=Path(__file__).resolve().parents[2]
 GIB=1024**3
 LANES={
@@ -70,9 +72,11 @@ def inventory(root=ROOT, gpu=gpu_inventory):
     legacy=Path.home()/".local/share/nightgrid-visual-py311"
     if "ANUBIS_VISUAL_HOME" not in os.environ and (legacy/"setup-v1.ok").is_file():
         homes["visual"]=legacy
+    rows=gpu()
+    ram=available_ram_mib()
     return {"schema":1,"platform":platform.system(),"python":platform.python_version(),
         "tools":{n:bool(shutil.which(n)) for n in ("git","bash","flock","ollama","blender","godot","ffmpeg","ffprobe","uv")},
-        "gpu":gpu(),"cache_paths":{n:{"path":str(p),**disk(p)} for n,p in homes.items()},
+        "gpu":rows,"available_ram_mib":ram,"advisory_plan":recommend(rows,ram),"cache_paths":{n:{"path":str(p),**disk(p)} for n,p in homes.items()},
         "storage":{"checkout":disk(root),"nas":disk("/mnt/z")},
         "workers":lanes,"production_enabled":False,
         "note":"Tool presence and GPU telemetry are not dependency compatibility, model readiness or license clearance."}
@@ -95,7 +99,9 @@ def command(root,worker,interpreter,extra):
     else:
         if not interpreter and worker!="llm":
             raise ValueError("Specify the existing dedicated worker Python with --python")
-        exe=str(Path(interpreter).expanduser().resolve(strict=True)) if interpreter else sys.executable
+        # Preserve the selected venv entry point: resolving its symlink can
+        # bypass pyvenv.cfg and silently use the system Python instead.
+        exe=os.path.abspath(os.path.expanduser(interpreter)) if interpreter else sys.executable
         if not Path(exe).is_file():
             raise ValueError("Interpreter not found")
     # No shell expansion. Extra values are passed only to the selected setup CLI.
