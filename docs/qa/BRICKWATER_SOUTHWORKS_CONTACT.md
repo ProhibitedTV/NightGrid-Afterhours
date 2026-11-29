@@ -1,0 +1,3 @@
+# Southworks diagnostic
+
+Run 46285601469: creator props enabled failed with contacted=false, position (82.14972,0.745575,184.5), speed=0, velocity zero, two slide contacts; disabled passed with identical contact x=82.1497192382812 and correct blocked/clear exit. This isolates a missed exact collision witness, not demonstrated physical penetration. Keep both test modes, original stop bounds, collider identity, exit and streaming assertions; add a narrow real-body swept collision witness from the stopped pose. The probe must hit the original crate, not merely the floor or any nearby object. Reconciled latest main including #695. Pending fresh CI; no runtime vehicle change or disabled gate.

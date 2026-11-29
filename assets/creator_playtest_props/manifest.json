@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "status": "private-candidate-not-approved",
+  "entries": {
+    "carton-a": {
+      "candidate": "night3-coastal.crushed-carton.v1",
+      "batch": "night3-coastal-001",
+      "signature": "40974ae4f141e8b5db7e1468b48980864a345925c8210d32c9370f2922b67f40",
+      "lod": "lod1.glb",
+      "sha256": "af5563bd83c4dbebebac3b7ac85e80eb29b33ee5d6616fc0f324638a75d53397",
+      "triangles": 5000,
+      "manifest_sha256": "1e2e7f0ffdf8f21714db09b7375559f6a5f75d380b73602af8c3c911226eb8a8",
+      "godot_report_sha256": "004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9"
+    },
+    "carton-b": {
+      "candidate": "night3-coastal.crushed-carton.v2",
+      "batch": "night3-coastal-001",
+      "signature": "9b9fd6772d73da49f4f2ebbe34f813604ec3042f2701191e40097f843820c095",
+      "lod": "lod1.glb",
+      "sha256": "36e6ac4d5d298617daa2b9511277f4b55873872d165878d026dc2507a2072af4",
+      "triangles": 5000,
+      "manifest_sha256": "bc669d36a1ad43dbbea9677a8e030f8e087ff70607b862789762eadb13d63577",
+      "godot_report_sha256": "004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9"
+    },
+    "bottle": {
+      "candidate": "night3-coastal.discarded-bottle.v1",
+      "batch": "night3-coastal-001",
+      "signature": "1b99ee6b7915c8c462185bc9edf5c5686ab1209d220518528d140c9cffb5f1dc",
+      "lod": "lod2.glb",
+      "sha256": "6d527d419e942a6bda755817363f1c674de13958e3f1a8401a36973ad57e58e0",
+      "triangles": 1500,
+      "manifest_sha256": "e73f5b777278920874e0abdc27a81866a14350836852424d8603a099ed16dd0f",
+      "godot_report_sha256": "004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9"
+    },
+    "pipe": {
+      "candidate": "night3-coastal.copper-pipe.v1",
+      "batch": "night3-coastal-001",
+      "signature": "874fe7a482888f7e8818e6554bad80acc23e86e32272328d29c9d3bdb934b351",
+      "lod": "lod1.glb",
+      "sha256": "97536b93d9d53d44d9129b7bda9516db00281bdf6a46f0a20331c5c091051038",
+      "triangles": 5000,
+      "manifest_sha256": "dbd6f96f69e23b09566607610f6fa5d47bbb79918a147bebd690caa6e260f6d1",
+      "godot_report_sha256": "004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9"
+    },
+    "clock": {
+      "candidate": "night2-brickwater.workshop-punch-clock.v1",
+      "batch": "night2-brickwater-reuse-001",
+      "signature": "f93b9dc3e1ce89852cb96e171166b3c89f99219a81daaa02f9f3d68ea21ab9e4",
+      "lod": "lod1.glb",
+      "sha256": "16309c399b098b58ac250a934eee5de89d7cc29e1ef678e686c726526850be60",
+      "triangles": 5000,
+      "manifest_sha256": "7e7e96d64a3a3f86d1eac98833490fa995a4fdd7366ed2bb1e010ba6e92cfbea",
+      "godot_report_sha256": "12c0194bb3e5807985e14e8c0541e3bffdbcb8c9069fec7ddeddd1d9821bbed1"
+    },
+    "drawer": {
+      "candidate": "night2-brickwater.workshop-parts-drawer.v1",
+      "batch": "night2-brickwater-reuse-001",
+      "signature": "77a2009471b76c8e538cfeb13f92e94c948fd80e1ab5ce0ff6187631559e77f5",
+      "lod": "lod1.glb",
+      "sha256": "a1c87eb10cb2665d41e187f8c035bc2c3527e45a0edf778dc1c3b6ab632d5ccf",
+      "triangles": 5000,
+      "manifest_sha256": "188066170c0c7e054f4fc46320d66da2648655e312e058597f5642081c37addd",
+      "godot_report_sha256": "12c0194bb3e5807985e14e8c0541e3bffdbcb8c9069fec7ddeddd1d9821bbed1"
+    },
+    "drill": {
+      "candidate": "night2-brickwater.drill-press.v1",
+      "batch": "night2-brickwater-reuse-001",
+      "signature": "6b70026bb0dbc70a5b3b74097dfea35fc95cabc0ba36b4f7bb9fcdb4df0fd189",
+      "lod": "lod1.glb",
+      "sha256": "f594aaba1378b515b098b9d53518b5e19c3a4f41ab3620bb20ee7b6246c996d5",
+      "triangles": 4998,
+      "manifest_sha256": "89baf22ed5ce180b27200b6ba06b6ba2ad552b555f13abef1cfb8585d9fafd5c",
+      "godot_report_sha256": "12c0194bb3e5807985e14e8c0541e3bffdbcb8c9069fec7ddeddd1d9821bbed1"
+    },
+    "tie-plate": {
+      "candidate": "night2-brickwater.brick-wall-tie-plate.v1",
+      "batch": "night2-brickwater-reuse-001",
+      "signature": "138b6ce2d06e5e7040ce9a700e910c1a0562ee3a050093b4a132d784e204bd22",
+      "lod": "lod2.glb",
+      "sha256": "b7f3cc4ceb9aa472881323372523271c9e3fd719a10f5aa7fae1041a0087118c",
+      "triangles": 1500,
+      "manifest_sha256": "5fb68194808ec70e42490ae62c07bbadab4d6cf9b9f2c33c146cae44b0d007b3",
+      "godot_report_sha256": "12c0194bb3e5807985e14e8c0541e3bffdbcb8c9069fec7ddeddd1d9821bbed1"
+    },
+    "hose-station": {
+      "candidate": "night2-brickwater.hose-coupling-station.v1",
+      "batch": "night2-brickwater-reuse-001",
+      "signature": "9543096ebacbefc00bae3e26c7fcae7e79c7eb90c897be6f8324cbb6b5a65baf",
+      "lod": "lod1.glb",
+      "sha256": "4d8f2001b2e12169f6a1358469748fa9b0c76f41a2ccadeb2d209fa5e9e139cf",
+      "triangles": 4996,
+      "manifest_sha256": "19f9a926969592c80f5be73a1a83468bd54bbd9e22f20582f6a0df22b189c4b4",
+      "godot_report_sha256": "12c0194bb3e5807985e14e8c0541e3bffdbcb8c9069fec7ddeddd1d9821bbed1"
+    }
+  }
+}

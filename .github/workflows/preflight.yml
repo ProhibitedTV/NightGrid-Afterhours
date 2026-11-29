@@ -405,8 +405,15 @@ jobs:
           timeout 120s godot --headless --path . --script res://tests/anubis_office_fixtures_smoke.gd
       - name: Verify imported service equipment and fitted indoor collision
         run: timeout 60s godot --headless --path . --script res://tests/anubis_service_equipment_smoke.gd
-      - name: Validate Southworks solid cargo and player movement orientation regressions
-        run: godot --headless --path . --script res://tests/southworks_playtest_smoke.gd
+      - name: Validate Southworks cargo with creator props enabled and baseline disabled
+        run: |
+          set +e
+          timeout 120s godot --headless --path . --script res://tests/southworks_playtest_smoke.gd
+          enabled_status=$?
+          timeout 120s godot --headless --path . --script res://tests/southworks_playtest_smoke.gd -- --no-anubis-props
+          baseline_status=$?
+          echo "SOUTHWORKS enabled=$enabled_status disabled=$baseline_status"
+          test "$enabled_status" -eq 0 && test "$baseline_status" -eq 0
       - name: Validate the skinned courier, camera-relative movement, equipment and occupied saves
         timeout-minutes: 2
         run: |

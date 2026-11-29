@@ -282,7 +282,9 @@ func _verify() -> void:
 			return
 		if view.get_meta("anubis_authored_fallback","") == "plates" and not view.has_meta("anubis_dressing_asset"):
 			cafe_plate_fallbacks += 1
-		elif not check(str(view.get_meta("anubis_dressing_asset","")) in ["cup","espresso","grinder"],"physical cafe excludes rejected plate mesh"):
+		elif view.get_meta("anubis_authored_fallback","") == "grinder" and not view.has_meta("anubis_dressing_asset"):
+			pass
+		elif not check(str(view.get_meta("anubis_dressing_asset","")) in ["cup","espresso"],"physical cafe excludes rejected plate and grinder mesh"):
 			return
 		var bounds: AABB = view.transform * view.mesh.get_aabb()
 		if not check(absf(bounds.position.y-1.12)<.002 or absf(bounds.position.y-2.09)<.002,"physical cafe props rest on authored worktops"):
