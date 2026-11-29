@@ -26,11 +26,11 @@ static func _manifest() -> Dictionary:
 	var rows: Variant = data.get("entries")
 	if not rows is Dictionary or rows.size() != IDS.size():
 		return _entries
-	for id in IDS:
+	for id: String in IDS:
 		if not rows.has(id) or not rows[id] is Dictionary:
 			return _entries
 		var entry: Dictionary = rows[id]
-		var file := ROOT + id + ".bin"
+		var file: String = ROOT + id + ".bin"
 		if not FileAccess.file_exists(file) or FileAccess.get_sha256(file) != entry.get("sha256"):
 			push_warning("Creator prop payload missing or mismatched: " + id)
 			return _entries
