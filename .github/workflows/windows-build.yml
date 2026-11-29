@@ -193,3 +193,24 @@ jobs:
             throw 'Public artifact must fail strict private-cast verification explicitly'
           }
           Write-Output 'CREATOR_PCK_NEGATIVE PASS: ordinary public package cannot be mistaken for creator package'
+      - name: Verify public package asset isolation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path -LiteralPath 'dist/NightGrid-Afterhours.exe').Path
+          $stdout = Join-Path $env:RUNNER_TEMP 'nightgrid-public-pck-stdout.txt'
+          $stderr = Join-Path $env:RUNNER_TEMP 'nightgrid-public-pck-stderr.txt'
+          $process = Start-Process -FilePath $exe -ArgumentList @('--headless', '--', '--verify-public-pck') `
+            -WorkingDirectory (Resolve-Path 'dist').Path -PassThru -NoNewWindow `
+            -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          if (-not $process.WaitForExit(120000)) {
+            $process.Kill()
+            throw 'Public package verifier did not terminate'
+          }
+          $process.Refresh()
+          $logs = ((Get-Content $stdout -Raw -ErrorAction SilentlyContinue) +
+            (Get-Content $stderr -Raw -ErrorAction SilentlyContinue))
+          Write-Output $logs
+          if ($process.ExitCode -ne 0 -or $logs -notmatch 'PUBLIC_PCK PASS:' -or $logs -match 'SCRIPT ERROR:|Parse Error:|PUBLIC_PCK FAIL:') {
+            throw 'Public artifact must exclude private and rejected payloads and retain verified art'
+          }

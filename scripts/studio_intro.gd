@@ -26,6 +26,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(queue_redraw)
 	# Explicit diagnostic mode. No world creation, saves, or normal intro handoff.
+	if auto_handoff and "--verify-public-pck" in OS.get_cmdline_user_args():
+		set_process(false)
+		_verify_public_pck.call_deferred()
+		return
 	if auto_handoff and "--verify-character-bank" in OS.get_cmdline_user_args():
 		set_process(false)
 		_verify_character_bank.call_deferred()
@@ -41,6 +45,44 @@ func _ready() -> void:
 		_requested = ResourceLoader.load_threaded_request(GAME_SCENE, "PackedScene") == OK
 	if DisplayServer.get_name() != "headless" and auto_handoff:
 		_prepare_audio()
+
+func _verify_public_pck() -> void:
+	var bank = load("res://scripts/character_bank.gd")
+	var cast = load("res://scripts/synaxis_creator_cast.gd")
+	var props = load("res://scripts/anubis_creator_props.gd")
+	var forbidden: Array[String] = []
+	forbidden.append(bank.ROOT + "bank.json")
+	for id in bank.ids():
+		var path: String = bank.ROOT + str(id) + ".glb"
+		forbidden.append(path)
+		forbidden.append(path + ".remap")
+		if ResourceLoader.exists(path, "PackedScene"):
+			push_error("PUBLIC_PCK FAIL: imported private character exists")
+			get_tree().quit(1)
+			return
+	for filename in cast.allowed_candidate_files():
+		forbidden.append(cast.ROOT + filename)
+	for id in props.QUARANTINED:
+		forbidden.append(props.ROOT + id + ".bin")
+	for path in forbidden:
+		if FileAccess.file_exists(path):
+			push_error("PUBLIC_PCK FAIL: excluded payload exists: " + path)
+			get_tree().quit(1)
+			return
+	if not cast.unexpected_candidate_files(cast.ROOT, []).is_empty():
+		push_error("PUBLIC_PCK FAIL: unexpected private cast payload")
+		get_tree().quit(1)
+		return
+	if DirAccess.dir_exists_absolute(bank.ROOT) and (not DirAccess.get_files_at(bank.ROOT).is_empty() or not DirAccess.get_directories_at(bank.ROOT).is_empty()):
+		push_error("PUBLIC_PCK FAIL: private bank folder is not empty")
+		get_tree().quit(1)
+		return
+	if props._manifest().size() != props.IDS.size():
+		push_error("PUBLIC_PCK FAIL: retained prop bank missing or invalid")
+		get_tree().quit(1)
+		return
+	print("PUBLIC_PCK PASS: private banks and six rejected props absent; retained prop hashes verified")
+	get_tree().quit(0)
 
 func _verify_character_bank() -> void:
 	var bank = load("res://scripts/character_bank.gd")

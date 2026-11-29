@@ -35,6 +35,10 @@ static func _manifest() -> Dictionary:
 	for id: String in IDS:
 		if not rows.has(id) or not rows[id] is Dictionary:
 			return _entries
+		# Ordinary exported packages omit the six rejected sources. Validate
+		# every enabled payload, preserving strict all-ten source review.
+		if not placement_enabled(id):
+			continue
 		var entry: Dictionary = rows[id]
 		var file: String = ROOT + id + ".bin"
 		if not FileAccess.file_exists(file) or FileAccess.get_sha256(file) != entry.get("sha256"):
@@ -44,7 +48,7 @@ static func _manifest() -> Dictionary:
 	return _entries
 
 static func placement_enabled(id: String) -> bool:
-	return enabled() and (id not in QUARANTINED or REVIEW_FLAG in OS.get_cmdline_user_args())
+	return enabled() and (id not in QUARANTINED or (REVIEW_FLAG in OS.get_cmdline_user_args() and FileAccess.file_exists(ROOT + id + ".bin")))
 
 static func _mesh(id: String) -> Dictionary:
 	if not placement_enabled(id) or not _manifest().has(id):
