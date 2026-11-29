@@ -3,6 +3,7 @@ const AudioMix = preload("res://scripts/audio_mix.gd")
 ## One active, enterable room at a time. Exterior address/quest identity is
 ## authored; transient geometry is allocated on entry and freed on exit.
 ## This is a separate interior space, not a cut-through doorway in building mesh.
+const Hospitality = preload("res://scripts/anubis_hospitality.gd")
 const ArcadeRoom = preload("res://scripts/arcade_room.gd")
 const InstrumentArt = preload("res://scripts/instrument_art.gd")
 const MUSIC_ROOMS = ["copper_cup", "dock_nine", "blue_hour", "static_room"]
@@ -286,6 +287,9 @@ func _build_room(site: Dictionary) -> void:
 				_lounge(room, accent, kind)
 		"BAR", "CLUB":
 			_lounge(room, accent, kind)
+	# Preserve the authored Lantern Cup hero set and nightclub stages.
+	if active_group == "VENUE" and active_id != "lantern_cup":
+		Hospitality.dress(room, kind)
 	if active_group == "VENUE" and active_id in MUSIC_ROOMS:
 		_build_music_backline(room, accent)
 	# Set dressing and light fixtures remain bounded to the active room.
