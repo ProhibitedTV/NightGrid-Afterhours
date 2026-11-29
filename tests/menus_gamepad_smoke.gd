@@ -224,6 +224,35 @@ func _verify() -> void:
 	if (menu.call("get_buttons") as Dictionary)["new"].text != "NEW GAME":
 		_fail("Title must say NEW GAME, not New World or seed")
 		return
+	var title_buttons: Dictionary = menu.call("get_buttons")
+	if title_buttons.keys() != ["continue", "new", "settings", "controls", "quit"] or title_buttons["continue"].focus_mode != Control.FOCUS_NONE or menu.get("_first_focus") != title_buttons["new"]:
+		_fail("Fresh boot must have five clear rows and focus New Game when Continue is unavailable")
+		return
+	var title_gradient := menu.get_node_or_null("MenuRoot/TitleReadabilityGradient") as TextureRect
+	var title_panel := menu.find_child("MenuPanel", true, false) as PanelContainer
+	var title_wordmark := menu.find_child("TitleWordmark", true, false) as Label
+	if title_gradient == null or title_gradient.mouse_filter != Control.MOUSE_FILTER_IGNORE or title_wordmark == null or title_wordmark.text != "AFTERHOURS" or title_panel.get_theme_stylebox("panel").bg_color.a > 0.01:
+		_fail("Cinematic title requires an input-transparent gradient, actual wordmark and unboxed panel")
+		return
+	var focus_style := title_buttons["new"].get_theme_stylebox("focus") as StyleBoxFlat
+	if focus_style.border_width_left != 3 or focus_style.border_width_right != 0:
+		_fail("Title focus must use the minimal neon rail")
+		return
+	menu.call("set_has_save", true)
+	menu.call("open_title")
+	title_buttons = menu.call("get_buttons")
+	if title_buttons["continue"].disabled or title_buttons.has("play") or menu.get("_first_focus") != title_buttons["continue"]:
+		_fail("Existing save must make Continue the primary boot action")
+		return
+	menu.call("set_has_save", false)
+	menu.call("open_pause")
+	menu.call("_choice", "title")
+	title_buttons = menu.call("get_buttons")
+	if not title_buttons.has("play") or title_buttons["play"].text != "RESUME SESSION":
+		_fail("Returning from pause must preserve the unsaved session")
+		return
+	menu.call("hide_for_game")
+	menu.call("open_title")
 	menu.call("_choice", "new")
 	if menu.has_node("MenuRoot/TitleBackdrop"):
 		_fail("Title backdrop leaked into the confirmation screen")
