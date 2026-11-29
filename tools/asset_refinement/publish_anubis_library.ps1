@@ -26,6 +26,7 @@ if ($Publish) {
     # Push any existing local committed work first. Normal fast-forward only.
     Git-Run push origin "HEAD:refs/heads/$branch"
 }
+$failed = @()
 foreach ($batch in $batches) {
     $dest = "$prefix/$batch"
     if (Test-Path -LiteralPath $dest) {
@@ -41,7 +42,13 @@ foreach ($batch in $batches) {
         continue
     }
     $flags = if ($Publish) { '--execute' } else { '' }
-    Nas-Run "$setup flock -n /root/.local/share/nightgrid-visual-py311/production-dispatch.lock python3 tools/asset_refinement/export_anubis_library.py --library $nas --batch $batch --out $dest $flags"
+    try {
+        Nas-Run "$setup flock -n /root/.local/share/nightgrid-visual-py311/production-dispatch.lock python3 tools/asset_refinement/export_anubis_library.py --library $nas --batch $batch --out $dest $flags"
+    } catch {
+        Write-Warning "Batch $batch failed validation/export: $_"
+        $failed += $batch
+        continue
+    }
     if (!$Publish) { continue }
     # Keep the library out of Godot's import scanner if this branch is opened.
     if (!(Test-Path -LiteralPath "$prefix/.gdignore")) {
@@ -53,4 +60,5 @@ foreach ($batch in $batches) {
     Git-Run push origin "HEAD:refs/heads/$branch"
     Write-Host "DELIVERED $batch $(Git-Run rev-parse HEAD)"
 }
+if ($failed.Count) { throw "Some batches were not delivered: $($failed -join ', '). Successful commits are preserved. Review errors before retrying." }
 Write-Host 'Handoff finished. Read inventory.json for skipped records; integration and packaging are separate.'
