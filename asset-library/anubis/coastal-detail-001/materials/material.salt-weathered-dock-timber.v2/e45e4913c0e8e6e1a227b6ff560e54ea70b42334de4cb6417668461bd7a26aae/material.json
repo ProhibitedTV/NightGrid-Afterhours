@@ -1,0 +1,93 @@
+{
+  "candidate": "material.salt-weathered-dock-timber.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "5a5c9b8d7da79fb00d63f39f4402d1dc9e651e3fc169e2c6cd9fd6fa4cf2b94d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "272a5da13a87970350925885d85df5ea44025653eb3fbf4bb2fed59d16276964",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "4bb451f472db43c3152b3df763c5e8ab9460a62a8d456bf33eca631e1b6ec716",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "6ffdc91e0ac64cb053ea17cb1bd9fb0b70c68416a1ddc665b820fe65ec338bc9",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "ffb35f02e80c4095a45ba74b0dec928fdf333eead4ce32129ba8f9656d71417d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "4deede7f64558155d5820f8ec679424b82d1e4c8d7a160e225816f58d74febe3",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.9,
+      0,
+      1,
+      1.5
+    ],
+    "script": "a02565e0f77f55c1298af95941ad6306f888086cb1a4899f7422e4758b19940b",
+    "size": 1024,
+    "source": {
+      "image": "2eded9ce90a9359e66ee7b0025e00c22c1b19f7c714a5d0143046b8507018731",
+      "kind": "salt-weathered-dock-timber",
+      "metadata": "432a883a57a35f5dfa1bebb5d346befc3ea4d2d331769e79a2693e78bd68fbc6"
+    }
+  },
+  "signature": "e45e4913c0e8e6e1a227b6ff560e54ea70b42334de4cb6417668461bd7a26aae",
+  "status": "unapproved"
+}

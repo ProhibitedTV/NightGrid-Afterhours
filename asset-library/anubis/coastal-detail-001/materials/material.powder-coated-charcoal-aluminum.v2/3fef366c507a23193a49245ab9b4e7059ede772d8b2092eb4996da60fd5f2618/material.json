@@ -1,0 +1,93 @@
+{
+  "candidate": "material.powder-coated-charcoal-aluminum.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "e3bede089606115520003eccfd120df17a54567aa59ac1d79546df717998ff70",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "5995ed7cc3a60040c29323640ad39dc49cf9f688b70f3a5f6f779eb5426fcae4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "6451f1b316382b53c5d40a9d7c4cbf9db884d258c715ac2fe3958f9ff0cd6d94",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "14248c927ee559f1ba212db43e2ee076b636c3d64fa4b4ff579e52798ea33d44",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "371f2be1fcd13f296a9950a265e3c23f576647510e6b03d16454a40754a6f861",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "67703f886aa18739bcfbf95de61da189b4fae9d77c6099596545b53f77423ff0",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.62,
+      0,
+      1,
+      0.35
+    ],
+    "script": "a02565e0f77f55c1298af95941ad6306f888086cb1a4899f7422e4758b19940b",
+    "size": 1024,
+    "source": {
+      "image": "a56a88c0c090c7e780bb809c9a04fbb4d660ef28a0e5c2e164799b188a884450",
+      "kind": "powder-coated-charcoal-aluminum",
+      "metadata": "d55505d6d7ab9646182ad33f407f4ac9d237acf3d6f261a131fed390182782b3"
+    }
+  },
+  "signature": "3fef366c507a23193a49245ab9b4e7059ede772d8b2092eb4996da60fd5f2618",
+  "status": "unapproved"
+}

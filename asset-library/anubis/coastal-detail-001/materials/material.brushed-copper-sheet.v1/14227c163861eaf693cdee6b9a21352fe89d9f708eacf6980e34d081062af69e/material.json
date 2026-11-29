@@ -1,0 +1,93 @@
+{
+  "candidate": "material.brushed-copper-sheet.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "6a3d1997d52fd64a18060bd8d52991bd0b13578c34c6afa0794cf69e18e688e2",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "98f33953ea9ef949e7b0762d778a766db6553d57e752e20510fddd2891ac8ebd",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "1c5dc9ceafd99382c159f870aacce6f0908b0a92ceb9a1aa454f753628e37139",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "5ed11e3dfe2f8a33a3cdd51e872a3db1a2fbbdab553aeea946ef9273a9f3e3f3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "a678e8962c020aa86105756bce9960c764661e5272b5cfbb2852eafd2f2771ad",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "2408e7683ce63e0cd297a2e192fb4e3805da928a7df5e20af6ed29e553b45aad",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "6903ba17069014c06483bfce0701db85e58e109157cec5bbad70dbe60ba9268e",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.4,
+      1,
+      1,
+      0.3
+    ],
+    "script": "a02565e0f77f55c1298af95941ad6306f888086cb1a4899f7422e4758b19940b",
+    "size": 1024,
+    "source": {
+      "image": "9b340c070672bb5d2bc6b80e1e17cf5411e6d4b089aa128be35c2c60120edca9",
+      "kind": "brushed-copper-sheet",
+      "metadata": "2e1135e55ea6271cebe7449a548d06550b3beb00f24cd9921e6051cc8bcaa5bd"
+    }
+  },
+  "signature": "14227c163861eaf693cdee6b9a21352fe89d9f708eacf6980e34d081062af69e",
+  "status": "unapproved"
+}

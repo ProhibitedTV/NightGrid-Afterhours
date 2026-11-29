@@ -1,0 +1,93 @@
+{
+  "candidate": "material.worn-ceramic-subway-tile.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "d0e69d6212d34eb02973a9e486d4d2ef7a5a78c0a52e87c6cb852ed4d32120c0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "b55099a11976494aa00f754f6247be4f04b27b63e15a8911cf9b746101b9f2e6",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "c1434d8f2e2879a98a4e8995b4c478f7406b69dbfb1f5a61597c3eade0600062",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "372a48609ad28920625c5518a74133f41a51f9802496bad98b7f4ca416c84ee3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "7e49037ade2dd7e2b625e9645d397d9d501ce40027708248f170d6015e056c4f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "e2e85bf7b1dc603f9df4f9533ecdfe8ce1be72d23da2f0c5de8e9125f7659bb4",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.4,
+      0,
+      1,
+      0.9
+    ],
+    "script": "a02565e0f77f55c1298af95941ad6306f888086cb1a4899f7422e4758b19940b",
+    "size": 1024,
+    "source": {
+      "image": "ccae591361b18ffe798aaf6b9dd1bda1da8346d7feb76e60e9a73d86bdb13207",
+      "kind": "worn-ceramic-subway-tile",
+      "metadata": "5729698269d99d14344f47fdd9ca36de850c01a649fcfbc30bd96d5a97243386"
+    }
+  },
+  "signature": "eaa8e2a302659ac41f443a58fa37254c2357c807fdfeb1781ef304f752041283",
+  "status": "unapproved"
+}

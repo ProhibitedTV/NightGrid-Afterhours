@@ -1,0 +1,93 @@
+{
+  "candidate": "material.rubberized-coastal-roof-membrane.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "6d549eeb0a25a85ff085108f47aa57619935a63a72a6886fb630304474f9037e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "818318493c163bf4e17e4e4c1c9172a7b51febeed7b5e0eb6dfb03ff9fdc0037",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "414051b7891c948a21e9635c0da12ba38d5900c29c1a051ef7227e4271d8ed10",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "70e3f9ec5b7d91f3045887ff8109b42df23c5e8e3d5013e8910b9cbf442ae021",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "1236b11f86bd60d0a4e68ff11b85af6e3ece7ce7db13acba5b1b47a5543888c3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "badf6f1f68b166fc53e143543c5e798c3755f6ac41230472c7f72c83b0a2ca26",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.86,
+      0,
+      1,
+      0.75
+    ],
+    "script": "a02565e0f77f55c1298af95941ad6306f888086cb1a4899f7422e4758b19940b",
+    "size": 1024,
+    "source": {
+      "image": "dfec79e100484202bbd976747d431ced723e5e222a657b10855d55800fe81090",
+      "kind": "rubberized-coastal-roof-membrane",
+      "metadata": "30ecce7cc6177c692a8bf413eee1dfb535e72537a104fe359fc1228684c4b28a"
+    }
+  },
+  "signature": "eeb04520814aad1bd42e7cd57e41ce7bd5f21ae694a834dea9b8bc82ff32c5ae",
+  "status": "unapproved"
+}

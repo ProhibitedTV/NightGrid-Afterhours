@@ -1,0 +1,93 @@
+{
+  "candidate": "material.acoustic-felt-panel.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "8363bfed70f275413c7cbdff921ac335c014fec5cf0936045016ae8fbadf55f0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "807b49841f65d15d1fb5f83075a5952f20bbbdb4188c90e0b0a0be4d571cf6e6",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "f6293ba0e759293f0259508882e82588e4fb5c631f62dc58dd95d42811ba8934",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "f94425bb48b7e9cf63251c8fa5993d6b66a8785047f97df6946d32a4bd9cd84f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "555c73bd5fe02e8d37247a927b8248e5659d41e77093bdb00ff38bcc6679fa16",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "7d11a16611e12522933ab44b8db256b3963b7538ba92add4f716745e4b749e27",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.96,
+      0,
+      1,
+      0.65
+    ],
+    "script": "a02565e0f77f55c1298af95941ad6306f888086cb1a4899f7422e4758b19940b",
+    "size": 1024,
+    "source": {
+      "image": "9e4d26d486818629bc387f5f50abb3b4597569faba2298b3997e2c45c04ca959",
+      "kind": "acoustic-felt-panel",
+      "metadata": "50dfa4c16477f329a4f41af1086d213530563c15432dbccd86ec44ae28a88c6c"
+    }
+  },
+  "signature": "90f6934aa8b52dc8574b0b935244bb72bea25561df0e839f7ff21911a50ee7c7",
+  "status": "unapproved"
+}

@@ -1,0 +1,93 @@
+{
+  "candidate": "material.commercial-vinyl-floor.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "6e573794cceeb1c57fcb54dcc6815f7f007823ea435a7d114368bdacbdb595a4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "9a1644aceadd7afa6b3134a21400ea171eb87b4228361eea328c87643e638685",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "a280380c867341210f48c83265a5d4947149b82426ba42f8283b3dc21f574206",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "d28a5d929034dfe142340e77ce351fa3898dfb1e8463ead7b55433c4fb76a1ed",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "8d8fb0f479eff38a8ba6938db082f66bbb9977f2b36808f5a1ed92e7b7a4d8cf",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "6c41d0efe96fb9ef4982ada16bdf439c81aa16132f952f55b3d70f9f2ed1ee04",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.55,
+      0,
+      1,
+      0.3
+    ],
+    "script": "a02565e0f77f55c1298af95941ad6306f888086cb1a4899f7422e4758b19940b",
+    "size": 1024,
+    "source": {
+      "image": "641a90896b8f82fa0aca47933a1ea91294a99bd25f4bf35df521cda7baec9d8f",
+      "kind": "commercial-vinyl-floor",
+      "metadata": "79999bbce31b59910550311749e4d3610b834f2876259e5f41f91a4c0cb3f94b"
+    }
+  },
+  "signature": "a334033701b1e1ef5ba4c49b0d570e0557691db6ff4fed2d90182f680059bdaf",
+  "status": "unapproved"
+}

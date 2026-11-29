@@ -1,0 +1,93 @@
+{
+  "candidate": "material.exposed-aggregate-sidewalk.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "edff366439815cf58db4111ebea7d4725c49f110400d536899b4b36ba8a02a68",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "61f7d65225eef941c3b0a2cf356a999f99e2891f51e9b6a9d5b460814c88c404",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "91e92c0442c4776ac9cd9d4056e337c5f150a0842fbf12a6bdf40f1350903b54",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "aa032900d204f81f290dc01282663859651a664e8fcb5fc93e7463b87e875154",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "9292864cbd33c29e60ae6cdebb01a8b42338a2c16173fe6366c9a7703d224912",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "31ad135f47422854977d328f68e8e9baf84590d97d16a9a0706fe466e1d93c47",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.92,
+      0,
+      1,
+      1.6
+    ],
+    "script": "a02565e0f77f55c1298af95941ad6306f888086cb1a4899f7422e4758b19940b",
+    "size": 1024,
+    "source": {
+      "image": "366b516a2a6f874b09e8a73e1ed2197f9d7ca735891a8aa50046e83857befd70",
+      "kind": "exposed-aggregate-sidewalk",
+      "metadata": "51f44e55d9c8516be26dbfdd7cfcafc6859f932af821d8c40b10bc5f4f67013f"
+    }
+  },
+  "signature": "17d4d73ccc85ccd5486fc012c1b87cb7f883ecc4cabc53fd4fe3f4addf9d81e2",
+  "status": "unapproved"
+}

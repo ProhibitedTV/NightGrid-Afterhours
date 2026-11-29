@@ -1,0 +1,103 @@
+{
+  "partial": false,
+  "rows": [
+    {
+      "candidate": "material.acoustic-felt-panel.v1",
+      "manifest_sha256": "a18cf4a5c79757d489d6533c3ddca5df88a42367dcc2488e7e6371054b6d57ec",
+      "signature": "90f6934aa8b52dc8574b0b935244bb72bea25561df0e839f7ff21911a50ee7c7",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.acoustic-felt-panel.v2",
+      "manifest_sha256": "37b6a2da5ad1ace5a3697b36ebe43050d597f6b3a9eae9127dbe6a85ac90dd1d",
+      "signature": "2c9a103254c71ed3f07f9d1a1f1b9127dc240f74b338cdb9352f5cab00f799b1",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.brushed-copper-sheet.v1",
+      "manifest_sha256": "779e26711bc1a923a44cfbd56fe50446eb394802617ce84303c2586e7c1f1109",
+      "signature": "14227c163861eaf693cdee6b9a21352fe89d9f708eacf6980e34d081062af69e",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.brushed-copper-sheet.v2",
+      "manifest_sha256": "3bd820e13b7ca58bca5aeb157b3a33f3b160e7c5f3664454481a0c5409f935ca",
+      "signature": "442e83a28eb17971504debfa69a28c36c112fb7dc4451c76ac7b047c279b0899",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.commercial-vinyl-floor.v1",
+      "manifest_sha256": "e658179fc22ed9deaa74426293b1e0cb499bfbb1c8482f434d9bcf070a45dfae",
+      "signature": "a334033701b1e1ef5ba4c49b0d570e0557691db6ff4fed2d90182f680059bdaf",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.commercial-vinyl-floor.v2",
+      "manifest_sha256": "1486eb8b98bf56167ac83193e346dfb03e432ccfa7c31ac9291bcb0a92e63ff1",
+      "signature": "f5c325d55ffb558e7b93f037f91ccad0b3e2270c994504d94a22367ba580002c",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.exposed-aggregate-sidewalk.v1",
+      "manifest_sha256": "d6fa9b38b359f16a5f5805b4df59e8740cb4ddf5a2e61af8ac2b730186b023eb",
+      "signature": "60ba7d29205376a79be5f9c0f96534fcf16f7c3285ed71a47324050b0ab20e2c",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.exposed-aggregate-sidewalk.v2",
+      "manifest_sha256": "54015f7d682725b23b38f1f727fc90be3fc4e5ae6291570f5456160f83ba8966",
+      "signature": "17d4d73ccc85ccd5486fc012c1b87cb7f883ecc4cabc53fd4fe3f4addf9d81e2",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.powder-coated-charcoal-aluminum.v1",
+      "manifest_sha256": "9f8ce3d043ffa49559557a47b5eb61e022c788c679c34609eb88e765d62be8ea",
+      "signature": "6ed27c49431c6ac867075a0da691a8c6328c295dc1d86fde6719f471abd06dc4",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.powder-coated-charcoal-aluminum.v2",
+      "manifest_sha256": "a78e6679701958d52df68a6e38d3e1ffd609f53cd0a505d7846f1288912391f9",
+      "signature": "3fef366c507a23193a49245ab9b4e7059ede772d8b2092eb4996da60fd5f2618",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.rubberized-coastal-roof-membrane.v1",
+      "manifest_sha256": "30a6c025ad8f3585e3f01657d3eeb401d84818c8b88b4ec341cbe78c1bcb02a1",
+      "signature": "6df59835cece35b223ec11101b2890af50bf7987db74d12b4ba0f00f13e919b2",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.rubberized-coastal-roof-membrane.v2",
+      "manifest_sha256": "cf37957b9f61451b12632ffc3c0ccc241181dd7d8ee8f388e12cf1622ef5eb9f",
+      "signature": "eeb04520814aad1bd42e7cd57e41ce7bd5f21ae694a834dea9b8bc82ff32c5ae",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.salt-weathered-dock-timber.v1",
+      "manifest_sha256": "a3a3685ad7d903b08eac42e60ed591f2fd6f3082e12f65b9beb54888874cace6",
+      "signature": "c978153573f86ea43508ac1fccdbe7a8a8cce386f539213c40db9c906f5ea171",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.salt-weathered-dock-timber.v2",
+      "manifest_sha256": "ecb21402ae1cf7b1c925c032f9ac7d7c8a9c6fc8bceedf96475d686c37f10e88",
+      "signature": "e45e4913c0e8e6e1a227b6ff560e54ea70b42334de4cb6417668461bd7a26aae",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.worn-ceramic-subway-tile.v1",
+      "manifest_sha256": "5be64dbf44629eef7dd4d8f8d89dd622c7a996a4ec278c88312c4ad03979223d",
+      "signature": "260615104cf555e2c40d0260e6e67c80933d93a5ac6b6b07ac61caa0da161abd",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.worn-ceramic-subway-tile.v2",
+      "manifest_sha256": "315c1cd33788e06bc602e4e9e4b95b33a2caa901efd50de76c1a6407f4b7061c",
+      "signature": "eaa8e2a302659ac41f443a58fa37254c2357c807fdfeb1781ef304f752041283",
+      "status": "review-required"
+    }
+  ],
+  "size": 1024,
+  "status": "unapproved"
+}
