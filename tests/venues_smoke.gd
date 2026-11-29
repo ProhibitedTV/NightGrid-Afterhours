@@ -68,6 +68,34 @@ func _verify() -> void:
 		if not seen.has(str(job["from"])) or not seen.has(str(job["to"])) or job["from"] == job["to"]:
 			_fail("Broken authored quest source/destination")
 			return
+	# Both public-facing systems refresh at a fixed cadence as well as on
+	# clock changes. Stable signage must not re-submit renderer properties.
+	var civic: Node = world.get("civic_services")
+	if not is_instance_valid(civic):
+		_fail("Missing civic signage owner")
+		return
+	for owner in [venues, civic]:
+		owner.call("set_focus", Vector3(999, 0, 999))
+		owner.call("set_hour", 23.0)
+		owner.call("set_hour", 23.0)
+		if int(owner.get("_last_lighting_writes")) != 0:
+			_fail("Stable signage refresh wrote redundant renderer properties")
+			return
+		var materials: Dictionary = owner.get("_sign_materials" if owner == venues else "_glow")
+		var labels: Dictionary = owner.get("_open_labels" if owner == venues else "_labels")
+		var id: String = str(materials.keys()[0])
+		var sign: StandardMaterial3D = materials[id]
+		var status_label: Label3D = labels[id]
+		var expected_energy := sign.emission_energy_multiplier
+		var expected_status := status_label.text
+		sign.emission_energy_multiplier = 9.0
+		status_label.text = "STALE"
+		owner.call("set_hour", 23.0)
+		if int(owner.get("_last_lighting_writes")) != 2 or not is_equal_approx(sign.emission_energy_multiplier, expected_energy) or status_label.text != expected_status:
+			_fail("Signage live-value guard suppressed restoration")
+			return
+		owner.call("set_focus", Vector3.ZERO)
+		owner.call("set_hour", 19.25)
 	venues.call("set_hour", 12.0)
 	var day: Dictionary = venues.call("get_lighting_state", "static_room")
 	if day["open"] or float(day["energy"]) > 0.10:
