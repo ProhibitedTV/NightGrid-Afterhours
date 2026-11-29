@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
-from local_llm_pilot import NAS, ROLES, BRIEF, SCHEMA, OPTIONS, THINKING_POLICY, canonical, digest, unique, validate
+from local_llm_pilot import NAS, ROLES, BRIEF, SCHEMA, OPTIONS, THINKING_POLICY, LEGACY_BRIEF, LEGACY_SCHEMA, canonical, digest, unique, validate
 
 MAX_BYTES = 1024 * 1024
 RUBRIC = {
@@ -29,10 +29,13 @@ def verify(batch):
     if batch.is_symlink() or batch.resolve() != batch.absolute() or not batch.is_dir():
         raise ValueError("Unsafe or missing batch directory")
     contract = read(batch/"contract.json")
-    if (contract["schema"] != 1 or contract["production_enabled"] is not False
-            or contract["brief"] != BRIEF or contract["format"] != SCHEMA
+    version = contract["schema"]
+    known = {1: (LEGACY_BRIEF, LEGACY_SCHEMA), 2: (BRIEF, SCHEMA)}
+    if (type(version) is not int or version not in known or contract["production_enabled"] is not False
+            or (contract["brief"], contract["format"]) != known[version]
             or contract["options"] != OPTIONS
-            or ("thinking_policy" in contract and contract["thinking_policy"] != THINKING_POLICY)):
+            or ("thinking_policy" in contract and contract["thinking_policy"] != THINKING_POLICY)
+            or (version == 2 and contract.get("thinking_policy") != THINKING_POLICY)):
         raise ValueError("Unknown comparison contract")
     models = contract["models"]
     if not isinstance(models, dict) or not 1 <= len(models) <= 4:
@@ -60,21 +63,22 @@ def verify(batch):
                 or row["contract_sha256"] != sha or row["human_review"] != "pending"
                 or row["production_enabled"] is not False):
             raise ValueError("Candidate identity mismatch")
-        candidate = validate(canonical(row["candidate"]))
+        candidate = validate(canonical(row["candidate"]), substantive=version == 2)
         if row["candidate_sha256"] != digest(candidate):
             raise ValueError("Candidate hash mismatch")
         seen.add(name)
         rows.append({"model":name, "digest":row["digest"],
                      "elapsed_seconds":row["elapsed_seconds"], "timing":row["timing"],
                      "candidate":candidate})
-    return {"schema":1, "contract_sha256":sha, "models":rows, "rubric":RUBRIC,
+    return {"schema":1, "contract_version":version, "contract_sha256":sha, "models":rows, "rubric":RUBRIC,
             "scores":None, "human_review":"pending", "production_enabled":False}
 
 
 def markdown(report):
     # Model text is untrusted plain text. Fence length exceeds any embedded run.
     lines = ["# Local LLM design comparison", "", "Candidate-only. No model or asset approved.",
-             "Contract: "+report["contract_sha256"], ""]
+             "Contract: "+report["contract_sha256"], "",
+             "Legacy structural-only validation; proposals may be headings." if report.get("contract_version") == 1 else "Minimum substance checks passed; human review still required.", ""]
     for role in ROLES:
         lines.extend(["## "+role.replace("_"," ").title(),"",
                       "Review: "+"; ".join(RUBRIC[role])+". Score each 1–5 after reading.",""])

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 import local_llm_pilot as pilot
 
-GOOD = {r: {"title":r, "proposal":"Original proposal."} for r in pilot.ROLES}
+GOOD = {r: {"title":r, "proposal":"Place a weathered steel service cabinet against the brick wall and leave a clear two metre pedestrian route. Reuse the existing metal material atlas and limit collision to one simple box. Check the route against the player capsule before approval."} for r in pilot.ROLES}
 
 class Pilot(unittest.TestCase):
     def setUp(self):
@@ -55,6 +55,11 @@ class Pilot(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.launch()
         self.assertFalse((self.root/"Gen2/llm-pilots/llm-test/complete.json").exists())
+    def test_heading_only_rejected(self):
+        short = {r: {"title":r, "proposal":"The Midnight Shift Swap"} for r in pilot.ROLES}
+        with self.assertRaisesRegex(ValueError,"Insufficient proposal substance"):
+            pilot.validate(json.dumps(short))
+        self.assertEqual(pilot.validate(json.dumps(short),substantive=False),short)
     def test_invalid_schema(self):
         for invalid in ({},dict(GOOD,unexpected={}),dict(GOOD,world_designer={"title":"x","proposal":"y"*601})):
             with self.assertRaises(ValueError):

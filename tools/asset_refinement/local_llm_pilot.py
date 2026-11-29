@@ -11,19 +11,39 @@ import time
 
 NAS = Path("/mnt/z/NightGrid-Afterhours/Visual")
 ROLES = ("world_designer", "art_director", "narrative_writer", "quality_reviewer")
-BRIEF = """Design a grounded small industrial alley in Morrow Bay (NightGrid: Afterhours),
+LEGACY_BRIEF = """Design a grounded small industrial alley in Morrow Bay (NightGrid: Afterhours),
 a near-future coastal corporate-tech city. Respect existing Brickwater character,
 realistic human scale, reusable materials and bounded Godot Forward+ render and
 collision costs on RTX 3060 12GB. Four short original proposals: plausible layout,
 art assets/materials, optional dialogue/encounter, and realism/performance review.
 No DLC, real brands, copied IP, code, commands or changes to canonical story.
 Each role needs a title and proposal. These are human-review candidates only."""
-SCHEMA = {"type": "object", "required": list(ROLES), "additionalProperties": False,
+LEGACY_SCHEMA = {"type": "object", "required": list(ROLES), "additionalProperties": False,
           "properties": {r: {"type": "object", "required": ["title", "proposal"],
               "additionalProperties": False, "properties": {
               "title": {"type": "string", "minLength": 1, "maxLength": 100},
               "proposal": {"type": "string", "minLength": 1, "maxLength": 600}}}
               for r in ROLES}}
+# The native v1 batch returned labels instead of substantive proposals.
+MIN_PROPOSAL_CHARS = 180
+MIN_PROPOSAL_WORDS = 25
+BRIEF = """Design a grounded industrial service alley in Brickwater, Morrow Bay,
+the near-future coastal corporate-tech city of NightGrid: Afterhours.
+Return one JSON object with the four named roles in the supplied schema.
+Each title is a short label. Each proposal MUST contain 3–4 complete sentences,
+at least 180 characters and 25 words, at most 600 characters. Write actual
+specific content, not headings, document names, promises or a description of
+what you would write. Do not switch roles.
+world_designer: specify alley width, access, pedestrian clearance, and placement of features.
+art_director: name three concrete reusable props, their materials, weathering and mesh budget.
+narrative_writer: identify a worker's motivation, write two spoken dialogue lines and optional player action.
+quality_reviewer: name two plausible risks and concrete fixes with measurable acceptance checks.
+Respect human scale, original IP, existing district identity and RTX 3060 12GB Godot Forward+.
+No DLC, real brands, commands, code, or canonical story changes. Candidate-only.
+Use JSON strings for the actual prose; do not just supply titles."""
+SCHEMA = json.loads(json.dumps(LEGACY_SCHEMA))
+for role in ROLES:
+    SCHEMA["properties"][role]["properties"]["proposal"]["minLength"] = MIN_PROPOSAL_CHARS
 OPTIONS = {"num_ctx": 4096, "num_predict": 2048, "temperature": 0.4, "seed": 308}
 THINKING_FAMILIES = frozenset(("qwen35", "qwen3", "gemma4"))
 THINKING_POLICY = "disable-for-known-thinking-families-v1"
@@ -82,17 +102,20 @@ def inventory(call):
     return result
 
 
-def validate(raw):
+def validate(raw, substantive=True):
     d = json.loads(raw, object_pairs_hook=unique)
     if not isinstance(d, dict) or set(d) != set(ROLES):
         raise ValueError("Expected four roles")
-    for item in d.values():
+    for role, item in d.items():
         if not isinstance(item, dict) or set(item) != {"title", "proposal"}:
             raise ValueError("Unexpected proposal fields")
         for key, limit in (("title", 100), ("proposal", 600)):
             v = item[key]
             if not isinstance(v, str) or not v.strip() or len(v) > limit:
                 raise ValueError("Invalid proposal text")
+        if substantive and (len(item["proposal"].strip()) < MIN_PROPOSAL_CHARS
+                or len(item["proposal"].split()) < MIN_PROPOSAL_WORDS):
+            raise ValueError("Insufficient proposal substance: "+role)
     return d
 
 
@@ -125,7 +148,7 @@ def run(call, names, batch, root=NAS, check=guard):
         raise ValueError("Unsafe pilot output path")
     out = parent/batch
     out.mkdir(parents=True, exist_ok=False)
-    contract = {"schema": 1, "production_enabled": False, "brief": BRIEF,
+    contract = {"schema": 2, "production_enabled": False, "brief": BRIEF,
                 "thinking_policy": THINKING_POLICY,
                 "format": SCHEMA, "options": OPTIONS, "models": {n: models[n] for n in names}}
     def record(filename, data):
