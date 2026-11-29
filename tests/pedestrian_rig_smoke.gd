@@ -102,6 +102,10 @@ func _verify() -> void:
 	rig._process(.1)
 	if not _check(rig.animation_state()["clip"]=="look_around","added look clip becomes available"):
 		return
+	# Godot 4.7.2 can crash when a playing/blending animation is removed.
+	# Stop and clear active blends before editing the library; then verify
+	# the signal-driven cache follows the mutation and playback resumes.
+	anim_player.stop(true)
 	street_library.remove_animation(&"look_around")
 	rig._process(.1)
 	if not _check(rig.animation_state()["clip"]=="idle","removed optional clip falls back"):
@@ -112,6 +116,7 @@ func _verify() -> void:
 	rig._process(.1)
 	if not _check(rig.animation_state()["clip"]=="wave" and anim_player.speed_scale==1.0,"social clip and external speed correction"):
 		return
+	anim_player.stop(true)
 	street_library.rename_animation(&"wave",&"other")
 	rig._process(.1)
 	if not _check(rig.animation_state()["clip"]=="idle","renamed optional clip invalidates cache"):
