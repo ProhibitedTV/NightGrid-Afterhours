@@ -4,6 +4,10 @@ const ROOT = "res://assets/creator_playtest_props/"
 const FLAG = "--creator-props"
 const DISABLE_FLAG = "--no-anubis-props"
 const IDS = ["carton-a", "carton-b", "bottle", "pipe", "clock", "drawer", "drill", "tie-plate", "hose-station"]
+# Actual 10-site render run 46295502614: bounds alone did not establish usable art.
+# Retain exact source payloads, but gate failed assets behind an explicit QA flag.
+const REVIEW_FLAG = "--review-rejected-anubis-props"
+const QUARANTINED = ["carton-a", "carton-b", "bottle", "pipe", "drill", "hose-station"]
 static var _checked := false
 static var _entries: Dictionary = {}
 static var _cache: Dictionary = {}
@@ -39,8 +43,11 @@ static func _manifest() -> Dictionary:
 	_entries = rows
 	return _entries
 
+static func placement_enabled(id: String) -> bool:
+	return enabled() and (id not in QUARANTINED or REVIEW_FLAG in OS.get_cmdline_user_args())
+
 static func _mesh(id: String) -> Dictionary:
-	if not enabled() or not _manifest().has(id):
+	if not placement_enabled(id) or not _manifest().has(id):
 		return {}
 	if _cache.has(id):
 		return _cache[id]

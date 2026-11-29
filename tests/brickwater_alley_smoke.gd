@@ -80,6 +80,10 @@ func _verify()->void:
 	if preload("res://scripts/anubis_creator_props.gd").enabled():
 		for slot in [["AnubisTiePlateA", "tie-plate"], ["AnubisTiePlateB", "tie-plate"], ["AnubisHoseStation", "hose-station"]]:
 			var mounted := authored.get_node_or_null(slot[0]) as MeshInstance3D
+			if not preload("res://scripts/anubis_creator_props.gd").placement_enabled(slot[1]):
+				if not _check(mounted == null, "quarantined wall asset absent"):
+					return
+				continue
 			if not _check(mounted != null and mounted.get_meta("anubis_candidate_slot", "") == slot[1], "delivered wall asset " + str(slot[0])):
 				return
 			var mounted_bounds: AABB = mounted.transform * mounted.mesh.get_aabb()
