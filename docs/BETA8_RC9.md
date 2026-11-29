@@ -1,10 +1,10 @@
 # NightGrid: Afterhours — Beta.8 RC9 | Morrow Bay Comes Alive
 
-Windows x64 playtest prerelease; Godot 4.7.2, Forward+/Vulkan. **Promotion blocked on #658** until the revised careers-page dialogue is generated and validated. This candidate is based on integrated main, not the stale RC9 branch. RC8 remains the rollback; do not publish or merge this promotion until its audio requirement and exact current-main CI are satisfied.
+Windows x64 playtest prerelease; Godot 4.7.2, Forward+/Vulkan. The revised careers-page dialogue from #658 is integrated through #660. This candidate is based on integrated main, not the stale RC9 branch. RC8 remains the rollback; release promotion requires exact current-main CI and the audio gates below.
 
 ## Integrated improvements since RC8
-- Broader dialogue and generated sound effects, with verified audio provenance and caption fallback. The publisher requires at least 86 verified current-script dialogue takes and all 37 staged effects; at this candidate's base there are only 85 tracked takes and 37 SFX. Human listening remains pending.
-- Cached pedestrian planning and immutable route mathematics; no population reduction.
+- Broader dialogue and generated sound effects, with verified audio provenance and caption fallback. The publisher requires at least 86 verified current-script dialogue takes and all 37 staged effects; Anubis verified 86 dialogue takes before integration; #660 passed offline voice, Windows build and project preflight checks. The publisher independently verifies both counts on the final source. Human listening remains pending.
+- Cached pedestrian planning and immutable route mathematics; animation clip availability is cached with invalidation on animation-library changes. No population reduction.
 - Bulk vegetation transform uploads with preserved mesh/material grouping, placements and collision; native graphical parity pending.
 - Shared bus-stop meshes and materials; all 16 stops retain their geometry and labels.
 - Street soundscape query reuse and settled audio update reductions.

@@ -1,0 +1,31 @@
+{
+  "schema": 2,
+  "wav_sha256": "220d3292560c488cc23fd6fa0618f7b212919921873792641bda81e1293a2a66",
+  "take_sha256": "1024b0c45eeae1b12b8dfb815e4f145b74acc785826877082bfe85e9fdccc511",
+  "line_sha256": "e4ec4180375a852532a9e66782b29d06e3f1bb8f6af359eedfbc9d2e7313a3ba",
+  "model_sha256": "3b65d49103a8587d37999b282b31a98df2d4872ab8b4f21b779d6b171149d601",
+  "packages": {
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.1",
+    "device": "cpu",
+    "compute_type": "int8",
+    "decode_contract": "beam5-temp0-no-context-no-vad-v1"
+  },
+  "transcript": "Before anyone eats, we need a group photo for the company careers page. Please look like you're thriving.",
+  "metrics": {
+    "unit": "words",
+    "expected_units": 18,
+    "observed_units": 18,
+    "edits": 0,
+    "error_rate": 0.0,
+    "acoustic": {
+      "seconds": 6.24,
+      "leading_quiet_seconds": 0.06,
+      "trailing_quiet_seconds": 0.16,
+      "quiet_fraction": 0.224,
+      "peak": 17755,
+      "rms": 2602.78
+    },
+    "flags": []
+  }
+}

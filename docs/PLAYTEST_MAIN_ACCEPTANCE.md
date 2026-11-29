@@ -128,4 +128,4 @@ The adjacent F10 JSON now retains the render profile, weather, sky preset, rende
 
 ## RC9 optimization consolidation (2026-11-28)
 
-Use exact current-main Windows artifact, not the stale RC9 branch. See [RC9 candidate notes](BETA8_RC9.md) for matched native performance route and audio gate. Native measurements and creator visual/listening review remain outstanding. Do not restore the obsolete Synaxis LinkedIn recording; #658 tracks the replacement. Do not use Anubis for this playtest until current production work is idle.
+Use exact current-main Windows artifact, not the stale RC9 branch. See [RC9 candidate notes](BETA8_RC9.md) for matched native performance route and audio gate. Native measurements and creator visual/listening review remain outstanding. The replacement careers-page recording is integrated via #660; verify its delivery and captions in context. Do not restore the obsolete LinkedIn take. Do not use Anubis for this playtest until current production work is idle.
