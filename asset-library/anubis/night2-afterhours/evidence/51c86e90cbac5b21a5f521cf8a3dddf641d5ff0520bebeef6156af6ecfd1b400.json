@@ -1,0 +1,55 @@
+{
+  "partial": false,
+  "rows": [
+    {
+      "candidate": "material.black-stage-plywood.v1",
+      "manifest_sha256": "a31cea20280fc270c939214f460261dce641d1714888c5bbbd2453f37f3b43f1",
+      "signature": "2e16eaea61c7253b6a710926b6191a8d5bc422bb1a280fa3d6f398607c4e390a",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.black-stage-plywood.v2",
+      "manifest_sha256": "0af8481e73574d97c53e73007ee487391145e41bf4543bf0d17ecc70f0abaaff",
+      "signature": "1f61f7a512975100dd27f267e45f4daa6a46fda9d69859544a12dc189c4c415a",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.burgundy-velvet-upholstery.v1",
+      "manifest_sha256": "52fb3f9ea60722bf9adea5886084c0d175ae30d49fae0a5bd94fa8664d498b90",
+      "signature": "e91d0dab5f3b00b2428ae362d8cc1f2b7c72a13c5d800572627ab64f0a7872b3",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.burgundy-velvet-upholstery.v2",
+      "manifest_sha256": "87fa2774be6480d0325d0ee4ea9e3a0723525aa1be34efe2a0c9784d4ead5d80",
+      "signature": "cbdb85609f25d987658d00cd592865ac9ec7eac08cdba50b3cb72708e6a71003",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.club-mosaic-tile.v1",
+      "manifest_sha256": "04dfad1dc9f39273872fa365f184ceba41167d2d1f2fb742803ac9fd6817817a",
+      "signature": "335d62a2cb3ffe6ab4a27c5eaf4354ea7d4d61108f4d41c2efa4d369f44a3f41",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.club-mosaic-tile.v2",
+      "manifest_sha256": "2f87fe32cc2b38f69f5167ff0e3389dc758cb3611ed7940eb7857c6f86b82b9b",
+      "signature": "803831f740e32d53f1929d486c50362f04d260e321c9bd4e2dcf64e32209a7eb",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.studio-perforated-wood.v1",
+      "manifest_sha256": "4878be8ea17876844ca500ee5b554741da34d206a6caf33097ae676a78b670f7",
+      "signature": "baecc836fce577a1904a393ceb25d5e84ccf65c66ccd889edc567e7bc38af699",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.studio-perforated-wood.v2",
+      "manifest_sha256": "566b4ea1841305418300ad91ef324fe7d36b410adb2b105c32216a492aa9b25d",
+      "signature": "fa17232ef8e712e9552b60011145be4fed93a2e76a26b43edb6c55f190e1ec01",
+      "status": "review-required"
+    }
+  ],
+  "size": 1024,
+  "status": "unapproved"
+}

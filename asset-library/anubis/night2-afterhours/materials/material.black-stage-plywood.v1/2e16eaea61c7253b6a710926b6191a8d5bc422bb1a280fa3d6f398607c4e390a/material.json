@@ -1,0 +1,93 @@
+{
+  "candidate": "material.black-stage-plywood.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "44984a3b0fdb6f8e116e2a3860583a53019f3236b15b9ef0babc3457e33397a5",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "94c7e94d330e0850d89dc5e5fcf960752f548bd329e7115ef899e60df6f5f9df",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "4601938268548acf90685213316194569e49cf4e0c408e23993e9cebd7b9b1ae",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "f43b7e24ecd58b28a818e269056856e1fc34bcfa5918088b470340ed0abb7eff",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "bf268a3cdcf74deff38fe3674bfe8cc727a4c33ab8884f97aa7579a2a1386684",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "bf2869add01e9eb8c5902153eefc9c46deb4f6682b9158eee5e46246984b7820",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.82,
+      0,
+      1,
+      0.8
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "06939de2ac6be201f8fbe593e6071ce408d26774662aebb07b397832b3b11aef",
+      "kind": "black-stage-plywood",
+      "metadata": "fd2113d785a1befce3a17ce8939b854e900e13b1314a7504ca8e16822aa91ac6"
+    }
+  },
+  "signature": "2e16eaea61c7253b6a710926b6191a8d5bc422bb1a280fa3d6f398607c4e390a",
+  "status": "unapproved"
+}

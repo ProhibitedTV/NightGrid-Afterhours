@@ -1,0 +1,93 @@
+{
+  "candidate": "material.club-mosaic-tile.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "e93e08bd4e25c9f51fd216c098ef355d959023ad77afbbb4d3d3dc1305824e7e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "47c753eb51ca447d67ac48ed7fe6436f7d6ebb3114e9226fb15c883cdc317601",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "88b597adc611b515621e1db655581ae5069d5bc63daf7e83c3640049a4fa8a8a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "ff22c01730abe25b9bd7c8036abc4bf91a7314cfdba8b57f2e74af68784df777",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "4359b33cf70f742c41d97a5ac53349998a8eb85f91d3b8b24d78c9058d648abe",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "e99f41d55486d19ce41a047e62404f0c1a2d2bfc2776ffac308b2e1dd7553148",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.43,
+      0,
+      1,
+      0.85
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "89980335ec6c724e18af7e4242ba0cec97e1da1a4dd78c0a876d97ca8d739c21",
+      "kind": "club-mosaic-tile",
+      "metadata": "538cc128d17dfd16f62ee6993998c6f7be41a0d3d66446cb1a9f10e3d6eeb29a"
+    }
+  },
+  "signature": "803831f740e32d53f1929d486c50362f04d260e321c9bd4e2dcf64e32209a7eb",
+  "status": "unapproved"
+}

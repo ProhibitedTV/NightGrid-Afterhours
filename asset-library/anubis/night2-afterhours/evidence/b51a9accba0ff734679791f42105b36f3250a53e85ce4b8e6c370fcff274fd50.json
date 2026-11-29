@@ -1,0 +1,1293 @@
+{
+  "engine": {
+    "binary_sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+    "script_sha256": "f7e6a561a711b7ea0ad5615d973bd113df5e63c3bea5bfb58d9eca9cefd7620d",
+    "version": "4.7.2.stable.official.ed1daf0bf"
+  },
+  "failed": 0,
+  "passed": 40,
+  "rows": [
+    {
+      "candidate": "night2-afterhours.arcade-cabinet-service-door.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "1a02dcddb82396c072dbed8d2560b65dba1a5e6382287f33bb6a7a645f39a4c4",
+          "surfaces": 1,
+          "vertices": 174
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "618da21306cb41735f23c0f8b40b1d0b9ef7a879d39f5f1dea9f9dc1a632ac4e",
+          "surfaces": 1,
+          "vertices": 35993
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "0749643c2bf163ff5b7b36be6c399705dded585e6d521e52ad4513de5b331b35",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "a5524154908ca2ac81b58b0fbe2aeb54ede76cd7051a5147a88d6c15293a5c56",
+          "surfaces": 1,
+          "vertices": 4495
+        }
+      },
+      "manifest_sha256": "b210bf1dd9dcd463646306022d0d77be0f5ef6d4da2485020c9a51caec45a44f",
+      "signature": "ccae9898dd7767800ccdc24f8af6cd6d76236b97fe89d41beabe663ffb12db99",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.arcade-cabinet-service-door.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "9107019f6aaa83bace922bc2748efa0e1cdefb3f054e5de41a75a2af18b05707",
+          "surfaces": 1,
+          "vertices": 360
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "a814de0bfb34275dd1593ca564f66c6eb6147a12543ca66b862beb51e14cc957",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "45e6d3260ff6d4645f41685bab9794da234d90fc31aae7e538e40a951005a56f",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "764e7a75816562967b1c2d5f8519dfde251241bf2c1b1f0d8badd217d7b5dfc3",
+          "surfaces": 1,
+          "vertices": 4498
+        }
+      },
+      "manifest_sha256": "66e558cce7bbd8813f873589a9ccf777663ccc102dd69719b5e479c5c1f75e20",
+      "signature": "382259103d0b0a637ada346dc3a636d244f7c71bd37025c6db18f797e181e4bf",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.arcade-ticket-dispenser.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "7f26d409e03c5d4a1fab3c4cd0164ff2b407a8f21f07ccba9fc907d5a19542b4",
+          "surfaces": 1,
+          "vertices": 216
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "d15a47309e218c9db853fe582702230539a9513cf5e018a819dd06543162321d",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "267dcb644cd8786c00dd817772ea3065f41ed73f657e6736de1d10b79c7dce4a",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "a9498251e45f8190c0505125e1b5fffa16d06f1591f1506386ec5e55493a673e",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "f1e0182bb31ecc03d4df5be864fc2f583c4f24f5d2a56adb6b167e1ac33f7a98",
+      "signature": "d9c2f29dc647ea08f9b6eacb7b7f92d60a1f999983a4fec42ad291fe4acdbb48",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.arcade-ticket-dispenser.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "bffd89429bfbc348ecf08c11dad917d7640011cb6a41f8c3c9983a591b9c0a38",
+          "surfaces": 1,
+          "vertices": 390
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "7d0d0ae64c4ef120b98222f96f59c3f0ea016a063596948dfbbe5bf7ffef92d9",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "bb8020ade68ca18833e38a8a6ab8a06b417df2e6909c4fccafbef812d0975830",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "af6c7a85a8afcaa22f28c36554229eeb6a496dc460d546fcd66b05c00e27174a",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "4c7267ece5467cf8a0fadef0e4c845b03d3f8ecff714879ab7ed7e4d5c2fca2c",
+      "signature": "ba5bb99f16b1ceb76353a352a951b14b6c5df6e98254c66c11b0846336cb1c05",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.club-bottle-speed-rail.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "b3e3e7c852acf5787b952cffa094bdba8e78e1197e342f3e6839d40184f2f28c",
+          "surfaces": 1,
+          "vertices": 348
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "751975adb124621543945de95212e4dcbb2e9da974349fb80eb6e674541aef66",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "23a9303fece36f6ae9ff5e728eb4ee511369c855b39189c3e34c0645f3a3be94",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "041eb978887f85141a467b47c9ac6d896beaade62761496039fb2792a3e9f642",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "51e5c39c960c5ec415aa32f2fff43ef556739e3c4b85a7f0f9351f00991d5b9a",
+      "signature": "362045c44f9cf18514a745cbbf74b4051e03074c5f520a54880d34fc21be3a4a",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.club-bottle-speed-rail.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "b617e04d97d1375e2e1f4d93b60aeead11a3d2c601e9e5afb70b343757f7231a",
+          "surfaces": 1,
+          "vertices": 396
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "de74b3df4f258add4623fcd570e2d38588e869e5d269102b4448ba6408008fee",
+          "surfaces": 1,
+          "vertices": 35988
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "42a29683ae5d5874e4b1093ce8838b6ac5ef343b17e59f8d1750882639582918",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "31887ee2066b8917a7b2dcd83951c2c4f383e5e676d06c7b37d8ff74e9c36a2a",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "814451a33015abe67d96cb838d6950999939dca35af25fb6da5957a79b638801",
+      "signature": "ea4d19ef61b3ec41a6c0df9eef89626f5334066a94bb32ce00f0b68ed6850c50",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.club-coat-check-rack.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "989dafb716027cb2b51b4347deedc4a07ca59ad3acf004d3a3e49aab6da43660",
+          "surfaces": 1,
+          "vertices": 138
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "d15d04804dd5a43de98561524709cefacdeec05cae2273459059a1f3fdb49bb2",
+          "surfaces": 1,
+          "vertices": 35997
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "e7b7ac93ab31f79bc364151801af05998143445f95322e4063a92ec22c1426a3",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "37df117c0d8daeecc5eb6925cbf4b4ec1e83b15351825caecf85df449b4b578f",
+          "surfaces": 1,
+          "vertices": 4488
+        }
+      },
+      "manifest_sha256": "03126b3d2a59b791868004b78ffe13234bb612308da3e9f586e53afac34192e7",
+      "signature": "b8d9db38885698a47da94f3b87f01aeb378eb8bed6dce77fcb6331d4745f3daf",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.club-coat-check-rack.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "4b190ae2a9a08cb79a2731c4ed7e8d27963b65616b552a519b450e92ed6e206e",
+          "surfaces": 1,
+          "vertices": 264
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "0164891c87eaee7588bad5b4746bcb380bac8e98e3e317df77436d2d3025a9a2",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "4fa7ed83a5bf622d09f303bfbf81ae5b87cc522316b2f4375f103619674637fe",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "6c00ea29d4e466d5c5be274dae0f84e5b5f6e41a639b1465d5d2a1530aa452b1",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "8e4733f223c880fc1c3b4ac02d27c2653e6563f368fd1324070859ef103423d0",
+      "signature": "bdcebd3b7dc2def82e8336752143a83970669e709e899d6756ef3ccee32b739f",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.club-ice-well.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "1b3014b06397d6a128170966d4537e2a4c4a71fea6cae934d382fbfcb882154a",
+          "surfaces": 1,
+          "vertices": 222
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "0a871ff6fdc1099ed6f9832c6a2ceab4d4e9e71bbd565871eb2a24045aa17ea7",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "2e0ea2b5fc30943d8d5ababff002863159474bbdd05a0166a5073a8474aef8b0",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "c876c2a9464100e519c3d33118c383478c828a50a7ea27098fceb024999e5e9e",
+          "surfaces": 1,
+          "vertices": 4498
+        }
+      },
+      "manifest_sha256": "25b6bf2134031734c8d867777ca9c2f51a619ff46bd41f6195d9a7588c1426f1",
+      "signature": "860516e376b77385fe3e9b1028d6c8873b3158b34f8677bd39ed5d077469db11",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.club-ice-well.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "15c0735ecd2be7249a66e6612b6d537945d4b1c40b73cd257112ce2dbd8a4dfa",
+          "surfaces": 1,
+          "vertices": 306
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "f2594421319aef1391b339107ad125e50b0518fcf58eec8d163c968ee5bfea0f",
+          "surfaces": 1,
+          "vertices": 35985
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "15a56347947667541abb63c718a114dca3b83cd1706aaf263d972a27cfe003c0",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "f4e12cfbcd3e4ca9debe8d993406b8350a8b8d01a38ce2f04502b6a5156e3656",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "bf6a272689f8f419dc7df34f609c70d45a8d09512dbb3dd729008ad209798bcb",
+      "signature": "15eb114c1d7e9ecbba71e45a7c4abdb72dd315867d8779122dd45324c5f57866",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.club-velvet-rope.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "e0677d6715cff84360673060a70cce3ead0a85e4bb71254b6cfd62986c723800",
+          "surfaces": 1,
+          "vertices": 258
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "72ef985e1a25be500dad19c9e8b558ef1d8957003f97435f6c24e9d283474644",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "3f2e05d3c65c26d017a296861452ae8102b7acc2992fa9acc814fff17252e03a",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "804373dfe6ad9f610d7aa45fbfc7a8688c0e763119964d97627c2dcecb34a2cc",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "c976bcf10ca569c60d6cbf30121e5bea8b8771704e4324211c7a373a1e1f753b",
+      "signature": "2b88c1e343e686c88037a74d336c150013b1fae1fd492d3472d3913541217ef6",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.club-velvet-rope.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "623c1e22a212862aec620e49d6fd43b82922c1b7e399ca66a6efd563e1ba45b7",
+          "surfaces": 1,
+          "vertices": 216
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "a936f0f8a097c4546a95a42655408a54c3b5a69c95aca38cc29aa1173df21203",
+          "surfaces": 1,
+          "vertices": 35988
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "21e6f4179e30670bbcca00a172fe3cd21fa5bc18df6b553b457e8ca9c8877279",
+          "surfaces": 1,
+          "vertices": 14995
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "fd674d87537cb842ebe27623669e615fdf5e4cb6e2558be25c05fc368800fabb",
+          "surfaces": 1,
+          "vertices": 4494
+        }
+      },
+      "manifest_sha256": "daabd9b58363c0823239ea3afd0d8bc169ad3152f62d25a3494ab027bf7f817d",
+      "signature": "57c214a0cc82192e3e60f4979718fc2fe0613dec7fc6264c0834fa4674cebaba",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-cable-snake.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "189868a0f0c1117a50e73fa9c405a3f27e1bcf558a4699d9421c411fde75e76b",
+          "surfaces": 1,
+          "vertices": 216
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "109c664cfc2433b1cbb29f9d801e007daa083f1aebd0ea2e0464c6bfdacd40da",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "3716c2ef6e0d07143b3a5dae0c040eec7ac5f7365bfe1a2ec36ca364c4a08524",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "d3a6e3c0cf6fb80b8f5cbeea952c4a6a4971832a1dbc9bcc690b53e43bec81a4",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "29f8e4ab4c0c16e0ecb6833857e4525c1e357c9926484490ee2445fef4b1fce8",
+      "signature": "901363b0aefeeb2a03a001fb6fb9d0a6ae99edff5c3b8e686a8e6704e272cf5a",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-cable-snake.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "0bf67c17252b0ba835eca132a690bf3bf3fdbe5bae1330ae3f9212492e763692",
+          "surfaces": 1,
+          "vertices": 420
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e00da3fcb007eabc0f59c0459abca3bb6165d9c99837a0ad9f0dae7b83652672",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "b1453387db613c796b2438a2fdea2abfe411b7684e861d525266f0882646a893",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "f22337a4d848014180f958d5fd6320e0c6c292cee7708cfbd30ee2201dc92384",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "2aef7c59490c058b6d10de0c764170471879dfb06651b60de401df209b69fca6",
+      "signature": "b43bc73f2ac68665e10f073ca7550d8e007d857552841edececcb707094dd9e7",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-drum-riser.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "1aa4473a07de0ba3de7d07e86c19a5561c28e9c83b3d6c60f2f259b7da3dd955",
+          "surfaces": 1,
+          "vertices": 180
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "2e4b5c041074b09e6e6026a3e06c2aa848d98a6f4160dfb6465d3a37aeddea5c",
+          "surfaces": 1,
+          "vertices": 35989
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "d0e0ce4de0195cb02443be85c3160c006502d40ff208bc23349c316ca5192a85",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "fbdd3a98b1c8106377ac1be7c68ee3a488a81b0086b618521c70ad4bf145fe61",
+          "surfaces": 1,
+          "vertices": 4492
+        }
+      },
+      "manifest_sha256": "772ec03d0cf8cabd409db21426da6aeeac2d10388f0937b32e2c9ab69b01c0c5",
+      "signature": "edebbfae4596fe699cbc689df03061561d6bcf276abd811caf2256d74e861d61",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-drum-riser.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "413862aec7e9710e78ffe3e6a190dce9b6b3a87bf6aff4e4c4d860cfb9cdc9aa",
+          "surfaces": 1,
+          "vertices": 174
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "5a768f7c71d2edb7c4181361781c42c2da6e77e7a1f5057f54c44552264c05df",
+          "surfaces": 1,
+          "vertices": 35962
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "163f44d3ee12f46377ebb472e64595878ed7ab5fa1363933ab3defa00a781833",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "f1e0395b7c14815d34a440e70d56c16c962b62e33d0c8aab5ff93598a4e5c71e",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "96216d11f20a1864500f80cb6bc239343a49504367b67eba2b2d216dd574aae6",
+      "signature": "0f2256975d4094d829c74bd6e82649b63fe0d5faef10d375f79c6a575121e50c",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-drum-throne.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "122bd9b9f593a26ccd73760904d02c48f342aba5c9c19f2dbecca14c35e88a1b",
+          "surfaces": 1,
+          "vertices": 288
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e431cbecc591fb2ae8720e53a53de53934b37c9180e219baff92bee3be0b2930",
+          "surfaces": 1,
+          "vertices": 35982
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "db6cca9e80a8e3b9b9ad07aa22f4290249c28342435284d7d6b930cdfc48bde0",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "dc4564867e6d1eef64c6f18e374f1fde554ef878debf6dbc6712143d973451be",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "2aab2d4e61f9f4fb6677e98f0f5b10432098489b78590cbbb7c0233b201812fe",
+      "signature": "d1192384733eca6052d784e466160cdf5ea364fc61b75fb8503892bb41eaab36",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-drum-throne.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "c257ad4ce99f1182dcb8509607b8fc35a30bc217ed716a85ec69cde6d5e254e0",
+          "surfaces": 1,
+          "vertices": 300
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "c572e29590f25b9c4c7cabb26a54cacca8aaab0850b4a66705c428ced8eceba7",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "0e0cd3ccf14288ef077618106bb6bb08c6cd1832740898f596e1c8b3c1375e8f",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "b6f5d1fd9c14810113b928bbc01cdc9888a11fdb065b7a832bef2fe6c4d2ef83",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "b39cf10ad502b1fd552805a767dbfd0d2bdd669155bc96ebe533e7663bb6aa1a",
+      "signature": "69fbebd80818673a96cb3c90e4a8b649a50d8d8a76d4954687a23a4d75779565",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-led-par.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "fa0956ea710dc5fe9951996b8580fc23b477ae30bc8aedf53bea9168776ea1a5",
+          "surfaces": 1,
+          "vertices": 276
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "73d94c27f41fa942797b160955c66680c1ec6f49b16d2d1d4b8dd727af3a9b26",
+          "surfaces": 1,
+          "vertices": 35995
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "bb3f292657be09f22c6b93b79a80704ba682d5758321617a9a246d0f876e61aa",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "72e3ebef60043c40032e8aed7765b3b8a132e075501994755a72da6880824e62",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "553ced1abdd0e4209cff57d778832863f9caed92f68ccad132d87e38741b259f",
+      "signature": "49fd8464be71a549a60d38dd667b5cb1e524452c6671ff8d7ffa192abf3f9621",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-led-par.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "139ef6a1508099e50a3cd31c6f7d4a3bbd02fb9672895621be9e1ff9d33bd591",
+          "surfaces": 1,
+          "vertices": 360
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "22dcfc9a1231122ec5f00162e2aeaa41894a40839b2e5d3dd125a2f1ac903e72",
+          "surfaces": 1,
+          "vertices": 35988
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "ce27e86f8afe82fc2de7844d50dd4671ba286c216e352f4ed2c04de6b88a8522",
+          "surfaces": 1,
+          "vertices": 14995
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "ae4e3c92fd2ff19046b55fb5f5342b737a4d79d8d1a4c09f317b5f12b3ebd012",
+          "surfaces": 1,
+          "vertices": 4494
+        }
+      },
+      "manifest_sha256": "e4cbf172e11f506de25cb6633b9ae1e8d97510d94c8b62f2b9d97e3b948271e6",
+      "signature": "36acd098ec25e3ff6091be059e1eb852b091bfa84eaee861bd28fce700582fee",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-lighting-clamp.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "eaa148c170530d8960dacd3744572ff5ca5ffdaeaa3621eb2ba488d47b69be2e",
+          "surfaces": 1,
+          "vertices": 156
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e7021872e2de3c4855bbeb34d7a158df5160e5a31ee2e28020d07887c46c84a1",
+          "surfaces": 1,
+          "vertices": 35980
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "3e9c9519c56102267aa527ba766e4285db8ca48c9e93e63a44686ce37731f771",
+          "surfaces": 1,
+          "vertices": 14992
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "85274dfec425a5502681428451942723248ca0f23ab30c74cc6f94401ef91dc0",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "ec0e92123e2f8c2a8c5f1c76360aa7e4a81356530faec15d086747cfba7712e6",
+      "signature": "d4a2e9ab2c1740a24d92b54d647fad9bcbcdf8c61d14afabf7dbd46386edb8e4",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-lighting-clamp.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "4995405f8a694e19a32fc53a94fe0816b5afed36a765dd96909f9d289bc11aca",
+          "surfaces": 1,
+          "vertices": 144
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "39e4a24f82fe15158a0a84350d2b3ea6bf6de5aca12acf74fd667910750a69cc",
+          "surfaces": 1,
+          "vertices": 36000
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "618ee5082238acf48c8f25f4805dae2f00ab151384fe13daef5be89cab31e3d0",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "a6d65b5ecf6d90d21f665dbe4d341c8fd690fbcc49049eaa8ec36b8c8d626afc",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "d3234b55804859120d710fcf3db9aa275f31d4cda5f173feeb6eea85543edd1f",
+      "signature": "4b21dc84c75e98c63da16cb7ad891ba1538a486451c32f2bf2c3a4d609a86512",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-microphone-boom.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "323dee99d6c4a507127147716ee4b7d3b6c69e52f01ca8c4499eaa7d963e4bfe",
+          "surfaces": 1,
+          "vertices": 180
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "28b1acb465da515d85b989c23903c5ed660eebaa518708556f5b76a0a5417bc4",
+          "surfaces": 1,
+          "vertices": 23438
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "5438bd042df1743fc9af570b8a2fac5cff3ccd8e01a286b31c59aaabe64a8587",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "fff8076243a5d97ba8b9e66d620e7bef31cbcec16249ccddf3d1b284ccdcfa54",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "1404227ad8c51e46c3963db689f3006905f9102e7bdc7c8ba9382b5da709efb6",
+      "signature": "608161fceea4381f76591cf64be197dad44acda38c594b9611d0c7dd1c273ac9",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-microphone-boom.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "c344a2536f177a7c77893e78c1e6de95be06fc2bd962bddbe83b4ece19ef4df7",
+          "surfaces": 1,
+          "vertices": 216
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "0d8dce9f5934ff1861ca6ebbc686465fa0dd3159b6bc7a7a3b3734d39a841c3c",
+          "surfaces": 1,
+          "vertices": 34592
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "0118dc2b120c143f40727fb77a5935248c80f53489475b65de163200cfcd9a2b",
+          "surfaces": 1,
+          "vertices": 14995
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "364130bf0738592d89d4d65592ca21a3b37f89afe07c8406844e1a77292278d0",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "0a50a0c58f4f0c201123f640a395265728849feab2f831d6cd490c3b64103cae",
+      "signature": "6da8d24b59a26e8665ed3a527d4f601eaae91d54219846fbafd358c15f0de0d0",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-rack-case.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "9e13b8884c42de3d1a05f098cff0522ca9149a04641f5b5c5627969e94ad0326",
+          "surfaces": 1,
+          "vertices": 444
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "23fc543aa0b9a79297eaf4e0014da7002910be1b202c4b4949f8c6e8d2a4d016",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "32fb4d080199b57431858fcc734c477957c5c8b39e0b8a03d693fbbb64c65cde",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "dcd26969e4ee4ea6f43b6ba8cad7816bc35f3563cb761fb4159131951b50a7d6",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "928db03b9bbad334a41023d3c35c0c57bc5d3b0ef4578535ead32f343b862e95",
+      "signature": "a45b006c16ced6c844c42ee33ccf34d56338473e1efd21cc2cacdac445262476",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-rack-case.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "b95f804b41170098de5bd982739325b902153790b169d796cf4fb0bc8d89fbf2",
+          "surfaces": 1,
+          "vertices": 222
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "c834b4ee51279e36586237f51d1b37b9d5fd02dad226e1eb57b5d89c77f72e30",
+          "surfaces": 1,
+          "vertices": 35989
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "8ebf48e54cfd35093a771074259cc315cd92467457e751cc7a665191357a7ab5",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "41e2006649bb16b4c8282b824869d8fbf5cd2ca646c4982e41fb86614d5a5b86",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "492159c9273755269227a981e7ffd14066e0a65119bf9561e4ceeafce6df829a",
+      "signature": "816c597415b7e00e8fa1dd92f676d8dcfbbe507a8b4cc2299cf26a13f085a9f2",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-road-case.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "e3d5a8b861352be5db827c9032cb9184d422d5d458811ca909b71c908e582540",
+          "surfaces": 1,
+          "vertices": 312
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "abc7a6bbb3c201cdaff6246576c8d91527866ab5045111d64b08b8b42f1eabb5",
+          "surfaces": 1,
+          "vertices": 35988
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "a89740741f1809c250de832b3255fb26c3cdeaf6d27f86a94e4d274ae519eb72",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "80c43a5083667b7137997b208ad596f858569f3b9c607351017bb1ad2904b543",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "971ff0861010ba2d1032ab016c99523f272b88c3772938ffeb59e59ad0bbdf15",
+      "signature": "0ea06c078c2ea9f113a371756fc301b5ed2b2d8222622bdee733addec140cd67",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.stage-road-case.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "b2e1b19444349609901471fabf2e44e203f8436a3bb791a41fc208940c89c1f4",
+          "surfaces": 1,
+          "vertices": 210
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e96af98479b9a4314208bb67bc74aab5efc146c70f8d0416e4cb510b8c0f093b",
+          "surfaces": 1,
+          "vertices": 35976
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "c7f7ed01484c697fb3bc75b9af7c4ec08d7fb8b89f7683b6d292145d4add2623",
+          "surfaces": 1,
+          "vertices": 14988
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "0291d676255c4277f4ff2c73739473aa6080d913d49e7b27fdeee4d7f20817d0",
+          "surfaces": 1,
+          "vertices": 4482
+        }
+      },
+      "manifest_sha256": "3bb92b6c3a2c3f3003b29c62fe28e50a84530ebe35167e0bb5c7125767708356",
+      "signature": "a798c68f4fcef67076adcc849f106a7924d33a5c2093152f93a4b8b6b640e34e",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-acoustic-diffuser.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "7e7843405db10c42594cf39e8e1a7b88f524f29e00e5a4e3d684aa61aba7282c",
+          "surfaces": 1,
+          "vertices": 474
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "c931b8d068e40f349702429a715214714120de967ad296ac12aa0b5bb6af010f",
+          "surfaces": 1,
+          "vertices": 35986
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "e869415da285222ac634f61cc26fa98720f47a0ee5723add997212d33ea515d4",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "092f9634b014bb671e544174d5843bdc67bc15fd720f52d4e3b36c7dbc19e952",
+          "surfaces": 1,
+          "vertices": 4498
+        }
+      },
+      "manifest_sha256": "e8640dfd55459fbdc2bbb1c0cb01ae01d31627e3121bd116f9c7b0cf02947fc9",
+      "signature": "6beea6bfa95e58a3dcc489e226cd1d580eff30128dd46f2bfb96eb5a07230118",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-acoustic-diffuser.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "494820e7221729bb4ea1d65f8e4088f6b25c6b3ced409dcbfe170a0363fbf234",
+          "surfaces": 1,
+          "vertices": 228
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "b2b458af341bfc21d0b27fc30fa963e78a80bf88aa8f8c42b4d95b0134061add",
+          "surfaces": 1,
+          "vertices": 15070
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "c02d7fc5746fb87ca0767c4e4135ee4065b0d51f3fe43fa9853ea9b0d385115a",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "5668ef7adb9e37b7d1755748924276a1f0068f4d3cb7f07daa72f01863216e61",
+          "surfaces": 1,
+          "vertices": 4494
+        }
+      },
+      "manifest_sha256": "ca524a241e18468dcaae913a59b50aa6d9f2581e52971f37ad5fcd8f8df2099d",
+      "signature": "13106af8d88164fbf5fc3b258ce945ba8b16e5425422ebd61f6ece68745f2830",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-headphone-distribution.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "4063fbac9d77ae1dc2065f1665118fc102267679c5e2570cf42e42ba95b31595",
+          "surfaces": 1,
+          "vertices": 180
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "fe819ce0a7695dfd4052513d1a9354dd7f3e2d5628698f5fff73cf0adf373d26",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "13f9e1c5da7feac479fa1b406232676a40ae48fcfe27abf97d8ec0dec2ce32f7",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "481ac01dc6460a3feefe0c6bd54b5948bc1af0850d165803bcb444b55e1bf04b",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "35e4539440fe77992d4f2c8d244af97ae1d74fb3e3cb3dd74d0739669817bd7b",
+      "signature": "59dbc593f04813138a4b8f73ae4d8e2167a8a218534cf4998dca7c9918a4faf7",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-headphone-distribution.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "15eac9fa2c7f8c45ef0531606e6fbc9cf26a90c84e61f945b302621b4c0b346d",
+          "surfaces": 1,
+          "vertices": 270
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "64577c3b73d365f057e1a8ec2c24f4b01e0bd89dbac1f4e545ecba48c53a3251",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "c88489ee3a5a03f91f97e8aa92a8d15739c909d7928af893218d754de876e600",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "9d270007c5c4bbbdc56caf11e9613c80b962b4de53644b550ba1a5420e9d29fb",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "316604fbd7a72972676321346ae1c40b8002a0971b764b5ebdf0a4fdc600c1bf",
+      "signature": "970ac60a3b5a6559c82028787a573cd4293d1048f61ee088fd85a34a63e10262",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-mic-pop-filter.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "a63f5c31bbbbe3b09d33811c979761b992ac34844b1919a673c5c62bb65f0df5",
+          "surfaces": 1,
+          "vertices": 228
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "89370d0bc68dfdd029eac71e4bda2f57e904b19c44db41a3a7789313fac694f4",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "67d4c4aa89aaac40ac3939744ab5a0bc5a9929950ef9402fe47fd35b65bad6a3",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "9683020b9d8d01f22fd426dd32ae5f0bb5cd952ecce018537eb4bb00a1485f08",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "883c0280af10fccf6a751439ffe1bd41b9dc228d2792a77ac6b44d6456f1e0d0",
+      "signature": "17cabca6348e95753290108b49cbaf8836be2fde16f2fbf978a62d4d346853c5",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-mic-pop-filter.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "5bd9206f1df84c0283fa0f8a9763a7f614466300ca1c089bf654ab70b8138371",
+          "surfaces": 1,
+          "vertices": 258
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e38f2bca66951aefd9dfb4b56b198b937b2c43650b27b8edfa7073a928822006",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "01b4834b1c20b0a24f97072611ce7654d9052761cfb6fab83b5a28f186891cd5",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "5ccc482fbb331049026a52a8d949be5ce6acdd10b39b9a2667c946030ff514cb",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "889db9dddb37df25c3b12b63651d156affc48323ace40bdb7d2489ef99d62cc2",
+      "signature": "b1b658d276121ff06c751ce183ec0c00bdf9b7e28de68b162aa1435853682c0c",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-nearfield-monitor.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "141735b5c89cb7fad37b0ce041bdaad2953cba32eb406393b1eb6fd20613d661",
+          "surfaces": 1,
+          "vertices": 360
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "6ace5783c24ce798e2af8b2f87a9ab017b404709da7ea98e385aa12cc96e1915",
+          "surfaces": 1,
+          "vertices": 35972
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "1d39d63257497657c43ca7d8ad7d4d859faed251c14541686f9712c9b545178d",
+          "surfaces": 1,
+          "vertices": 14995
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "25ef9cbe9af44a469f58344fc0f11d8e1bc1bac56f6b1c3e53f3b9c703457e05",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "33802826f055ea0d79153a418efa5e71673c36f63f1cb9e8e1b24e1e8997fbb0",
+      "signature": "72c0b9ab22b0ed447478c1dc8a19a718eb7bac186382022adbd170959e1e8654",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-nearfield-monitor.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "18cafdfbf4a123b15a799f763c7b4b9e2baaa7f9c6d46962965e21eb3b7795cf",
+          "surfaces": 1,
+          "vertices": 216
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "7077ca4c5c10c9fecb0fa8d2eea5f7f6004ae84f9f4989f0d2b99d5a1a0df5a7",
+          "surfaces": 1,
+          "vertices": 35976
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "8067a7a6510e3b84ef4e9975b4f2063485d741c68d6710e85cc355a4217f37f6",
+          "surfaces": 1,
+          "vertices": 14992
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "d245d98fb0a97b7bc968146ce2c92ba778c52c32de016927e98ad9cb033b6ac2",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "2fe9f4b2c93dda0513fa960612a93659e1b903d00572408b9ddda165b671cecb",
+      "signature": "797f7c77a8b509fbf5bbaf4c82c2ebe58081484393d818533737e3c9ade2608d",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-patchbay.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "3e53d7e6361c7563965411a98ab38ee47ee162ccf97e5946442864e95ff25032",
+          "surfaces": 1,
+          "vertices": 132
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e8d2f36ed118538aa5fc753b454959f243ad9c37dc69a510910bd2560c330ed0",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "5ccdb1b09a313c8621303055bdd6ca4ae80131ebaad9d74aad7654d3ad524a55",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "2784591dea90c04ab6ba287bec045160a744c975936d051f338e5b42e632111f",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "b60aea409bc6031441333821e8d36491b13d1eb0b57fc94491f7ca581a3d6051",
+      "signature": "f6c8eaa18cf911d8963190bf7d2ad507aba4bab1b36d8d204be49ad816a038b7",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-patchbay.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "2e10b056cf2fa47ad102580963f245e68329067d84daf731691d10c862494ca0",
+          "surfaces": 1,
+          "vertices": 318
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "1a86edff208c1cdf651176ea5b2042882e41cc16f9064175758fbed1e098ed0b",
+          "surfaces": 1,
+          "vertices": 35977
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "b38d6e9348614d9bfe511aa6f020bcecb7ed5c7086ec561acf2c5208497b712f",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "9cc8e8a80f7dfa0ef82f2ba984db5b8722c5eedc37d6ed9518fc6d742b6a9ac2",
+          "surfaces": 1,
+          "vertices": 4494
+        }
+      },
+      "manifest_sha256": "e42a2271da688ff19068b3d2d8a0293ce6ce9736492e3c6e99d3ace2296086bc",
+      "signature": "5dd0a1b2de3f5bb95ea657d5cc8b887c0aa6121b2f2f3d53ee322a16956224f0",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-reel-to-reel.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "5bc89abf41f055a0463f2cc6d74679d29929237c6e55f89eaf7b8737e2ad6924",
+          "surfaces": 1,
+          "vertices": 342
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "533b431a288014fad8a2b4f396a3fc635e96bc41a50693f290361da833c4838c",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "7534d26256fecb1887cba7201045c3ba16ed6c04db9f75558ebff7f1648725bf",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "3de467153252673fe4b6930ce9722bc4977face1e8f827a76de2a1e1d43dc124",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "a0dab68304c15e53542984f74eaf55dab900227ff1684fe54c970d214d97ccea",
+      "signature": "e26564d06652e8bd20c85ff6973a0293ab78befb61067c4cc6f7936bf9586840",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-afterhours.studio-reel-to-reel.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "79eb5a9986c714356b0f6e91e5e83eccff6f39075c26d0f2a180eb09f784a337",
+          "surfaces": 1,
+          "vertices": 312
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "63b1bf2bd8433d3684f10460cd0c3565eab6d030259b35c0ee8742a673ec6655",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "fd19ebe7a93073163dd46c8eedfbb1973868065781f8b045fa76beafd95799e3",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "acb5efc9a52d88f4fff5379a0751b649ccec3474c5a8a9691b7f533b0e81f6dc",
+          "surfaces": 1,
+          "vertices": 4495
+        }
+      },
+      "manifest_sha256": "c4cff28c5b623793f8be92a14449c07e6ada9f56ebd75ab1494eebb693574500",
+      "signature": "a705085388582ebe68324b1b62804f93bcb88c29f201a5996a5ec5f1a474ae72",
+      "status": "import-passed"
+    }
+  ],
+  "schema": 1,
+  "scope": "headless structural import only"
+}

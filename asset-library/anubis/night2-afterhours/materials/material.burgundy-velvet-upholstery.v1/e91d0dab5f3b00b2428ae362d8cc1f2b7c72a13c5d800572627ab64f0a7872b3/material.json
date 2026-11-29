@@ -1,0 +1,93 @@
+{
+  "candidate": "material.burgundy-velvet-upholstery.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "3968b7c5615aff02c820ec5a51056d96af0c0f331778a199c7c8a048319e71cf",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "81b446aa8e159cc950ae8479f61ae3d467aa47e2a085245af67aa2787493395e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "1ef4d7f113e6b0fb014f130b4028956048c64ca2f7a06e72e8815a22c77021b1",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "6c87f79e18846f45199431afb0f2d0263028e5dffa272a1912c4c6ed3abbb781",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "40090fd64d26239ae32188a3ac6f6eeb0da68e1a5bba550e3efc9180bc23fcdf",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "3efba5e657e2136a125bcbc8d613906b18a8a14062a13d6034d8f74baf3685dc",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.92,
+      0,
+      1,
+      0.45
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "d76ec529f318a8b57c0ad6c700a1084fd70e23da79eb29dde3c8bb9967d7935e",
+      "kind": "burgundy-velvet-upholstery",
+      "metadata": "476fecb0e0f68eafc3c3e789cc0d10464235a0b3cc09a7c80fb7306a6f44a0a2"
+    }
+  },
+  "signature": "e91d0dab5f3b00b2428ae362d8cc1f2b7c72a13c5d800572627ab64f0a7872b3",
+  "status": "unapproved"
+}

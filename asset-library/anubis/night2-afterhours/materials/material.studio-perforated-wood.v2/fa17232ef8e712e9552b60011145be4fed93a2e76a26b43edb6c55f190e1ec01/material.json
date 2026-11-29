@@ -1,0 +1,93 @@
+{
+  "candidate": "material.studio-perforated-wood.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "7b4220cd2be0a81fb709e9bd0c817f4ade79c1dae7ba8ece0a6a2c9b7e861bda",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "cf3c9c6ebbe374fa096448babb3cc944d0b5d663ea0ce0599b24aeeedd741fb1",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "16b3f0517c026fd6cb969fcd55b806bef81cafaac5d6661c8f594d8deddae7fd",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "9405b47ea3d4d0984dfd4760a370bee427164385c1001cd18577e8ebc46117eb",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "243a3e2360519099aca793ae4aac5e06a175ad0f790b132dcaec60a416a22e76",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "5c724672e790d4cee2efc92df0a670b4561dbbbc0ccccf146614d10ef36a81cf",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.71,
+      0,
+      1,
+      1.2
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "c8d9b65cad9b6283dc12107bce12bd2467aad8d10598f190cd41b6ed60554332",
+      "kind": "studio-perforated-wood",
+      "metadata": "313afe4d88401bf225a4a425e3d7ea440870cead57cb89dc0d1b30bc4ef7b6b1"
+    }
+  },
+  "signature": "fa17232ef8e712e9552b60011145be4fed93a2e76a26b43edb6c55f190e1ec01",
+  "status": "unapproved"
+}
