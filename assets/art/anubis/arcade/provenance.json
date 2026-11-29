@@ -33,6 +33,17 @@
       "sha256": "e4080db3f93bc05370d261a28380404c77960640db5364c482a48fb6b401a44e",
       "bytes": 477700,
       "report": "evidence/86083dab1bccd379a929c6d4edfa804127e72ce81e7f1a3bc14f9aeff64afe4d.json"
+    },
+    {
+      "slot": "spare-crt",
+      "candidate": "arcade.retro-crt-monitor.v1",
+      "batch": "001",
+      "signature": "849515cf48bcd2427248d1d6107ba623ca182d22b8a9f80fb6ebc488b62d0e24",
+      "source_path": "asset-library/anubis/001/meshes/arcade.retro-crt-monitor.v1/849515cf48bcd2427248d1d6107ba623ca182d22b8a9f80fb6ebc488b62d0e24/lod2.glb",
+      "blob_sha": "241db93850ecc562b4d6d57cb4c5aa34f15fbe93",
+      "sha256": "2dc6c42ce93ead288406d38c74352811f38cafc2d7f8d662197f0eb3865b7500",
+      "bytes": 411008,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
     }
   ]
 }

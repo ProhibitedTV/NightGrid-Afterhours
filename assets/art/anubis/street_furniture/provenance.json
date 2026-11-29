@@ -1,0 +1,115 @@
+{
+  "source_commit": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+  "entries": [
+    {
+      "slot": "bin-1",
+      "candidate": "brickwater.commercial-outdoor-trash-receptacle.v1",
+      "batch": "001",
+      "signature": "996b3ec91cca57254fb8b71f0b3d9860c7feda6c3b57f0187f6913873c610b14",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.commercial-outdoor-trash-receptacle.v1/996b3ec91cca57254fb8b71f0b3d9860c7feda6c3b57f0187f6913873c610b14/lod2.glb",
+      "blob_sha": "7a135495690b7fdc4d8d3256802c3fbe1f18a702",
+      "sha256": "86bffc730048ae6a82ac0c0c839dd6ec1880b74439f18e70c1c384516e79c4a5",
+      "bytes": 455292,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "bin-2",
+      "candidate": "brickwater.commercial-outdoor-trash-receptacle.v2",
+      "batch": "001",
+      "signature": "2a82b6dd9fe84e31b6a3a896cb207edc4f8d2019e7d03b2302ee3665e98ce74d",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.commercial-outdoor-trash-receptacle.v2/2a82b6dd9fe84e31b6a3a896cb207edc4f8d2019e7d03b2302ee3665e98ce74d/lod2.glb",
+      "blob_sha": "dceaf6d6b0857ab11e867464bfa75a8f15aea81f",
+      "sha256": "9a5be9ce51d7f5209e14d94075a1c463691d3802b60a53e4498b28183909eeae",
+      "bytes": 432476,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "bench-1",
+      "candidate": "street.modern-municipal-bench.v1",
+      "batch": "001",
+      "signature": "f1e3997a8cfe88e3c2b1221e44c7a607a1cf53bc9c235352557f619a2e1be697",
+      "source_path": "asset-library/anubis/001/meshes/street.modern-municipal-bench.v1/f1e3997a8cfe88e3c2b1221e44c7a607a1cf53bc9c235352557f619a2e1be697/lod2.glb",
+      "blob_sha": "534b6c2c59c45dc337e32404d4a9107d7a5d5a52",
+      "sha256": "36700f393ef2ab2b537580516af9121c0c92e6c0f6fe50dee5f4d3135755cff5",
+      "bytes": 463764,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "bench-2",
+      "candidate": "street.modern-municipal-bench.v2",
+      "batch": "001",
+      "signature": "88c004d1e6255c07259f30213ecf4281e56a2139b0276100dd96dfc2146190cf",
+      "source_path": "asset-library/anubis/001/meshes/street.modern-municipal-bench.v2/88c004d1e6255c07259f30213ecf4281e56a2139b0276100dd96dfc2146190cf/lod2.glb",
+      "blob_sha": "6cb3f876cfced5ea4ef801c2d5c93d55bcafa749",
+      "sha256": "b42f8a57708088ce65b9fbe4f63ca09650ab25070d9759749f90ccea30663e35",
+      "bytes": 475388,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "planter-1",
+      "candidate": "street.public-planter-with-coastal-grass.v1",
+      "batch": "001",
+      "signature": "70a800cfffaaf921314e12afdb974b960ce1e2de74dbb9936516e414989b4f33",
+      "source_path": "asset-library/anubis/001/meshes/street.public-planter-with-coastal-grass.v1/70a800cfffaaf921314e12afdb974b960ce1e2de74dbb9936516e414989b4f33/lod2.glb",
+      "blob_sha": "3f1e2478fc6f24c99dd00b5ba3c76e74e623090d",
+      "sha256": "29177118973e09dc9a50a20d097fca21f237c91012fd8a7f348e0273d7086ce9",
+      "bytes": 456160,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "planter-2",
+      "candidate": "street.public-planter-with-coastal-grass.v2",
+      "batch": "001",
+      "signature": "2f986d10e75fa37d3e0baa2c31883f9a569c667f30e7ac1d297e09e87ae5ad7d",
+      "source_path": "asset-library/anubis/001/meshes/street.public-planter-with-coastal-grass.v2/2f986d10e75fa37d3e0baa2c31883f9a569c667f30e7ac1d297e09e87ae5ad7d/lod2.glb",
+      "blob_sha": "ab1f5edf0f2cffea1323b226b8d2c1e7b3ca6091",
+      "sha256": "409a16c7a737e8df92c3080a3216e6fb9170b3f92c215abfa2494740bf28eca5",
+      "bytes": 270752,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "bollard-1",
+      "candidate": "brickwater.heavy-steel-bollard.v1",
+      "batch": "001",
+      "signature": "741e4acd10525af6261a473e7f42433106fa1c6ba0e3ad93109b18a19ce6dd0c",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.heavy-steel-bollard.v1/741e4acd10525af6261a473e7f42433106fa1c6ba0e3ad93109b18a19ce6dd0c/lod2.glb",
+      "blob_sha": "2358c67339245013ca2353c1f97267fc04795e08",
+      "sha256": "5d87f43f67e1a8b19270cf5144d68d29d9929fbd7e823c4f1a12ad20fb29cd95",
+      "bytes": 382648,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "bollard-2",
+      "candidate": "brickwater.heavy-steel-bollard.v2",
+      "batch": "001",
+      "signature": "4aef22f7e5f80580de789512176f361a1672df3be4b782b4262b4a151901e5ed",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.heavy-steel-bollard.v2/4aef22f7e5f80580de789512176f361a1672df3be4b782b4262b4a151901e5ed/lod2.glb",
+      "blob_sha": "b18bb861e2df6b03b335bc3e07c5b1b504a8540e",
+      "sha256": "cd8e5e333cf36355699f00fe75d31dbe3b1e552594b99181a7755cd8317e26b5",
+      "bytes": 391068,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "grate-1",
+      "candidate": "brickwater.metal-street-drainage-grate.v1",
+      "batch": "001",
+      "signature": "1338df3102f831909c33281a93d12faf37aeb0a134d5f119eff19cb89654fee2",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.metal-street-drainage-grate.v1/1338df3102f831909c33281a93d12faf37aeb0a134d5f119eff19cb89654fee2/lod2.glb",
+      "blob_sha": "cb17bb5e449b436d745c47e67cb91b55481e8a96",
+      "sha256": "f59e54bf2d16356bc4098c89f76471aa5b7b371898d276b7d11ca8328f8a4ce3",
+      "bytes": 366344,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "grate-2",
+      "candidate": "brickwater.metal-street-drainage-grate.v2",
+      "batch": "001",
+      "signature": "e13b0f562ee02ff712e7a29537dffb5d1610e547af089b04bd0d92ffc4637ec7",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.metal-street-drainage-grate.v2/e13b0f562ee02ff712e7a29537dffb5d1610e547af089b04bd0d92ffc4637ec7/lod2.glb",
+      "blob_sha": "0c14e96cd19e3059bb6f05e9e6d3faa2581e35ea",
+      "sha256": "9ba761a0ac7db1f5b361b71e1fb64d4e9930ae066dfc215b85d7505f30bf650b",
+      "bytes": 421960,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    }
+  ]
+}
