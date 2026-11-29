@@ -19,6 +19,8 @@ NAS = Path("/mnt/z/NightGrid-Afterhours")
 HOME = Path(os.environ.get("ANUBIS_VISUAL_HOME", "/root/.local/share/nightgrid-visual-py311"))
 NATIVE = "/mnt/c/Users/RhythmicCarnage/AppData/Local/Temp/nightgrid-godot-472/Godot_v4.7.2-stable_win64_console.exe"
 MUSIC = "music-neon-grunge-studio-002"
+LIGHTING_STAGES = ("reception", "synaxis-ground")
+LIGHTING_REJECTED_EXIT = 42
 # Deliver cheap independent candidates first. Long-running inference is last
 # among the asset producers; final review still requires every selected lane.
 STAGES = ("music", "layouts", "street_plan", "regional_plan", "buildings", "district_buildings",
@@ -149,9 +151,15 @@ def status(run):
     state=json.loads(path.read_text())
     entries=state["entries"]
     completed=sum(e["status"]=="completed" for e in entries.values())
-    current=next((n for n in state["signature"]["stages"] if entries[n]["status"]!="completed"),None)
-    return {"batch":run.name,"status":"process-complete" if current is None else entries[current]["status"],
+    stages = state["signature"]["stages"]
+    deferred = [name for name in stages if entries[name]["status"] == "deferred"]
+    current = next((name for name in stages if entries[name]["status"] == "running"), None)
+    if current is None:
+        current = next((name for name in stages if entries[name]["status"] not in ("completed", "deferred")), None)
+    outcome = entries[current]["status"] if current else ("partial" if deferred else "process-complete")
+    return {"batch":run.name,"status":outcome,
             "completed":completed,"total":len(entries),"current_stage":current,
+            "deferred_stages":deferred,
             "pause_requested":(run/"PAUSE").exists(),"source":state["signature"]["source"],
             "current_log":entries[current].get("log") if current else None,
             "entries":entries,"approval":"review-required"}
@@ -219,7 +227,7 @@ def dispatch(args):
             if entry["status"] == "completed":
                 if name == "music" and not music_complete(NAS / "Music" / MUSIC):
                     raise RuntimeError("Completed music checkpoint no longer verifies; inspect existing batch")
-                if name in ("reception", "synaxis-ground") and not (Path(entry["candidate"]) / "validated-bake.json").is_file():
+                if name in LIGHTING_STAGES and not (Path(entry["candidate"]) / "validated-bake.json").is_file():
                     raise RuntimeError("Completed lighting checkpoint missing; inspect existing candidate")
                 if not (run / entry["log"]).is_file():
                     raise RuntimeError("Completed stage log missing; inspect run")
@@ -243,9 +251,15 @@ def dispatch(args):
                 raise RuntimeError("Checkout changed during production")
             argv, extra = plan[name]
             argv = list(argv)
+            if name in LIGHTING_STAGES:
+                # A retried bake can change the outcome of the evidence report.
+                # Invalidate its checkpoint before publishing the new attempt.
+                for dependent in ("evidence", "dashboard"):
+                    if state["entries"][dependent]["status"] == "completed":
+                        state["entries"][dependent]["status"] = "pending"
             entry.update(status="running", attempts=entry["attempts"] + 1, started=now())
             attempt = entry["attempts"]
-            if name in ("reception", "synaxis-ground"):
+            if name in LIGHTING_STAGES:
                 short = "rec" if name == "reception" else "ground"
                 candidate = f"postmusic-{args.batch}-{short}-{attempt}"
                 argv += ["--batch", candidate]
@@ -279,7 +293,7 @@ def dispatch(args):
                                             pass_fds=(lease.fileno(),)).returncode
                     if rc == 0 and name == "music" and not music_complete(NAS / "Music" / MUSIC):
                         rc = 1
-                    if rc == 0 and name in ("reception", "synaxis-ground"):
+                    if rc == 0 and name in LIGHTING_STAGES:
                         if not (Path(entry["candidate"]) / "validated-bake.json").is_file():
                             rc = 1
             except KeyboardInterrupt:
@@ -296,12 +310,28 @@ def dispatch(args):
                 except OSError as exc:
                     entry["error"] = str(exc)
                     rc=1
-            entry.update(status="completed" if rc == 0 else "failed", finished=now(), exit_code=rc)
+            rejected = name in LIGHTING_STAGES and rc == LIGHTING_REJECTED_EXIT
+            if rejected:
+                bad = violation(snapshot(), 25, 10, 85, require_gpu=True)
+                if bad:
+                    entry.update(status="failed", finished=now(), exit_code=1, error=bad)
+                    atomic(state_path, state)
+                    raise RuntimeError(bad)
+            entry.update(status="deferred" if rejected else ("completed" if rc == 0 else "failed"),
+                         finished=now(), exit_code=rc)
             atomic(state_path, state)
+            if rejected:
+                print(f"DEFERRED {name}: native lighting quality rejected; continuing independent jobs.", flush=True)
+                continue
             if rc:
                 print(f"PAUSED {name}: see {log}; rerun same command to resume.", flush=True)
                 return rc if rc > 0 else 1
             print("DONE", name, flush=True)
+        deferred = [name for name in LIGHTING_STAGES if state["entries"][name]["status"] == "deferred"]
+        if deferred:
+            print("Production partial; native lighting deferred: " + ", ".join(deferred), flush=True)
+            print(state_path)
+            return LIGHTING_REJECTED_EXIT
         print("Production process complete; candidate-only, visual/rights/native gameplay approval pending.")
         print(state_path)
         return 0

@@ -50,6 +50,8 @@ The final evidence index now independently hashes reviewed refined meshes and ma
 
 
 ## Operator handoff — unattended gaps, no Codex dispatch
+
+A native witness rejection is deferred so the independent visual, inventory and review stages can finish. The terminal status is partial, with exit code 42 and an explicit incomplete lighting stage in the integrity index. Capture setup errors, safety violations and failed visual jobs still stop the queue. Resuming the same source and settings retries deferred lighting and rebuilds the evidence and dashboard while reusing completed prop work. Older ledgers remain bound to their original sources. For Night 1, use the existing standalone visual factory lanes and their catalog-specific settings from revision `075b4ee` with separate recovery evidence.
 Keep this exact revision checked out in the existing Factory directory for the full run. Do not pull, switch branches, close WSL, sleep or restart the PC while a job is active. Use a separate terminal for status. No background ChatGPT/Codex agent is required. Native Windows baking needs the existing desktop/session; avoid playing the game while GPU/lighting work runs.
 
 - Plan: python3 tools/asset_refinement/run_production.py
