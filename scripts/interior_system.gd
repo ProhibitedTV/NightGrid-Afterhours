@@ -3,6 +3,7 @@ const AudioMix = preload("res://scripts/audio_mix.gd")
 ## One active, enterable room at a time. Exterior address/quest identity is
 ## authored; transient geometry is allocated on entry and freed on exit.
 ## This is a separate interior space, not a cut-through doorway in building mesh.
+const ServiceEquipment = preload("res://scripts/anubis_service_equipment.gd")
 const ArcadeRoom = preload("res://scripts/arcade_room.gd")
 const InstrumentArt = preload("res://scripts/instrument_art.gd")
 const MUSIC_ROOMS = ["copper_cup", "dock_nine", "blue_hour", "static_room"]
@@ -277,6 +278,8 @@ func _build_room(site: Dictionary) -> void:
 				_public_records(room, accent)
 		"WAREHOUSE", "GARAGE", "UTILITY":
 			_service_bay(room, accent, kind)
+			if active_group == "CIVIC":
+				ServiceEquipment.dress(room, kind)
 		"CAFE":
 			if active_id == "lantern_cup" and active_group == "VENUE":
 				var cafe := LanternCupHero.new()
