@@ -383,13 +383,8 @@ func update_motion(local_velocity: Vector3, on_floor: bool, jumped: bool,
 	elif _horizontal.length_squared() > 1.2 and (_action in [&"interact", &"stand_up", &"alight_car"] or _action in FOOD_ACTIONS):
 		_clear_product()
 		_action = &""
-	elif _action in [&"turn_left",&"turn_right"]:
-		# A pivot is useful while turning, but must yield once sustained
-		# low-speed locomotion is aligned. Retain the fast-movement and
-		# equipment interruption paths as well as stationary pivots.
-		var aligned_walk := _gait_speed > .38 and absf(yaw_rate) < 3.5
-		if _horizontal.length()>1.65 or _equipment!="holstered" or aligned_walk:
-			_action = &""
+	elif _action in [&"turn_left",&"turn_right"] and (_horizontal.length()>1.65 or _equipment!="holstered"):
+		_action = &""
 	if _grounded and not landed and not jumped and _action==&"" and _equipment=="holstered" and _pivot_cooldown<=0.0:
 		var pivot := Locomotion.pivot_clip(_horizontal.length(),yaw_rate)
 		if pivot!=&"":

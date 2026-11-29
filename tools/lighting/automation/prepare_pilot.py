@@ -14,7 +14,53 @@ PROFILES={
     "synaxis-ground": ("scenes/synaxis/ground_envelope.tscn", "Indirect", 11, 7),
 }
 
-def prepare(out, profile="reception"):
+def add_return_fixture(source):
+    """Duplicate the authored emissive fixture only in the isolated candidate."""
+    start = source.index('[node name="ReceptionLuminaire"')
+    end = source.index('[node name="Indirect"', start)
+    fixture = source[start:end]
+    if fixture.count('3.7, 3.294, 7.5)') != 1 or fixture.count('parent="ReceptionLuminaire"') != 5:
+        raise ValueError("Reception fixture source changed; review the experiment")
+    fixture = re.sub(r' unique_id=\d+', '', fixture)
+    fixture = fixture.replace("ReceptionLuminaire", "ReturnLuminaire").replace(
+        "3.7, 3.294, 7.5)", "6.55, 3.294, 8.55)")
+    if 'ReturnLuminaire' in source:
+        raise ValueError("Return fixture already present")
+    return source[:end] + fixture + source[end:] + '\n[editable path="ReturnLuminaire"]\n'
+
+
+EXPERIMENTS = {"baseline": {}, "probe16": {"generate_probes_subdiv": 3},
+               "bounce6": {"bounces": 6},
+               "return-fixture": {"fixture_center_m": [6.55, 3.294, 8.55], "additional_receivers": 5}}
+
+
+def experimental_source(source, profile, experiment):
+    settings = EXPERIMENTS[experiment]
+    if experiment == "baseline":
+        return source
+    if profile != "synaxis-ground":
+        raise ValueError("Experiments are ground-floor only")
+    if experiment == "return-fixture":
+        return add_return_fixture(source)
+    lines = source.splitlines(keepends=True)
+    matches = [i for i, line in enumerate(lines) if line.startswith('[node name="Indirect" type="LightmapGI"')]
+    if len(matches) != 1:
+        raise ValueError("Expected exactly one ground-floor LightmapGI")
+    i = matches[0] + 1
+    end = next((j for j in range(i, len(lines)) if lines[j].startswith("[")), len(lines))
+    for key, value in settings.items():
+        if any(line.startswith(key + " = ") for line in lines[i:end]):
+            raise ValueError("Ground-floor experiment baseline changed: " + key)
+    lines[i:i] = [f"{key} = {value}\n" for key, value in settings.items()]
+    return "".join(lines)
+
+
+def prepare(out, profile="reception", return_fixture=False, experiment="baseline"):
+    # Retain the existing Python and command-line return-fixture interface.
+    if return_fixture:
+        if experiment not in ("baseline", "return-fixture"):
+            raise ValueError("Choose only one experiment")
+        experiment = "return-fixture"
     out=out.resolve()
     if out==ROOT or ROOT in out.parents or out in ROOT.parents or out.exists():
         raise ValueError("Use a new scratch directory outside checkout")
@@ -25,6 +71,8 @@ def prepare(out, profile="reception"):
         raise ValueError("Pilot scene dependencies changed")
     source=re.sub(r'^\[ext_resource type="LightmapGIData"[^\n]*\]\n','',source,flags=re.M)
     source=re.sub(r'^light_data = ExtResource\("[^"]+"\)\n','',source,flags=re.M)
+    source = experimental_source(source, profile, experiment)
+    receivers += EXPERIMENTS[experiment].get("additional_receivers", 0)
     out.mkdir(parents=True)
     hashes={}
     for relative in [*paths,VALIDATOR,CAPTURE]:
@@ -46,6 +94,7 @@ def prepare(out, profile="reception"):
     (out/"nightgrid_bake_pilot.marker").write_text("isolated candidate\n",encoding="utf-8")
     (out/"inputs.json").write_text(json.dumps({
         "profile": profile, "scene": scene_path, "gi_node": node_path,
+        "experiment": experiment, "experiment_settings": EXPERIMENTS[experiment],
         "receivers": receivers, "probes": probes,
         "scene_sha256": hashlib.sha256((ROOT/scene_path).read_bytes()).hexdigest(),
         "dependencies": hashes,
@@ -57,5 +106,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--profile", choices=PROFILES, default="reception")
+    p.add_argument("--return-fixture", action="store_true", help="Isolated second emissive fixture experiment")
+    p.add_argument("--experiment", choices=EXPERIMENTS, default="baseline")
     args = p.parse_args()
-    prepare(args.out, args.profile)
+    prepare(args.out, args.profile, args.return_fixture, args.experiment)

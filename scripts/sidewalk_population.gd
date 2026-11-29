@@ -78,9 +78,23 @@ func configure(seed_value: int, links: Array[Dictionary]) -> void:
 		_routes[id] = link.duplicate(true)
 		_agents[id] = {"phase":rng.randf(),"speed":rng.randf_range(0.9,1.45),"style":rng.randi_range(0,5),
 			"routine":Routines.identity(seed_value,id,str(link.get("district","")))}
+		# Route endpoints and walking speed are immutable until configure().
+		# Preserve RNG order and the exact previous period expression.
+		var length: float = a.distance_to(b)*2.0
+		_agents[id]["period"] = length/float(_agents[id]["speed"])
 
 func ids() -> Array:
 	return _agents.keys()
+
+func position_for(id: String) -> Vector3:
+	# A cheap, allocation-free position sample for range rejection.
+	if not _agents.has(id):
+		return Vector3.INF
+	var route: Dictionary = _routes[id]
+	var a: Vector3 = route["start"]
+	var b: Vector3 = route["end"]
+	var phase: float = _agents[id]["phase"]
+	return a.lerp(b,1.0-absf(phase*2.0-1.0))
 
 func sample(id: String) -> Dictionary:
 	if not _agents.has(id):
@@ -121,9 +135,7 @@ func advance(seconds: float, active_ids: Array) -> void:
 		if active.has(id):
 			continue
 		var agent: Dictionary = _agents[id]
-		var route: Dictionary = _routes[id]
-		var length: float = route["start"].distance_to(route["end"])*2.0
-		var period := length/float(agent["speed"])
+		var period: float = agent["period"]
 		agent["phase"] = fposmod(float(agent["phase"])+fposmod(seconds,period)/period,1.0)
 
 func capture_live(id: String, position: Vector3, heading: Vector3) -> bool:
@@ -166,15 +178,18 @@ func plan_changes(focus: Vector3, camera: Vector3, indoors: bool, active: Dictio
 			if result["recycle"].size()>=MAX_CHANGES:
 				return result
 	var remaining := maxi(0,MAX_ACTIVE-active.size()+result["recycle"].size())
+	# Releases were already evaluated; there is no possible admission when full.
+	if remaining == 0:
+		return result
 	var candidates: Array[Dictionary] = []
 	for id in _agents:
 		if active.has(id) or (hour>=0.0 and not available_at(id,hour)):
 			continue
-		var entry := sample(id)
-		var at: Vector3 = entry["position"]
+		var at := position_for(id)
 		var distance := at.distance_to(focus)
 		if distance<MIN_DISTANCE or distance>LOAD_DISTANCE or at.distance_to(camera)<MIN_DISTANCE:
 			continue
+		var entry := sample(id)
 		entry["distance"] = distance
 		candidates.append(entry)
 	candidates.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:

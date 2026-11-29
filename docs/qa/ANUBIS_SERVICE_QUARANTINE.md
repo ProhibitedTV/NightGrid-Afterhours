@@ -1,0 +1,3 @@
+# Service interior orientation review
+
+Actual Godot source-axis artifact 15318663510, run 46282682286, reviewed seven service meshes and four arcade alternatives. Three service models are unusable as delivered, four require signed correction. Temporarily use shared dimensioned authored equipment at the twelve existing sites, keeping floor collisions derived from visible geometry and no bench colliders. Tires use stacked torus geometry. Original candidate bytes and provenance preserved, no new generation. Stool v1 has credible seat/leg geometry; next step a signed-axis correction trial, not visual approval. Native playtest remains outstanding.

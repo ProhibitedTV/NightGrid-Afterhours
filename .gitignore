@@ -17,4 +17,20 @@ __pycache__/
 # Creator-only candidate binaries staged during packaging.
 /assets/creator_playtest_cast/*
 !/assets/creator_playtest_cast/README.md
+
+# Only selected runtime derivatives and manifest are tracked here.
+/assets/creator_playtest_props/*
+!/assets/creator_playtest_props/manifest.json
+!/assets/creator_playtest_props/carton-a.bin
+!/assets/creator_playtest_props/carton-b.bin
+!/assets/creator_playtest_props/bottle.bin
+!/assets/creator_playtest_props/pipe.bin
+!/assets/creator_playtest_props/clock.bin
+!/assets/creator_playtest_props/drawer.bin
+
+!/assets/creator_playtest_props/drill.bin
+!/assets/creator_playtest_props/tie-plate.bin
+!/assets/creator_playtest_props/hose-station.bin
+
+# Private local character bank and generated Godot import sidecars.
 /assets/creator_character_bank/

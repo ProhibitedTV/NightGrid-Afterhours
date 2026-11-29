@@ -146,6 +146,18 @@ jobs:
           timeout 120s godot --headless --path . --script res://tests/synaxis_creator_cast_smoke.gd 2>&1 | tee /tmp/nightgrid-creator-cast.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-creator-cast.log; then exit 1; fi
           grep -q "SYNAXIS_CREATOR_CAST PASS:" /tmp/nightgrid-creator-cast.log
+      - name: Validate optional private character bank clean-checkout fallback
+        run: |
+          set -o pipefail
+          timeout 75s godot --headless --path . --script res://tests/character_bank_smoke.gd 2>&1 | tee /tmp/nightgrid-character-bank.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-character-bank.log; then exit 1; fi
+          grep -q "CHARACTER_BANK PASS: optional bank absent" /tmp/nightgrid-character-bank.log
+      - name: Verify four committed named skinned staff in the actual Synaxis office
+        run: |
+          set -o pipefail
+          timeout 120s godot --headless --path . --script res://tests/synaxis_uploaded_staff_smoke.gd 2>&1 | tee /tmp/nightgrid-uploaded-staff.log
+          if grep -q 'SCRIPT ERROR:' /tmp/nightgrid-uploaded-staff.log; then exit 1; fi
+          grep -q 'SYNAXIS_UPLOADED_STAFF PASS' /tmp/nightgrid-uploaded-staff.log
       - name: Verify private creator payload inventory
         shell: bash
         run: |
@@ -393,8 +405,21 @@ jobs:
           set -o pipefail
           timeout 75s godot --headless --path . --script res://tests/police_radio_smoke.gd 2>&1 | tee /tmp/nightgrid-radio.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-radio.log; then exit 1; fi
-      - name: Validate Southworks solid cargo and player movement orientation regressions
-        run: godot --headless --path . --script res://tests/southworks_playtest_smoke.gd
+      - name: Verify Anubis street and office placements
+        run: |
+          timeout 120s godot --headless --path . --script res://tests/anubis_street_furniture_smoke.gd
+          timeout 120s godot --headless --path . --script res://tests/anubis_office_fixtures_smoke.gd
+      - name: Verify imported service equipment and fitted indoor collision
+        run: timeout 60s godot --headless --path . --script res://tests/anubis_service_equipment_smoke.gd
+      - name: Validate Southworks cargo with creator props enabled and baseline disabled
+        run: |
+          set +e
+          timeout 120s godot --headless --path . --script res://tests/southworks_playtest_smoke.gd
+          enabled_status=$?
+          timeout 120s godot --headless --path . --script res://tests/southworks_playtest_smoke.gd -- --no-anubis-props
+          baseline_status=$?
+          echo "SOUTHWORKS enabled=$enabled_status disabled=$baseline_status"
+          test "$enabled_status" -eq 0 && test "$baseline_status" -eq 0
       - name: Validate the skinned courier, camera-relative movement, equipment and occupied saves
         timeout-minutes: 2
         run: |
@@ -634,10 +659,14 @@ jobs:
         run: godot --headless --path . --script res://tests/traffic_spatial_audio_smoke.gd
       - name: Validate independent mix stems and all live interaction cues
         run: godot --headless --path . --script res://tests/audio_mix_actions_smoke.gd
+      - name: Verify imported Horizon Commons garden dressing
+        run: timeout 30s godot --headless --path . --script res://tests/anubis_horizon_garden_smoke.gd
       - name: Validate expanded eight-district seeded world and civic gameplay
         run: godot --headless --path . --script res://tests/expansion_smoke.gd
       - name: Validate on-demand district geometry and fully enterable interior rooms
         run: godot --headless --path . --script res://tests/streaming_interiors_smoke.gd
+      - name: Verify fitted Anubis hospitality assets and room lifecycle
+        run: timeout 60s godot --headless --path . --script res://tests/anubis_hospitality_smoke.gd
       - name: Validate predictive traversal streaming without multi-block frame spikes
         run: godot --headless --path . --script res://tests/predictive_streaming_smoke.gd
       - name: Validate staged parcel shells, deterministic completion and partial-load cancellation

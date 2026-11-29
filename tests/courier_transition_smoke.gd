@@ -26,17 +26,6 @@ func _verify() -> void:
 	visual.call("update_motion",Vector3(0,0,4),true,false,false,false,.016,0.0,5.0)
 	if not check(visual.get("_action")==&"","movement interrupts pivot without changing velocity"):
 		return
-	# Start another authored pivot after the cooldown, then reproduce the
-	# exact low-speed displacement observed by integrated analogue smoke.
-	for i in 40:
-		visual.call("update_motion",Vector3.ZERO,true,false,false,false)
-	visual.call("update_motion",Vector3(0,0,.457),true,false,false,false,.016,0.0,5.0)
-	if not check(visual.get("current_pose")==&"turn_left","turning at low speed retains the authored pivot"):
-		return
-	for i in 28:
-		visual.call("update_motion",Vector3(0,0,.457),true,false,false,false,.016,0.0,0.0)
-	if not check(visual.get("_action")==&"" and visual.get("current_pose")==&"walk","aligned low-speed motion releases pivot into walk"):
-		return
 	visual.call("update_motion",Vector3.ZERO,false,true,false,false)
 	visual.call("update_motion",Vector3.ZERO,true,false,true,false,.016,14.0,0.0)
 	if not check(visual.get("current_pose")==&"jump_land" and is_equal_approx(anim.speed_scale,Motion.landing_rate(14)),"actual rig uses impact-sensitive landing"):

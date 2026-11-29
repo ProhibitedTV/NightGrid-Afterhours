@@ -7,9 +7,8 @@ mode="${1:-full}"
 if [[ $# -gt 0 ]]; then shift; fi
 export PATH="/root/.local/share/nightgrid-python/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/wsl/lib"
 export ANUBIS_VISUAL_HOME="${ANUBIS_VISUAL_HOME:-/root/.local/share/nightgrid-visual-py311}"
-mkdir -p /mnt/z
-mountpoint -q /mnt/z || mount -t drvfs Z: /mnt/z
-mountpoint /mnt/z
+source tools/asset_refinement/anubis_nas.sh
+ensure_anubis_nas
 root=/mnt/z/NightGrid-Afterhours/Visual
 if [[ "$mode" == dashboard ]]; then
   [[ -d "$root" ]] || { echo "NAS library missing"; exit 2; }
@@ -85,7 +84,10 @@ material_python="$ANUBIS_VISUAL_HOME/mesh/bin/python"
 "$material_python" tools/asset_refinement/readiness.py --generation "$generation" --batch "$batch" --raw "$ANUBIS_VISUAL_OUT"
 if [[ -n "${ANUBIS_GODOT:-}" ]]; then
   [[ -x "$ANUBIS_GODOT" ]] || { echo "Configured Godot executable missing"; exit 2; }
-  [[ "$("$ANUBIS_GODOT" --version)" =~ ^4\.7\.2([.\-+]|$) ]] || { echo "Godot 4.7.2 required"; exit 2; }
+  [[ "$("$ANUBIS_GODOT" --version)" =~ ^4\.7\.2([-.+]|$) ]] || { echo "Godot 4.7.2 required"; exit 2; }
+fi
+if [[ "${ANUBIS_REVIEW_PACKETS:-0}" == 1 ]]; then
+  [[ "$mode" == full && "${ANUBIS_PREVIEWS:-0}" == 1 && -n "${ANUBIS_GODOT:-}" ]] || { echo "Verified review packets require full mode, previews and Godot import validation" >&2; exit 2; }
 fi
 if [[ "$mode" == full ]]; then
   [[ -f "$generation/tools/visual_studio/batch.py" ]] || { echo "Missing generation checkout: $generation"; exit 2; }
@@ -125,6 +127,11 @@ if [[ "${ANUBIS_PREVIEWS:-0}" == 1 ]]; then
 else
   skip previews "disabled"
   skip contact-sheets "previews disabled"
+fi
+if [[ "${ANUBIS_REVIEW_PACKETS:-0}" == 1 ]]; then
+  stage review-packet python3 tools/asset_refinement/pack_verified_review.py --raw "$ANUBIS_VISUAL_OUT" --refined "$ANUBIS_REFINED_OUT" --previews "$preview_out" --output "$run_dir/review.zip"
+else
+  skip review-packet "verified portable review packet disabled"
 fi
 stage duplicates env -u PYTHONPATH "$material_python" tools/asset_refinement/duplicates.py --raw "$ANUBIS_VISUAL_OUT" --output "$ANUBIS_REFINED_OUT/duplicate-concepts.json"
 stage triage python3 tools/asset_refinement/triage.py --raw "$ANUBIS_VISUAL_OUT" --refined "$ANUBIS_REFINED_OUT" --generation "$generation" --size "$size" --output "$ANUBIS_REFINED_OUT/triage-$size.json"

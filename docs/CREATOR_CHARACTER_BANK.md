@@ -1,21 +1,7 @@
-# Full creator character bank
+# Private creator character bank — current-main street intake
 
-The creator approved use of all 24 generated candidates on 2026-11-27, with replacement of primitive NPCs as the priority. This is **private playtest art acceptance**, not an assertion of commercial redistribution clearance. The NAS originals stay unchanged. Do not commit the staged GLBs or their imported images.
+The original combined branch head 6c3bc386f027b96dd34eaa01a29d9349cb9058a1 preserves earlier office, cafe, packaging, voice, botanical and architecture experiments. This reconciliation deliberately limits the first intake to local staging and a 12-slot street pool. The four merged named Synaxis rigs and existing cinematic actors are not replaced. #699 handles botanical separately. No private model or old screenshot is newly committed.
 
-Stage from the existing checkout (no clone needed):
+From the existing worktree: `python3 tools/asset_refinement/stage_character_bank.py --source /mnt/z/NightGrid-Afterhours/Characters/postmusic-001`. Import with Godot 4.7.2, then `godot --headless --path . --script res://tests/character_bank_smoke.gd -- --require-bank`. Launch the source project with `-- --creator-character-bank`. The 12 street models use six logical styles with two slots each; the existing collision, animation throttling and ordinary model fallback remain. A complete bank is necessary; absent bank does not change the default game.
 
-```bash
-python3 tools/asset_refinement/stage_character_bank.py --source /mnt/z/NightGrid-Afterhours/Characters/postmusic-001
-```
-
-The stage command verifies all 24 candidate manifests, exact profiles, embedded geometry and SHA-256 before copying any files. The local ignored bank contains all 24 original GLBs and bank.json; Godot imports the scenes natively. On a clean source checkout the optional bank is absent and existing assets remain available. Use Godot 4.7.2 import then run:
-
-```
-godot --headless --path . --script res://tests/character_bank_smoke.gd -- --require-bank
-```
-
-The opening cinematic retains its authored four-lead pose and prop adapter using the new bank where available. Other office actors and workfloor workers use the role-selected bank, with provisional skeletal seated posing for rigs without authored seated animations. Café patrons, Mara and Lin use the bank. Street pool keeps the 12-active cap and six existing logical style classes with two distinct rig slots each. Source and runtime checks are necessary but not visual approval. Capture each floor, seating fit, reception/security badges, hand props and animation, city crowd variety and 1080p frame pacing before packaging. New named identities, appropriate uniforms, nonrepeating seated workers, musicians and remaining procedural actor paths require additional production and regression checks; no claim of zero placeholders until measured.
-
-The existing private creator packager now detects the staged bank, verifies all original GLB hashes before and after packaging, and requires all 24 imported rigs in both source and exported PCK. Use its normal Windows build command. No old four-model staging step is needed for a complete new bank. A missing or malformed staged bank fails the strict check; public clean-checkout builds remain unchanged.
-
-Generic shop hosts, arcade regulars and dispatch personnel also use the staged bank (the two service and two security variants). Named office badges retain their bone attachment. The keyboard-rage performance remains a specific follow-up: its original timed prop and impact choreography must be retargeted to a skinned character before declaring zero placeholder frames.
+The 24 candidates are creator-only approved, not publicly redistributable. The folder is ignored, excluded from normal exports, and the existing creator packager refuses a staged bank pending dedicated private package verifier reconciliation. Do not publish or export staged assets by another path. Native import, twelve unique appearances, stride/orientation, frame-time and package isolation remain unverified for this revision. Subsequent work: role-specific indoor adapters, named cinematic pose preservation, seated workers and keyboard-rage choreography, private packager and delivered PCK verification. No claim that all primitive NPCs are replaced.

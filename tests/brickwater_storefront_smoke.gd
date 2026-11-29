@@ -28,6 +28,14 @@ func _run() -> void:
 	var shop := city.call("repair_storefront") as Shop
 	if not _expect(shop != null and shop.door.art_ready, "authored shop art and collision in the permanent chunk"):
 		return
+	if preload("res://scripts/anubis_creator_props.gd").enabled():
+		var drill := shop.get_node_or_null("AnubisDrillPress") as MeshInstance3D
+		var drill_collision := shop.get_node_or_null("WorkshopEnclosure/AnubisDrillPress") as CollisionShape3D
+		if not _expect(drill != null and drill.get_meta("anubis_candidate_slot", "") == "drill" and drill_collision != null, "delivered drill press on real workbench"):
+			return
+		var drill_bounds: AABB = drill.transform * drill.mesh.get_aabb()
+		if not _expect(absf(drill_bounds.position.y - 1.04) < 0.001 and (drill_collision.shape as BoxShape3D).size.is_equal_approx(drill_bounds.size), "bench contact and fitted collider"):
+			return
 	var loaded := (city.get("_loaded") as Dictionary).get(BLOCK) as Node3D
 	if not _expect(loaded.is_ancestor_of(shop) and absf(shop.global_position.z - 87.9) < 0.01, "original west doorway datum"):
 		return
@@ -74,7 +82,7 @@ func _run() -> void:
 	var saved_at := player.global_position
 	var session := root.get_node("GameSession")
 	var save: Dictionary = session.call("make_snapshot", world.call("_capture_snapshot"))
-	if not _expect(session.call("is_valid_snapshot", save) and save["version"] == 1 and save["interior"].is_empty(), "walk-in saves retain the v1 position contract"):
+	if not _expect(session.call("is_valid_snapshot", save) and save["version"] == 2 and save.get("layout_id") == "morrow-bay" and not save.has("seed") and save["interior"].is_empty(), "walk-in saves retain the canonical v2 position contract"):
 		return
 	session.set("pending_restore", save)
 	world.queue_free()
@@ -86,7 +94,7 @@ func _run() -> void:
 	player = world.get("player")
 	city = world.get("city_details")
 	shop = city.call("repair_storefront") as Shop
-	if not _expect(shop != null and player.global_position.distance_to(saved_at) < 0.05 and shop.door.openness() < 0.02, "same physical room and safe closed leaf on v1 reload"):
+	if not _expect(shop != null and player.global_position.distance_to(saved_at) < 0.05 and shop.door.openness() < 0.02, "same physical room and safe closed leaf on v2 reload"):
 		return
 	var car: CharacterBody3D = world.get("cars")[0]
 	car.global_position = Vector3(-86.8, 1.05, 72.4)

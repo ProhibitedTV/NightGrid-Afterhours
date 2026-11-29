@@ -66,17 +66,26 @@ func _verify()->void:
 		if not _check(body != null, "ground prop " + item):
 			return
 		var view := body.get_node("AuthoredMesh") as MeshInstance3D
-		var bounds := view.mesh.get_aabb()
+		var bounds: AABB = view.transform * view.mesh.get_aabb()
 		var shape := (body.get_node("BoundsCollider") as CollisionShape3D).shape as BoxShape3D
 		var m := view.mesh.surface_get_material(0) as StandardMaterial3D
 		if not _check(m != null and m.albedo_texture != null and m.normal_enabled, "authored PBR " + item):
 			return
-		if not _check(absf(bounds.position.y + view.position.y) < 0.001 and shape.size.is_equal_approx(bounds.size), "ground contact and collider " + item):
+		if not _check(absf(bounds.position.y) < 0.001 and shape.size.is_equal_approx(bounds.size), "ground contact and collider " + item):
 			return
 		var p := body.global_position
 		var prop_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * (bounds.size.y + 0.2), p + Vector3.UP * 0.03, 1))
 		if not _check(not prop_hit.is_empty() and prop_hit["collider"] == body, "physical contact " + item):
 			return
+	if preload("res://scripts/anubis_creator_props.gd").enabled():
+		for slot in [["AnubisTiePlateA", "tie-plate"], ["AnubisTiePlateB", "tie-plate"], ["AnubisHoseStation", "hose-station"]]:
+			var mounted := authored.get_node_or_null(slot[0]) as MeshInstance3D
+			if not _check(mounted != null and mounted.get_meta("anubis_candidate_slot", "") == slot[1], "delivered wall asset " + str(slot[0])):
+				return
+			var mounted_bounds: AABB = mounted.transform * mounted.mesh.get_aabb()
+			var wall_error: float = absf(mounted_bounds.end.x - float(alley.get("right_wall"))) if slot[1] == "hose-station" else absf(mounted_bounds.position.x - float(alley.get("left_wall")))
+			if not _check(wall_error < 0.005 and mounted_bounds.position.y >= 2.2 - 0.001, "wall mount and overhead clearance"):
+				return
 	for item in ["WestServiceLamp", "EastServiceLamp"]:
 		var fixture := authored.get_node(item) as Node3D
 		var view := fixture.get_node("CagedFixture") as MeshInstance3D

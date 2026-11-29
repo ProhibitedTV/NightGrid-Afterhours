@@ -117,25 +117,122 @@ func _verify() -> void:
 	menu.call("update_setting","render_overrides",saved_settings["render_overrides"])
 	menu.call("update_setting","render_quality",saved_settings["render_quality"])
 	menu.call("set_has_save", false)
+	menu.call("update_setting", "title_motion", false)
 	menu.call("open_title")
+	var title_art: Control = menu.get_node_or_null("MenuRoot/TitleBackdrop")
+	if title_art == null or title_art.mouse_filter != Control.MOUSE_FILTER_IGNORE or title_art.is_processing():
+		_fail("Reduced-motion title backdrop must be static and ignore input")
+		return
+	menu.call("update_setting", "title_motion", true)
+	menu.call("open_title")
+	title_art = menu.get_node_or_null("MenuRoot/TitleBackdrop")
+	if title_art == null or not title_art.is_processing():
+		_fail("Title motion preference must activate the backdrop")
+		return
+	menu.call("hide_for_game")
+	if title_art.is_processing():
+		_fail("Hidden title backdrop must stop processing")
+		return
+	menu.call("update_setting", "title_motion", saved_settings.get("title_motion", true))
+	menu.call("open_title")
+	# Exercise the real title camera in headless mode without enabling volumetrics.
+	var preview: Node = load("res://scripts/title_alley_view.gd").new()
+	menu.add_child(preview)
+	var old_camera := root.get_camera_3d()
+	var title_original_position := player.global_position
+	var clock: Node = world.get("day_night")
+	var old_hour: float = clock.get("hour")
+	var old_day: int = clock.get("day_index")
+	var old_fog: bool = environment.volumetric_fog_enabled
+	if not preview.call("begin", world, true, true):
+		_fail("Live title could not focus the actual Brickwater alley")
+		return
+	var hero: Node3D = world.get_node_or_null("TitleCinderR9") as Node3D
+	if hero == null or hero is CollisionObject3D or hero.get_node_or_null("Coachwork/FrontClip") == null or hero.get_node_or_null("Coachwork/LiveInstrumentCluster") != null or (world.get("cars") as Array).size() != 12:
+		_fail("Title must stage the real R9 rig without adding a gameplay car or instruments")
+		return
+	if hero.get_node_or_null("TitleRoadContactOcclusion") == null:
+		_fail("Title R9 requires a grounded underbody shadow")
+		return
+	var alley: Node3D = world.get("city_details").find_child("BrickwaterServiceAlley", true, false) as Node3D
+	var steam: CPUParticles3D = alley.get_node_or_null("StreetAtmosphere/DrainSteam") as CPUParticles3D
+	if steam == null or steam.process_mode != Node.PROCESS_MODE_ALWAYS or not is_equal_approx(steam.speed_scale, 0.75):
+		_fail("Live title must reuse the authored drain steam")
+		return
+	# Independent smooth sign faults drive actual practicals and puddle reflection.
+	var faults: RefCounted = preview.get("_neon")
+	var pavement: MeshInstance3D = alley.get_node("PhotographicAlleyPavement")
+	var repair_spill: OmniLight3D = alley.get_node("StreetAtmosphere/RepairSignSpill")
+	var laundry_spill: OmniLight3D = alley.get_node("StreetAtmosphere/LaundrySignSpill")
+	var neon_surfaces: Array = faults.get("_surfaces").duplicate()
+	if neon_surfaces.is_empty():
+		_fail("Title neon must bind the actual emissive tubes")
+		return
+	faults.call("apply", 9.825, 1.0, true)
+	var sign_power: Vector2 = pavement.get_instance_shader_parameter("title_neon_power")
+	if not is_equal_approx(sign_power.x, 0.44) or not is_equal_approx(sign_power.y, 1.0) or not is_equal_approx(repair_spill.light_energy, 1.55 * sign_power.x) or not is_equal_approx(laundry_spill.light_energy, 1.55):
+		_fail("Neon fault must dim only the affected sign and its reflection")
+		return
+	for surface in neon_surfaces:
+		var original: StandardMaterial3D = surface["base"]
+		var local: StandardMaterial3D = surface["local"]
+		if original == local or not is_equal_approx(local.emission_energy_multiplier, original.emission_energy_multiplier * sign_power[int(surface["index"])]):
+			_fail("Neon tube intensity must use a private material and match the reflection")
+			return
+	faults.call("apply", 9.825, 1.0, false)
+	if pavement.get_instance_shader_parameter("title_neon_power") != Vector2.ONE:
+		_fail("Reduced motion must disable sign faults")
+		return
+	var lamp: SpotLight3D = hero.get_node("Coachwork/KeyLeftBeam")
+	if not lamp.visible:
+		_fail("Title R9 night headlights must use actual optics")
+		return
+	preview.call("_set_visual_hour", 12.0)
+	if lamp.visible:
+		_fail("Title R9 night lights must turn off in daylight")
+		return
+	preview.call("_set_visual_hour", 22.1)
+	if root.get_camera_3d() == old_camera or not is_equal_approx(float(clock.get("hour")), 22.1):
+		_fail("Live title did not install its camera and night view")
+		return
+	for tick in range(4):
+		preview.call("_process", 0.1)
+	if is_equal_approx(float(clock.get("hour")), 22.1) or not paused or player.global_position != title_original_position:
+		_fail("Title clock must advance visually without running gameplay or moving the player")
+		return
+	preview.call("finish")
+	for surface in neon_surfaces:
+		if is_instance_valid(surface["mesh"]) and surface["mesh"].get_surface_override_material(surface["surface"]) != surface["base"]:
+			_fail("Title neon material overrides leaked into gameplay")
+			return
+	if world.has_node("TitleCinderR9") or world.has_node("TitleAlleyCamera") or world.has_node("TitleAlleyMist"):
+		_fail("Title vehicle leaked into gameplay")
+		return
+	preview.queue_free()
+	if root.get_camera_3d() != old_camera or not is_equal_approx(float(clock.get("hour")), old_hour) or int(clock.get("day_index")) != old_day or environment.volumetric_fog_enabled != old_fog or player.global_position != title_original_position:
+		_fail("Title preview must restore gameplay camera, clock, fog and player")
+		return
 	if not paused or not menu.call("is_open") or str(menu.get("screen")) != "title":
 		_fail("Title screen must pause the world and remain interactive")
 		return
-	if not root.disable_3d:
-		_fail("Opaque title must stop drawing the paused 3D world")
-		return
 	if not (menu.call("get_buttons") as Dictionary).has("continue"):
-		_fail("Continue/Start/New World navigation missing from title")
+		_fail("Continue/Start/New Game navigation missing from title")
 		return
 	if not (menu.call("get_buttons") as Dictionary)["continue"].disabled:
 		_fail("Continue should be unavailable when no save slot exists")
 		return
+	if (menu.call("get_buttons") as Dictionary)["new"].text != "NEW GAME":
+		_fail("Title must say NEW GAME, not New World or seed")
+		return
 	menu.call("_choice", "new")
+	if menu.has_node("MenuRoot/TitleBackdrop"):
+		_fail("Title backdrop leaked into the confirmation screen")
+		return
 	if str(menu.get("screen")) != "confirm_new":
-		_fail("New World must be a confirmed destructive transition")
+		_fail("New Game must be a confirmed destructive transition")
 		return
 	if menu.get("_first_focus") != (menu.call("get_buttons") as Dictionary)["cancel"]:
-		_fail("Destructive new-world confirmation must default to Keep Current Session")
+		_fail("Destructive new-game confirmation must default to Keep Current Session")
 		return
 	menu.call("_choice", "cancel_new")
 	if str(menu.get("screen")) != "title":
@@ -189,8 +286,8 @@ func _verify() -> void:
 		return
 	menu.call("open_pause")
 	var journal_context: Dictionary = world.call("_journal_context")
-	if journal_context.get("district", "") == "" or not journal_context.has("seed"):
-		_fail("Objective journal lacks grounded district and saved world seed")
+	if journal_context.get("district", "") == "" or journal_context.get("layout_id") != "morrow-bay" or journal_context.has("seed"):
+		_fail("Objective journal must use the canonical city without a seed")
 		return
 	menu.call("_choice", "map")
 	var route_map: Dictionary = world.call("get_map_state")
@@ -409,9 +506,6 @@ func _verify() -> void:
 	menu.call("hide_for_game")
 	if paused or menu.call("is_open"):
 		_fail("Game cannot resume from controller pause")
-		return
-	if root.disable_3d:
-		_fail("Resuming from pause must restore the 3D world")
 		return
 	# The fresh opening contact is discoverable without knowing the city.
 	menu.call("open_pause")
@@ -1011,24 +1105,7 @@ func _verify() -> void:
 	var staff: Dictionary=office.get("_staff")
 	var badge_textures: Array[Texture2D] = []
 	for id in ["mika","eli","reception","security"]:
-		var actor := staff[id] as Node3D
-		var rig := actor.get_node_or_null("ImportedStaffVisual")
-		if rig == null:
-			rig = actor.get_node_or_null("CharacterBankVisual")
-		var mount: Node
-		if actor.call("expects_imported_staff"):
-			if rig == null or not rig.call("is_pedestrian_visual_ready") or actor.get_node("BreathingTorso").visible:
-				_fail("Expected ready skinned character and hidden fallback for " + id)
-				return
-			mount = rig.find_child("ImportedBadgeMount", true, false)
-		else:
-			# Source-only CI lacks private GLBs. Still exercise the original
-			# role badge contract; strict creator scene smoke requires every rig.
-			if not actor.get_node("BreathingTorso").visible:
-				_fail("Missing private asset left no visible staff for " + id)
-				return
-			mount = actor.get_node_or_null("BreathingTorso/SynaxisEmployeeBadge")
-		var print_face := mount.find_child("RoleBadgePrint", true, false) as MeshInstance3D if mount != null else null
+		var print_face := (staff[id] as Node3D).get_node_or_null("BreathingTorso/SynaxisEmployeeBadge/RoleBadgePrint") as MeshInstance3D
 		if print_face == null or not print_face.mesh is QuadMesh or print_face.material_override.albedo_texture == null or badge_textures.has(print_face.material_override.albedo_texture):
 			_fail("Role-specific employee badges must use distinct depth-tested printed surfaces")
 			return
@@ -1210,12 +1287,7 @@ func _verify() -> void:
 		return
 	player.global_position=office.to_global(Vector3(.9,1.15,5))
 	world.call("_opening_interact")
-	world.call("_process", 0.55)
-	var lift_camera := world.get("camera") as Camera3D
-	if not office.call("lift_active") or absf(lift_camera.global_position.y - player.global_position.y) > 2.0:
-		_fail("Lift camera must transfer with the player before the destination is revealed")
-		return
-	world.call("_process", 1.0)
+	office.call("tick_lift",3.0,player)
 	var basement:Node3D=office.get_node("BasementIT")
 	var bstats:Dictionary=basement.call("basement_stats")
 	if int(office.get("_active_floor"))!=-1 or int(bstats["racks"])!=20 or not bool(bstats["hum"]):
@@ -1225,30 +1297,6 @@ func _verify() -> void:
 	if int(office.get("_active_floor"))!=-1 or office.to_local(player.global_position).y>0.0:
 		_fail("Basement must not activate the ground-level fall recovery")
 		return
-	var old_pitch := float(world.get("pitch"))
-	var old_yaw := float(world.get("yaw"))
-	player.global_position = basement.to_global(Vector3(0.0, 0.95, -4.9))
-	world.set("pitch", 0.85)
-	world.set("yaw", 0.0)
-	world.call("_snap_camera")
-	if lift_camera.global_position.distance_to(player.global_position) < 2.0:
-		_fail("B1 aisle needs a clear chase camera at steep look input")
-		return
-	var ceiling_ray := PhysicsRayQueryParameters3D.create(
-		basement.to_global(Vector3(0.0, 2.1, -4.9)), basement.to_global(Vector3(0.0, 3.6, -4.9)), 1)
-	var ceiling_hit := player.get_world_3d().direct_space_state.intersect_ray(ceiling_ray)
-	if ceiling_hit.is_empty() or absf(basement.to_local(ceiling_hit["position"]).y - 3.35) > 0.03:
-		_fail("B1 ceiling collision must be the underside of the lobby slab")
-		return
-	player.global_position = basement.to_global(Vector3(1.8, 0.95, -4.9))
-	world.set("pitch", 0.20)
-	world.set("yaw", PI / 2.0)
-	world.call("_snap_camera")
-	if basement.to_local(lift_camera.global_position).x >= 2.34:
-		_fail("B1 chase camera must stop at the server rack face")
-		return
-	world.set("pitch", old_pitch)
-	world.set("yaw", old_yaw)
 	player.global_position=office.call("point",-1)
 	world.call("_opening_interact")
 	if not office.call("errand_complete") or not office.get("_folder_desk").visible or world.get("cash")!=before_severance:

@@ -1,4 +1,6 @@
 extends Node3D
+const BakedFixtures = preload("res://scripts/anubis_office_fixtures.gd")
+var _baked_fixtures: Node3D
 const InteriorFinish = preload("res://scripts/synaxis_architecture.gd")
 ## Four authored workfloor layouts, using static material/primitive batches.
 ## Real desk and partition collision; no per-desk process or lights.
@@ -55,6 +57,9 @@ static func desk_positions() -> Array[Vector2]:
 	return result
 
 func _ready() -> void:
+	_baked_fixtures = BakedFixtures.new()
+	_baked_fixtures.name = "AnubisOfficeFixtures"
+	add_child(_baked_fixtures)
 	var accent: String=ACCENTS[level-1]
 	_part("carpet",Vector3(0,.007,0),Vector3(16.55,.012,19.65))
 	for row in range(4):
@@ -80,6 +85,7 @@ func _ready() -> void:
 	_architecture(accent)
 	_noticeboard(accent)
 	_flush()
+	_baked_fixtures.call("finish")
 	_office_ambience=GeneratedAudio.emitter(self,"office_air",Vector3(0,1,-1),-22.0,18.0,true)
 	_services=Services.new()
 	_services.name="OfficeServices"
@@ -114,6 +120,8 @@ func set_story_stage(stage:int) -> void:
 
 func set_occupied(active: bool) -> void:
 	GeneratedAudio.activate(_office_ambience,active)
+	if is_instance_valid(_baked_fixtures):
+		_baked_fixtures.visible = active
 	var chairs:=get_node_or_null("AuthoredTaskChairs") as MultiMeshInstance3D
 	if chairs!=null:
 		chairs.visible=active
@@ -217,8 +225,12 @@ func _station(at: Vector3,face: float,row: int,col: int,accent: String) -> void:
 	_part("oak_edge",at+Vector3(0,.81,face*.39),Vector3(1.72,.055,.018))
 	# Under-desk power raceway inside the existing desk collision envelope.
 	_raceways+=1
-	_part("steel",at+Vector3(-.18,.73,-face*.26),Vector3(1.05,.07,.11))
-	_part("black",at+Vector3(-.18,.695,-face*.26),Vector3(.88,.02,.07))
+	var tray_id: String = "tray-a" if (row+col+level)%2==0 else "tray-b"
+	if not _baked_fixtures.call("add_fixture",tray_id,Vector3(1.05,.085,.11),at+Vector3(-.18,.685,-face*.26)):
+		_part("steel",at+Vector3(-.18,.73,-face*.26),Vector3(1.05,.07,.11))
+		_part("black",at+Vector3(-.18,.695,-face*.26),Vector3(.88,.02,.07))
+	else:
+		_parts += 1
 	if (row+col+level)%3==0:
 		_part("black",at+Vector3(-.66,.53,-face*.24),Vector3(.022,.29,.025))
 	for side in [-1.0,1.0]:
@@ -300,7 +312,11 @@ func _shared_area(accent: String) -> void:
 		for dx in [-.55,.55]:
 			_chair(Vector3(x+dx,0,6.5),1.0)
 			_chair(Vector3(x+dx,0,8.60),-1.0)
-		_part("paper",Vector3(x,.81,7.55),Vector3(.33,.02,.25))
+		var pod_id: String = "power-a" if x<0 else "power-b"
+		if not _baked_fixtures.call("add_fixture",pod_id,Vector3(.33,.09,.25),Vector3(x,.7975,7.55)):
+			_part("paper",Vector3(x,.81,7.55),Vector3(.33,.02,.25))
+		else:
+			_parts += 1
 		_plant(Vector3(x+.8,.80,7.55),.24)
 	# Printer alcove and storage on perimeter.
 	for x in [-7.85,7.85]:

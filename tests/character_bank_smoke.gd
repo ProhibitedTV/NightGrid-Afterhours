@@ -1,6 +1,7 @@
 extends SceneTree
 const Bank = preload("res://scripts/character_bank.gd")
 const Rig = preload("res://scripts/pedestrian_rig_visual.gd")
+const Pool = preload("res://scripts/pedestrian_pool.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -39,5 +40,19 @@ func _run() -> void:
 		push_error("Street pool must contain twelve candidate models")
 		quit(1)
 		return
-	print("CHARACTER_BANK PASS: all 24 imported rigs")
+	var pool := Pool.new()
+	root.add_child(pool)
+	var visual := load("res://scenes/pedestrian_visual.tscn") as PackedScene
+	if not pool.build(visual, 12, Bank.street_models()) or pool.capacity() != 12:
+		push_error("Creator street pool failed")
+		quit(1)
+		return
+	for style in range(6):
+		if pool.free_style_count(style) != 2:
+			push_error("Creator pool style capacity mismatch")
+			quit(1)
+			return
+	root.remove_child(pool)
+	pool.free()
+	print("CHARACTER_BANK PASS: all 24 imported rigs and 12-slot street pool")
 	quit()

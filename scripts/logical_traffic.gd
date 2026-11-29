@@ -139,6 +139,8 @@ func plan_changes(focus: Vector3, camera: Vector3, speed: float, indoors: bool,
 			if result["recycle"].size() >= MAX_CHANGES:
 				return result
 	var remaining := maxi(0,MAX_ACTIVE-active_positions.size()+result["recycle"].size())
+	if remaining == 0:
+		return result
 	var candidates: Array[Dictionary] = []
 	for id in _cars:
 		if active_positions.has(id):

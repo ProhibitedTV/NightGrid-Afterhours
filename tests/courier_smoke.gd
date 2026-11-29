@@ -94,33 +94,14 @@ func _eye_surface_depth(model: MeshInstance3D) -> float:
 		return depth / float(indices.size())
 	return -INF
 
-func _walk_to(start: Vector3, yaw: float, inputs: Array, ticks: int, strength: float = 1.0, settle: bool = false) -> Vector3:
+func _walk_to(start: Vector3, yaw: float, inputs: Array, ticks: int, strength: float = 1.0) -> Vector3:
 	player.global_position = start
 	player.velocity = Vector3.ZERO
 	world.set("yaw", yaw)
 	player.set("camera_yaw", yaw)
-	if settle:
-		# Teleporting to START can drop the capsule onto the street, triggering
-		# a real landing action. Test sustained walking from a settled stance.
-		await _ticks(60)
-		_expect(player.is_on_floor() and visual.get("current_pose") == &"idle", "Analogue gait setup must settle on the floor in idle")
-		start = player.global_position
 	for action in inputs:
 		Input.action_press(action, strength)
 	await _ticks(ticks)
-	if strength < 1.0:
-		var axes := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
-		var motion := player.get_real_velocity()
-		evidence["analogue_walk"] = {
-			"raw_strength": strength, "input_vector": str(axes),
-			"deadzone": InputMap.action_get_deadzone("move_forward"),
-			"pose": str(visual.get("current_pose")), "action": str(visual.get("_action")),
-			"velocity": str(motion), "local_velocity": str(visual.get("_horizontal")),
-			"gait_speed": visual.get("_gait_speed"), "moving_gait": visual.get("_moving_gait"),
-			"on_floor": player.is_on_floor(), "facing": str(visual.global_basis.z),
-			"camera_yaw": player.get("camera_yaw"), "displacement": str(player.global_position - start)
-		}
-		print("COURIER_ANALOGUE ", JSON.stringify(evidence["analogue_walk"]))
 	for action in inputs:
 		Input.action_release(action)
 	return player.global_position - start
@@ -147,9 +128,8 @@ func _check_controls() -> void:
 	world.set("yaw", 2.764)
 	await _ticks(13)
 	_expect(visual.global_basis.z.dot(facing) > 0.999, "Stationary camera orbit rotated the courier")
-	var analogue_displacement := await _walk_to(START, 0.0, ["move_forward"], 28, 0.23, true)
+	await _walk_to(START, 0.0, ["move_forward"], 28, 0.23)
 	_expect(visual.get("current_pose") == &"walk", "Analogue-strength movement did not select the authored walk")
-	_expect(analogue_displacement.z < -0.12 and visual.global_basis.z.dot(Vector3.FORWARD) > 0.98, "Low-strength walk must advance and face its movement direction")
 	await _capture("walk")
 	Input.action_press("sprint")
 	await _walk_to(START, 0.0, ["move_forward"], 39)

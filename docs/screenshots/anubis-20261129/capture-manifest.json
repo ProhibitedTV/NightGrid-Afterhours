@@ -1,0 +1,50 @@
+{
+  "images": {
+    "01-morrow-bay-neon-night.png": {
+      "bytes": 581585,
+      "sha256": "52b59841eda263f3ce2d43933773084427bc1ad76397e735f351a5bb5c43e46b"
+    },
+    "02-vesper-market-nightlife.png": {
+      "bytes": 825018,
+      "sha256": "2ac9b87c87e67b451e686b68e18970464275c238c99f1b9f7dd60c8752ffb076"
+    },
+    "03-m-line-helix-terminal.png": {
+      "bytes": 428358,
+      "sha256": "f4863efd9eaac66a2e54f9018ac5d4665901daa12e548654d27d8a9b96b8b94d"
+    },
+    "04-horizon-commons-daylight.png": {
+      "bytes": 666602,
+      "sha256": "14c67c643d26c6b9165de6967996f59d56b1149abbdeaeb52f2ff8ca47eb2c30"
+    },
+    "05-quay-fresh-interior.png": {
+      "bytes": 228410,
+      "sha256": "eb48eb85b0b5ae014469ae1559ef13a3bd9527a6173cd3301aabb6f60aed53a4"
+    },
+    "06-title-menu.png": {
+      "bytes": 135721,
+      "sha256": "85ade0593a29fbf2ead47693759ede436798251daf18e7058ca68129eba58577"
+    },
+    "07-city-map-menu.png": {
+      "bytes": 273802,
+      "sha256": "dd6c64806ced27e8e946d7e97f57331c3a905295291933df291a88ad8c1ca3ef"
+    },
+    "08-city-bus-coachwork.png": {
+      "bytes": 857949,
+      "sha256": "acdd53c4c6fea25ff7fa5b2d4517942ded7d5bccd14423c73a70ac5638b5a7b5"
+    },
+    "09-civilian-sedan-coachwork.png": {
+      "bytes": 679578,
+      "sha256": "ac38c15592e70e5cdc300b34c17733361274b3f92661c5f33ed3a99b41aeeb47"
+    },
+    "10-north-quay-baked-market.png": {
+      "bytes": 1043118,
+      "sha256": "861d60f021f7a2d4c520d105298ec4935f7b850e71ce10c17128c14f30a634a4"
+    },
+    "11-baked-street-furniture.png": {
+      "bytes": 1205834,
+      "sha256": "2637d2e85ef461df0798a03b6a8b0190e72f42a4616a966e45af13685e86125f"
+    }
+  },
+  "renderer": "Godot 4.7.2 Mesa software OpenGL Compatibility 1280x720 (NOT Vulkan/RTX)",
+  "source_revision": "fd697154808711e4f7acee2afb115c7fd9561b1e"
+}

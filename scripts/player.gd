@@ -95,9 +95,7 @@ func _physics_process(delta: float) -> void:
 	var previous_yaw := visual.rotation.y if visual!=null else 0.0
 	if visual != null and weapon_aiming:
 		visual.rotation.y = Locomotion.step_yaw(visual.rotation.y,camera_yaw+PI,true,delta)
-	elif visual != null and not move_direction.is_zero_approx():
-		# Input.get_vector has already applied the radial deadzone. A second
-		# 0.1 magnitude cutoff leaves slow analogue walks facing the old direction.
+	elif visual != null and move_direction.length_squared() > 0.01:
 		visual.rotation.y = Locomotion.step_yaw(visual.rotation.y,visual_yaw_for_motion(move_direction),false,delta)
 	var impact_speed := maxf(0.0,-velocity.y)
 	move_and_slide()

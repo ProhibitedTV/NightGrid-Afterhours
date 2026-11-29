@@ -13,6 +13,8 @@ const MAX_LATERAL_OFFSET = 0.6
 const SIDEWALK_RENDER_TOP = 0.14
 var _slots: Array[CharacterBody3D] = []
 var _leases: Dictionary = {}
+var _live_rid_snapshot: Array[RID] = []
+var _live_rids_dirty := true
 var _visuals: Array[Node3D] = []
 var _model_count := 1
 const MAX_INCIDENT_RADIUS = 24.0
@@ -39,8 +41,6 @@ func build(visual_scene: PackedScene, capacity: int = Population.MAX_ACTIVE,
 					visual.free()
 				return false
 			candidate.call("set_pedestrian_model", models[i % models.size()])
-	# Six logical style classes; a 12-model creator bank uses two distinct
-	# avatars per class without changing resident styles or the active cap.
 	_model_count = maxi(1, mini(6, models.size()))
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = RADIUS
@@ -65,6 +65,10 @@ func build(visual_scene: PackedScene, capacity: int = Population.MAX_ACTIVE,
 		if pending[i].has_method("is_pedestrian_visual_ready") and not pending[i].call("is_pedestrian_visual_ready"):
 			valid = false
 	return valid
+
+## Logical phase advancement needs lease identity, not scene transforms.
+func active_ids() -> Array:
+	return _leases.keys()
 
 func active_positions() -> Dictionary:
 	var result := {}
@@ -119,7 +123,9 @@ func activate(population, id: String, ground_y: float, allowed: Callable) -> boo
 		body.global_position = Vector3(at.x,ground_y+0.02,at.z)
 		body.rotation.y = atan2(heading.x,heading.z)
 		body.velocity = Vector3.ZERO
-		_leases[id] = {"slot":i,"start":sample["start"],"end":sample["end"],"heading":heading,"speed":sample["speed"],
+		# Certified endpoints never change within a lease; recompute on reuse.
+		var axis := ((sample["end"] as Vector3)-(sample["start"] as Vector3)).normalized()
+		_leases[id] = {"slot":i,"start":sample["start"],"end":sample["end"],"axis":axis,"heading":heading,"speed":sample["speed"],
 			"blocked_time":0.0,"turn_cooldown":0.0,"state":"WALK","hold":0.0,"alert":0.0,
 			"arrival":sample.get("arrival", ""), "signal":sample.get("signal", Vector3i.ZERO),
 			"social":0.0,"social_cooldown":0.0,"social_facing":Vector3.ZERO,
@@ -127,6 +133,7 @@ func activate(population, id: String, ground_y: float, allowed: Callable) -> boo
 			"alert_facing":Vector3.ZERO,"alert_cooldown":0.0,"retreat":0.0,
 			"bark_index":posmod(id.hash(),3),"bark_cooldown":0.0,
 			"context":"","context_ttl":0.0,"context_cooldown":0.0}
+		_live_rids_dirty = true
 		body.collision_layer = 1
 		body.collision_mask = 1
 		body.process_mode = Node.PROCESS_MODE_INHERIT
@@ -151,7 +158,7 @@ func step(delta: float, signals: Node = null, hour: float = -1.0) -> void:
 		var heading: Vector3 = lease["heading"]
 		var a: Vector3 = lease["start"]
 		var b: Vector3 = lease["end"]
-		var axis := (b-a).normalized()
+		var axis: Vector3 = lease["axis"]
 		var toward_end := heading.dot(axis)>0.0
 		var target := b if toward_end else a
 		var remaining := (target-body.global_position).dot(heading)
@@ -333,11 +340,21 @@ func socialize_nearby(space: PhysicsDirectSpaceState3D) -> void:
 				lease["social_cooldown"] = 18.0
 			return
 
+## Read-only membership snapshot: stable across movement, replaced on lease
+## transitions. Retained readers never observe a later mutation.
+func live_body_rid_snapshot() -> Array[RID]:
+	if _live_rids_dirty:
+		var next: Array[RID] = []
+		for id in _leases:
+			next.append(_slots[int(_leases[id]["slot"])].get_rid())
+		next.make_read_only()
+		_live_rid_snapshot = next
+		_live_rids_dirty = false
+	return _live_rid_snapshot
+
+## Preserve the independent mutable copy contract for other callers.
 func live_body_rids() -> Array[RID]:
-	var result: Array[RID] = []
-	for lease in _leases.values():
-		result.append(_slots[int(lease["slot"])].get_rid())
-	return result
+	return live_body_rid_snapshot().duplicate()
 
 func witness_candidates(target: Vector3, camera: Camera3D) -> Array[Dictionary]:
 	var candidates: Array[Dictionary] = []
@@ -369,6 +386,7 @@ func recycle(population, id: String, hidden: Callable) -> bool:
 	if not bool(hidden.call(body.global_position)) or not population.capture_live(id,body.global_position,lease["heading"]):
 		return false
 	_leases.erase(id)
+	_live_rids_dirty = true
 	body.velocity = Vector3.ZERO
 	body.collision_layer = 0
 	body.collision_mask = 0
@@ -390,6 +408,7 @@ func disable_all() -> void:
 		body.hide()
 		body.process_mode = Node.PROCESS_MODE_DISABLED
 	_leases.clear()
+	_live_rids_dirty = true
 
 func capture_active(population) -> bool:
 	var ok := true

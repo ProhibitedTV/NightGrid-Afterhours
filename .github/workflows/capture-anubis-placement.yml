@@ -1,0 +1,108 @@
+name: Capture Anubis placement QA
+on:
+  push:
+    branches:
+      - fix/anubis-placement-qa-20261129
+      - feat/anubis-arcade-stool-trial
+      - fix/anubis-hospitality-pose
+    paths:
+      - '.github/workflows/capture-anubis-placement.yml'
+      - 'tools/capture_anubis_placement.gd'
+      - 'project.godot'
+      - 'scripts/**'
+      - 'assets/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightgrid-anubis-placement
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+      - name: Prepare real offscreen X11/Mesa rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libgl1 libx11-6 libxext6 libxrandr2 mesa-utils espeak-ng
+          python3 tools/generate_mbpd_radio.py
+          command -v xvfb-run
+          godot --version
+      - name: Import actual game resources
+        run: |
+          set -o pipefail
+          godot --headless --path . --import --quit 2>&1 | tee /tmp/nightgrid-capture-import.log
+          if grep -q 'SCRIPT ERROR:' /tmp/nightgrid-capture-import.log; then exit 1; fi
+      - name: Render screenshots from the running 3D game
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '3.3'
+          GODOT_HEADLESS: '0'
+        run: |
+          set -o pipefail
+          mkdir -p docs/screenshots/anubis-placement-20261129
+          rm -f docs/screenshots/anubis-placement-20261129/*.png
+          xvfb-run -a -s "-screen 0 1024x576x24" \
+            godot --path . --display-driver x11 --rendering-driver opengl3 \
+              --rendering-method gl_compatibility --resolution 1024x576 \
+              --script res://tools/capture_anubis_placement.gd 2>&1 | tee /tmp/nightgrid-capture.log
+          if grep -q 'SCRIPT ERROR:' /tmp/nightgrid-capture.log; then exit 1; fi
+          grep -q 'SCREENSHOT_CAPTURE PASS:' /tmp/nightgrid-capture.log
+      - name: Verify actual nonempty PNG outputs and dimensions
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          folder = Path('docs/screenshots/anubis-placement-20261129')
+          expected = ['01-market-before.png','02-market-after.png','04-helix_espresso.png','04-copper_cup.png','04-ink_tonic.png','04-insert_coin.png','05-arcade-stool.png']
+          street = list(folder.glob('03-street-*.png'))
+          assert {p.name for p in street} == {'03-street-bin.png','03-street-bollard.png','03-street-planter.png'}, 'Missing or unexpected street furniture categories'
+          expected += [p.name for p in street]
+          for filename in expected:
+              path = folder / filename
+              assert path.exists(), f'Missing actual game screenshot: {path}'
+              data = path.read_bytes()
+              assert data.startswith(b'\x89PNG\r\n\x1a\n'), f'Invalid PNG: {path}'
+              w,h = struct.unpack('>II', data[16:24])
+              assert w >= 960 and h >= 540, f'Wrong screenshot dimensions: {path}: {w}x{h}'
+              assert len(data) > 16000, f'Suspect blank screenshot: {path}: {len(data)} bytes'
+              print(f'{filename}: {w}x{h}, {len(data):,} bytes')
+          assert len(list(folder.glob('*.png'))) == len(expected), 'Unexpected screenshot set'
+          print('SCREENSHOT VALIDATION PASS: real framebuffer captures')
+          PY
+      - name: Record source revision and unchanged framebuffer hashes
+        run: |
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import json, os
+          images = {}
+          for path in sorted(Path('docs/screenshots/anubis-placement-20261129').glob('*.png')):
+              payload = path.read_bytes()
+              images[path.name] = {'sha256': sha256(payload).hexdigest(), 'bytes': len(payload)}
+          record = {'source_revision': os.environ['GITHUB_SHA'],
+                    'renderer': 'Godot 4.7.2 Mesa software OpenGL Compatibility 1024x576 (NOT Vulkan/RTX)',
+                    'images': images}
+          Path('docs/screenshots/anubis-placement-20261129/capture-manifest.json').write_text(
+              json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+          PY
+      - name: Attach screenshot proof to CI run
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightgrid-anubis-placement
+          path: |
+            docs/screenshots/anubis-placement-20261129/*.png
+            docs/screenshots/anubis-placement-20261129/capture-manifest.json
+            /tmp/nightgrid-capture.log
+          if-no-files-found: error
+          retention-days: 30

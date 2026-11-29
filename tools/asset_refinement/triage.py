@@ -90,7 +90,7 @@ def report(raw,refined,size,generation):
                 versions.append({"signature":item["signature"],"manifest_sha256":item["manifest_sha256"],
                                  "flags":version_flags(item)})
             if job["mesh_ready"] and not versions:
-                flags.append("refinement-pending")
+                flags.append("quarantined-budget" if review.get("status") == "quarantined-budget" else "refinement-pending")
         # Incomplete raw jobs first; then completed candidates with technical
         # flags. Never rank artistic value or choose between alternate versions.
         priority=0 if any(f.startswith("missing-") for f in flags) else 1 if flags or any(v["flags"] for v in versions) else 2

@@ -8,7 +8,62 @@ func check(ok: bool, label: String) -> bool:
 		push_error("WALK_IN_LOT: "+label)
 		quit(1)
 	return ok
+func _check_interior_upload() -> bool:
+	var material := StandardMaterial3D.new()
+	var baseline := Lot.new()
+	var candidate := Lot.new()
+	baseline.set("_bulk_interior_upload", false)
+	candidate.set("_bulk_interior_upload", true)
+	for fixture: Node3D in [baseline, candidate]:
+		# Include nonuniform, rotated fixtures on each floor, in real lot-local coordinates.
+		fixture.call("_visual", "Furnishing", Vector3(-3, 1, 2), Vector3(2, .4, .8), material, .35)
+		fixture.call("_visual", "Worktop", Vector3(2, 2, 5), Vector3(.6, .2, 1.2), material)
+		fixture.call("_visual", "UpperFixture", Vector3(1, 5, 3), Vector3(.8, .2, 2), material, -.2)
+		fixture.call("_flush_interior_visuals")
+	var valid: bool = baseline.call("get_interior_batch_stats") == candidate.call("get_interior_batch_stats") and baseline.get_child_count() == 2 and candidate.get_child_count() == 2
+	if valid:
+		for i in range(2):
+			var a := baseline.get_child(i) as MultiMeshInstance3D
+			var b := candidate.get_child(i) as MultiMeshInstance3D
+			valid = valid and a.multimesh.instance_count == b.multimesh.instance_count and a.material_override == b.material_override and a.visibility_range_end == b.visibility_range_end and a.visibility_range_end_margin == b.visibility_range_end_margin and a.cast_shadow == b.cast_shadow
+			if DisplayServer.get_name() != "headless":
+				valid = valid and a.multimesh.buffer == b.multimesh.buffer and a.multimesh.get_aabb() == b.multimesh.get_aabb()
+	baseline.free()
+	candidate.free()
+	return valid
+
+func _check_occluder_pilot() -> bool:
+	var opaque := Lot.new()
+	var glass := Lot.new()
+	var baseline := Lot.new()
+	opaque.set("_opaque_occlusion_pilot", true)
+	glass.set("_opaque_occlusion_pilot", true)
+	baseline.set("_opaque_occlusion_pilot", false)
+	opaque.configure(16.0, 24.0, 23.0, Color("777777"), "CONCRETE")
+	glass.configure(16.0, 24.0, 23.0, Color("777777"), "GLASS")
+	baseline.configure(16.0, 24.0, 23.0, Color("777777"), "CONCRETE")
+	var occluders := opaque.find_children("*", "OccluderInstance3D", false, false)
+	var valid: bool = occluders.size() == 2 and glass.find_children("*", "OccluderInstance3D", false, false).is_empty() and baseline.find_children("*", "OccluderInstance3D", false, false).is_empty()
+	for node in occluders:
+		var instance := node as OccluderInstance3D
+		var label := str(instance.name).trim_suffix("Occluder")
+		var solid := opaque.get_node_or_null(label) as MeshInstance3D
+		if solid == null or not instance.occluder is BoxOccluder3D:
+			valid = false
+			break
+		var box := instance.occluder as BoxOccluder3D
+		valid = valid and instance.position == solid.position and box.size.is_equal_approx(solid.scale - Vector3.ONE * .20) and label in ["RearMass", "UpperMass"]
+	valid = valid and opaque.find_children("*", "CollisionShape3D", true, false).size() == baseline.find_children("*", "CollisionShape3D", true, false).size()
+	opaque.free()
+	glass.free()
+	baseline.free()
+	return valid
+
 func _verify() -> void:
+	if not check(_check_occluder_pilot(), "opaque parcel occluders stay inside solid geometry and exclude glass"):
+		return
+	if not check(_check_interior_upload(), "scalar and bulk interior submission parity"):
+		return
 	var expanded_catalog=preload("res://scripts/wardrobe_catalog.gd")
 	var expanded_store=preload("res://scripts/clothing_store.gd")
 	var sold:Dictionary={}
@@ -216,6 +271,25 @@ func _verify() -> void:
 	city.call("set_focus",cafe_street)
 	var cafe: Node3D = city.get("_loaded")[Vector2i(0,-3)].get_node("WalkInLot_1")
 	if not check(str(cafe.get("physical_venue_id"))=="helix_espresso","named café bound to physical lot"):
+		return
+	var cafe_props := cafe.get_node_or_null("AnubisHospitality")
+	if not check(cafe_props != null and cafe_props.get_child_count()==14,"actual streamed cafe has fourteen furnished sites"):
+		return
+	var cafe_plate_fallbacks := 0
+	for item in cafe_props.get_children():
+		var view := item as MeshInstance3D
+		if not check(view != null and view.mesh != null,"physical cafe uses real furnishings"):
+			return
+		if view.get_meta("anubis_authored_fallback","") == "plates" and not view.has_meta("anubis_dressing_asset"):
+			cafe_plate_fallbacks += 1
+		elif view.get_meta("anubis_authored_fallback","") == "grinder" and not view.has_meta("anubis_dressing_asset"):
+			pass
+		elif not check(str(view.get_meta("anubis_dressing_asset","")) in ["cup","espresso"],"physical cafe excludes rejected plate and grinder mesh"):
+			return
+		var bounds: AABB = view.transform * view.mesh.get_aabb()
+		if not check(absf(bounds.position.y-1.12)<.002 or absf(bounds.position.y-2.09)<.002,"physical cafe props rest on authored worktops"):
+			return
+	if not check(cafe_plate_fallbacks==6,"six physical cafe plate fallbacks"):
 		return
 	player.global_position = cafe.to_global(Vector3(0,1.15,-1.5))
 	player.velocity = Vector3.ZERO

@@ -1,0 +1,357 @@
+{
+  "source_revision": "17c3ab41c1080c5e9da1dea2339cf876ecbeafad",
+  "orientation_run": 46278951936,
+  "placement_run": 46278849177,
+  "assets": [
+    {
+      "id": "arcade/parts-bin",
+      "git_blob": "758f4b602b4da733a5f6666a51a585131cb1af2a",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Tilted container, exact base unresolved"
+    },
+    {
+      "id": "arcade/service-a",
+      "git_blob": "3da32817a1dfe90dec719294cdcc7a59a5763357",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Multiple separated panel elements; not suitable as single thin panel"
+    },
+    {
+      "id": "arcade/service-b",
+      "git_blob": "9b0ebc8d951f521ec95cd7b264d4c65493f5ecd3",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Panel face +X, thickness/roll needs review"
+    },
+    {
+      "id": "arcade/spare-crt",
+      "git_blob": "241db93850ecc562b4d6d57cb4c5aa34f15fbe93",
+      "status": "source-up-confirmed-correction-staged",
+      "source_up": [
+        0,
+        0,
+        1
+      ],
+      "source_front": [
+        1,
+        0,
+        0
+      ],
+      "correction": {
+        "pitch_degrees": -90,
+        "yaw_degrees": -90
+      },
+      "evidence": "stand at -Z; screen toward +X"
+    },
+    {
+      "id": "horizon/drain",
+      "git_blob": "eecd591668ba9bf470c02ae80816a20b0b443899",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Grate face oblique to +X/+Z, thick irregular reconstruction; retain fallback"
+    },
+    {
+      "id": "horizon/hose-pot",
+      "git_blob": "d84641e229da2d3d1b214050ff55caf03fe76dd9",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Opening toward +Z; oblique base and winding require review"
+    },
+    {
+      "id": "horizon/toolbox-a",
+      "git_blob": "6187ba47a8b0e8c9ca65dffc48f8c6b9d806cd42",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Open toolbox oblique to +X; base unresolved"
+    },
+    {
+      "id": "horizon/toolbox-b",
+      "git_blob": "bddb913eac29dfe191881b72f2905a4200b7e8a4",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Separated toolbox variants in one mesh; quarantine"
+    },
+    {
+      "id": "hospitality/cup",
+      "git_blob": "7beeef10370cbaa8548a08b6bcaa665238576509",
+      "status": "source-up-confirmed-correction-staged",
+      "source_up": [
+        0,
+        0,
+        1
+      ],
+      "source_front": null,
+      "correction": {
+        "pitch_degrees": -90,
+        "yaw_degrees": 0
+      },
+      "evidence": "cup opening visible from +Z, saucer underside -Z"
+    },
+    {
+      "id": "hospitality/espresso",
+      "git_blob": "c2ab7f39dc58ea692e479c59333c3cf35046a460",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Appliance tipped and oblique; feet/front need precise alignment"
+    },
+    {
+      "id": "hospitality/grinder",
+      "git_blob": "861cf605c0bf0944265adb651912f0d367129c74",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Hopper approximately +Z; residual tilt/front needs review"
+    },
+    {
+      "id": "hospitality/plates",
+      "git_blob": "866191ca9385dbbd84730276540a6b7bb28fcf93",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Multiple separated and tilted stacks/plates; quarantine"
+    },
+    {
+      "id": "hospitality/shaker",
+      "git_blob": "aba9c4907085d7503afbba28c482164858266753",
+      "status": "source-up-confirmed-correction-staged",
+      "source_up": [
+        0,
+        0,
+        1
+      ],
+      "source_front": null,
+      "correction": {
+        "pitch_degrees": -90,
+        "yaw_degrees": 0
+      },
+      "evidence": "lid at +Z, base at -Z"
+    },
+    {
+      "id": "hospitality/taps",
+      "git_blob": "a04ef3aaff63a1cbd5d0711a219008c7124e3e47",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Tipped/irregular tap cluster; mounting base unresolved"
+    },
+    {
+      "id": "north_quay_market/delivery-a",
+      "git_blob": "e99ac4a5df6949ca2849bd6917a39c7cee47bb55",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Single tilted package, base unresolved"
+    },
+    {
+      "id": "north_quay_market/delivery-b",
+      "git_blob": "5ea6c7977b0e1a5960e6d721bdbe9ae2fa9ee3dd",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Nine separate package views in one mesh; quarantine"
+    },
+    {
+      "id": "north_quay_market/display-tray",
+      "git_blob": "18efb46c9fd15a98b385c7b53265a672b9cd40ab",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Broad face approximately +Z; provisional correction in #685 flattens tray in actual capture"
+    },
+    {
+      "id": "north_quay_market/fish-tote",
+      "git_blob": "d427ef89f37b1eab6e06f77b14e6e9a428583d56",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Six disconnected product variants in one mesh; quarantine"
+    },
+    {
+      "id": "north_quay_market/produce-crate",
+      "git_blob": "a6b49c870bd0c16d31f9c6ccc75fd4655d92982c",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Colored produce face toward +Z/+X oblique; base plane unresolved"
+    },
+    {
+      "id": "street_furniture/bench-1",
+      "git_blob": "534b6c2c59c45dc337e32404d4a9107d7a5d5a52",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Bench laid on side, front/back and roll need exact measurement"
+    },
+    {
+      "id": "street_furniture/bench-2",
+      "git_blob": "6cb3f876cfced5ea4ef801c2d5c93d55bcafa749",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Separated bench pieces; quarantine"
+    },
+    {
+      "id": "street_furniture/bin-1",
+      "git_blob": "7a135495690b7fdc4d8d3256802c3fbe1f18a702",
+      "status": "source-up-confirmed-correction-staged",
+      "source_up": [
+        0,
+        0,
+        1
+      ],
+      "source_front": null,
+      "correction": {
+        "pitch_degrees": -90,
+        "yaw_degrees": 0
+      },
+      "evidence": "open mouth at +Z; slight residual tilt"
+    },
+    {
+      "id": "street_furniture/bin-2",
+      "git_blob": "dceaf6d6b0857ab11e867464bfa75a8f15aea81f",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Two separated bin shapes; quarantine"
+    },
+    {
+      "id": "street_furniture/bollard-1",
+      "git_blob": "2358c67339245013ca2353c1f97267fc04795e08",
+      "status": "source-up-confirmed-correction-staged",
+      "source_up": [
+        0,
+        0,
+        1
+      ],
+      "source_front": null,
+      "correction": {
+        "pitch_degrees": -90,
+        "yaw_degrees": 0
+      },
+      "evidence": "flange at -Z, cap at +Z"
+    },
+    {
+      "id": "street_furniture/bollard-2",
+      "git_blob": "b18bb861e2df6b03b335bc3e07c5b1b504a8540e",
+      "status": "source-up-confirmed-correction-staged",
+      "source_up": [
+        0,
+        0,
+        1
+      ],
+      "source_front": null,
+      "correction": {
+        "pitch_degrees": -90,
+        "yaw_degrees": 0
+      },
+      "evidence": "flange at -Z, cap at +Z"
+    },
+    {
+      "id": "street_furniture/grate-1",
+      "git_blob": "cb17bb5e449b436d745c47e67cb91b55481e8a96",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Grate face +X, deep wedge base; retain fallback"
+    },
+    {
+      "id": "street_furniture/grate-2",
+      "git_blob": "0c14e96cd19e3059bb6f05e9e6d3faa2581e35ea",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Broken curved fragment; retain fallback"
+    },
+    {
+      "id": "street_furniture/planter-1",
+      "git_blob": "3f1e2478fc6f24c99dd00b5ba3c76e74e623090d",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Oblique container in frame, base plane unclear"
+    },
+    {
+      "id": "street_furniture/planter-2",
+      "git_blob": "ab1f5edf0f2cffea1323b226b8d2c1e7b3ca6091",
+      "status": "source-up-confirmed-correction-staged",
+      "source_up": [
+        0,
+        0,
+        1
+      ],
+      "source_front": null,
+      "correction": {
+        "pitch_degrees": -90,
+        "yaw_degrees": 0
+      },
+      "evidence": "foliage at +Z; bottom at -Z"
+    },
+    {
+      "id": "synaxis_workfloor/power-a",
+      "git_blob": "e7982d74b74f600935b0f9204adae32c8eda9a4d",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Oblique thin plate with unidentified sockets; review"
+    },
+    {
+      "id": "synaxis_workfloor/power-b",
+      "git_blob": "bfae776c111457fc3aa46b123b8ab0f8d0986309",
+      "status": "review-required",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Narrow thin plate with unidentified sockets; review"
+    },
+    {
+      "id": "synaxis_workfloor/tray-a",
+      "git_blob": "09d24303778b772b67cad9e9adba7f2d1b0e1c95",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Bent/angled sheet, not functional raceway; retain fallback"
+    },
+    {
+      "id": "synaxis_workfloor/tray-b",
+      "git_blob": "274d80c925ecd6cbec4844e3068cf7ac003a92c0",
+      "status": "reject-or-retain-fallback",
+      "source_up": null,
+      "source_front": null,
+      "correction": null,
+      "evidence": "Bent box-like sheet, not functional raceway; retain fallback"
+    }
+  ]
+}

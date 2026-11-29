@@ -12,7 +12,8 @@ const ARM_Y = 6.9
 const HEAD_Y = 6.28
 const StreamProfile = preload("res://scripts/streaming_profile.gd")
 var elapsed := 0.0
-var _heads: Array[Dictionary] = []
+## Heads with identical corridor offset and axis share a controller state.
+var _phase_groups: Dictionary = {}
 var _visual_tick := 0.0
 var _lamps: Dictionary = {}
 var _steel := StandardMaterial3D.new()
@@ -167,14 +168,26 @@ func _make_head(mast: StaticBody3D, ix: int, iz: int, axis: String,
 		bulb.material_override = _lamps["OFF"]
 		node.add_child(bulb)
 		bulbs[color_name] = bulb
-	_heads.append({"ix": ix, "iz": iz, "axis": axis, "bulbs": bulbs, "state": ""})
+	var key := Vector2i(ix + iz, 0 if axis == "NS" else 1)
+	if not _phase_groups.has(key):
+		_phase_groups[key] = {"axis": axis, "state": "", "heads": []}
+	var group: Dictionary = _phase_groups[key]
+	var heads: Array = group["heads"]
+	heads.append(bulbs)
 
 func _refresh() -> void:
-	for head in _heads:
-		var state := phase_at(int(head["ix"]), int(head["iz"]), str(head["axis"]))
-		if state == head["state"]:
+	# phase_at depends only on ix + iz and axis. All 320 heads therefore
+	# share 34 exact phase evaluations; traffic still reads the live clock.
+	for key: Vector2i in _phase_groups:
+		var group: Dictionary = _phase_groups[key]
+		var state := phase_at(key.x, 0, group["axis"])
+		var previous: String = group["state"]
+		if state == previous:
 			continue
-		head["state"] = state
-		var bulbs: Dictionary = head["bulbs"]
-		for color_name in bulbs:
-			(bulbs[color_name] as MeshInstance3D).material_override = _lamps[color_name if color_name == state else "OFF"]
+		# Every head starts with all bulbs off. Only the outgoing and
+		# incoming lit bulbs need a material assignment on transition.
+		for bulbs: Dictionary in group["heads"]:
+			if previous != "":
+				(bulbs[previous] as MeshInstance3D).material_override = _lamps["OFF"]
+			(bulbs[state] as MeshInstance3D).material_override = _lamps[state]
+		group["state"] = state

@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "batch": "visual-night2-north-quay",
+  "variants": 2,
+  "assets": [
+    {
+      "id": "night2-north-quay.market-ice-display",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "stainless seafood market ice display counter"
+    },
+    {
+      "id": "night2-north-quay.market-fish-cleaning-table",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "stainless fish preparation table with drain"
+    },
+    {
+      "id": "night2-north-quay.market-crushed-ice-bin",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "insulated commercial ice storage bin"
+    },
+    {
+      "id": "night2-north-quay.market-produce-crate",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "vented stackable produce crate"
+    },
+    {
+      "id": "night2-north-quay.market-folding-stall-table",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "folding commercial market stall table"
+    },
+    {
+      "id": "night2-north-quay.market-price-sign-holder",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "blank clip-on market price card holder"
+    },
+    {
+      "id": "night2-north-quay.market-suspended-scale",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "hanging market weighing scale with blank dial"
+    },
+    {
+      "id": "night2-north-quay.dock-mooring-ring",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "cast steel dock mooring ring plate"
+    },
+    {
+      "id": "night2-north-quay.marine-hose-coupling",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "marine deck wash hose coupling"
+    },
+    {
+      "id": "night2-north-quay.dock-gangway-roller",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "steel gangway support roller"
+    },
+    {
+      "id": "night2-north-quay.marine-navigation-light",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "compact red marine navigation light housing"
+    },
+    {
+      "id": "night2-north-quay.market-cold-room-door",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "insulated commercial cold room door module"
+    },
+    {
+      "id": "night2-north-quay.market-strip-curtain",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "industrial clear PVC strip curtain assembly"
+    },
+    {
+      "id": "night2-north-quay.market-hand-truck",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "two wheel freight hand truck"
+    },
+    {
+      "id": "night2-north-quay.market-insulated-delivery-box",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "commercial insulated seafood delivery box"
+    },
+    {
+      "id": "night2-north-quay.market-canvas-canopy",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "folded market canvas canopy on support frame"
+    },
+    {
+      "id": "night2-north-quay.market-wooden-display-tray",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "shallow wooden produce display tray"
+    },
+    {
+      "id": "night2-north-quay.market-stainless-washdown-reel",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "stainless commercial washdown hose reel"
+    },
+    {
+      "id": "night2-north-quay.waterfront-telescope",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "fixed public coin-operated viewing telescope"
+    },
+    {
+      "id": "night2-north-quay.dock-weatherproof-tool-cabinet",
+      "kind": "prop",
+      "group": "north-quay",
+      "subject": "marine maintenance tool cabinet"
+    },
+    {
+      "id": "material.marine-painted-steel",
+      "kind": "material",
+      "group": "material",
+      "subject": "weathered marine painted steel with salt marks"
+    },
+    {
+      "id": "material.market-quarry-tile",
+      "kind": "material",
+      "group": "material",
+      "subject": "unglazed red quarry floor tiles"
+    },
+    {
+      "id": "material.wet-fish-market-concrete",
+      "kind": "material",
+      "group": "material",
+      "subject": "damp textured concrete market floor"
+    },
+    {
+      "id": "material.galvanized-expanded-mesh",
+      "kind": "material",
+      "group": "material",
+      "subject": "flat galvanized expanded metal mesh texture reference"
+    }
+  ]
+}
