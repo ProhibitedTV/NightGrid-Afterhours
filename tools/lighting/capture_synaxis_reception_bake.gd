@@ -1,6 +1,7 @@
 extends SceneTree
 
 const WITNESS_LAYER = 1 << 19
+const LIGHTING_REJECTED_EXIT = 42
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -129,7 +130,7 @@ func _run() -> void:
 	for id: StringName in witnesses:
 		if indirect_samples.baked[id] <= indirect_samples.realtime_only[id] + 1.0 / 255.0:
 			_fail("Probe %s did not lift: baked %.4f, realtime %.4f." % [
-				id, indirect_samples.baked[id], indirect_samples.realtime_only[id]])
+				id, indirect_samples.baked[id], indirect_samples.realtime_only[id]], LIGHTING_REJECTED_EXIT)
 			return
 	var report := FileAccess.open(out.path_join("pilot.json"), FileAccess.WRITE)
 	if report == null:
@@ -187,6 +188,6 @@ func _production_camera(bay: Node3D) -> Camera3D:
 	return camera
 
 
-func _fail(message: String) -> void:
+func _fail(message: String, exit_code: int = 1) -> void:
 	push_error(message)
-	quit(1)
+	quit(exit_code)

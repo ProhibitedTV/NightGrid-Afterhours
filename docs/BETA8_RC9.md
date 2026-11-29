@@ -13,6 +13,8 @@ Windows x64 playtest prerelease; Godot 4.7.2, Forward+/Vulkan. The revised caree
 - Nine imported Anubis baked props now load in ten Brickwater alley/workshop locations, including fitted carton and drill collision; `--no-anubis-props` restores the previous art. Exact PR CI passed; native orientation and frame pacing remain unverified.
 - Hospitality espresso orientation is corrected; unresolved grinder and tap geometry are held behind dimensioned shared stand-ins pending art review.
 - Live Brickwater title screen with a visual day/night cycle, optional Forward+ mist and reduced motion. Exact PR CI passed; native presentation and restoration checks remain required.
+- Fourteen original coastal botanical meshes, seven species with paired LODs, are available with `-- --botanical-bank`; exact-head CI passed including grounding, coverage and unchanged street collision. Native visual/performance comparison remains required before default enablement.
+- Fixed Synaxis arrival surveillance insert and isolated Art Department lighting experiment/failure handling; no rejected bake promoted.
 - Existing Synaxis, driving, transit, arcade, music, city and phone systems remain available. Unmerged creator art, experimental DLC and neural worker experiments are not implied to be included.
 
 ## Native acceptance

@@ -4,10 +4,36 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from production_evidence import checked, manifest, visual_evidence
+from production_evidence import checked, lighting_evidence, manifest, visual_evidence
 
 
 class EvidenceTests(unittest.TestCase):
+    def test_partial_index_excludes_rejected_native_artifact(self):
+        with tempfile.TemporaryDirectory() as temp:
+            nas = Path(temp)
+            entries = {}
+            for profile in ("reception", "synaxis-ground"):
+                folder = nas / "Visual/Lighting" / profile
+                folder.mkdir(parents=True)
+                (folder / "inputs.json").write_text(json.dumps({"profile": profile, "scene": "lighting.tscn"}))
+                payload = b"baked candidate"
+                (folder / "lighting.exr").write_bytes(payload)
+                (folder / "validated-bake.json").write_text(json.dumps({
+                    "status": "candidate-only", "engine": "4.7.2.stable",
+                    "outputs": [{"file": "lighting.exr", "sha256": hashlib.sha256(payload).hexdigest()}],
+                }))
+                entries[profile] = {"status": "completed", "candidate": str(folder), "exit_code": 0}
+            full, missing = lighting_evidence(nas, entries)
+            self.assertEqual(len(full), 2)
+            self.assertEqual(missing, [])
+            entries["synaxis-ground"].update(status="deferred", exit_code=42)
+            partial, missing = lighting_evidence(nas, entries)
+            self.assertEqual([r["profile"] for r in partial], ["reception"])
+            self.assertEqual(missing, [{"stage": "synaxis-ground", "reason": "native-lighting-quality-rejected"}])
+            entries["synaxis-ground"].update(status="failed")
+            with self.assertRaisesRegex(ValueError, "Missing completed lighting stage"):
+                lighting_evidence(nas, entries)
+
     def test_manifest_and_corruption(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
