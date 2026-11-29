@@ -5,7 +5,7 @@ param([switch]$Publish)
 $ErrorActionPreference = 'Stop'
 $branch = 'assets/anubis-baked-library'
 function Git-Run {
-    & git @args
+    & git --no-pager @args
     if ($LASTEXITCODE -ne 0) { throw "git failed: $args" }
 }
 function Nas-Run {
@@ -55,7 +55,7 @@ foreach ($batch in $batches) {
         New-Item -ItemType File -Path "$prefix/.gdignore" | Out-Null
     }
     Git-Run add -- "$dest" "$prefix/.gdignore"
-    Git-Run diff --cached --stat
+    Git-Run diff --cached --shortstat
     Git-Run commit -m "Art Department: deliver baked batch $batch"
     Git-Run push origin "HEAD:refs/heads/$branch"
     Write-Host "DELIVERED $batch $(Git-Run rev-parse HEAD)"
