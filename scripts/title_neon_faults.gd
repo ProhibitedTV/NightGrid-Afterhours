@@ -6,6 +6,7 @@ const EVENTS = [[9.0, 1.65, 0.56], [31.0, 2.1, 0.70], [44.0, 1.35, 0.48]]
 var _surfaces: Array[Dictionary] = []
 var _lights: Array[OmniLight3D] = []
 var _pavement: MeshInstance3D
+var _last_power := Vector2.INF
 
 static func power_at(seconds: float, index: int) -> float:
 	# Smooth single dips separated by seconds of stable light. The second
@@ -19,6 +20,7 @@ static func power_at(seconds: float, index: int) -> float:
 	return power
 
 func attach(alley: Node3D) -> void:
+	_last_power = Vector2.INF
 	_pavement = alley.get_node_or_null("PhotographicAlleyPavement") as MeshInstance3D
 	for index in range(2):
 		var blade := alley.get_node_or_null("BusinessFrontage/" + ["RepairBlade", "LaundryBlade"][index])
@@ -35,20 +37,34 @@ func attach(alley: Node3D) -> void:
 				_surfaces.append({"mesh": mesh, "surface": surface, "base": base, "local": local, "index": index})
 				mesh.set_surface_override_material(surface, local)
 
-func apply(seconds: float, night: float, animate: bool) -> void:
+# Return the number of actual renderer-facing writes for deterministic QA.
+# Compare live light energy, not cached power alone: day/night may have
+# independently restored a practical's baseline since the last update.
+func apply(seconds: float, night: float, animate: bool) -> int:
 	var power := Vector2.ONE
 	if animate:
 		power = Vector2(power_at(seconds, 0), power_at(seconds, 1))
+	var writes := 0
 	for entry in _surfaces:
 		if is_instance_valid(entry["mesh"]):
 			var base: StandardMaterial3D = entry["base"]
 			var local: StandardMaterial3D = entry["local"]
-			local.emission_energy_multiplier = base.emission_energy_multiplier * power[int(entry["index"])]
+			var target := base.emission_energy_multiplier * power[int(entry["index"])]
+			if not is_equal_approx(local.emission_energy_multiplier, target):
+				local.emission_energy_multiplier = target
+				writes += 1
+	var baseline := 1.55 * smoothstep(0.30, 0.80, night)
 	for index in range(_lights.size()):
 		if is_instance_valid(_lights[index]):
-			_lights[index].light_energy = 1.55 * smoothstep(0.30, 0.80, night) * power[index]
-	if is_instance_valid(_pavement):
+			var target := baseline * power[index]
+			if not is_equal_approx(_lights[index].light_energy, target):
+				_lights[index].light_energy = target
+				writes += 1
+	if is_instance_valid(_pavement) and (not _last_power.is_finite() or not _last_power.is_equal_approx(power)):
 		_pavement.set_instance_shader_parameter("title_neon_power", power)
+		_last_power = power
+		writes += 1
+	return writes
 
 func detach(night: float) -> void:
 	apply(0.0, night, false)
@@ -58,3 +74,4 @@ func detach(night: float) -> void:
 	_surfaces.clear()
 	_lights.clear()
 	_pavement = null
+	_last_power = Vector2.INF

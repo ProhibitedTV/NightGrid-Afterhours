@@ -179,7 +179,22 @@ func _verify() -> void:
 		if original == local or not is_equal_approx(local.emission_energy_multiplier, original.emission_energy_multiplier * sign_power[int(surface["index"])]):
 			_fail("Neon tube intensity must use a private material and match the reflection")
 			return
-	faults.call("apply", 9.825, 1.0, false)
+	# Identical visual state should produce no renderer-facing writes.
+	for sample in range(8):
+		if int(faults.call("apply", 9.825, 1.0, true)) != 0:
+			_fail("Stable neon state performed redundant renderer writes")
+			return
+	# The normal day/night setter may restore full spill independently.
+	repair_spill.light_energy = 1.55
+	if int(faults.call("apply", 9.825, 1.0, true)) != 1 or not is_equal_approx(repair_spill.light_energy, 1.55 * sign_power.x):
+		_fail("Neon deduplication must repair an externally restored light")
+		return
+	if int(faults.call("apply", 9.825, 1.0, false)) <= 0:
+		_fail("Reduced motion must restore changed neon state")
+		return
+	if int(faults.call("apply", 9.825, 1.0, false)) != 0:
+		_fail("Restored neon state must be stable without redundant writes")
+		return
 	if pavement.get_instance_shader_parameter("title_neon_power") != Vector2.ONE:
 		_fail("Reduced motion must disable sign faults")
 		return
