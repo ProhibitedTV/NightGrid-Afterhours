@@ -5,6 +5,7 @@ Test-only, Linux headless. No NightGrid game resources, Steam or real saves.
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 import shutil
@@ -25,10 +26,13 @@ func fail(reason: String) -> void:
 	push_error(reason)
 	get_tree().quit(1)
 
+func _uid_available(uid: int) -> bool:
+	return not ResourceUID.has_id(uid) or ResourceUID.get_id_path(uid) == TEXTURE
+
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2:
-		fail("Expected mode and trusted digest")
+	if args.size() != 3:
+		fail("Expected mode, trusted digest and fixture texture UID")
 		return
 	var mode := args[0]
 	var pack := OS.get_executable_path().get_base_dir().path_join("optional.pck")
@@ -36,14 +40,36 @@ func _ready() -> void:
 		fail("Optional resource leaked into base export")
 		return
 	var eligible := FileAccess.file_exists(pack) and FileAccess.get_sha256(pack) == args[1]
+	var uid := ResourceUID.text_to_id(args[2])
+	if uid == ResourceUID.INVALID_ID or ResourceUID.id_to_text(uid) != args[2]:
+		fail("Invalid fixture UID")
+		return
 	if mode == "absent" or mode == "rejected":
 		if eligible or ResourceLoader.exists(ROOM) or ResourceLoader.exists(TEXTURE):
 			fail("Unexpected optional content")
 			return
-	elif mode == "installed":
+	elif mode == "uid-conflict":
+		# Force a conflicting base identity for this isolated test only.
+		if not eligible or ResourceUID.has_id(uid):
+			fail("Cannot establish UID collision fixture")
+			return
+		ResourceUID.add_id(uid, "res://base.tscn")
+		if _uid_available(uid) or ResourceLoader.exists(ROOM) or ResourceUID.get_id_path(uid) != "res://base.tscn":
+			fail("Conflicting UID must prevent mount without changing base mapping")
+			return
+	elif mode == "installed" or mode == "installed-uid":
+		if mode == "installed-uid" and not _uid_available(uid):
+			fail("Expansion UID conflicts with base")
+			return
 		if not eligible or not ProjectSettings.load_resource_pack(pack, false):
 			fail("Eligible PCK failed to mount")
 			return
+		if mode == "installed-uid":
+			if not ResourceUID.has_id(uid):
+				ResourceUID.add_id(uid, TEXTURE)
+			if ResourceUID.get_id_path(uid) != TEXTURE or not ResourceLoader.exists(args[2]):
+				fail("Explicit expansion UID registration failed")
+				return
 		var scene := ResourceLoader.load(ROOM, "PackedScene") as PackedScene
 		if scene == null:
 			fail("Optional exported scene missing")
@@ -90,12 +116,13 @@ texture_format/etc2_astc=false
 '''
 
 
-def run(command, cwd, marker=None):
+def run(command, cwd, marker=None, reject_uid_warning=False):
     result = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=120)
     output = result.stdout + result.stderr
     print(output, end="")
     if (result.returncode or "SCRIPT ERROR:" in output or "Parse Error:" in output
-            or (marker and marker not in output)):
+            or (marker and marker not in output)
+            or (reject_uid_warning and "invalid UID:" in output)):
         raise RuntimeError("Command failed: " + repr(command))
 
 
@@ -127,6 +154,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--godot", default="godot")
     p.add_argument("--audit-inventory", action="store_true")
+    p.add_argument("--register-uid", action="store_true")
     args = p.parse_args()
     godot = shutil.which(args.godot)
     if not godot:
@@ -162,6 +190,46 @@ def main():
         exe = delivery / "fixture.x86_64"
         optional = root / "optional.pck"
         run([godot, "--headless", "--path", str(src), "--import", "--quit"], src)
+        # Godot generates this source-side import identity before export. The
+        # fixture runner is the trusted producer; this is not a player grant.
+        import_text = (src / PREFIX / "badge.svg.import").read_text(encoding="utf-8")
+        uids = re.findall(r'^uid="(uid://[a-z0-9]+)", "Base", str(exe)], src)
+        run([godot, "--headless", "--path", str(src), "--export-pack", "Optional", str(optional)], src)
+        for path in (exe, delivery / "fixture.pck", optional):
+            if not path.is_file() or not path.stat().st_size:
+                raise RuntimeError("Missing export: " + str(path))
+        if args.audit_inventory:
+            audit_fixture(delivery / "fixture.pck", optional)
+        digest = hashlib.sha256(optional.read_bytes()).hexdigest()
+        # Ensure runtime cannot accidentally resolve the editor's loose project.
+        shutil.rmtree(src)
+        def launch(mode):
+            run([str(exe), "--headless", "--", mode, digest, uid], delivery,
+                "DLC_EXPORTED_FIXTURE PASS: " + mode,
+                reject_uid_warning=(mode == "installed-uid"))
+        launch("absent")
+        installed = delivery / "optional.pck"
+        shutil.copyfile(optional, installed)
+        if args.register_uid:
+            launch("uid-conflict")
+            launch("installed-uid")
+            print("DLC_EXPLICIT_UID PASS: conflict rejected before mount; registered texture resolves without fallback")
+        else:
+            launch("installed")
+        with installed.open("ab") as file:
+            file.write(b"tampered")
+        launch("rejected")
+        installed.unlink()
+        launch("absent")
+        print("DLC_EXPORT_ROUNDTRIP PASS: independently exported base and optional PCK, fresh-process install, tamper, removal")
+
+
+if __name__ == "__main__":
+    main()
+, import_text, re.MULTILINE)
+        if len(uids) != 1:
+            raise RuntimeError("Expected one exact imported texture UID")
+        uid = uids[0]
         run([godot, "--headless", "--path", str(src), "--export-release", "Base", str(exe)], src)
         run([godot, "--headless", "--path", str(src), "--export-pack", "Optional", str(optional)], src)
         for path in (exe, delivery / "fixture.pck", optional):
