@@ -1,9 +1,9 @@
 extends Node3D
 ## Stream-owned local mist. No simulation, global density, or extra lights.
 ## Allocate the noise/volume only when a Forward+ consumer activates it.
-const PERIOD := 48.0
-const SIZE := Vector3(3.3, 1.8, 10.5)
-const DENSITY := 0.085
+const PERIOD = 48.0
+const SIZE = Vector3(3.3, 1.8, 10.5)
+const DENSITY = 0.085
 static var _noise_texture: NoiseTexture3D
 var active := false
 var animate := false
