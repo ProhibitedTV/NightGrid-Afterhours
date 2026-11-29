@@ -242,6 +242,9 @@ func _verify() -> void:
 	menu.get("settings")["title_motion"] = false
 	menu.call("open_title")
 	title_buttons = menu.call("get_buttons")
+	if menu.find_child("TitleSignalInterference", true, false) != null:
+		_fail("Reduced motion must omit the entire interference effect")
+		return
 	var title_rule := menu.find_child("TitleRevealRule", true, false) as ColorRect
 	var new_rail := title_buttons["new"].get_node("TitleFocusRail") as ColorRect
 	menu.call("_title_focus_entered", title_buttons["new"])
@@ -255,6 +258,22 @@ func _verify() -> void:
 	menu.get("settings")["title_motion"] = true
 	menu.call("open_title")
 	title_buttons = menu.call("get_buttons")
+	var signal_overlay := menu.find_child("TitleSignalInterference", true, false) as Control
+	if signal_overlay == null or signal_overlay.mouse_filter != Control.MOUSE_FILTER_IGNORE or not signal_overlay.clip_contents:
+		_fail("Interference must be a localized input-transparent overlay")
+		return
+	var signal_timer := signal_overlay.get_node("SignalTimer") as Timer
+	if not signal_timer.one_shot or signal_timer.is_stopped():
+		_fail("Title interference must use a sleeping one-shot timer")
+		return
+	menu.call("_pulse_title_interference", signal_overlay)
+	if signal_timer.wait_time != 37.0 or not signal_overlay.has_meta("signal_tween"):
+		_fail("Interference must schedule a bounded pulse and quiet interval")
+		return
+	menu.call("_clear_title_interference")
+	if not signal_timer.is_stopped() or (signal_overlay.get_node("SignalStrip0") as ColorRect).modulate.a != 0.0:
+		_fail("Leaving title must stop interference and hide its strips")
+		return
 	menu.call("_title_focus_entered", title_buttons["new"])
 	menu.call("_title_focus_exited", title_buttons["new"])
 	var settings_rail := title_buttons["settings"].get_node("TitleFocusRail") as ColorRect

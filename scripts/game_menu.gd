@@ -274,6 +274,8 @@ func confirm_new_game() -> void:
 	_open("confirm_new")
 
 func hide_for_game() -> void:
+	if screen == "title":
+		_clear_title_interference()
 	if is_instance_valid(_opening_voice):
 		_opening_voice.call("stop")
 	if screen=="blue_hour_set":
@@ -467,6 +469,8 @@ func _render() -> void:
 		wordmark.add_theme_color_override("font_color", Ui.TEXT)
 		wordmark.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		shell.add_child(wordmark)
+		if bool(settings.get("title_motion", true)):
+			_add_title_interference(wordmark)
 		# A short brand rule reveals once, then stays completely static.
 		var rule_slot := Control.new()
 		rule_slot.custom_minimum_size.y = 4.0
@@ -1193,6 +1197,74 @@ func _add_title_gradient() -> void:
 	compact.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	compact.hide()
 	_root.add_child(compact)
+
+# Localized signal dropout, not a full-screen glitch or a copied UI asset.
+# Only two thin, low-opacity accents move; the actual wordmark stays legible.
+# A one-shot timer sleeps between events and reduced motion allocates nothing.
+func _add_title_interference(wordmark: Label) -> void:
+	var overlay := Control.new()
+	overlay.name = "TitleSignalInterference"
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.clip_contents = true
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wordmark.add_child(overlay)
+	for i in range(2):
+		var strip := ColorRect.new()
+		strip.name = "SignalStrip%d" % i
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		strip.color = Color(0.38, 0.76, 0.72, 0.26) if i == 0 else Color(0.77, 0.36, 0.49, 0.18)
+		strip.anchor_left = 0.10 if i == 0 else 0.42
+		strip.anchor_right = 0.53 if i == 0 else 0.75
+		strip.anchor_top = 0.35 if i == 0 else 0.66
+		strip.anchor_bottom = strip.anchor_top
+		strip.offset_bottom = 2.0 if i == 0 else 3.0
+		strip.modulate.a = 0.0
+		overlay.add_child(strip)
+	var timer := Timer.new()
+	timer.name = "SignalTimer"
+	timer.one_shot = true
+	timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	overlay.add_child(timer)
+	timer.timeout.connect(func() -> void: _pulse_title_interference(overlay))
+	timer.start(0.85)
+
+func _pulse_title_interference(overlay: Control) -> void:
+	if screen != "title" or not visible or not bool(settings.get("title_motion", true)) or not overlay.is_inside_tree():
+		return
+	var previous := overlay.get_meta("signal_tween") as Tween if overlay.has_meta("signal_tween") else null
+	if previous != null and previous.is_valid():
+		previous.kill()
+	var first := overlay.get_node("SignalStrip0") as ColorRect
+	var second := overlay.get_node("SignalStrip1") as ColorRect
+	first.offset_left = -7.0
+	first.offset_right = -7.0
+	second.offset_left = 5.0
+	second.offset_right = 5.0
+	first.modulate.a = 0.0
+	second.modulate.a = 0.0
+	var tween := overlay.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	overlay.set_meta("signal_tween", tween)
+	tween.tween_property(first, "modulate:a", 1.0, 0.06)
+	tween.parallel().tween_property(second, "modulate:a", 1.0, 0.06)
+	tween.parallel().tween_property(first, "offset_left", 0.0, 0.14)
+	tween.parallel().tween_property(first, "offset_right", 0.0, 0.14)
+	tween.parallel().tween_property(second, "offset_left", 0.0, 0.14)
+	tween.parallel().tween_property(second, "offset_right", 0.0, 0.14)
+	tween.tween_property(first, "modulate:a", 0.0, 0.10)
+	tween.parallel().tween_property(second, "modulate:a", 0.0, 0.10)
+	# One brief interference event at entry, then a quiet 37-second interval.
+	(overlay.get_node("SignalTimer") as Timer).start(37.0)
+
+func _clear_title_interference() -> void:
+	var overlay := _root.find_child("TitleSignalInterference", true, false) as Control
+	if overlay == null:
+		return
+	(overlay.get_node("SignalTimer") as Timer).stop()
+	var tween := overlay.get_meta("signal_tween") as Tween if overlay.has_meta("signal_tween") else null
+	if tween != null and tween.is_valid():
+		tween.kill()
+	for name in ["SignalStrip0", "SignalStrip1"]:
+		(overlay.get_node(name) as ColorRect).modulate.a = 0.0
 
 func _title_row(fill: Color, selected: bool = false) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
