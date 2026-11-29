@@ -1,0 +1,525 @@
+{
+  "engine": {
+    "binary_sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+    "script_sha256": "f7e6a561a711b7ea0ad5615d973bd113df5e63c3bea5bfb58d9eca9cefd7620d",
+    "version": "4.7.2.stable.official.ed1daf0bf"
+  },
+  "failed": 0,
+  "passed": 16,
+  "rows": [
+    {
+      "candidate": "night3-coastal.agave-planter.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "8d30d678cf791c8a79598233e3eea75b87b8b9e10b34d292c55f064e3ca8c245",
+          "surfaces": 1,
+          "vertices": 198
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "bfc8f911985395ce9c715557cebd18657947dfaf3bf4e83830e1f7e6cca35bc5",
+          "surfaces": 1,
+          "vertices": 35980
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "c24954b3fbfc708476dc009e7fc2b683a803f695783d305d356729a7e2c55bb6",
+          "surfaces": 1,
+          "vertices": 14984
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "4adaf53ac08f2770893ec228cdeaecc5fde6e3d2763e75e382dba63c851a91b8",
+          "surfaces": 1,
+          "vertices": 4473
+        }
+      },
+      "manifest_sha256": "aa351010ce43e765e8479f5ff668ac2d161fc7af2add57f3c3d4ed5bfe4a50f0",
+      "signature": "47d1f3def455a98b692044bd3002185e04f081f27d8a0cef1c4a3e755d258278",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.agave-planter.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "fc4907dc3c77ea10b6e6ba695e7648d674c3ba6d59fe15480deff6e4bc4bcdce",
+          "surfaces": 1,
+          "vertices": 288
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "c9f8a2df8c8d5803905add1e8954a17181e7bc4a4d05ca37a86b35b1e9530610",
+          "surfaces": 1,
+          "vertices": 35973
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "f2fc342bed1705530252955a6ce98dcbd4b39e70435397dd6f8daf10ceb8710d",
+          "surfaces": 1,
+          "vertices": 14991
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "befc7661a4e558537f0c4f098094771fd75ef9387f887a82f2542c0ccfc8ddd0",
+          "surfaces": 1,
+          "vertices": 4482
+        }
+      },
+      "manifest_sha256": "f7fb19cb2efe5a44ad6b1f363070662a2c5c8799645ecc1df949c9ae125ba187",
+      "signature": "09a8f1b1d93d8387470ba6307e241f85a6a45ff605a4462dbde09f39f139587e",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.bike-repair.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "24d6387b9cfabfe318addc381368d88703c2c7c2e2680213bc2d3041b369b45e",
+          "surfaces": 1,
+          "vertices": 132
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "b062ddecd7c26de24d1c323f0a80324513322bf76cc5422fb7b4316873706482",
+          "surfaces": 1,
+          "vertices": 36000
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "647c96afd582a1a67e714a6f840f80e9281a9de87f7153e5a01d093e99ffb1bc",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "20be79d100e1f73b5ae445f13469555298671302545930b0a9cf9dd5c2b0e9ac",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "f90e3c07c89cc39188ba462e443072ab53b109e8e3d46d706ba8fcaf4f603888",
+      "signature": "c692bd6c79659cf1d7baa57d9e841a913f924fc8bb49c76ab7d8050a22c40f85",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.bike-repair.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "0c0ad22413ac30ab408e2e26d5153ae59c775459445e023758f604bf5b78e516",
+          "surfaces": 1,
+          "vertices": 120
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "5ce42f5f882d4c0c4d77c97c5d50a39455e5265103701f385c1458e029711215",
+          "surfaces": 1,
+          "vertices": 35986
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "031cc7ecfac1e01054ce5d8d5730ccb7f82bd75ac54445a1c56a545ebb275591",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "6bd9dc060b5d04b9b2363081a602e1f934ae771db157c9f072963cc31c7bb40f",
+          "surfaces": 1,
+          "vertices": 4494
+        }
+      },
+      "manifest_sha256": "889acbc8bd05bced7dc9c22fc02c611c2d8de836818e211059aab25fb587fbfa",
+      "signature": "593d24a524ff2c529e92d11beb576a0229ca8a614462f9efaf1dd2ae91cc6020",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.charging-pedestal.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "2ab6dbb6811c1d825182a0f4dfb3e6b51fb8a496cad2791a6ab460783946bce7",
+          "surfaces": 1,
+          "vertices": 216
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "38e62f15b599d060e1a2ca0276537b31520b9c9c455143065990cc6ead65d305",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "88fd2aadaef33827c7b720d8ea01548086ac57880929fda7a89c379667fe6989",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "d592652095ed31ccf55fdd7565e612e337bf14c6d2f2bfa6419abc2ee39afb9a",
+          "surfaces": 1,
+          "vertices": 4496
+        }
+      },
+      "manifest_sha256": "665586e7000df95b29130b07ecf3e0a8f1f76e0f85228a4a652731b059509d58",
+      "signature": "6f07668173668ed9e4989cd26856c07a9e39d88481abcc929ad39579feb7a343",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.charging-pedestal.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "c05b58e04afb14b085404bbffc7f594a5639b669fd3ae7ea06f5b399289e6026",
+          "surfaces": 1,
+          "vertices": 210
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "858376d19e36e931446f162d888a6ed42f842590f21f87067cdb6633b0b3beca",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "f82f1d19965101df6e3c8415027d3b2845e2c089592c1b234a3c28da8a2d87ae",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "7869fe43aae02f536de7e1e7f658bb7f682cc521fe2d5b7b80e7bfbeef268dcf",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "b357036017b667ad9c027c88163b113b91a036aa8d166f26a32d7ca6ad63da36",
+      "signature": "722e7f4ad2197aaefc31bd4d84a3fe5b81fe82d7ac0a27d2ef8c93a3d311d52e",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.copper-pipe.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "13a2fca3905962a0676db78f6eef234b2a67d0c94ddd30b2c34f170c8f43cca2",
+          "surfaces": 1,
+          "vertices": 276
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "f138682069cc36a5d52e182cfffa24c9a25b5ec8985fc4affc23b26635c882ce",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "97536b93d9d53d44d9129b7bda9516db00281bdf6a46f0a20331c5c091051038",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "64705655d5efd3bc4c9e9a5340bf3500b066b16cb0415f8ab4a76abea687429e",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "dbd6f96f69e23b09566607610f6fa5d47bbb79918a147bebd690caa6e260f6d1",
+      "signature": "874fe7a482888f7e8818e6554bad80acc23e86e32272328d29c9d3bdb934b351",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.copper-pipe.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "26db8a07f2d2c53f04b231e6ebe4a085295877af0086c59bdf88a08687352fc2",
+          "surfaces": 1,
+          "vertices": 198
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "9137151503bb57900a0859d3a8d7230d90577ea09bc52bb7d0a9f1300e9c7f70",
+          "surfaces": 1,
+          "vertices": 35976
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "739d22108f23cb3c2aad0b2ec0b89c5e605be76f3d90b1b55352ea7d4cf99b51",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "7802a91865c838b49a46d6b14954adaeec8e9f65293b3e14f287251a70c99d79",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "aa36d1c222c66a54d4df66280f2b29d585ec01bf9c43baf75afc9bc90afa96fd",
+      "signature": "26187f4419daf5f74d0a087118cc767f6eb4914bb1bf6516de45bda13eb1623b",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.crushed-carton.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "9c8726f780549fc21f741216974f58ff4fc48cc79ae1ab6753d2b5c204432012",
+          "surfaces": 1,
+          "vertices": 510
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "a7cd42b7fde96dd8fa1bf18cb9da3587d84203d8b05d9f28cca7a4c81f68f7c9",
+          "surfaces": 1,
+          "vertices": 35993
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "af5563bd83c4dbebebac3b7ac85e80eb29b33ee5d6616fc0f324638a75d53397",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "fa860fcbbb03166f02c0c54ee6b9cb34446e9687c8150d4ccd1149cac222d48b",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "1e2e7f0ffdf8f21714db09b7375559f6a5f75d380b73602af8c3c911226eb8a8",
+      "signature": "40974ae4f141e8b5db7e1468b48980864a345925c8210d32c9370f2922b67f40",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.crushed-carton.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "18460e1a64de94c73244eae456c690d92562c1fe84584db3f78d545723a23e5e",
+          "surfaces": 1,
+          "vertices": 402
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "bf55abbbb97f577a7cf5d5b53acf6d35f617b1a908738f63a4a26a393255ea51",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "36e6ac4d5d298617daa2b9511277f4b55873872d165878d026dc2507a2072af4",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "ed8835da94b686e7a1e0df2a04448383d5cd8a4d9b4a4f4b6e29be193e0c57b4",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "bc669d36a1ad43dbbea9677a8e030f8e087ff70607b862789762eadb13d63577",
+      "signature": "9b9fd6772d73da49f4f2ebbe34f813604ec3042f2701191e40097f843820c095",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.discarded-bottle.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "e1f0aa18cdb6595420199e689e3a95d1fc877592b31fb8193bebac484f9d1a40",
+          "surfaces": 1,
+          "vertices": 288
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "a220012aa4f8074f9c3322b5f25bb751350ec42dc420552f2f1f318d0cbe6ace",
+          "surfaces": 1,
+          "vertices": 35990
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "55dd255b79b1e523ba2f1247c43877044aba94ac03dc988dc7491d27ecd21154",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "6d527d419e942a6bda755817363f1c674de13958e3f1a8401a36973ad57e58e0",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "e73f5b777278920874e0abdc27a81866a14350836852424d8603a099ed16dd0f",
+      "signature": "1b99ee6b7915c8c462185bc9edf5c5686ab1209d220518528d140c9cffb5f1dc",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.discarded-bottle.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "fba3926de9ecffa114e20896827a091a11f8076d104a9bcfdf9ebe0ed824fb23",
+          "surfaces": 1,
+          "vertices": 414
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "efe46d581add5d2fcbfa0dedf2ae7eeccb7ce8cc43c8344de1839fefbfd0253d",
+          "surfaces": 1,
+          "vertices": 36000
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "ca2fe87bfa29dd24f7ffdf9a526b2d94ed5d2f58a9a971f90a0faa5155ecdadd",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "0f565bd51ce1e79c9f355705dd13bb70bed6f7a9f25e018fa5074176132fb0d4",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "192fe9043c8f9388109f4557739035c7e409a38040bdba2fcf833ac976a677bc",
+      "signature": "432ddb7010a6a7285a0592355eb79904036d2aefa00470996b0f944c293d5b31",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.palm-surround.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "e9a6a932eef6156a75cc80a69de969bffa22dcb6d2c9fdcd0a266786fac4d1a1",
+          "surfaces": 1,
+          "vertices": 390
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "6a7be8b7d0c22c2428ba46b95d4decf4a8e3dacc38bb828c05621bf47556750e",
+          "surfaces": 1,
+          "vertices": 35935
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "1543d3a7f71e22ea54c14a17ea119857ab05faa7320ca5157172ca9f148a4f4f",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "2804f2d82507634448bec7ad5eba00f6e1c8a127e393e74f1a923eeba8b306bc",
+          "surfaces": 1,
+          "vertices": 4488
+        }
+      },
+      "manifest_sha256": "918c8c33f56c60154aed8b50b0bea1c08254915c4357d456ad5c32e1bb5a8b32",
+      "signature": "ff4d3b7cc99b5f5700b87d9895419360932d7af516b4f5f141168a5a633cbbd0",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.palm-surround.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "53f61ed8874b15b045cbd44f27ba6bc30c8b796185097119a0177b52fcc8f145",
+          "surfaces": 1,
+          "vertices": 342
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "9058cfe88cf191b4e480a3dac53b6dfc3e11e7d01e0aee35dc203431d816b082",
+          "surfaces": 1,
+          "vertices": 35910
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "e0361e53f348f59509ada20d45989cce8980488b16c051ae2ec7b98d2676c454",
+          "surfaces": 1,
+          "vertices": 14985
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "2c3ba35bfbeaa00495da7a573151d959766490a8119d336eb59d8d5fbf6cda2e",
+          "surfaces": 1,
+          "vertices": 4452
+        }
+      },
+      "manifest_sha256": "cf4029df035814ddb26213dfa573900fcb3b6619915e0b8619661a89e6c0012b",
+      "signature": "75a5de1d9251679caf0c8b05a833f662bf287351244948416b37f2efcb921ef9",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.wayfinding-kiosk.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "f1e4e8603c91b107ebb7e13503dcf57afd1ae1f2906c6e66954eeaeef31e60b5",
+          "surfaces": 1,
+          "vertices": 234
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "32fbd404eb0c9eab7f4b8b8f4903d727a0422426e853a47625eddb4de7d7c3dc",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "ebd8c4790920f376a91ea351ba206641d7e7fa420fa1ac0b9fa6d0712e09b941",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "e3d707fc281aabf8b843d4dc1dc10d4b635fc5d4218f54aae21964bce8dc5665",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "706a86d5500fb2920e4037402cb96ee0cc72b6998919370305348de3a15690f6",
+      "signature": "14d9bb17aafb9e9dfc18730b5f3f95c62029d82fd0405e0b42caafafd806114a",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night3-coastal.wayfinding-kiosk.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "05bd631e36dddb1bec59ee766bb2d9531445120f1973002659f6260573350bfb",
+          "surfaces": 1,
+          "vertices": 174
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "dccfde450d01d1804dfd0bd2b71d7f735bf0e98865d5a7f02aef916f7c5ec52b",
+          "surfaces": 1,
+          "vertices": 35988
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "543c43e2bfffac35b416e32a8693faa954dbfa914e1fed7577bdfd64eef6bfec",
+          "surfaces": 1,
+          "vertices": 14996
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "467ded92080f69ea21311e7775bf4dfeb13e93bafb9be6ad393cc9f73966e9c6",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "7988afa0fc32c8b19f3d292c65578897887941e1d1e2704087277a898de369ea",
+      "signature": "69fa338d707c56cd7576f878d3101bc1bdf6b62e6827a3ba8f1772131106b81e",
+      "status": "import-passed"
+    }
+  ],
+  "schema": 1,
+  "scope": "headless structural import only"
+}

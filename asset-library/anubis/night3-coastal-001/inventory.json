@@ -1,0 +1,545 @@
+{
+  "schema": 1,
+  "batch": "night3-coastal-001",
+  "status": "technical-intake-not-final-art-approval",
+  "candidate_count": 16,
+  "versions": [
+    {
+      "candidate": "night3-coastal.agave-planter.v1",
+      "signature": "47d1f3def455a98b692044bd3002185e04f081f27d8a0cef1c4a3e755d258278",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.agave-planter.v1/47d1f3def455a98b692044bd3002185e04f081f27d8a0cef1c4a3e755d258278",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.agave-planter.v2",
+      "signature": "09a8f1b1d93d8387470ba6307e241f85a6a45ff605a4462dbde09f39f139587e",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.agave-planter.v2/09a8f1b1d93d8387470ba6307e241f85a6a45ff605a4462dbde09f39f139587e",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.bike-repair.v1",
+      "signature": "c692bd6c79659cf1d7baa57d9e841a913f924fc8bb49c76ab7d8050a22c40f85",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.bike-repair.v1/c692bd6c79659cf1d7baa57d9e841a913f924fc8bb49c76ab7d8050a22c40f85",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.bike-repair.v2",
+      "signature": "593d24a524ff2c529e92d11beb576a0229ca8a614462f9efaf1dd2ae91cc6020",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.bike-repair.v2/593d24a524ff2c529e92d11beb576a0229ca8a614462f9efaf1dd2ae91cc6020",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.charging-pedestal.v1",
+      "signature": "6f07668173668ed9e4989cd26856c07a9e39d88481abcc929ad39579feb7a343",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.charging-pedestal.v1/6f07668173668ed9e4989cd26856c07a9e39d88481abcc929ad39579feb7a343",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.charging-pedestal.v2",
+      "signature": "722e7f4ad2197aaefc31bd4d84a3fe5b81fe82d7ac0a27d2ef8c93a3d311d52e",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.charging-pedestal.v2/722e7f4ad2197aaefc31bd4d84a3fe5b81fe82d7ac0a27d2ef8c93a3d311d52e",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.copper-pipe.v1",
+      "signature": "874fe7a482888f7e8818e6554bad80acc23e86e32272328d29c9d3bdb934b351",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.copper-pipe.v1/874fe7a482888f7e8818e6554bad80acc23e86e32272328d29c9d3bdb934b351",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.copper-pipe.v2",
+      "signature": "26187f4419daf5f74d0a087118cc767f6eb4914bb1bf6516de45bda13eb1623b",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.copper-pipe.v2/26187f4419daf5f74d0a087118cc767f6eb4914bb1bf6516de45bda13eb1623b",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.crushed-carton.v1",
+      "signature": "40974ae4f141e8b5db7e1468b48980864a345925c8210d32c9370f2922b67f40",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.crushed-carton.v1/40974ae4f141e8b5db7e1468b48980864a345925c8210d32c9370f2922b67f40",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.crushed-carton.v2",
+      "signature": "9b9fd6772d73da49f4f2ebbe34f813604ec3042f2701191e40097f843820c095",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.crushed-carton.v2/9b9fd6772d73da49f4f2ebbe34f813604ec3042f2701191e40097f843820c095",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.discarded-bottle.v1",
+      "signature": "1b99ee6b7915c8c462185bc9edf5c5686ab1209d220518528d140c9cffb5f1dc",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.discarded-bottle.v1/1b99ee6b7915c8c462185bc9edf5c5686ab1209d220518528d140c9cffb5f1dc",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.discarded-bottle.v2",
+      "signature": "432ddb7010a6a7285a0592355eb79904036d2aefa00470996b0f944c293d5b31",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.discarded-bottle.v2/432ddb7010a6a7285a0592355eb79904036d2aefa00470996b0f944c293d5b31",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.palm-surround.v1",
+      "signature": "ff4d3b7cc99b5f5700b87d9895419360932d7af516b4f5f141168a5a633cbbd0",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.palm-surround.v1/ff4d3b7cc99b5f5700b87d9895419360932d7af516b4f5f141168a5a633cbbd0",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.palm-surround.v2",
+      "signature": "75a5de1d9251679caf0c8b05a833f662bf287351244948416b37f2efcb921ef9",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.palm-surround.v2/75a5de1d9251679caf0c8b05a833f662bf287351244948416b37f2efcb921ef9",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.wayfinding-kiosk.v1",
+      "signature": "14d9bb17aafb9e9dfc18730b5f3f95c62029d82fd0405e0b42caafafd806114a",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v1/14d9bb17aafb9e9dfc18730b5f3f95c62029d82fd0405e0b42caafafd806114a",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night3-coastal.wayfinding-kiosk.v2",
+      "signature": "69fa338d707c56cd7576f878d3101bc1bdf6b62e6827a3ba8f1772131106b81e",
+      "kind": "meshes",
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v2/69fa338d707c56cd7576f878d3101bc1bdf6b62e6827a3ba8f1772131106b81e",
+      "report": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "status": "technical-pass-art-review-pending"
+    }
+  ],
+  "skipped": [],
+  "bytes": 85168794,
+  "files": [
+    {
+      "path": "evidence/004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9.json",
+      "sha256": "004f6788c8adaa938a4a6729adb6434c503c981908f56ecaa32987edfaf601f9",
+      "bytes": 17874
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v1/47d1f3def455a98b692044bd3002185e04f081f27d8a0cef1c4a3e755d258278/collision.glb",
+      "sha256": "8d30d678cf791c8a79598233e3eea75b87b8b9e10b34d292c55f064e3ca8c245",
+      "bytes": 6040
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v1/47d1f3def455a98b692044bd3002185e04f081f27d8a0cef1c4a3e755d258278/lod0.glb",
+      "sha256": "bfc8f911985395ce9c715557cebd18657947dfaf3bf4e83830e1f7e6cca35bc5",
+      "bytes": 3439876
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v1/47d1f3def455a98b692044bd3002185e04f081f27d8a0cef1c4a3e755d258278/lod1.glb",
+      "sha256": "c24954b3fbfc708476dc009e7fc2b683a803f695783d305d356729a7e2c55bb6",
+      "bytes": 1356824
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v1/47d1f3def455a98b692044bd3002185e04f081f27d8a0cef1c4a3e755d258278/lod2.glb",
+      "sha256": "4adaf53ac08f2770893ec228cdeaecc5fde6e3d2763e75e382dba63c851a91b8",
+      "bytes": 453948
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v1/47d1f3def455a98b692044bd3002185e04f081f27d8a0cef1c4a3e755d258278/refinement.json",
+      "sha256": "aa351010ce43e765e8479f5ff668ac2d161fc7af2add57f3c3d4ed5bfe4a50f0",
+      "bytes": 5563
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v2/09a8f1b1d93d8387470ba6307e241f85a6a45ff605a4462dbde09f39f139587e/collision.glb",
+      "sha256": "fc4907dc3c77ea10b6e6ba695e7648d674c3ba6d59fe15480deff6e4bc4bcdce",
+      "bytes": 8380
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v2/09a8f1b1d93d8387470ba6307e241f85a6a45ff605a4462dbde09f39f139587e/lod0.glb",
+      "sha256": "c9f8a2df8c8d5803905add1e8954a17181e7bc4a4d05ca37a86b35b1e9530610",
+      "bytes": 3512148
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v2/09a8f1b1d93d8387470ba6307e241f85a6a45ff605a4462dbde09f39f139587e/lod1.glb",
+      "sha256": "f2fc342bed1705530252955a6ce98dcbd4b39e70435397dd6f8daf10ceb8710d",
+      "bytes": 1358436
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v2/09a8f1b1d93d8387470ba6307e241f85a6a45ff605a4462dbde09f39f139587e/lod2.glb",
+      "sha256": "befc7661a4e558537f0c4f098094771fd75ef9387f887a82f2542c0ccfc8ddd0",
+      "bytes": 474536
+    },
+    {
+      "path": "meshes/night3-coastal.agave-planter.v2/09a8f1b1d93d8387470ba6307e241f85a6a45ff605a4462dbde09f39f139587e/refinement.json",
+      "sha256": "f7fb19cb2efe5a44ad6b1f363070662a2c5c8799645ecc1df949c9ae125ba187",
+      "bytes": 5560
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v1/c692bd6c79659cf1d7baa57d9e841a913f924fc8bb49c76ab7d8050a22c40f85/collision.glb",
+      "sha256": "24d6387b9cfabfe318addc381368d88703c2c7c2e2680213bc2d3041b369b45e",
+      "bytes": 4320
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v1/c692bd6c79659cf1d7baa57d9e841a913f924fc8bb49c76ab7d8050a22c40f85/lod0.glb",
+      "sha256": "b062ddecd7c26de24d1c323f0a80324513322bf76cc5422fb7b4316873706482",
+      "bytes": 3416012
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v1/c692bd6c79659cf1d7baa57d9e841a913f924fc8bb49c76ab7d8050a22c40f85/lod1.glb",
+      "sha256": "647c96afd582a1a67e714a6f840f80e9281a9de87f7153e5a01d093e99ffb1bc",
+      "bytes": 1342600
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v1/c692bd6c79659cf1d7baa57d9e841a913f924fc8bb49c76ab7d8050a22c40f85/lod2.glb",
+      "sha256": "20be79d100e1f73b5ae445f13469555298671302545930b0a9cf9dd5c2b0e9ac",
+      "bytes": 476784
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v1/c692bd6c79659cf1d7baa57d9e841a913f924fc8bb49c76ab7d8050a22c40f85/refinement.json",
+      "sha256": "f90e3c07c89cc39188ba462e443072ab53b109e8e3d46d706ba8fcaf4f603888",
+      "bytes": 5560
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v2/593d24a524ff2c529e92d11beb576a0229ca8a614462f9efaf1dd2ae91cc6020/collision.glb",
+      "sha256": "0c0ad22413ac30ab408e2e26d5153ae59c775459445e023758f604bf5b78e516",
+      "bytes": 4012
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v2/593d24a524ff2c529e92d11beb576a0229ca8a614462f9efaf1dd2ae91cc6020/lod0.glb",
+      "sha256": "5ce42f5f882d4c0c4d77c97c5d50a39455e5265103701f385c1458e029711215",
+      "bytes": 3616628
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v2/593d24a524ff2c529e92d11beb576a0229ca8a614462f9efaf1dd2ae91cc6020/lod1.glb",
+      "sha256": "031cc7ecfac1e01054ce5d8d5730ccb7f82bd75ac54445a1c56a545ebb275591",
+      "bytes": 1386356
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v2/593d24a524ff2c529e92d11beb576a0229ca8a614462f9efaf1dd2ae91cc6020/lod2.glb",
+      "sha256": "6bd9dc060b5d04b9b2363081a602e1f934ae771db157c9f072963cc31c7bb40f",
+      "bytes": 484600
+    },
+    {
+      "path": "meshes/night3-coastal.bike-repair.v2/593d24a524ff2c529e92d11beb576a0229ca8a614462f9efaf1dd2ae91cc6020/refinement.json",
+      "sha256": "889acbc8bd05bced7dc9c22fc02c611c2d8de836818e211059aab25fb587fbfa",
+      "bytes": 5548
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v1/6f07668173668ed9e4989cd26856c07a9e39d88481abcc929ad39579feb7a343/collision.glb",
+      "sha256": "2ab6dbb6811c1d825182a0f4dfb3e6b51fb8a496cad2791a6ab460783946bce7",
+      "bytes": 6504
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v1/6f07668173668ed9e4989cd26856c07a9e39d88481abcc929ad39579feb7a343/lod0.glb",
+      "sha256": "38e62f15b599d060e1a2ca0276537b31520b9c9c455143065990cc6ead65d305",
+      "bytes": 3836404
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v1/6f07668173668ed9e4989cd26856c07a9e39d88481abcc929ad39579feb7a343/lod1.glb",
+      "sha256": "88fd2aadaef33827c7b720d8ea01548086ac57880929fda7a89c379667fe6989",
+      "bytes": 1400984
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v1/6f07668173668ed9e4989cd26856c07a9e39d88481abcc929ad39579feb7a343/lod2.glb",
+      "sha256": "d592652095ed31ccf55fdd7565e612e337bf14c6d2f2bfa6419abc2ee39afb9a",
+      "bytes": 438872
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v1/6f07668173668ed9e4989cd26856c07a9e39d88481abcc929ad39579feb7a343/refinement.json",
+      "sha256": "665586e7000df95b29130b07ecf3e0a8f1f76e0f85228a4a652731b059509d58",
+      "bytes": 5565
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v2/722e7f4ad2197aaefc31bd4d84a3fe5b81fe82d7ac0a27d2ef8c93a3d311d52e/collision.glb",
+      "sha256": "c05b58e04afb14b085404bbffc7f594a5639b669fd3ae7ea06f5b399289e6026",
+      "bytes": 6352
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v2/722e7f4ad2197aaefc31bd4d84a3fe5b81fe82d7ac0a27d2ef8c93a3d311d52e/lod0.glb",
+      "sha256": "858376d19e36e931446f162d888a6ed42f842590f21f87067cdb6633b0b3beca",
+      "bytes": 3293168
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v2/722e7f4ad2197aaefc31bd4d84a3fe5b81fe82d7ac0a27d2ef8c93a3d311d52e/lod1.glb",
+      "sha256": "f82f1d19965101df6e3c8415027d3b2845e2c089592c1b234a3c28da8a2d87ae",
+      "bytes": 1243548
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v2/722e7f4ad2197aaefc31bd4d84a3fe5b81fe82d7ac0a27d2ef8c93a3d311d52e/lod2.glb",
+      "sha256": "7869fe43aae02f536de7e1e7f658bb7f682cc521fe2d5b7b80e7bfbeef268dcf",
+      "bytes": 387660
+    },
+    {
+      "path": "meshes/night3-coastal.charging-pedestal.v2/722e7f4ad2197aaefc31bd4d84a3fe5b81fe82d7ac0a27d2ef8c93a3d311d52e/refinement.json",
+      "sha256": "b357036017b667ad9c027c88163b113b91a036aa8d166f26a32d7ca6ad63da36",
+      "bytes": 5572
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v1/874fe7a482888f7e8818e6554bad80acc23e86e32272328d29c9d3bdb934b351/collision.glb",
+      "sha256": "13a2fca3905962a0676db78f6eef234b2a67d0c94ddd30b2c34f170c8f43cca2",
+      "bytes": 8064
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v1/874fe7a482888f7e8818e6554bad80acc23e86e32272328d29c9d3bdb934b351/lod0.glb",
+      "sha256": "f138682069cc36a5d52e182cfffa24c9a25b5ec8985fc4affc23b26635c882ce",
+      "bytes": 3674840
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v1/874fe7a482888f7e8818e6554bad80acc23e86e32272328d29c9d3bdb934b351/lod1.glb",
+      "sha256": "97536b93d9d53d44d9129b7bda9516db00281bdf6a46f0a20331c5c091051038",
+      "bytes": 1400600
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v1/874fe7a482888f7e8818e6554bad80acc23e86e32272328d29c9d3bdb934b351/lod2.glb",
+      "sha256": "64705655d5efd3bc4c9e9a5340bf3500b066b16cb0415f8ab4a76abea687429e",
+      "bytes": 455508
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v1/874fe7a482888f7e8818e6554bad80acc23e86e32272328d29c9d3bdb934b351/refinement.json",
+      "sha256": "dbd6f96f69e23b09566607610f6fa5d47bbb79918a147bebd690caa6e260f6d1",
+      "bytes": 5562
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v2/26187f4419daf5f74d0a087118cc767f6eb4914bb1bf6516de45bda13eb1623b/collision.glb",
+      "sha256": "26db8a07f2d2c53f04b231e6ebe4a085295877af0086c59bdf88a08687352fc2",
+      "bytes": 6040
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v2/26187f4419daf5f74d0a087118cc767f6eb4914bb1bf6516de45bda13eb1623b/lod0.glb",
+      "sha256": "9137151503bb57900a0859d3a8d7230d90577ea09bc52bb7d0a9f1300e9c7f70",
+      "bytes": 3452268
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v2/26187f4419daf5f74d0a087118cc767f6eb4914bb1bf6516de45bda13eb1623b/lod1.glb",
+      "sha256": "739d22108f23cb3c2aad0b2ec0b89c5e605be76f3d90b1b55352ea7d4cf99b51",
+      "bytes": 1320424
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v2/26187f4419daf5f74d0a087118cc767f6eb4914bb1bf6516de45bda13eb1623b/lod2.glb",
+      "sha256": "7802a91865c838b49a46d6b14954adaeec8e9f65293b3e14f287251a70c99d79",
+      "bytes": 478096
+    },
+    {
+      "path": "meshes/night3-coastal.copper-pipe.v2/26187f4419daf5f74d0a087118cc767f6eb4914bb1bf6516de45bda13eb1623b/refinement.json",
+      "sha256": "aa36d1c222c66a54d4df66280f2b29d585ec01bf9c43baf75afc9bc90afa96fd",
+      "bytes": 5558
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v1/40974ae4f141e8b5db7e1468b48980864a345925c8210d32c9370f2922b67f40/collision.glb",
+      "sha256": "9c8726f780549fc21f741216974f58ff4fc48cc79ae1ab6753d2b5c204432012",
+      "bytes": 14152
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v1/40974ae4f141e8b5db7e1468b48980864a345925c8210d32c9370f2922b67f40/lod0.glb",
+      "sha256": "a7cd42b7fde96dd8fa1bf18cb9da3587d84203d8b05d9f28cca7a4c81f68f7c9",
+      "bytes": 4014676
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v1/40974ae4f141e8b5db7e1468b48980864a345925c8210d32c9370f2922b67f40/lod1.glb",
+      "sha256": "af5563bd83c4dbebebac3b7ac85e80eb29b33ee5d6616fc0f324638a75d53397",
+      "bytes": 1487708
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v1/40974ae4f141e8b5db7e1468b48980864a345925c8210d32c9370f2922b67f40/lod2.glb",
+      "sha256": "fa860fcbbb03166f02c0c54ee6b9cb34446e9687c8150d4ccd1149cac222d48b",
+      "bytes": 429896
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v1/40974ae4f141e8b5db7e1468b48980864a345925c8210d32c9370f2922b67f40/refinement.json",
+      "sha256": "1e2e7f0ffdf8f21714db09b7375559f6a5f75d380b73602af8c3c911226eb8a8",
+      "bytes": 5558
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v2/9b9fd6772d73da49f4f2ebbe34f813604ec3042f2701191e40097f843820c095/collision.glb",
+      "sha256": "18460e1a64de94c73244eae456c690d92562c1fe84584db3f78d545723a23e5e",
+      "bytes": 11344
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v2/9b9fd6772d73da49f4f2ebbe34f813604ec3042f2701191e40097f843820c095/lod0.glb",
+      "sha256": "bf55abbbb97f577a7cf5d5b53acf6d35f617b1a908738f63a4a26a393255ea51",
+      "bytes": 3540568
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v2/9b9fd6772d73da49f4f2ebbe34f813604ec3042f2701191e40097f843820c095/lod1.glb",
+      "sha256": "36e6ac4d5d298617daa2b9511277f4b55873872d165878d026dc2507a2072af4",
+      "bytes": 1374284
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v2/9b9fd6772d73da49f4f2ebbe34f813604ec3042f2701191e40097f843820c095/lod2.glb",
+      "sha256": "ed8835da94b686e7a1e0df2a04448383d5cd8a4d9b4a4f4b6e29be193e0c57b4",
+      "bytes": 413668
+    },
+    {
+      "path": "meshes/night3-coastal.crushed-carton.v2/9b9fd6772d73da49f4f2ebbe34f813604ec3042f2701191e40097f843820c095/refinement.json",
+      "sha256": "bc669d36a1ad43dbbea9677a8e030f8e087ff70607b862789762eadb13d63577",
+      "bytes": 5538
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v1/1b99ee6b7915c8c462185bc9edf5c5686ab1209d220518528d140c9cffb5f1dc/collision.glb",
+      "sha256": "e1f0aa18cdb6595420199e689e3a95d1fc877592b31fb8193bebac484f9d1a40",
+      "bytes": 8376
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v1/1b99ee6b7915c8c462185bc9edf5c5686ab1209d220518528d140c9cffb5f1dc/lod0.glb",
+      "sha256": "a220012aa4f8074f9c3322b5f25bb751350ec42dc420552f2f1f318d0cbe6ace",
+      "bytes": 3375608
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v1/1b99ee6b7915c8c462185bc9edf5c5686ab1209d220518528d140c9cffb5f1dc/lod1.glb",
+      "sha256": "55dd255b79b1e523ba2f1247c43877044aba94ac03dc988dc7491d27ecd21154",
+      "bytes": 1290556
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v1/1b99ee6b7915c8c462185bc9edf5c5686ab1209d220518528d140c9cffb5f1dc/lod2.glb",
+      "sha256": "6d527d419e942a6bda755817363f1c674de13958e3f1a8401a36973ad57e58e0",
+      "bytes": 397672
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v1/1b99ee6b7915c8c462185bc9edf5c5686ab1209d220518528d140c9cffb5f1dc/refinement.json",
+      "sha256": "e73f5b777278920874e0abdc27a81866a14350836852424d8603a099ed16dd0f",
+      "bytes": 5568
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v2/432ddb7010a6a7285a0592355eb79904036d2aefa00470996b0f944c293d5b31/collision.glb",
+      "sha256": "fba3926de9ecffa114e20896827a091a11f8076d104a9bcfdf9ebe0ed824fb23",
+      "bytes": 11656
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v2/432ddb7010a6a7285a0592355eb79904036d2aefa00470996b0f944c293d5b31/lod0.glb",
+      "sha256": "efe46d581add5d2fcbfa0dedf2ae7eeccb7ce8cc43c8344de1839fefbfd0253d",
+      "bytes": 3700668
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v2/432ddb7010a6a7285a0592355eb79904036d2aefa00470996b0f944c293d5b31/lod1.glb",
+      "sha256": "ca2fe87bfa29dd24f7ffdf9a526b2d94ed5d2f58a9a971f90a0faa5155ecdadd",
+      "bytes": 1385852
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v2/432ddb7010a6a7285a0592355eb79904036d2aefa00470996b0f944c293d5b31/lod2.glb",
+      "sha256": "0f565bd51ce1e79c9f355705dd13bb70bed6f7a9f25e018fa5074176132fb0d4",
+      "bytes": 433260
+    },
+    {
+      "path": "meshes/night3-coastal.discarded-bottle.v2/432ddb7010a6a7285a0592355eb79904036d2aefa00470996b0f944c293d5b31/refinement.json",
+      "sha256": "192fe9043c8f9388109f4557739035c7e409a38040bdba2fcf833ac976a677bc",
+      "bytes": 5567
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v1/ff4d3b7cc99b5f5700b87d9895419360932d7af516b4f5f141168a5a633cbbd0/collision.glb",
+      "sha256": "e9a6a932eef6156a75cc80a69de969bffa22dcb6d2c9fdcd0a266786fac4d1a1",
+      "bytes": 11032
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v1/ff4d3b7cc99b5f5700b87d9895419360932d7af516b4f5f141168a5a633cbbd0/lod0.glb",
+      "sha256": "6a7be8b7d0c22c2428ba46b95d4decf4a8e3dacc38bb828c05621bf47556750e",
+      "bytes": 3399004
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v1/ff4d3b7cc99b5f5700b87d9895419360932d7af516b4f5f141168a5a633cbbd0/lod1.glb",
+      "sha256": "1543d3a7f71e22ea54c14a17ea119857ab05faa7320ca5157172ca9f148a4f4f",
+      "bytes": 1261272
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v1/ff4d3b7cc99b5f5700b87d9895419360932d7af516b4f5f141168a5a633cbbd0/lod2.glb",
+      "sha256": "2804f2d82507634448bec7ad5eba00f6e1c8a127e393e74f1a923eeba8b306bc",
+      "bytes": 471980
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v1/ff4d3b7cc99b5f5700b87d9895419360932d7af516b4f5f141168a5a633cbbd0/refinement.json",
+      "sha256": "918c8c33f56c60154aed8b50b0bea1c08254915c4357d456ad5c32e1bb5a8b32",
+      "bytes": 5573
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v2/75a5de1d9251679caf0c8b05a833f662bf287351244948416b37f2efcb921ef9/collision.glb",
+      "sha256": "53f61ed8874b15b045cbd44f27ba6bc30c8b796185097119a0177b52fcc8f145",
+      "bytes": 9784
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v2/75a5de1d9251679caf0c8b05a833f662bf287351244948416b37f2efcb921ef9/lod0.glb",
+      "sha256": "9058cfe88cf191b4e480a3dac53b6dfc3e11e7d01e0aee35dc203431d816b082",
+      "bytes": 3326156
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v2/75a5de1d9251679caf0c8b05a833f662bf287351244948416b37f2efcb921ef9/lod1.glb",
+      "sha256": "e0361e53f348f59509ada20d45989cce8980488b16c051ae2ec7b98d2676c454",
+      "bytes": 1227428
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v2/75a5de1d9251679caf0c8b05a833f662bf287351244948416b37f2efcb921ef9/lod2.glb",
+      "sha256": "2c3ba35bfbeaa00495da7a573151d959766490a8119d336eb59d8d5fbf6cda2e",
+      "bytes": 477068
+    },
+    {
+      "path": "meshes/night3-coastal.palm-surround.v2/75a5de1d9251679caf0c8b05a833f662bf287351244948416b37f2efcb921ef9/refinement.json",
+      "sha256": "cf4029df035814ddb26213dfa573900fcb3b6619915e0b8619661a89e6c0012b",
+      "bytes": 5567
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v1/14d9bb17aafb9e9dfc18730b5f3f95c62029d82fd0405e0b42caafafd806114a/collision.glb",
+      "sha256": "f1e4e8603c91b107ebb7e13503dcf57afd1ae1f2906c6e66954eeaeef31e60b5",
+      "bytes": 6976
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v1/14d9bb17aafb9e9dfc18730b5f3f95c62029d82fd0405e0b42caafafd806114a/lod0.glb",
+      "sha256": "32fbd404eb0c9eab7f4b8b8f4903d727a0422426e853a47625eddb4de7d7c3dc",
+      "bytes": 3333560
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v1/14d9bb17aafb9e9dfc18730b5f3f95c62029d82fd0405e0b42caafafd806114a/lod1.glb",
+      "sha256": "ebd8c4790920f376a91ea351ba206641d7e7fa420fa1ac0b9fa6d0712e09b941",
+      "bytes": 1235532
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v1/14d9bb17aafb9e9dfc18730b5f3f95c62029d82fd0405e0b42caafafd806114a/lod2.glb",
+      "sha256": "e3d707fc281aabf8b843d4dc1dc10d4b635fc5d4218f54aae21964bce8dc5665",
+      "bytes": 374936
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v1/14d9bb17aafb9e9dfc18730b5f3f95c62029d82fd0405e0b42caafafd806114a/refinement.json",
+      "sha256": "706a86d5500fb2920e4037402cb96ee0cc72b6998919370305348de3a15690f6",
+      "bytes": 5568
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v2/69fa338d707c56cd7576f878d3101bc1bdf6b62e6827a3ba8f1772131106b81e/collision.glb",
+      "sha256": "05bd631e36dddb1bec59ee766bb2d9531445120f1973002659f6260573350bfb",
+      "bytes": 5416
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v2/69fa338d707c56cd7576f878d3101bc1bdf6b62e6827a3ba8f1772131106b81e/lod0.glb",
+      "sha256": "dccfde450d01d1804dfd0bd2b71d7f735bf0e98865d5a7f02aef916f7c5ec52b",
+      "bytes": 3521252
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v2/69fa338d707c56cd7576f878d3101bc1bdf6b62e6827a3ba8f1772131106b81e/lod1.glb",
+      "sha256": "543c43e2bfffac35b416e32a8693faa954dbfa914e1fed7577bdfd64eef6bfec",
+      "bytes": 1316688
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v2/69fa338d707c56cd7576f878d3101bc1bdf6b62e6827a3ba8f1772131106b81e/lod2.glb",
+      "sha256": "467ded92080f69ea21311e7775bf4dfeb13e93bafb9be6ad393cc9f73966e9c6",
+      "bytes": 443068
+    },
+    {
+      "path": "meshes/night3-coastal.wayfinding-kiosk.v2/69fa338d707c56cd7576f878d3101bc1bdf6b62e6827a3ba8f1772131106b81e/refinement.json",
+      "sha256": "7988afa0fc32c8b19f3d292c65578897887941e1d1e2704087277a898de369ea",
+      "bytes": 5565
+    }
+  ]
+}
