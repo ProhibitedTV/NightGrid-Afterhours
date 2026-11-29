@@ -72,6 +72,16 @@ func _verify() -> void:
 		return
 	if not check(room.dressing.has_node("Toolbox") and room.dressing.has_node("ToolboxLid") and room.dressing.has_node("ToolboxHandle") and not room.dressing.has_node("BakedRepairToolbox"),"authored repair toolbox"):
 		return
+	var stool := room.dressing.get_node_or_null("BakedRepairStool") as MeshInstance3D
+	var stool_body := room.dressing.get_node_or_null("BakedRepairStoolCollision") as StaticBody3D
+	if not check(stool != null and stool_body != null and stool.get_meta("anubis_dressing_asset","") == "stool-v1","signed catalog stool in actual repair bay"):
+		return
+	var stool_bounds: AABB = stool.transform * stool.mesh.get_aabb()
+	if not check(absf(stool_bounds.position.y)<.002 and stool_bounds.size.y>=.57 and stool_bounds.size.y<=.781 and stool_bounds.size.x<=.551 and stool_bounds.size.z<=.551 and stool_bounds.end.z < -6.10 and stool_bounds.position.z > -6.86,"stool fits floor and clear bench-side site"):
+		return
+	var stool_shape := stool_body.get_child(0) as CollisionShape3D
+	if not check((stool_shape.shape as BoxShape3D).size.is_equal_approx(stool_bounds.size) and stool_body.position.is_equal_approx(stool_bounds.get_center()),"stool physical bounds"):
+		return
 	var score_plate := room.cabinets[0].get_node("LocalScorePlate") as Label3D
 	var progress := room.get_node("LocalProgressSign") as Label3D
 	if not check(score_plate.text == "YOUR BEST -----  |  0/3" and progress.text.contains("0/30"),"fresh arcade shows no fabricated score"):

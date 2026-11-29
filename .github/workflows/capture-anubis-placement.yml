@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - fix/anubis-placement-qa-20261129
+      - feat/anubis-arcade-stool-trial
     paths:
       - '.github/workflows/capture-anubis-placement.yml'
       - 'tools/capture_anubis_placement.gd'
@@ -61,9 +62,9 @@ jobs:
           from pathlib import Path
           import struct
           folder = Path('docs/screenshots/anubis-placement-20261129')
-          expected = ['01-market-before.png','02-market-after.png','04-helix_espresso.png','04-copper_cup.png','04-ink_tonic.png','04-insert_coin.png']
+          expected = ['01-market-before.png','02-market-after.png','04-helix_espresso.png','04-copper_cup.png','04-ink_tonic.png','04-insert_coin.png','05-arcade-stool.png']
           street = list(folder.glob('03-street-*.png'))
-          assert len(street) >= 3, 'Missing street furniture categories'
+          assert {p.name for p in street} == {'03-street-bin.png','03-street-bollard.png','03-street-planter.png'}, 'Missing or unexpected street furniture categories'
           expected += [p.name for p in street]
           for filename in expected:
               path = folder / filename

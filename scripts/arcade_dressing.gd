@@ -2,6 +2,11 @@ extends Node3D
 ## Bounded static shop props, original print assets and four animated regulars.
 const Baked = preload("res://scripts/anubis_fitted_dressing.gd")
 const SPARE_CRT = preload("res://assets/art/anubis/arcade/spare-crt.glb")
+const STOOL = preload("res://assets/art/anubis/arcade/stool-v1.glb")
+# Four corresponding foot centers in signed +Y and +X views give this
+# upward-facing support-plane normal; seat confirms the sign. See QA note.
+const STOOL_SOURCE_UP = Vector3(.36064048,.00584802,.93268657)
+static var _stool_mesh: ArrayMesh
 const Human = preload("res://scripts/humanoid_visual.gd")
 const REPAIR = preload("res://assets/arcade/repair_poster.svg")
 const TOURNAMENT = preload("res://assets/arcade/tournament_poster.svg")
@@ -28,6 +33,7 @@ func _ready() -> void:
 	_prop("Toolbox",Vector3(-3.0,1.05,-7.2),Vector3(.42,.18,.34),Color("8d494a"))
 	_prop("ToolboxLid",Vector3(-3.0,1.155,-7.2),Vector3(.44,.03,.36),Color("8d494a"))
 	_prop("ToolboxHandle",Vector3(-3.0,1.195,-7.2),Vector3(.17,.03,.08),Color("a1a6a3"))
+	_mount_repair_stool()
 	# Bench inventory is static, kept behind the staffed counter.
 	_prop("CircuitBoard",Vector3(-3.38,.985,-7.0),Vector3(.34,.04,.22),Color("3d7768"))
 	for n in range(4):
@@ -121,6 +127,69 @@ func _parts_bin(index: int, at: Vector3) -> void:
 	body.position = at
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(.38,.42,.54)
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	body.add_child(collider)
+	add_child(body)
+
+## Rotate actual vertex geometry once, not its original AABB corners. An
+## oblique source box otherwise overestimates the height and can float feet.
+func _mount_repair_stool() -> void:
+	if _stool_mesh == null:
+		var model := STOOL.instantiate() as Node3D
+		if model == null:
+			return
+		var views := model.find_children("*","MeshInstance3D",true,false)
+		if model is MeshInstance3D:
+			views.push_front(model)
+		if views.size() != 1:
+			model.free()
+			return
+		var view := views[0] as MeshInstance3D
+		var pose := view.transform
+		var ancestor := view.get_parent() as Node3D
+		while ancestor != null:
+			pose = ancestor.transform * pose
+			ancestor = ancestor.get_parent() as Node3D
+		var correction := Basis(Quaternion(STOOL_SOURCE_UP.normalized(),Vector3.UP))
+		var corrected := Transform3D(correction,Vector3.ZERO) * pose
+		if view.mesh == null:
+			model.free()
+			return
+		var result := ArrayMesh.new()
+		for surface in range(view.mesh.get_surface_count()):
+			var tool := SurfaceTool.new()
+			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tool.append_from(view.mesh,surface,corrected)
+			tool.set_material(view.get_active_material(surface))
+			tool.commit(result)
+		model.free()
+		if result.get_surface_count() == 0:
+			return
+		_stool_mesh = result
+	var box := _stool_mesh.get_aabb()
+	if not box.size.is_finite() or box.size[box.size.min_axis_index()] <= .00001:
+		return
+	var ratios := Vector3(.55,.78,.55)/box.size
+	var factor := minf(ratios.x,minf(ratios.y,ratios.z))
+	var fitted_size := box.size*factor
+	if fitted_size.y < .57 or minf(fitted_size.x,fitted_size.z) < .28:
+		return
+	var at := Vector3(-3.4,0,-6.42)
+	var anchor := box.get_center()
+	anchor.y = box.position.y
+	var stool := MeshInstance3D.new()
+	stool.name = "BakedRepairStool"
+	stool.mesh = _stool_mesh
+	stool.transform = Transform3D(Basis.from_scale(Vector3.ONE*factor),at-anchor*factor)
+	stool.set_meta("anubis_dressing_asset","stool-v1")
+	add_child(stool)
+	var bounds: AABB = stool.transform * stool.mesh.get_aabb()
+	var body := StaticBody3D.new()
+	body.name = "BakedRepairStoolCollision"
+	body.position = bounds.get_center()
+	var shape := BoxShape3D.new()
+	shape.size = bounds.size
 	var collider := CollisionShape3D.new()
 	collider.shape = shape
 	body.add_child(collider)
