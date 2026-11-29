@@ -1,0 +1,55 @@
+{
+  "partial": false,
+  "rows": [
+    {
+      "candidate": "material.anodized-bronze-aluminum.v1",
+      "manifest_sha256": "b622bcac97edfae82fa3180d1af89fe49ec922b1aa4a3fa7b092a28b1c6bc868",
+      "signature": "1a875e73978a9f7bccc7bef6292c70e70d42460835d805cf730c0156c694523e",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.anodized-bronze-aluminum.v2",
+      "manifest_sha256": "62d34cc0a61784a40256a89d57e625197090df3f9a61065e5533759da6f2f21b",
+      "signature": "03ffbdf346f21642acddfe9870f887a1185e88ff5b42ac3c2671091796b62499",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.honed-light-limestone.v1",
+      "manifest_sha256": "b6c21c849f78a2bca24eff363af56c6d1630a7e916569bd06684ca2b28a5595d",
+      "signature": "b0c78b0f53cf11b5ceb369dedb8b590df8f270a71aac79494eca116abbd62ed6",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.honed-light-limestone.v2",
+      "manifest_sha256": "c255d797dccc4968d00f02e5bf553bc3f6dfca791bb6ec06235bd851e9b21625",
+      "signature": "e22b75e765d1b744f3f5bec59dd1f912f5ff7e6bb894b6f4f1e24f57ee05a0c0",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.low-iron-fritted-glass.v1",
+      "manifest_sha256": "52c637cd1d69810dd502793fc163d4256ab8ac3d13897f5bbc4cce9417b56ac0",
+      "signature": "724a0222b00b02823b983b4ad2b22dd59f649db22261c050caea67ec41577ff2",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.low-iron-fritted-glass.v2",
+      "manifest_sha256": "bb4ad3f94f1a61f43d082eaac1ff58fdaa7d7833bba230f46b51137a12960c09",
+      "signature": "676ed9c7d3724fafdcbd9373d3fd4d9b02a25935c1c9c5b227df896eeef1fca8",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.ribbed-architectural-concrete.v1",
+      "manifest_sha256": "0db15fc326daf2702d89cce6c5b9ab70a393d757f652229633c4bd443cc4ac36",
+      "signature": "c599d84876b142ed041bb44cb2fbc001b2967a30c13504b677915aa845b52b4b",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.ribbed-architectural-concrete.v2",
+      "manifest_sha256": "71eefc9cba011e1c7411120b0883bc202c36062a62d91d1e97aa409584b2f528",
+      "signature": "4ee2bf14aec26b7d628977833edf0005a5fdcc20dd25cf449f993f1fd90eb9c3",
+      "status": "review-required"
+    }
+  ],
+  "size": 1024,
+  "status": "unapproved"
+}

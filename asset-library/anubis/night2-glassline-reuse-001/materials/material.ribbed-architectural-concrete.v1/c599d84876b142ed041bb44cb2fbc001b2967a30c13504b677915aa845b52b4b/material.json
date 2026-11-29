@@ -1,0 +1,93 @@
+{
+  "candidate": "material.ribbed-architectural-concrete.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "071b61356da071c1e6e29355543a60c3899061af050df56ee84f5a9782fe543a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "a35fdb089969ba5fa291684cd90d7a9ef2b9ebc917cd66a09d5fbc00d77dd656",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "94ec487e65bf5b34fec8a5c5009539daa226f8a61d288ace988dc1bd404d5432",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "d59c57a2d6f00ad8f4d3ad2b0282e30e00a3c3fbfc3860b34b26cf9130f01a9f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "c757dfc9d41e5a453973d08cb9b6a4e7e454af94064fba211bb64eaa5c6e6796",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "459474666d91bef739b9a8dbaeb54aad11e60266eaf68aae3a6993e9364af7c4",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.82,
+      0,
+      1,
+      1.6
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "4a9a9e1c0d53c4ee8ae4415db445859ed318cdf709befa6307f65ea4a5e8b902",
+      "kind": "ribbed-architectural-concrete",
+      "metadata": "fd39a6767f67a1444b0a0e434962c1bae1b2ef225dc6df99d754d9c189a921b0"
+    }
+  },
+  "signature": "c599d84876b142ed041bb44cb2fbc001b2967a30c13504b677915aa845b52b4b",
+  "status": "unapproved"
+}

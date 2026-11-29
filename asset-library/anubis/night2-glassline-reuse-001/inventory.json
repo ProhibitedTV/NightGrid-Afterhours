@@ -1,0 +1,1500 @@
+{
+  "schema": 1,
+  "batch": "night2-glassline-reuse-001",
+  "status": "technical-intake-not-final-art-approval",
+  "candidate_count": 46,
+  "versions": [
+    {
+      "candidate": "night2-glassline.atrium-pendant-luminaire.v1",
+      "signature": "2c7b3e55936473c2ff3110515ec452437cbb9be6cdf94e3aae39bab24b3f4c1f",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v1/2c7b3e55936473c2ff3110515ec452437cbb9be6cdf94e3aae39bab24b3f4c1f",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.atrium-pendant-luminaire.v2",
+      "signature": "d6ecffd30f695966569819ebbf214581dca54e494df66551ff73968ac04c0d4b",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v2/d6ecffd30f695966569819ebbf214581dca54e494df66551ff73968ac04c0d4b",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.atrium-sculptural-planter.v1",
+      "signature": "4dfaaa9b1bf4f422734b4745af32bd69dccc7abe61aa38b8db8bb55373b7a6f4",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v1/4dfaaa9b1bf4f422734b4745af32bd69dccc7abe61aa38b8db8bb55373b7a6f4",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.atrium-sculptural-planter.v2",
+      "signature": "56d269baedf4480acdc6e5431a295c8b1c61288b4cb714e6a66b7efe204baf03",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v2/56d269baedf4480acdc6e5431a295c8b1c61288b4cb714e6a66b7efe204baf03",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.conference-table-power-pod.v1",
+      "signature": "5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.conference-table-power-pod.v1/5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.conference-table-power-pod.v2",
+      "signature": "0c274cd93edfc93665549acbd33a0b0883e846f3ed66595130c6439dc9ef558e",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.conference-table-power-pod.v2/0c274cd93edfc93665549acbd33a0b0883e846f3ed66595130c6439dc9ef558e",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.conference-video-bar.v1",
+      "signature": "b0e2497125c2af32db8033df46be274df43ee9477e0dcb1ea54a2429d544ff18",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.conference-video-bar.v1/b0e2497125c2af32db8033df46be274df43ee9477e0dcb1ea54a2429d544ff18",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.conference-video-bar.v2",
+      "signature": "f41c0a552ec5e62a98c7b4cab50e0d9fc9a123771078b00551979bf28e3f0fb4",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.conference-video-bar.v2/f41c0a552ec5e62a98c7b4cab50e0d9fc9a123771078b00551979bf28e3f0fb4",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.corporate-visitor-lanyard.v1",
+      "signature": "7657771b691f74e2fb014ec97f9b1bda62b14d49cbcdcaa36783548e93f88db8",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v1/7657771b691f74e2fb014ec97f9b1bda62b14d49cbcdcaa36783548e93f88db8",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.corporate-visitor-lanyard.v2",
+      "signature": "4f55e30825a4aa4516695151b57fe150773371be151da94b0d3cfc12784800ad",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v2/4f55e30825a4aa4516695151b57fe150773371be151da94b0d3cfc12784800ad",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.executive-desk-organizer.v1",
+      "signature": "d6e6e58b852b5eef390aa6ae387a302caa36c8dfe36a43ac2af7ebb024ee959e",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.executive-desk-organizer.v1/d6e6e58b852b5eef390aa6ae387a302caa36c8dfe36a43ac2af7ebb024ee959e",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.executive-desk-organizer.v2",
+      "signature": "21bfd334fe1bbf231f50e1a314cebdbe88ed2262ce14f0b122fc597b581cb978",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.executive-desk-organizer.v2/21bfd334fe1bbf231f50e1a314cebdbe88ed2262ce14f0b122fc597b581cb978",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.executive-sideboard.v1",
+      "signature": "72211e447cce4b82790d2d7fc13f6e9c6ab53872b78ef0bbfd0dfaf48866d416",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.executive-sideboard.v1/72211e447cce4b82790d2d7fc13f6e9c6ab53872b78ef0bbfd0dfaf48866d416",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.executive-sideboard.v2",
+      "signature": "edd5b5d0cb19750d327ffa7dbf83f651573d4ec27449f7d8ef4d7d2bd65b8e59",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.executive-sideboard.v2/edd5b5d0cb19750d327ffa7dbf83f651573d4ec27449f7d8ef4d7d2bd65b8e59",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.facade-maintenance-anchor.v1",
+      "signature": "0cfa98a5f8ace0334ee42c9320da8de729bf68969c71e19d68cdc2e77ce28693",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v1/0cfa98a5f8ace0334ee42c9320da8de729bf68969c71e19d68cdc2e77ce28693",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.facade-maintenance-anchor.v2",
+      "signature": "427b49b7a8c9a1b5fd443e52d524f1528f5785f4643f2752af3ce04adedd2288",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v2/427b49b7a8c9a1b5fd443e52d524f1528f5785f4643f2752af3ce04adedd2288",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.fire-door-magnetic-holder.v1",
+      "signature": "8c7c1ef0940b47dee492ebf4f46af4233862db42879dba4d1bf74800f19fbcca",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v1/8c7c1ef0940b47dee492ebf4f46af4233862db42879dba4d1bf74800f19fbcca",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.fire-door-magnetic-holder.v2",
+      "signature": "22ea2db788319fa8e2228edb9a063700955549b6c2966e288fa21b0b749abea0",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v2/22ea2db788319fa8e2228edb9a063700955549b6c2966e288fa21b0b749abea0",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.glass-balustrade-clamp.v1",
+      "signature": "90fe8ecd035061b4cfab6232579af8762cab782ad47e1eeb4358afdf672d5b55",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v1/90fe8ecd035061b4cfab6232579af8762cab782ad47e1eeb4358afdf672d5b55",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.glass-balustrade-clamp.v2",
+      "signature": "7f17b409ecf9a8b1dc9f145239a49cfe172d0bb2abbf1b5ef287c6b8ce43e732",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v2/7f17b409ecf9a8b1dc9f145239a49cfe172d0bb2abbf1b5ef287c6b8ce43e732",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.janitorial-supply-cabinet.v1",
+      "signature": "80148af5b56c9caa2820544d29e638750d490edce491f587889e1e0c6016ab08",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v1/80148af5b56c9caa2820544d29e638750d490edce491f587889e1e0c6016ab08",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.janitorial-supply-cabinet.v2",
+      "signature": "e7e258e5c118b5c1e1ab93ee6982211ebd0c2a0358b876a61d30287d868e98fa",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v2/e7e258e5c118b5c1e1ab93ee6982211ebd0c2a0358b876a61d30287d868e98fa",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.lobby-directory-stand.v1",
+      "signature": "03626ca7f03784ec7d57edca3dbc50f522625bab1590f67e532af21a80576286",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.lobby-directory-stand.v1/03626ca7f03784ec7d57edca3dbc50f522625bab1590f67e532af21a80576286",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.lobby-directory-stand.v2",
+      "signature": "1f22f182ff725fd569126179e3de397f44751975da703448f2658935c1fd6762",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.lobby-directory-stand.v2/1f22f182ff725fd569126179e3de397f44751975da703448f2658935c1fd6762",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.meeting-room-booking-display.v1",
+      "signature": "564cd94693c15d2facf17bc05b3dbf29ac19ceed026c2af4226bf07026020d30",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v1/564cd94693c15d2facf17bc05b3dbf29ac19ceed026c2af4226bf07026020d30",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.meeting-room-booking-display.v2",
+      "signature": "195a507d907fdc5141cc95ed98d1725227d7a6b94c1217ea9b30a38ecb53d38a",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v2/195a507d907fdc5141cc95ed98d1725227d7a6b94c1217ea9b30a38ecb53d38a",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.office-privacy-phone-booth.v1",
+      "signature": "4ca62a1a563e3237354ae81075dc03e90eb0cc8bff17aea0a765ad2713d41a00",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v1/4ca62a1a563e3237354ae81075dc03e90eb0cc8bff17aea0a765ad2713d41a00",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.office-privacy-phone-booth.v2",
+      "signature": "687cceff5b13071c665b11a3a8d35b0ae3333cc70227462839c120aea1a13939",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v2/687cceff5b13071c665b11a3a8d35b0ae3333cc70227462839c120aea1a13939",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.plaza-fountain-nozzle.v1",
+      "signature": "be6576a268a0145cef0693d7c0bd2d8a8bcb0c2a0301b11de3c0a6e487a4f9da",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v1/be6576a268a0145cef0693d7c0bd2d8a8bcb0c2a0301b11de3c0a6e487a4f9da",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.plaza-fountain-nozzle.v2",
+      "signature": "661a78d49b4c3617084522c89355d98682eaddcabe6781af595023eef3d2ebb1",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v2/661a78d49b4c3617084522c89355d98682eaddcabe6781af595023eef3d2ebb1",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.plaza-in-ground-light.v1",
+      "signature": "789e46cb0b1a018a8d47eabd1dbaff437a2b12af685f04af13042cb387fdcfd8",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v1/789e46cb0b1a018a8d47eabd1dbaff437a2b12af685f04af13042cb387fdcfd8",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.plaza-in-ground-light.v2",
+      "signature": "cc0f46f0cde419e1ca82eea7f9b456a0022f8f5f17cf9f8d0caa1ca19643eb61",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v2/cc0f46f0cde419e1ca82eea7f9b456a0022f8f5f17cf9f8d0caa1ca19643eb61",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.recessed-floor-drain.v1",
+      "signature": "9c72787d4392466a96f4c9ba2131207a35cd3f629a3299403083a25990c7da88",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.recessed-floor-drain.v1/9c72787d4392466a96f4c9ba2131207a35cd3f629a3299403083a25990c7da88",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.recessed-floor-drain.v2",
+      "signature": "65aab2c806900dff2ae3dd97228258af6749337440b9fac733f1771947b7b370",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.recessed-floor-drain.v2/65aab2c806900dff2ae3dd97228258af6749337440b9fac733f1771947b7b370",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.rooftop-cooling-tower.v1",
+      "signature": "d9fb356dce1f92dec56ee12ddc0c1e1b7bb914c66b695ebde1b783479a192557",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v1/d9fb356dce1f92dec56ee12ddc0c1e1b7bb914c66b695ebde1b783479a192557",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.rooftop-cooling-tower.v2",
+      "signature": "99a0a5ef55292cee88e5c1c5ca7d463ebf2a1744aafb4331159e47e71280b7a9",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v2/99a0a5ef55292cee88e5c1c5ca7d463ebf2a1744aafb4331159e47e71280b7a9",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.security-bag-inspection-table.v1",
+      "signature": "0fec51e0aee2738b8c90c540d0b387ea5e651776e4b1a892d196677126c9ef9e",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v1/0fec51e0aee2738b8c90c540d0b387ea5e651776e4b1a892d196677126c9ef9e",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-glassline.security-bag-inspection-table.v2",
+      "signature": "59ac7abe4f01d311bc6db18ccaed7cf0345be97fbdfa4d55b4933b77ad075e9a",
+      "kind": "meshes",
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v2/59ac7abe4f01d311bc6db18ccaed7cf0345be97fbdfa4d55b4933b77ad075e9a",
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.anodized-bronze-aluminum.v1",
+      "signature": "1a875e73978a9f7bccc7bef6292c70e70d42460835d805cf730c0156c694523e",
+      "kind": "materials",
+      "path": "materials/material.anodized-bronze-aluminum.v1/1a875e73978a9f7bccc7bef6292c70e70d42460835d805cf730c0156c694523e",
+      "report": "evidence/29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.anodized-bronze-aluminum.v2",
+      "signature": "03ffbdf346f21642acddfe9870f887a1185e88ff5b42ac3c2671091796b62499",
+      "kind": "materials",
+      "path": "materials/material.anodized-bronze-aluminum.v2/03ffbdf346f21642acddfe9870f887a1185e88ff5b42ac3c2671091796b62499",
+      "report": "evidence/29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.honed-light-limestone.v1",
+      "signature": "b0c78b0f53cf11b5ceb369dedb8b590df8f270a71aac79494eca116abbd62ed6",
+      "kind": "materials",
+      "path": "materials/material.honed-light-limestone.v1/b0c78b0f53cf11b5ceb369dedb8b590df8f270a71aac79494eca116abbd62ed6",
+      "report": "evidence/29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.honed-light-limestone.v2",
+      "signature": "e22b75e765d1b744f3f5bec59dd1f912f5ff7e6bb894b6f4f1e24f57ee05a0c0",
+      "kind": "materials",
+      "path": "materials/material.honed-light-limestone.v2/e22b75e765d1b744f3f5bec59dd1f912f5ff7e6bb894b6f4f1e24f57ee05a0c0",
+      "report": "evidence/29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.low-iron-fritted-glass.v1",
+      "signature": "724a0222b00b02823b983b4ad2b22dd59f649db22261c050caea67ec41577ff2",
+      "kind": "materials",
+      "path": "materials/material.low-iron-fritted-glass.v1/724a0222b00b02823b983b4ad2b22dd59f649db22261c050caea67ec41577ff2",
+      "report": "evidence/29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.low-iron-fritted-glass.v2",
+      "signature": "676ed9c7d3724fafdcbd9373d3fd4d9b02a25935c1c9c5b227df896eeef1fca8",
+      "kind": "materials",
+      "path": "materials/material.low-iron-fritted-glass.v2/676ed9c7d3724fafdcbd9373d3fd4d9b02a25935c1c9c5b227df896eeef1fca8",
+      "report": "evidence/29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.ribbed-architectural-concrete.v1",
+      "signature": "c599d84876b142ed041bb44cb2fbc001b2967a30c13504b677915aa845b52b4b",
+      "kind": "materials",
+      "path": "materials/material.ribbed-architectural-concrete.v1/c599d84876b142ed041bb44cb2fbc001b2967a30c13504b677915aa845b52b4b",
+      "report": "evidence/29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.ribbed-architectural-concrete.v2",
+      "signature": "4ee2bf14aec26b7d628977833edf0005a5fdcc20dd25cf449f993f1fd90eb9c3",
+      "kind": "materials",
+      "path": "materials/material.ribbed-architectural-concrete.v2/4ee2bf14aec26b7d628977833edf0005a5fdcc20dd25cf449f993f1fd90eb9c3",
+      "report": "evidence/29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559.json",
+      "status": "technical-pass-art-review-pending"
+    }
+  ],
+  "skipped": [],
+  "bytes": 211949661,
+  "files": [
+    {
+      "path": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json",
+      "sha256": "0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470",
+      "bytes": 42403
+    },
+    {
+      "path": "evidence/29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559.json",
+      "sha256": "29415cf94412780229f58abb271aa266eb4c8d94d81ecf731fea6a1d8dfbe559",
+      "bytes": 2369
+    },
+    {
+      "path": "materials/material.anodized-bronze-aluminum.v1/1a875e73978a9f7bccc7bef6292c70e70d42460835d805cf730c0156c694523e/basecolor.png",
+      "sha256": "f24ce58919a297421778c52ca39bf8f4051b3c88ee74c0581680171353c66ede",
+      "bytes": 852679
+    },
+    {
+      "path": "materials/material.anodized-bronze-aluminum.v1/1a875e73978a9f7bccc7bef6292c70e70d42460835d805cf730c0156c694523e/material.json",
+      "sha256": "b622bcac97edfae82fa3180d1af89fe49ec922b1aa4a3fa7b092a28b1c6bc868",
+      "bytes": 2400
+    },
+    {
+      "path": "materials/material.anodized-bronze-aluminum.v1/1a875e73978a9f7bccc7bef6292c70e70d42460835d805cf730c0156c694523e/normal.png",
+      "sha256": "df38f6ba716c6e3a8c85096489f9572fe3883b063401e8bff77c15440d07f6ba",
+      "bytes": 457017
+    },
+    {
+      "path": "materials/material.anodized-bronze-aluminum.v1/1a875e73978a9f7bccc7bef6292c70e70d42460835d805cf730c0156c694523e/orm.png",
+      "sha256": "28894498cedcef91aa3c6251983f9c390c9dbf8d2ef147309cbe46480c7b405d",
+      "bytes": 201612
+    },
+    {
+      "path": "materials/material.anodized-bronze-aluminum.v2/03ffbdf346f21642acddfe9870f887a1185e88ff5b42ac3c2671091796b62499/basecolor.png",
+      "sha256": "045d86ee59fb1f47f42f6d3a1cec3d22a47d232795f6cfef57ef36e0309644bb",
+      "bytes": 1177508
+    },
+    {
+      "path": "materials/material.anodized-bronze-aluminum.v2/03ffbdf346f21642acddfe9870f887a1185e88ff5b42ac3c2671091796b62499/material.json",
+      "sha256": "62d34cc0a61784a40256a89d57e625197090df3f9a61065e5533759da6f2f21b",
+      "bytes": 2400
+    },
+    {
+      "path": "materials/material.anodized-bronze-aluminum.v2/03ffbdf346f21642acddfe9870f887a1185e88ff5b42ac3c2671091796b62499/normal.png",
+      "sha256": "5842e5e7a5f9e0cb8d0be682fae9037e11f888dfb9d284c40d75bef4e4bdd700",
+      "bytes": 474206
+    },
+    {
+      "path": "materials/material.anodized-bronze-aluminum.v2/03ffbdf346f21642acddfe9870f887a1185e88ff5b42ac3c2671091796b62499/orm.png",
+      "sha256": "fd62134f4df022dc02691c72bffaf9248249b38cb61f514bc0f583c7f7cc6234",
+      "bytes": 247853
+    },
+    {
+      "path": "materials/material.honed-light-limestone.v1/b0c78b0f53cf11b5ceb369dedb8b590df8f270a71aac79494eca116abbd62ed6/basecolor.png",
+      "sha256": "43012759ef06146d49712ffa212c84a9a1a8585badf13e7ba19378f8b6b3ef60",
+      "bytes": 1133331
+    },
+    {
+      "path": "materials/material.honed-light-limestone.v1/b0c78b0f53cf11b5ceb369dedb8b590df8f270a71aac79494eca116abbd62ed6/material.json",
+      "sha256": "b6c21c849f78a2bca24eff363af56c6d1630a7e916569bd06684ca2b28a5595d",
+      "bytes": 2394
+    },
+    {
+      "path": "materials/material.honed-light-limestone.v1/b0c78b0f53cf11b5ceb369dedb8b590df8f270a71aac79494eca116abbd62ed6/normal.png",
+      "sha256": "70ee600a55ff31189acfdc976f59100c9784e29b6efc18b2be39f744fa0a6c41",
+      "bytes": 752846
+    },
+    {
+      "path": "materials/material.honed-light-limestone.v1/b0c78b0f53cf11b5ceb369dedb8b590df8f270a71aac79494eca116abbd62ed6/orm.png",
+      "sha256": "229215ba829884bb66d74281e4a8e48646e2363e2e58a7c45afbb27bed365c19",
+      "bytes": 301945
+    },
+    {
+      "path": "materials/material.honed-light-limestone.v2/e22b75e765d1b744f3f5bec59dd1f912f5ff7e6bb894b6f4f1e24f57ee05a0c0/basecolor.png",
+      "sha256": "c33a084cd58217aceea5b7767b3a22fdc087ff1598dce38906d9d9fff8c7aac6",
+      "bytes": 1128940
+    },
+    {
+      "path": "materials/material.honed-light-limestone.v2/e22b75e765d1b744f3f5bec59dd1f912f5ff7e6bb894b6f4f1e24f57ee05a0c0/material.json",
+      "sha256": "c255d797dccc4968d00f02e5bf553bc3f6dfca791bb6ec06235bd851e9b21625",
+      "bytes": 2394
+    },
+    {
+      "path": "materials/material.honed-light-limestone.v2/e22b75e765d1b744f3f5bec59dd1f912f5ff7e6bb894b6f4f1e24f57ee05a0c0/normal.png",
+      "sha256": "129cd5623990aae28136dcec5ad8feeca6522405ebc672e949215a7eb40dd687",
+      "bytes": 745747
+    },
+    {
+      "path": "materials/material.honed-light-limestone.v2/e22b75e765d1b744f3f5bec59dd1f912f5ff7e6bb894b6f4f1e24f57ee05a0c0/orm.png",
+      "sha256": "55f5380a2a98459b084e948c141f64b7e26793d9b2702869bc411b8c73fcc2db",
+      "bytes": 319684
+    },
+    {
+      "path": "materials/material.low-iron-fritted-glass.v1/724a0222b00b02823b983b4ad2b22dd59f649db22261c050caea67ec41577ff2/basecolor.png",
+      "sha256": "9aeffb1525d026962c344c328a5a0b6b92139caca7073bfc59b1c3d80fcafe82",
+      "bytes": 928482
+    },
+    {
+      "path": "materials/material.low-iron-fritted-glass.v1/724a0222b00b02823b983b4ad2b22dd59f649db22261c050caea67ec41577ff2/material.json",
+      "sha256": "52c637cd1d69810dd502793fc163d4256ab8ac3d13897f5bbc4cce9417b56ac0",
+      "bytes": 2397
+    },
+    {
+      "path": "materials/material.low-iron-fritted-glass.v1/724a0222b00b02823b983b4ad2b22dd59f649db22261c050caea67ec41577ff2/normal.png",
+      "sha256": "7f515313644534035ebf6247ac8965d50a4625087226f29c0681d97563c71b0d",
+      "bytes": 417766
+    },
+    {
+      "path": "materials/material.low-iron-fritted-glass.v1/724a0222b00b02823b983b4ad2b22dd59f649db22261c050caea67ec41577ff2/orm.png",
+      "sha256": "29d03a86da709225f637229e9f07b51a4df71d9e7360ae22b90fc19d35f47d3c",
+      "bytes": 222838
+    },
+    {
+      "path": "materials/material.low-iron-fritted-glass.v2/676ed9c7d3724fafdcbd9373d3fd4d9b02a25935c1c9c5b227df896eeef1fca8/basecolor.png",
+      "sha256": "5f62cfb1bfb5829912b9910aa44b6661b5034aee5083cf80528ba79f22ae0ca0",
+      "bytes": 842536
+    },
+    {
+      "path": "materials/material.low-iron-fritted-glass.v2/676ed9c7d3724fafdcbd9373d3fd4d9b02a25935c1c9c5b227df896eeef1fca8/material.json",
+      "sha256": "bb4ad3f94f1a61f43d082eaac1ff58fdaa7d7833bba230f46b51137a12960c09",
+      "bytes": 2397
+    },
+    {
+      "path": "materials/material.low-iron-fritted-glass.v2/676ed9c7d3724fafdcbd9373d3fd4d9b02a25935c1c9c5b227df896eeef1fca8/normal.png",
+      "sha256": "c91df1d891d556f5d53a1a86ca34c05f2e0e79f54b1d1fc9bc1f89af639c72c0",
+      "bytes": 412955
+    },
+    {
+      "path": "materials/material.low-iron-fritted-glass.v2/676ed9c7d3724fafdcbd9373d3fd4d9b02a25935c1c9c5b227df896eeef1fca8/orm.png",
+      "sha256": "ec34dfb85bdd731e8017d0ad0446fcf2c1678006eeed48f2447b44745f9e6112",
+      "bytes": 168646
+    },
+    {
+      "path": "materials/material.ribbed-architectural-concrete.v1/c599d84876b142ed041bb44cb2fbc001b2967a30c13504b677915aa845b52b4b/basecolor.png",
+      "sha256": "a35fdb089969ba5fa291684cd90d7a9ef2b9ebc917cd66a09d5fbc00d77dd656",
+      "bytes": 1236988
+    },
+    {
+      "path": "materials/material.ribbed-architectural-concrete.v1/c599d84876b142ed041bb44cb2fbc001b2967a30c13504b677915aa845b52b4b/material.json",
+      "sha256": "0db15fc326daf2702d89cce6c5b9ab70a393d757f652229633c4bd443cc4ac36",
+      "bytes": 2410
+    },
+    {
+      "path": "materials/material.ribbed-architectural-concrete.v1/c599d84876b142ed041bb44cb2fbc001b2967a30c13504b677915aa845b52b4b/normal.png",
+      "sha256": "d59c57a2d6f00ad8f4d3ad2b0282e30e00a3c3fbfc3860b34b26cf9130f01a9f",
+      "bytes": 1047740
+    },
+    {
+      "path": "materials/material.ribbed-architectural-concrete.v1/c599d84876b142ed041bb44cb2fbc001b2967a30c13504b677915aa845b52b4b/orm.png",
+      "sha256": "c757dfc9d41e5a453973d08cb9b6a4e7e454af94064fba211bb64eaa5c6e6796",
+      "bytes": 289295
+    },
+    {
+      "path": "materials/material.ribbed-architectural-concrete.v2/4ee2bf14aec26b7d628977833edf0005a5fdcc20dd25cf449f993f1fd90eb9c3/basecolor.png",
+      "sha256": "0402870cab92760363a8dfcc472bc869fcd1fa0b8a33b604b98343d7ecb41f15",
+      "bytes": 1076942
+    },
+    {
+      "path": "materials/material.ribbed-architectural-concrete.v2/4ee2bf14aec26b7d628977833edf0005a5fdcc20dd25cf449f993f1fd90eb9c3/material.json",
+      "sha256": "71eefc9cba011e1c7411120b0883bc202c36062a62d91d1e97aa409584b2f528",
+      "bytes": 2410
+    },
+    {
+      "path": "materials/material.ribbed-architectural-concrete.v2/4ee2bf14aec26b7d628977833edf0005a5fdcc20dd25cf449f993f1fd90eb9c3/normal.png",
+      "sha256": "8d5f0108acd961afa2d904f7e7cdbd5f2c5b7308470d40c9b9a736dbf9a52c30",
+      "bytes": 923116
+    },
+    {
+      "path": "materials/material.ribbed-architectural-concrete.v2/4ee2bf14aec26b7d628977833edf0005a5fdcc20dd25cf449f993f1fd90eb9c3/orm.png",
+      "sha256": "d7b9cec32a89d8bb89dace1e20b3b6f115f515f28124dc5c0c13c1c8240aa8e7",
+      "bytes": 230123
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v1/2c7b3e55936473c2ff3110515ec452437cbb9be6cdf94e3aae39bab24b3f4c1f/collision.glb",
+      "sha256": "726fdbc7a8f317334bf743f3eea57d9df869d1c20ef97cb10650703c2fcd891d",
+      "bytes": 7756
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v1/2c7b3e55936473c2ff3110515ec452437cbb9be6cdf94e3aae39bab24b3f4c1f/lod0.glb",
+      "sha256": "ef8ccb1eec354ddcd39307146b39fbd2f2b8ac9281193750b47b2da980591444",
+      "bytes": 3621168
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v1/2c7b3e55936473c2ff3110515ec452437cbb9be6cdf94e3aae39bab24b3f4c1f/lod1.glb",
+      "sha256": "abb88d3c9dbfe72e2c440d8c92c8e99f8174a63697c22b1a99c62f11b6fcca26",
+      "bytes": 1389768
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v1/2c7b3e55936473c2ff3110515ec452437cbb9be6cdf94e3aae39bab24b3f4c1f/lod2.glb",
+      "sha256": "f7dfd153288b7838e2c7fb70c6b1d6898a0e5ef2a33cb701ce1eaf3a80dd2b1e",
+      "bytes": 436604
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v1/2c7b3e55936473c2ff3110515ec452437cbb9be6cdf94e3aae39bab24b3f4c1f/refinement.json",
+      "sha256": "3ce9b240578105d724df1337569916c8c790720de3386ad9ede9da9fef900270",
+      "bytes": 5568
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v2/d6ecffd30f695966569819ebbf214581dca54e494df66551ff73968ac04c0d4b/collision.glb",
+      "sha256": "8c7e5054ada6a564a7e501d0215c4a60727c42d8bab419a720c1da8a0a400bd6",
+      "bytes": 11188
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v2/d6ecffd30f695966569819ebbf214581dca54e494df66551ff73968ac04c0d4b/lod0.glb",
+      "sha256": "6b5a4706223f0f1c469ec165a471ae047092dde836a6922b528fe1c9c555909a",
+      "bytes": 3555716
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v2/d6ecffd30f695966569819ebbf214581dca54e494df66551ff73968ac04c0d4b/lod1.glb",
+      "sha256": "b0f69a78db2aaea94b1ea317d08959ca2228e358fbb4147387dd025163819b3a",
+      "bytes": 1367276
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v2/d6ecffd30f695966569819ebbf214581dca54e494df66551ff73968ac04c0d4b/lod2.glb",
+      "sha256": "f2d7387e9b06c0c92716265bd75dd5bbe909c6c3bf68f5e3820c2a6c01ad49da",
+      "bytes": 435568
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-pendant-luminaire.v2/d6ecffd30f695966569819ebbf214581dca54e494df66551ff73968ac04c0d4b/refinement.json",
+      "sha256": "428197e90310c0f1525b517851e8879e88a8eb74d3e3eb309ac4e266923f9aac",
+      "bytes": 5579
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v1/4dfaaa9b1bf4f422734b4745af32bd69dccc7abe61aa38b8db8bb55373b7a6f4/collision.glb",
+      "sha256": "c3434039611ddfc5bf7fdaa042d4490acd292e6b73998a7bdb79df17e0e43e3d",
+      "bytes": 7596
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v1/4dfaaa9b1bf4f422734b4745af32bd69dccc7abe61aa38b8db8bb55373b7a6f4/lod0.glb",
+      "sha256": "9cb3058d4ce1de74665e77f84d36190f92a36d49bd67bc9d8ed05263136d3255",
+      "bytes": 3598064
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v1/4dfaaa9b1bf4f422734b4745af32bd69dccc7abe61aa38b8db8bb55373b7a6f4/lod1.glb",
+      "sha256": "7ca59ceb3db2cca5d0361e15e679d097f4a0ff0ef59f3360e0feb2b1d93b5493",
+      "bytes": 1304532
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v1/4dfaaa9b1bf4f422734b4745af32bd69dccc7abe61aa38b8db8bb55373b7a6f4/lod2.glb",
+      "sha256": "3188f0610f3baedf8f64a81dd0e414c13f7128f26923dbad8ac2e569c86d49ff",
+      "bytes": 410224
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v1/4dfaaa9b1bf4f422734b4745af32bd69dccc7abe61aa38b8db8bb55373b7a6f4/refinement.json",
+      "sha256": "a9bc8216b1caaeb6d7bd54febe1be973ba0070457552810b8358f211898c0333",
+      "bytes": 5565
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v2/56d269baedf4480acdc6e5431a295c8b1c61288b4cb714e6a66b7efe204baf03/collision.glb",
+      "sha256": "8d1ba53db854a0670ba3f22d7e2dd7805d51180e54baab11ca59de7825d5683d",
+      "bytes": 3540
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v2/56d269baedf4480acdc6e5431a295c8b1c61288b4cb714e6a66b7efe204baf03/lod0.glb",
+      "sha256": "28147643e3734c463fcff7fc152ec6ec175ac7cb89b10122d54e242ad68cb42a",
+      "bytes": 3124012
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v2/56d269baedf4480acdc6e5431a295c8b1c61288b4cb714e6a66b7efe204baf03/lod1.glb",
+      "sha256": "a7bcff8fb4f2c87cef617d9330ce685be778be6ea68f0736c22b573d50939a82",
+      "bytes": 1222628
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v2/56d269baedf4480acdc6e5431a295c8b1c61288b4cb714e6a66b7efe204baf03/lod2.glb",
+      "sha256": "0516ed9ef07dd3ef63d98b9c20f7f5b8b7d1745efecb689accd6eade37329b4c",
+      "bytes": 459516
+    },
+    {
+      "path": "meshes/night2-glassline.atrium-sculptural-planter.v2/56d269baedf4480acdc6e5431a295c8b1c61288b4cb714e6a66b7efe204baf03/refinement.json",
+      "sha256": "6a530e99eb84b6e154364684b71efb9b1d773fd8018881b584054cf62d6bcd81",
+      "bytes": 5578
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v1/5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5/collision.glb",
+      "sha256": "5ee8fc3a06b56d4f259fddbe56d9d0955018688ab8b6782923dad36f7801cb88",
+      "bytes": 8380
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v1/5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5/lod0.glb",
+      "sha256": "c8ecde6dbdc7e28e4a9a1824f7970f4ee7acef80b6b04e62209c5fde7d051b34",
+      "bytes": 3627372
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v1/5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5/lod1.glb",
+      "sha256": "0f5e3cde794413ebae60bedec2297cdd4aec37a3d74bb2fcf30973c02aa86cfd",
+      "bytes": 1287184
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v1/5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5/lod2.glb",
+      "sha256": "08c4430cf7a081dbbf68e2bef395fbb23014901bbe5658abf6872c1b6585c075",
+      "bytes": 376872
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v1/5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5/refinement.json",
+      "sha256": "83f0a1d7af7afff4521fb417523f8ea3e8f0a70290d20facc1c746cc7afb1eda",
+      "bytes": 5579
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v2/0c274cd93edfc93665549acbd33a0b0883e846f3ed66595130c6439dc9ef558e/collision.glb",
+      "sha256": "482fe0a27f45e278da07fd41074f6fa4051eb0179a4c2cd33f70de360d32bfbd",
+      "bytes": 8848
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v2/0c274cd93edfc93665549acbd33a0b0883e846f3ed66595130c6439dc9ef558e/lod0.glb",
+      "sha256": "8adec2922145a0e50645b07ab43a7b69b7356f70e6019a42b32b6644abc0acdb",
+      "bytes": 1923612
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v2/0c274cd93edfc93665549acbd33a0b0883e846f3ed66595130c6439dc9ef558e/lod1.glb",
+      "sha256": "464ff553ae22e3672708e17698b99be6611fb395740420353d166960cfa1e666",
+      "bytes": 1046176
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v2/0c274cd93edfc93665549acbd33a0b0883e846f3ed66595130c6439dc9ef558e/lod2.glb",
+      "sha256": "d9a1ba1c81c6c8a179306a6b040849abb60dc0683dc2f9584e92c9e680fe3294",
+      "bytes": 331984
+    },
+    {
+      "path": "meshes/night2-glassline.conference-table-power-pod.v2/0c274cd93edfc93665549acbd33a0b0883e846f3ed66595130c6439dc9ef558e/refinement.json",
+      "sha256": "f9d56b295a0ea2ca32b2d212ddea2b7b841ef2115034a6b9a3c3f002d3f6599f",
+      "bytes": 5563
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v1/b0e2497125c2af32db8033df46be274df43ee9477e0dcb1ea54a2429d544ff18/collision.glb",
+      "sha256": "9283b15b7d18cd5ff017ac86701233bfda79453d3de7c250b86d5d37327ec768",
+      "bytes": 13684
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v1/b0e2497125c2af32db8033df46be274df43ee9477e0dcb1ea54a2429d544ff18/lod0.glb",
+      "sha256": "3b93e9459e46cd503c3b1eef7c32cc7153836d4a7b3f416290edbbfdebf19a08",
+      "bytes": 3659712
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v1/b0e2497125c2af32db8033df46be274df43ee9477e0dcb1ea54a2429d544ff18/lod1.glb",
+      "sha256": "7dce139398e667c6feb289b9b59c6c3a0cdc0576ad110ae1aa0658115aa6af8d",
+      "bytes": 1359344
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v1/b0e2497125c2af32db8033df46be274df43ee9477e0dcb1ea54a2429d544ff18/lod2.glb",
+      "sha256": "7adb7657daa3d96ac899573c49f7419e9a7efea9f0d0b005f966def9bd9af6c9",
+      "bytes": 413228
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v1/b0e2497125c2af32db8033df46be274df43ee9477e0dcb1ea54a2429d544ff18/refinement.json",
+      "sha256": "21c9607622cf08d1439dba51848bfceac718c41944348e9c4c7206c1dc954507",
+      "bytes": 5570
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v2/f41c0a552ec5e62a98c7b4cab50e0d9fc9a123771078b00551979bf28e3f0fb4/collision.glb",
+      "sha256": "af28e45095a6f594756015b083b1bcfedd74e9811a96a6c1685c9063a2ed79e2",
+      "bytes": 7912
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v2/f41c0a552ec5e62a98c7b4cab50e0d9fc9a123771078b00551979bf28e3f0fb4/lod0.glb",
+      "sha256": "a83c982ac466da9b598b9eb6aa1f482cf66dbcde59635151cbce46d7a9e4fb3b",
+      "bytes": 3332812
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v2/f41c0a552ec5e62a98c7b4cab50e0d9fc9a123771078b00551979bf28e3f0fb4/lod1.glb",
+      "sha256": "441f3abdb8342bd5b57bfe542cbb9717ad871c32b626da45be0821d26fecc867",
+      "bytes": 1231616
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v2/f41c0a552ec5e62a98c7b4cab50e0d9fc9a123771078b00551979bf28e3f0fb4/lod2.glb",
+      "sha256": "880e710dba853dc56140c680d4f2ac01502feed2f7ff3f83dc75b2a48affa57c",
+      "bytes": 381016
+    },
+    {
+      "path": "meshes/night2-glassline.conference-video-bar.v2/f41c0a552ec5e62a98c7b4cab50e0d9fc9a123771078b00551979bf28e3f0fb4/refinement.json",
+      "sha256": "b6f39f5bdedca8cd6b2bd725224734d90d9dc3705d17e6b4abffa3af33a8d3fd",
+      "bytes": 5573
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v1/7657771b691f74e2fb014ec97f9b1bda62b14d49cbcdcaa36783548e93f88db8/collision.glb",
+      "sha256": "27973ce4ea53e850e87be225af009c28f718392cfe440c28879a7907705b5286",
+      "bytes": 7128
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v1/7657771b691f74e2fb014ec97f9b1bda62b14d49cbcdcaa36783548e93f88db8/lod0.glb",
+      "sha256": "a7bbd916773d803b63e858ab15e81ba2c707a4c246c7d31ef31524c64adbe13d",
+      "bytes": 2942936
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v1/7657771b691f74e2fb014ec97f9b1bda62b14d49cbcdcaa36783548e93f88db8/lod1.glb",
+      "sha256": "1e4bcc70331063b39c1642f9031de204d54f9983ef6735f5e821d5c77bdcca61",
+      "bytes": 1345248
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v1/7657771b691f74e2fb014ec97f9b1bda62b14d49cbcdcaa36783548e93f88db8/lod2.glb",
+      "sha256": "c2f552489d28ea29018eaf65e5fa1c19b468ccf839d51753c6088f9f616e93db",
+      "bytes": 394912
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v1/7657771b691f74e2fb014ec97f9b1bda62b14d49cbcdcaa36783548e93f88db8/refinement.json",
+      "sha256": "b9e8f88299adbce2fad87e00652338fd8d1590dcc75021b1e10e67ad6765f54f",
+      "bytes": 5580
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v2/4f55e30825a4aa4516695151b57fe150773371be151da94b0d3cfc12784800ad/collision.glb",
+      "sha256": "8cb6b6669ea3a23f9020f58f58002c711c68e57aad50ec0b5aa0f69445105552",
+      "bytes": 8688
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v2/4f55e30825a4aa4516695151b57fe150773371be151da94b0d3cfc12784800ad/lod0.glb",
+      "sha256": "444491b6ae8fcbe7b65f540ef908f40567d20be1e740958ec77444e53e1d166b",
+      "bytes": 3668472
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v2/4f55e30825a4aa4516695151b57fe150773371be151da94b0d3cfc12784800ad/lod1.glb",
+      "sha256": "6119be278d6501b7374b15e570682736ffde677b4569ea3b613c8776033bff49",
+      "bytes": 1389800
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v2/4f55e30825a4aa4516695151b57fe150773371be151da94b0d3cfc12784800ad/lod2.glb",
+      "sha256": "1ba77d322b93dcd53923794d301545cf1406e0c8c7969c31d818c03d3e041425",
+      "bytes": 442424
+    },
+    {
+      "path": "meshes/night2-glassline.corporate-visitor-lanyard.v2/4f55e30825a4aa4516695151b57fe150773371be151da94b0d3cfc12784800ad/refinement.json",
+      "sha256": "9a339345904c5919c682a7e47b4783f38c3cb129171496656bc397ce29f4f406",
+      "bytes": 5573
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v1/d6e6e58b852b5eef390aa6ae387a302caa36c8dfe36a43ac2af7ebb024ee959e/collision.glb",
+      "sha256": "5b92e5ceaa956123492efbe6813df43b014f895c9f094f5a4e8794f57148cec6",
+      "bytes": 8068
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v1/d6e6e58b852b5eef390aa6ae387a302caa36c8dfe36a43ac2af7ebb024ee959e/lod0.glb",
+      "sha256": "4e09966739609c24bce0b30ff9e9866bf20ab20be23c30d4dd4b721fffb5207a",
+      "bytes": 4075128
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v1/d6e6e58b852b5eef390aa6ae387a302caa36c8dfe36a43ac2af7ebb024ee959e/lod1.glb",
+      "sha256": "d4b19af126116dc7b46a1b9ff7bc5b51fd9c733560d62765678b612dc6c71575",
+      "bytes": 1448156
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v1/d6e6e58b852b5eef390aa6ae387a302caa36c8dfe36a43ac2af7ebb024ee959e/lod2.glb",
+      "sha256": "f28db9d8956afe093dba8b35385d6f27b6339592d98ab71b8c8bad99f030e1d8",
+      "bytes": 421804
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v1/d6e6e58b852b5eef390aa6ae387a302caa36c8dfe36a43ac2af7ebb024ee959e/refinement.json",
+      "sha256": "1cd5035b3cf62e21c2d1def4f4821bbd120aff6fa26045f55310df755febb4da",
+      "bytes": 5577
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v2/21bfd334fe1bbf231f50e1a314cebdbe88ed2262ce14f0b122fc597b581cb978/collision.glb",
+      "sha256": "d1c2342cc9cb09a005924750016b914abbce92995de13ab5a71ab33c3509ae62",
+      "bytes": 9312
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v2/21bfd334fe1bbf231f50e1a314cebdbe88ed2262ce14f0b122fc597b581cb978/lod0.glb",
+      "sha256": "4689a04cdfa762353da0e502d3a4b6f7c3c0544c20c0c8dd6a24fbee5b535a58",
+      "bytes": 3671000
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v2/21bfd334fe1bbf231f50e1a314cebdbe88ed2262ce14f0b122fc597b581cb978/lod1.glb",
+      "sha256": "d04b888beadf7cca4e4c9dbd430859eff0d5e6051f417e1a4b0789de503a3962",
+      "bytes": 1338976
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v2/21bfd334fe1bbf231f50e1a314cebdbe88ed2262ce14f0b122fc597b581cb978/lod2.glb",
+      "sha256": "734c382b317ba72fce7da806b1b329449f6b2c46e0567e5377a7fdf45d58c5f1",
+      "bytes": 397860
+    },
+    {
+      "path": "meshes/night2-glassline.executive-desk-organizer.v2/21bfd334fe1bbf231f50e1a314cebdbe88ed2262ce14f0b122fc597b581cb978/refinement.json",
+      "sha256": "abe200ef917ae4ab910f0941844e55497e08ba512cd4a643baa2204dbe529562",
+      "bytes": 5573
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v1/72211e447cce4b82790d2d7fc13f6e9c6ab53872b78ef0bbfd0dfaf48866d416/collision.glb",
+      "sha256": "061ad5df3970c01a764917ba607e138b46ac585d8d254c80a99766b7222cbc8e",
+      "bytes": 6508
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v1/72211e447cce4b82790d2d7fc13f6e9c6ab53872b78ef0bbfd0dfaf48866d416/lod0.glb",
+      "sha256": "3abaa039a75f3f55ef54ab390fbef6e7746c8b48506f5212695e6b30ab293121",
+      "bytes": 3441784
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v1/72211e447cce4b82790d2d7fc13f6e9c6ab53872b78ef0bbfd0dfaf48866d416/lod1.glb",
+      "sha256": "033531ae062d7237b15c68121f6fd98824157efa3350ee7f4a4725c0b644c10c",
+      "bytes": 1320140
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v1/72211e447cce4b82790d2d7fc13f6e9c6ab53872b78ef0bbfd0dfaf48866d416/lod2.glb",
+      "sha256": "67055e1db805a319d8b82d41689e766f09415c4f32f535d4f94c697a25af0dde",
+      "bytes": 401252
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v1/72211e447cce4b82790d2d7fc13f6e9c6ab53872b78ef0bbfd0dfaf48866d416/refinement.json",
+      "sha256": "c7444f6e205c4bd4bb68dc8c326b0d719716d1e76bb52a8eaf9c6d57e16d18fe",
+      "bytes": 5572
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v2/edd5b5d0cb19750d327ffa7dbf83f651573d4ec27449f7d8ef4d7d2bd65b8e59/collision.glb",
+      "sha256": "9e3fbf5ab1214b9b2ff67b2c73a5a3e50b2f1a36bc4452393bdc4e114e1d21fe",
+      "bytes": 6504
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v2/edd5b5d0cb19750d327ffa7dbf83f651573d4ec27449f7d8ef4d7d2bd65b8e59/lod0.glb",
+      "sha256": "fef6af95046639adb124d95330f7f9ccb4853a889bf561ceb62c9f7bd86fdb02",
+      "bytes": 3639572
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v2/edd5b5d0cb19750d327ffa7dbf83f651573d4ec27449f7d8ef4d7d2bd65b8e59/lod1.glb",
+      "sha256": "a1255b7551936b222c0fa4f2cd8eb8a4ee3a52d3daf88713466f29ff2355dadb",
+      "bytes": 1402332
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v2/edd5b5d0cb19750d327ffa7dbf83f651573d4ec27449f7d8ef4d7d2bd65b8e59/lod2.glb",
+      "sha256": "2e08b0f5a60f8dae8b7cf3c4d4727bb731b736bc27bb80c19630bb17141affca",
+      "bytes": 450152
+    },
+    {
+      "path": "meshes/night2-glassline.executive-sideboard.v2/edd5b5d0cb19750d327ffa7dbf83f651573d4ec27449f7d8ef4d7d2bd65b8e59/refinement.json",
+      "sha256": "9a1d46aac222e93604282725752c5a8472edf039fc408450ac0ad27a456a59d9",
+      "bytes": 5569
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v1/0cfa98a5f8ace0334ee42c9320da8de729bf68969c71e19d68cdc2e77ce28693/collision.glb",
+      "sha256": "0ca654f6034bfd2d8067a8596b8a3f71f1d120c9c399c1ce17e6eed414999797",
+      "bytes": 4320
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v1/0cfa98a5f8ace0334ee42c9320da8de729bf68969c71e19d68cdc2e77ce28693/lod0.glb",
+      "sha256": "7ae14b941029a6c9a9fefac13a4934e4441e9e84a8f944997496813581af96b2",
+      "bytes": 3455412
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v1/0cfa98a5f8ace0334ee42c9320da8de729bf68969c71e19d68cdc2e77ce28693/lod1.glb",
+      "sha256": "f4b0b86595ea69a61d042d19bdb2bead022284c10fcfd57f1640fb844ba9ef94",
+      "bytes": 1324040
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v1/0cfa98a5f8ace0334ee42c9320da8de729bf68969c71e19d68cdc2e77ce28693/lod2.glb",
+      "sha256": "d4e7ee85b905fe24c8c53a5d10e542a3cb156c319e6c297c464ef74f6cd5db97",
+      "bytes": 459860
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v1/0cfa98a5f8ace0334ee42c9320da8de729bf68969c71e19d68cdc2e77ce28693/refinement.json",
+      "sha256": "c4b665343e892af80f63f638bc3782fd313c43ded929604360023e1f6118c34a",
+      "bytes": 5575
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v2/427b49b7a8c9a1b5fd443e52d524f1528f5785f4643f2752af3ce04adedd2288/collision.glb",
+      "sha256": "18a8c0fd80d0852025027ea9ce354eb653f14bda34303dc13a419882e8286e62",
+      "bytes": 8692
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v2/427b49b7a8c9a1b5fd443e52d524f1528f5785f4643f2752af3ce04adedd2288/lod0.glb",
+      "sha256": "e8bd7f0d631711b94cc81841ffd944390e5fc9f34c262662cc047fc689843d1a",
+      "bytes": 3299816
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v2/427b49b7a8c9a1b5fd443e52d524f1528f5785f4643f2752af3ce04adedd2288/lod1.glb",
+      "sha256": "b867a457aa725c7ce33fdf4da4308d33cfe635b490c3237f8ce4b170e61d00cd",
+      "bytes": 1269740
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v2/427b49b7a8c9a1b5fd443e52d524f1528f5785f4643f2752af3ce04adedd2288/lod2.glb",
+      "sha256": "2189dc6b9811eb3c0aaaae792fa435ebb5803f30dad675eea97c7139fb2bdf0a",
+      "bytes": 454408
+    },
+    {
+      "path": "meshes/night2-glassline.facade-maintenance-anchor.v2/427b49b7a8c9a1b5fd443e52d524f1528f5785f4643f2752af3ce04adedd2288/refinement.json",
+      "sha256": "19ec9e52791d8d2bc64ea8172f5abfe1dae9770f3c01a7ec387e9a207333791d",
+      "bytes": 5580
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v1/8c7c1ef0940b47dee492ebf4f46af4233862db42879dba4d1bf74800f19fbcca/collision.glb",
+      "sha256": "d1ab7a4ff6c2a17b242bd31511ce94b100b949421170ae3ed180d0c52977deb0",
+      "bytes": 12592
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v1/8c7c1ef0940b47dee492ebf4f46af4233862db42879dba4d1bf74800f19fbcca/lod0.glb",
+      "sha256": "f3b44913ef41415e372c4aa9f5ee034755454bf846dbd4aa607b731433124f35",
+      "bytes": 3506180
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v1/8c7c1ef0940b47dee492ebf4f46af4233862db42879dba4d1bf74800f19fbcca/lod1.glb",
+      "sha256": "70e2cf1ba2c95344e35f09974f2021f55b3a470407044f4d1efd52127070554e",
+      "bytes": 1330848
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v1/8c7c1ef0940b47dee492ebf4f46af4233862db42879dba4d1bf74800f19fbcca/lod2.glb",
+      "sha256": "82268a089287b0fef29e3a757d18fd9de4b71c036fa5a248e9088acb76dc89d0",
+      "bytes": 402600
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v1/8c7c1ef0940b47dee492ebf4f46af4233862db42879dba4d1bf74800f19fbcca/refinement.json",
+      "sha256": "c9fad6a82ae673d1a5c965c730a41c9eec1594e8eb810051bd0151ca057817a3",
+      "bytes": 5579
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v2/22ea2db788319fa8e2228edb9a063700955549b6c2966e288fa21b0b749abea0/collision.glb",
+      "sha256": "a135e339afc60d523e1af4b294b4a37f7e16545be34c3fc9f355b43380a4b79a",
+      "bytes": 10048
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v2/22ea2db788319fa8e2228edb9a063700955549b6c2966e288fa21b0b749abea0/lod0.glb",
+      "sha256": "3e75c457cb0bbcf031617d2af0f1cc651fbb3216fa52afa927232a28b82e595c",
+      "bytes": 3516252
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v2/22ea2db788319fa8e2228edb9a063700955549b6c2966e288fa21b0b749abea0/lod1.glb",
+      "sha256": "855c70e44ee28e027ac028eabfdf49a610d8ee540778fc4cdb5233ce41955f59",
+      "bytes": 1335256
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v2/22ea2db788319fa8e2228edb9a063700955549b6c2966e288fa21b0b749abea0/lod2.glb",
+      "sha256": "cf568a947928a25ba3bccb8fba06e83624bc7b88d886cb83d218da5ac6f64b33",
+      "bytes": 442108
+    },
+    {
+      "path": "meshes/night2-glassline.fire-door-magnetic-holder.v2/22ea2db788319fa8e2228edb9a063700955549b6c2966e288fa21b0b749abea0/refinement.json",
+      "sha256": "9ef2ec08228129081239a2cdb48444356cbc44d6055ec16a535a637dab5f0019",
+      "bytes": 5581
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v1/90fe8ecd035061b4cfab6232579af8762cab782ad47e1eeb4358afdf672d5b55/collision.glb",
+      "sha256": "d1302677ab614679622e9ccfbfee1fbc7498ca4e06e4b41d17e668d45e9f4941",
+      "bytes": 4948
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v1/90fe8ecd035061b4cfab6232579af8762cab782ad47e1eeb4358afdf672d5b55/lod0.glb",
+      "sha256": "db1a445d8cdec12e5d3a14a5f4ed0290cb206cca3b9e2ca47eadf5df0e4e5807",
+      "bytes": 3524036
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v1/90fe8ecd035061b4cfab6232579af8762cab782ad47e1eeb4358afdf672d5b55/lod1.glb",
+      "sha256": "783c98f107ba094bfd5ff822c427344359807d9139e3bb4bbeb5396f3d15055a",
+      "bytes": 1356668
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v1/90fe8ecd035061b4cfab6232579af8762cab782ad47e1eeb4358afdf672d5b55/lod2.glb",
+      "sha256": "bf1edb26febfdf865f4617665e8d3cfa5de61cb5af3a3831ecbd801f3eeaa59e",
+      "bytes": 466188
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v1/90fe8ecd035061b4cfab6232579af8762cab782ad47e1eeb4358afdf672d5b55/refinement.json",
+      "sha256": "a59f913deef87d9f0b772bcf6886ec5663c0b21dc1bc354753c1c9204d11f431",
+      "bytes": 5577
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v2/7f17b409ecf9a8b1dc9f145239a49cfe172d0bb2abbf1b5ef287c6b8ce43e732/collision.glb",
+      "sha256": "dc874031ee4e4424a309642ea628638834aecee316d39d53f3997224a1983471",
+      "bytes": 7132
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v2/7f17b409ecf9a8b1dc9f145239a49cfe172d0bb2abbf1b5ef287c6b8ce43e732/lod0.glb",
+      "sha256": "bd34bd5c3626aef77ef0d96b7e9bb2105b1b070b3656d64c613a2ac591675158",
+      "bytes": 2760136
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v2/7f17b409ecf9a8b1dc9f145239a49cfe172d0bb2abbf1b5ef287c6b8ce43e732/lod1.glb",
+      "sha256": "1faaedceca86a1e1ac0fca23c14046a9dd4f8b7ef7749aafc3974464351ac17c",
+      "bytes": 1324484
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v2/7f17b409ecf9a8b1dc9f145239a49cfe172d0bb2abbf1b5ef287c6b8ce43e732/lod2.glb",
+      "sha256": "fa3cbed5c88d91c44884ed28382bbab6aad8c5db2527fc62d6e2d10a8c4803cd",
+      "bytes": 448684
+    },
+    {
+      "path": "meshes/night2-glassline.glass-balustrade-clamp.v2/7f17b409ecf9a8b1dc9f145239a49cfe172d0bb2abbf1b5ef287c6b8ce43e732/refinement.json",
+      "sha256": "30a4583423179587bd8d1fa9c5c82adb629dd620f00dd53b7c1d6a91fb6408d5",
+      "bytes": 5585
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v1/80148af5b56c9caa2820544d29e638750d490edce491f587889e1e0c6016ab08/collision.glb",
+      "sha256": "e242d6ce22c760f5edab002bf7f4e6c77e2fb225143249db63160f5741ba01d1",
+      "bytes": 11452
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v1/80148af5b56c9caa2820544d29e638750d490edce491f587889e1e0c6016ab08/lod0.glb",
+      "sha256": "9653bda61ba5b4784915b51c7fab3d237394b41985219713954ccceb47fa4255",
+      "bytes": 3339992
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v1/80148af5b56c9caa2820544d29e638750d490edce491f587889e1e0c6016ab08/lod1.glb",
+      "sha256": "9b7a2d9a7df02c3631efcaa38ad6f971ed615d8014f58a7c504fab7e25ba5d41",
+      "bytes": 1250336
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v1/80148af5b56c9caa2820544d29e638750d490edce491f587889e1e0c6016ab08/lod2.glb",
+      "sha256": "c102c51e7ee0daf3b82cbc1706c13af91d28a08858f3d46ea845043a6a585a9e",
+      "bytes": 391240
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v1/80148af5b56c9caa2820544d29e638750d490edce491f587889e1e0c6016ab08/refinement.json",
+      "sha256": "8165cd67b6a735fa24b84588f8d0a220f4cc443b0ab89659305f7140190e7880",
+      "bytes": 5579
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v2/e7e258e5c118b5c1e1ab93ee6982211ebd0c2a0358b876a61d30287d868e98fa/collision.glb",
+      "sha256": "2e413b4fcb0832c1e5d9a03371aa9a803ad97fc9b3129d881f9c69790ce3ff39",
+      "bytes": 9112
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v2/e7e258e5c118b5c1e1ab93ee6982211ebd0c2a0358b876a61d30287d868e98fa/lod0.glb",
+      "sha256": "71566aa7e0f51e12010ec8b4dcdb0d2d790f94d172133950ac13468598255bba",
+      "bytes": 3773992
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v2/e7e258e5c118b5c1e1ab93ee6982211ebd0c2a0358b876a61d30287d868e98fa/lod1.glb",
+      "sha256": "d6fe40107fff6410c1c931e7aa5062fc1446a7ebf65f49db5101186e04385b07",
+      "bytes": 1391820
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v2/e7e258e5c118b5c1e1ab93ee6982211ebd0c2a0358b876a61d30287d868e98fa/lod2.glb",
+      "sha256": "8b0336ab1091bb9878b1e6d64e4c7ef9c8bce4c80543fe70e871d5e05ae3b49c",
+      "bytes": 427676
+    },
+    {
+      "path": "meshes/night2-glassline.janitorial-supply-cabinet.v2/e7e258e5c118b5c1e1ab93ee6982211ebd0c2a0358b876a61d30287d868e98fa/refinement.json",
+      "sha256": "767bad4e253de1e85d10ee8e3777647d45f928e6ad7b17098397e342caecb73c",
+      "bytes": 5572
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v1/03626ca7f03784ec7d57edca3dbc50f522625bab1590f67e532af21a80576286/collision.glb",
+      "sha256": "b1d1efbcd96b4e465d65e80a7007a682042e3ae61b2dd9acb30da0fb7fe83699",
+      "bytes": 12076
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v1/03626ca7f03784ec7d57edca3dbc50f522625bab1590f67e532af21a80576286/lod0.glb",
+      "sha256": "2ebb77c9bd93a6bb8655d88b822c0d96f88fa8d0536e286ca7c3f9bb7c455c45",
+      "bytes": 3422000
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v1/03626ca7f03784ec7d57edca3dbc50f522625bab1590f67e532af21a80576286/lod1.glb",
+      "sha256": "6a732d71395276820455da052952c01b0eaa04f3e22502bdd9030645a7298bb8",
+      "bytes": 1273220
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v1/03626ca7f03784ec7d57edca3dbc50f522625bab1590f67e532af21a80576286/lod2.glb",
+      "sha256": "21f8d24019df051a8ff0d4dd891e471295941bd7b987248a89a0952dae0478bc",
+      "bytes": 378240
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v1/03626ca7f03784ec7d57edca3dbc50f522625bab1590f67e532af21a80576286/refinement.json",
+      "sha256": "68bbcda297853fb1a068a656dfd309c952b9dc1adb2ac63d1e0cf772092edf07",
+      "bytes": 5559
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v2/1f22f182ff725fd569126179e3de397f44751975da703448f2658935c1fd6762/collision.glb",
+      "sha256": "634a2bc2e1579c93e4ba00c68fe4b3086ff6f91da79e5a29c53aa37a53e723fe",
+      "bytes": 6504
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v2/1f22f182ff725fd569126179e3de397f44751975da703448f2658935c1fd6762/lod0.glb",
+      "sha256": "1cf9e006f3f7c92e1a6976f19316fa9ba5d1461e84b9d93ada10d44c8d8724f0",
+      "bytes": 3340616
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v2/1f22f182ff725fd569126179e3de397f44751975da703448f2658935c1fd6762/lod1.glb",
+      "sha256": "329d3fc50a9881cabc4a93fa86f208db4740acc42b09553dbd6a3f8e67672af5",
+      "bytes": 1252904
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v2/1f22f182ff725fd569126179e3de397f44751975da703448f2658935c1fd6762/lod2.glb",
+      "sha256": "a1e6a1f5a16c3c7349f0c15d49534b52ff4e35109140a4fe7c0d1c39c0c9b3d9",
+      "bytes": 383940
+    },
+    {
+      "path": "meshes/night2-glassline.lobby-directory-stand.v2/1f22f182ff725fd569126179e3de397f44751975da703448f2658935c1fd6762/refinement.json",
+      "sha256": "fd0f38116dddfcb23ae390e3566d8be695b40d391327a146678b1b345935b67f",
+      "bytes": 5571
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v1/564cd94693c15d2facf17bc05b3dbf29ac19ceed026c2af4226bf07026020d30/collision.glb",
+      "sha256": "9eb0cab9cc8cd4d59468ffc62f96da0cf727486aeb4d4fc5e86f8b6ecf08830b",
+      "bytes": 4792
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v1/564cd94693c15d2facf17bc05b3dbf29ac19ceed026c2af4226bf07026020d30/lod0.glb",
+      "sha256": "ab3fce6f81672a495b6aa8ef235b3c746d9ba0923cabf0f3370d63c05b96a456",
+      "bytes": 1527052
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v1/564cd94693c15d2facf17bc05b3dbf29ac19ceed026c2af4226bf07026020d30/lod1.glb",
+      "sha256": "319f35f75a2afae9dcf51f67db99611cff809d355fa8874d7c5cc5e660e59536",
+      "bytes": 1000200
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v1/564cd94693c15d2facf17bc05b3dbf29ac19ceed026c2af4226bf07026020d30/lod2.glb",
+      "sha256": "01043a540839b3eaecb4f3cc579bf0879970bc3ded30d98e27cbf2aeeba07742",
+      "bytes": 316852
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v1/564cd94693c15d2facf17bc05b3dbf29ac19ceed026c2af4226bf07026020d30/refinement.json",
+      "sha256": "d390bc978b2364d019d288c7f2f64c0fef3e3e8b4510c4ec6b8564a8d399ab96",
+      "bytes": 5573
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v2/195a507d907fdc5141cc95ed98d1725227d7a6b94c1217ea9b30a38ecb53d38a/collision.glb",
+      "sha256": "499a7755c711ff5a2cb7f45246634bc54de3f4b0e8ca333f2a7f271c04e1a863",
+      "bytes": 9000
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v2/195a507d907fdc5141cc95ed98d1725227d7a6b94c1217ea9b30a38ecb53d38a/lod0.glb",
+      "sha256": "21c9951aaefc523fa2d6400d8dbbb09f5538a26e8a9c2774e473e8c7fa263278",
+      "bytes": 3103480
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v2/195a507d907fdc5141cc95ed98d1725227d7a6b94c1217ea9b30a38ecb53d38a/lod1.glb",
+      "sha256": "57b6f63b816b57cfb942b1edcd5baa0c13ff8648048452ada98214406bd4e28f",
+      "bytes": 1193204
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v2/195a507d907fdc5141cc95ed98d1725227d7a6b94c1217ea9b30a38ecb53d38a/lod2.glb",
+      "sha256": "e243c7b02e73d4cdba8f880a85f367070281a19469e2f344ca790ef605cf62a8",
+      "bytes": 377512
+    },
+    {
+      "path": "meshes/night2-glassline.meeting-room-booking-display.v2/195a507d907fdc5141cc95ed98d1725227d7a6b94c1217ea9b30a38ecb53d38a/refinement.json",
+      "sha256": "03ae3b02123036d0af38c833faefcdf435036e13290b5276c5e3bbba2dd29eff",
+      "bytes": 5587
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v1/4ca62a1a563e3237354ae81075dc03e90eb0cc8bff17aea0a765ad2713d41a00/collision.glb",
+      "sha256": "2c8b99fe05667519b90df3ed15efda94b0f8f3de2249ec37e531ee0302dd99e4",
+      "bytes": 5256
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v1/4ca62a1a563e3237354ae81075dc03e90eb0cc8bff17aea0a765ad2713d41a00/lod0.glb",
+      "sha256": "0d7a602395c8916d7d70f6e6e9746edae8551a26cadb87143aab8621461c1a8f",
+      "bytes": 3615768
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v1/4ca62a1a563e3237354ae81075dc03e90eb0cc8bff17aea0a765ad2713d41a00/lod1.glb",
+      "sha256": "679fc58e4225969becbe6eb60f8eebb233b03dd7e6bdaf5fdb377222c3359118",
+      "bytes": 1361924
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v1/4ca62a1a563e3237354ae81075dc03e90eb0cc8bff17aea0a765ad2713d41a00/lod2.glb",
+      "sha256": "586515110ebe521fb20c0a1ba365912a8065bf6ba03d39cd9b7a52df66333bd2",
+      "bytes": 429968
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v1/4ca62a1a563e3237354ae81075dc03e90eb0cc8bff17aea0a765ad2713d41a00/refinement.json",
+      "sha256": "9a72cb0246a85d42541532732485f1a9b9bc5dbb59de8187c6623aefc4bfce6d",
+      "bytes": 5572
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v2/687cceff5b13071c665b11a3a8d35b0ae3333cc70227462839c120aea1a13939/collision.glb",
+      "sha256": "6e7ddf78522dff7ca9d42eee80ddd8ca32ec3c1ee5fb37514c0fec5a61e2a7f3",
+      "bytes": 3224
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v2/687cceff5b13071c665b11a3a8d35b0ae3333cc70227462839c120aea1a13939/lod0.glb",
+      "sha256": "389c734af1f3c2f3d325264d7a28833b3a37ef017351e036dfa22827ec525551",
+      "bytes": 3476976
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v2/687cceff5b13071c665b11a3a8d35b0ae3333cc70227462839c120aea1a13939/lod1.glb",
+      "sha256": "b9a328096a4f107d75ab12f21ffa3985a85e4057af255fb502cf58e188323663",
+      "bytes": 1321880
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v2/687cceff5b13071c665b11a3a8d35b0ae3333cc70227462839c120aea1a13939/lod2.glb",
+      "sha256": "dcbd8cd40e10fc3b5b6ba979d696fc698abc389424d77e7c3ff08eed188518d2",
+      "bytes": 434188
+    },
+    {
+      "path": "meshes/night2-glassline.office-privacy-phone-booth.v2/687cceff5b13071c665b11a3a8d35b0ae3333cc70227462839c120aea1a13939/refinement.json",
+      "sha256": "570f43bac57d56ce47a8b2279ca2dce63f0dc9f2a410c431360999470242050a",
+      "bytes": 5582
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v1/be6576a268a0145cef0693d7c0bd2d8a8bcb0c2a0301b11de3c0a6e487a4f9da/collision.glb",
+      "sha256": "588767fc7b599a8ea06a62287dc50d94325e6a019d4c7a5687f941c05ba9858f",
+      "bytes": 6196
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v1/be6576a268a0145cef0693d7c0bd2d8a8bcb0c2a0301b11de3c0a6e487a4f9da/lod0.glb",
+      "sha256": "9a5d63532c734c58bb643c7605014f159a37d3745b959451c99ef3105150d51e",
+      "bytes": 3478860
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v1/be6576a268a0145cef0693d7c0bd2d8a8bcb0c2a0301b11de3c0a6e487a4f9da/lod1.glb",
+      "sha256": "6bcf479be728f131bb30c3cc94e9e2a727e7371c6e557e081b0663ea213a5a98",
+      "bytes": 1343472
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v1/be6576a268a0145cef0693d7c0bd2d8a8bcb0c2a0301b11de3c0a6e487a4f9da/lod2.glb",
+      "sha256": "0a068316a27b66602a8b9832c1d235605696bc7be4d5083474e2335a9186e4f8",
+      "bytes": 451264
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v1/be6576a268a0145cef0693d7c0bd2d8a8bcb0c2a0301b11de3c0a6e487a4f9da/refinement.json",
+      "sha256": "ea3aff403203ae9d67bee1e4147641f977657003a979e513fdfbe20a93a1945b",
+      "bytes": 5574
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v2/661a78d49b4c3617084522c89355d98682eaddcabe6781af595023eef3d2ebb1/collision.glb",
+      "sha256": "e63573b07842dd1f9766816da94779f3e939a509b40e60dcd0efc897c7245949",
+      "bytes": 9164
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v2/661a78d49b4c3617084522c89355d98682eaddcabe6781af595023eef3d2ebb1/lod0.glb",
+      "sha256": "217488319bfea9d53c2cf7bd55e6f24a5d959e5e3930a1ee72a52b4007db547e",
+      "bytes": 3636660
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v2/661a78d49b4c3617084522c89355d98682eaddcabe6781af595023eef3d2ebb1/lod1.glb",
+      "sha256": "c8c1c3da3d9e108dcc98657ed18338f45422fb07bb63c8f193946f296baf5292",
+      "bytes": 1377572
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v2/661a78d49b4c3617084522c89355d98682eaddcabe6781af595023eef3d2ebb1/lod2.glb",
+      "sha256": "45cce0cb5dd0346b26347265e6cc188c44b1119b2478b7c6d607af23aeb8db36",
+      "bytes": 425868
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-fountain-nozzle.v2/661a78d49b4c3617084522c89355d98682eaddcabe6781af595023eef3d2ebb1/refinement.json",
+      "sha256": "24d19d4f5130a9ee0df64dcf5e2e829f3220406dc0532833cd044c9c0ac3f770",
+      "bytes": 5568
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v1/789e46cb0b1a018a8d47eabd1dbaff437a2b12af685f04af13042cb387fdcfd8/collision.glb",
+      "sha256": "bd6296f86711d4642555b59324938b3ab18fec3fa226208cd2446c6fd0031c05",
+      "bytes": 9940
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v1/789e46cb0b1a018a8d47eabd1dbaff437a2b12af685f04af13042cb387fdcfd8/lod0.glb",
+      "sha256": "c10fa3277507fb6704a831e7a087fddd4254b045cc0036f238ce432d9f1565eb",
+      "bytes": 3647104
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v1/789e46cb0b1a018a8d47eabd1dbaff437a2b12af685f04af13042cb387fdcfd8/lod1.glb",
+      "sha256": "7a24ac1e8703af3e35704f2b595c5aea642189473495a3f71641f7dcf98a0b0e",
+      "bytes": 1302680
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v1/789e46cb0b1a018a8d47eabd1dbaff437a2b12af685f04af13042cb387fdcfd8/lod2.glb",
+      "sha256": "b59436381ee7febe61295c34eccf28a0205555c2171af05aef34e8ddc50bd7e5",
+      "bytes": 380136
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v1/789e46cb0b1a018a8d47eabd1dbaff437a2b12af685f04af13042cb387fdcfd8/refinement.json",
+      "sha256": "01b4d4bf3177eb89f72ac7190337bd065fd07d91125f496fd3d4a9cfb48f1b4f",
+      "bytes": 5558
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v2/cc0f46f0cde419e1ca82eea7f9b456a0022f8f5f17cf9f8d0caa1ca19643eb61/collision.glb",
+      "sha256": "7985ffedd061f746e68c3752732b9ef924ce03c7063de9500de67846b49e901a",
+      "bytes": 14152
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v2/cc0f46f0cde419e1ca82eea7f9b456a0022f8f5f17cf9f8d0caa1ca19643eb61/lod0.glb",
+      "sha256": "bf806bf8a330ab89c12a9d66f8fcaff531142fd973e50a73f6ff771b5214331e",
+      "bytes": 3714340
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v2/cc0f46f0cde419e1ca82eea7f9b456a0022f8f5f17cf9f8d0caa1ca19643eb61/lod1.glb",
+      "sha256": "ebea02ba218fabf59cea0acd9e36958675f6d7064029ceff05a6e348012691a5",
+      "bytes": 1397052
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v2/cc0f46f0cde419e1ca82eea7f9b456a0022f8f5f17cf9f8d0caa1ca19643eb61/lod2.glb",
+      "sha256": "2972637be8bce1fd03ebf568428fdad8ca48da6dd02f3d23c5289f2c4b2d68bb",
+      "bytes": 408036
+    },
+    {
+      "path": "meshes/night2-glassline.plaza-in-ground-light.v2/cc0f46f0cde419e1ca82eea7f9b456a0022f8f5f17cf9f8d0caa1ca19643eb61/refinement.json",
+      "sha256": "621e2c0deb7f19ff588612bce0bed9290dec8d49fe35cdc6c29d73a874180f96",
+      "bytes": 5570
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v1/9c72787d4392466a96f4c9ba2131207a35cd3f629a3299403083a25990c7da88/collision.glb",
+      "sha256": "4821d0500b27ecd1cc1c68c616721833a4eae8af72e29c2453753b224cdfbd99",
+      "bytes": 7128
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v1/9c72787d4392466a96f4c9ba2131207a35cd3f629a3299403083a25990c7da88/lod0.glb",
+      "sha256": "8d2dbc6bf2e52b789c4dc620622b1a08c2c8c392a258adabcc1f11b917d310c3",
+      "bytes": 3767212
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v1/9c72787d4392466a96f4c9ba2131207a35cd3f629a3299403083a25990c7da88/lod1.glb",
+      "sha256": "b5c911c94b1dc55ef99a1dd9e4b3e9edbdcc204c6d7ae620f120772a0beaf877",
+      "bytes": 1399208
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v1/9c72787d4392466a96f4c9ba2131207a35cd3f629a3299403083a25990c7da88/lod2.glb",
+      "sha256": "b91f3d1eb393146f764faa999d59b3523852c20797528828536b7094b464a13b",
+      "bytes": 482440
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v1/9c72787d4392466a96f4c9ba2131207a35cd3f629a3299403083a25990c7da88/refinement.json",
+      "sha256": "1fd67531d5071dccc1653a8b1416c5e5a4ea9ec3d93a81687c69fe2a94752229",
+      "bytes": 5584
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v2/65aab2c806900dff2ae3dd97228258af6749337440b9fac733f1771947b7b370/collision.glb",
+      "sha256": "49d8d79879d076e357cea2b50f18a11f4cfa50c74576a2550c366a9445c0ab04",
+      "bytes": 8848
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v2/65aab2c806900dff2ae3dd97228258af6749337440b9fac733f1771947b7b370/lod0.glb",
+      "sha256": "a3010a6f2d91d983fe0d01e58b7e573e9a897ca066ca17a1cd66a25e88cfa17b",
+      "bytes": 3794368
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v2/65aab2c806900dff2ae3dd97228258af6749337440b9fac733f1771947b7b370/lod1.glb",
+      "sha256": "584331716f58dbd1c24af81e9ffbe73c7854d460c1257b548cd537b730aa3c89",
+      "bytes": 1396772
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v2/65aab2c806900dff2ae3dd97228258af6749337440b9fac733f1771947b7b370/lod2.glb",
+      "sha256": "50b99aba51c0c7ec99b51f741e0ae6906a0c816fd0c11a9dc959ebeb1981c2a1",
+      "bytes": 407128
+    },
+    {
+      "path": "meshes/night2-glassline.recessed-floor-drain.v2/65aab2c806900dff2ae3dd97228258af6749337440b9fac733f1771947b7b370/refinement.json",
+      "sha256": "2dcb9f2b30a0bbb227c6b09c673e5b5a03fca2eed48ca201ac75eb2bd354a560",
+      "bytes": 5574
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v1/d9fb356dce1f92dec56ee12ddc0c1e1b7bb914c66b695ebde1b783479a192557/collision.glb",
+      "sha256": "1f41b6b57941056ae18e8b0b98fa39f9aceaca3314400b75655db78c769ae1cb",
+      "bytes": 9628
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v1/d9fb356dce1f92dec56ee12ddc0c1e1b7bb914c66b695ebde1b783479a192557/lod0.glb",
+      "sha256": "d4d4040456f02dc4c95ebc690e2b6c8faecb4fd128f499424510ca279a359842",
+      "bytes": 3873192
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v1/d9fb356dce1f92dec56ee12ddc0c1e1b7bb914c66b695ebde1b783479a192557/lod1.glb",
+      "sha256": "5e106d659c061d77ac54ea48320ec2d28b6fb0235aee24ea17b19c92bdb9de2e",
+      "bytes": 1305216
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v1/d9fb356dce1f92dec56ee12ddc0c1e1b7bb914c66b695ebde1b783479a192557/lod2.glb",
+      "sha256": "4fc1f05562d99a24ef69e74bfc9b2e6f3ffe86f6b4588fd670ad59beb7a8b90a",
+      "bytes": 427024
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v1/d9fb356dce1f92dec56ee12ddc0c1e1b7bb914c66b695ebde1b783479a192557/refinement.json",
+      "sha256": "523cbe36ac8848b9c8c8dde9a2ebac1aba3f5a53f0f12669dca7b18a03cb9a38",
+      "bytes": 5581
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v2/99a0a5ef55292cee88e5c1c5ca7d463ebf2a1744aafb4331159e47e71280b7a9/collision.glb",
+      "sha256": "3f3ab5926669fb9bc7050cad662168ce7609196896a339b25f76f8debf0194c5",
+      "bytes": 6972
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v2/99a0a5ef55292cee88e5c1c5ca7d463ebf2a1744aafb4331159e47e71280b7a9/lod0.glb",
+      "sha256": "5f0fc875aeab7f717d89a66f21f3efbb82d5e66fba755de8a1b51ad1ba8277b0",
+      "bytes": 3578548
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v2/99a0a5ef55292cee88e5c1c5ca7d463ebf2a1744aafb4331159e47e71280b7a9/lod1.glb",
+      "sha256": "b0e0ff2b3f79e7bf85a66cad3d3596a4848da0b82d2a52dbd6b4e4baf7eb889b",
+      "bytes": 1343536
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v2/99a0a5ef55292cee88e5c1c5ca7d463ebf2a1744aafb4331159e47e71280b7a9/lod2.glb",
+      "sha256": "c5f80b840b2be7e4d0dd72f2f04127b1d4cbc98db3846f7cfa369a07ec8ec8f2",
+      "bytes": 448984
+    },
+    {
+      "path": "meshes/night2-glassline.rooftop-cooling-tower.v2/99a0a5ef55292cee88e5c1c5ca7d463ebf2a1744aafb4331159e47e71280b7a9/refinement.json",
+      "sha256": "596eb013de85929e58733894878ea77ab015f3f588de92b250a423b2ceded075",
+      "bytes": 5574
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v1/0fec51e0aee2738b8c90c540d0b387ea5e651776e4b1a892d196677126c9ef9e/collision.glb",
+      "sha256": "cd836d8012f5b7b9037307a0760b290e6914856ccc954f9b985d101a88fe7fbe",
+      "bytes": 3852
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v1/0fec51e0aee2738b8c90c540d0b387ea5e651776e4b1a892d196677126c9ef9e/lod0.glb",
+      "sha256": "72f39b4b9fcfb1e3a254397d4d0d7092108ca590ae8ab90e3b857d002687cace",
+      "bytes": 3606648
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v1/0fec51e0aee2738b8c90c540d0b387ea5e651776e4b1a892d196677126c9ef9e/lod1.glb",
+      "sha256": "60bbeb0e26b9d9ff546997ef71942f0e084b6d48181bcd6fe6c2a5aaee79d1bd",
+      "bytes": 1366564
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v1/0fec51e0aee2738b8c90c540d0b387ea5e651776e4b1a892d196677126c9ef9e/lod2.glb",
+      "sha256": "d128544acbd520cf15d132c10eabe734f0f573f435138875b03a95edb5058875",
+      "bytes": 453340
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v1/0fec51e0aee2738b8c90c540d0b387ea5e651776e4b1a892d196677126c9ef9e/refinement.json",
+      "sha256": "8c90c5b1621ca669fe409e2f49c28953d7beb6b442f1cd1d753138bbf3ee0cb0",
+      "bytes": 5570
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v2/59ac7abe4f01d311bc6db18ccaed7cf0345be97fbdfa4d55b4933b77ad075e9a/collision.glb",
+      "sha256": "72487bbb6649c646f3ed5767d42b51cba0102e63d0ef9e63b56127367bc558c4",
+      "bytes": 4168
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v2/59ac7abe4f01d311bc6db18ccaed7cf0345be97fbdfa4d55b4933b77ad075e9a/lod0.glb",
+      "sha256": "0f79eb60eb2c54bb806ae9723cd4a53a9076beee3cd8c45d61749c949e2b2473",
+      "bytes": 3309584
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v2/59ac7abe4f01d311bc6db18ccaed7cf0345be97fbdfa4d55b4933b77ad075e9a/lod1.glb",
+      "sha256": "64b90732d200ed5f17e1cdbfb931d63c22a47372c007a430c7dbc6d1b997e872",
+      "bytes": 1248004
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v2/59ac7abe4f01d311bc6db18ccaed7cf0345be97fbdfa4d55b4933b77ad075e9a/lod2.glb",
+      "sha256": "a4e367b59f7d96609ea9bbe35353f8b234f076aaef671a0d8c7c278a7cb34774",
+      "bytes": 458308
+    },
+    {
+      "path": "meshes/night2-glassline.security-bag-inspection-table.v2/59ac7abe4f01d311bc6db18ccaed7cf0345be97fbdfa4d55b4933b77ad075e9a/refinement.json",
+      "sha256": "3f0fd713d6d3abf948611ec719fa618c6da60bbf5d7c981eb5de09f6ebd0dc44",
+      "bytes": 5572
+    }
+  ]
+}

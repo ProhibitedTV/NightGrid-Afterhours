@@ -1,0 +1,93 @@
+{
+  "candidate": "material.honed-light-limestone.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "3459e40a159ed672caf7f251ad863c4e2a095f82d6204cf9903ccc87edc7e334",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "c33a084cd58217aceea5b7767b3a22fdc087ff1598dce38906d9d9fff8c7aac6",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "99dc723ad9d8a7ee37b0991258f3bb16d77049ae491df973562663535be7b22c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "129cd5623990aae28136dcec5ad8feeca6522405ebc672e949215a7eb40dd687",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "55f5380a2a98459b084e948c141f64b7e26793d9b2702869bc411b8c73fcc2db",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "11efd8fa4815996f24f6fe9b35ada6158b6207f5ebe6c860620f9a86e436bb0f",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.58,
+      0,
+      1,
+      0.6
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "1518ecd01ca7721db55e9fd90acce2ae5bbab48d83db5ce062de984a75a89c57",
+      "kind": "honed-light-limestone",
+      "metadata": "b4df1193dd656691cee086b1fb43f7c73dee707729e9888be3cbc3ebb6f99c7c"
+    }
+  },
+  "signature": "e22b75e765d1b744f3f5bec59dd1f912f5ff7e6bb894b6f4f1e24f57ee05a0c0",
+  "status": "unapproved"
+}

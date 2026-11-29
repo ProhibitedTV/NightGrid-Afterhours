@@ -1,0 +1,93 @@
+{
+  "candidate": "material.low-iron-fritted-glass.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "1835751121f19841cfd46cdbe93b6acb0b110fb6c34b15b4afeb5ed17266a8f3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "9aeffb1525d026962c344c328a5a0b6b92139caca7073bfc59b1c3d80fcafe82",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "dbda4fb1024972752934dbb7804b6eda541729860d495659890f55991f93099f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "7f515313644534035ebf6247ac8965d50a4625087226f29c0681d97563c71b0d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "29d03a86da709225f637229e9f07b51a4df71d9e7360ae22b90fc19d35f47d3c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "cdf819776aa65d249b64cebc21abc3c5f9c33c37b605426529798400882e0043",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.22,
+      0,
+      1,
+      0.15
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "dfca157e2eb760a86eac931bfa4007cec9d610e355dc647f5ec4bc62d045cee6",
+      "kind": "low-iron-fritted-glass",
+      "metadata": "3a3815984f64ef1ed8f435d8b714439a4c6600116993afc9cd5caf6ebce54a4b"
+    }
+  },
+  "signature": "724a0222b00b02823b983b4ad2b22dd59f649db22261c050caea67ec41577ff2",
+  "status": "unapproved"
+}

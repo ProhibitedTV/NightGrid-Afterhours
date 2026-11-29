@@ -1,0 +1,173 @@
+{
+  "ambient_occlusion": "geometry-derived standalone map; not embedded",
+  "anchor": "ground-center; Blender Z up, glTF Y up",
+  "candidate": "night2-glassline.security-bag-inspection-table.v2",
+  "collision": "convex candidate; not approved for gameplay",
+  "collision_method": "decimated-points",
+  "godot_import": "pending",
+  "materials": "baked reconstructed base color; provisional scalar roughness/metalness; no measured PBR maps",
+  "normal_projection": "dense source tangent normals; review pending",
+  "output_bounds_target_xyz": [
+    0.845135509967804,
+    0.9087769985198975,
+    0.7550323009490967
+  ],
+  "outputs": {
+    "collision.glb": {
+      "sha256": "72487bbb6649c646f3ed5767d42b51cba0102e63d0ef9e63b56127367bc558c4",
+      "triangles": 42
+    },
+    "lod0-ao.png": {
+      "color_space": "linear",
+      "coverage_with_margin": 1.0,
+      "mean_ao": 0.15485700964927673,
+      "ray_distance": 0.0727021598815918,
+      "scope": "LOD self-occlusion; standalone review map, not embedded",
+      "sha256": "0c0a2a152bccfa51e62a9b51eed2733ee210b5c8a172fc046196b63d75002496",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "lod0-basecolor.png": {
+      "coverage_with_margin": 1.0,
+      "sha256": "00f5ca8ab0a3e4862778f703b9f614dc926f5fa9a4841c542b8b8f817dd46d94",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "lod0-normal.png": {
+      "cage_extrusion": 0.01817553997039795,
+      "color_space": "linear",
+      "convention": "OpenGL +Y",
+      "coverage_with_margin": 1.0,
+      "max_ray_distance": 0.0727021598815918,
+      "review": "projection misses and thin/intersecting surfaces require visual inspection",
+      "sha256": "03dd0e15d0f5bd95a2fd19831c07e156b15bfdbd699ad8d26caf8c3f8a2055a0",
+      "size": [
+        1024,
+        1024
+      ],
+      "unit_vector_fraction": 0.9879932403564453
+    },
+    "lod0.glb": {
+      "sha256": "0f79eb60eb2c54bb806ae9723cd4a53a9076beee3cd8c45d61749c949e2b2473",
+      "triangles": 11984
+    },
+    "lod1-ao.png": {
+      "color_space": "linear",
+      "coverage_with_margin": 1.0,
+      "mean_ao": 0.2038854956626892,
+      "ray_distance": 0.0727021598815918,
+      "scope": "LOD self-occlusion; standalone review map, not embedded",
+      "sha256": "6f5c98ec4021fe185296ece3d7aec9f741c14e524ebef6e21d89ca9b0c57cd53",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "lod1-basecolor.png": {
+      "coverage_with_margin": 1.0,
+      "sha256": "c20ddf56d7b8ad368eb0efaad2a5c86c1d29addceb698915b5e722f736923185",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "lod1-normal.png": {
+      "cage_extrusion": 0.01817553997039795,
+      "color_space": "linear",
+      "convention": "OpenGL +Y",
+      "coverage_with_margin": 1.0,
+      "max_ray_distance": 0.0727021598815918,
+      "review": "projection misses and thin/intersecting surfaces require visual inspection",
+      "sha256": "440a56dfe5206e0a72a466d81728e17159fd9c540e46a35942d13930578e8fec",
+      "size": [
+        512,
+        512
+      ],
+      "unit_vector_fraction": 0.9890327453613281
+    },
+    "lod1.glb": {
+      "sha256": "64b90732d200ed5f17e1cdbfb931d63c22a47372c007a430c7dbc6d1b997e872",
+      "triangles": 4999
+    },
+    "lod2-ao.png": {
+      "color_space": "linear",
+      "coverage_with_margin": 1.0,
+      "mean_ao": 0.5073604583740234,
+      "ray_distance": 0.0727021598815918,
+      "scope": "LOD self-occlusion; standalone review map, not embedded",
+      "sha256": "b79252ff8c6903841984753268fa3cefbef733bd9c0ac02e2a84264eccd4a017",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "lod2-basecolor.png": {
+      "coverage_with_margin": 1.0,
+      "sha256": "89498f4d22a152a43a089b417af12745bbea8f4ead2a5175e82052a5638d0762",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "lod2-normal.png": {
+      "cage_extrusion": 0.01817553997039795,
+      "color_space": "linear",
+      "convention": "OpenGL +Y",
+      "coverage_with_margin": 1.0,
+      "max_ray_distance": 0.0727021598815918,
+      "review": "projection misses and thin/intersecting surfaces require visual inspection",
+      "sha256": "dabf0ca74d3255414bc87f5606e6a4dad4c97281e067e339fdbd18d84872b9a8",
+      "size": [
+        256,
+        256
+      ],
+      "unit_vector_fraction": 0.962310791015625
+    },
+    "lod2.glb": {
+      "sha256": "a4e367b59f7d96609ea9bbe35353f8b234f076aaef671a0d8c7c278a7cb34774",
+      "triangles": 1495
+    }
+  },
+  "review": [
+    "silhouette",
+    "UV overlap/stretch",
+    "scale/orientation",
+    "PBR maps",
+    "collision suitability",
+    "rights",
+    "native Godot visuals and performance"
+  ],
+  "scale_status": "unresolved",
+  "settings": {
+    "bake_ao": true,
+    "bake_size": 1024,
+    "blender": "5.0.1",
+    "budgets": [
+      12000,
+      5000,
+      1500
+    ],
+    "height_m": null,
+    "pipeline": "refine-v1",
+    "project_normals": true,
+    "script": "eb38dc9f2294dda5341f18f2350131876dd7252796e106fa298c81e8ccefc813",
+    "source": {
+      "concept.png": "382dcd8592897ed2df8455b2f3861f18eb8ca5bb4e9b5c1d5b78d078a2cbc6c0",
+      "image.json": "1f44719d67f4337ff75557cf43a39e61dd3d272e23ba0fd52a91a76411f02e19",
+      "mesh.glb": "006beb4d1d495b71a7015b45adf1af314b0be69e05bc5e896f4e886e05726237",
+      "mesh.json": "e90e0f18f5aabbae44d152c0c8125b1a5adbadd01bc8b6a932491483e598bcc4"
+    }
+  },
+  "signature": "59ac7abe4f01d311bc6db18ccaed7cf0345be97fbdfa4d55b4933b77ad075e9a",
+  "source_bounds_blender_xyz": [
+    0.845135509967804,
+    0.9087769985198975,
+    0.7550323009490967
+  ],
+  "source_faces": 73992,
+  "status": "unapproved"
+}

@@ -1,0 +1,93 @@
+{
+  "candidate": "material.anodized-bronze-aluminum.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "62d267ba9a9fc2a2fe0ac3c10422318927234d17cd17d94e901cdb1054530cca",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "f24ce58919a297421778c52ca39bf8f4051b3c88ee74c0581680171353c66ede",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "a3a4113d55c6896fcde33b4ebcf87346b8e8988e3fd8ba8829ed091a8fdbebf4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "5ed11e3dfe2f8a33a3cdd51e872a3db1a2fbbdab553aeea946ef9273a9f3e3f3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "df38f6ba716c6e3a8c85096489f9572fe3883b063401e8bff77c15440d07f6ba",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "28894498cedcef91aa3c6251983f9c390c9dbf8d2ef147309cbe46480c7b405d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "bfd429bd7b026fc7f39e7696c3ef06ccf6af8586197f534a14a76659d218c7fa",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.39,
+      1,
+      1,
+      0.3
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "b41acb2a9b1e7d768dfcad0b125277e54b41dc350d4fbc7665e58e56ace3afdc",
+      "kind": "anodized-bronze-aluminum",
+      "metadata": "1e46e647fa1085f1e37e6a6c4e830362e04a72e88db52efb28911635d81a5fcc"
+    }
+  },
+  "signature": "1a875e73978a9f7bccc7bef6292c70e70d42460835d805cf730c0156c694523e",
+  "status": "unapproved"
+}
