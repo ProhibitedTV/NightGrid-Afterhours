@@ -1,0 +1,93 @@
+{
+  "candidate": "material.wet-fish-market-concrete.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "86f16122f608d64955d73b841b1907dab6896827580e8813ccbf23df8dd9a71e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "365a2541d177a3c9441c92cc4430367c4ef00583e80c12f0733fe1fae8d31654",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "205a8fae73fd0ce9f6b03b828da1e2efa07328ee9178e139d5d937f967f9cd04",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "b5eb91618951cba85cdab358daec0328d388a9b6d5a37a7edd2df68f8a413fd4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "322b5a83fb2778ea63eb1c090b74472ebbf2908121d509aaf3b1201bacca11ae",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "fff2ddd8153109fabfe37cba43f8b4ed41246201d31655374e760fa5b21ac90d",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.39,
+      0,
+      1,
+      0.85
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "54894b57e6eb2bc4f8ee16a1919b53f3b3ca3f45c0299da7ebd23221a591213d",
+      "kind": "wet-fish-market-concrete",
+      "metadata": "199af49814e608399bfc6490b3a33830402b894c8c0f174429835a2a4fcdad14"
+    }
+  },
+  "signature": "ba69004376210b9d726904b4803752ed832d182a7b12e6a116379334c4b89019",
+  "status": "unapproved"
+}

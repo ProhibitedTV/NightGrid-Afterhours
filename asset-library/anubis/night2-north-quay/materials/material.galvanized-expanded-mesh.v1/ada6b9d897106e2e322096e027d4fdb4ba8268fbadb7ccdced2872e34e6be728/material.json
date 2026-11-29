@@ -1,0 +1,93 @@
+{
+  "candidate": "material.galvanized-expanded-mesh.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "51cfa16c20e47ad81e58bca23753f258e3b639e2d2b8971b2c18328dbc365010",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "5b00705f4b03b713e31798ae5c79cdae45194009462f6a13fa2e22b53d184394",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "0ae7cfac5567793cf11c4075c1d60a4fa3747a795376cce0db490132a3d6f2d3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "5ed11e3dfe2f8a33a3cdd51e872a3db1a2fbbdab553aeea946ef9273a9f3e3f3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "770573bc938c37c8fd420a54e775eb07b6c05ce0045b10ad0e7c8d64cf4a11c4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "be70ef797af100b07fefd8f65b65715f64a8e2291004a598ad61d3af38c3cac7",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "2b01803649bcf3ee725e1887126832343e69abf39d716e546533ca618be38d9e",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.62,
+      1,
+      1,
+      1.1
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "2eee35f2122c7c9e009357efc16e7eccfc5803deb0ab6e3e98be35842eb1ab4b",
+      "kind": "galvanized-expanded-mesh",
+      "metadata": "9f91a8932f00d27babab8dd95d12ff0a4f952be1b8c378dc9a632487a159955d"
+    }
+  },
+  "signature": "ada6b9d897106e2e322096e027d4fdb4ba8268fbadb7ccdced2872e34e6be728",
+  "status": "unapproved"
+}

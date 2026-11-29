@@ -1,0 +1,93 @@
+{
+  "candidate": "material.marine-painted-steel.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "0bd840c62990e60d05217c6ea5a786123a9bc02880d9cd0294aced57acccd0f3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "25c0c8cf5af6cf450d0c908d7faf438ece3355a2138381bcd0c1c97bccc57958",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "b184ee49d9f67452947368a4fdf95b0436e3d9df489ba52dfbddccdea4e8b034",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "eff035e9d924a033483c05053045e2a23a30d1ffc1977076fc3feec9645b6cf8",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "f7c609d808a88d2907f66074f3f7ee75f7c2a764a16154c94f2cb3cb4bd3f27b",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "4551862ec8bf672f794d1587e74914bd70cceb69981b726e18cd99d6479a5496",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.72,
+      0,
+      1,
+      0.85
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "c64955a45ff085e76b5bd825aafbbb497530ee6d28a4b8def87d9c7d0a586f16",
+      "kind": "marine-painted-steel",
+      "metadata": "e33b518e8bc1d5b14449e3bd78dd10186a7886f687bfbae81245931ea13bab1b"
+    }
+  },
+  "signature": "6877d8343e8721553aa7f0414b2e102ba98813e8b977cc977222ce9356f544ac",
+  "status": "unapproved"
+}

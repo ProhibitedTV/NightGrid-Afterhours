@@ -1,0 +1,93 @@
+{
+  "candidate": "material.market-quarry-tile.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "ad3a794aa4b09ff7804e30e8f11d783c57f2b0b86523678272a91ff39393d6b0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "fbcae1156daf2934aca2c074e58c9ea5ab6834acf2fb308e513ca2e8679b3618",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "c9c5f3dda0945d0d61f6d6899efaa166f48b9a5f97d85453e8c872feb265845e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "41fee531c8687fedae96bb8a98cf66584833003922c407b9f52c38198fd2de51",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "8a5eb34813e92654ae4d62ff118f035d87cdacde53218e6f2eb2cd0b7820c5cd",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "81b1727ed5ba2a30a7ff027ea09d35e419f6571006291b8e49e7af61241220b6",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.84,
+      0,
+      1,
+      1
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "9491a61df99a54821be77258304c929b1e7bd744bf64edce599f16b2f6737859",
+      "kind": "market-quarry-tile",
+      "metadata": "66f56e2de8eb54611b8030e88eb3ffad216437bb60869c37bfa8938c90ec2bf6"
+    }
+  },
+  "signature": "f59b5bb6929df5fb0f8f6cf85175f5ca88282efd0c26fad0148762fc9bf45eb4",
+  "status": "unapproved"
+}

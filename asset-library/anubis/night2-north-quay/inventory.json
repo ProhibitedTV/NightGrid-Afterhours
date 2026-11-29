@@ -1,0 +1,1566 @@
+{
+  "schema": 1,
+  "batch": "night2-north-quay",
+  "status": "technical-intake-not-final-art-approval",
+  "candidate_count": 48,
+  "versions": [
+    {
+      "candidate": "night2-north-quay.dock-gangway-roller.v1",
+      "signature": "5557f49f598addf4347228c9861fee381ee73df51e767e00f331be57e4684e46",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v1/5557f49f598addf4347228c9861fee381ee73df51e767e00f331be57e4684e46",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.dock-gangway-roller.v2",
+      "signature": "02c6597f5054c1269d2c45551e3763b27895a3a45a4f651b7927975f13a5d7e6",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v2/02c6597f5054c1269d2c45551e3763b27895a3a45a4f651b7927975f13a5d7e6",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.dock-mooring-ring.v1",
+      "signature": "98621b7e3d6b3f58de23a67e729f3ae5b0a44c8642a72c1b6d7a2ca938e1889a",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v1/98621b7e3d6b3f58de23a67e729f3ae5b0a44c8642a72c1b6d7a2ca938e1889a",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.dock-mooring-ring.v2",
+      "signature": "800dab52ba7ea0e1383aa3dd553baca65620235f632bc47bc5ac4a9f9ed1e6f3",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v2/800dab52ba7ea0e1383aa3dd553baca65620235f632bc47bc5ac4a9f9ed1e6f3",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.dock-weatherproof-tool-cabinet.v1",
+      "signature": "aef7a2817b5c7bd83ce75764638c91a16bf73e101be4aad604aacb17eb50d422",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v1/aef7a2817b5c7bd83ce75764638c91a16bf73e101be4aad604aacb17eb50d422",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.dock-weatherproof-tool-cabinet.v2",
+      "signature": "a64cfac1d70ee09a22a7a06682e26f60cebe934d980bddd410f26f390820b8ad",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v2/a64cfac1d70ee09a22a7a06682e26f60cebe934d980bddd410f26f390820b8ad",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.marine-hose-coupling.v1",
+      "signature": "d54ae125833ae17a3cbca1a288e8dfd0e57691b6366ca2363d3ee6068296f0fa",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v1/d54ae125833ae17a3cbca1a288e8dfd0e57691b6366ca2363d3ee6068296f0fa",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.marine-hose-coupling.v2",
+      "signature": "05c0d4f5bad331d1947272e3edb0a806786e78a8db2235184edc5e864f7753e7",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v2/05c0d4f5bad331d1947272e3edb0a806786e78a8db2235184edc5e864f7753e7",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.marine-navigation-light.v1",
+      "signature": "62181c6caf1ab3170519d8ca7efe9f77ed76392f16ea0416f56d5d9777e63da7",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.marine-navigation-light.v1/62181c6caf1ab3170519d8ca7efe9f77ed76392f16ea0416f56d5d9777e63da7",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.marine-navigation-light.v2",
+      "signature": "ae2067959b47274a5ee9d10f1d34e20311315f6e2e8492778ce97f0a470d9a27",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.marine-navigation-light.v2/ae2067959b47274a5ee9d10f1d34e20311315f6e2e8492778ce97f0a470d9a27",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-canvas-canopy.v1",
+      "signature": "b2a8945baddcfcbfd6b5d056d9fe1ec70ae898d97b04d873efe2a0db995c62dd",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v1/b2a8945baddcfcbfd6b5d056d9fe1ec70ae898d97b04d873efe2a0db995c62dd",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-canvas-canopy.v2",
+      "signature": "85ce7d18ff9d01dfa34bd59475ec9a05ba474452c30e077064ee149cf299e8a3",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v2/85ce7d18ff9d01dfa34bd59475ec9a05ba474452c30e077064ee149cf299e8a3",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-cold-room-door.v1",
+      "signature": "dcf75a725b64c25e741f1819c4d4ad0e96c7abb16616bd3c2cd3ad3465a7ae9c",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-cold-room-door.v1/dcf75a725b64c25e741f1819c4d4ad0e96c7abb16616bd3c2cd3ad3465a7ae9c",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-cold-room-door.v2",
+      "signature": "41337ea9323e4fc3e22c7442976c6ba8bbaf74e1cc81c21ecdf61d1f11f1eb2f",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-cold-room-door.v2/41337ea9323e4fc3e22c7442976c6ba8bbaf74e1cc81c21ecdf61d1f11f1eb2f",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-crushed-ice-bin.v1",
+      "signature": "4e85e3dc657f11a29f3471be90ac22cdba2c15104b8b60b00aca1bc1bc857d8f",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v1/4e85e3dc657f11a29f3471be90ac22cdba2c15104b8b60b00aca1bc1bc857d8f",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-crushed-ice-bin.v2",
+      "signature": "8ddc2d659eb66f2760f81db2a2c6154179825984baedc1968bd42603f64abbd5",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v2/8ddc2d659eb66f2760f81db2a2c6154179825984baedc1968bd42603f64abbd5",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-fish-cleaning-table.v1",
+      "signature": "c2378d1a01d4a0d7f9813d37bc50532154ec915630f1fd524a75dd063acc28d1",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v1/c2378d1a01d4a0d7f9813d37bc50532154ec915630f1fd524a75dd063acc28d1",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-fish-cleaning-table.v2",
+      "signature": "2b29b5691f77765e12a2a1f50419c1cc578a865149838568a391a530c10c915d",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v2/2b29b5691f77765e12a2a1f50419c1cc578a865149838568a391a530c10c915d",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-folding-stall-table.v1",
+      "signature": "68fc3075f8655d1a1ca9923c385d755516e9f66db1721bbfe1cafd05e2b8aaa0",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v1/68fc3075f8655d1a1ca9923c385d755516e9f66db1721bbfe1cafd05e2b8aaa0",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-folding-stall-table.v2",
+      "signature": "75a2f0f432e78c6a9fc339a92512f188eebdaf8bfc6bb5fed23cf704c8357232",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v2/75a2f0f432e78c6a9fc339a92512f188eebdaf8bfc6bb5fed23cf704c8357232",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-hand-truck.v1",
+      "signature": "275fbeddaa409213659cf17233649fb65a33a429f03bcab8e6afeece4106d3ad",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-hand-truck.v1/275fbeddaa409213659cf17233649fb65a33a429f03bcab8e6afeece4106d3ad",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-hand-truck.v2",
+      "signature": "a01654abaa6bad41a3333459391fe24aa3f3cfd2c38fb625f6574311d2053f8e",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-hand-truck.v2/a01654abaa6bad41a3333459391fe24aa3f3cfd2c38fb625f6574311d2053f8e",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-ice-display.v1",
+      "signature": "a135557dc81d222d1993f2e4d5cbdd7d42fc7682521efec294425cc7755c264d",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-ice-display.v1/a135557dc81d222d1993f2e4d5cbdd7d42fc7682521efec294425cc7755c264d",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-ice-display.v2",
+      "signature": "f785bab484aee31979866e092ebc59c6e16aaf65d758593842aec5b9c9de5674",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-ice-display.v2/f785bab484aee31979866e092ebc59c6e16aaf65d758593842aec5b9c9de5674",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-insulated-delivery-box.v1",
+      "signature": "91b4227ae903be49f9cf338b2a527c9a0757c37e55a271a59b2bc33f72dea25d",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v1/91b4227ae903be49f9cf338b2a527c9a0757c37e55a271a59b2bc33f72dea25d",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-insulated-delivery-box.v2",
+      "signature": "a29d94ec45d835fdf1ff40983ae1b5d2e964c357eea6e6a655ed26bfe3b3c007",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v2/a29d94ec45d835fdf1ff40983ae1b5d2e964c357eea6e6a655ed26bfe3b3c007",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-price-sign-holder.v1",
+      "signature": "3ac8bf816ada1be6730c32ae2d653f148196d4ac1b734807570910041f27aae7",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v1/3ac8bf816ada1be6730c32ae2d653f148196d4ac1b734807570910041f27aae7",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-price-sign-holder.v2",
+      "signature": "5d1b1cb1f7e24770ea05fe492edff7e71120121de3837cc9974880763a2095f0",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v2/5d1b1cb1f7e24770ea05fe492edff7e71120121de3837cc9974880763a2095f0",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-produce-crate.v1",
+      "signature": "6bdfede1b3e63d786865b85fc424caa62cd84578865893b41c59310bb2af934c",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-produce-crate.v1/6bdfede1b3e63d786865b85fc424caa62cd84578865893b41c59310bb2af934c",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-produce-crate.v2",
+      "signature": "7cffb89816813095c3feec4dcec3e4773c6665cc644b1538682ba5addea9358c",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-produce-crate.v2/7cffb89816813095c3feec4dcec3e4773c6665cc644b1538682ba5addea9358c",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-stainless-washdown-reel.v1",
+      "signature": "b9c3e7b48b5b9bc7efbc47a3b67db47d53ab597d157c13cbf12f5dcbbe9e3fb7",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v1/b9c3e7b48b5b9bc7efbc47a3b67db47d53ab597d157c13cbf12f5dcbbe9e3fb7",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-stainless-washdown-reel.v2",
+      "signature": "de47d57a2dc7098d3a18369009a5d70d52f56a3ac52ba72006e17e206f2ea9bd",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v2/de47d57a2dc7098d3a18369009a5d70d52f56a3ac52ba72006e17e206f2ea9bd",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-strip-curtain.v1",
+      "signature": "75f0e5ba833227ba5bb91cb8fe33a84c744f771b7fa6b5c06e84c7e8b6b2eeaa",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-strip-curtain.v1/75f0e5ba833227ba5bb91cb8fe33a84c744f771b7fa6b5c06e84c7e8b6b2eeaa",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-strip-curtain.v2",
+      "signature": "97e6720dd36f08734d9a3b61d31cb0ebeb7e44c80e4ef8d0c317519691172ff4",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-strip-curtain.v2/97e6720dd36f08734d9a3b61d31cb0ebeb7e44c80e4ef8d0c317519691172ff4",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-suspended-scale.v1",
+      "signature": "95703dd8933eaec441b612d0d28a4c3e09f88469bb708df36f40ea5105af6333",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-suspended-scale.v1/95703dd8933eaec441b612d0d28a4c3e09f88469bb708df36f40ea5105af6333",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-suspended-scale.v2",
+      "signature": "680f29610ede569fe5512d1e55075228f03ef3d7667f07acaf79a8bb3dbcbdd4",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-suspended-scale.v2/680f29610ede569fe5512d1e55075228f03ef3d7667f07acaf79a8bb3dbcbdd4",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-wooden-display-tray.v1",
+      "signature": "265b84ff962042bd6d1f2173a128d77f2b8a2c7a6f6f1ba7b7e4171c1daa6a85",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v1/265b84ff962042bd6d1f2173a128d77f2b8a2c7a6f6f1ba7b7e4171c1daa6a85",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.market-wooden-display-tray.v2",
+      "signature": "770b37763afd63c767cee302b129528052af149d1021e6f4ee34dd832745726a",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v2/770b37763afd63c767cee302b129528052af149d1021e6f4ee34dd832745726a",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.waterfront-telescope.v1",
+      "signature": "d9275d8c3867aed113353b5a9823ccf65bdae6f1e3a45639f76b531fd8c85a62",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.waterfront-telescope.v1/d9275d8c3867aed113353b5a9823ccf65bdae6f1e3a45639f76b531fd8c85a62",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "night2-north-quay.waterfront-telescope.v2",
+      "signature": "25d582885b021988fc50d0d0504d8a2ea4ce65c48acd26a07c44973ab3bb3db2",
+      "kind": "meshes",
+      "path": "meshes/night2-north-quay.waterfront-telescope.v2/25d582885b021988fc50d0d0504d8a2ea4ce65c48acd26a07c44973ab3bb3db2",
+      "report": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.galvanized-expanded-mesh.v1",
+      "signature": "ada6b9d897106e2e322096e027d4fdb4ba8268fbadb7ccdced2872e34e6be728",
+      "kind": "materials",
+      "path": "materials/material.galvanized-expanded-mesh.v1/ada6b9d897106e2e322096e027d4fdb4ba8268fbadb7ccdced2872e34e6be728",
+      "report": "evidence/dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.galvanized-expanded-mesh.v2",
+      "signature": "2b8b7ae1335ab98d6e302746fc163c04b91c582fb32e8bcb9aae21d70f575070",
+      "kind": "materials",
+      "path": "materials/material.galvanized-expanded-mesh.v2/2b8b7ae1335ab98d6e302746fc163c04b91c582fb32e8bcb9aae21d70f575070",
+      "report": "evidence/dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.marine-painted-steel.v1",
+      "signature": "1c511248a37f59448c874d47c283ea46d0b6107f89853788aa65886bcd9aa95b",
+      "kind": "materials",
+      "path": "materials/material.marine-painted-steel.v1/1c511248a37f59448c874d47c283ea46d0b6107f89853788aa65886bcd9aa95b",
+      "report": "evidence/dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.marine-painted-steel.v2",
+      "signature": "6877d8343e8721553aa7f0414b2e102ba98813e8b977cc977222ce9356f544ac",
+      "kind": "materials",
+      "path": "materials/material.marine-painted-steel.v2/6877d8343e8721553aa7f0414b2e102ba98813e8b977cc977222ce9356f544ac",
+      "report": "evidence/dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.market-quarry-tile.v1",
+      "signature": "1756f4fab2c88f54ca7e6270610ec097b76a90530693e8506b0b885a2d203546",
+      "kind": "materials",
+      "path": "materials/material.market-quarry-tile.v1/1756f4fab2c88f54ca7e6270610ec097b76a90530693e8506b0b885a2d203546",
+      "report": "evidence/dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.market-quarry-tile.v2",
+      "signature": "f59b5bb6929df5fb0f8f6cf85175f5ca88282efd0c26fad0148762fc9bf45eb4",
+      "kind": "materials",
+      "path": "materials/material.market-quarry-tile.v2/f59b5bb6929df5fb0f8f6cf85175f5ca88282efd0c26fad0148762fc9bf45eb4",
+      "report": "evidence/dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.wet-fish-market-concrete.v1",
+      "signature": "d6d840f29d4bf752c54b37ec7eeed31e37fc5a1a4eb16c89c2efe5926a42d809",
+      "kind": "materials",
+      "path": "materials/material.wet-fish-market-concrete.v1/d6d840f29d4bf752c54b37ec7eeed31e37fc5a1a4eb16c89c2efe5926a42d809",
+      "report": "evidence/dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6.json",
+      "status": "technical-pass-art-review-pending"
+    },
+    {
+      "candidate": "material.wet-fish-market-concrete.v2",
+      "signature": "ba69004376210b9d726904b4803752ed832d182a7b12e6a116379334c4b89019",
+      "kind": "materials",
+      "path": "materials/material.wet-fish-market-concrete.v2/ba69004376210b9d726904b4803752ed832d182a7b12e6a116379334c4b89019",
+      "report": "evidence/dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6.json",
+      "status": "technical-pass-art-review-pending"
+    }
+  ],
+  "skipped": [],
+  "bytes": 236451811,
+  "files": [
+    {
+      "path": "evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json",
+      "sha256": "0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045",
+      "bytes": 44616
+    },
+    {
+      "path": "evidence/dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6.json",
+      "sha256": "dcc8c0a30b9fff959c37730836a57cf7e5d4ad6c7d9362c18d475b64b18ff2a6",
+      "bytes": 2349
+    },
+    {
+      "path": "materials/material.galvanized-expanded-mesh.v1/ada6b9d897106e2e322096e027d4fdb4ba8268fbadb7ccdced2872e34e6be728/basecolor.png",
+      "sha256": "5b00705f4b03b713e31798ae5c79cdae45194009462f6a13fa2e22b53d184394",
+      "bytes": 1258490
+    },
+    {
+      "path": "materials/material.galvanized-expanded-mesh.v1/ada6b9d897106e2e322096e027d4fdb4ba8268fbadb7ccdced2872e34e6be728/material.json",
+      "sha256": "f7302a09f0d58bfa7798e84117aebf353086bb78d6bc62f6469f7efb63e5a1ac",
+      "bytes": 2400
+    },
+    {
+      "path": "materials/material.galvanized-expanded-mesh.v1/ada6b9d897106e2e322096e027d4fdb4ba8268fbadb7ccdced2872e34e6be728/normal.png",
+      "sha256": "770573bc938c37c8fd420a54e775eb07b6c05ce0045b10ad0e7c8d64cf4a11c4",
+      "bytes": 890827
+    },
+    {
+      "path": "materials/material.galvanized-expanded-mesh.v1/ada6b9d897106e2e322096e027d4fdb4ba8268fbadb7ccdced2872e34e6be728/orm.png",
+      "sha256": "be70ef797af100b07fefd8f65b65715f64a8e2291004a598ad61d3af38c3cac7",
+      "bytes": 317941
+    },
+    {
+      "path": "materials/material.galvanized-expanded-mesh.v2/2b8b7ae1335ab98d6e302746fc163c04b91c582fb32e8bcb9aae21d70f575070/basecolor.png",
+      "sha256": "b89b730727fbca0d7ca5d4eecc0444cc252cc7927d28d5abb4aa41fdda58a5ab",
+      "bytes": 1086897
+    },
+    {
+      "path": "materials/material.galvanized-expanded-mesh.v2/2b8b7ae1335ab98d6e302746fc163c04b91c582fb32e8bcb9aae21d70f575070/material.json",
+      "sha256": "16ab58a102329ffb480bb83d955a0c051d236c16c7c6d8feca7639d340aff287",
+      "bytes": 2400
+    },
+    {
+      "path": "materials/material.galvanized-expanded-mesh.v2/2b8b7ae1335ab98d6e302746fc163c04b91c582fb32e8bcb9aae21d70f575070/normal.png",
+      "sha256": "e53450d2b17a21e036961d4993835bf59fc6c282b80292917bf173d80dc67d28",
+      "bytes": 715754
+    },
+    {
+      "path": "materials/material.galvanized-expanded-mesh.v2/2b8b7ae1335ab98d6e302746fc163c04b91c582fb32e8bcb9aae21d70f575070/orm.png",
+      "sha256": "0eb95aba0a3fdeb74de0951e65231a3bc91e536f543c507b39f15d4dd247a9cf",
+      "bytes": 218095
+    },
+    {
+      "path": "materials/material.marine-painted-steel.v1/1c511248a37f59448c874d47c283ea46d0b6107f89853788aa65886bcd9aa95b/basecolor.png",
+      "sha256": "3d81fdc95b9439f3f41d376790382166dcdde7a3a0c7c5d87ffad9235be99366",
+      "bytes": 1314407
+    },
+    {
+      "path": "materials/material.marine-painted-steel.v1/1c511248a37f59448c874d47c283ea46d0b6107f89853788aa65886bcd9aa95b/material.json",
+      "sha256": "18fca53c1f43192a09ac0e23a413c6a2ef7da08c70efbae12ae8e78486933e6d",
+      "bytes": 2393
+    },
+    {
+      "path": "materials/material.marine-painted-steel.v1/1c511248a37f59448c874d47c283ea46d0b6107f89853788aa65886bcd9aa95b/normal.png",
+      "sha256": "5fdbfd568cc3f96eacd128687300ca6ea484fd36ed146a69a620168b24167c84",
+      "bytes": 790450
+    },
+    {
+      "path": "materials/material.marine-painted-steel.v1/1c511248a37f59448c874d47c283ea46d0b6107f89853788aa65886bcd9aa95b/orm.png",
+      "sha256": "761a0616a3fa064c9162ad86c9532c63698795c4b912ca600a0475ed1adb5e09",
+      "bytes": 299291
+    },
+    {
+      "path": "materials/material.marine-painted-steel.v2/6877d8343e8721553aa7f0414b2e102ba98813e8b977cc977222ce9356f544ac/basecolor.png",
+      "sha256": "25c0c8cf5af6cf450d0c908d7faf438ece3355a2138381bcd0c1c97bccc57958",
+      "bytes": 1403217
+    },
+    {
+      "path": "materials/material.marine-painted-steel.v2/6877d8343e8721553aa7f0414b2e102ba98813e8b977cc977222ce9356f544ac/material.json",
+      "sha256": "e1115b4294492b069dc36f3d161fd9d2ba14acd122678d7cd13f0710d50a3ce6",
+      "bytes": 2393
+    },
+    {
+      "path": "materials/material.marine-painted-steel.v2/6877d8343e8721553aa7f0414b2e102ba98813e8b977cc977222ce9356f544ac/normal.png",
+      "sha256": "eff035e9d924a033483c05053045e2a23a30d1ffc1977076fc3feec9645b6cf8",
+      "bytes": 770050
+    },
+    {
+      "path": "materials/material.marine-painted-steel.v2/6877d8343e8721553aa7f0414b2e102ba98813e8b977cc977222ce9356f544ac/orm.png",
+      "sha256": "f7c609d808a88d2907f66074f3f7ee75f7c2a764a16154c94f2cb3cb4bd3f27b",
+      "bytes": 276921
+    },
+    {
+      "path": "materials/material.market-quarry-tile.v1/1756f4fab2c88f54ca7e6270610ec097b76a90530693e8506b0b885a2d203546/basecolor.png",
+      "sha256": "fcd0e273871571708aa91e57840c2765b2ca3033550fdcd67f7024b036016a9f",
+      "bytes": 1276355
+    },
+    {
+      "path": "materials/material.market-quarry-tile.v1/1756f4fab2c88f54ca7e6270610ec097b76a90530693e8506b0b885a2d203546/material.json",
+      "sha256": "8bf9db12a992092b935fa023b42101ea2ddf2016a58ec3e3b70b711e7ee64ece",
+      "bytes": 2386
+    },
+    {
+      "path": "materials/material.market-quarry-tile.v1/1756f4fab2c88f54ca7e6270610ec097b76a90530693e8506b0b885a2d203546/normal.png",
+      "sha256": "274623ca4c79807e374d1c1dcd086184d4f7ca3afd16541357eb2e89a3bdd1d8",
+      "bytes": 790526
+    },
+    {
+      "path": "materials/material.market-quarry-tile.v1/1756f4fab2c88f54ca7e6270610ec097b76a90530693e8506b0b885a2d203546/orm.png",
+      "sha256": "50ca391d1e1f3d028d7f75cd6a33b679ed1906cc32f855aa0aefaa66c157c413",
+      "bytes": 249878
+    },
+    {
+      "path": "materials/material.market-quarry-tile.v2/f59b5bb6929df5fb0f8f6cf85175f5ca88282efd0c26fad0148762fc9bf45eb4/basecolor.png",
+      "sha256": "fbcae1156daf2934aca2c074e58c9ea5ab6834acf2fb308e513ca2e8679b3618",
+      "bytes": 861972
+    },
+    {
+      "path": "materials/material.market-quarry-tile.v2/f59b5bb6929df5fb0f8f6cf85175f5ca88282efd0c26fad0148762fc9bf45eb4/material.json",
+      "sha256": "1ee541ce85ed84e4f1e71b75d752c7f7884b9d9154ade10662dca56a1929d63e",
+      "bytes": 2386
+    },
+    {
+      "path": "materials/material.market-quarry-tile.v2/f59b5bb6929df5fb0f8f6cf85175f5ca88282efd0c26fad0148762fc9bf45eb4/normal.png",
+      "sha256": "41fee531c8687fedae96bb8a98cf66584833003922c407b9f52c38198fd2de51",
+      "bytes": 555123
+    },
+    {
+      "path": "materials/material.market-quarry-tile.v2/f59b5bb6929df5fb0f8f6cf85175f5ca88282efd0c26fad0148762fc9bf45eb4/orm.png",
+      "sha256": "8a5eb34813e92654ae4d62ff118f035d87cdacde53218e6f2eb2cd0b7820c5cd",
+      "bytes": 81599
+    },
+    {
+      "path": "materials/material.wet-fish-market-concrete.v1/d6d840f29d4bf752c54b37ec7eeed31e37fc5a1a4eb16c89c2efe5926a42d809/basecolor.png",
+      "sha256": "fd97f93666ed7e685629304a61c0f3cc8fae8d50b5c590444428fa7cbbad2847",
+      "bytes": 1373377
+    },
+    {
+      "path": "materials/material.wet-fish-market-concrete.v1/d6d840f29d4bf752c54b37ec7eeed31e37fc5a1a4eb16c89c2efe5926a42d809/material.json",
+      "sha256": "15770c1be144ce127f42bb1f5e35858cff314b91991fd0fcdcb69435d1aa028d",
+      "bytes": 2401
+    },
+    {
+      "path": "materials/material.wet-fish-market-concrete.v1/d6d840f29d4bf752c54b37ec7eeed31e37fc5a1a4eb16c89c2efe5926a42d809/normal.png",
+      "sha256": "53f339bbcc402ec95a87116653540cbe1b7b15a5238ec399f8a41b83a0bedca7",
+      "bytes": 974700
+    },
+    {
+      "path": "materials/material.wet-fish-market-concrete.v1/d6d840f29d4bf752c54b37ec7eeed31e37fc5a1a4eb16c89c2efe5926a42d809/orm.png",
+      "sha256": "d67e04ea6594a4ae73b1200d0d114190ce3a0306a48b65bbcbf5625825c647de",
+      "bytes": 352444
+    },
+    {
+      "path": "materials/material.wet-fish-market-concrete.v2/ba69004376210b9d726904b4803752ed832d182a7b12e6a116379334c4b89019/basecolor.png",
+      "sha256": "365a2541d177a3c9441c92cc4430367c4ef00583e80c12f0733fe1fae8d31654",
+      "bytes": 1397563
+    },
+    {
+      "path": "materials/material.wet-fish-market-concrete.v2/ba69004376210b9d726904b4803752ed832d182a7b12e6a116379334c4b89019/material.json",
+      "sha256": "6c6cfedf653ef7be2b1bff2d1c6816f5aed17b9ac36d25cc7f5f1766a9490246",
+      "bytes": 2401
+    },
+    {
+      "path": "materials/material.wet-fish-market-concrete.v2/ba69004376210b9d726904b4803752ed832d182a7b12e6a116379334c4b89019/normal.png",
+      "sha256": "b5eb91618951cba85cdab358daec0328d388a9b6d5a37a7edd2df68f8a413fd4",
+      "bytes": 988777
+    },
+    {
+      "path": "materials/material.wet-fish-market-concrete.v2/ba69004376210b9d726904b4803752ed832d182a7b12e6a116379334c4b89019/orm.png",
+      "sha256": "322b5a83fb2778ea63eb1c090b74472ebbf2908121d509aaf3b1201bacca11ae",
+      "bytes": 357720
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v1/5557f49f598addf4347228c9861fee381ee73df51e767e00f331be57e4684e46/collision.glb",
+      "sha256": "2f89b737ca5df8fe800f8d158e875fe6f358fe0d38fa75a8edfd6efd7ee4f607",
+      "bytes": 6352
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v1/5557f49f598addf4347228c9861fee381ee73df51e767e00f331be57e4684e46/lod0.glb",
+      "sha256": "326bd820ecf0c5778fda0d8d9a36af3b8c2da6fb2b0e5ce87f3f367230f88fa2",
+      "bytes": 3584064
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v1/5557f49f598addf4347228c9861fee381ee73df51e767e00f331be57e4684e46/lod1.glb",
+      "sha256": "9543c4065282bc0ce5a7066b74834521fff936ce6da53232b121a20c4a8f1aac",
+      "bytes": 1376504
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v1/5557f49f598addf4347228c9861fee381ee73df51e767e00f331be57e4684e46/lod2.glb",
+      "sha256": "21c3160c8920d466ede374e75a15decc969b662f195574472fb4db0c8d351e1b",
+      "bytes": 465344
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v1/5557f49f598addf4347228c9861fee381ee73df51e767e00f331be57e4684e46/refinement.json",
+      "sha256": "3870f1f523dc6936bc2f02f3d47ad0d4f2ff606366f56c6d24d94dd136fe9955",
+      "bytes": 5570
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v2/02c6597f5054c1269d2c45551e3763b27895a3a45a4f651b7927975f13a5d7e6/collision.glb",
+      "sha256": "ee4b1f26bbf0e4a6db4c2fc5325cd8d3fa2fb70b06f58b8c686393af851c6da2",
+      "bytes": 9472
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v2/02c6597f5054c1269d2c45551e3763b27895a3a45a4f651b7927975f13a5d7e6/lod0.glb",
+      "sha256": "1351f08f8e8ae982348367b6b8c6b518816d6b64d836374ed82fddc2656054d0",
+      "bytes": 3616136
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v2/02c6597f5054c1269d2c45551e3763b27895a3a45a4f651b7927975f13a5d7e6/lod1.glb",
+      "sha256": "76ad7bb0e02b94c23a47c777f98208fb8b5981d55ea1c8f1426d843f3cdbb40b",
+      "bytes": 1421692
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v2/02c6597f5054c1269d2c45551e3763b27895a3a45a4f651b7927975f13a5d7e6/lod2.glb",
+      "sha256": "6915f44a922e1478f831a408289847d5e6b00f6180c7a8c83bab307b07a4110f",
+      "bytes": 465628
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-gangway-roller.v2/02c6597f5054c1269d2c45551e3763b27895a3a45a4f651b7927975f13a5d7e6/refinement.json",
+      "sha256": "131e7c374069abe78d6dcbe8f377e38492c88a034bab024b12a623b134fb0797",
+      "bytes": 5575
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v1/98621b7e3d6b3f58de23a67e729f3ae5b0a44c8642a72c1b6d7a2ca938e1889a/collision.glb",
+      "sha256": "c922ae4e349dcf1298fc17d324a17a5915b5d2d8f27d5a4d8d6a875331a91c47",
+      "bytes": 8692
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v1/98621b7e3d6b3f58de23a67e729f3ae5b0a44c8642a72c1b6d7a2ca938e1889a/lod0.glb",
+      "sha256": "465784a4e6a5d236e01e99961daa8d58c8c7539753446d03dccc77dac964c27e",
+      "bytes": 3756160
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v1/98621b7e3d6b3f58de23a67e729f3ae5b0a44c8642a72c1b6d7a2ca938e1889a/lod1.glb",
+      "sha256": "e9d3e84f6a8e9567372bcf6b99b94f09d67e3a31672c14e7ea97530b4d0f8e38",
+      "bytes": 1402820
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v1/98621b7e3d6b3f58de23a67e729f3ae5b0a44c8642a72c1b6d7a2ca938e1889a/lod2.glb",
+      "sha256": "9bf5f5fd1590f9ed35ebc7683ba4e51d82a595dca081a1e16a13e23f6ffffff6",
+      "bytes": 445432
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v1/98621b7e3d6b3f58de23a67e729f3ae5b0a44c8642a72c1b6d7a2ca938e1889a/refinement.json",
+      "sha256": "498c382b4ed4df79c9205e698d086c00bb9202ebadeffad8283d32ee40288472",
+      "bytes": 5573
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v2/800dab52ba7ea0e1383aa3dd553baca65620235f632bc47bc5ac4a9f9ed1e6f3/collision.glb",
+      "sha256": "ff0e4fc7c44e3631ebb6af2da244a4e65c16e2edafe0d9bdcec2aae16d85673c",
+      "bytes": 8848
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v2/800dab52ba7ea0e1383aa3dd553baca65620235f632bc47bc5ac4a9f9ed1e6f3/lod0.glb",
+      "sha256": "c7ce93cb8724a861158e4b4a6c62db38d3ce3219e11f7b206800a8c9a428c5d2",
+      "bytes": 3870792
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v2/800dab52ba7ea0e1383aa3dd553baca65620235f632bc47bc5ac4a9f9ed1e6f3/lod1.glb",
+      "sha256": "c03e968b59f2e9f5da4f585ec1c46b018c93faee1726aea823689d7a55e7e90f",
+      "bytes": 1459448
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v2/800dab52ba7ea0e1383aa3dd553baca65620235f632bc47bc5ac4a9f9ed1e6f3/lod2.glb",
+      "sha256": "fd865903ac06e5cff5b2ed4b0ad40deb115dd3ad905a76565c72bb9715cace31",
+      "bytes": 436132
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-mooring-ring.v2/800dab52ba7ea0e1383aa3dd553baca65620235f632bc47bc5ac4a9f9ed1e6f3/refinement.json",
+      "sha256": "66f157d0fdab60f4c321d36b02590c8edcf2e52bb59e62861aca37e25c12cbb5",
+      "bytes": 5573
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v1/aef7a2817b5c7bd83ce75764638c91a16bf73e101be4aad604aacb17eb50d422/collision.glb",
+      "sha256": "dd6aceb40f9df04af3f9ad6c7a57fe8d28c6668deaad5fb8e952444d1744c6da",
+      "bytes": 6664
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v1/aef7a2817b5c7bd83ce75764638c91a16bf73e101be4aad604aacb17eb50d422/lod0.glb",
+      "sha256": "fe8c5c80969bf6fa3474f348991593671b73ad0ef96f17f75fda3672c3a68f25",
+      "bytes": 3505560
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v1/aef7a2817b5c7bd83ce75764638c91a16bf73e101be4aad604aacb17eb50d422/lod1.glb",
+      "sha256": "5f982d671064dd2ea3709f590fd4359aca43e6cdf74d6b5a093a687fc6d547cf",
+      "bytes": 1350372
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v1/aef7a2817b5c7bd83ce75764638c91a16bf73e101be4aad604aacb17eb50d422/lod2.glb",
+      "sha256": "1e69599448a707c56a868c894fcdbe3aa70f6b12f4d10f2ada51866690f71bd8",
+      "bytes": 451488
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v1/aef7a2817b5c7bd83ce75764638c91a16bf73e101be4aad604aacb17eb50d422/refinement.json",
+      "sha256": "6e003481fd85afd835dbe534b078d5243ec2bd2e0cb68a1cd398cd822532b930",
+      "bytes": 5586
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v2/a64cfac1d70ee09a22a7a06682e26f60cebe934d980bddd410f26f390820b8ad/collision.glb",
+      "sha256": "ff51272a9edaa04a970f168a6ebd2ff3fcab4a1d366f16e81fb3a732a6ccfabc",
+      "bytes": 4324
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v2/a64cfac1d70ee09a22a7a06682e26f60cebe934d980bddd410f26f390820b8ad/lod0.glb",
+      "sha256": "dc9c8d38c910170e39b2d5acbacf07c0b1285bf710ad1545292c7c6eed014c29",
+      "bytes": 3688560
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v2/a64cfac1d70ee09a22a7a06682e26f60cebe934d980bddd410f26f390820b8ad/lod1.glb",
+      "sha256": "483ff6481b732bfafde27464d96a82152c6eb257fe1eb0f513fa66856566788b",
+      "bytes": 1406464
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v2/a64cfac1d70ee09a22a7a06682e26f60cebe934d980bddd410f26f390820b8ad/lod2.glb",
+      "sha256": "a0875a759f9bc0212e7c9c9d2ac186c0edd7eeaf18377d09bc6807a20ad1ad45",
+      "bytes": 461628
+    },
+    {
+      "path": "meshes/night2-north-quay.dock-weatherproof-tool-cabinet.v2/a64cfac1d70ee09a22a7a06682e26f60cebe934d980bddd410f26f390820b8ad/refinement.json",
+      "sha256": "dc425e3c61729612f04f7ce9fe573c9af8f7efe760e05f21209b4db99ca31181",
+      "bytes": 5585
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v1/d54ae125833ae17a3cbca1a288e8dfd0e57691b6366ca2363d3ee6068296f0fa/collision.glb",
+      "sha256": "bfbebf977306766d42af88cd2ba0ae8b141062adc1e50f122c23ed2b8fbcbafd",
+      "bytes": 7440
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v1/d54ae125833ae17a3cbca1a288e8dfd0e57691b6366ca2363d3ee6068296f0fa/lod0.glb",
+      "sha256": "bb51a4c995da2df47e38680e4226bbdae1e87ccc3251a66624e65a176bfaddf5",
+      "bytes": 3519716
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v1/d54ae125833ae17a3cbca1a288e8dfd0e57691b6366ca2363d3ee6068296f0fa/lod1.glb",
+      "sha256": "7106aa8e4178da3cc01dbb1f12490dc0cd61c86ce4e06a6da7059fd1971eceda",
+      "bytes": 1379068
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v1/d54ae125833ae17a3cbca1a288e8dfd0e57691b6366ca2363d3ee6068296f0fa/lod2.glb",
+      "sha256": "e92ff25d4ac3755cee186e670a07edd05e987eaa1be5f7036df04b66bd05ef2c",
+      "bytes": 469616
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v1/d54ae125833ae17a3cbca1a288e8dfd0e57691b6366ca2363d3ee6068296f0fa/refinement.json",
+      "sha256": "78298a364cdfafb03e6a3ebfb23f2d0213ff15d30c99bf5c3c83cf30af183d97",
+      "bytes": 5571
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v2/05c0d4f5bad331d1947272e3edb0a806786e78a8db2235184edc5e864f7753e7/collision.glb",
+      "sha256": "ada727e10c10485b3e242c004c4930e46f8a1baabc97186d9a1eb033fd0d4405",
+      "bytes": 8376
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v2/05c0d4f5bad331d1947272e3edb0a806786e78a8db2235184edc5e864f7753e7/lod0.glb",
+      "sha256": "bb7c3efbede014d77212a52326eaefa2b4d22435cf191e55d06b2ea40e14d5e5",
+      "bytes": 3373328
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v2/05c0d4f5bad331d1947272e3edb0a806786e78a8db2235184edc5e864f7753e7/lod1.glb",
+      "sha256": "ff042d2184faee2a1ab33452663bb11d01317d7d03233de35b08fbc82781dd38",
+      "bytes": 1307808
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v2/05c0d4f5bad331d1947272e3edb0a806786e78a8db2235184edc5e864f7753e7/lod2.glb",
+      "sha256": "8e978f068b580d37b8fc0a8e5bc4ec057871bb813a7a24428f4a9944505eacb1",
+      "bytes": 464172
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-hose-coupling.v2/05c0d4f5bad331d1947272e3edb0a806786e78a8db2235184edc5e864f7753e7/refinement.json",
+      "sha256": "2a48f5c910d81abdfb4326493c60ecb3213e0a2e3034c4f9b22a1576806b8003",
+      "bytes": 5567
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v1/62181c6caf1ab3170519d8ca7efe9f77ed76392f16ea0416f56d5d9777e63da7/collision.glb",
+      "sha256": "b777633e89df93d2f4de352af73546e8e8683ed9e7a8921c3037bd9a0621d6af",
+      "bytes": 6660
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v1/62181c6caf1ab3170519d8ca7efe9f77ed76392f16ea0416f56d5d9777e63da7/lod0.glb",
+      "sha256": "7f03df0fe9d57394b8346a8d409a456af150ecde47e372fa70f80ba965274015",
+      "bytes": 3540888
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v1/62181c6caf1ab3170519d8ca7efe9f77ed76392f16ea0416f56d5d9777e63da7/lod1.glb",
+      "sha256": "ffcab20fe85cce58e6c6c8e5f37dcb1de172647be220e7390d7c4193b68ae3fe",
+      "bytes": 1376724
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v1/62181c6caf1ab3170519d8ca7efe9f77ed76392f16ea0416f56d5d9777e63da7/lod2.glb",
+      "sha256": "4e7ab72320ba77e7f3f193252007ce37139ce2bbfe9fdc4a1475cda7bf3d4cc3",
+      "bytes": 473332
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v1/62181c6caf1ab3170519d8ca7efe9f77ed76392f16ea0416f56d5d9777e63da7/refinement.json",
+      "sha256": "e95530b2483cfc2a6ab8156f95031fafeef552e516ed28b6ac76bfb2098c1981",
+      "bytes": 5575
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v2/ae2067959b47274a5ee9d10f1d34e20311315f6e2e8492778ce97f0a470d9a27/collision.glb",
+      "sha256": "4ca664e03836cc4fcbb76acaf1af8d3d7df23b11bd89a01e5acb5ad91ca7a73b",
+      "bytes": 6192
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v2/ae2067959b47274a5ee9d10f1d34e20311315f6e2e8492778ce97f0a470d9a27/lod0.glb",
+      "sha256": "8004f66fbc218e7f6726ebd199354746bb04666863768766fbaad7e50bf9bef4",
+      "bytes": 3369724
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v2/ae2067959b47274a5ee9d10f1d34e20311315f6e2e8492778ce97f0a470d9a27/lod1.glb",
+      "sha256": "12e11968b86c332ab776de3b34d1a3e8640681bcc801d26190b5d7990fe54cbf",
+      "bytes": 1278312
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v2/ae2067959b47274a5ee9d10f1d34e20311315f6e2e8492778ce97f0a470d9a27/lod2.glb",
+      "sha256": "c5e5b73a49a69f8021c910d52942f0edab1464ad617fbefb734c1ee3c00da252",
+      "bytes": 472532
+    },
+    {
+      "path": "meshes/night2-north-quay.marine-navigation-light.v2/ae2067959b47274a5ee9d10f1d34e20311315f6e2e8492778ce97f0a470d9a27/refinement.json",
+      "sha256": "686287c15af8901fc14059e1e18500a81fa641cb01b65a250076968ba61bae14",
+      "bytes": 5566
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v1/b2a8945baddcfcbfd6b5d056d9fe1ec70ae898d97b04d873efe2a0db995c62dd/collision.glb",
+      "sha256": "c1a8152535752063f7518bc91301cea00a96ae8fa276b04bc6a3dc74b3df4bad",
+      "bytes": 4632
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v1/b2a8945baddcfcbfd6b5d056d9fe1ec70ae898d97b04d873efe2a0db995c62dd/lod0.glb",
+      "sha256": "a72088efb842a70e681edf1e95d299e18149bfefd321039ab477a1cb1e982bd3",
+      "bytes": 3526944
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v1/b2a8945baddcfcbfd6b5d056d9fe1ec70ae898d97b04d873efe2a0db995c62dd/lod1.glb",
+      "sha256": "966757dd6f3268adbd309e0c0145cf0af0fd408e697781e997c1d465461e4533",
+      "bytes": 1313900
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v1/b2a8945baddcfcbfd6b5d056d9fe1ec70ae898d97b04d873efe2a0db995c62dd/lod2.glb",
+      "sha256": "95fbe04d9adfde72f1bd19f9e0ae2b8602aea8b1028315fa193c5084d5197b44",
+      "bytes": 440784
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v1/b2a8945baddcfcbfd6b5d056d9fe1ec70ae898d97b04d873efe2a0db995c62dd/refinement.json",
+      "sha256": "056cd5e8d803090e03c2ca846bb065615b17035886eec95fe260a960cfcfb55f",
+      "bytes": 5571
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v2/85ce7d18ff9d01dfa34bd59475ec9a05ba474452c30e077064ee149cf299e8a3/collision.glb",
+      "sha256": "d3249c82afa8deab3d181fcc518efc41154b44596da48ebe718ed348292f507e",
+      "bytes": 5884
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v2/85ce7d18ff9d01dfa34bd59475ec9a05ba474452c30e077064ee149cf299e8a3/lod0.glb",
+      "sha256": "7878140d2b5e6d7c5dabf12347c0d3f943f6b785892938dfeb3b6b2fc7bc8b3c",
+      "bytes": 3791360
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v2/85ce7d18ff9d01dfa34bd59475ec9a05ba474452c30e077064ee149cf299e8a3/lod1.glb",
+      "sha256": "7d2d4f06bd073291a1fcbf4bbf5fe13db930b0a663b537b1b97fea1b40e1e380",
+      "bytes": 1434220
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v2/85ce7d18ff9d01dfa34bd59475ec9a05ba474452c30e077064ee149cf299e8a3/lod2.glb",
+      "sha256": "f0c11331eb237cca335c7f413413ec7c9c2ddb1218a163d1794e444e3e640de8",
+      "bytes": 456292
+    },
+    {
+      "path": "meshes/night2-north-quay.market-canvas-canopy.v2/85ce7d18ff9d01dfa34bd59475ec9a05ba474452c30e077064ee149cf299e8a3/refinement.json",
+      "sha256": "f4a33d62630bf15eca89bf15a95c6b7932f62bdea99c4334cbd0de00e9b969aa",
+      "bytes": 5571
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v1/dcf75a725b64c25e741f1819c4d4ad0e96c7abb16616bd3c2cd3ad3465a7ae9c/collision.glb",
+      "sha256": "c48c7fbc649e79a812b97dc62c103abef6bd916f3f4ea42870a4145af3ee2657",
+      "bytes": 7440
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v1/dcf75a725b64c25e741f1819c4d4ad0e96c7abb16616bd3c2cd3ad3465a7ae9c/lod0.glb",
+      "sha256": "9c8998b7c880afef7ad7b93f6690c3090d43c0796eba82fe9024abd583fb2154",
+      "bytes": 3565836
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v1/dcf75a725b64c25e741f1819c4d4ad0e96c7abb16616bd3c2cd3ad3465a7ae9c/lod1.glb",
+      "sha256": "99c07179d9636d32b8412ed593ea9c1652b3dd5bedd7642b812f5d849083c5da",
+      "bytes": 1303404
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v1/dcf75a725b64c25e741f1819c4d4ad0e96c7abb16616bd3c2cd3ad3465a7ae9c/lod2.glb",
+      "sha256": "7b7ac6f24c85f703a9e202c95c30ed69467e0bd0aaffa61bc76b2be125972981",
+      "bytes": 383688
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v1/dcf75a725b64c25e741f1819c4d4ad0e96c7abb16616bd3c2cd3ad3465a7ae9c/refinement.json",
+      "sha256": "3d3bb65162bf10aebdfa18aba995cb18cd3a85b301f86f81b801a8c66ca25a5d",
+      "bytes": 5572
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v2/41337ea9323e4fc3e22c7442976c6ba8bbaf74e1cc81c21ecdf61d1f11f1eb2f/collision.glb",
+      "sha256": "2a8471524ec37311b30fef2d6331a647469f2bc161a56e2ecd04f1fa22008221",
+      "bytes": 13372
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v2/41337ea9323e4fc3e22c7442976c6ba8bbaf74e1cc81c21ecdf61d1f11f1eb2f/lod0.glb",
+      "sha256": "ac6e22613bafa3456d61f172ebce296f814b20aa705b44d3c48fe871d4b62200",
+      "bytes": 3488484
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v2/41337ea9323e4fc3e22c7442976c6ba8bbaf74e1cc81c21ecdf61d1f11f1eb2f/lod1.glb",
+      "sha256": "e6dd5fb5be7090b9086748398c26c7c402d5a5fb29bd29719f60efe2302a1030",
+      "bytes": 1314384
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v2/41337ea9323e4fc3e22c7442976c6ba8bbaf74e1cc81c21ecdf61d1f11f1eb2f/lod2.glb",
+      "sha256": "9376643731de65852ba0f5f0d74119fccff349e9127c0e7bc50ea2c3f4b1229f",
+      "bytes": 387932
+    },
+    {
+      "path": "meshes/night2-north-quay.market-cold-room-door.v2/41337ea9323e4fc3e22c7442976c6ba8bbaf74e1cc81c21ecdf61d1f11f1eb2f/refinement.json",
+      "sha256": "27fc8401b09b4a648aafe08c0113ee3212d9fd499afa7bbc73b9a122a53f1ffd",
+      "bytes": 5569
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v1/4e85e3dc657f11a29f3471be90ac22cdba2c15104b8b60b00aca1bc1bc857d8f/collision.glb",
+      "sha256": "688133bf6b3b4e376ad16d411d1d2835e15e3923d4176dc312f65a9ebba36e39",
+      "bytes": 6504
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v1/4e85e3dc657f11a29f3471be90ac22cdba2c15104b8b60b00aca1bc1bc857d8f/lod0.glb",
+      "sha256": "45b46e135d3d84e454088fe36f15904d966739395ae659e5dac418909ee37e13",
+      "bytes": 3378724
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v1/4e85e3dc657f11a29f3471be90ac22cdba2c15104b8b60b00aca1bc1bc857d8f/lod1.glb",
+      "sha256": "5a44b4dbba5df023eff57be7863194afd8f5aa0ed4f30993d7eb6e39f1447e1c",
+      "bytes": 1269468
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v1/4e85e3dc657f11a29f3471be90ac22cdba2c15104b8b60b00aca1bc1bc857d8f/lod2.glb",
+      "sha256": "83234be73f56b7582dae034a52883eb61abcbbd45c92c4d56480d5389eb64330",
+      "bytes": 464076
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v1/4e85e3dc657f11a29f3471be90ac22cdba2c15104b8b60b00aca1bc1bc857d8f/refinement.json",
+      "sha256": "8c96b4cce31d643ec4c9d0edc22ae9027a2d58e97c249c93b033270fe0d29fea",
+      "bytes": 5579
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v2/8ddc2d659eb66f2760f81db2a2c6154179825984baedc1968bd42603f64abbd5/collision.glb",
+      "sha256": "67d73a6b76f72ecde5ccd4225a0960a0bec1a8b930902d5e3f3e9c36f76e1c26",
+      "bytes": 7756
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v2/8ddc2d659eb66f2760f81db2a2c6154179825984baedc1968bd42603f64abbd5/lod0.glb",
+      "sha256": "56ff72dbc26ba42a5a44f96927b286c752ff78e2f72cc6769eecae828053fcb9",
+      "bytes": 3533652
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v2/8ddc2d659eb66f2760f81db2a2c6154179825984baedc1968bd42603f64abbd5/lod1.glb",
+      "sha256": "768e3edee2e0b3bdfb62cfdb5721f6178ce4ad1e6202f684b1da5b8b8297135d",
+      "bytes": 1358388
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v2/8ddc2d659eb66f2760f81db2a2c6154179825984baedc1968bd42603f64abbd5/lod2.glb",
+      "sha256": "f8887f0618ef0cfcd04475f01c8a7eb65b8d05a205b89b7f19778a1492aa22e3",
+      "bytes": 479056
+    },
+    {
+      "path": "meshes/night2-north-quay.market-crushed-ice-bin.v2/8ddc2d659eb66f2760f81db2a2c6154179825984baedc1968bd42603f64abbd5/refinement.json",
+      "sha256": "8c26fb5c82379270675abafe042f61d02b50bdafca281e38e7d08010f4a14a63",
+      "bytes": 5575
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v1/c2378d1a01d4a0d7f9813d37bc50532154ec915630f1fd524a75dd063acc28d1/collision.glb",
+      "sha256": "6182a3afdcfbad27c65a8eac2f8b58a34ab450fbe4a833296ae5c6c41b5125d6",
+      "bytes": 5260
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v1/c2378d1a01d4a0d7f9813d37bc50532154ec915630f1fd524a75dd063acc28d1/lod0.glb",
+      "sha256": "01c5bc9a18bafecccf55f106be6f54e369652557d359f3924bbdcf7ea2705843",
+      "bytes": 3686276
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v1/c2378d1a01d4a0d7f9813d37bc50532154ec915630f1fd524a75dd063acc28d1/lod1.glb",
+      "sha256": "780531ebd845d477a123017cae66b925d56f56eee57966fdb6b78fa06696d9b0",
+      "bytes": 1395604
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v1/c2378d1a01d4a0d7f9813d37bc50532154ec915630f1fd524a75dd063acc28d1/lod2.glb",
+      "sha256": "b2511140a8d247e5e7c79c5d711837d6548577cfc1fc7966fb1a4abdc505221f",
+      "bytes": 454740
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v1/c2378d1a01d4a0d7f9813d37bc50532154ec915630f1fd524a75dd063acc28d1/refinement.json",
+      "sha256": "7dae3836f1c0dabe5126605279d5c32fec897ecad205f992e9e7218b22936243",
+      "bytes": 5575
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v2/2b29b5691f77765e12a2a1f50419c1cc578a865149838568a391a530c10c915d/collision.glb",
+      "sha256": "acb8c6fa9106442e713f4d8072ac11b07ebcdddcd125a2de01c60793b0f69b7b",
+      "bytes": 6036
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v2/2b29b5691f77765e12a2a1f50419c1cc578a865149838568a391a530c10c915d/lod0.glb",
+      "sha256": "1fb5132f179447cb520f336b5602d199367b3ec3a79ccb4df465244c36e8e0ca",
+      "bytes": 3664936
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v2/2b29b5691f77765e12a2a1f50419c1cc578a865149838568a391a530c10c915d/lod1.glb",
+      "sha256": "3216a236b683a182c149c3e8eff216cda7e2f8df2f9eeff64db4562cfb142f9a",
+      "bytes": 1384524
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v2/2b29b5691f77765e12a2a1f50419c1cc578a865149838568a391a530c10c915d/lod2.glb",
+      "sha256": "e944f4a88f97b3de69ccbb6a6be59ca09a6ca77989886411eea7d639ec5c79c0",
+      "bytes": 431088
+    },
+    {
+      "path": "meshes/night2-north-quay.market-fish-cleaning-table.v2/2b29b5691f77765e12a2a1f50419c1cc578a865149838568a391a530c10c915d/refinement.json",
+      "sha256": "56860b743e2ae2a041b158134d2e72f734b1ed3159480d79dd04dd5deb56a027",
+      "bytes": 5575
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v1/68fc3075f8655d1a1ca9923c385d755516e9f66db1721bbfe1cafd05e2b8aaa0/collision.glb",
+      "sha256": "c5e4deaf7f01416ef04b61221ab043260cca344c58e1bcc30ba82222176f6da5",
+      "bytes": 4792
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v1/68fc3075f8655d1a1ca9923c385d755516e9f66db1721bbfe1cafd05e2b8aaa0/lod0.glb",
+      "sha256": "3077638d8036181b06a843de06b7c9eecbef053422e1c7144530ff44276d0415",
+      "bytes": 3835336
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v1/68fc3075f8655d1a1ca9923c385d755516e9f66db1721bbfe1cafd05e2b8aaa0/lod1.glb",
+      "sha256": "e7a55f334b0f48e2ff0d47b163884a47e17697dc4d47ba478bb09fe23c4b97b5",
+      "bytes": 1420196
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v1/68fc3075f8655d1a1ca9923c385d755516e9f66db1721bbfe1cafd05e2b8aaa0/lod2.glb",
+      "sha256": "f2f9064eac1693acfdcc72017cd5676210389e64bfc33d15fe5681923fed8bd2",
+      "bytes": 421520
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v1/68fc3075f8655d1a1ca9923c385d755516e9f66db1721bbfe1cafd05e2b8aaa0/refinement.json",
+      "sha256": "f7d880c3c968f54b2706cee8adeadb7c9f5bd7d999addc48ee1ccaf4bfb40f85",
+      "bytes": 5570
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v2/75a2f0f432e78c6a9fc339a92512f188eebdaf8bfc6bb5fed23cf704c8357232/collision.glb",
+      "sha256": "590501d2806f1b87a2188d91cd977475dec094e3dee87bd4c3c7b2c2af08979f",
+      "bytes": 4632
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v2/75a2f0f432e78c6a9fc339a92512f188eebdaf8bfc6bb5fed23cf704c8357232/lod0.glb",
+      "sha256": "3cbb9df35ec13bf45e6847ba8df27d8755b69e909dcca886cef1de48c6aeeb4d",
+      "bytes": 3712980
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v2/75a2f0f432e78c6a9fc339a92512f188eebdaf8bfc6bb5fed23cf704c8357232/lod1.glb",
+      "sha256": "16a9971310e5476f200bc609ee22265a005f3ec08375200f20bd0f62896ab04d",
+      "bytes": 1368148
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v2/75a2f0f432e78c6a9fc339a92512f188eebdaf8bfc6bb5fed23cf704c8357232/lod2.glb",
+      "sha256": "555462934ded221f8fedf20ad57576102e14c5f973a5ccb72fa0a9e67f66f21f",
+      "bytes": 474600
+    },
+    {
+      "path": "meshes/night2-north-quay.market-folding-stall-table.v2/75a2f0f432e78c6a9fc339a92512f188eebdaf8bfc6bb5fed23cf704c8357232/refinement.json",
+      "sha256": "893a3e846305eb713306e36540cdd3785e9268e6835c98c27c2c4c0dcbd8306c",
+      "bytes": 5569
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v1/275fbeddaa409213659cf17233649fb65a33a429f03bcab8e6afeece4106d3ad/collision.glb",
+      "sha256": "ab6210d5afa1aeb833bdf2aac10e45b4f53f706dfcb1773d3b68c2eeaf50e9e4",
+      "bytes": 6036
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v1/275fbeddaa409213659cf17233649fb65a33a429f03bcab8e6afeece4106d3ad/lod0.glb",
+      "sha256": "565d7934c2155146efbe8c8cf5ff4211a3fb005f8d4cd292ddff74365f68a752",
+      "bytes": 3190952
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v1/275fbeddaa409213659cf17233649fb65a33a429f03bcab8e6afeece4106d3ad/lod1.glb",
+      "sha256": "927d590c21ea79c0e0d1a4a2f565379925925015537574f11c700e8809bffe65",
+      "bytes": 1348044
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v1/275fbeddaa409213659cf17233649fb65a33a429f03bcab8e6afeece4106d3ad/lod2.glb",
+      "sha256": "a41968b212a7a6c473a7ebaf03c4f7dd72640fb5054350c057843c1d1f9ec741",
+      "bytes": 467816
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v1/275fbeddaa409213659cf17233649fb65a33a429f03bcab8e6afeece4106d3ad/refinement.json",
+      "sha256": "5226941956587715eafb232bbf1e6ae680d2b728262e005a95b01908549a0550",
+      "bytes": 5563
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v2/a01654abaa6bad41a3333459391fe24aa3f3cfd2c38fb625f6574311d2053f8e/collision.glb",
+      "sha256": "85cbfe0160a96a9a69593cfed03da032182976fdda62a3c1e7a224ab8d538a76",
+      "bytes": 5572
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v2/a01654abaa6bad41a3333459391fe24aa3f3cfd2c38fb625f6574311d2053f8e/lod0.glb",
+      "sha256": "29327544863d2abb0c7655fd99e7e2f6f602b3ec3d2ff326a8690abbbd59cc4d",
+      "bytes": 3404300
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v2/a01654abaa6bad41a3333459391fe24aa3f3cfd2c38fb625f6574311d2053f8e/lod1.glb",
+      "sha256": "a99b172d01b2426f6ba3ef16099dde88a7d01314b5b1a26541acb471c278fa24",
+      "bytes": 1294100
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v2/a01654abaa6bad41a3333459391fe24aa3f3cfd2c38fb625f6574311d2053f8e/lod2.glb",
+      "sha256": "3d5f26b8cccca15c6b0cc2d9832d8de79ccb8807cdd581d8fbd8fd3111e31fce",
+      "bytes": 467496
+    },
+    {
+      "path": "meshes/night2-north-quay.market-hand-truck.v2/a01654abaa6bad41a3333459391fe24aa3f3cfd2c38fb625f6574311d2053f8e/refinement.json",
+      "sha256": "a149ae2ad6d8fe0b428149919ffdcfa6aee88287a1bbb01df5a52c665ce5152f",
+      "bytes": 5568
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v1/a135557dc81d222d1993f2e4d5cbdd7d42fc7682521efec294425cc7755c264d/collision.glb",
+      "sha256": "0663b00783c82a4736cd0ca4c352b459304ddda20e46c20a144e9586003ed34e",
+      "bytes": 6972
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v1/a135557dc81d222d1993f2e4d5cbdd7d42fc7682521efec294425cc7755c264d/lod0.glb",
+      "sha256": "825e0188793486da90d683d8162ec6d827f0eb5c97268597673b91c62b8d1a19",
+      "bytes": 3968368
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v1/a135557dc81d222d1993f2e4d5cbdd7d42fc7682521efec294425cc7755c264d/lod1.glb",
+      "sha256": "42ab7414c12d98c9946a10ded3081f2c937e158e45bc7bd6660faae5704255ac",
+      "bytes": 1460952
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v1/a135557dc81d222d1993f2e4d5cbdd7d42fc7682521efec294425cc7755c264d/lod2.glb",
+      "sha256": "e97fe1f3389d70add556a44a7e813cddeab0bd00f4699f2b6c22841b0fb1480d",
+      "bytes": 463176
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v1/a135557dc81d222d1993f2e4d5cbdd7d42fc7682521efec294425cc7755c264d/refinement.json",
+      "sha256": "d81476b008043e86047433fe3acda5da3b943ac3d1cf9ad6f85063e05272b49c",
+      "bytes": 5557
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v2/f785bab484aee31979866e092ebc59c6e16aaf65d758593842aec5b9c9de5674/collision.glb",
+      "sha256": "a3f0cc2252dd156d52608f5a89d8a406d0145ce8a6ff25287acfd3f0a9cde0fa",
+      "bytes": 6504
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v2/f785bab484aee31979866e092ebc59c6e16aaf65d758593842aec5b9c9de5674/lod0.glb",
+      "sha256": "a8436dc11f82184fdf3d2406f3acbe541d62f51fb5b46a0ff7f7504c3c584aee",
+      "bytes": 3710356
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v2/f785bab484aee31979866e092ebc59c6e16aaf65d758593842aec5b9c9de5674/lod1.glb",
+      "sha256": "a889ca6f539fe22feeb8c2d41b74e010736e3d69d0fa36367b6836577ea889a2",
+      "bytes": 1408720
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v2/f785bab484aee31979866e092ebc59c6e16aaf65d758593842aec5b9c9de5674/lod2.glb",
+      "sha256": "f0a5e6d4ba43be7c44dd67489a41e41d1eded4d99b2cebb55e677d4ff8e960b7",
+      "bytes": 446812
+    },
+    {
+      "path": "meshes/night2-north-quay.market-ice-display.v2/f785bab484aee31979866e092ebc59c6e16aaf65d758593842aec5b9c9de5674/refinement.json",
+      "sha256": "dc16b3f325ce859d2470421c53484ac22db8557157cef9b9cfc3549c750f10aa",
+      "bytes": 5563
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v1/91b4227ae903be49f9cf338b2a527c9a0757c37e55a271a59b2bc33f72dea25d/collision.glb",
+      "sha256": "7878860a322722bb91f2041e1a72ccb0b082d3e7672fcd2dc3a959fd3027e718",
+      "bytes": 10716
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v1/91b4227ae903be49f9cf338b2a527c9a0757c37e55a271a59b2bc33f72dea25d/lod0.glb",
+      "sha256": "32816a46df0d90090fea9845bdde5ec4085ccca545b2dd2864f226de369528c8",
+      "bytes": 3899752
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v1/91b4227ae903be49f9cf338b2a527c9a0757c37e55a271a59b2bc33f72dea25d/lod1.glb",
+      "sha256": "2c464ae97f213cb7027ea2543f1013fdb043851d38aa85a154cb40f871d922ee",
+      "bytes": 1466084
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v1/91b4227ae903be49f9cf338b2a527c9a0757c37e55a271a59b2bc33f72dea25d/lod2.glb",
+      "sha256": "abbffea758c50c8fdc7b061490b88c6d12f1aacdfb244b54c35baf1f9dd62c21",
+      "bytes": 455352
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v1/91b4227ae903be49f9cf338b2a527c9a0757c37e55a271a59b2bc33f72dea25d/refinement.json",
+      "sha256": "489425027993e5a80ab2d961b5f148bb40e47d49b2caacf4d6c812374f6142fe",
+      "bytes": 5584
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v2/a29d94ec45d835fdf1ff40983ae1b5d2e964c357eea6e6a655ed26bfe3b3c007/collision.glb",
+      "sha256": "b7b0c60ae3e74a31130f2c600c64340ac658ed8902bafe7be154db26f4a6877a",
+      "bytes": 7908
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v2/a29d94ec45d835fdf1ff40983ae1b5d2e964c357eea6e6a655ed26bfe3b3c007/lod0.glb",
+      "sha256": "f0253b94157f012feda174a3cdbb1b6dc238bad3b2466698b124ab9fca7b4ed6",
+      "bytes": 3443848
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v2/a29d94ec45d835fdf1ff40983ae1b5d2e964c357eea6e6a655ed26bfe3b3c007/lod1.glb",
+      "sha256": "0cace22b85c86d3db981c3193c4d14c8bfda285382753bd8e68b319a9c97e737",
+      "bytes": 1310584
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v2/a29d94ec45d835fdf1ff40983ae1b5d2e964c357eea6e6a655ed26bfe3b3c007/lod2.glb",
+      "sha256": "fd612726db500c48d6107e0f44c99145bd7483944d3c5e96e2d47cde38af4d1c",
+      "bytes": 456980
+    },
+    {
+      "path": "meshes/night2-north-quay.market-insulated-delivery-box.v2/a29d94ec45d835fdf1ff40983ae1b5d2e964c357eea6e6a655ed26bfe3b3c007/refinement.json",
+      "sha256": "472db646637305661a74482ca7458e9f65ea0d6d7e0cd51c39f8bf0e15c86263",
+      "bytes": 5578
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v1/3ac8bf816ada1be6730c32ae2d653f148196d4ac1b734807570910041f27aae7/collision.glb",
+      "sha256": "b0fdea367bff424cfc6786d6bbbe5c4bfe8172fa2c93e9f61d826f93eb83f8de",
+      "bytes": 9160
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v1/3ac8bf816ada1be6730c32ae2d653f148196d4ac1b734807570910041f27aae7/lod0.glb",
+      "sha256": "05c5cda6c8a98a1f63f3204676de434d8691794a546b91b15e7f3eef050e313b",
+      "bytes": 3926048
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v1/3ac8bf816ada1be6730c32ae2d653f148196d4ac1b734807570910041f27aae7/lod1.glb",
+      "sha256": "03be9435dbf823c089964cda7de743b83f4021f657869dd8d9667cf9d74f738c",
+      "bytes": 1421768
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v1/3ac8bf816ada1be6730c32ae2d653f148196d4ac1b734807570910041f27aae7/lod2.glb",
+      "sha256": "70155a56088615006bf624845f69051826de9d5a04881f3ca7de71542c02c3c1",
+      "bytes": 430772
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v1/3ac8bf816ada1be6730c32ae2d653f148196d4ac1b734807570910041f27aae7/refinement.json",
+      "sha256": "b90f0668615e8bf6649096dd934af93ba341ac82cbc8dadf0216bd1e6715f74c",
+      "bytes": 5581
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v2/5d1b1cb1f7e24770ea05fe492edff7e71120121de3837cc9974880763a2095f0/collision.glb",
+      "sha256": "fd92190db6c2f777f97cf96d8dc57b4c606d5ff5a76c313d040956c590dbcfb0",
+      "bytes": 9160
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v2/5d1b1cb1f7e24770ea05fe492edff7e71120121de3837cc9974880763a2095f0/lod0.glb",
+      "sha256": "d01215191f77b4c1598c3b7615ee14408b0ba216ba0956ad31e4d9092677abbc",
+      "bytes": 3622068
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v2/5d1b1cb1f7e24770ea05fe492edff7e71120121de3837cc9974880763a2095f0/lod1.glb",
+      "sha256": "77dc817772e2e82328abe4245bd5200eb4bfb6934f74be6884c11a1137f3955e",
+      "bytes": 1368072
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v2/5d1b1cb1f7e24770ea05fe492edff7e71120121de3837cc9974880763a2095f0/lod2.glb",
+      "sha256": "8fd66a566670b2143ee73ae3c5d3ca770032b04084168c2e69d8280da7f6500b",
+      "bytes": 436664
+    },
+    {
+      "path": "meshes/night2-north-quay.market-price-sign-holder.v2/5d1b1cb1f7e24770ea05fe492edff7e71120121de3837cc9974880763a2095f0/refinement.json",
+      "sha256": "fed8c0399dccc24cdcf4fe087e70b21e815a8861cd4a6e7c27379c5066b263a7",
+      "bytes": 5578
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v1/6bdfede1b3e63d786865b85fc424caa62cd84578865893b41c59310bb2af934c/collision.glb",
+      "sha256": "ad4e9a62b42eee72c8ad848ce0d1a0036d73c23a9a7a9677dd22d2b293559618",
+      "bytes": 7600
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v1/6bdfede1b3e63d786865b85fc424caa62cd84578865893b41c59310bb2af934c/lod0.glb",
+      "sha256": "d2c0dc28d82d49bdd2ec73a331bef89387c575bf00e9734404a9b22f02b8298b",
+      "bytes": 3413900
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v1/6bdfede1b3e63d786865b85fc424caa62cd84578865893b41c59310bb2af934c/lod1.glb",
+      "sha256": "37af2b7e77c0e2287911f65d03cce96b8ddfef7007f79ea30edb10fda83539eb",
+      "bytes": 1398420
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v1/6bdfede1b3e63d786865b85fc424caa62cd84578865893b41c59310bb2af934c/lod2.glb",
+      "sha256": "e22aa1d695d2e3030f6398eaf032a210af3ed65899405db63fc29425271a30ba",
+      "bytes": 498656
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v1/6bdfede1b3e63d786865b85fc424caa62cd84578865893b41c59310bb2af934c/refinement.json",
+      "sha256": "ca0bdc7ad89d6a56c193ba68f81b814e6b273e53939bd744f4b382be2de0c5f1",
+      "bytes": 5569
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v2/7cffb89816813095c3feec4dcec3e4773c6665cc644b1538682ba5addea9358c/collision.glb",
+      "sha256": "f3bf89d9efb08b744f3b237a8b07ad23afc77e3bc95c363ad8ccd7bdcbcd57fd",
+      "bytes": 5412
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v2/7cffb89816813095c3feec4dcec3e4773c6665cc644b1538682ba5addea9358c/lod0.glb",
+      "sha256": "312c68e9bd7b555c4f286e99273c0720638651fa1aa0fb07ddef052e9aba2443",
+      "bytes": 3445548
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v2/7cffb89816813095c3feec4dcec3e4773c6665cc644b1538682ba5addea9358c/lod1.glb",
+      "sha256": "2fefab0dc438f14bfb1b8013dafa4d140494d513a4af76dfeb5e05e7e89b89c2",
+      "bytes": 1248304
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v2/7cffb89816813095c3feec4dcec3e4773c6665cc644b1538682ba5addea9358c/lod2.glb",
+      "sha256": "966f1fa0d38904cf2d95b1c1db3c938e3c50976770743e1bc9cc71ff34dd503a",
+      "bytes": 504188
+    },
+    {
+      "path": "meshes/night2-north-quay.market-produce-crate.v2/7cffb89816813095c3feec4dcec3e4773c6665cc644b1538682ba5addea9358c/refinement.json",
+      "sha256": "547ee6140dc407dd35ed9645ec5adb1d450095ecd5172a6e71b3a86af67a9725",
+      "bytes": 5574
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v1/b9c3e7b48b5b9bc7efbc47a3b67db47d53ab597d157c13cbf12f5dcbbe9e3fb7/collision.glb",
+      "sha256": "32cdc3fc6c1e59a650d695a7301145c1d9760ce4cf3e7c8ccb491b27d57005af",
+      "bytes": 6040
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v1/b9c3e7b48b5b9bc7efbc47a3b67db47d53ab597d157c13cbf12f5dcbbe9e3fb7/lod0.glb",
+      "sha256": "aaaf21f1fdf6cc0d6e82a8685c22f4eba5f43948513457d5263686261f7c9482",
+      "bytes": 3338360
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v1/b9c3e7b48b5b9bc7efbc47a3b67db47d53ab597d157c13cbf12f5dcbbe9e3fb7/lod1.glb",
+      "sha256": "3b7a22de730592791dada99b7d198931efb92e6d2e3394d16828f9b2280f9f56",
+      "bytes": 1288764
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v1/b9c3e7b48b5b9bc7efbc47a3b67db47d53ab597d157c13cbf12f5dcbbe9e3fb7/lod2.glb",
+      "sha256": "b9716ead30d06169e7ea75d8dee96de41431b9ad96c94968baff5d3b4acd29f0",
+      "bytes": 465944
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v1/b9c3e7b48b5b9bc7efbc47a3b67db47d53ab597d157c13cbf12f5dcbbe9e3fb7/refinement.json",
+      "sha256": "10bfec0bce12034c4041e11dd9e46afda6925b609e70063b4ff598481aaa623c",
+      "bytes": 5580
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v2/de47d57a2dc7098d3a18369009a5d70d52f56a3ac52ba72006e17e206f2ea9bd/collision.glb",
+      "sha256": "80bb147e4eafa523682c1c29f468305f0ea3a79bb5b25a9994ec8a53246340fb",
+      "bytes": 7444
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v2/de47d57a2dc7098d3a18369009a5d70d52f56a3ac52ba72006e17e206f2ea9bd/lod0.glb",
+      "sha256": "9197565d6b2901c9993bb83cb501e2d137f20400e6fee49784d9bfe9cbe1e1cf",
+      "bytes": 3670684
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v2/de47d57a2dc7098d3a18369009a5d70d52f56a3ac52ba72006e17e206f2ea9bd/lod1.glb",
+      "sha256": "f78c8a50def9c58f5518a80143daaf8a8ef7db32e61613c031183ca9ff784166",
+      "bytes": 1407820
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v2/de47d57a2dc7098d3a18369009a5d70d52f56a3ac52ba72006e17e206f2ea9bd/lod2.glb",
+      "sha256": "87220639f9d77974a5c8b1c516ecb52a876473c6694488109f4654262b15ce12",
+      "bytes": 471592
+    },
+    {
+      "path": "meshes/night2-north-quay.market-stainless-washdown-reel.v2/de47d57a2dc7098d3a18369009a5d70d52f56a3ac52ba72006e17e206f2ea9bd/refinement.json",
+      "sha256": "e3da2ac0a64a7283e652bbb19745d065f224e6de947a3e73687ff67e1481d956",
+      "bytes": 5588
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v1/75f0e5ba833227ba5bb91cb8fe33a84c744f771b7fa6b5c06e84c7e8b6b2eeaa/collision.glb",
+      "sha256": "5cb8e70a648721056c9b57acf2acdc5bcd4f92769477c6b5c8c9b67fac6e712b",
+      "bytes": 7908
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v1/75f0e5ba833227ba5bb91cb8fe33a84c744f771b7fa6b5c06e84c7e8b6b2eeaa/lod0.glb",
+      "sha256": "49183e224175c7d886d903337f2a72b64f75b2dec47fb52fbe81f34b91c6dc28",
+      "bytes": 3557600
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v1/75f0e5ba833227ba5bb91cb8fe33a84c744f771b7fa6b5c06e84c7e8b6b2eeaa/lod1.glb",
+      "sha256": "9d8417f4e5494ae411039521f00ef0d64702453bda01fee7bd5dfaedc3e75841",
+      "bytes": 1294960
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v1/75f0e5ba833227ba5bb91cb8fe33a84c744f771b7fa6b5c06e84c7e8b6b2eeaa/lod2.glb",
+      "sha256": "412f8021986d357144fca146205c823345dcf636bed643083e8472fc87c7cfe5",
+      "bytes": 437460
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v1/75f0e5ba833227ba5bb91cb8fe33a84c744f771b7fa6b5c06e84c7e8b6b2eeaa/refinement.json",
+      "sha256": "2a7727587f903865dc6693f7ccc1076099889d181d1c3791965e2b94237a43ed",
+      "bytes": 5568
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v2/97e6720dd36f08734d9a3b61d31cb0ebeb7e44c80e4ef8d0c317519691172ff4/collision.glb",
+      "sha256": "d72c96e75f04099a5825fbfe15e4fb0204b3cbc223523736342fb673c640c77f",
+      "bytes": 7128
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v2/97e6720dd36f08734d9a3b61d31cb0ebeb7e44c80e4ef8d0c317519691172ff4/lod0.glb",
+      "sha256": "fbad8a369e6b872c8ac09223837187ab66701ee90fbd15273b600e14bc61daa6",
+      "bytes": 3752576
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v2/97e6720dd36f08734d9a3b61d31cb0ebeb7e44c80e4ef8d0c317519691172ff4/lod1.glb",
+      "sha256": "981b40360b66fa5bb4977c13e3bde78c829a10d756058fc07fca4d68e6414edb",
+      "bytes": 1326820
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v2/97e6720dd36f08734d9a3b61d31cb0ebeb7e44c80e4ef8d0c317519691172ff4/lod2.glb",
+      "sha256": "2962d6b845c702db771115cb0b0727f6e1acea01f83b962bac7dd25dacbb1741",
+      "bytes": 396588
+    },
+    {
+      "path": "meshes/night2-north-quay.market-strip-curtain.v2/97e6720dd36f08734d9a3b61d31cb0ebeb7e44c80e4ef8d0c317519691172ff4/refinement.json",
+      "sha256": "8e09cec14080418ca6960a6f09052716f8f7baf1e9e8d493ef0f15f3432733a1",
+      "bytes": 5573
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v1/95703dd8933eaec441b612d0d28a4c3e09f88469bb708df36f40ea5105af6333/collision.glb",
+      "sha256": "07850f6c51cf279a84b4c51f0191fd27c5c78d01663e3518e5efdbf811c0e51f",
+      "bytes": 4788
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v1/95703dd8933eaec441b612d0d28a4c3e09f88469bb708df36f40ea5105af6333/lod0.glb",
+      "sha256": "8b0cfcb14af42bf52dcf48dc08b3e73f6d8b5b99fceb7b9bc4b7a391f1363637",
+      "bytes": 3718676
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v1/95703dd8933eaec441b612d0d28a4c3e09f88469bb708df36f40ea5105af6333/lod1.glb",
+      "sha256": "4910dadc2999bf6a505a4eda91cb26268a2e8c1d077d9189dd127ff8cb36ba37",
+      "bytes": 1397684
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v1/95703dd8933eaec441b612d0d28a4c3e09f88469bb708df36f40ea5105af6333/lod2.glb",
+      "sha256": "a4b7849e29ad3e980f05236d81b90c746fd25dfce58cd7da7507601c5bd9a51b",
+      "bytes": 485080
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v1/95703dd8933eaec441b612d0d28a4c3e09f88469bb708df36f40ea5105af6333/refinement.json",
+      "sha256": "c52651b8ba240a040b231e64771f413f3547490e95fa777827ab7834357004c2",
+      "bytes": 5575
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v2/680f29610ede569fe5512d1e55075228f03ef3d7667f07acaf79a8bb3dbcbdd4/collision.glb",
+      "sha256": "4a9d5c00204e26feb65c3494362c0f2195ecb4f72bdb185e3c760c0331efcdfd",
+      "bytes": 3852
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v2/680f29610ede569fe5512d1e55075228f03ef3d7667f07acaf79a8bb3dbcbdd4/lod0.glb",
+      "sha256": "0f9524e9b90a5ee4b44103789fb4fe0d990b22d0aad8a174fa3d9e970ab4ab90",
+      "bytes": 3678836
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v2/680f29610ede569fe5512d1e55075228f03ef3d7667f07acaf79a8bb3dbcbdd4/lod1.glb",
+      "sha256": "e048e38a7d676c9358d84ef8fc07b2d4d1c03aa5f317f245aad6ce1af3cba287",
+      "bytes": 1387420
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v2/680f29610ede569fe5512d1e55075228f03ef3d7667f07acaf79a8bb3dbcbdd4/lod2.glb",
+      "sha256": "69414d84e38608cf8dcc62a9f598e73f0946b002aff90ef27325b847ab9d4875",
+      "bytes": 458360
+    },
+    {
+      "path": "meshes/night2-north-quay.market-suspended-scale.v2/680f29610ede569fe5512d1e55075228f03ef3d7667f07acaf79a8bb3dbcbdd4/refinement.json",
+      "sha256": "1c7ce9f4e651dd8ba72093c6e322f1128c26752f72675823f63834481394cfe6",
+      "bytes": 5568
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v1/265b84ff962042bd6d1f2173a128d77f2b8a2c7a6f6f1ba7b7e4171c1daa6a85/collision.glb",
+      "sha256": "c16f60a6426b6327197dfbf8124e980646bc9aeadee070fce0156b26be06def2",
+      "bytes": 5260
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v1/265b84ff962042bd6d1f2173a128d77f2b8a2c7a6f6f1ba7b7e4171c1daa6a85/lod0.glb",
+      "sha256": "5ea8d5ddf838d0d192205882624b4dbc549d1c2196aa56c21ad4caea421da6e9",
+      "bytes": 3832884
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v1/265b84ff962042bd6d1f2173a128d77f2b8a2c7a6f6f1ba7b7e4171c1daa6a85/lod1.glb",
+      "sha256": "289e8ec53a81eb5176ae96ddeb3ceadeecf659f4db41d33cdfa363fe518a79eb",
+      "bytes": 1373456
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v1/265b84ff962042bd6d1f2173a128d77f2b8a2c7a6f6f1ba7b7e4171c1daa6a85/lod2.glb",
+      "sha256": "93b6933b79a1a61b8391cfa0a8b09061c8818d20dc633cc148c41303ce0e7534",
+      "bytes": 397040
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v1/265b84ff962042bd6d1f2173a128d77f2b8a2c7a6f6f1ba7b7e4171c1daa6a85/refinement.json",
+      "sha256": "817e275927940bfb46881e52a7ec9b2f574fe9ff13ef8e4c4106c4490ed75b14",
+      "bytes": 5581
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v2/770b37763afd63c767cee302b129528052af149d1021e6f4ee34dd832745726a/collision.glb",
+      "sha256": "a3fa9f8de3cdb3fd5a1f104db4f78b5f013842b2e226aee7be06d427b983d95c",
+      "bytes": 7756
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v2/770b37763afd63c767cee302b129528052af149d1021e6f4ee34dd832745726a/lod0.glb",
+      "sha256": "23d38f6ece6a903af182fd69956ce11dfc9620194540aef5abc21858263eb590",
+      "bytes": 3815540
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v2/770b37763afd63c767cee302b129528052af149d1021e6f4ee34dd832745726a/lod1.glb",
+      "sha256": "8a41d8015054cc89e2bcdb58e43c95474026323986330faec6ef47a005036bda",
+      "bytes": 1442308
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v2/770b37763afd63c767cee302b129528052af149d1021e6f4ee34dd832745726a/lod2.glb",
+      "sha256": "ac770ba2373e8b3d0cd9f8ae77a5715127ac8205ea9603939194f2dce021c452",
+      "bytes": 433264
+    },
+    {
+      "path": "meshes/night2-north-quay.market-wooden-display-tray.v2/770b37763afd63c767cee302b129528052af149d1021e6f4ee34dd832745726a/refinement.json",
+      "sha256": "0934738171cec6c1b111bfe4d7905269aa1b54ba03221394aeda7599ac16502a",
+      "bytes": 5568
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v1/d9275d8c3867aed113353b5a9823ccf65bdae6f1e3a45639f76b531fd8c85a62/collision.glb",
+      "sha256": "82ee141e8e20490ee959c367bb7bcc9ff483ae42564f5485b5b1c31ad23d05c4",
+      "bytes": 4324
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v1/d9275d8c3867aed113353b5a9823ccf65bdae6f1e3a45639f76b531fd8c85a62/lod0.glb",
+      "sha256": "c9f292d07b5f1149726a8f31b11b4707ab99c0fccf18f188d0a873a8bc289cb0",
+      "bytes": 3480320
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v1/d9275d8c3867aed113353b5a9823ccf65bdae6f1e3a45639f76b531fd8c85a62/lod1.glb",
+      "sha256": "6721d8a2bd6bc3b58f59ff46368ec4d3d8556f2e124aa9a37aeb63b0d9fca8f1",
+      "bytes": 1352072
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v1/d9275d8c3867aed113353b5a9823ccf65bdae6f1e3a45639f76b531fd8c85a62/lod2.glb",
+      "sha256": "a0f459a3c888b01b75d1cfa3c247541f345b67e26d426b4d65d6a569317a7230",
+      "bytes": 470340
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v1/d9275d8c3867aed113353b5a9823ccf65bdae6f1e3a45639f76b531fd8c85a62/refinement.json",
+      "sha256": "5615fa2a58c1b84af41d3031493cadb099b3d97ff7334d3dbe14abba93a0f64e",
+      "bytes": 5576
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v2/25d582885b021988fc50d0d0504d8a2ea4ce65c48acd26a07c44973ab3bb3db2/collision.glb",
+      "sha256": "ef36d6f0e850d357b3a2f07f1d1e590f2852121301776a35e8e31eb4a7c4c58a",
+      "bytes": 5884
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v2/25d582885b021988fc50d0d0504d8a2ea4ce65c48acd26a07c44973ab3bb3db2/lod0.glb",
+      "sha256": "e8928194a3942969342bcf25ac9bfd0f606048e513ca442b512a8cf1435569c0",
+      "bytes": 3558740
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v2/25d582885b021988fc50d0d0504d8a2ea4ce65c48acd26a07c44973ab3bb3db2/lod1.glb",
+      "sha256": "d6f5dd387036859ffc1fca9641c789663c7d59d23e99b39428e44712693ee6fe",
+      "bytes": 1410116
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v2/25d582885b021988fc50d0d0504d8a2ea4ce65c48acd26a07c44973ab3bb3db2/lod2.glb",
+      "sha256": "9a1efde2f7b11c39621efb2ca2218af9faafe652b646d6ae7722a63838f00c31",
+      "bytes": 476240
+    },
+    {
+      "path": "meshes/night2-north-quay.waterfront-telescope.v2/25d582885b021988fc50d0d0504d8a2ea4ce65c48acd26a07c44973ab3bb3db2/refinement.json",
+      "sha256": "790cc8c71da6b27a9daeb5ca8401e6cde58233dba52e774982a1954c251cf8ee",
+      "bytes": 5573
+    }
+  ]
+}

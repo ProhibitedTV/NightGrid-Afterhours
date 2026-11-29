@@ -1,0 +1,55 @@
+{
+  "partial": false,
+  "rows": [
+    {
+      "candidate": "material.galvanized-expanded-mesh.v1",
+      "manifest_sha256": "f7302a09f0d58bfa7798e84117aebf353086bb78d6bc62f6469f7efb63e5a1ac",
+      "signature": "ada6b9d897106e2e322096e027d4fdb4ba8268fbadb7ccdced2872e34e6be728",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.galvanized-expanded-mesh.v2",
+      "manifest_sha256": "16ab58a102329ffb480bb83d955a0c051d236c16c7c6d8feca7639d340aff287",
+      "signature": "2b8b7ae1335ab98d6e302746fc163c04b91c582fb32e8bcb9aae21d70f575070",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.marine-painted-steel.v1",
+      "manifest_sha256": "18fca53c1f43192a09ac0e23a413c6a2ef7da08c70efbae12ae8e78486933e6d",
+      "signature": "1c511248a37f59448c874d47c283ea46d0b6107f89853788aa65886bcd9aa95b",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.marine-painted-steel.v2",
+      "manifest_sha256": "e1115b4294492b069dc36f3d161fd9d2ba14acd122678d7cd13f0710d50a3ce6",
+      "signature": "6877d8343e8721553aa7f0414b2e102ba98813e8b977cc977222ce9356f544ac",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.market-quarry-tile.v1",
+      "manifest_sha256": "8bf9db12a992092b935fa023b42101ea2ddf2016a58ec3e3b70b711e7ee64ece",
+      "signature": "1756f4fab2c88f54ca7e6270610ec097b76a90530693e8506b0b885a2d203546",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.market-quarry-tile.v2",
+      "manifest_sha256": "1ee541ce85ed84e4f1e71b75d752c7f7884b9d9154ade10662dca56a1929d63e",
+      "signature": "f59b5bb6929df5fb0f8f6cf85175f5ca88282efd0c26fad0148762fc9bf45eb4",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.wet-fish-market-concrete.v1",
+      "manifest_sha256": "15770c1be144ce127f42bb1f5e35858cff314b91991fd0fcdcb69435d1aa028d",
+      "signature": "d6d840f29d4bf752c54b37ec7eeed31e37fc5a1a4eb16c89c2efe5926a42d809",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.wet-fish-market-concrete.v2",
+      "manifest_sha256": "6c6cfedf653ef7be2b1bff2d1c6816f5aed17b9ac36d25cc7f5f1766a9490246",
+      "signature": "ba69004376210b9d726904b4803752ed832d182a7b12e6a116379334c4b89019",
+      "status": "review-required"
+    }
+  ],
+  "size": 1024,
+  "status": "unapproved"
+}
