@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -10,6 +11,7 @@ import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import check_title_gallery as gallery
+import publish_title_gallery as publisher
 
 
 def chunk(kind, data):
@@ -42,6 +44,66 @@ class TitleGalleryTest(unittest.TestCase):
 
     def save(self):
         (self.root / "capture.json").write_text(json.dumps(self.record), encoding="utf-8")
+
+    def test_readme_hero_promotion(self):
+        original = ("# NIGHTGRID: AFTERHOURS\n\nPitch\n\n" + publisher.START +
+                    "\nold alley\n" + publisher.END + "\n\n## Life in Morrow Bay\n")
+        updated = publisher.readme_with_hero(original, self.sha)
+        self.assertTrue(updated.startswith("# NIGHTGRID: AFTERHOURS\n\n" + publisher.START))
+        self.assertIn("docs/screenshots/title/01-title-night.png", updated)
+        self.assertIn("Pitch", updated)
+        self.assertIn("## Life in Morrow Bay", updated)
+        self.assertNotIn("old alley", updated)
+        self.assertEqual(updated, publisher.readme_with_hero(updated, self.sha))
+        with self.assertRaisesRegex(ValueError, "one README hero block"):
+            publisher.readme_with_hero("# NIGHTGRID: AFTERHOURS", self.sha)
+
+    def test_publish_native_gallery_and_reject_changed_source(self):
+        repo = self.root / "repo"
+        repo.mkdir()
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+        git("init")
+        git("config", "user.name", "Title test")
+        git("config", "user.email", "title-test@example.invalid")
+        readme = repo / "README.md"
+        readme.write_text("# NIGHTGRID: AFTERHOURS\n\nPitch\n\n" +
+                          publisher.START + "\nold alley\n" + publisher.END + "\n",
+                          encoding="utf-8")
+        project = repo / "project.godot"
+        project.write_text("original", encoding="utf-8")
+        git("add", "README.md", "project.godot")
+        git("commit", "-m", "fixture")
+        revision = git("rev-parse", "HEAD")
+        self.record["source_revision"] = revision
+        self.save()
+        self.assertEqual(publisher.check_published(repo), "Native title hero pending")
+        with self.assertRaisesRegex(ValueError, "native gallery is missing"):
+            publisher.check_published(repo, True)
+        result = publisher.publish(repo, self.root, revision)
+        self.assertEqual(result["images"], 4)
+        self.assertEqual(publisher.check_published(repo, True), "Published native title gallery verified")
+        destination = repo / publisher.GALLERY
+        for name in [*gallery.EXPECTED, "capture.json"]:
+            self.assertEqual((destination / name).read_bytes(), (self.root / name).read_bytes())
+        self.assertTrue(readme.read_text(encoding="utf-8").startswith(
+            "# NIGHTGRID: AFTERHOURS\n\n" + publisher.START))
+        with self.assertRaisesRegex(ValueError, "uncommitted changes"):
+            publisher.publish(repo, self.root, revision)
+        git("add", "README.md", str(publisher.GALLERY))
+        git("commit", "-m", "publish")
+        publisher.publish(repo, self.root, revision)
+        self.assertEqual(git("status", "--porcelain"), "")
+        original = readme.read_text(encoding="utf-8")
+        readme.write_text(original.replace("1920×1080", "software render"), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "retain the verified native hero"):
+            publisher.check_published(repo, True)
+        readme.write_text(original, encoding="utf-8")
+        project.write_text("different", encoding="utf-8")
+        git("add", "project.godot")
+        git("commit", "-m", "changed source")
+        with self.assertRaisesRegex(ValueError, "Game source changed"):
+            publisher.publish(repo, self.root, revision)
 
     def test_native_and_wrong_revision(self):
         self.assertEqual(gallery.verify(self.root, self.sha, True)["images"], 4)

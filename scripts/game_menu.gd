@@ -107,6 +107,9 @@ var _last_focus: Dictionary = {}
 var _title_resume_session := false
 var _title_last_focused := ""
 var _title_entry_tweens: Array[Tween] = []
+# Immutable title-only resources, reused across Settings/Controls round trips.
+var _title_gradient_texture: GradientTexture2D
+var _title_row_styles: Dictionary = {}
 const TITLE_FONT = preload("res://assets/art/synaxis/DejaVuSansCondensed-Bold.ttf")
 
 func _ready() -> void:
@@ -1147,12 +1150,9 @@ func _button(parent: Control, key: String, caption: String, action: String, enab
 	if screen == "title":
 		button.add_theme_font_size_override("font_size", 21)
 		button.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
-		button.add_theme_stylebox_override("normal", _title_row(Color(0, 0, 0, 0)))
-		button.add_theme_stylebox_override("disabled", _title_row(Color(0, 0, 0, 0)))
-		button.add_theme_stylebox_override("hover", _title_row(Color(0.16, 0.32, 0.34, 0.22)))
-		button.add_theme_stylebox_override("pressed", _title_row(Color(0.16, 0.32, 0.34, 0.40)))
-		var focus_style := _title_row(Color(0.08, 0.20, 0.23, 0.38), true)
-		button.add_theme_stylebox_override("focus", focus_style)
+		_ensure_title_row_styles()
+		for state in _title_row_styles:
+			button.add_theme_stylebox_override(state, _title_row_styles[state])
 		button.add_theme_color_override("font_focus_color", Ui.ACCENT)
 		# Keep the native focus style as a static accessible indicator. A
 		# brighter accent glides into it once on focus and never loops.
@@ -1180,18 +1180,19 @@ func _button(parent: Control, key: String, caption: String, action: String, enab
 # A single stretched gradient keeps text legible at every visual hour without
 # masking the alley or adding any animated shader pass.
 func _add_title_gradient() -> void:
-	var ramp := Gradient.new()
-	ramp.offsets = PackedFloat32Array([0.0, 0.26, 0.42, 0.66, 1.0])
-	ramp.colors = PackedColorArray([Color(0.014, 0.024, 0.035, 0.94), Color(0.014, 0.024, 0.035, 0.87), Color(0.014, 0.024, 0.035, 0.56), Color(0.014, 0.024, 0.035, 0.0), Color(0, 0, 0, 0)])
-	var texture := GradientTexture2D.new()
-	texture.gradient = ramp
-	texture.width = 256
-	texture.height = 1
-	texture.fill_from = Vector2.ZERO
-	texture.fill_to = Vector2.RIGHT
+	if _title_gradient_texture == null:
+		var ramp := Gradient.new()
+		ramp.offsets = PackedFloat32Array([0.0, 0.26, 0.42, 0.66, 1.0])
+		ramp.colors = PackedColorArray([Color(0.014, 0.024, 0.035, 0.94), Color(0.014, 0.024, 0.035, 0.87), Color(0.014, 0.024, 0.035, 0.56), Color(0.014, 0.024, 0.035, 0.0), Color(0, 0, 0, 0)])
+		_title_gradient_texture = GradientTexture2D.new()
+		_title_gradient_texture.gradient = ramp
+		_title_gradient_texture.width = 256
+		_title_gradient_texture.height = 1
+		_title_gradient_texture.fill_from = Vector2.ZERO
+		_title_gradient_texture.fill_to = Vector2.RIGHT
 	var fade := TextureRect.new()
 	fade.name = "TitleReadabilityGradient"
-	fade.texture = texture
+	fade.texture = _title_gradient_texture
 	fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fade.stretch_mode = TextureRect.STRETCH_SCALE
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1290,6 +1291,18 @@ func _clear_title_interference() -> void:
 		overlay.remove_meta("signal_tween")
 	for name in ["SignalStrip0", "SignalStrip1"]:
 		(overlay.get_node(name) as ColorRect).modulate.a = 0.0
+
+func _ensure_title_row_styles() -> void:
+	if not _title_row_styles.is_empty():
+		return
+	var transparent := _title_row(Color(0, 0, 0, 0))
+	_title_row_styles = {
+		"normal": transparent,
+		"disabled": transparent,
+		"hover": _title_row(Color(0.16, 0.32, 0.34, 0.22)),
+		"pressed": _title_row(Color(0.16, 0.32, 0.34, 0.40)),
+		"focus": _title_row(Color(0.08, 0.20, 0.23, 0.38), true)
+	}
 
 func _title_row(fill: Color, selected: bool = false) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
