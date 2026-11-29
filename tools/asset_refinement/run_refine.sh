@@ -22,5 +22,17 @@ if [[ -n "${ANUBIS_QUARANTINE_BATCH:-}" && "${ANUBIS_BATCH:-}" == "$ANUBIS_QUARA
   [[ -n "${ANUBIS_QUARANTINE_CANDIDATE:-}" ]] || { echo "Missing explicit quarantine candidate" >&2; exit 2; }
   quarantine_args=(--quarantine-budget-failure "$ANUBIS_QUARANTINE_CANDIDATE")
 fi
+normal_args=()
+# Normal omission is an explicit review-only exception, never a batch-wide
+# quality setting. Match the current batch before forwarding exact IDs.
+if [[ -n "${ANUBIS_NORMAL_EXCEPTION_BATCH:-}" && "${ANUBIS_BATCH:-}" == "$ANUBIS_NORMAL_EXCEPTION_BATCH" ]]; then
+  [[ -n "${ANUBIS_NORMAL_EXCEPTION_CANDIDATES:-}" ]] || { echo "Missing explicit normal exception candidates" >&2; exit 2; }
+  read -r -a normal_ids <<< "$ANUBIS_NORMAL_EXCEPTION_CANDIDATES"
+  [[ ${#normal_ids[@]} -gt 0 ]] || { echo "Missing explicit normal exception candidates" >&2; exit 2; }
+  for candidate in "${normal_ids[@]}"; do
+    [[ "$candidate" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ && "$candidate" != *..* ]] || { echo "Invalid normal exception candidate" >&2; exit 2; }
+    normal_args+=(--omit-projected-normal "$candidate")
+  done
+fi
 exec blender -b -t 2 --python-use-system-env --python-exit-code 1 --python refine.py -- \
-  --input "$input" --output "$output" "${reuse_args[@]}" "${quarantine_args[@]}" "$@"
+  --input "$input" --output "$output" "${reuse_args[@]}" "${quarantine_args[@]}" "${normal_args[@]}" "$@"
