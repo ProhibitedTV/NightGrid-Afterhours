@@ -68,6 +68,9 @@ func _run() -> void:
 
 func _review(entry: Dictionary) -> bool:
 	var path: String = entry["path"]
+	if entry.has("expected_sha256") and FileAccess.get_sha256("res://"+path) != entry["expected_sha256"]:
+		_fail("Source hash mismatch "+path)
+		return false
 	var scene := load("res://"+path) as PackedScene
 	if scene == null:
 		_fail("Cannot load "+path)

@@ -1,10 +1,11 @@
 name: Anubis source orientation review
 on:
   push:
-    branches: [qa/anubis-orientation-review-20261129]
+    branches: [qa/anubis-orientation-review-20261129, qa/anubis-catalog-reuse-20261129]
     paths:
       - 'tools/qa/anubis_orientation*'
       - 'docs/qa/anubis_orientation_contract.json'
+      - 'qa-candidates/anubis/**'
       - '.github/workflows/anubis-orientation-review.yml'
   workflow_dispatch:
 permissions:
