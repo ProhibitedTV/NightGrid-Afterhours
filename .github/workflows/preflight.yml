@@ -155,6 +155,12 @@ jobs:
           timeout 120s godot --headless --path . --script res://tests/synaxis_creator_cast_smoke.gd 2>&1 | tee /tmp/nightgrid-creator-cast.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-creator-cast.log; then exit 1; fi
           grep -q "SYNAXIS_CREATOR_CAST PASS:" /tmp/nightgrid-creator-cast.log
+      - name: Check seated character fit review tool and donor mapping
+        run: |
+          set -o pipefail
+          timeout 60s godot --headless --path . --script res://tools/review_creator_seating.gd -- --check-tool 2>&1 | tee /tmp/nightgrid-seated-tool.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-seated-tool.log; then exit 1; fi
+          grep -q "SEATED_REVIEW TOOL PASS:" /tmp/nightgrid-seated-tool.log
       - name: Validate optional private character bank clean-checkout fallback
         run: |
           set -o pipefail
