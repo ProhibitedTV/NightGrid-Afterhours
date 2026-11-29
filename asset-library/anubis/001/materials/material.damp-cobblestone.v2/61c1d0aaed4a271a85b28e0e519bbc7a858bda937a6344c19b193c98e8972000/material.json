@@ -1,0 +1,93 @@
+{
+  "candidate": "material.damp-cobblestone.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "b310ead450f26e4b292074439db9b4fd3a7dae342610f44787668b2c365f4592",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "a412e0cd0b508c195dbe69d48485fd9f2730077066a517b7bf16c5e38c4f770f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "d7302689cc2d899e5029fa777eab793524edf4bedf46a8951185a9008d15d5aa",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "466fa64fd79135b67862f255316a9098e37022aceacc806853d6839fee59b512",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "b9b392b38141ad9f76608edcc60a1bd40476f5d2ce6f26c09121a547c3a76e27",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "548fe41ebac39623e40ec40d1486f4659243fdf2e8e297c0504a8d1ee6dd54b4",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.44,
+      0,
+      1,
+      1.9
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "8bf75069bc86fcc7587ab2269b8fd66d85a5c63914d6e008a657ce7cd092449d",
+      "kind": "damp-cobblestone",
+      "metadata": "942ea148ffa824c966a36f062b6a449e9bf4a3ce20d9f6e6f5d9445bb9f2302b"
+    }
+  },
+  "signature": "61c1d0aaed4a271a85b28e0e519bbc7a858bda937a6344c19b193c98e8972000",
+  "status": "unapproved"
+}

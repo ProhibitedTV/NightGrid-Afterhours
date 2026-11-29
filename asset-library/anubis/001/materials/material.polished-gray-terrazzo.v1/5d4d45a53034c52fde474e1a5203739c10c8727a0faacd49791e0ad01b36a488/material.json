@@ -1,0 +1,93 @@
+{
+  "candidate": "material.polished-gray-terrazzo.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "790960de61f10e7211c3e0762fca789ec08bad4fcc74221b36470c3941ca7bc9",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "8cb4c75f3a48684b34463012dbf85ae2e9a1c29b4800fcb5ea69320d68930e4c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "554cd0f633ff2cb133b87aa739ca9e98bd49cb56131936388684944ca09015c7",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "5e1b0c6c008ab07e5bca7bb6918738a4c001327d2f4203eec122cd072f06f195",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "9a27cd43b44b0885d7585e5525e2561186af8d8baf175db60d147b3f9ae87ca9",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "e9cdf4c11e2538aa8bba1601c08804012c40e06d3dafc3cd583f6213cdf9828a",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.3,
+      0,
+      1,
+      0.25
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "baf9291873cbd41c0f74d0fe94e12d541358c238892a25a6a0f18975e166fff9",
+      "kind": "polished-gray-terrazzo",
+      "metadata": "2e378b6c1be05cb4ac0f29c0d1a453c1d9a917b26ace4819084ff3859fae44fd"
+    }
+  },
+  "signature": "5d4d45a53034c52fde474e1a5203739c10c8727a0faacd49791e0ad01b36a488",
+  "status": "unapproved"
+}

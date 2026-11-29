@@ -1,0 +1,93 @@
+{
+  "candidate": "material.warm-oak-veneer.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "cef03154399e391fa744b7314aa4269ad3e71131c311918787e47d4409b7eac6",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "6b3b114849e5566727571812a482b841043da44b5117a34c89d8297bb7e88d0d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "1e4a0b4bdacb3f3e54565a04397b749f00e3d1e67c6a2805d5ff8b3633741511",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "52efd36a955c19fa2e33fa36e40f862b1380bcf1796968dced08c6e1e593bce0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "98323c7b568dd6b3b842a369c08d48ffaa1f362e0d28a8a4498aad4d60fe3ad8",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "8e5fa91992cccf6090de0cf878fbbf732bbe0e7eb669f12e6e0e377d793e4b34",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.57,
+      0,
+      1,
+      0.55
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "d1fe4870a475af3b8c1ab801bd8200c6d649cdfd0ab719724a80eb6edad9ba3a",
+      "kind": "warm-oak-veneer",
+      "metadata": "eb55fc3d66a9ae83bd471479bfe42d321d2fe04f3d50cff9d08b02a8cbf4f6ab"
+    }
+  },
+  "signature": "6e25a5bc69ef4465a4fb401cbed7e058a8e67a5e76f6861fdd11da1a9534ce16",
+  "status": "unapproved"
+}

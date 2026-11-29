@@ -1,0 +1,295 @@
+{
+  "partial": false,
+  "rows": [
+    {
+      "candidate": "material.aged-copper-patina.v1",
+      "manifest_sha256": "1071a1191e695352a7face7defc95d438bfe35ad3ab45645eb2d19bdcacb7ebc",
+      "signature": "c33e053ebfad0941c6bd22572cf3e87bfbfdbeacd3aaee902b68ad8510f4cc7d",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.aged-copper-patina.v2",
+      "manifest_sha256": "e4ec1f2505f5cf3556d46eaf7e545ae65f7ecfeb46267a51e8e9b97ba86fcf30",
+      "signature": "94c848c8ece91581c1c39eade590ba570a38a13e424ed28f89fbdf48c0721f5f",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.aged-red-brick-with-mortar.v1",
+      "manifest_sha256": "98770e70cf3b9db4d3daf49139a5c0a29c8fb84530697c4d3066cab09ba1aa35",
+      "signature": "43916786b80b7f65b1936f93494206fcab9747cae56120c6b7fdfddbef3cf18e",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.aged-red-brick-with-mortar.v2",
+      "manifest_sha256": "16976beb9c92d7479b8636067d4bde2ec9c4c48bda6c06258c6cae48b2ff2f79",
+      "signature": "195c300bf2fff5d963c7c70b94f36743be14ac808eb2cc8930f9983d6f782b90",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.black-anti-slip-rubber-mat.v1",
+      "manifest_sha256": "44fe7a92b3ca3e2fa2d813d857d3e4ae5a40a03a33f218a02031716af8b35347",
+      "signature": "6d0db8e99b4978a72ae2475e3dcecee9edc765773b7177c3c037e850dcbcf0df",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.black-anti-slip-rubber-mat.v2",
+      "manifest_sha256": "dbfef33d2b474c51d5029883704e9b463da794b3ede18c607529ec5ecb77f7a9",
+      "signature": "b56397605d5e32b9f346a046fd9fa2803ae750c54dd75079ecb28a9ecf7fc2d3",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.black-rubber-tire-tread.v1",
+      "manifest_sha256": "2ae538ce46f770b2e23357f2eb725379eabb9bc1c2d80cc5c9f153667fbbaa84",
+      "signature": "9c7c64a74c8893dec87a16820f26dc47c3a67923c29555df9020a36954d9d392",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.black-rubber-tire-tread.v2",
+      "manifest_sha256": "23cea65128c56c65dbf95dfc6693f34d8ef2456acd70c16caf33545cb079381e",
+      "signature": "1872ea318a1576f4c6d063fe962e861ac4c044a3fdc57dcaa3690280cc5654ba",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.brushed-stainless-steel.v1",
+      "manifest_sha256": "1435c8ce135fada215f8690708a933cdb09326f0e9659b84d78f92cd6682960f",
+      "signature": "66e7af8c74db2a153c326386f9ed26e0e84a6cdc1999090e2359479f1d930f2a",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.brushed-stainless-steel.v2",
+      "manifest_sha256": "ef0ad731772d9c6609e0af32dfb246e02e8afe5e1aeaa2a9abf25e1233a356bb",
+      "signature": "ce6848fbfe041732076f9be1d731c09ae5502f1ee2f4f3e3d41436f6e8bd988d",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.chipped-industrial-blue-enamel.v1",
+      "manifest_sha256": "43259cd53087cad09278ed86ebeedbccdc796295766663dc8c94df1100575b86",
+      "signature": "167e62fb5c0d77cfba1598050c9016806b464c5ca03199d9dae9a83921eaf7a1",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.chipped-industrial-blue-enamel.v2",
+      "manifest_sha256": "6755fb6e11f64c4ee136bb5edacd076b69e1b8a5d59449899061007d8cc55e8c",
+      "signature": "41bce34926988bcb3dfc9eb3f25e2bc2892254acf6a155220fdd583d49d8765f",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.corrugated-industrial-steel.v1",
+      "manifest_sha256": "1f9dd13bd4ec3514511e44cfd0130632997845d83a02940e776e6397a5390269",
+      "signature": "ee6b48bb1b4decdc7efd88bc4ace6016ba369937f5e8ae6638ab40e645cb76e2",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.corrugated-industrial-steel.v2",
+      "manifest_sha256": "37cbe9a7517435a9a0041e753c11de18e25a51e3c3901a9426c9f615b458b4b7",
+      "signature": "6774241b6b492f28328c3efdd432e47063d59fa1b7641c339b273c79eaef727b",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.cream-ceramic-wall-tile.v1",
+      "manifest_sha256": "f5f6a6dab653c6ee5a81f2255d6434f9779c2d6d806edd99e60f7c64b152ce3f",
+      "signature": "d3d54d36f8d65866fb4b9278605fc3d4673fc46f66b49a7e02346859d0f77910",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.cream-ceramic-wall-tile.v2",
+      "manifest_sha256": "d0c86ab063b1547a93779b7bda61f68a5d673f27a5085e4c35b340c6b7913ec5",
+      "signature": "5c740f4bd682c76dcd1a9ad2b65a1778a6030f2b6daabd809c8150d716929a53",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.damp-cobblestone.v1",
+      "manifest_sha256": "b69cc566ae921e392dae490fc71871643d127520069abc03bd546f647da818c3",
+      "signature": "b5d741bbe9caef85db885f6de4d11710e85418bd553743aa3ea44b7dba64cc0b",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.damp-cobblestone.v2",
+      "manifest_sha256": "5102a5eb7ab58c75b4743d0317219f5a5b2362b8cfe9964adb27c5a80e63fc2f",
+      "signature": "61c1d0aaed4a271a85b28e0e519bbc7a858bda937a6344c19b193c98e8972000",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.dark-stained-walnut.v1",
+      "manifest_sha256": "952d3ca7bb543dba16406ef2417cc9080e3b3e4ebc2f2cf3214e08c1f1f074c8",
+      "signature": "ed44c3a32535b820650362a1e32609b7527d9f76a25676a49a6677451f991bbb",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.dark-stained-walnut.v2",
+      "manifest_sha256": "0a2b2196e705b7bf4d42edf78048ac15b6cc45c5e9bdee22b0a692f13cd777aa",
+      "signature": "9695e562d8d2bae1cb1bd0e9163575e3b9b79c147c72b4dc93a5fceae820d205",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.dry-asphalt-aggregate.v1",
+      "manifest_sha256": "14f995f36e8d44cf2845dfa4d21f2203a7e4064bc13d9cf1d233ec58f35d9909",
+      "signature": "e9b395844a05901b9e4e704e01c08c5018f90a8077d1746c351f5cd8edf6161e",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.dry-asphalt-aggregate.v2",
+      "manifest_sha256": "99de38556762895de395ebe17566ba88761664f997830677995741a00397267d",
+      "signature": "babbb12df73687fe33cd07441e2a166625f76e71b73ad30a0d09244770370ca4",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.office-carpet-tile-charcoal.v1",
+      "manifest_sha256": "c347a3c9fc3c1665114af9c83676316158d9a86b5ffc03ae34862829d5524d55",
+      "signature": "24c5a6dfa325ae1afb944e39d5f51a434fdad98d2fcb8e8868fc97769d0e495c",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.office-carpet-tile-charcoal.v2",
+      "manifest_sha256": "05898f7b0b78bf48ca98dd8955aff168bc719df937d3d32b651cb23376c9d49a",
+      "signature": "782c892bd86bcc28bc0373625e9ae693c2802489641fbddb64b89231a59d0edd",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.peeling-painted-plaster.v1",
+      "manifest_sha256": "b5ab64ca6382df88c5ba1625d9169290a93df7e61a844c0d692ff6cb43a0c1f7",
+      "signature": "4ed68adf3f3fe41df844e915d45bd635944eb665d1fd7d58ed3d1de8731e965c",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.peeling-painted-plaster.v2",
+      "manifest_sha256": "addc181be9b5e5b5cc70445d917030a23451876afdd47316e59a40769540cc5f",
+      "signature": "01f48af548d072f0862040734e3634fd6e630a0c6bc8a1c34bbfb236fb965f85",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.polished-gray-terrazzo.v1",
+      "manifest_sha256": "9b74d3ff9ba4c5cd31961f21f9d244aead59fa6e9513a6931135d9acde2038e5",
+      "signature": "5d4d45a53034c52fde474e1a5203739c10c8727a0faacd49791e0ad01b36a488",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.polished-gray-terrazzo.v2",
+      "manifest_sha256": "4afb2503c26db982d2257f0f4d9a7e2cea042035773bdf95879efc332de2dade",
+      "signature": "0161bbb65927ef4b2f173bea36d2a32035d9cf11240ffcd828e5f001620c4ac2",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.salt-stained-coastal-concrete.v1",
+      "manifest_sha256": "eb4567f9d3061121d7b7c9322860854adc78d8d1086400c1ac78f9a158a4ce02",
+      "signature": "61743e9061afb92d6f377c2255d9c0fb5cf374efcf9e50b853f360666ee36912",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.salt-stained-coastal-concrete.v2",
+      "manifest_sha256": "a4c574930faded3afac4d2cb0f2ac4390817d5774e1268fdf035a17d14ae2b14",
+      "signature": "2ed6b81f36da435593102a1ed99b67a0da6ce5b064d8b893437e39388a3fc63f",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.scratched-plastic.v1",
+      "manifest_sha256": "2f9bf13e42cb9ef09bd7a31a4e3151ee6fbd3c9bd11fe0dd159683659159af3d",
+      "signature": "670c14ecb602369e3c0b02996c8aa9b6f853bbc018d9d245272a503984bd59cf",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.scratched-plastic.v2",
+      "manifest_sha256": "40d3ac63f51c61f4b2e07e7ad0be2f204ecfa48c91e63a9d30251a738e47358d",
+      "signature": "19284d8f023d00e0387f5e954f26dc1f8f1f2bf11a38d450ca02bd2ff62c0a1d",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.warm-oak-veneer.v1",
+      "manifest_sha256": "0490c2247e50ac14024946d02ed31e182bbf828b4f402fe7517ba67cbef20ed1",
+      "signature": "6e25a5bc69ef4465a4fb401cbed7e058a8e67a5e76f6861fdd11da1a9534ce16",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.warm-oak-veneer.v2",
+      "manifest_sha256": "ddb3d7358b535a529175364231119e5d6710464d63eff3aeb1dff982f1c60377",
+      "signature": "29052907dc06852e2da7fb6b3b7e69939abc875af882032134d9444ec52438b9",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.washed-blue-denim.v1",
+      "manifest_sha256": "3e85b185281bb3b191c649fc8f61b2aa6aab53c24b46dd03fcb7a2ba5d0e9b1f",
+      "signature": "09b99ab70544b8a1b54e7070fc2dcac341445d9b3b9e1a28859cb7b99ec44f29",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.washed-blue-denim.v2",
+      "manifest_sha256": "407ffa786f60074e53689a66c6ee905d92031073d2bdca3764c50c15271eae26",
+      "signature": "b49f2e8061758543a19d1a32020c4615b172c90fc9895216ef874cb7a6ea047c",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.weathered-gray-concrete.v1",
+      "manifest_sha256": "311728b3bc9e50b135c07c8e5f69fcb88432803205fef84abc867cb4a41f75b8",
+      "signature": "ff5579f6c53549ed4f0394fc1bd878f3fbb88217765a379747fd82672866d789",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.weathered-gray-concrete.v2",
+      "manifest_sha256": "1868e5d53580085e53c1702bcbd7f1eea2f236286c7796b7a47e6d87e2e81d48",
+      "signature": "9ab5cdc95d2750cd044a680a84159cc99a677588df692d5a6f68437f2483f6a5",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.weathered-painted-galvanized-metal.v1",
+      "manifest_sha256": "4d7e3edacc2a2442d683751fde7660f06d2640a152700fa9fe93e61293fb62af",
+      "signature": "8c6c003a0656a8bf42948131d275ede2878ea6aa4bac4ba59494bf9b35759c75",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.weathered-painted-galvanized-metal.v2",
+      "manifest_sha256": "4e444497dc3201f55788cf0f83f03c13e30658736d0302f7e1c66faa3f127516",
+      "signature": "dafd84c39b1f96d94c4736f53021ca85488e4c3d74ca5faf2c27dc4d1b397603",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.weathered-wood-decking.v1",
+      "manifest_sha256": "62f6e383f66ff762793c6ba5331b7e669666749a312c84e16226b5e0b32ef158",
+      "signature": "b89ee1c35ebd49fd40946a49d4c4a4d81d6ecfd01d93f8be5baf6d4034d3b4ef",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.weathered-wood-decking.v2",
+      "manifest_sha256": "4925ae52a5dde7621d9b995c3e0ac2a233bc585b9914726d6ec18f68e1e57519",
+      "signature": "67d9182762a273f73b2a9f7433eb4f66c493a7fdb4f1747be770bc3ee3b56379",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.wet-dark-asphalt-aggregate.v1",
+      "manifest_sha256": "dff9b055dc3e21cca608baa4bfce21af0a7d78854e71e5f7d3bf4de33ad0c674",
+      "signature": "e7fb3fc8a726f9f44a597c7aa7008be0e0811a8b574d9c4247be772d1c64b576",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.wet-dark-asphalt-aggregate.v2",
+      "manifest_sha256": "2779ec1b4267a730d778a0a8dfbd18979f121a1b41fe6b1cbf8cfa9d7ce4ffe0",
+      "signature": "50ce04b1bf70520aea13087c79a94d452c553d8d87b314f820cc1043327e0b70",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.worn-dark-leather.v1",
+      "manifest_sha256": "327fbc655e1c144b1112d961f2ae0580cec3d3472dcecd8f3986637be6f47d3a",
+      "signature": "d29d33e7cf126fea5251900b79e1b98fb96110f248a798d3b4528f1dfaeb035e",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.worn-dark-leather.v2",
+      "manifest_sha256": "a221b0c3c22bb2f62324b19250513de7c41b0fcab14f7696e7eae01ceb9b4abd",
+      "signature": "bb2b813cd49992d8a90dbd346b98462bcc08c843e286b4754c7bd14589cfe9cc",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.woven-black-technical-fabric.v1",
+      "manifest_sha256": "680c3723d841880186005cc358739317ec9b819f3eaa25ed8137b40c8d1fa3dd",
+      "signature": "902d0acef9c7bda7aa7e1f4486ebce59ce85560386f63534a5e590944cf66dca",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.woven-black-technical-fabric.v2",
+      "manifest_sha256": "217dc3504c48da2112684caeb189d54a6a6e84d905f7a6b38df5607dd37d0070",
+      "signature": "c3814c472ad2608902771f4dff7d59cdce4e05f2bf94f5db287870f4eaa9da64",
+      "status": "review-required"
+    }
+  ],
+  "size": 1024,
+  "status": "unapproved"
+}

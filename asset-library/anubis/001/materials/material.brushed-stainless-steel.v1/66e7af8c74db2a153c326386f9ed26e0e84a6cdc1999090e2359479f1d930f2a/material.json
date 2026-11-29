@@ -1,0 +1,93 @@
+{
+  "candidate": "material.brushed-stainless-steel.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "27a0aae4f9ac84e1953ecb73dc867d140822d3f4e30fc5bac20853b2aaa28ee0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "b0251204a3d8a636650ac556197c041b6bda56638cba51e22ecc10863c4d32c1",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "4b5094629b04512abdad1d6206ee19eb1a2f97534bfaac28524e56430ccc35ae",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "5ed11e3dfe2f8a33a3cdd51e872a3db1a2fbbdab553aeea946ef9273a9f3e3f3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "1d2cdc4fdf7230556d16ab67043e6f6b2b3efef9cd812e49e81148fadcb99d85",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "e58cf9bf710bc16e2965a8a6b52a1d322576fb019d3c201bc36d116fb8a0a880",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "7113f095462b9e8ed2eb1f12a62d311478e06db291145ba9efa81d61e06a5a9c",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.38,
+      1,
+      1,
+      0.45
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "9c7a3a702fc2978cc9b24e427e64165d736b83e6e318a1f83241d1949e0fcc84",
+      "kind": "brushed-stainless-steel",
+      "metadata": "5e7b98a1931600602b9aa0cbbc386f91808b1c723205e2f62a44c08f99c258d8"
+    }
+  },
+  "signature": "66e7af8c74db2a153c326386f9ed26e0e84a6cdc1999090e2359479f1d930f2a",
+  "status": "unapproved"
+}

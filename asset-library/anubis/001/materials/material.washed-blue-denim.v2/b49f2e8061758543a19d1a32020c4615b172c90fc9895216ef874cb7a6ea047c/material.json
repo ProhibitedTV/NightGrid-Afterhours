@@ -1,0 +1,93 @@
+{
+  "candidate": "material.washed-blue-denim.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "879d57efe63c72668228fbf3bc373cf302d3583e0f9a4f547d3c096a89285df6",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "d23482ba173c340f2a049675885059f0a7c1c5e5cea9869e4f47c79d13ec178e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "19bf4bf5e43b3501a8cb9bc5d7d3a1e84a691d539462d192bbb45b98b5af8966",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "0ad7364c598365980b7120d0b301fa815a9da755f31e402365e1d55be9415165",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "fcf147c7679dfc3f715d18a7b3a4b31eac7652712caf4d9dc2d935bc144bac1b",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "5fc1fb0c37d7d18b2db5f789d6e10a440edcb42b2e9c12a64b8551824fbd94e8",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.89,
+      0,
+      1,
+      1.2
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "cd9da6019c5010cc397821212e3e1e132d1779138b1a4fdd24a6b1e57a97153e",
+      "kind": "washed-blue-denim",
+      "metadata": "738580ef9798a1e0e6930a7a2f4e88c661fdcb2153a9cea9aec01eed5aae80d0"
+    }
+  },
+  "signature": "b49f2e8061758543a19d1a32020c4615b172c90fc9895216ef874cb7a6ea047c",
+  "status": "unapproved"
+}

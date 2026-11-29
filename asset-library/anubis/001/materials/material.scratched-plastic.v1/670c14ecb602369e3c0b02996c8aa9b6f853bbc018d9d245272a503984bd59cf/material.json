@@ -1,0 +1,93 @@
+{
+  "candidate": "material.scratched-plastic.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "3333a68dfd2176d4dd2db678fb3db6887de6bf5fcf09d23cecac6d1923b49de4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "5ecac8be9ce7d50b38c1c6b8bdb517c7d2199bf09c2c6c4af878c5188cc83055",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "588641baa7532a063772aadc319d184b905b7480ae2cbedb02d81d43f08476fa",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "13c681aaa852fe248f208a167d4c834c5e67062e388b0958ac12c3d392cde8f5",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "6b8d3e4190efdd3ec51e6f98bfd4373a60c88690a2b052e24113130cbee9211d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "b093c06fe3084f85a4f93559909069513002394882e86e99ffc6a478b9018cda",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.59,
+      0,
+      1,
+      0.5
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "4ed46cb7e96910892270b89955223b8df08ef823e4a8bdce8e81969cdf112915",
+      "kind": "scratched-plastic",
+      "metadata": "bcafaa3e0e0262af43b024c3516c63c5a83055d56007045a0c7ed731aba7ea13"
+    }
+  },
+  "signature": "670c14ecb602369e3c0b02996c8aa9b6f853bbc018d9d245272a503984bd59cf",
+  "status": "unapproved"
+}

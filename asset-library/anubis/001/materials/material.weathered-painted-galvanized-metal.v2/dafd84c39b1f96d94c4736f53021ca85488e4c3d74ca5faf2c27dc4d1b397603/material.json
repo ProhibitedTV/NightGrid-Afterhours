@@ -1,0 +1,93 @@
+{
+  "candidate": "material.weathered-painted-galvanized-metal.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "cc91237f3b000793b55bc7915d82b38177cb637347a5f5506d4bfcba61a0f0a8",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "1a1007056f1cff2ff918143b7db900c1936b841055fef46d95a20f3d5911ac1b",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "8c9c2694c98655db9cd91cdefff419ac2a87eabb51c96e2c3e35cb1ffee818f1",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "6dc2344154744938031ae27f3844ba9e74b157c8a50bd68530e6640c81ba32bc",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "ca46e2063354ad777788b7d55c346b3018103fa1d11a588ef76504b55ca83459",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "65684536587d983d777e4ba505d9ffabec8d3c82b4bb88faa66f689f0a0e0726",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.65,
+      0,
+      1,
+      0.7
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "bd302f02eca7bc876e0c958c61820e2858bd0be6c54bb2b45e52170eb0c9445f",
+      "kind": "weathered-painted-galvanized-metal",
+      "metadata": "df6faa9d26bd6caed459cb0abea5b376bb86013dcddfc5ab51357f1aa62e46b3"
+    }
+  },
+  "signature": "dafd84c39b1f96d94c4736f53021ca85488e4c3d74ca5faf2c27dc4d1b397603",
+  "status": "unapproved"
+}

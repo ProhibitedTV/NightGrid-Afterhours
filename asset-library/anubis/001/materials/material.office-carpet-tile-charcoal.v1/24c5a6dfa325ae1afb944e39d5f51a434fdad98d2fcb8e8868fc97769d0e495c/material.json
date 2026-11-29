@@ -1,0 +1,93 @@
+{
+  "candidate": "material.office-carpet-tile-charcoal.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "f20c7a93894e41052a48a6f6856c958fe7ff26b833464e0c24c2421c4ef2d0d3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "1c00c460bdf7db95e09651594a4abc881b88028a28fcca32c79a77e829c887a9",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "fee1ca1cb499812d5c0cd79d27751214172353ce14f06d5411bb5be27848338c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "5cd4d78482ed1874085bde40e553a08ab7bc542bb3f9271baf395ed5e7d703ca",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "6962b782b8c463587380f3de27e0e0eede78929c449287af9c1857c1aef79628",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "aa9238d18ecf1358af97e0a5ed3d1ca44577b36a040bb9b53b43c3a2a58f5022",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.92,
+      0,
+      1,
+      1.1
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "203e733e313e08b2a2f7b5d2c3293f1b72b921f3c004bd4b3567ff1d51a261ae",
+      "kind": "office-carpet-tile-charcoal",
+      "metadata": "f51d7e5b803ec9193be35fcb8e733a5a8291dd4ac885ea6d01be96e675543c1d"
+    }
+  },
+  "signature": "24c5a6dfa325ae1afb944e39d5f51a434fdad98d2fcb8e8868fc97769d0e495c",
+  "status": "unapproved"
+}

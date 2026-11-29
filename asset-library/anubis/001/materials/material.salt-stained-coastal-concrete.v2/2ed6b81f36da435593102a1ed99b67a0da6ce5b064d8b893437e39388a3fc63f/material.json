@@ -1,0 +1,93 @@
+{
+  "candidate": "material.salt-stained-coastal-concrete.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "0505f258480e0d61e9536d205cc6bf2cff2986684a9c365479488e485b581744",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "86f26816e674f1b2eec90a050d32696935af18ecfa477360b5f1592fc77840e5",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "0c5c4f07161002b7b6aed268f6c41f58b15387e3a3f2036575b649e5cd18af7a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "7111cd73836ca9c2cc14232fc5855221f80f37d781d5b782abe5aaf41f4332e2",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "362828174f9f82b7ec8693de69c0a54582bfb96a1354074869dd4f6b170d31d5",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "2239a2974669362755b8d24afa2720d42d5fdf64b8a89abfb76b962be9062d82",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.88,
+      0,
+      1,
+      1.4
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "86c43ce0858347ec33eea0bdcb08a36ebeb773cbe8561e8bd5db13bdd5afba1c",
+      "kind": "salt-stained-coastal-concrete",
+      "metadata": "7455e6dd33c195e5dfaf4fbb862560b3789ecd9f8750b46969f19119173e74f4"
+    }
+  },
+  "signature": "2ed6b81f36da435593102a1ed99b67a0da6ce5b064d8b893437e39388a3fc63f",
+  "status": "unapproved"
+}

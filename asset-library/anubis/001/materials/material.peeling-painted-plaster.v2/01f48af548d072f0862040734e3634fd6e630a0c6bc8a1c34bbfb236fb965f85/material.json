@@ -1,0 +1,93 @@
+{
+  "candidate": "material.peeling-painted-plaster.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "38c74b04e322a80fc11320975928ad9349f89171b5386c37b2f70ed1fdf164b4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "c86b0f0e569a6c0e6b72142e4081f1e62d92683fa8d95b9f235d9f161b801728",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "4a5e29f73ebef49471855b207b33678cef6ef51ad64ed42581b38be116e3fca7",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "a043d05f4bd5a3f398030cf214e3603b4e2be975e6daaa1d55e21a5d68140d70",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "d2208082ab701da651dfce0bb9fa9938496928378f59dc21ae56c67068232284",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "b5198615da621a03e5ee5ea46337f3fd03a89a98b8f25bdc78bfb5d9abd27d5d",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.88,
+      0,
+      1,
+      1.1
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "e27c8796579a954ba25ecbdc4036e1e1df74359b9fac672312f6813ac43ec306",
+      "kind": "peeling-painted-plaster",
+      "metadata": "78fc48691df82722709ee7a9b843e1328bef959b3d114ba25a8e9f8bb2840653"
+    }
+  },
+  "signature": "01f48af548d072f0862040734e3634fd6e630a0c6bc8a1c34bbfb236fb965f85",
+  "status": "unapproved"
+}

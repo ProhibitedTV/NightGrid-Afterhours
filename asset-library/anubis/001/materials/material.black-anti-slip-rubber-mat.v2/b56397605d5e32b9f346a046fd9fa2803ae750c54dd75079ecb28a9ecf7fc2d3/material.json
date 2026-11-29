@@ -1,0 +1,93 @@
+{
+  "candidate": "material.black-anti-slip-rubber-mat.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "f75c1bc5082949b43e002a24bde8cb5ef3dfb9a93366cb8e61b64c3f9556f701",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "58457f5f1b550c4ba394c336c1068921fc934af47ee5c27a81e050777d4bbdfb",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "5ee057776f6fd90ae187c9805e41a558bd57b9a7a104f9687d654a5ae2086440",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "128c05cf8ac4d52cd8e6d096aae0947b75d64b14bbee2929be657d8880567d5a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "1565fa43d3247918963dcac8323a9baf1fe5d07e48dd79445858eaab440e39f5",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "9e0b8f99ac765ff5f1dac601857b69c8379bf66bdc9ceade680b1c5e914130ea",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.81,
+      0,
+      1,
+      1.5
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "e3965d1de38d5efe9925b1ab753b186463a05365bea81085886fa50d9eaa9f26",
+      "kind": "black-anti-slip-rubber-mat",
+      "metadata": "22f564b4dcf2c852555198d68a2e7b2e88bde22205a739a7b09c4f27de29d57f"
+    }
+  },
+  "signature": "b56397605d5e32b9f346a046fd9fa2803ae750c54dd75079ecb28a9ecf7fc2d3",
+  "status": "unapproved"
+}

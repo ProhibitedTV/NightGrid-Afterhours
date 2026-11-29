@@ -1,0 +1,132 @@
+{
+  "ambient_occlusion": "geometry-derived standalone map; not embedded",
+  "anchor": "ground-center; Blender Z up, glTF Y up",
+  "candidate": "street.public-planter-with-coastal-grass.v2",
+  "collision": "convex candidate; not approved for gameplay",
+  "collision_method": "directional-support-points",
+  "godot_import": "pending",
+  "materials": "baked reconstructed base color; provisional scalar roughness/metalness; no measured PBR maps",
+  "normal_projection": "disabled",
+  "output_bounds_target_xyz": [
+    0.7807654142379761,
+    0.8473185300827026,
+    0.6960413455963135
+  ],
+  "outputs": {
+    "collision.glb": {
+      "sha256": "d2b7772b285275305f6cd21d012e42331343179c4b5c73dc98a476c755f85dc8",
+      "triangles": 106
+    },
+    "lod0-ao.png": {
+      "color_space": "linear",
+      "coverage_with_margin": 1.0,
+      "mean_ao": 0.1034468412399292,
+      "ray_distance": 0.06778548240661621,
+      "scope": "LOD self-occlusion; standalone review map, not embedded",
+      "sha256": "a12000b4172c588c7a89eaf649ae527e26ad32d8caf6985b1ce976a92ca707a8",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "lod0-basecolor.png": {
+      "coverage_with_margin": 1.0,
+      "sha256": "58f9681b77d9c05ef717f3c550fbb16a0e488c4803f7680ff849d63d3e0d6006",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "lod0.glb": {
+      "sha256": "870e0bb292c66e09c3bc391a2134b558f9d2ff392de4f93300dac0b85a3bfdb5",
+      "triangles": 11973
+    },
+    "lod1-ao.png": {
+      "color_space": "linear",
+      "coverage_with_margin": 1.0,
+      "mean_ao": 0.13925586640834808,
+      "ray_distance": 0.06778548240661621,
+      "scope": "LOD self-occlusion; standalone review map, not embedded",
+      "sha256": "0cdd290052c689da558d9c8c154ea41bff93dd4ddc209de8b8bff27544a2a0b0",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "lod1-basecolor.png": {
+      "coverage_with_margin": 1.0,
+      "sha256": "eecdfd5bc9367d4c1f646cd2596c7f496a102f4982ee516aa2c0131d1d95caa3",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "lod1.glb": {
+      "sha256": "4d8461d041e0ae09d23c08fdd9486dcbe838aa60605cf1328c758ba754219bc2",
+      "triangles": 4993
+    },
+    "lod2-ao.png": {
+      "color_space": "linear",
+      "coverage_with_margin": 1.0,
+      "mean_ao": 0.45842722058296204,
+      "ray_distance": 0.06778548240661621,
+      "scope": "LOD self-occlusion; standalone review map, not embedded",
+      "sha256": "06b05280f5da45381b37aa46598bd5bcb77ffa6ec6d37f30cdb240d4b16a479d",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "lod2-basecolor.png": {
+      "coverage_with_margin": 1.0,
+      "sha256": "9ef44a7750cc8072a796b5a63fef25040d7987db48b67cdd4e687a55ea2bf043",
+      "size": [
+        256,
+        256
+      ]
+    },
+    "lod2.glb": {
+      "sha256": "409a16c7a737e8df92c3080a3216e6fb9170b3f92c215abfa2494740bf28eca5",
+      "triangles": 1493
+    }
+  },
+  "review": [
+    "silhouette",
+    "UV overlap/stretch",
+    "scale/orientation",
+    "PBR maps",
+    "collision suitability",
+    "rights",
+    "native Godot visuals and performance"
+  ],
+  "scale_status": "unresolved",
+  "settings": {
+    "bake_ao": true,
+    "bake_size": 1024,
+    "blender": "5.0.1",
+    "budgets": [
+      12000,
+      5000,
+      1500
+    ],
+    "height_m": null,
+    "normal_projection_exception": "operator-requested omission after failed bake",
+    "pipeline": "refine-v1",
+    "project_normals": false,
+    "script": "bd603b6d4c70a6b4c1c3f7a37fd4c09712346087f3d9f50fdfb8e4a10e958f6b",
+    "source": {
+      "concept.png": "799c32487e9e0cd3748255fe17fec2219c08413fa259a6555fef2133c6c04ae6",
+      "image.json": "830d58941de544a407fe2f5384348223dc1e85a6d7f3eb0539a7532f554ea094",
+      "mesh.glb": "0abae9c271587978d68457b4a3effe4894646d0f12baa540bc07c9b9d614a537",
+      "mesh.json": "267049728cc9e688e0ab9d962591471d29d5b343d50ba47b75a02873d9434292"
+    }
+  },
+  "signature": "2f986d10e75fa37d3e0baa2c31883f9a569c667f30e7ac1d297e09e87ae5ad7d",
+  "source_bounds_blender_xyz": [
+    0.7807654142379761,
+    0.8473185300827026,
+    0.6960413455963135
+  ],
+  "source_faces": 107120,
+  "status": "unapproved"
+}

@@ -1,0 +1,93 @@
+{
+  "candidate": "material.woven-black-technical-fabric.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "86f2a42fbb5d7667bc4573b6746f53be1efec7172d9f7366bc08eec6b9b6779b",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "56fa5ca7ef5b2531be784480f62ec12d55c3061bd3f20b0dd3d1f5eed1ad8ff8",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "ef969847d1e0db0a45d5beaac70582dd60509e338c31927a2e0f66f29b2f1049",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "35e3db82982e4b33c1a2d4fc41bcf5f62bc800d0032721c1f36bab4cc30514c0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "bd4bd8628f90f8285f0bf4ff45675c64dd0935e65adc30ab6a4b1979a558fed9",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "15e445004023b0c093814752e41407aeb091a0fd301422a12320e8c041102e65",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.86,
+      0,
+      1,
+      1.2
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "bb4bf3fe23e0f38eb0df6fc2991ccfa0207ca84332eaaa3c9dcf79815d9e4ba6",
+      "kind": "woven-black-technical-fabric",
+      "metadata": "a7cfe1f32efc0b926b7a8e0686f4d7ab298d2d1c77e334336ba484fc84315970"
+    }
+  },
+  "signature": "c3814c472ad2608902771f4dff7d59cdce4e05f2bf94f5db287870f4eaa9da64",
+  "status": "unapproved"
+}

@@ -1,0 +1,93 @@
+{
+  "candidate": "material.weathered-wood-decking.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "c7af380c3845344c17f46e50dee10b0880ee4e8223a3832a17c7bb1e7874bef4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "3e9980e549ea5247b8abef95d64a8e803fb175ba278d4de58aceb9841f82924d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "8915ff52a8e55e5f5fb3c526e5b7956e3c49ff86bc4cf270765075e61e5c1e8c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "6f0470a8bcdb0fbd0f393e5c8385c46c9ff7660754b128eb220e5308c8c59986",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "6ef000eb23a2d5739c70f6ba0b0580a0d37105a7c86acd4faf12165d05b0becd",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "1f2081b3fda3817ee19f3e29cf97edd3337dc8346f35a673ced1920ecaf22533",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.82,
+      0,
+      1,
+      1.1
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "72bcd893de7c47a38cd74ebac49a204e7c75c62f3cb045802201d314263cd2bb",
+      "kind": "weathered-wood-decking",
+      "metadata": "3f1d6d357c9a856dc6b0cafc6b1847f01597ff2ba8c6e53eff630429c75c41e1"
+    }
+  },
+  "signature": "b89ee1c35ebd49fd40946a49d4c4a4d81d6ecfd01d93f8be5baf6d4034d3b4ef",
+  "status": "unapproved"
+}

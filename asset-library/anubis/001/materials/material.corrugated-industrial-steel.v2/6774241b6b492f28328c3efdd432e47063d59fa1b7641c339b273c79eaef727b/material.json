@@ -1,0 +1,93 @@
+{
+  "candidate": "material.corrugated-industrial-steel.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "141433fa2d997b212d67b93aa1eba0e7f8f36425ef4a5b8246f33c6b6802a409",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "0262c34d62734b0692b32550cfd3fa25adb576ef75cf7322a43c4d542e0e9399",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "5d57622f4079e591c95b5975dcbfd9de51c51b86dfa3b62355df50edda94d446",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "5ed11e3dfe2f8a33a3cdd51e872a3db1a2fbbdab553aeea946ef9273a9f3e3f3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "1156d2eebc2aafbc37c0100c40ebb9c660a8e297d4fcf86762ffa3c1da1bb197",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "8bbe3ac888debef219da60ea38c6f38f200139d7fad971f84175e0edbc8c7bd4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "d2a20c05330bf1777c080c35f26d6e70f5a81363d6dd619778825be11ae8706c",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.53,
+      1,
+      1,
+      1.0
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "a544af311ebd539391ffad0a6436437cef172a21840f52e00aa4f5ac1268b32d",
+      "kind": "corrugated-industrial-steel",
+      "metadata": "98ea0f5279d661ecce75d1bc9a714c3ce34edb3dcf3ffbe5dcf36c59e6f826a5"
+    }
+  },
+  "signature": "6774241b6b492f28328c3efdd432e47063d59fa1b7641c339b273c79eaef727b",
+  "status": "unapproved"
+}

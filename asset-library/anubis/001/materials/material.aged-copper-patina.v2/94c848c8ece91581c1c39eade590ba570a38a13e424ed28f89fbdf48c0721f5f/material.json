@@ -1,0 +1,93 @@
+{
+  "candidate": "material.aged-copper-patina.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "d6fb64f7dd22a1406405729024fd2049192f26d52b92df2e1405fcf6e899eea0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "fe66eaab5b2dfa6d1ceb5543c019238a0826959f7ade054004d29d88fd1ffc87",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "12b9fe36e074ca2eb3b513cb316daf5d1385b86e6009c3713504d5d97e0df62e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "8bb5afd6a2627b39529d9fbc559ddff782664f2e35dc3e6cb459b11f5d2d62e9",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "611b36fcbae86e53b8242c964921a0af132119406f6802421ffa161488c098fc",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "1c262e570b41199121056b723f5f501beee495087509793a6dcc09f690432c90",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.72,
+      0,
+      1,
+      0.55
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "73e0c087652b67bcd68f8fd9fbfb1dd8c8ff93c152a5935eff578519495e83f1",
+      "kind": "aged-copper-patina",
+      "metadata": "95f0c62e2f57b7e97eda46378d91de2412069ab7dcf9e77a14c273fe02e8f0bf"
+    }
+  },
+  "signature": "94c848c8ece91581c1c39eade590ba570a38a13e424ed28f89fbdf48c0721f5f",
+  "status": "unapproved"
+}

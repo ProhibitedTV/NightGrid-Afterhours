@@ -1,0 +1,93 @@
+{
+  "candidate": "material.chipped-industrial-blue-enamel.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "38f221e8dde4cdb3190f178c0fd725a978fa265f5fbe893094c25e1cbc8c0794",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "d0f1b3523dc2f128a35316691120d79a53e47c32165dca38e8176b25aab944b8",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "9f8cf9aeb1e1879eb4edfe4841e23f6c5489d4cee19e8c57e1cdb79d4308edd6",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "20c5d70e599c50640be8029d54e8f8e2935eff11721dafb49dec45f0884cbece",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "3e68be881691adb3b764962829820dae73dd1fd3a7885fd5f4021f6e663d3b29",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "9fd1487471a73230c81035f6a57da041ce4acd2677646114b60ac9d22cf445b6",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.55,
+      0,
+      1,
+      0.7
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "dd6229269d7b88925ef32a1a93ca0a8f2ad7f6e3682eb5752ca501556eec2ae7",
+      "kind": "chipped-industrial-blue-enamel",
+      "metadata": "85d1ccb99b50a579d87301ed75f0843fc5756bb32167d70674651e8d7c8a95a9"
+    }
+  },
+  "signature": "41bce34926988bcb3dfc9eb3f25e2bc2892254acf6a155220fdd583d49d8765f",
+  "status": "unapproved"
+}

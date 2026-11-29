@@ -1,0 +1,93 @@
+{
+  "candidate": "material.dry-asphalt-aggregate.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "98fb32edf222c0a1ce75e213f4467fadc43f6fd15a1abf7004291d1d8300af44",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "00503e9cb12aa6dea68bb8f6e14f478fc8ed8b787547ec510b22bdfe33158f73",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "990cbc28082c7d5bad244901141fdd609af56c9d47099b723179f021293bdc5b",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "a0df3b74bfea2fc63ec7986ec3ac492c20706deaf2c31e353e4b56a40eb1b34c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "5bb56259d7cb498211d95cb895019f606925f46b22b3ccd722acafdd1c76e4e5",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "5e3cb0448e9a493cb466a13d36e185675fa196ab554c045e66faf58ae836424f",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.85,
+      0,
+      1,
+      1.8
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "1b645acea9e1aee683d51804c1b8af9c898d8021082f73dfa13a2a1b46c3768a",
+      "kind": "dry-asphalt-aggregate",
+      "metadata": "1387fbb3deeafbb0060aedfadf502c2566b54faf09791c300372cc3d96b50014"
+    }
+  },
+  "signature": "e9b395844a05901b9e4e704e01c08c5018f90a8077d1746c351f5cd8edf6161e",
+  "status": "unapproved"
+}

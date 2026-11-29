@@ -1,0 +1,93 @@
+{
+  "candidate": "material.cream-ceramic-wall-tile.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "84b2292cd035cef43ddaf443e271e8de50c8ea4747bd0ab495de62c35abcfabd",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "bd2fb758e2e0e47144171ff587dd7ee4967abeb763b51aafe6e3d7f5a2ac2931",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "e494d24806a894960b20fb7161fa9ffa050a6191058f5600ee8e379f19ed61db",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "76eb56a8212de3609d221e183f41247e8247c51fff46550ba06ef91f3feefc7c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "473ecbbdd56d1744c2464234745e14f545d46d9c0db5659bb0767c8440c23960",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "3ad94bb59d9b9d1fe1e7f52502d34d772ce4098184f5740d48e658ab5d4d616d",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.3,
+      0,
+      1,
+      0.5
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "a59ac792b82f4b621a98e196c66fd890ccb7b48faf324e1c20f287fb95487643",
+      "kind": "cream-ceramic-wall-tile",
+      "metadata": "53388499adcb26594e18cf0e02676ced48d09882378f61f21ad07bcd1f4be6b6"
+    }
+  },
+  "signature": "d3d54d36f8d65866fb4b9278605fc3d4673fc46f66b49a7e02346859d0f77910",
+  "status": "unapproved"
+}

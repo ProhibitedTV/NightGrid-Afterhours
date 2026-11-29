@@ -1,0 +1,93 @@
+{
+  "candidate": "material.dark-stained-walnut.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "4637b06f795fe7d414db8cac18ef371c0b2839598913f0094a0e072d577177f5",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "e18c5ef92d94761836e614b9081029267a71112a5426d6ce815b4916f02c4f8e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "83e7959141f77ff00b5b6740833fb8f1f339b3752a65d17573f2b8ba23f74ea4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "bbd294684d5f979ae950cf09280791b188d5c62cff5cb3378b37a028c35dcd9c",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "6d53f3d6c37876b16e1200584b60dd236fab18cec54d411bf7e9e76f8f77e9c7",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "21503cc4df75340ad4780cf8770af4efd813c76676f121254f40cfe748acc91a",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.56,
+      0,
+      1,
+      0.55
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "cec088da3e04446129b81a15f2ca5a1c2cbb7a268dd5b07662ddbb7c138deae7",
+      "kind": "dark-stained-walnut",
+      "metadata": "a499a4aea61be9b51f3efffdd4044be0ee8c230ea073f4762c3b7ea3671d449f"
+    }
+  },
+  "signature": "9695e562d8d2bae1cb1bd0e9163575e3b9b79c147c72b4dc93a5fceae820d205",
+  "status": "unapproved"
+}

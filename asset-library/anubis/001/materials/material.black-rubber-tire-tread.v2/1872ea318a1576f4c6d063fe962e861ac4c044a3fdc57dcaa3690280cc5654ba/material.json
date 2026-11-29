@@ -1,0 +1,93 @@
+{
+  "candidate": "material.black-rubber-tire-tread.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "95a84fc1fbbffb01a43c406c0bf949010f61c814e362721acc1dc5254baa1408",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "c1272055033f41e5ae09b9e552df6a2d4b5dd9d3219b0549902d37d2070cc6bc",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "7f14f13f50bc3727d38bcfce340fa0e46b73deb38ee3722219c53c22a5e5c878",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "3719be811a0993bb171091512fe5f47b92908a7804cc4dea1acae2e3ba6d072f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "21f0cc3dcfccf9d460adf379d927e55ace9c7749e57d30594b8c384021ebd962",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "6e42cca4e3cbcd23ae379762e4d9379f86b5bc168684c9585dd2d4977def0a49",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.83,
+      0,
+      1,
+      2.0
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "ec0b8bfb89264811475b6cbd75c881ec7bc2a8dc7743a6754b4b4fb4f3ef7e5d",
+      "kind": "black-rubber-tire-tread",
+      "metadata": "fdc1f13ec28113f577b0b025c35b7caac61220240b04dd3b4da4471fbbdc7790"
+    }
+  },
+  "signature": "1872ea318a1576f4c6d063fe962e861ac4c044a3fdc57dcaa3690280cc5654ba",
+  "status": "unapproved"
+}

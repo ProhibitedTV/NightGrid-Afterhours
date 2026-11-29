@@ -1,0 +1,93 @@
+{
+  "candidate": "material.aged-red-brick-with-mortar.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "a4d3347e7a61113bea7d398d7667037cb896f34f090c6ba066f7874f241eca1a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "553eac0384b59349a13264aa0a2578455f571df00f5a0a270266fbb75ee65ad5",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "5f13c588ed2f107576fc313d80559860c3d597d8c6c77f2131a38b38db98f7b0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "4af784a64d36bca882039b3bff7f28fca18851a13761d21e655a6a7e0fbe4299",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "7ea00ab1d6a5eed7a9de41a758f7a4b3fddd014284eb4be9305a801524e18fcb",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "69bf4bda6d3ed47149848d38552ebd53987ca796383752da5594b88870ff2bd1",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.82,
+      0,
+      1,
+      2.0
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "f795a6b7f1541585709cf80e877c2336ea76dbe891ac9bb54bdbb44f77c3ae3b",
+      "kind": "aged-red-brick-with-mortar",
+      "metadata": "ccf0200a20bebc418b9cee1626200276d43e61494749b8b40d0affac33b9fa3e"
+    }
+  },
+  "signature": "195c300bf2fff5d963c7c70b94f36743be14ac808eb2cc8930f9983d6f782b90",
+  "status": "unapproved"
+}

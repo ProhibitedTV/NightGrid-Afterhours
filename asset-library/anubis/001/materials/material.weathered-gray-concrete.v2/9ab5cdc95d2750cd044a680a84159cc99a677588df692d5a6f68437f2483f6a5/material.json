@@ -1,0 +1,93 @@
+{
+  "candidate": "material.weathered-gray-concrete.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "e1d6552a81d4012f8ddd690b99ef34612016f633c99923df0fe330beca607762",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "6a7095e7a9c860aade9bf3f36386266d0654d7787c9cc44243166a98353ec1a4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "eae432ce57aa8bd0a69ebbcf9e53c36e199ad5b3aba8c24f509b248981873f13",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "ff08bd51ae0b35eb4ff8628a661e73a69c2f3b9e5ec708fcbec38e658a33e3ef",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "722593fc5dccfcc034e3cf718eebc6cb00a0bd56a00a35b554ab007d075124dc",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "231c32a6211b330b3adf67d98c6e55ff6da14b73dc3c21cf13bd0c1c6cfa64da",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.86,
+      0,
+      1,
+      1.4
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "178ea66db0947929cbe218ac70b47a8bc8e8622c019d4ccff83fc98612bf4f95",
+      "kind": "weathered-gray-concrete",
+      "metadata": "122bdbafce7ccc30bff5da64187f3b7bb58d817b397a1e3d1e9c0bb97e7c9a21"
+    }
+  },
+  "signature": "9ab5cdc95d2750cd044a680a84159cc99a677588df692d5a6f68437f2483f6a5",
+  "status": "unapproved"
+}

@@ -1,0 +1,93 @@
+{
+  "candidate": "material.worn-dark-leather.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "19b9b6e3f2046c60d7d78d23262740a31987fd61b53f8debff11735a5c58a725",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "fdabfac532233175ffb200f456e9b8a4698ec53fa37c17247f0c8b3f3f0764b3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "c1eb81c6aecb6193203e346dcaf68e61fc8bda72724d1f6073c0f1dbff168c98",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "ee3c43e1a70ba2c9239427a0a02bc24a1ff187acba50442111ba22587d06b082",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "b68b74a4abc9e73e8bab1984f73f6406e5ba4f59a1d381d16410ccfcd5d1cbf4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "2eca0d453305ce61533929b2e76c515ca2dec470d273e4c0523e00fa49ad9f5e",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.63,
+      0,
+      1,
+      0.9
+    ],
+    "script": "e25b9aff633be42b9b92234ef8dfad66dca5266d19fcd55d25639fdeea0d3319",
+    "size": 1024,
+    "source": {
+      "image": "13005c289a54fa749c160fcfe03dd83b21c14d489f4c856c250353943432b972",
+      "kind": "worn-dark-leather",
+      "metadata": "85f6373da1ff3f40ed50bfa964bd5e0725d0dc8c5893501dbe5644982c5170e2"
+    }
+  },
+  "signature": "bb2b813cd49992d8a90dbd346b98462bcc08c843e286b4754c7bd14589cfe9cc",
+  "status": "unapproved"
+}
