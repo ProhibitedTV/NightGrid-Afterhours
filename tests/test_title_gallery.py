@@ -10,6 +10,7 @@ import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import check_title_gallery as gallery
+import publish_title_gallery as publisher
 
 
 def chunk(kind, data):
@@ -42,6 +43,19 @@ class TitleGalleryTest(unittest.TestCase):
 
     def save(self):
         (self.root / "capture.json").write_text(json.dumps(self.record), encoding="utf-8")
+
+    def test_readme_hero_promotion(self):
+        original = ("# NIGHTGRID: AFTERHOURS\n\nPitch\n\n" + publisher.START +
+                    "\nold alley\n" + publisher.END + "\n\n## Life in Morrow Bay\n")
+        updated = publisher.readme_with_hero(original, self.sha)
+        self.assertTrue(updated.startswith("# NIGHTGRID: AFTERHOURS\n\n" + publisher.START))
+        self.assertIn("docs/screenshots/title/01-title-night.png", updated)
+        self.assertIn("Pitch", updated)
+        self.assertIn("## Life in Morrow Bay", updated)
+        self.assertNotIn("old alley", updated)
+        self.assertEqual(updated, publisher.readme_with_hero(updated, self.sha))
+        with self.assertRaisesRegex(ValueError, "one README hero block"):
+            publisher.readme_with_hero("# NIGHTGRID: AFTERHOURS", self.sha)
 
     def test_native_and_wrong_revision(self):
         self.assertEqual(gallery.verify(self.root, self.sha, True)["images"], 4)

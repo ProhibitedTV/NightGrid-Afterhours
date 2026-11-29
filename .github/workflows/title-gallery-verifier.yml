@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tools/check_title_gallery.py'
+      - 'tools/publish_title_gallery.py'
       - 'tests/test_title_gallery.py'
       - '.github/workflows/title-gallery-verifier.yml'
   workflow_dispatch:

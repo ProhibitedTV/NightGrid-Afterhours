@@ -43,11 +43,25 @@ func _capture() -> void:
 	var low_radiance := software
 	if low_radiance and sky != null:
 		sky.radiance_size = Sky.RADIANCE_SIZE_32
-	menu.get("settings")["title_motion"] = false
+	# A public gallery represents a clean first launch, not a local save,
+	# creator QA slot or an arbitrary graphics preference. Apply in memory
+	# only; never call update_setting or write the user's settings file.
+	var capture_settings: Dictionary = preload("res://scripts/game_menu.gd").DEFAULT_SETTINGS.duplicate(true)
+	capture_settings["title_motion"] = false
+	menu.set("settings", capture_settings)
+	world.call("_apply_game_settings", capture_settings)
+	menu.call("set_has_save", false)
+	menu.call("set_creator_qa_save", false)
 	menu.call("open_title")
 	var preview: Node = menu.get("_title_view")
 	if preview == null or not bool(preview.get("active")) or world.get_node_or_null("TitleCinderR9") == null:
 		_fail("Actual live alley title or R9 unavailable; do not capture fallback art")
+		return
+	var wordmark := menu.find_child("TitleWordmark", true, false) as Label
+	var panel := menu.find_child("MenuPanel", true, false) as PanelContainer
+	var buttons: Dictionary = menu.call("get_buttons")
+	if wordmark == null or wordmark.text != "AFTERHOURS" or panel == null or (panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a > 0.01 or buttons.keys() != ["continue", "new", "settings", "controls", "quit"] or menu.get("_first_focus") != buttons["new"]:
+		_fail("Capture requires current unboxed fresh-launch title navigation")
 		return
 	var shots: Array[Dictionary] = [
 		{"file":"01-title-night.png","hour":22.1,"phase":0.0},
