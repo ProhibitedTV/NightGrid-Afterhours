@@ -21,7 +21,8 @@ func _verify() -> void:
 		var view := shop.get_node_or_null(path) as MeshInstance3D
 		if view != null and view.has_meta("anubis_candidate_slot"):
 			count += 1
-	var required := 6 if "--creator-props" in OS.get_cmdline_user_args() else 0
+	var args := OS.get_cmdline_user_args()
+	var required := 6 if "--no-anubis-props" not in args and ("--creator-props" in args or FileAccess.file_exists("res://assets/creator_playtest_props/manifest.json")) else 0
 	if count != required:
 		push_error("Expected %d creator prop placements; got %d" % [required,count])
 		quit(1)

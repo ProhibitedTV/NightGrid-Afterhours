@@ -1,5 +1,5 @@
-"""Copy six already baked candidates into a private, local game checkout.
-No regeneration, no network, no Git writes, no legal/visual approval.
+"""Copy six already baked candidates into a game checkout for development integration.
+No regeneration, no network, no Git writes, no final visual approval.
 """
 import argparse
 import json

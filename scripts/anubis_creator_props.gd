@@ -1,14 +1,16 @@
 extends RefCounted
-## Private creator playtest assets only. Normal builds retain authored fallback.
+## Versioned Anubis development art. Missing payload retains authored fallback.
 const ROOT = "res://assets/creator_playtest_props/"
 const FLAG = "--creator-props"
+const DISABLE_FLAG = "--no-anubis-props"
 const IDS = ["carton-a", "carton-b", "bottle", "pipe", "clock", "drawer"]
 static var _checked := false
 static var _entries: Dictionary = {}
 static var _cache: Dictionary = {}
 
 static func enabled() -> bool:
-	return FLAG in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
+	return DISABLE_FLAG not in args and (FLAG in args or FileAccess.file_exists(ROOT + "manifest.json"))
 
 static func _manifest() -> Dictionary:
 	if _checked:
