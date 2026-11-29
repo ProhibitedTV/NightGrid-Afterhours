@@ -5,7 +5,7 @@ Night 2 completed with 236 concepts, 196 raw meshes, 195 refined candidates and 
 ## Immediate experiment
 Run from the existing Factory checkout (no clone), with Z mounted:
 ```
-python3 tools/asset_refinement/neural_pilot_inputs.py --library /mnt/z/NightGrid-Afterhours/Visual --out /mnt/z/NightGrid-Afterhours/Visual/Gen2/neural-paired-001
+bash tools/asset_refinement/prepare_neural_pilot.sh
 ```
 Copies four hash-bound existing concept images and their original raw meshes into a new review-only directory. Cases are organic plant, appliance, thin grate, arcade cabinet. No image regeneration, no GPU, no model setup or approval. Preserve all Night 1/2 outputs. The benchmark compares identical input bytes and records preprocessing separately.
 

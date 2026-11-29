@@ -9,6 +9,7 @@ Windows x64 playtest prerelease; Godot 4.7.2, Forward+/Vulkan. The revised caree
 - Shared bus-stop meshes and materials; all 16 stops retain their geometry and labels.
 - Street soundscape query reuse and settled audio update reductions.
 - Read-only texture import audit and Godot optimization roadmap; no blanket texture quality reduction.
+- Four committed skinned Synaxis staff (Eli, Mika, Nina and Owen) replace their primitive visuals when their rigs load. Headless office regression checks animation, active-floor suspension and fallback suppression; native fitting and distribution review remain pending.
 - Existing Synaxis, driving, transit, arcade, music, city and phone systems remain available. Unmerged creator art, experimental DLC and neural worker experiments are not implied to be included.
 
 ## Native acceptance

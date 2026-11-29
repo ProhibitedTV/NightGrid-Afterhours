@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "orientation-reorders-001",
+  "batches": [
+    {
+      "batch": "visual-reorder-orientation-001",
+      "mode": "full",
+      "catalog": "catalog.json"
+    }
+  ]
+}

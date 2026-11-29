@@ -1,4 +1,5 @@
 extends Node3D
+const StreetArt = preload("res://scripts/anubis_street_furniture.gd")
 const WorldPlan = preload("res://scripts/world_plan.gd")
 const Materials = preload("res://scripts/material_library.gd")
 const PhotoMasonry = preload("res://scripts/photo_masonry.gd")
@@ -21,7 +22,7 @@ const ClothingStore = preload("res://scripts/clothing_store.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
 const StarterGarage = preload("res://scripts/starter_garage.gd")
 const SynaxisHQ = preload("res://scripts/synaxis_office.gd")
-## Seeded city dressing. Static shell collisions + batched decorative geometry.
+## Fixed city dressing. Static shell collisions + batched decorative geometry.
 ## The four neighborhoods deliberately share road geometry but not street character.
 
 const CELL = 58.0
@@ -70,7 +71,11 @@ var _emissive_brightness := 0.0
 var _emissive_updates := 0
 var _statistics := {"buildings": 0, "storefronts": 0, "street_props": 0, "batched_details": 0, "districts": 8, "landmarks": 0, "authored_lots": 0, "variant_lots": 0}
 var _initialized := false
-var world_seed: int = 834726
+var world_seed: int:
+	get:
+		return 834726
+	set(_ignored):
+		pass # Legacy diagnostics cannot change authored scenery.
 var world_manifest: Dictionary = {}
 # City-local immutable lot descriptors, independent of streamed node lifetime.
 var _lot_profile_cache: Dictionary = {}
@@ -110,16 +115,12 @@ var _occupied_collision_fallback_stages := 0
 var _server_visual_batches_created := 0
 var _server_detail_instances_created := 0
 
-func set_world_seed(value: int) -> void:
-	assert(not _initialized)
-	world_seed = value
-	_lot_profile_cache.clear()
+func set_world_seed(_value: int) -> void:
+	assert(not _initialized) # Legacy callers cannot change the city.
 
-func set_world_manifest(value: Dictionary) -> void:
+func set_world_manifest(_value: Dictionary) -> void:
 	assert(not _initialized)
-	if WorldPlan.valid_manifest(value):
-		world_manifest = value.duplicate(true)
-		_lot_profile_cache.clear()
+	world_manifest = WorldPlan.build_manifest(0)
 
 func _ready() -> void:
 	# Called from world.gd after attaching this node; never regenerate on reload.
@@ -129,6 +130,7 @@ func generate() -> void:
 	if _initialized:
 		return
 	_initialized = true
+	world_manifest = WorldPlan.build_manifest(0)
 	_rng.seed = int(SEED) ^ world_seed
 	_detail_unit_mesh.size = Vector3.ONE
 	# Roads, intersection controls and skyline are global; occupied blocks
@@ -745,16 +747,8 @@ func _block_lot_profile(ix: int, iz: int, which: int) -> Dictionary:
 	var key := Vector3i(ix, iz, which)
 	if _lot_profile_cache.has(key):
 		return _lot_profile_cache[key]
-	# Resolve the saved descriptor first: do not parse or construct a seeded
-	# fallback that will immediately be discarded. All building consumers read
-	# scalar descriptor fields; only the private cached copy is made read-only.
-	var blocks: Dictionary = world_manifest.get("blocks", {})
-	var parcel: Variant = blocks.get("%d,%d" % [ix, iz], [])
-	var profile: Dictionary
-	if parcel is Array and parcel.size() == 2:
-		profile = (parcel[which] as Dictionary).duplicate(true)
-	else:
-		profile = WorldPlan.lot_profile(ix, iz, which, world_seed)
+	# The canonical atlas is authoritative, even for legacy diagnostic callers.
+	var profile := WorldPlan.lot_profile(ix, iz, which)
 	profile.make_read_only()
 	_lot_profile_cache[key] = profile
 	return profile
@@ -929,11 +923,13 @@ func _build_landmark(center: Vector3, name: String) -> void:
 				for x in [-9.0, -3.0, 3.0, 9.0]:
 					var counter := MarketCounter.new()
 					counter.name = "MarketCounter_%d_%d" % [int(x),int(row)]
+					counter.stock_variant = posmod(roundi(x / 6.0) + (1 if row > 0 else 0), 3)
 					counter.position = center + Vector3(x,.15,row)
 					_active_chunk.add_child(counter)
 			for x in [-6.0, -1.85, 4.8, 10.6]:
 				var carton := MarketCarton.new()
 				carton.name = "DeliveryCarton_%d" % roundi(x * 100.0)
+				carton.delivery_variant = 0 if x < 0.0 else 1
 				carton.position = center + Vector3(x, 0.15, -11.55)
 				carton.rotation.y = x * 0.12
 				_active_chunk.add_child(carton)
@@ -1291,14 +1287,18 @@ func _furniture(center: Vector3, district: String) -> void:
 	# Furnishing faces the road, stays on the sidewalks, not in traffic lanes.
 	for side in [-1.0, 1.0]:
 		_bin(center + Vector3(side * 19.5, 0.0, -12.8), district == "SOUTHWORKS")
-		_detail(center + Vector3(side * 19.8, 0.17, -3.5), Vector3(0.54, 0.035, 1.22), Color("232d39"))
+		var grate_at := center + Vector3(side * 19.8, 0.1525, -3.5)
+		if district == "SOUTHWORKS" or not StreetArt.place(_active_chunk,"grate",grate_at,Vector3(.54,.035,1.22),_street_variant(grate_at)):
+			_detail(center + Vector3(side * 19.8, 0.17, -3.5), Vector3(0.54, 0.035, 1.22), Color("232d39"))
 	if district == "VESPER MARKET" or district == "NORTH QUAY":
 		_vendor(center + Vector3(-5.0, 0.0, -18.6), color)
 		_vendor(center + Vector3(5.0, 0.0, -18.6), Color("e48f8a"))
 		if district == "NORTH QUAY":
 			for bollard in [-14.0, 0.0, 14.0]:
-				_detail(center + Vector3(bollard, 0.55, 19.4), Vector3(0.38, 1.1, 0.40), Color("80a9a8"))
-				_detail(center + Vector3(bollard, 1.14, 19.4), Vector3(0.59, 0.15, 0.59), color)
+				var post_at := center + Vector3(bollard,0.0,19.4)
+				if not StreetArt.place(_active_chunk,"bollard",post_at,Vector3(.59,1.215,.59),_street_variant(post_at)):
+					_detail(center + Vector3(bollard, 0.55, 19.4), Vector3(0.38, 1.1, 0.40), Color("80a9a8"))
+					_detail(center + Vector3(bollard, 1.14, 19.4), Vector3(0.59, 0.15, 0.59), color)
 	elif district == "BRICKWATER" or district == "WEST DOCKS" or district == "SOUTHWORKS":
 		_crates(center + Vector3(-2.0, 0.0, -18.5), district == "SOUTHWORKS")
 		_crates(center + Vector3(6.0, 0.0, -18.5), district == "SOUTHWORKS")
@@ -1324,7 +1324,13 @@ func _furniture(center: Vector3, district: String) -> void:
 	# Retire the raised rectangular grime blocks. Ground art belongs in the
 	# shared photographic materials, not floating solid-looking cuboids.
 
+func _street_variant(at: Vector3) -> int:
+	return posmod(roundi(at.x*0.5)+roundi(at.z*0.5),2)
+
 func _bin(at: Vector3, physical: bool = false) -> void:
+	if not physical and StreetArt.place(_active_chunk,"bin",at,Vector3(.92,.99,.92),_street_variant(at)):
+		_statistics["street_props"] += 1
+		return
 	# Solid-looking waist-high street furniture must have an accurately
 	# matched collision body at South Bus Works. Keep its thin lid cosmetic:
 	# colliding both parts would introduce a seam/step at vehicle bumper level.
@@ -1375,6 +1381,9 @@ func _vendor(at: Vector3, color: Color) -> void:
 	_statistics["street_props"] += 1
 
 func _planter(at: Vector3) -> void:
+	if StreetArt.place(_active_chunk,"planter",at,Vector3(1.9,1.78,1.1),_street_variant(at)):
+		_statistics["street_props"] += 1
+		return
 	_detail(at + Vector3.UP * 0.42, Vector3(1.9, 0.84, 1.1), Color("7a8a91"))
 	for stem in [-0.50, 0.0, 0.50]:
 		_detail(at + Vector3(stem, 1.23, 0.0), Vector3(0.50, 1.10, 0.62), Color("42816e"))
@@ -1434,6 +1443,9 @@ func nearby_vending(at: Vector3) -> Node3D:
 	return machine if machine.call("reachable",at) else null
 
 func _bench(at: Vector3) -> void:
+	if StreetArt.place(_active_chunk,"bench",at,Vector3(3.1,1.60,.80),_street_variant(at)):
+		_statistics["street_props"] += 1
+		return
 	_detail(at + Vector3.UP * 0.65, Vector3(3.1, 0.17, 0.72), Color("866e5a"))
 	_detail(at + Vector3(0.0, 1.15, 0.32), Vector3(3.1, 0.9, 0.16), Color("866e5a"))
 	for dx in [-1.25, 1.25]:

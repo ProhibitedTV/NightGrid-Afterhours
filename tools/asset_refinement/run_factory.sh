@@ -7,9 +7,8 @@ mode="${1:-full}"
 if [[ $# -gt 0 ]]; then shift; fi
 export PATH="/root/.local/share/nightgrid-python/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/wsl/lib"
 export ANUBIS_VISUAL_HOME="${ANUBIS_VISUAL_HOME:-/root/.local/share/nightgrid-visual-py311}"
-mkdir -p /mnt/z
-mountpoint -q /mnt/z || mount -t drvfs Z: /mnt/z
-mountpoint /mnt/z
+source tools/asset_refinement/anubis_nas.sh
+ensure_anubis_nas
 root=/mnt/z/NightGrid-Afterhours/Visual
 if [[ "$mode" == dashboard ]]; then
   [[ -d "$root" ]] || { echo "NAS library missing"; exit 2; }
