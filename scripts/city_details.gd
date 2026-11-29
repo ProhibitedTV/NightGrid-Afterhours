@@ -1,4 +1,5 @@
 extends Node3D
+const StreetArt = preload("res://scripts/anubis_street_furniture.gd")
 const WorldPlan = preload("res://scripts/world_plan.gd")
 const Materials = preload("res://scripts/material_library.gd")
 const PhotoMasonry = preload("res://scripts/photo_masonry.gd")
@@ -1286,14 +1287,18 @@ func _furniture(center: Vector3, district: String) -> void:
 	# Furnishing faces the road, stays on the sidewalks, not in traffic lanes.
 	for side in [-1.0, 1.0]:
 		_bin(center + Vector3(side * 19.5, 0.0, -12.8), district == "SOUTHWORKS")
-		_detail(center + Vector3(side * 19.8, 0.17, -3.5), Vector3(0.54, 0.035, 1.22), Color("232d39"))
+		var grate_at := center + Vector3(side * 19.8, 0.1525, -3.5)
+		if district == "SOUTHWORKS" or not StreetArt.place(_active_chunk,"grate",grate_at,Vector3(.54,.035,1.22),_street_variant(grate_at)):
+			_detail(center + Vector3(side * 19.8, 0.17, -3.5), Vector3(0.54, 0.035, 1.22), Color("232d39"))
 	if district == "VESPER MARKET" or district == "NORTH QUAY":
 		_vendor(center + Vector3(-5.0, 0.0, -18.6), color)
 		_vendor(center + Vector3(5.0, 0.0, -18.6), Color("e48f8a"))
 		if district == "NORTH QUAY":
 			for bollard in [-14.0, 0.0, 14.0]:
-				_detail(center + Vector3(bollard, 0.55, 19.4), Vector3(0.38, 1.1, 0.40), Color("80a9a8"))
-				_detail(center + Vector3(bollard, 1.14, 19.4), Vector3(0.59, 0.15, 0.59), color)
+				var post_at := center + Vector3(bollard,0.0,19.4)
+				if not StreetArt.place(_active_chunk,"bollard",post_at,Vector3(.59,1.215,.59),_street_variant(post_at)):
+					_detail(center + Vector3(bollard, 0.55, 19.4), Vector3(0.38, 1.1, 0.40), Color("80a9a8"))
+					_detail(center + Vector3(bollard, 1.14, 19.4), Vector3(0.59, 0.15, 0.59), color)
 	elif district == "BRICKWATER" or district == "WEST DOCKS" or district == "SOUTHWORKS":
 		_crates(center + Vector3(-2.0, 0.0, -18.5), district == "SOUTHWORKS")
 		_crates(center + Vector3(6.0, 0.0, -18.5), district == "SOUTHWORKS")
@@ -1319,7 +1324,13 @@ func _furniture(center: Vector3, district: String) -> void:
 	# Retire the raised rectangular grime blocks. Ground art belongs in the
 	# shared photographic materials, not floating solid-looking cuboids.
 
+func _street_variant(at: Vector3) -> int:
+	return posmod(roundi(at.x*0.5)+roundi(at.z*0.5),2)
+
 func _bin(at: Vector3, physical: bool = false) -> void:
+	if not physical and StreetArt.place(_active_chunk,"bin",at,Vector3(.92,.99,.92),_street_variant(at)):
+		_statistics["street_props"] += 1
+		return
 	# Solid-looking waist-high street furniture must have an accurately
 	# matched collision body at South Bus Works. Keep its thin lid cosmetic:
 	# colliding both parts would introduce a seam/step at vehicle bumper level.
@@ -1370,6 +1381,9 @@ func _vendor(at: Vector3, color: Color) -> void:
 	_statistics["street_props"] += 1
 
 func _planter(at: Vector3) -> void:
+	if StreetArt.place(_active_chunk,"planter",at,Vector3(1.9,1.78,1.1),_street_variant(at)):
+		_statistics["street_props"] += 1
+		return
 	_detail(at + Vector3.UP * 0.42, Vector3(1.9, 0.84, 1.1), Color("7a8a91"))
 	for stem in [-0.50, 0.0, 0.50]:
 		_detail(at + Vector3(stem, 1.23, 0.0), Vector3(0.50, 1.10, 0.62), Color("42816e"))
@@ -1429,6 +1443,9 @@ func nearby_vending(at: Vector3) -> Node3D:
 	return machine if machine.call("reachable",at) else null
 
 func _bench(at: Vector3) -> void:
+	if StreetArt.place(_active_chunk,"bench",at,Vector3(3.1,1.60,.80),_street_variant(at)):
+		_statistics["street_props"] += 1
+		return
 	_detail(at + Vector3.UP * 0.65, Vector3(3.1, 0.17, 0.72), Color("866e5a"))
 	_detail(at + Vector3(0.0, 1.15, 0.32), Vector3(3.1, 0.9, 0.16), Color("866e5a"))
 	for dx in [-1.25, 1.25]:
