@@ -270,7 +270,7 @@ def main():
              marker="SYNAXIS_CREATOR_CAST PASS: all four staged actors", timeout=180)
         if bank is not None:
             step(logs, "strict-character-bank", [engine, "--headless", "--path", ROOT, "--script",
-                                                "res://tests/character_bank_smoke.gd", "--", "--require-bank"],
+                                                "res://tests/character_bank_smoke.gd", "--", "--require-bank", "--creator-character-bank"],
                  marker="CHARACTER_BANK PASS: all 24 imported rigs and 12-slot street pool", timeout=240)
             with private_export_preset(ROOT / "export_presets.cfg") as preset:
                 step(logs, "windows-export", [engine, "--headless", "--path", ROOT,

@@ -263,6 +263,19 @@ func _build_room(site: Dictionary) -> void:
 		host.configure(posmod(active_id.hash(), 6), kind)
 		host.position = Vector3(0.0, 1.02, -7.12)
 		room.add_child(host)
+		if host.has_node("CharacterBankVisual"):
+			# The old placeholder floated at y=1.02 behind a tall counter.
+			# Use a supported staff riser instead; the nightclub already has
+			# a stage whose top is .58. Keep all counter/appliance coordinates.
+			host.position.y = .58
+			if kind == "CLUB":
+				host.position.z = -7.0
+			else:
+				var riser := Node3D.new()
+				riser.name = "CreatorHostRiser"
+				room.add_child(riser)
+				_box(riser, Vector3(0,.29,-7.28), Vector3(2.0,.58,1.65), Color("50565b"), true, "METAL")
+				_box(riser, Vector3(1.27,.145,-7.28), Vector3(.54,.29,1.20), Color("50565b"), true, "METAL")
 	match kind:
 		"ARCADE":
 			var kit := ArcadeRoom.new()
