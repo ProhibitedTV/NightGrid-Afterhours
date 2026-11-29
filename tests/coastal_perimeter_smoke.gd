@@ -118,6 +118,8 @@ func _verify() -> void:
 	if market == null:
 		_fail("North Quay market did not stream")
 		return
+	var shared_wood: Material
+	var wood_count := 0
 	var stock_count := 0
 	var delivery_count := 0
 	var stock_ids: Dictionary = {}
@@ -126,6 +128,13 @@ func _verify() -> void:
 	for node in market.get_children():
 		if str(node.name).begins_with("MarketCounter_"):
 			witness = node as StaticBody3D
+			var top := node.get_node_or_null("WeatheredCountertop") as MeshInstance3D
+			var material := top.material_override as StandardMaterial3D if top != null else null
+			if material == null or material.albedo_texture == null or not material.normal_enabled or material.normal_texture == null or material.roughness_texture == null or material.roughness_texture_channel != BaseMaterial3D.TEXTURE_CHANNEL_GREEN or (shared_wood != null and shared_wood != material):
+				_fail("Market countertop PBR maps or shared material missing")
+				return
+			shared_wood = material
+			wood_count += 1
 			var items: Array = node.get("_stock")
 			if items.size() != 3:
 				_fail("Market stock count changed")
@@ -148,7 +157,7 @@ func _verify() -> void:
 				return
 			delivery_ids[id] = true
 			delivery_count += 1
-	if stock_count != 24 or delivery_count != 4 or stock_ids.size() != 3 or delivery_ids.size() != 2 or witness == null:
+	if wood_count != 8 or stock_count != 24 or delivery_count != 4 or stock_ids.size() != 3 or delivery_ids.size() != 2 or witness == null:
 		_fail("Expected 28 delivered market placements using five candidates")
 		return
 	witness.call("receive_fixture_impact", 8.0, Vector3.RIGHT, witness.global_position)

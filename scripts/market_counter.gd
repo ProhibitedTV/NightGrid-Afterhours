@@ -3,6 +3,10 @@ extends StaticBody3D
 ## This is a streamed prop, not a collapsible building or permanent save state.
 const MarketArt = preload("res://scripts/anubis_market_art.gd")
 const Materials = preload("res://scripts/material_library.gd")
+const WOOD_COLOR = preload("res://assets/art/anubis/market_wood/basecolor.png")
+const WOOD_NORMAL = preload("res://assets/art/anubis/market_wood/normal.png")
+const WOOD_ORM = preload("res://assets/art/anubis/market_wood/orm.png")
+static var _counter_wood: StandardMaterial3D
 const SPILL_SPEED = 6.0
 const STOCK_SIZE = Vector3(.55,.32,.45)
 const DEBRIS_SECONDS = 5.0
@@ -66,6 +70,9 @@ func _view(size:Vector3,color:Color,material:String)->MeshInstance3D:
 func _solid(at:Vector3,size:Vector3,color:Color,material:String)->void:
 	var view:=_view(size,color,material)
 	view.position=at
+	if material == "WOOD":
+		view.name = "WeatheredCountertop"
+		view.material_override = _wood_material()
 	add_child(view)
 	var collider:=CollisionShape3D.new()
 	var shape:=BoxShape3D.new()
@@ -73,3 +80,19 @@ func _solid(at:Vector3,size:Vector3,color:Color,material:String)->void:
 	collider.shape=shape
 	collider.position=at
 	add_child(collider)
+
+static func _wood_material() -> StandardMaterial3D:
+	if _counter_wood == null:
+		_counter_wood = StandardMaterial3D.new()
+		_counter_wood.albedo_texture = WOOD_COLOR
+		_counter_wood.normal_enabled = true
+		_counter_wood.normal_texture = WOOD_NORMAL
+		_counter_wood.normal_scale = .65
+		_counter_wood.roughness = 1.0
+		_counter_wood.roughness_texture = WOOD_ORM
+		_counter_wood.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		_counter_wood.metallic = 0.0
+		_counter_wood.uv1_triplanar = true
+		_counter_wood.uv1_scale = Vector3(.8,.8,.8)
+		_counter_wood.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return _counter_wood

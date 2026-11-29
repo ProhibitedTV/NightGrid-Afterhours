@@ -397,6 +397,8 @@ jobs:
         run: |
           timeout 120s godot --headless --path . --script res://tests/anubis_street_furniture_smoke.gd
           timeout 120s godot --headless --path . --script res://tests/anubis_office_fixtures_smoke.gd
+      - name: Verify imported service equipment and fitted indoor collision
+        run: timeout 60s godot --headless --path . --script res://tests/anubis_service_equipment_smoke.gd
       - name: Verify Anubis basement bench equipment
         run: timeout 60s godot --headless --path . --script res://tests/anubis_basement_bench_smoke.gd
       - name: Validate Southworks solid cargo and player movement orientation regressions
