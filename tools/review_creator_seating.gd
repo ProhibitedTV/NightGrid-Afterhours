@@ -25,17 +25,34 @@ func _fail(message: String) -> void:
 	quit(1)
 
 func _run() -> void:
+	if "--check-tool" in OS.get_cmdline_user_args():
+		if DONORS.size()!=5 or CUSHION_TOP<=0 or not is_equal_approx(CUSHION_TOP,.78):
+			_fail("Review fixture contract changed")
+			return
+		for id in DONORS.values():
+			if not Bank.ids().has(id):
+				_fail("Unknown bank identity "+str(id))
+				return
+		print("SEATED_REVIEW TOOL PASS: candidate mapping and script load")
+		quit(0)
+		return
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			output = arg.trim_prefix("--out=")
 		elif arg.begins_with("--revision="):
 			revision = arg.trim_prefix("--revision=")
+	output = output.simplify_path()
 	if output.is_empty() or not output.is_absolute_path() or revision.length() != 40:
 		_fail("Supply absolute --out and exact --revision")
 		return
 	var pattern := RegEx.new()
 	pattern.compile("^[0-9a-f]{40}$")
-	if pattern.search(revision) == null or output.begins_with(ProjectSettings.globalize_path("res://")):
+	var source := ProjectSettings.globalize_path("res://").simplify_path().trim_suffix("/")
+	var out_compare := output.trim_suffix("/")
+	if OS.get_name() == "Windows":
+		source = source.to_lower()
+		out_compare = out_compare.to_lower()
+	if pattern.search(revision) == null or out_compare == source or out_compare.begins_with(source+"/"):
 		_fail("Invalid revision or output inside source checkout")
 		return
 	if DirAccess.dir_exists_absolute(output) or FileAccess.file_exists(output):
@@ -161,7 +178,15 @@ func _run() -> void:
 		"native_capture":capture,"lighting":"review ambient plus actual room lights; not production camera parity",
 		"final_acceptance":false,"rows":rows}, "\t")+"\n")
 	file.close()
-	print("SEATED_REVIEW PASS: measured ",rows.size()," patron candidates; no art acceptance asserted")
+	var measured := 0
+	for row in rows:
+		if row.has("ankles_actor_m"):
+			measured += 1
+	print("SEATED_REVIEW COMPLETE: measured ",measured," of ",rows.size()," patron candidates; no art acceptance asserted")
+	if measured != DONORS.size():
+		_fail("Incomplete skeletal measurements; inspect partial report")
+		return
+	print("SEATED_REVIEW PASS: all five candidates measured")
 	quit(0)
 
 func _shot(filename: String) -> bool:

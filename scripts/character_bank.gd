@@ -61,35 +61,6 @@ static func street_models() -> Array[PackedScene]:
 			models.append(scene)
 	return models
 
-## Only standing generic roles with compatible clothing; medical, fire,
-## player and named cinematic actors keep their authored identity/props.
-static func venue_host_id(role: String, variant: int) -> String:
-	if role == "DISPATCH":
-		return SECURITY[posmod(variant, SECURITY.size())]
-	if role in ["ARCADE", "GROCERY", "STALL", "CAFE", "BAR", "CLUB"]:
-		return SERVICE[posmod(variant, SERVICE.size())]
-	return ""
-
-static func install_standing_host(parent: Node3D, role: String, variant: int) -> Node3D:
-	if not "--creator-character-bank" in OS.get_cmdline_user_args():
-		return null
-	var id := venue_host_id(role, variant)
-	if id.is_empty():
-		return null
-	var packed := model(id)
-	if packed == null:
-		return null
-	var rig := Rig.new()
-	rig.name = "CharacterBankVisual"
-	rig.set_pedestrian_model(packed)
-	parent.add_child(rig)
-	if not rig.is_pedestrian_visual_ready():
-		parent.remove_child(rig)
-		rig.free()
-		return null
-	rig.set_meta("character_bank_id", id)
-	return rig
-
 ## Explicit local headless diagnostic; check all 24 imported resources,
 ## not the presence of filenames in the source checkout.
 static func verify_imported_bank(parent: Node) -> bool:
