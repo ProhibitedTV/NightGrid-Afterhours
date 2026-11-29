@@ -3,6 +3,7 @@ const Bank = preload("res://scripts/character_bank.gd")
 const Rig = preload("res://scripts/pedestrian_rig_visual.gd")
 const Pool = preload("res://scripts/pedestrian_pool.gd")
 const Human = preload("res://scripts/humanoid_visual.gd")
+const Interior = preload("res://scripts/interior_system.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -79,6 +80,45 @@ func _run() -> void:
 					return
 				root.remove_child(actor)
 				actor.free()
-		print("CHARACTER_BANK HOSTS PASS: 14 role/variant cases")
+		var interior := Interior.new()
+		root.add_child(interior)
+		var outside := Vector3(10, 1, 20)
+		for kind in ["ARCADE", "GROCERY", "STALL", "CAFE", "BAR", "CLUB"]:
+			var site := {"id":"creator_host_fixture", "kind":kind, "name":"Creator host QA"}
+			interior.enter(site, "VENUE", outside)
+			var room := interior.get_node("Interior_creator_host_fixture")
+			var host := room.get_node_or_null("ContactHumanoid") as Node3D
+			if host == null or not host.has_node("CharacterBankVisual") or not is_equal_approx(host.position.y,.58) or not interior.counter_reachable(interior.get_counter_point()):
+				push_error("Actual venue host anchor or counter failed: " + kind)
+				quit(1)
+				return
+			if kind != "CLUB":
+				var riser := room.get_node_or_null("CreatorHostRiser/Solid") as StaticBody3D
+				if riser == null or not is_equal_approx(riser.position.y + (riser.get_node("CollisionShape3D").shape as BoxShape3D).size.y*.5,host.position.y):
+					push_error("Missing fitted host riser: " + kind)
+					quit(1)
+					return
+			if interior.leave() != outside:
+				push_error("Venue return anchor changed")
+				quit(1)
+				return
+			await process_frame
+			if is_instance_valid(room):
+				push_error("Venue host room was not freed")
+				quit(1)
+				return
+		interior.enter({"id":"creator_dispatch_fixture","kind":"CIVIC","name":"Dispatch QA","station_id":"fixture"}, "CIVIC", outside)
+		var dispatch := interior.get_node("Interior_creator_dispatch_fixture")
+		for side in [-1,1]:
+			var operator := dispatch.get_node_or_null("RadioOperator_%d" % side) as Node3D
+			if operator == null or not operator.has_node("CharacterBankVisual") or not is_zero_approx(operator.position.y):
+				push_error("Actual dispatch operator missing or off floor")
+				quit(1)
+				return
+		interior.leave()
+		await process_frame
+		root.remove_child(interior)
+		interior.free()
+		print("CHARACTER_BANK HOSTS PASS: 14 role/variant cases and 7 room lifecycles")
 	print("CHARACTER_BANK PASS: all 24 imported rigs and 12-slot street pool")
 	quit()
