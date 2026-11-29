@@ -32,3 +32,7 @@ Use the [Anubis offline audio studio](docs/AUDIO_PRODUCTION_STUDIO.md) for new a
 - Use the existing bounded game audio/mix interfaces, prewarm where appropriate, and retain captions when clips are missing or muted. No inference, model download, per-frame disk IO or network dependency during gameplay. Respect the independent audio controls, existing licensed music, pause/skip/cancel and streaming lifecycles.
 - Add tests for actual cue triggers and asset parity; report missing recordings as pending rather than marking the feature voiced. Run strict chapter coverage before claiming a voiced release and verify native Windows audio, frame pacing and resource use. A green CPU authoring test is not evidence of neural synthesis or native audio fidelity.
 
+
+## Runtime efficiency and reliability (mandatory)
+
+Read [the runtime engineering standard](docs/RUNTIME_ENGINEERING.md) before changing hot paths or introducing a new system. Prefer removing work, exact state reuse and measured architectural improvements over blanket quality cuts. Use the existing overhead audit to identify candidates; it is not a parser, a profiler or permission to delete assets. Preserve fixed-step gameplay, existing public contracts, resource ownership and matched native evidence. Do not introduce a parallel implementation or a worker thread merely to avoid refactoring the existing owner.

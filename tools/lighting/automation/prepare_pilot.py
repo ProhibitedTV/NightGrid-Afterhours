@@ -14,60 +14,53 @@ PROFILES={
     "synaxis-ground": ("scenes/synaxis/ground_envelope.tscn", "Indirect", 11, 7),
 }
 
-# Scratch-only one-factor experiments. Godot 4.7 defaults: subdivision 8,
-# three bounces, bounce energy 1.0. Keep authored witness positions intact.
-EXPERIMENTS={"baseline": {}, "probe16": {"generate_probes_subdiv": 3},
-             "bounce6": {"bounces": 6},
-             "return-fixture": {"fixture_center_m": [6.5, 3.294, 8.65], "additional_receivers": 5}}
+def add_return_fixture(source):
+    """Duplicate the authored emissive fixture only in the isolated candidate."""
+    start = source.index('[node name="ReceptionLuminaire"')
+    end = source.index('[node name="Indirect"', start)
+    fixture = source[start:end]
+    if fixture.count('3.7, 3.294, 7.5)') != 1 or fixture.count('parent="ReceptionLuminaire"') != 5:
+        raise ValueError("Reception fixture source changed; review the experiment")
+    fixture = re.sub(r' unique_id=\d+', '', fixture)
+    fixture = fixture.replace("ReceptionLuminaire", "ReturnLuminaire").replace(
+        "3.7, 3.294, 7.5)", "6.55, 3.294, 8.55)")
+    if 'ReturnLuminaire' in source:
+        raise ValueError("Return fixture already present")
+    return source[:end] + fixture + source[end:] + '\n[editable path="ReturnLuminaire"]\n'
+
+
+EXPERIMENTS = {"baseline": {}, "probe16": {"generate_probes_subdiv": 3},
+               "bounce6": {"bounces": 6},
+               "return-fixture": {"fixture_center_m": [6.55, 3.294, 8.55], "additional_receivers": 5}}
+
+
 def experimental_source(source, profile, experiment):
-    settings=EXPERIMENTS[experiment]
-    if experiment=="baseline":
+    settings = EXPERIMENTS[experiment]
+    if experiment == "baseline":
         return source
-    if profile!="synaxis-ground":
+    if profile != "synaxis-ground":
         raise ValueError("Experiments are ground-floor only")
-    if experiment=="return-fixture":
-        return add_return_fixture(source,settings["fixture_center_m"])
-    anchor='[node name="Indirect" type="LightmapGI"'
-    lines=source.splitlines(keepends=True)
-    matches=[i for i,line in enumerate(lines) if line.startswith(anchor)]
-    if len(matches)!=1:
+    if experiment == "return-fixture":
+        return add_return_fixture(source)
+    lines = source.splitlines(keepends=True)
+    matches = [i for i, line in enumerate(lines) if line.startswith('[node name="Indirect" type="LightmapGI"')]
+    if len(matches) != 1:
         raise ValueError("Expected exactly one ground-floor LightmapGI")
-    i=matches[0]+1
-    end=next((j for j in range(i,len(lines)) if lines[j].startswith("[")),len(lines))
-    for key,value in settings.items():
-        if any(line.startswith(key+" = ") for line in lines[i:end]):
-            raise ValueError("Ground-floor experiment baseline changed: "+key)
-    lines[i:i]=[f"{key} = {value}\n" for key,value in settings.items()]
+    i = matches[0] + 1
+    end = next((j for j in range(i, len(lines)) if lines[j].startswith("[")), len(lines))
+    for key, value in settings.items():
+        if any(line.startswith(key + " = ") for line in lines[i:end]):
+            raise ValueError("Ground-floor experiment baseline changed: " + key)
+    lines[i:i] = [f"{key} = {value}\n" for key, value in settings.items()]
     return "".join(lines)
 
-def add_return_fixture(source, center):
-    # Copy exactly the existing authored luminaire and its child overrides.
-    # Its 3.29m width fits between x=4.855 and 8.145, inside the east wall.
-    # A different z row keeps it separate from the existing reception fixture.
-    anchor='[node name="ReceptionLuminaire" parent="."'
-    stop='[node name="Indirect" type="LightmapGI"'
-    if source.count(anchor)!=1 or source.count(stop)!=1 or "ReturnTrialLuminaire" in source:
-        raise ValueError("Fixture trial baseline changed")
-    start=source.index(anchor)
-    end=source.index(stop)
-    if end<=start:
-        raise ValueError("Unexpected fixture node order")
-    block=source[start:end]
-    if len(re.findall(r'^\[node ',block,re.M))!=6:
-        raise ValueError("Expected one fixture root and five receivers")
-    if block.count("transform = Transform3D(")!=1 or block.count('material_override = SubResource("Diffuser")')!=1:
-        raise ValueError("Fixture transform or emission override changed")
-    block=re.sub(r' unique_id=\d+', '',block).replace("ReceptionLuminaire","ReturnTrialLuminaire")
-    transform = "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, " + ", ".join(map(str, center)) + ")"
-    block = re.sub(r'^transform = Transform3D\([^\n]+\)$', lambda _: transform, block, flags=re.M)
-    editable = '[editable path="ReceptionLuminaire"]'
-    if source.count(editable) != 1:
-        raise ValueError("Fixture editability changed")
-    return (source[:end] + block + source[end:]).replace(
-        editable, editable + '\n[editable path="ReturnTrialLuminaire"]')
 
-
-def prepare(out, profile="reception", experiment="baseline"):
+def prepare(out, profile="reception", return_fixture=False, experiment="baseline"):
+    # Retain the existing Python and command-line return-fixture interface.
+    if return_fixture:
+        if experiment not in ("baseline", "return-fixture"):
+            raise ValueError("Choose only one experiment")
+        experiment = "return-fixture"
     out=out.resolve()
     if out==ROOT or ROOT in out.parents or out in ROOT.parents or out.exists():
         raise ValueError("Use a new scratch directory outside checkout")
@@ -78,8 +71,8 @@ def prepare(out, profile="reception", experiment="baseline"):
         raise ValueError("Pilot scene dependencies changed")
     source=re.sub(r'^\[ext_resource type="LightmapGIData"[^\n]*\]\n','',source,flags=re.M)
     source=re.sub(r'^light_data = ExtResource\("[^"]+"\)\n','',source,flags=re.M)
-    source=experimental_source(source,profile,experiment)
-    receivers+=EXPERIMENTS[experiment].get("additional_receivers",0)
+    source = experimental_source(source, profile, experiment)
+    receivers += EXPERIMENTS[experiment].get("additional_receivers", 0)
     out.mkdir(parents=True)
     hashes={}
     for relative in [*paths,VALIDATOR,CAPTURE]:
@@ -113,6 +106,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--profile", choices=PROFILES, default="reception")
-    p.add_argument("--experiment",choices=EXPERIMENTS,default="baseline")
+    p.add_argument("--return-fixture", action="store_true", help="Isolated second emissive fixture experiment")
+    p.add_argument("--experiment", choices=EXPERIMENTS, default="baseline")
     args = p.parse_args()
-    prepare(args.out, args.profile, args.experiment)
+    prepare(args.out, args.profile, args.return_fixture, args.experiment)

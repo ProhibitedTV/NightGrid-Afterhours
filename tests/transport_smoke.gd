@@ -61,6 +61,116 @@ func _check_signal_grid(signals: Node3D) -> bool:
 			return false
 	return true
 
+func _check_signal_visual_phases(signals: Node3D) -> bool:
+	var groups: Dictionary = signals.get("_phase_groups")
+	if groups.size() != 34:
+		return false
+	var lamps: Dictionary = signals.get("_lamps")
+	# Include backward jumps (save/clock changes), wrap and repeated refresh.
+	# Verify all heads and every lens, including the two dark lenses.
+	for time in [0.0, 30.0, 34.0, 36.0, 66.0, 70.0, 71.99, 0.0, 0.0, 12.5]:
+		signals.set("elapsed", time)
+		signals.call("_refresh")
+		for ix in range(-4, 5):
+			for iz in range(-4, 5):
+				if ix == 0 and iz == 0:
+					continue
+				for side in [-1, 1]:
+					var mast := signals.get_node("SignalMast_%d_%d_%d" % [ix, iz, side])
+					for axis in ["NS", "EW"]:
+						var head := mast.get_node(axis)
+						if head.get_child_count() != 4:
+							return false
+						var phase: String = signals.call("phase_at", ix, iz, axis)
+						for index in range(3):
+							var color_name: String = ["RED", "YELLOW", "GREEN"][index]
+							var lens := head.get_child(index + 1) as MeshInstance3D
+							if lens == null or lens.material_override != lamps[color_name if color_name == phase else "OFF"]:
+								return false
+	return true
+
+func _check_train_visual_updates(hero: Node3D) -> bool:
+	var lamps: Array = hero.get("_cab_lights")
+	var spots: Array = hero.get("_headlight_spots")
+	var doors: Array = hero.get("_doors")
+	if lamps.size() != 4 or spots.size() != 2 or doors.is_empty():
+		return false
+	# Exercise settled repeats, fractional motion and direction/speed changes.
+	for sample in [[1, 0.0, true, 0.5], [1, 0.0, true, 0.5],
+			[-1, 0.5, false, 0.1], [-1, 0.51, false, 0.5],
+			[-1, 0.51, false, 0.5], [1, 2.0, false, 0.1]]:
+		hero.call("set_operational_state", sample[0], sample[1], sample[2])
+		hero.call("_process", sample[3])
+		for entry: Dictionary in lamps:
+			var lamp := entry["mesh"] as MeshInstance3D
+			var material := lamp.material_override as StandardMaterial3D
+			var color := Color("e2ffeb") if int(entry["end"]) == int(sample[0]) else Color("ff5269")
+			if material == null or material.emission != color:
+				return false
+		for spot: SpotLight3D in spots:
+			if spot.visible != (float(sample[1]) > 0.5 and int(spot.get_meta("end")) == int(sample[0])):
+				return false
+		for door: Dictionary in doors:
+			var panel := door["node"] as Node3D
+			var expected := Vector3(float(door["center"]) + float(door["half"]) * 0.66 * float(hero.call("door_open_fraction")), panel.position.y, panel.position.z)
+			if panel.position != expected:
+				return false
+	# A direct visual edit must not poison a cached state; live nodes are
+	# authoritative, so the next unchanged operational update repairs them.
+	var first_lamp := lamps[0]["mesh"] as MeshInstance3D
+	var first_spot := spots[0] as SpotLight3D
+	var first_door := doors[0]["node"] as Node3D
+	var old_material := first_lamp.material_override
+	var old_visibility := first_spot.visible
+	var old_position := first_door.position
+	first_lamp.material_override = null
+	first_spot.visible = not old_visibility
+	first_door.position.x += 0.25
+	hero.call("set_operational_state", 1, 2.0, false)
+	hero.call("_process", 0.1)
+	return first_lamp.material_override == old_material and first_spot.visible == old_visibility and first_door.position == old_position
+
+func _check_bus_stop_resources(traffic: Node3D) -> bool:
+	var stops: Array = traffic.get("_stops")
+	var meshes := {}
+	var materials := {}
+	var parts: Array[MeshInstance3D] = []
+	var labels: Array[Label3D] = []
+	for child in traffic.get_children():
+		if child is MeshInstance3D:
+			parts.append(child)
+		elif child is Label3D:
+			labels.append(child)
+	if stops.size() != 16 or parts.size() != 32 or labels.size() != 16:
+		return false
+	var directions := [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]
+	for i in range(stops.size()):
+		var direction: Vector3 = directions[floori(float(i % 8) / 2.0)]
+		var base: Vector3 = stops[i] + Vector3(-direction.z, 0, direction.x) * 8.0
+		base.y = 0.24
+		for part in range(2):
+			var node := parts[i * 2 + part]
+			var material := node.material_override as StandardMaterial3D
+			var mesh := node.mesh as BoxMesh
+			var sign := part == 1
+			if material == null or mesh == null:
+				return false
+			if mesh.size != (Vector3(1.55, 0.54, 0.19) if sign else Vector3(0.17, 2.9, 0.17)):
+				return false
+			if node.position != base + Vector3.UP * (2.7 if sign else 1.45):
+				return false
+			if material.albedo_color != (Color("d5a959") if sign else Color("b4b8b8")) or material.emission_enabled != sign:
+				return false
+			if sign and material.emission != Color("d5a959"):
+				return false
+			if meshes.has(part) and (mesh != meshes[part] or material != materials[part]):
+				return false
+			meshes[part] = mesh
+			materials[part] = material
+		if labels[i].position != base + Vector3.UP * 3.12 or labels[i].text != ("B / OUTER CONNECTOR" if i >= 8 else "B / CITY LOOP"):
+			return false
+	return meshes.size() == 2 and materials.size() == 2 and meshes[0] != meshes[1] and materials[0] != materials[1]
+
 func _check() -> void:
 	var scene: PackedScene = load("res://scenes/main.tscn")
 	if scene == null:
@@ -86,6 +196,9 @@ func _check() -> void:
 	var trains: Dictionary = rail.call("get_counts")
 	if fleet.get("ambient_cars") != 25 or fleet.get("buses") != 4 or fleet.get("stops") != 16:
 		_fail("Expected 25 NPC cars, four buses and sixteen curb stops: %s" % fleet)
+		return
+	if not _check_bus_stop_resources(traffic):
+		_fail("Bus stop geometry, placement, emission, labels or shared resource identity changed")
 		return
 	if trains.get("stations") != 5 or trains.get("trains") != 1:
 		_fail("Expected one five-station elevated line")
@@ -164,9 +277,15 @@ func _check() -> void:
 	if float(hero.call("door_open_fraction")) > 0.1:
 		_fail("Train doors must visually close for departure")
 		return
+	if not _check_train_visual_updates(hero):
+		_fail("Train visual state and settled update parity regression")
+		return
 	rail.call("_sync_train_visual")
 	if not _check_signal_grid(signals):
 		_fail("Citywide signal mounting, phase separation or approach speed regression")
+		return
+	if not _check_signal_visual_phases(signals):
+		_fail("Shared signal phase visual parity regression")
 		return
 	for step in range(72):
 		signals.set("elapsed", float(step))
@@ -203,8 +322,8 @@ func _check() -> void:
 		for side in range(2):
 			if world_plan.lot_profile(bx, bz, side, 1001) != world_plan.lot_profile(bx, bz, side, 1002):
 				changed_profiles += 1
-	if changed_profiles < 8:
-		_fail("New-game seed did not select curated alternate building profiles")
+	if changed_profiles != 0:
+		_fail("Former seed inputs changed canonical building profiles")
 		return
 	for key in world_plan.LANDMARK_BLOCKS:
 		var coordinates: PackedStringArray = str(key).split(",")
@@ -236,8 +355,8 @@ func _check() -> void:
 		return
 	var capture: Dictionary = world.call("_capture_snapshot")
 	var encoded: Dictionary = session.call("make_snapshot", capture)
-	if int(encoded.get("seed", -1)) != seed_value or not session.call("is_valid_snapshot", encoded):
-		_fail("Invalid or unseeded world snapshot")
+	if encoded.has("seed") or encoded.get("layout_id") != "morrow-bay" or not session.call("is_valid_snapshot", encoded):
+		_fail("Invalid canonical world snapshot")
 		return
 	var temp_path := "user://tests/mobility_smoke_slot.json"
 	if not session.call("save_snapshot_to", capture, temp_path):
@@ -245,8 +364,8 @@ func _check() -> void:
 		return
 	var restored: Dictionary = session.call("read_snapshot_from", temp_path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_path))
-	if restored.is_empty() or int(restored.get("seed", -1)) != seed_value:
-		_fail("Seed was not preserved through on-disk JSON save/load")
+	if restored.is_empty() or restored.has("seed") or restored.get("layout_id") != "morrow-bay":
+		_fail("Canonical layout identifier was not preserved through save/load")
 		return
 	world.call("_apply_snapshot", restored)
 	if world.get("transit_kind") != "BUS":
@@ -279,8 +398,8 @@ func _check() -> void:
 		_fail("NPC car did not move on a scheduled road lane")
 		return
 	session.call("start_new_game")
-	if int(session.get("world_seed")) == seed_value:
-		_fail("New Game did not issue a fresh seed")
+	if int(session.get("world_seed")) != seed_value:
+		_fail("New Game changed the fixed scenery key")
 		return
 	print("TRANSPORT_SMOKE PASS: ", fleet, " / ", trains,
 		" / saved_seed=", seed_value, " / new_seed=", session.get("world_seed"))

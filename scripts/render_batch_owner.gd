@@ -12,6 +12,30 @@ var _meshes: Array[MultiMesh] = []
 var _materials: Array[Material] = []
 var _detail_count := 0
 
+# RenderingServer.multimesh_set_buffer: 12 row-major floats per 3D
+# transform when colors/custom data are disabled. No engine readback.
+static func pack_transforms(transforms: Array) -> PackedFloat32Array:
+	var buffer := PackedFloat32Array()
+	buffer.resize(transforms.size() * 12)
+	for i in range(transforms.size()):
+		var pose: Transform3D = transforms[i]
+		var basis := pose.basis
+		var origin := pose.origin
+		var offset := i * 12
+		buffer[offset] = basis.x.x
+		buffer[offset + 1] = basis.y.x
+		buffer[offset + 2] = basis.z.x
+		buffer[offset + 3] = origin.x
+		buffer[offset + 4] = basis.x.y
+		buffer[offset + 5] = basis.y.y
+		buffer[offset + 6] = basis.z.y
+		buffer[offset + 7] = origin.y
+		buffer[offset + 8] = basis.x.z
+		buffer[offset + 9] = basis.y.z
+		buffer[offset + 10] = basis.z.z
+		buffer[offset + 11] = origin.z
+	return buffer
+
 func add_batch(batch: MultiMesh, material: Material) -> void:
 	assert(is_inside_tree(), "RenderingServer batches need a live World3D scenario")
 	assert(batch != null and material != null and batch.instance_count > 0)

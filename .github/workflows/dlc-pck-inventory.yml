@@ -1,0 +1,35 @@
+name: DLC PCK inventory audit
+on:
+  pull_request:
+    paths:
+      - 'tools/dlc_inventory/**'
+      - '.github/workflows/dlc-pck-inventory.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/dlc_inventory/**'
+      - '.github/workflows/dlc-pck-inventory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventory-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tools/dlc_inventory -p 'test_*.py' -v
+  actual-export-inventory:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+      - run: python3 tools/dlc_export/probe.py --godot godot --audit-inventory

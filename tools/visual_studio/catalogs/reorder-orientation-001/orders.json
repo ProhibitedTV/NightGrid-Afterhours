@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "review_run": 46278951936,
+  "placement_run": 46278849177,
+  "orders": [
+    {
+      "replaces": "horizon/drain",
+      "rejected_git_blob": "eecd591668ba9bf470c02ae80816a20b0b443899",
+      "reason": "Grate face oblique to +X/+Z, thick irregular reconstruction; retain fallback",
+      "order_id": "reorder.garden-drain",
+      "lane": "specialist",
+      "target_envelope_m": [
+        0.55,
+        0.055,
+        0.8
+      ],
+      "brief": "Flush rectangular steel drain; continuous frame and parallel bars; top face +Y; length +Z.",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "horizon/toolbox-b",
+      "rejected_git_blob": "bddb913eac29dfe191881b72f2905a4200b7e8a4",
+      "reason": "Separated toolbox variants in one mesh; quarantine",
+      "order_id": "reorder.garden-toolbox",
+      "lane": "neural",
+      "target_envelope_m": [
+        0.36,
+        0.25,
+        0.28
+      ],
+      "brief": "One closed portable steel toolbox resting on its flat base",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "hospitality/plates",
+      "rejected_git_blob": "866191ca9385dbbd84730276540a6b7bb28fcf93",
+      "reason": "Multiple separated and tilted stacks/plates; quarantine",
+      "order_id": "reorder.plate-stack",
+      "lane": "neural",
+      "target_envelope_m": [
+        0.28,
+        0.2,
+        0.28
+      ],
+      "brief": "One compact stack of ceramic dinner plates resting flat",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "north_quay_market/delivery-b",
+      "rejected_git_blob": "5ea6c7977b0e1a5960e6d721bdbe9ae2fa9ee3dd",
+      "reason": "Nine separate package views in one mesh; quarantine",
+      "order_id": "reorder.delivery-carton",
+      "lane": "neural",
+      "target_envelope_m": [
+        0.55,
+        0.32,
+        0.45
+      ],
+      "brief": "One sealed rectangular corrugated delivery carton resting flat",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "north_quay_market/fish-tote",
+      "rejected_git_blob": "d427ef89f37b1eab6e06f77b14e6e9a428583d56",
+      "reason": "Six disconnected product variants in one mesh; quarantine",
+      "order_id": "reorder.fish-tote",
+      "lane": "neural",
+      "target_envelope_m": [
+        0.55,
+        0.32,
+        0.45
+      ],
+      "brief": "One shallow rectangular fish market tote with fish inside",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "street_furniture/bench-2",
+      "rejected_git_blob": "6cb3f876cfced5ea4ef801c2d5c93d55bcafa749",
+      "reason": "Separated bench pieces; quarantine",
+      "order_id": "reorder.street-bench",
+      "lane": "neural",
+      "target_envelope_m": [
+        3.1,
+        1.6,
+        0.8
+      ],
+      "brief": "One assembled public bench with four feet and horizontal seat",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "street_furniture/bin-2",
+      "rejected_git_blob": "dceaf6d6b0857ab11e867464bfa75a8f15aea81f",
+      "reason": "Two separated bin shapes; quarantine",
+      "order_id": "reorder.street-bin",
+      "lane": "neural",
+      "target_envelope_m": [
+        0.92,
+        0.99,
+        0.92
+      ],
+      "brief": "One upright municipal litter bin with opening at top",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "street_furniture/grate-1",
+      "rejected_git_blob": "cb17bb5e449b436d745c47e67cb91b55481e8a96",
+      "reason": "Grate face +X, deep wedge base; retain fallback",
+      "order_id": "reorder.street-grate-a",
+      "lane": "specialist",
+      "target_envelope_m": [
+        0.54,
+        0.035,
+        1.22
+      ],
+      "brief": "Flush rectangular cast iron grate; long dimension +Z; parallel slots and continuous perimeter.",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "street_furniture/grate-2",
+      "rejected_git_blob": "0c14e96cd19e3059bb6f05e9e6d3faa2581e35ea",
+      "reason": "Broken curved fragment; retain fallback",
+      "order_id": "reorder.street-grate-b",
+      "lane": "specialist",
+      "target_envelope_m": [
+        0.54,
+        0.035,
+        1.22
+      ],
+      "brief": "Flush rectangular slotted steel grate; long dimension +Z; continuous perimeter.",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "synaxis_workfloor/tray-a",
+      "rejected_git_blob": "09d24303778b772b67cad9e9adba7f2d1b0e1c95",
+      "reason": "Bent/angled sheet, not functional raceway; retain fallback",
+      "order_id": "reorder.raceway-a",
+      "lane": "specialist",
+      "target_envelope_m": [
+        1.05,
+        0.085,
+        0.11
+      ],
+      "brief": "Straight underdesk cable raceway; length +X; continuous U-channel, mounting flange.",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    },
+    {
+      "replaces": "synaxis_workfloor/tray-b",
+      "rejected_git_blob": "274d80c925ecd6cbec4844e3068cf7ac003a92c0",
+      "reason": "Bent box-like sheet, not functional raceway; retain fallback",
+      "order_id": "reorder.raceway-b",
+      "lane": "specialist",
+      "target_envelope_m": [
+        1.05,
+        0.085,
+        0.11
+      ],
+      "brief": "Straight underdesk perforated cable tray; length +X; continuous mounting flange.",
+      "canonical_up": "+Y",
+      "canonical_front": "+Z unless mounting axis specified",
+      "acceptance": "Single assembled object, no alternate views or duplicates; base at y=0; measured fit, signed views, in-scene contact and native review; preserve LOD0-2 budgets and hashes."
+    }
+  ]
+}

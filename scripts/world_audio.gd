@@ -184,7 +184,9 @@ func update_context(actor_position: Vector3, foot_position: Vector3,
 	_step_speed = speed
 	_was_grounded = _grounded
 	_grounded = on_ground
-	_footsteps.global_position = foot_position - Vector3.UP * 0.70
+	var foot_audio_position := foot_position - Vector3.UP * 0.70
+	if _footsteps.global_position != foot_audio_position:
+		_footsteps.global_position = foot_audio_position
 	var nearby := _has_foot and _last_foot.distance_squared_to(foot_position) < 9.0
 	if nearby and on_foot and _floor_observed:
 		if _was_grounded and not on_ground and vertical_speed > 1.0:
@@ -289,9 +291,14 @@ func _update_cabin(delta: float, dimmed: bool) -> void:
 			target -= 20.0
 		if not _cabin.playing:
 			_cabin.play()
-	_cabin.pitch_scale = clampf((_transport_speed * 0.026) + (0.61 if _transport == "TRAIN" else 0.76), 0.65, 1.43)
-	_cabin.volume_db = move_toward(_cabin.volume_db, target, delta * 80.0)
-	if not moving and _cabin.volume_db < -75.0:
+	var pitch := clampf((_transport_speed * 0.026) + (0.61 if _transport == "TRAIN" else 0.76), 0.65, 1.43)
+	if _cabin.pitch_scale != pitch:
+		_cabin.pitch_scale = pitch
+	var current_db := _cabin.volume_db
+	var next_db := move_toward(current_db, target, delta * 80.0)
+	if next_db != current_db:
+		_cabin.volume_db = next_db
+	if not moving and _cabin.playing and _cabin.volume_db < -75.0:
 		_cabin.stop()
 	_brake_cooldown = maxf(0.0, _brake_cooldown - delta)
 	if not dimmed and _brake_cooldown == 0.0 and moving and _previous_speed > 4.5 and (
@@ -317,4 +324,7 @@ func _process(delta: float) -> void:
 		var target := _target_db(kind)
 		if dimmed and target > -80.0:
 			target -= 13.0
-		player.volume_db = move_toward(player.volume_db, target, FADE_DB_PER_SECOND * delta)
+		var current_db := player.volume_db
+		var next_db := move_toward(current_db, target, FADE_DB_PER_SECOND * delta)
+		if next_db != current_db:
+			player.volume_db = next_db

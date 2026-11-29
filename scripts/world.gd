@@ -275,6 +275,7 @@ var transit_kind := ""
 var _active_station_lift: Node3D
 var _rail_platform_rider := false
 var _camera_probe := PhysicsShapeQueryParameters3D.new()
+var _camera_ray := PhysicsRayQueryParameters3D.new()
 var session: Node
 var world_environment: WorldEnvironment
 var sun_light: DirectionalLight3D
@@ -306,11 +307,14 @@ var notification_time := 8.0
 var police_cooldown := 4.0
 
 func _ready() -> void:
+	if "--opaque-parcel-occlusion" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		get_tree().root.use_occlusion_culling = true
 	var clearance_ball := SphereShape3D.new()
 	clearance_ball.radius = 0.30
 	_camera_probe.shape = clearance_ball
 	_camera_probe.margin = 0.02
 	_camera_probe.collision_mask = 1
+	_camera_ray.collision_mask = 1
 	GameInput.install()
 	AudioMix.ensure()
 	session = get_node("/root/GameSession")
@@ -419,6 +423,7 @@ func _build_game_menu() -> void:
 	game_menu.call("set_world_node", self)
 	game_menu.connect("action_requested", Callable(self, "_on_menu_action"))
 	game_menu.connect("settings_changed", Callable(self, "_apply_game_settings"))
+	game_menu.call("set_creator_qa_save", bool(session.call("is_creator_qa_save")))
 	game_menu.call("set_has_save", not (session.call("read_snapshot") as Dictionary).is_empty())
 	_apply_game_settings(game_menu.call("get_settings"))
 
@@ -1027,7 +1032,7 @@ func _journal_context() -> Dictionary:
 	return {
 		"district": district if landmark.is_empty() else "%s / %s" % [district, landmark],
 		"clock": day_night.call("clock_string"),
-		"seed": session.get("world_seed"),
+		"layout_id": "morrow-bay",
 		"platform_notice": Opening.app_notice(deliveries) if courier_mission.gig_economy else "",
 		"synaxis_site": "SYNAXIS HQ / Glassline / Access revoked" if progression.has_receipt(Opening.RECEIPT) else "",
 		"synaxis_contact": _synaxis_contact_objective(),
@@ -1388,7 +1393,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	if is_instance_valid(_opening_office):
-		var opening_stream:Dictionary=city_details.call("get_streaming_stats")
+		var opening_stream:Dictionary=city_details.call("get_frame_streaming_stats")
 		frame_time_recorder.sample_frame(delta,opening_stream,player.global_position,false)
 		playtest_logger.sample_frame(delta,opening_stream,player.global_position,"synaxis_opening")
 		_update_opening_audio()
@@ -1422,7 +1427,7 @@ func _process(delta: float) -> void:
 	if current_car != null and current_car.get("model_id") == RoadCars.R9:
 		current_car.set("road_wetness", day_night.call("surface_film"))
 		current_car.get("hero_visual").call("set_lighting_hour", float(day_night.get("hour")))
-	var stream_snapshot: Dictionary = city_details.call("get_streaming_stats")
+	var stream_snapshot: Dictionary = city_details.call("get_frame_streaming_stats")
 	frame_time_recorder.sample_frame(delta, stream_snapshot, actor.global_position, current_car != null)
 	playtest_logger.sample_frame(delta, stream_snapshot, actor.global_position,
 		"car" if current_car != null else ("transit_" + transit_kind.to_lower() if current_transit != null else "on_foot"))
@@ -1920,8 +1925,12 @@ func _camera_clearance(focus: Vector3, target: Vector3) -> Vector3:
 		return focus + motion * clearance[0]
 	# A sweep ignores a collider overlapping its starting volume. Check
 	# the centreline so an avatar tight against a wall cannot orbit through it.
-	var ray := PhysicsRayQueryParameters3D.create(focus, target, 1, ignored)
-	var obstruction := space.intersect_ray(ray)
+	# Reuse the query object just like the sphere sweep; rebuild all dynamic
+	# input on each fallback so teleports and vehicle changes cannot retain RIDs.
+	_camera_ray.from = focus
+	_camera_ray.to = target
+	_camera_ray.exclude = ignored
+	var obstruction := space.intersect_ray(_camera_ray)
 	if obstruction.is_empty():
 		return target
 	var hit: Vector3 = obstruction["position"]
@@ -2570,8 +2579,6 @@ func _build_city() -> void:
 	city_details = CityDetailsScript.new()
 	city_details.name = "CityDetails"
 	add_child(city_details)
-	city_details.call("set_world_seed", rng.seed)
-	city_details.call("set_world_manifest", session.call("get_world_manifest"))
 	city_details.call("generate")
 
 func _build_city_perimeter() -> void:
@@ -2582,11 +2589,10 @@ func _build_city_perimeter() -> void:
 	add_child(city_perimeter)
 
 func _build_world_systems() -> void:
-	# Geography and story anchors are authored; botanical infill is seeded.
+	# Geography and botanical infill use one permanent layout.
 	flora = FloraScript.new()
 	flora.name = "CityFlora"
 	add_child(flora)
-	flora.call("set_world_seed", rng.seed)
 	flora.call("generate")
 	street_lights = NightLightingScript.new()
 	street_lights.name = "NightLighting"
@@ -2809,7 +2815,7 @@ func _save_game() -> bool:
 		message = "Progress saved at Lantern Court."
 		if game_menu != null:
 			game_menu.call("set_has_save", true)
-		_log_playtest("save_success", {"seed": int(session.get("world_seed"))})
+		_log_playtest("save_success", {"layout_id": "morrow-bay"})
 	else:
 		_log_playtest("save_failed")
 		message = "Save failed. Check user data folder or permissions."
@@ -2824,7 +2830,7 @@ func _load_game() -> void:
 		game_menu.call("hide_for_game")
 	if not bool(session.call("prepare_load")):
 		_log_playtest("load_failed", {"reason": "no_valid_slot"})
-		_notify("No valid saved game in slot 1.")
+		_notify("No compatible saved game. Start a New Game in Morrow Bay.")
 		return
 	_log_playtest("load_requested")
 	playtest_logger.flush()
@@ -2916,7 +2922,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 		saved_visual.call("set_look",progression.outfit_id,progression.clothing_slots)
 	_cinder_cockpit = false
 	_cockpit_look = Vector2.ZERO
-	# Geometry is already reconstructed from the saved immutable seed.
+	# Geometry is reconstructed from the permanent city layout.
 	if is_instance_valid(nightgrid_fm):
 		nightgrid_fm.call("restore", data.get("nightgrid_radio", {}))
 	# A saved active favor is explicit prior opt-in; do not strand the job
@@ -3056,8 +3062,8 @@ func _apply_snapshot(data: Dictionary) -> void:
 			repair.door.restore_open(data.get("night_shift_door_open", false) == true or repair.overlaps_threshold(player.global_position))
 	_refresh_courier_target()
 	_snap_camera()
-	_log_playtest("save_restored", {"seed": int(session.get("world_seed"))})
-	_notify("Save loaded. Seed %d; Morrow Bay restored." % int(session.get("world_seed")))
+	_log_playtest("save_restored", {"layout_id": "morrow-bay"})
+	_notify("Save loaded. Morrow Bay restored.")
 
 func _parking_guard_near() -> bool:
 	if current_car!=null or current_transit!=null or interiors.call("is_inside"):
@@ -5614,7 +5620,14 @@ func navigation_text() -> String:
 		return line + "\nLeave transit at a stop to follow street route"
 	return line + "\n%d m by street  |  %s" % [roundi(float(route["road_m"])), StreetRoute.guidance(route, origin, destination)]
 
+func get_radar_state() -> Dictionary:
+	# Local radar does not render the detailed police-station directory.
+	return _map_state(false)
+
 func get_map_state() -> Dictionary:
+	return _map_state(true)
+
+func _map_state(include_station_directory: bool) -> Dictionary:
 	var car_positions: Array[Vector2] = []
 	var patrol_positions: Array[Vector2] = []
 	for patrol in routine_patrols:
@@ -5626,12 +5639,13 @@ func get_map_state() -> Dictionary:
 	var actor := _actor()
 	var map_actor: Vector3 = interiors.get("exterior_position") if interiors.call("is_inside") else actor.global_position
 	var quest: Vector3 = _venue_job_target()
+	var civic_quest: Vector3 = _civic_job_target() if not civic_job_active.is_empty() else Vector3.ZERO
 	var heading: Vector3 = -actor.global_basis.z
 	if actor == player:
 		var visual: Node3D = player.get("visual")
 		if is_instance_valid(visual):
 			heading = visual.global_basis.z
-	return {
+	var state := {
 		"player": Vector2(map_actor.x, map_actor.z),
 		"player_heading": Vector2(heading.x, heading.z),
 		"mission": Vector2(mission_position.x, mission_position.z), "mission_active":courier_mission.mission_active(),
@@ -5641,7 +5655,6 @@ func get_map_state() -> Dictionary:
 		"road_restrictions": road_restrictions.catalog(),
 		"officers": car_positions,
 		"routine_patrols": patrol_positions,
-		"police_stations": dispatch.catalog(),
 		"wanted_stars": Wanted.stars(heat),
 		"wanted_seen": wanted.police_seen,
 		"wanted_last_known": Vector2(wanted.last_known.x, wanted.last_known.z) if wanted.last_known.is_finite() else Vector2.INF,
@@ -5654,8 +5667,11 @@ func get_map_state() -> Dictionary:
 		"rail_stations": rail.call("get_map_stations"),
 		"indoors": interiors.call("is_inside"),
 		"civic_quest_active": not civic_job_active.is_empty(),
-		"civic_quest": Vector2(_civic_job_target().x, _civic_job_target().z)
+		"civic_quest": Vector2(civic_quest.x, civic_quest.z)
 	}
+	if include_station_directory:
+		state["police_stations"] = dispatch.catalog()
+	return state
 
 func _synaxis_contact_objective() -> String:
 	if not progression.has_receipt(Opening.RECEIPT) or progression.synaxis_contact==0:

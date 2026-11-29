@@ -11,7 +11,7 @@ from refine import sha
 from telemetry import snapshot
 
 STAGES=("generation","refinement","materials","review","budgets","godot",
-        "previews","contact-sheets","duplicates","triage","audio")
+        "previews","contact-sheets","review-packet","duplicates","triage","audio")
 RUN_ID=re.compile(r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{12}")
 
 

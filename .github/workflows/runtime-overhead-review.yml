@@ -1,0 +1,47 @@
+name: Runtime overhead review
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'tools/audit_overhead.py'
+      - 'tools/compare_runtime_audit.py'
+      - 'tests/test_compare_runtime_audit.py'
+      - '.github/workflows/runtime-overhead-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: runtime-overhead-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test audit tooling
+        run: |
+          python tests/test_audit_overhead.py
+          python tests/test_compare_runtime_audit.py
+      - name: Compare runtime scripts using the same scanner
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/runtime-base" "$RUNNER_TEMP/runtime-head"
+          git archive "$BASE_SHA" scripts | tar -x -C "$RUNNER_TEMP/runtime-base"
+          git archive HEAD scripts | tar -x -C "$RUNNER_TEMP/runtime-head"
+          python tools/audit_overhead.py --root "$RUNNER_TEMP/runtime-base" > runtime-base.json
+          python tools/audit_overhead.py --root "$RUNNER_TEMP/runtime-head" > runtime-head.json
+          python tools/compare_runtime_audit.py runtime-base.json runtime-head.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-overhead-comparison
+          path: |
+            runtime-base.json
+            runtime-head.json
+          retention-days: 7

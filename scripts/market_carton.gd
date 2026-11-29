@@ -1,6 +1,7 @@
 extends StaticBody3D
 ## A delivery carton stays static until struck. One short-lived rigid body
 ## takes its place and remains owned by the same streamed landmark.
+const MarketArt = preload("res://scripts/anubis_market_art.gd")
 const SOURCE = preload("res://assets/models/polyhaven/cardboard_box_01/cardboard_box_01.gltf")
 const BREAK_SPEED = 4.0
 const DEBRIS_SECONDS = 4.0
@@ -8,6 +9,7 @@ static var _mesh: Mesh
 var _view: MeshInstance3D
 var _collider: CollisionShape3D
 var _broken := false
+var delivery_variant := 0
 
 func _ready() -> void:
 	if _mesh == null:
@@ -19,12 +21,14 @@ func _ready() -> void:
 	_view = MeshInstance3D.new()
 	_view.mesh = _mesh
 	_view.position = Vector3(-bounds.get_center().x, -bounds.position.y, -bounds.get_center().z)
+	MarketArt.fit_delivery(_view, delivery_variant, bounds.size)
+	bounds = _view.transform * _view.mesh.get_aabb()
 	add_child(_view)
 	var shape := BoxShape3D.new()
 	shape.size = bounds.size
 	_collider = CollisionShape3D.new()
 	_collider.shape = shape
-	_collider.position.y = bounds.size.y * 0.5
+	_collider.position = bounds.get_center()
 	add_child(_collider)
 
 func knock_loose(closing_speed: float, direction: Vector3, point: Vector3) -> bool:

@@ -1,0 +1,5 @@
+# North Quay Exchange — Anubis runtime integration
+
+Source library commit: 33e6665dd57f24aa8e24a075c5d0905036d7088c. Five exact existing GLB objects, selected LOD2 for repeated small stock. No NAS staging or runtime glTF parsing; normal Godot import and cached shared meshes. The original eight counter footprints, four delivery sites, impact thresholds and debris lifetimes are unchanged. Uniform fitting anchors stock on the 1.23m counter surface and delivery boxes on pavement. Colliders follow the fitted visual bounds and stock transforms survive impact reparenting. No new per-frame processing.
+
+24 stock placements + four delivery boxes = 28 existing gameplay sites. Candidate v1/v2 selection is provisional; native artistic review must check silhouettes, texture quality and frame pacing. The original carton interaction is retained as knock-loose delivery packaging; no claim of fracture simulation. Run tests/coastal_perimeter_smoke.gd on the actual streamed parcel; native playtest also drive through the market and inspect spill/cleanup. The library inventory and import report are the provenance, not final art approval.
