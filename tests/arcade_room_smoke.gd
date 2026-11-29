@@ -44,6 +44,26 @@ func _verify() -> void:
 				return
 		if not check(shapes == 2 and cabinet.get_node_or_null("CRTAttract") != null, "collidable shell and attract screen"):
 			return
+	var door_variants: Dictionary = {}
+	for cabinet in room.cabinets:
+		var panel := cabinet.get_node_or_null("BakedRearServiceDoor") as MeshInstance3D
+		if not check(panel != null and panel.has_meta("anubis_dressing_asset"),"imported service panel"):
+			return
+		var bounds: AABB = panel.transform * panel.mesh.get_aabb()
+		if not check(absf(bounds.end.z + .397) < .002 and bounds.size.x <= .571 and bounds.size.y <= .461,"panel mounted on rear shell"):
+			return
+		door_variants[panel.get_meta("anubis_dressing_asset")] = true
+	if not check(door_variants.size() == 2,"two shared service-door variants"):
+		return
+	for i in range(3):
+		var bin := room.dressing.get_node_or_null("BakedPartsBin%d"%i) as MeshInstance3D
+		var body := room.dressing.get_node_or_null("BakedPartsBin%dCollision"%i) as StaticBody3D
+		if not check(bin != null and body != null and bin.get_meta("anubis_dressing_asset","") == "parts-bin","imported repair bin and collision"):
+			return
+		var bounds: AABB = bin.transform * bin.mesh.get_aabb()
+		var collision := body.get_child(0) as CollisionShape3D
+		if not check(absf(bounds.position.y-.04)<.002 and bounds.size.is_equal_approx((collision.shape as BoxShape3D).size),"repair bin floor and fitted collision"):
+			return
 	var score_plate := room.cabinets[0].get_node("LocalScorePlate") as Label3D
 	var progress := room.get_node("LocalProgressSign") as Label3D
 	if not check(score_plate.text == "YOUR BEST -----  |  0/3" and progress.text.contains("0/30"),"fresh arcade shows no fabricated score"):

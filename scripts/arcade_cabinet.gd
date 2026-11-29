@@ -1,5 +1,8 @@
 extends StaticBody3D
 ## Original static cabinet, face toward local +Z. No active viewport or per-frame scripts.
+const Baked = preload("res://scripts/anubis_fitted_dressing.gd")
+const SERVICE_A = preload("res://assets/art/anubis/arcade/service-a.glb")
+const SERVICE_B = preload("res://assets/art/anubis/arcade/service-b.glb")
 const Catalog = preload("res://scripts/arcade_round.gd")
 const IDS = Catalog.IDS
 const Scores = preload("res://scripts/arcade_scores.gd")
@@ -101,6 +104,7 @@ func _ready() -> void:
 	_score_label.outline_size = 1
 	add_child(_score_label)
 	set_local_score({})
+	_mount_baked_service_door()
 	_collision(Vector3(0,1.10,.03),Vector3(.87,2.16,.85))
 	_collision(Vector3(0,1.04,.43),Vector3(.84,.15,.24))
 
@@ -295,3 +299,11 @@ func _union_details(accent: Color) -> void:
 	elif game_id=="day_one_dlc":
 		legend = "SLIDE / NO DLC"
 	_deluxe_label("ControlLegend",legend,Vector3(0,1.043,.566),accent,15,.0014)
+
+func _mount_baked_service_door() -> void:
+	var variant_a: bool = IDS.find(game_id) % 2 == 0
+	var scene: PackedScene = SERVICE_A if variant_a else SERVICE_B
+	var panel := Baked.place(self,"BakedRearServiceDoor",scene,"service-a" if variant_a else "service-b",Vector3(.57,.46,.055),Vector3(0,.24,-.395))
+	if panel != null:
+		var bounds: AABB = panel.transform * panel.mesh.get_aabb()
+		panel.position.z += -.397 - bounds.end.z
