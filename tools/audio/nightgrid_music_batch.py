@@ -32,7 +32,7 @@ CUES = [
 ('morrow.home.safe','A Room of Your Own — apartment',90,70,'D minor','Intimate atmospheric electronic instrumental, quiet tape-worn piano, gentle warm pads, sparse soft bass, peaceful refuge from the city.'),
 ('morrow.credits','Tomorrow Is Not Guaranteed — credits',120,90,'D minor','Original bittersweet cinematic electronic finale, fragile piano evolving into broad analog harmonies, restrained drums, reflective and quietly defiant, natural ending.'),
 ]
-HOME=Path('/home/anubis/AI/ACE-Step-1.5')
+HOME=Path(os.environ.get('ANUBIS_MUSIC_HOME','/home/anubis/AI/ACE-Step-1.5')).expanduser().resolve()
 NAS=Path('/mnt/z/NightGrid-Afterhours')
 DIT='acestep-v15-turbo'; LM='acestep-5Hz-lm-0.6B'
 PROFILES = {

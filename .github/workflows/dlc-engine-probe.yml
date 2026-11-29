@@ -1,0 +1,26 @@
+name: Isolated DLC engine probe
+on:
+  pull_request:
+    paths:
+      - 'tools/dlc/**'
+      - '.github/workflows/dlc-engine-probe.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/dlc/**'
+      - '.github/workflows/dlc-engine-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pck-probe:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+      - run: python3 -m unittest discover -s tools/dlc -p 'test_*.py' -v
+      - run: python3 tools/dlc/probe_pck.py --godot godot

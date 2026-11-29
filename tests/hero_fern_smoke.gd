@@ -8,7 +8,51 @@ func _fail(message: String) -> void:
     push_error("HORIZON_FERN_SMOKE: " + message)
     quit(1)
 
+# The A/B fixture exercises the actual batch submission path with matching
+# resource kinds, repeated transforms and positive/negative boundaries.
+func _batch_inventory(flora: Node3D) -> Dictionary:
+    var result := {}
+    for child in flora.get_children():
+        var batch := child as MultiMeshInstance3D
+        if batch == null:
+            continue
+        var material := batch.material_override as StandardMaterial3D
+        var key := str(batch.multimesh.mesh.get_class()) + "/" + str(material.albedo_color)
+        if not result.has(key):
+            result[key] = {}
+        var transforms: Dictionary = result[key]
+        for i in range(batch.multimesh.instance_count):
+            var pose := batch.multimesh.get_instance_transform(i)
+            transforms[pose] = int(transforms.get(pose, 0)) + 1
+    return result
+
+func _check_batch_partition() -> bool:
+    var script := preload("res://scripts/flora.gd")
+    var global_flora := script.new()
+    var local_flora := script.new()
+    global_flora.call("_prepare_resources")
+    local_flora.call("_prepare_resources")
+    local_flora.spatial_batches = true
+    root.add_child(global_flora)
+    root.add_child(local_flora)
+    var positions := [Vector3(-116.01, 1.0, 0.0), Vector3(-116.0, 1.0, 0.0),
+        Vector3(-0.01, 1.0, 0.0), Vector3.ZERO, Vector3(116.0, 1.0, 116.0), Vector3.ZERO]
+    for flora in [global_flora, local_flora]:
+        for at: Vector3 in positions:
+            flora.call("_push", "CANOPY", "SHRUB", at, Vector3(1.0, 2.0, 1.0), 0.4)
+            flora.call("_push", "BOX", "POT", at, Vector3.ONE, 0.0)
+        flora.call("_flush")
+    var same := _batch_inventory(global_flora) == _batch_inventory(local_flora)
+    var counts_match: bool = global_flora.call("get_stats") == local_flora.call("get_stats")
+    var partitioned := global_flora.get_child_count() == 2 and local_flora.get_child_count() == 8
+    global_flora.free()
+    local_flora.free()
+    return same and counts_match and partitioned
+
 func _check() -> void:
+    if not _check_batch_partition():
+        _fail("Spatial vegetation batches changed transforms or counts")
+        return
     var scene := load("res://scenes/main.tscn") as PackedScene
     if scene == null:
         _fail("Cannot load playable world")

@@ -65,6 +65,8 @@ const KIND_COLOR = {
 	"ARCADE": Color("72d7cf")
 }
 
+var _venue_index: Dictionary = {}
+var _venue_positions: Dictionary = {}
 var _nodes: Dictionary = {}
 var _sign_materials: Dictionary = {}
 var _open_labels: Dictionary = {}
@@ -75,6 +77,14 @@ var _hour := 19.25
 var _refresh_timer := 0.0
 var _map_pins: Array[Dictionary] = []
 var _ambience: Dictionary = {}
+
+func _init() -> void:
+	# Immutable authored catalog: one index and position calculation per ID.
+	for venue: Dictionary in VENUES:
+		var id: String = venue["id"]
+		assert(not _venue_index.has(id), "Duplicate venue ID: " + id)
+		_venue_index[id] = venue
+		_venue_positions[id] = _catalog_position(venue)
 
 func _ready() -> void:
 	for venue in VENUES:
@@ -120,10 +130,7 @@ func get_venue_count() -> int:
 	return _nodes.size()
 
 func venue_by_id(venue_id: String) -> Dictionary:
-	for venue in VENUES:
-		if str(venue["id"]) == venue_id:
-			return venue
-	return {}
+	return _venue_index.get(venue_id, {})
 
 func job_by_id(job_id: String) -> Dictionary:
 	for job in SIDE_JOBS:
@@ -138,9 +145,9 @@ func job_from(venue_id: String) -> Dictionary:
 	return {}
 
 func venue_position(venue_id: String) -> Vector3:
-	var venue := venue_by_id(venue_id)
-	if venue.is_empty():
-		return Vector3.ZERO
+	return _venue_positions.get(venue_id, Vector3.ZERO)
+
+static func _catalog_position(venue: Dictionary) -> Vector3:
 	var center := Vector3((float(venue["ix"]) + 0.5) * CELL, 0.0,
 		(float(venue["iz"]) + 0.5) * CELL)
 	var x := -10.5 if int(venue["side"]) == 0 else 10.5
@@ -487,14 +494,22 @@ func _refresh() -> void:
 		var material: StandardMaterial3D = _sign_materials[venue_id]
 		material.emission_energy_multiplier = (0.17 + 2.15 * darkness) if open_now else (0.045 + 0.16 * darkness)
 		var label: Label3D = _open_labels[venue_id]
-		label.text = "OPEN" if open_now else "CLOSED"
-		label.modulate = KIND_COLOR[str(venue["kind"])] if open_now else Color("718293")
+		var status := "OPEN" if open_now else "CLOSED"
+		var tint: Color = KIND_COLOR[str(venue["kind"])] if open_now else Color("718293")
+		if label.text != status:
+			label.text = status
+		if label.modulate != tint:
+			label.modulate = tint
 		var patrons: Array = _patrons[venue_id]
 		for patron in patrons:
-			(patron as Node3D).visible = open_now
+			var actor := patron as Node3D
+			if actor.visible != open_now:
+				actor.visible = open_now
 			if venue_id=="static_room" and patron.has_meta("stanky_friend"):
 				var visual:Node3D=patron.get_node("CharacterRig")
-				visual.set_process(open_now and venue_position(venue_id).distance_squared_to(_focus)<24.0*24.0)
+				var active := open_now and venue_position(venue_id).distance_squared_to(_focus)<24.0*24.0
+				if visual.is_processing() != active:
+					visual.set_process(active)
 		var sound_position := venue_position(venue_id)
 		var sound_distance := Vector2(sound_position.x - _focus.x, sound_position.z - _focus.z).length()
 		var nearby_audio := open_now and sound_distance < 26.0
@@ -504,10 +519,8 @@ func _refresh() -> void:
 		elif not nearby_audio and ambient_player.playing:
 			ambient_player.stop()
 		if open_now and darkness > 0.02:
-			var point := venue_position(venue_id)
-			var distance := Vector2(point.x - _focus.x, point.z - _focus.z).length()
-			if distance < 34.0:
-				nearby.append({"distance": distance, "position": point, "color": KIND_COLOR[str(venue["kind"])]})
+			if sound_distance < 34.0:
+				nearby.append({"distance": sound_distance, "position": sound_position, "color": KIND_COLOR[str(venue["kind"])]})
 	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["distance"] < b["distance"])
 	for index in range(_lights.size()):
 		var lamp := _lights[index]

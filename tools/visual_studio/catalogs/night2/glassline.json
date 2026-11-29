@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "batch": "visual-night2-glassline",
+  "variants": 2,
+  "assets": [
+    {
+      "id": "night2-glassline.plaza-fountain-nozzle",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "flush plaza fountain jet fitting"
+    },
+    {
+      "id": "night2-glassline.reception-visitor-kiosk",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "freestanding corporate visitor self-service kiosk with blank screen"
+    },
+    {
+      "id": "night2-glassline.executive-desk-organizer",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "minimal executive desk organizer tray"
+    },
+    {
+      "id": "night2-glassline.conference-table-power-pod",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "recessed conference table power pod with closed lid"
+    },
+    {
+      "id": "night2-glassline.meeting-room-booking-display",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "slim wall meeting room status panel blank screen"
+    },
+    {
+      "id": "night2-glassline.atrium-sculptural-planter",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "architectural indoor tall cylindrical planter vessel"
+    },
+    {
+      "id": "night2-glassline.lobby-directory-stand",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "freestanding architectural directory blank panel"
+    },
+    {
+      "id": "night2-glassline.glass-balustrade-clamp",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "stainless glass balustrade floor clamp"
+    },
+    {
+      "id": "night2-glassline.facade-maintenance-anchor",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "roof facade maintenance anchor assembly"
+    },
+    {
+      "id": "night2-glassline.fire-door-magnetic-holder",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "wall mounted magnetic door holder"
+    },
+    {
+      "id": "night2-glassline.security-bag-inspection-table",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "steel security bag inspection table"
+    },
+    {
+      "id": "night2-glassline.executive-sideboard",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "low executive office storage credenza"
+    },
+    {
+      "id": "night2-glassline.conference-video-bar",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "conference room camera speaker bar"
+    },
+    {
+      "id": "night2-glassline.corporate-visitor-lanyard",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "plain visitor badge lanyard on clip"
+    },
+    {
+      "id": "night2-glassline.recessed-floor-drain",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "stainless linear interior floor drain"
+    },
+    {
+      "id": "night2-glassline.atrium-pendant-luminaire",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "large architectural suspended ring luminaire"
+    },
+    {
+      "id": "night2-glassline.plaza-in-ground-light",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "flush circular plaza uplight fitting"
+    },
+    {
+      "id": "night2-glassline.janitorial-supply-cabinet",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "commercial janitorial storage cabinet"
+    },
+    {
+      "id": "night2-glassline.office-privacy-phone-booth",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "single acoustic office call booth with glazed door"
+    },
+    {
+      "id": "night2-glassline.rooftop-cooling-tower",
+      "kind": "prop",
+      "group": "glassline",
+      "subject": "compact enclosed rooftop cooling tower unit"
+    },
+    {
+      "id": "material.low-iron-fritted-glass",
+      "kind": "material",
+      "group": "material",
+      "subject": "flat translucent white ceramic frit glass pattern reference"
+    },
+    {
+      "id": "material.honed-light-limestone",
+      "kind": "material",
+      "group": "material",
+      "subject": "honed pale limestone cladding"
+    },
+    {
+      "id": "material.anodized-bronze-aluminum",
+      "kind": "material",
+      "group": "material",
+      "subject": "bare bronze anodized aluminum finish"
+    },
+    {
+      "id": "material.ribbed-architectural-concrete",
+      "kind": "material",
+      "group": "material",
+      "subject": "ribbed precast architectural concrete"
+    }
+  ]
+}

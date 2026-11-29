@@ -5,6 +5,8 @@ extends StaticBody3D
 const Materials = preload("res://scripts/material_library.gd")
 const PhotoMasonry = preload("res://scripts/photo_masonry.gd")
 const Door = preload("res://scripts/storefront_door.gd")
+const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
+const StreamProfile = preload("res://scripts/streaming_profile.gd")
 const DOOR_WIDTH = 2.8
 const DOOR_HEIGHT = 3.05
 const ROOM_WIDTH = 9.6
@@ -37,6 +39,10 @@ const FashionMeshes=preload("res://scripts/fashion_meshes.gd")
 var door: AnimatableBody3D
 var _lamp: OmniLight3D
 var _pending_visuals: Dictionary = {}
+var _opaque_occlusion_pilot := "--opaque-parcel-occlusion" in OS.get_cmdline_user_args()
+var _opaque_exterior := false
+# Independent native A/B switch: exterior batching may be tested separately.
+var _bulk_interior_upload := "--bulk-interior-instances" in OS.get_cmdline_user_args()
 var _interior_batches := 0
 var _interior_instances := 0
 static var _unit := BoxMesh.new()
@@ -48,6 +54,7 @@ func configure(width: float, height: float, depth: float, wall: Color, kind: Str
 	_depth = depth
 	_height = height
 	var exterior: Material = PhotoMasonry.surface(wall) if kind == "BRICK" else Materials.surface(kind, wall)
+	_opaque_exterior = kind != "GLASS" and exterior is BaseMaterial3D and exterior.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED
 	var half := ROOM_WIDTH * .5
 	var flank := (width - ROOM_WIDTH) * .5
 	# Preserve the original footprint and upper mass. Every box is disjoint.
@@ -543,6 +550,23 @@ func _section(label: String, at: Vector3, size: Vector3, material: Material, ang
 	collision.rotation.x = angle
 	add_child(collision,true)
 	_visual(label,at,size,material,angle)
+	# Only proven opaque, stationary solid masses. Never cover the doorway,
+	# glass façades, furnished rooms, ramps, or moving door leaf.
+	if _opaque_occlusion_pilot and _opaque_exterior and label in ["RearMass", "UpperMass"] and angle == 0.0:
+		_add_mass_occluder(label, at, size)
+
+func _add_mass_occluder(label: String, at: Vector3, size: Vector3) -> void:
+	# Inset each face by 10cm: never extend beyond the actual visual box.
+	var inset := size - Vector3.ONE * .20
+	if inset.x <= 0.0 or inset.y <= 0.0 or inset.z <= 0.0:
+		return
+	var box := BoxOccluder3D.new()
+	box.size = inset
+	var instance := OccluderInstance3D.new()
+	instance.name = label + "Occluder"
+	instance.occluder = box
+	instance.position = at
+	add_child(instance, true)
 
 func get_interior_batch_stats() -> Dictionary:
 	return {"batches":_interior_batches,"instances":_interior_instances}
@@ -558,8 +582,13 @@ func _flush_interior_visuals() -> void:
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = _unit
 		batch.instance_count = transforms.size()
-		for i in transforms.size():
-			batch.set_instance_transform(i,transforms[i])
+		var upload_started := StreamProfile.begin()
+		if _bulk_interior_upload:
+			batch.buffer = RenderBatchOwner.pack_transforms(transforms)
+		else:
+			for i in transforms.size():
+				batch.set_instance_transform(i,transforms[i])
+		StreamProfile.end(upload_started, "interior_bulk_upload" if _bulk_interior_upload else "interior_scalar_upload", transforms.size())
 		var view := MultiMeshInstance3D.new()
 		view.name = "InteriorBatch"
 		view.multimesh = batch

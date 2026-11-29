@@ -1,0 +1,3451 @@
+{
+  "schema": 1,
+  "id": "cascadia-regional-requisitions-001",
+  "status": "requisition-only",
+  "atlas": "tools/asset_refinement/regional_concept.json",
+  "policy": "No automatic execution. Reuse existing Morrow Bay/NAS stock first; survey exact place anchors, dimensions and dependencies; pin individual local recipes and approval before dispatch. Regional gates remain authoritative.",
+  "lane_contracts": {
+    "architecture": "modular Blender geometry; real scale, joins, UV/UV2, LOD0-2, HLOD/collision where applicable",
+    "buildings": "surveyed assembled building shell; openings, foundations, service routes, LOD and proxy",
+    "interiors": "room program and layout before meshes; access, furniture/fixtures, lighting and acoustic zones",
+    "props": "static candidate; real dimensions; source, LODs, materials, collision candidate and review",
+    "materials": "tileable PBR candidate; measured physical repeat scale, color-space and map provenance; no fake measured properties",
+    "sound": "original dry/loopable sound candidate; metadata, loop points, level, source rights and contextual native audition",
+    "culture": "original fictional graphic identity; editable master, export derivative, legibility and rights",
+    "characters": "role brief; original or licensed rig/outfit, animation compatibility and native quality/performance; no real person likeness",
+    "corridor": "alignment and span survey before exact geometry; continuous UV, modular joins, near collision, far HLOD, native traversal and safe transfer",
+    "terrain-water": "survey actual datum, seams and grades before geometry; no runtime terrain changes",
+    "vegetation": "reuse botanical library before new species, real scale LOD/impostor atlases and measured streaming",
+    "transport": "static engineering brief or vehicle concept; functional vehicles/doors require separate rig, physics and gameplay tests",
+    "civic": "editable original fictional graphic templates with readable native placement",
+    "environment": "candidate HDR/fog/decal/reflection settings; native matched views and budget",
+    "audio": "original dry/loopable sound candidate; metadata, loop points, level, source rights and contextual native audition"
+  },
+  "settlements": [
+    {
+      "place": "ironhaven",
+      "gate": "G4",
+      "purpose": "Freight and fabrication; first regional destination",
+      "status": "requisition-only",
+      "items": [
+        {
+          "id": "cs.ironhaven.architecture.001",
+          "lane": "architecture",
+          "brief": "warehouse sawtooth bay"
+        },
+        {
+          "id": "cs.ironhaven.architecture.002",
+          "lane": "architecture",
+          "brief": "brick workshop facade"
+        },
+        {
+          "id": "cs.ironhaven.architecture.003",
+          "lane": "architecture",
+          "brief": "freight shed frame"
+        },
+        {
+          "id": "cs.ironhaven.architecture.004",
+          "lane": "architecture",
+          "brief": "steel portal frame"
+        },
+        {
+          "id": "cs.ironhaven.architecture.005",
+          "lane": "architecture",
+          "brief": "industrial clerestory"
+        },
+        {
+          "id": "cs.ironhaven.architecture.006",
+          "lane": "architecture",
+          "brief": "loading dock bay"
+        },
+        {
+          "id": "cs.ironhaven.architecture.007",
+          "lane": "architecture",
+          "brief": "worker bungalow frontage"
+        },
+        {
+          "id": "cs.ironhaven.architecture.008",
+          "lane": "architecture",
+          "brief": "converted warehouse venue facade"
+        },
+        {
+          "id": "cs.ironhaven.architecture.009",
+          "lane": "architecture",
+          "brief": "freight office entrance"
+        },
+        {
+          "id": "cs.ironhaven.architecture.010",
+          "lane": "architecture",
+          "brief": "rail workshop door"
+        },
+        {
+          "id": "cs.ironhaven.architecture.011",
+          "lane": "architecture",
+          "brief": "industrial roof monitor"
+        },
+        {
+          "id": "cs.ironhaven.architecture.012",
+          "lane": "architecture",
+          "brief": "factory chimney assembly"
+        },
+        {
+          "id": "cs.ironhaven.buildings.001",
+          "lane": "buildings",
+          "brief": "freight receiving warehouse"
+        },
+        {
+          "id": "cs.ironhaven.buildings.002",
+          "lane": "buildings",
+          "brief": "staffed repair workshop"
+        },
+        {
+          "id": "cs.ironhaven.buildings.003",
+          "lane": "buildings",
+          "brief": "small fabrication plant"
+        },
+        {
+          "id": "cs.ironhaven.buildings.004",
+          "lane": "buildings",
+          "brief": "port administration office"
+        },
+        {
+          "id": "cs.ironhaven.buildings.005",
+          "lane": "buildings",
+          "brief": "worker bungalow row"
+        },
+        {
+          "id": "cs.ironhaven.buildings.006",
+          "lane": "buildings",
+          "brief": "underground live music venue"
+        },
+        {
+          "id": "cs.ironhaven.interiors.001",
+          "lane": "interiors",
+          "brief": "freight receiving and inspection"
+        },
+        {
+          "id": "cs.ironhaven.interiors.002",
+          "lane": "interiors",
+          "brief": "repair workshop and public counter"
+        },
+        {
+          "id": "cs.ironhaven.interiors.003",
+          "lane": "interiors",
+          "brief": "fabrication floor and tool store"
+        },
+        {
+          "id": "cs.ironhaven.interiors.004",
+          "lane": "interiors",
+          "brief": "logistics dispatch office"
+        },
+        {
+          "id": "cs.ironhaven.interiors.005",
+          "lane": "interiors",
+          "brief": "converted live venue"
+        },
+        {
+          "id": "cs.ironhaven.interiors.006",
+          "lane": "interiors",
+          "brief": "neighborhood grocery"
+        },
+        {
+          "id": "cs.ironhaven.props.001",
+          "lane": "props",
+          "brief": "freight container corner casting"
+        },
+        {
+          "id": "cs.ironhaven.props.002",
+          "lane": "props",
+          "brief": "container twistlock"
+        },
+        {
+          "id": "cs.ironhaven.props.003",
+          "lane": "props",
+          "brief": "cargo lashing bar"
+        },
+        {
+          "id": "cs.ironhaven.props.004",
+          "lane": "props",
+          "brief": "forklift charging station"
+        },
+        {
+          "id": "cs.ironhaven.props.005",
+          "lane": "props",
+          "brief": "pallet load separator"
+        },
+        {
+          "id": "cs.ironhaven.props.006",
+          "lane": "props",
+          "brief": "industrial welding curtain"
+        },
+        {
+          "id": "cs.ironhaven.props.007",
+          "lane": "props",
+          "brief": "workpiece inspection bench"
+        },
+        {
+          "id": "cs.ironhaven.props.008",
+          "lane": "props",
+          "brief": "steel stock rack"
+        },
+        {
+          "id": "cs.ironhaven.props.009",
+          "lane": "props",
+          "brief": "fabrication offcut skip"
+        },
+        {
+          "id": "cs.ironhaven.props.010",
+          "lane": "props",
+          "brief": "rail wheelset stand"
+        },
+        {
+          "id": "cs.ironhaven.props.011",
+          "lane": "props",
+          "brief": "locomotive service pit cover"
+        },
+        {
+          "id": "cs.ironhaven.props.012",
+          "lane": "props",
+          "brief": "freight weighbridge kiosk"
+        },
+        {
+          "id": "cs.ironhaven.props.013",
+          "lane": "props",
+          "brief": "dispatch radio cradle"
+        },
+        {
+          "id": "cs.ironhaven.props.014",
+          "lane": "props",
+          "brief": "shipping document rack"
+        },
+        {
+          "id": "cs.ironhaven.props.015",
+          "lane": "props",
+          "brief": "trailer landing leg"
+        },
+        {
+          "id": "cs.ironhaven.props.016",
+          "lane": "props",
+          "brief": "dock vehicle wheel chock"
+        },
+        {
+          "id": "cs.ironhaven.props.017",
+          "lane": "props",
+          "brief": "industrial floor scrubber"
+        },
+        {
+          "id": "cs.ironhaven.props.018",
+          "lane": "props",
+          "brief": "machine coolant tote"
+        },
+        {
+          "id": "cs.ironhaven.props.019",
+          "lane": "props",
+          "brief": "metal stock trolley"
+        },
+        {
+          "id": "cs.ironhaven.props.020",
+          "lane": "props",
+          "brief": "portable jobsite toolbox"
+        },
+        {
+          "id": "cs.ironhaven.materials.001",
+          "lane": "materials",
+          "brief": "weathered container enamel"
+        },
+        {
+          "id": "cs.ironhaven.materials.002",
+          "lane": "materials",
+          "brief": "industrial mill scale steel"
+        },
+        {
+          "id": "cs.ironhaven.materials.003",
+          "lane": "materials",
+          "brief": "coal-dark rail ballast"
+        },
+        {
+          "id": "cs.ironhaven.materials.004",
+          "lane": "materials",
+          "brief": "worn freight yard concrete"
+        },
+        {
+          "id": "cs.ironhaven.materials.005",
+          "lane": "materials",
+          "brief": "galvanized structural grating"
+        },
+        {
+          "id": "cs.ironhaven.materials.006",
+          "lane": "materials",
+          "brief": "salt-weathered industrial brick"
+        },
+        {
+          "id": "cs.ironhaven.sound.001",
+          "lane": "sound",
+          "brief": "freight yard distant activity"
+        },
+        {
+          "id": "cs.ironhaven.sound.002",
+          "lane": "sound",
+          "brief": "gantry motor"
+        },
+        {
+          "id": "cs.ironhaven.sound.003",
+          "lane": "sound",
+          "brief": "container set-down"
+        },
+        {
+          "id": "cs.ironhaven.sound.004",
+          "lane": "sound",
+          "brief": "forklift idle"
+        },
+        {
+          "id": "cs.ironhaven.sound.005",
+          "lane": "sound",
+          "brief": "forklift reversing alert original"
+        },
+        {
+          "id": "cs.ironhaven.sound.006",
+          "lane": "sound",
+          "brief": "rolling rail workshop door"
+        },
+        {
+          "id": "cs.ironhaven.sound.007",
+          "lane": "sound",
+          "brief": "metal shop room tone"
+        },
+        {
+          "id": "cs.ironhaven.sound.008",
+          "lane": "sound",
+          "brief": "welding shop ventilation"
+        },
+        {
+          "id": "cs.ironhaven.sound.009",
+          "lane": "sound",
+          "brief": "steel stock set-down"
+        },
+        {
+          "id": "cs.ironhaven.sound.010",
+          "lane": "sound",
+          "brief": "rail yard ambience"
+        },
+        {
+          "id": "cs.ironhaven.sound.011",
+          "lane": "sound",
+          "brief": "industrial rain roof"
+        },
+        {
+          "id": "cs.ironhaven.sound.012",
+          "lane": "sound",
+          "brief": "small venue backstage tone"
+        },
+        {
+          "id": "cs.ironhaven.culture.001",
+          "lane": "culture",
+          "brief": "fictional freight company identity set"
+        },
+        {
+          "id": "cs.ironhaven.culture.002",
+          "lane": "culture",
+          "brief": "local garage identity set"
+        },
+        {
+          "id": "cs.ironhaven.culture.003",
+          "lane": "culture",
+          "brief": "independent venue poster system"
+        },
+        {
+          "id": "cs.ironhaven.culture.004",
+          "lane": "culture",
+          "brief": "worker neighborhood shop signs"
+        },
+        {
+          "id": "cs.ironhaven.culture.005",
+          "lane": "culture",
+          "brief": "industrial union noticeboard blank templates"
+        },
+        {
+          "id": "cs.ironhaven.culture.006",
+          "lane": "culture",
+          "brief": "local radio stinger brief"
+        },
+        {
+          "id": "cs.ironhaven.characters.001",
+          "lane": "characters",
+          "brief": "freight receiver"
+        },
+        {
+          "id": "cs.ironhaven.characters.002",
+          "lane": "characters",
+          "brief": "forklift operator"
+        },
+        {
+          "id": "cs.ironhaven.characters.003",
+          "lane": "characters",
+          "brief": "fabrication technician"
+        },
+        {
+          "id": "cs.ironhaven.characters.004",
+          "lane": "characters",
+          "brief": "port dispatcher"
+        },
+        {
+          "id": "cs.ironhaven.characters.005",
+          "lane": "characters",
+          "brief": "garage mechanic"
+        },
+        {
+          "id": "cs.ironhaven.characters.006",
+          "lane": "characters",
+          "brief": "working neighborhood shopkeeper"
+        },
+        {
+          "id": "cs.ironhaven.characters.007",
+          "lane": "characters",
+          "brief": "venue sound technician"
+        },
+        {
+          "id": "cs.ironhaven.characters.008",
+          "lane": "characters",
+          "brief": "local bassist"
+        }
+      ]
+    },
+    {
+      "place": "silica-valley",
+      "gate": "G5",
+      "purpose": "Semiconductor research, suburban employment and historic downtown",
+      "status": "requisition-only",
+      "items": [
+        {
+          "id": "cs.silica-valley.architecture.001",
+          "lane": "architecture",
+          "brief": "laboratory facade bay"
+        },
+        {
+          "id": "cs.silica-valley.architecture.002",
+          "lane": "architecture",
+          "brief": "cleanroom service envelope"
+        },
+        {
+          "id": "cs.silica-valley.architecture.003",
+          "lane": "architecture",
+          "brief": "rooftop mechanical screen"
+        },
+        {
+          "id": "cs.silica-valley.architecture.004",
+          "lane": "architecture",
+          "brief": "office campus canopy"
+        },
+        {
+          "id": "cs.silica-valley.architecture.005",
+          "lane": "architecture",
+          "brief": "service corridor module"
+        },
+        {
+          "id": "cs.silica-valley.architecture.006",
+          "lane": "architecture",
+          "brief": "data-center wall bay"
+        },
+        {
+          "id": "cs.silica-valley.architecture.007",
+          "lane": "architecture",
+          "brief": "electrical yard enclosure"
+        },
+        {
+          "id": "cs.silica-valley.architecture.008",
+          "lane": "architecture",
+          "brief": "cooling plant plinth"
+        },
+        {
+          "id": "cs.silica-valley.architecture.009",
+          "lane": "architecture",
+          "brief": "downtown storefront bay"
+        },
+        {
+          "id": "cs.silica-valley.architecture.010",
+          "lane": "architecture",
+          "brief": "campus covered walkway"
+        },
+        {
+          "id": "cs.silica-valley.architecture.011",
+          "lane": "architecture",
+          "brief": "glazed research atrium"
+        },
+        {
+          "id": "cs.silica-valley.architecture.012",
+          "lane": "architecture",
+          "brief": "lab loading portal"
+        },
+        {
+          "id": "cs.silica-valley.buildings.001",
+          "lane": "buildings",
+          "brief": "research laboratory"
+        },
+        {
+          "id": "cs.silica-valley.buildings.002",
+          "lane": "buildings",
+          "brief": "semiconductor support building"
+        },
+        {
+          "id": "cs.silica-valley.buildings.003",
+          "lane": "buildings",
+          "brief": "data center"
+        },
+        {
+          "id": "cs.silica-valley.buildings.004",
+          "lane": "buildings",
+          "brief": "suburban office block"
+        },
+        {
+          "id": "cs.silica-valley.buildings.005",
+          "lane": "buildings",
+          "brief": "historic downtown retail row"
+        },
+        {
+          "id": "cs.silica-valley.buildings.006",
+          "lane": "buildings",
+          "brief": "equipment service depot"
+        },
+        {
+          "id": "cs.silica-valley.interiors.001",
+          "lane": "interiors",
+          "brief": "electronics repair lab"
+        },
+        {
+          "id": "cs.silica-valley.interiors.002",
+          "lane": "interiors",
+          "brief": "cleanroom gowning support"
+        },
+        {
+          "id": "cs.silica-valley.interiors.003",
+          "lane": "interiors",
+          "brief": "research instrumentation lab"
+        },
+        {
+          "id": "cs.silica-valley.interiors.004",
+          "lane": "interiors",
+          "brief": "data center operations room"
+        },
+        {
+          "id": "cs.silica-valley.interiors.005",
+          "lane": "interiors",
+          "brief": "corporate cafeteria"
+        },
+        {
+          "id": "cs.silica-valley.interiors.006",
+          "lane": "interiors",
+          "brief": "equipment dispatch counter"
+        },
+        {
+          "id": "cs.silica-valley.props.001",
+          "lane": "props",
+          "brief": "wafer transport pod"
+        },
+        {
+          "id": "cs.silica-valley.props.002",
+          "lane": "props",
+          "brief": "wafer cassette carrier"
+        },
+        {
+          "id": "cs.silica-valley.props.003",
+          "lane": "props",
+          "brief": "laboratory probe station enclosure"
+        },
+        {
+          "id": "cs.silica-valley.props.004",
+          "lane": "props",
+          "brief": "ESD work mat station"
+        },
+        {
+          "id": "cs.silica-valley.props.005",
+          "lane": "props",
+          "brief": "microscope inspection stand"
+        },
+        {
+          "id": "cs.silica-valley.props.006",
+          "lane": "props",
+          "brief": "electronics component reel rack"
+        },
+        {
+          "id": "cs.silica-valley.props.007",
+          "lane": "props",
+          "brief": "laboratory sample tray"
+        },
+        {
+          "id": "cs.silica-valley.props.008",
+          "lane": "props",
+          "brief": "precision balance enclosure"
+        },
+        {
+          "id": "cs.silica-valley.props.009",
+          "lane": "props",
+          "brief": "lab nitrogen cabinet exterior"
+        },
+        {
+          "id": "cs.silica-valley.props.010",
+          "lane": "props",
+          "brief": "cleanroom gown storage"
+        },
+        {
+          "id": "cs.silica-valley.props.011",
+          "lane": "props",
+          "brief": "pass-through chamber exterior"
+        },
+        {
+          "id": "cs.silica-valley.props.012",
+          "lane": "props",
+          "brief": "lab fume extraction arm"
+        },
+        {
+          "id": "cs.silica-valley.props.013",
+          "lane": "props",
+          "brief": "environmental chamber exterior"
+        },
+        {
+          "id": "cs.silica-valley.props.014",
+          "lane": "props",
+          "brief": "battery test cabinet"
+        },
+        {
+          "id": "cs.silica-valley.props.015",
+          "lane": "props",
+          "brief": "optical bench enclosure"
+        },
+        {
+          "id": "cs.silica-valley.props.016",
+          "lane": "props",
+          "brief": "data center floor tile lifter"
+        },
+        {
+          "id": "cs.silica-valley.props.017",
+          "lane": "props",
+          "brief": "server rack blanking plate"
+        },
+        {
+          "id": "cs.silica-valley.props.018",
+          "lane": "props",
+          "brief": "facility cooling pump housing"
+        },
+        {
+          "id": "cs.silica-valley.props.019",
+          "lane": "props",
+          "brief": "equipment shipping cradle"
+        },
+        {
+          "id": "cs.silica-valley.props.020",
+          "lane": "props",
+          "brief": "cleanroom waste container"
+        },
+        {
+          "id": "cs.silica-valley.materials.001",
+          "lane": "materials",
+          "brief": "cleanroom epoxy floor"
+        },
+        {
+          "id": "cs.silica-valley.materials.002",
+          "lane": "materials",
+          "brief": "antistatic bench laminate"
+        },
+        {
+          "id": "cs.silica-valley.materials.003",
+          "lane": "materials",
+          "brief": "brushed laboratory aluminum"
+        },
+        {
+          "id": "cs.silica-valley.materials.004",
+          "lane": "materials",
+          "brief": "white powder coat"
+        },
+        {
+          "id": "cs.silica-valley.materials.005",
+          "lane": "materials",
+          "brief": "microperforated panel"
+        },
+        {
+          "id": "cs.silica-valley.materials.006",
+          "lane": "materials",
+          "brief": "campus buff concrete"
+        },
+        {
+          "id": "cs.silica-valley.sound.001",
+          "lane": "sound",
+          "brief": "laboratory room tone"
+        },
+        {
+          "id": "cs.silica-valley.sound.002",
+          "lane": "sound",
+          "brief": "cleanroom air handling"
+        },
+        {
+          "id": "cs.silica-valley.sound.003",
+          "lane": "sound",
+          "brief": "electronics test relay click"
+        },
+        {
+          "id": "cs.silica-valley.sound.004",
+          "lane": "sound",
+          "brief": "microscope stage adjustment"
+        },
+        {
+          "id": "cs.silica-valley.sound.005",
+          "lane": "sound",
+          "brief": "equipment cart wheels"
+        },
+        {
+          "id": "cs.silica-valley.sound.006",
+          "lane": "sound",
+          "brief": "laboratory door latch"
+        },
+        {
+          "id": "cs.silica-valley.sound.007",
+          "lane": "sound",
+          "brief": "data center aisle ambience"
+        },
+        {
+          "id": "cs.silica-valley.sound.008",
+          "lane": "sound",
+          "brief": "cooling plant fan"
+        },
+        {
+          "id": "cs.silica-valley.sound.009",
+          "lane": "sound",
+          "brief": "cafeteria room tone"
+        },
+        {
+          "id": "cs.silica-valley.sound.010",
+          "lane": "sound",
+          "brief": "suburban campus breeze"
+        },
+        {
+          "id": "cs.silica-valley.sound.011",
+          "lane": "sound",
+          "brief": "equipment crate latch"
+        },
+        {
+          "id": "cs.silica-valley.sound.012",
+          "lane": "sound",
+          "brief": "cleanroom gowning room tone"
+        },
+        {
+          "id": "cs.silica-valley.culture.001",
+          "lane": "culture",
+          "brief": "fictional research company visual identity"
+        },
+        {
+          "id": "cs.silica-valley.culture.002",
+          "lane": "culture",
+          "brief": "laboratory safety wayfinding"
+        },
+        {
+          "id": "cs.silica-valley.culture.003",
+          "lane": "culture",
+          "brief": "equipment dispatch labels"
+        },
+        {
+          "id": "cs.silica-valley.culture.004",
+          "lane": "culture",
+          "brief": "downtown small business signs"
+        },
+        {
+          "id": "cs.silica-valley.culture.005",
+          "lane": "culture",
+          "brief": "campus shuttle graphic system"
+        },
+        {
+          "id": "cs.silica-valley.culture.006",
+          "lane": "culture",
+          "brief": "local technology conference poster"
+        },
+        {
+          "id": "cs.silica-valley.characters.001",
+          "lane": "characters",
+          "brief": "test engineer"
+        },
+        {
+          "id": "cs.silica-valley.characters.002",
+          "lane": "characters",
+          "brief": "lab technician"
+        },
+        {
+          "id": "cs.silica-valley.characters.003",
+          "lane": "characters",
+          "brief": "facilities specialist"
+        },
+        {
+          "id": "cs.silica-valley.characters.004",
+          "lane": "characters",
+          "brief": "cleanroom support worker"
+        },
+        {
+          "id": "cs.silica-valley.characters.005",
+          "lane": "characters",
+          "brief": "data center operator"
+        },
+        {
+          "id": "cs.silica-valley.characters.006",
+          "lane": "characters",
+          "brief": "research receptionist"
+        },
+        {
+          "id": "cs.silica-valley.characters.007",
+          "lane": "characters",
+          "brief": "equipment courier"
+        },
+        {
+          "id": "cs.silica-valley.characters.008",
+          "lane": "characters",
+          "brief": "downtown café worker"
+        }
+      ]
+    },
+    {
+      "place": "redwood-heights",
+      "gate": "G4+",
+      "purpose": "Wooded hills, recreation and small-town services",
+      "status": "requisition-only",
+      "items": [
+        {
+          "id": "cs.redwood-heights.architecture.001",
+          "lane": "architecture",
+          "brief": "timber cabin wall bay"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.002",
+          "lane": "architecture",
+          "brief": "hillside foundation module"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.003",
+          "lane": "architecture",
+          "brief": "stone retaining wall"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.004",
+          "lane": "architecture",
+          "brief": "trail shelter roof"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.005",
+          "lane": "architecture",
+          "brief": "timber bridge deck"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.006",
+          "lane": "architecture",
+          "brief": "ranger kiosk bay"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.007",
+          "lane": "architecture",
+          "brief": "porch bay"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.008",
+          "lane": "architecture",
+          "brief": "sloped driveway transition"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.009",
+          "lane": "architecture",
+          "brief": "small civic facade"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.010",
+          "lane": "architecture",
+          "brief": "rural workshop frontage"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.011",
+          "lane": "architecture",
+          "brief": "woodland boardwalk span"
+        },
+        {
+          "id": "cs.redwood-heights.architecture.012",
+          "lane": "architecture",
+          "brief": "culvert headwall"
+        },
+        {
+          "id": "cs.redwood-heights.buildings.001",
+          "lane": "buildings",
+          "brief": "trail visitor center"
+        },
+        {
+          "id": "cs.redwood-heights.buildings.002",
+          "lane": "buildings",
+          "brief": "hillside cabin"
+        },
+        {
+          "id": "cs.redwood-heights.buildings.003",
+          "lane": "buildings",
+          "brief": "small general store"
+        },
+        {
+          "id": "cs.redwood-heights.buildings.004",
+          "lane": "buildings",
+          "brief": "ranger maintenance shed"
+        },
+        {
+          "id": "cs.redwood-heights.buildings.005",
+          "lane": "buildings",
+          "brief": "hillside residence"
+        },
+        {
+          "id": "cs.redwood-heights.buildings.006",
+          "lane": "buildings",
+          "brief": "community fire service outpost"
+        },
+        {
+          "id": "cs.redwood-heights.interiors.001",
+          "lane": "interiors",
+          "brief": "visitor center"
+        },
+        {
+          "id": "cs.redwood-heights.interiors.002",
+          "lane": "interiors",
+          "brief": "cabin living room"
+        },
+        {
+          "id": "cs.redwood-heights.interiors.003",
+          "lane": "interiors",
+          "brief": "general store"
+        },
+        {
+          "id": "cs.redwood-heights.interiors.004",
+          "lane": "interiors",
+          "brief": "ranger equipment room"
+        },
+        {
+          "id": "cs.redwood-heights.interiors.005",
+          "lane": "interiors",
+          "brief": "community meeting room"
+        },
+        {
+          "id": "cs.redwood-heights.interiors.006",
+          "lane": "interiors",
+          "brief": "hillside garage"
+        },
+        {
+          "id": "cs.redwood-heights.props.001",
+          "lane": "props",
+          "brief": "trail map display"
+        },
+        {
+          "id": "cs.redwood-heights.props.002",
+          "lane": "props",
+          "brief": "timber trail marker"
+        },
+        {
+          "id": "cs.redwood-heights.props.003",
+          "lane": "props",
+          "brief": "park bear-resistant bin"
+        },
+        {
+          "id": "cs.redwood-heights.props.004",
+          "lane": "props",
+          "brief": "picnic table"
+        },
+        {
+          "id": "cs.redwood-heights.props.005",
+          "lane": "props",
+          "brief": "split-rail fence post"
+        },
+        {
+          "id": "cs.redwood-heights.props.006",
+          "lane": "props",
+          "brief": "trail maintenance wheelbarrow"
+        },
+        {
+          "id": "cs.redwood-heights.props.007",
+          "lane": "props",
+          "brief": "firewood rack"
+        },
+        {
+          "id": "cs.redwood-heights.props.008",
+          "lane": "props",
+          "brief": "outdoor boot brush"
+        },
+        {
+          "id": "cs.redwood-heights.props.009",
+          "lane": "props",
+          "brief": "trail water bottle refill fixture"
+        },
+        {
+          "id": "cs.redwood-heights.props.010",
+          "lane": "props",
+          "brief": "trailhead bicycle repair stand"
+        },
+        {
+          "id": "cs.redwood-heights.props.011",
+          "lane": "props",
+          "brief": "park gate latch"
+        },
+        {
+          "id": "cs.redwood-heights.props.012",
+          "lane": "props",
+          "brief": "campground utility pedestal"
+        },
+        {
+          "id": "cs.redwood-heights.props.013",
+          "lane": "props",
+          "brief": "portable weather station enclosure"
+        },
+        {
+          "id": "cs.redwood-heights.props.014",
+          "lane": "props",
+          "brief": "trail bridge inspection marker"
+        },
+        {
+          "id": "cs.redwood-heights.props.015",
+          "lane": "props",
+          "brief": "woodland bench"
+        },
+        {
+          "id": "cs.redwood-heights.props.016",
+          "lane": "props",
+          "brief": "trail drainage grate"
+        },
+        {
+          "id": "cs.redwood-heights.props.017",
+          "lane": "props",
+          "brief": "hose storage box"
+        },
+        {
+          "id": "cs.redwood-heights.props.018",
+          "lane": "props",
+          "brief": "ranger supply chest"
+        },
+        {
+          "id": "cs.redwood-heights.props.019",
+          "lane": "props",
+          "brief": "rain gauge stand"
+        },
+        {
+          "id": "cs.redwood-heights.props.020",
+          "lane": "props",
+          "brief": "trailhead parking marker"
+        },
+        {
+          "id": "cs.redwood-heights.materials.001",
+          "lane": "materials",
+          "brief": "redwood bark reference"
+        },
+        {
+          "id": "cs.redwood-heights.materials.002",
+          "lane": "materials",
+          "brief": "forest duff"
+        },
+        {
+          "id": "cs.redwood-heights.materials.003",
+          "lane": "materials",
+          "brief": "mossy stone"
+        },
+        {
+          "id": "cs.redwood-heights.materials.004",
+          "lane": "materials",
+          "brief": "wet timber boardwalk"
+        },
+        {
+          "id": "cs.redwood-heights.materials.005",
+          "lane": "materials",
+          "brief": "weathered cedar siding"
+        },
+        {
+          "id": "cs.redwood-heights.materials.006",
+          "lane": "materials",
+          "brief": "decomposed granite trail"
+        },
+        {
+          "id": "cs.redwood-heights.sound.001",
+          "lane": "sound",
+          "brief": "redwood canopy wind"
+        },
+        {
+          "id": "cs.redwood-heights.sound.002",
+          "lane": "sound",
+          "brief": "forest morning birds original field-style"
+        },
+        {
+          "id": "cs.redwood-heights.sound.003",
+          "lane": "sound",
+          "brief": "woodland rain"
+        },
+        {
+          "id": "cs.redwood-heights.sound.004",
+          "lane": "sound",
+          "brief": "creek loop"
+        },
+        {
+          "id": "cs.redwood-heights.sound.005",
+          "lane": "sound",
+          "brief": "gravel trail footsteps"
+        },
+        {
+          "id": "cs.redwood-heights.sound.006",
+          "lane": "sound",
+          "brief": "timber footbridge footsteps"
+        },
+        {
+          "id": "cs.redwood-heights.sound.007",
+          "lane": "sound",
+          "brief": "trail gate latch"
+        },
+        {
+          "id": "cs.redwood-heights.sound.008",
+          "lane": "sound",
+          "brief": "cabin porch creak"
+        },
+        {
+          "id": "cs.redwood-heights.sound.009",
+          "lane": "sound",
+          "brief": "visitor center room tone"
+        },
+        {
+          "id": "cs.redwood-heights.sound.010",
+          "lane": "sound",
+          "brief": "distant hillside road"
+        },
+        {
+          "id": "cs.redwood-heights.sound.011",
+          "lane": "sound",
+          "brief": "forest dusk insects"
+        },
+        {
+          "id": "cs.redwood-heights.sound.012",
+          "lane": "sound",
+          "brief": "ranger shed door"
+        },
+        {
+          "id": "cs.redwood-heights.culture.001",
+          "lane": "culture",
+          "brief": "fictional park district signage"
+        },
+        {
+          "id": "cs.redwood-heights.culture.002",
+          "lane": "culture",
+          "brief": "trail map graphic kit"
+        },
+        {
+          "id": "cs.redwood-heights.culture.003",
+          "lane": "culture",
+          "brief": "general store identity"
+        },
+        {
+          "id": "cs.redwood-heights.culture.004",
+          "lane": "culture",
+          "brief": "community noticeboard"
+        },
+        {
+          "id": "cs.redwood-heights.culture.005",
+          "lane": "culture",
+          "brief": "local craft fair poster"
+        },
+        {
+          "id": "cs.redwood-heights.culture.006",
+          "lane": "culture",
+          "brief": "visitor center interpretive graphics"
+        },
+        {
+          "id": "cs.redwood-heights.characters.001",
+          "lane": "characters",
+          "brief": "park ranger"
+        },
+        {
+          "id": "cs.redwood-heights.characters.002",
+          "lane": "characters",
+          "brief": "trail maintenance worker"
+        },
+        {
+          "id": "cs.redwood-heights.characters.003",
+          "lane": "characters",
+          "brief": "general store clerk"
+        },
+        {
+          "id": "cs.redwood-heights.characters.004",
+          "lane": "characters",
+          "brief": "hiker"
+        },
+        {
+          "id": "cs.redwood-heights.characters.005",
+          "lane": "characters",
+          "brief": "gardener"
+        },
+        {
+          "id": "cs.redwood-heights.characters.006",
+          "lane": "characters",
+          "brief": "community volunteer"
+        },
+        {
+          "id": "cs.redwood-heights.characters.007",
+          "lane": "characters",
+          "brief": "hillside homeowner"
+        },
+        {
+          "id": "cs.redwood-heights.characters.008",
+          "lane": "characters",
+          "brief": "visiting cyclist"
+        }
+      ]
+    },
+    {
+      "place": "ashford",
+      "gate": "G4+",
+      "purpose": "University town, independent arts and academic life",
+      "status": "requisition-only",
+      "items": [
+        {
+          "id": "cs.ashford.architecture.001",
+          "lane": "architecture",
+          "brief": "academic masonry arcade"
+        },
+        {
+          "id": "cs.ashford.architecture.002",
+          "lane": "architecture",
+          "brief": "campus courtyard colonnade"
+        },
+        {
+          "id": "cs.ashford.architecture.003",
+          "lane": "architecture",
+          "brief": "lecture hall entry"
+        },
+        {
+          "id": "cs.ashford.architecture.004",
+          "lane": "architecture",
+          "brief": "library window bay"
+        },
+        {
+          "id": "cs.ashford.architecture.005",
+          "lane": "architecture",
+          "brief": "student housing frontage"
+        },
+        {
+          "id": "cs.ashford.architecture.006",
+          "lane": "architecture",
+          "brief": "bookstore shopfront"
+        },
+        {
+          "id": "cs.ashford.architecture.007",
+          "lane": "architecture",
+          "brief": "café terrace bay"
+        },
+        {
+          "id": "cs.ashford.architecture.008",
+          "lane": "architecture",
+          "brief": "campus stair"
+        },
+        {
+          "id": "cs.ashford.architecture.009",
+          "lane": "architecture",
+          "brief": "bicycle shelter"
+        },
+        {
+          "id": "cs.ashford.architecture.010",
+          "lane": "architecture",
+          "brief": "student union entry"
+        },
+        {
+          "id": "cs.ashford.architecture.011",
+          "lane": "architecture",
+          "brief": "small performance room envelope"
+        },
+        {
+          "id": "cs.ashford.architecture.012",
+          "lane": "architecture",
+          "brief": "campus laboratory wing"
+        },
+        {
+          "id": "cs.ashford.buildings.001",
+          "lane": "buildings",
+          "brief": "academic teaching hall"
+        },
+        {
+          "id": "cs.ashford.buildings.002",
+          "lane": "buildings",
+          "brief": "university library"
+        },
+        {
+          "id": "cs.ashford.buildings.003",
+          "lane": "buildings",
+          "brief": "student housing block"
+        },
+        {
+          "id": "cs.ashford.buildings.004",
+          "lane": "buildings",
+          "brief": "independent bookstore"
+        },
+        {
+          "id": "cs.ashford.buildings.005",
+          "lane": "buildings",
+          "brief": "student union"
+        },
+        {
+          "id": "cs.ashford.buildings.006",
+          "lane": "buildings",
+          "brief": "small campus music venue"
+        },
+        {
+          "id": "cs.ashford.interiors.001",
+          "lane": "interiors",
+          "brief": "lecture room"
+        },
+        {
+          "id": "cs.ashford.interiors.002",
+          "lane": "interiors",
+          "brief": "library reading room"
+        },
+        {
+          "id": "cs.ashford.interiors.003",
+          "lane": "interiors",
+          "brief": "student common kitchen"
+        },
+        {
+          "id": "cs.ashford.interiors.004",
+          "lane": "interiors",
+          "brief": "bookstore"
+        },
+        {
+          "id": "cs.ashford.interiors.005",
+          "lane": "interiors",
+          "brief": "rehearsal room"
+        },
+        {
+          "id": "cs.ashford.interiors.006",
+          "lane": "interiors",
+          "brief": "academic service counter"
+        },
+        {
+          "id": "cs.ashford.props.001",
+          "lane": "props",
+          "brief": "lecture lectern"
+        },
+        {
+          "id": "cs.ashford.props.002",
+          "lane": "props",
+          "brief": "folding lecture seat"
+        },
+        {
+          "id": "cs.ashford.props.003",
+          "lane": "props",
+          "brief": "library rolling book cart"
+        },
+        {
+          "id": "cs.ashford.props.004",
+          "lane": "props",
+          "brief": "library study carrel"
+        },
+        {
+          "id": "cs.ashford.props.005",
+          "lane": "props",
+          "brief": "library return slot"
+        },
+        {
+          "id": "cs.ashford.props.006",
+          "lane": "props",
+          "brief": "archive document box"
+        },
+        {
+          "id": "cs.ashford.props.007",
+          "lane": "props",
+          "brief": "campus notice display"
+        },
+        {
+          "id": "cs.ashford.props.008",
+          "lane": "props",
+          "brief": "student bicycle repair rack"
+        },
+        {
+          "id": "cs.ashford.props.009",
+          "lane": "props",
+          "brief": "campus lost property locker"
+        },
+        {
+          "id": "cs.ashford.props.010",
+          "lane": "props",
+          "brief": "campus café tray rack"
+        },
+        {
+          "id": "cs.ashford.props.011",
+          "lane": "props",
+          "brief": "book display spinner"
+        },
+        {
+          "id": "cs.ashford.props.012",
+          "lane": "props",
+          "brief": "dormitory desk lamp"
+        },
+        {
+          "id": "cs.ashford.props.013",
+          "lane": "props",
+          "brief": "student laundry basket"
+        },
+        {
+          "id": "cs.ashford.props.014",
+          "lane": "props",
+          "brief": "campus folding event table"
+        },
+        {
+          "id": "cs.ashford.props.015",
+          "lane": "props",
+          "brief": "campus poster easel"
+        },
+        {
+          "id": "cs.ashford.props.016",
+          "lane": "props",
+          "brief": "academic specimen case"
+        },
+        {
+          "id": "cs.ashford.props.017",
+          "lane": "props",
+          "brief": "drafting board"
+        },
+        {
+          "id": "cs.ashford.props.018",
+          "lane": "props",
+          "brief": "lecture AV lectern panel"
+        },
+        {
+          "id": "cs.ashford.props.019",
+          "lane": "props",
+          "brief": "rehearsal sheet music stand"
+        },
+        {
+          "id": "cs.ashford.props.020",
+          "lane": "props",
+          "brief": "student union event barrier"
+        },
+        {
+          "id": "cs.ashford.materials.001",
+          "lane": "materials",
+          "brief": "academic sandstone"
+        },
+        {
+          "id": "cs.ashford.materials.002",
+          "lane": "materials",
+          "brief": "varnished library oak"
+        },
+        {
+          "id": "cs.ashford.materials.003",
+          "lane": "materials",
+          "brief": "campus slate paving"
+        },
+        {
+          "id": "cs.ashford.materials.004",
+          "lane": "materials",
+          "brief": "lecture seat fabric"
+        },
+        {
+          "id": "cs.ashford.materials.005",
+          "lane": "materials",
+          "brief": "painted student residence plaster"
+        },
+        {
+          "id": "cs.ashford.materials.006",
+          "lane": "materials",
+          "brief": "cork noticeboard"
+        },
+        {
+          "id": "cs.ashford.sound.001",
+          "lane": "sound",
+          "brief": "lecture hall empty tone"
+        },
+        {
+          "id": "cs.ashford.sound.002",
+          "lane": "sound",
+          "brief": "library room tone"
+        },
+        {
+          "id": "cs.ashford.sound.003",
+          "lane": "sound",
+          "brief": "book cart roll"
+        },
+        {
+          "id": "cs.ashford.sound.004",
+          "lane": "sound",
+          "brief": "book set down"
+        },
+        {
+          "id": "cs.ashford.sound.005",
+          "lane": "sound",
+          "brief": "campus courtyard crowd murmur"
+        },
+        {
+          "id": "cs.ashford.sound.006",
+          "lane": "sound",
+          "brief": "bicycle freewheel"
+        },
+        {
+          "id": "cs.ashford.sound.007",
+          "lane": "sound",
+          "brief": "campus café ambience"
+        },
+        {
+          "id": "cs.ashford.sound.008",
+          "lane": "sound",
+          "brief": "dorm hallway footsteps"
+        },
+        {
+          "id": "cs.ashford.sound.009",
+          "lane": "sound",
+          "brief": "rehearsal room tone"
+        },
+        {
+          "id": "cs.ashford.sound.010",
+          "lane": "sound",
+          "brief": "lecture door latch"
+        },
+        {
+          "id": "cs.ashford.sound.011",
+          "lane": "sound",
+          "brief": "student union empty hall"
+        },
+        {
+          "id": "cs.ashford.sound.012",
+          "lane": "sound",
+          "brief": "rain on campus arcade"
+        },
+        {
+          "id": "cs.ashford.culture.001",
+          "lane": "culture",
+          "brief": "fictional university identity"
+        },
+        {
+          "id": "cs.ashford.culture.002",
+          "lane": "culture",
+          "brief": "campus department wayfinding"
+        },
+        {
+          "id": "cs.ashford.culture.003",
+          "lane": "culture",
+          "brief": "student event poster series"
+        },
+        {
+          "id": "cs.ashford.culture.004",
+          "lane": "culture",
+          "brief": "bookstore branding"
+        },
+        {
+          "id": "cs.ashford.culture.005",
+          "lane": "culture",
+          "brief": "student radio identity"
+        },
+        {
+          "id": "cs.ashford.culture.006",
+          "lane": "culture",
+          "brief": "independent zine graphic brief"
+        },
+        {
+          "id": "cs.ashford.characters.001",
+          "lane": "characters",
+          "brief": "student"
+        },
+        {
+          "id": "cs.ashford.characters.002",
+          "lane": "characters",
+          "brief": "lecturer"
+        },
+        {
+          "id": "cs.ashford.characters.003",
+          "lane": "characters",
+          "brief": "librarian"
+        },
+        {
+          "id": "cs.ashford.characters.004",
+          "lane": "characters",
+          "brief": "campus facilities worker"
+        },
+        {
+          "id": "cs.ashford.characters.005",
+          "lane": "characters",
+          "brief": "student café worker"
+        },
+        {
+          "id": "cs.ashford.characters.006",
+          "lane": "characters",
+          "brief": "bookstore clerk"
+        },
+        {
+          "id": "cs.ashford.characters.007",
+          "lane": "characters",
+          "brief": "campus musician"
+        },
+        {
+          "id": "cs.ashford.characters.008",
+          "lane": "characters",
+          "brief": "graduate researcher"
+        }
+      ]
+    },
+    {
+      "place": "saltmere",
+      "gate": "G3+",
+      "purpose": "Commuter peninsula, marshes and neighborhood businesses",
+      "status": "requisition-only",
+      "items": [
+        {
+          "id": "cs.saltmere.architecture.001",
+          "lane": "architecture",
+          "brief": "commuter platform shelter"
+        },
+        {
+          "id": "cs.saltmere.architecture.002",
+          "lane": "architecture",
+          "brief": "station entry bay"
+        },
+        {
+          "id": "cs.saltmere.architecture.003",
+          "lane": "architecture",
+          "brief": "platform stair module"
+        },
+        {
+          "id": "cs.saltmere.architecture.004",
+          "lane": "architecture",
+          "brief": "pedestrian underpass portal"
+        },
+        {
+          "id": "cs.saltmere.architecture.005",
+          "lane": "architecture",
+          "brief": "duplex frontage"
+        },
+        {
+          "id": "cs.saltmere.architecture.006",
+          "lane": "architecture",
+          "brief": "strip retail canopy"
+        },
+        {
+          "id": "cs.saltmere.architecture.007",
+          "lane": "architecture",
+          "brief": "small warehouse frontage"
+        },
+        {
+          "id": "cs.saltmere.architecture.008",
+          "lane": "architecture",
+          "brief": "marsh boardwalk support"
+        },
+        {
+          "id": "cs.saltmere.architecture.009",
+          "lane": "architecture",
+          "brief": "road crossing refuge"
+        },
+        {
+          "id": "cs.saltmere.architecture.010",
+          "lane": "architecture",
+          "brief": "station bicycle shelter"
+        },
+        {
+          "id": "cs.saltmere.architecture.011",
+          "lane": "architecture",
+          "brief": "commuter parking stair"
+        },
+        {
+          "id": "cs.saltmere.architecture.012",
+          "lane": "architecture",
+          "brief": "neighborhood clinic facade"
+        },
+        {
+          "id": "cs.saltmere.buildings.001",
+          "lane": "buildings",
+          "brief": "commuter station"
+        },
+        {
+          "id": "cs.saltmere.buildings.002",
+          "lane": "buildings",
+          "brief": "duplex row"
+        },
+        {
+          "id": "cs.saltmere.buildings.003",
+          "lane": "buildings",
+          "brief": "neighborhood shopping strip"
+        },
+        {
+          "id": "cs.saltmere.buildings.004",
+          "lane": "buildings",
+          "brief": "light manufacturing shop"
+        },
+        {
+          "id": "cs.saltmere.buildings.005",
+          "lane": "buildings",
+          "brief": "marsh visitor kiosk"
+        },
+        {
+          "id": "cs.saltmere.buildings.006",
+          "lane": "buildings",
+          "brief": "small community clinic"
+        },
+        {
+          "id": "cs.saltmere.interiors.001",
+          "lane": "interiors",
+          "brief": "station concourse"
+        },
+        {
+          "id": "cs.saltmere.interiors.002",
+          "lane": "interiors",
+          "brief": "station staff office"
+        },
+        {
+          "id": "cs.saltmere.interiors.003",
+          "lane": "interiors",
+          "brief": "neighborhood grocer"
+        },
+        {
+          "id": "cs.saltmere.interiors.004",
+          "lane": "interiors",
+          "brief": "duplex living space"
+        },
+        {
+          "id": "cs.saltmere.interiors.005",
+          "lane": "interiors",
+          "brief": "small manufacturing floor"
+        },
+        {
+          "id": "cs.saltmere.interiors.006",
+          "lane": "interiors",
+          "brief": "clinic reception"
+        },
+        {
+          "id": "cs.saltmere.props.001",
+          "lane": "props",
+          "brief": "platform help point"
+        },
+        {
+          "id": "cs.saltmere.props.002",
+          "lane": "props",
+          "brief": "commuter timetable display"
+        },
+        {
+          "id": "cs.saltmere.props.003",
+          "lane": "props",
+          "brief": "station waste sorter"
+        },
+        {
+          "id": "cs.saltmere.props.004",
+          "lane": "props",
+          "brief": "platform emergency intercom"
+        },
+        {
+          "id": "cs.saltmere.props.005",
+          "lane": "props",
+          "brief": "commuter bicycle locker"
+        },
+        {
+          "id": "cs.saltmere.props.006",
+          "lane": "props",
+          "brief": "station luggage trolley"
+        },
+        {
+          "id": "cs.saltmere.props.007",
+          "lane": "props",
+          "brief": "parking validation kiosk"
+        },
+        {
+          "id": "cs.saltmere.props.008",
+          "lane": "props",
+          "brief": "pedestrian underpass wall light"
+        },
+        {
+          "id": "cs.saltmere.props.009",
+          "lane": "props",
+          "brief": "commuter platform shelter end panel"
+        },
+        {
+          "id": "cs.saltmere.props.010",
+          "lane": "props",
+          "brief": "small shop produce basket"
+        },
+        {
+          "id": "cs.saltmere.props.011",
+          "lane": "props",
+          "brief": "grocery cart corral"
+        },
+        {
+          "id": "cs.saltmere.props.012",
+          "lane": "props",
+          "brief": "neighborhood laundromat folding table"
+        },
+        {
+          "id": "cs.saltmere.props.013",
+          "lane": "props",
+          "brief": "laundry coin terminal"
+        },
+        {
+          "id": "cs.saltmere.props.014",
+          "lane": "props",
+          "brief": "marsh observation viewer"
+        },
+        {
+          "id": "cs.saltmere.props.015",
+          "lane": "props",
+          "brief": "boardwalk interpretive sign stand"
+        },
+        {
+          "id": "cs.saltmere.props.016",
+          "lane": "props",
+          "brief": "small freight tote"
+        },
+        {
+          "id": "cs.saltmere.props.017",
+          "lane": "props",
+          "brief": "workshop packaging bench"
+        },
+        {
+          "id": "cs.saltmere.props.018",
+          "lane": "props",
+          "brief": "commuter umbrella stand"
+        },
+        {
+          "id": "cs.saltmere.props.019",
+          "lane": "props",
+          "brief": "station staff key cabinet"
+        },
+        {
+          "id": "cs.saltmere.props.020",
+          "lane": "props",
+          "brief": "parking clearance marker"
+        },
+        {
+          "id": "cs.saltmere.materials.001",
+          "lane": "materials",
+          "brief": "platform tactile paving"
+        },
+        {
+          "id": "cs.saltmere.materials.002",
+          "lane": "materials",
+          "brief": "commuter shelter glazing reference"
+        },
+        {
+          "id": "cs.saltmere.materials.003",
+          "lane": "materials",
+          "brief": "marsh boardwalk timber"
+        },
+        {
+          "id": "cs.saltmere.materials.004",
+          "lane": "materials",
+          "brief": "weathered stucco storefront"
+        },
+        {
+          "id": "cs.saltmere.materials.005",
+          "lane": "materials",
+          "brief": "station terrazzo aggregate"
+        },
+        {
+          "id": "cs.saltmere.materials.006",
+          "lane": "materials",
+          "brief": "coastal silt"
+        },
+        {
+          "id": "cs.saltmere.sound.001",
+          "lane": "sound",
+          "brief": "commuter platform room tone"
+        },
+        {
+          "id": "cs.saltmere.sound.002",
+          "lane": "sound",
+          "brief": "train distant approach"
+        },
+        {
+          "id": "cs.saltmere.sound.003",
+          "lane": "sound",
+          "brief": "station door chime original"
+        },
+        {
+          "id": "cs.saltmere.sound.004",
+          "lane": "sound",
+          "brief": "station announcements nonspeech tones"
+        },
+        {
+          "id": "cs.saltmere.sound.005",
+          "lane": "sound",
+          "brief": "underpass footsteps"
+        },
+        {
+          "id": "cs.saltmere.sound.006",
+          "lane": "sound",
+          "brief": "bicycle locker latch"
+        },
+        {
+          "id": "cs.saltmere.sound.007",
+          "lane": "sound",
+          "brief": "parking structure ambience"
+        },
+        {
+          "id": "cs.saltmere.sound.008",
+          "lane": "sound",
+          "brief": "marsh reeds wind"
+        },
+        {
+          "id": "cs.saltmere.sound.009",
+          "lane": "sound",
+          "brief": "marsh birds"
+        },
+        {
+          "id": "cs.saltmere.sound.010",
+          "lane": "sound",
+          "brief": "neighborhood laundromat loop"
+        },
+        {
+          "id": "cs.saltmere.sound.011",
+          "lane": "sound",
+          "brief": "strip retail delivery cart"
+        },
+        {
+          "id": "cs.saltmere.sound.012",
+          "lane": "sound",
+          "brief": "boardwalk footsteps"
+        },
+        {
+          "id": "cs.saltmere.culture.001",
+          "lane": "culture",
+          "brief": "fictional regional commuter operator signs"
+        },
+        {
+          "id": "cs.saltmere.culture.002",
+          "lane": "culture",
+          "brief": "station destination graphics"
+        },
+        {
+          "id": "cs.saltmere.culture.003",
+          "lane": "culture",
+          "brief": "neighborhood grocer branding"
+        },
+        {
+          "id": "cs.saltmere.culture.004",
+          "lane": "culture",
+          "brief": "marsh interpretive displays"
+        },
+        {
+          "id": "cs.saltmere.culture.005",
+          "lane": "culture",
+          "brief": "clinic identity"
+        },
+        {
+          "id": "cs.saltmere.culture.006",
+          "lane": "culture",
+          "brief": "commuter community events poster"
+        },
+        {
+          "id": "cs.saltmere.characters.001",
+          "lane": "characters",
+          "brief": "station attendant"
+        },
+        {
+          "id": "cs.saltmere.characters.002",
+          "lane": "characters",
+          "brief": "commuter"
+        },
+        {
+          "id": "cs.saltmere.characters.003",
+          "lane": "characters",
+          "brief": "grocery clerk"
+        },
+        {
+          "id": "cs.saltmere.characters.004",
+          "lane": "characters",
+          "brief": "neighborhood technician"
+        },
+        {
+          "id": "cs.saltmere.characters.005",
+          "lane": "characters",
+          "brief": "marsh volunteer"
+        },
+        {
+          "id": "cs.saltmere.characters.006",
+          "lane": "characters",
+          "brief": "clinic receptionist"
+        },
+        {
+          "id": "cs.saltmere.characters.007",
+          "lane": "characters",
+          "brief": "light-industry worker"
+        },
+        {
+          "id": "cs.saltmere.characters.008",
+          "lane": "characters",
+          "brief": "cyclist"
+        }
+      ]
+    },
+    {
+      "place": "delta-junction",
+      "gate": "G4+",
+      "purpose": "River freight, industrial utilities and truck services",
+      "status": "requisition-only",
+      "items": [
+        {
+          "id": "cs.delta-junction.architecture.001",
+          "lane": "architecture",
+          "brief": "tank farm containment wall"
+        },
+        {
+          "id": "cs.delta-junction.architecture.002",
+          "lane": "architecture",
+          "brief": "pipe rack support bay"
+        },
+        {
+          "id": "cs.delta-junction.architecture.003",
+          "lane": "architecture",
+          "brief": "pump shelter frame"
+        },
+        {
+          "id": "cs.delta-junction.architecture.004",
+          "lane": "architecture",
+          "brief": "process building facade"
+        },
+        {
+          "id": "cs.delta-junction.architecture.005",
+          "lane": "architecture",
+          "brief": "river quay wall"
+        },
+        {
+          "id": "cs.delta-junction.architecture.006",
+          "lane": "architecture",
+          "brief": "freight terminal canopy"
+        },
+        {
+          "id": "cs.delta-junction.architecture.007",
+          "lane": "architecture",
+          "brief": "truck service bay"
+        },
+        {
+          "id": "cs.delta-junction.architecture.008",
+          "lane": "architecture",
+          "brief": "utility control room envelope"
+        },
+        {
+          "id": "cs.delta-junction.architecture.009",
+          "lane": "architecture",
+          "brief": "floodwall module"
+        },
+        {
+          "id": "cs.delta-junction.architecture.010",
+          "lane": "architecture",
+          "brief": "industrial stair module"
+        },
+        {
+          "id": "cs.delta-junction.architecture.011",
+          "lane": "architecture",
+          "brief": "maintenance platform"
+        },
+        {
+          "id": "cs.delta-junction.architecture.012",
+          "lane": "architecture",
+          "brief": "truck stop frontage"
+        },
+        {
+          "id": "cs.delta-junction.buildings.001",
+          "lane": "buildings",
+          "brief": "river freight depot"
+        },
+        {
+          "id": "cs.delta-junction.buildings.002",
+          "lane": "buildings",
+          "brief": "process plant support building"
+        },
+        {
+          "id": "cs.delta-junction.buildings.003",
+          "lane": "buildings",
+          "brief": "maintenance workshop"
+        },
+        {
+          "id": "cs.delta-junction.buildings.004",
+          "lane": "buildings",
+          "brief": "truck service center"
+        },
+        {
+          "id": "cs.delta-junction.buildings.005",
+          "lane": "buildings",
+          "brief": "industrial utility office"
+        },
+        {
+          "id": "cs.delta-junction.buildings.006",
+          "lane": "buildings",
+          "brief": "riverside warehouse"
+        },
+        {
+          "id": "cs.delta-junction.interiors.001",
+          "lane": "interiors",
+          "brief": "freight dispatch room"
+        },
+        {
+          "id": "cs.delta-junction.interiors.002",
+          "lane": "interiors",
+          "brief": "process control room fictional"
+        },
+        {
+          "id": "cs.delta-junction.interiors.003",
+          "lane": "interiors",
+          "brief": "maintenance tool room"
+        },
+        {
+          "id": "cs.delta-junction.interiors.004",
+          "lane": "interiors",
+          "brief": "truck service counter"
+        },
+        {
+          "id": "cs.delta-junction.interiors.005",
+          "lane": "interiors",
+          "brief": "driver rest room"
+        },
+        {
+          "id": "cs.delta-junction.interiors.006",
+          "lane": "interiors",
+          "brief": "utility operations office"
+        },
+        {
+          "id": "cs.delta-junction.props.001",
+          "lane": "props",
+          "brief": "industrial pipe flange"
+        },
+        {
+          "id": "cs.delta-junction.props.002",
+          "lane": "props",
+          "brief": "pipe expansion joint"
+        },
+        {
+          "id": "cs.delta-junction.props.003",
+          "lane": "props",
+          "brief": "pipe saddle support"
+        },
+        {
+          "id": "cs.delta-junction.props.004",
+          "lane": "props",
+          "brief": "large valve exterior"
+        },
+        {
+          "id": "cs.delta-junction.props.005",
+          "lane": "props",
+          "brief": "industrial pump casing"
+        },
+        {
+          "id": "cs.delta-junction.props.006",
+          "lane": "props",
+          "brief": "pressure gauge housing"
+        },
+        {
+          "id": "cs.delta-junction.props.007",
+          "lane": "props",
+          "brief": "tank access hatch"
+        },
+        {
+          "id": "cs.delta-junction.props.008",
+          "lane": "props",
+          "brief": "containment drain cover"
+        },
+        {
+          "id": "cs.delta-junction.props.009",
+          "lane": "props",
+          "brief": "spill response cabinet"
+        },
+        {
+          "id": "cs.delta-junction.props.010",
+          "lane": "props",
+          "brief": "truck wheel restraint"
+        },
+        {
+          "id": "cs.delta-junction.props.011",
+          "lane": "props",
+          "brief": "freight trailer stand"
+        },
+        {
+          "id": "cs.delta-junction.props.012",
+          "lane": "props",
+          "brief": "truck wash nozzle housing"
+        },
+        {
+          "id": "cs.delta-junction.props.013",
+          "lane": "props",
+          "brief": "driver locker"
+        },
+        {
+          "id": "cs.delta-junction.props.014",
+          "lane": "props",
+          "brief": "truck stop coffee urn"
+        },
+        {
+          "id": "cs.delta-junction.props.015",
+          "lane": "props",
+          "brief": "industrial control cabinet exterior"
+        },
+        {
+          "id": "cs.delta-junction.props.016",
+          "lane": "props",
+          "brief": "river dock ladder"
+        },
+        {
+          "id": "cs.delta-junction.props.017",
+          "lane": "props",
+          "brief": "industrial junction pedestal"
+        },
+        {
+          "id": "cs.delta-junction.props.018",
+          "lane": "props",
+          "brief": "service gantry ladder cage"
+        },
+        {
+          "id": "cs.delta-junction.props.019",
+          "lane": "props",
+          "brief": "industrial hose coupling rack"
+        },
+        {
+          "id": "cs.delta-junction.props.020",
+          "lane": "props",
+          "brief": "utility inspection trolley"
+        },
+        {
+          "id": "cs.delta-junction.materials.001",
+          "lane": "materials",
+          "brief": "weathered tank exterior paint"
+        },
+        {
+          "id": "cs.delta-junction.materials.002",
+          "lane": "materials",
+          "brief": "river delta silt"
+        },
+        {
+          "id": "cs.delta-junction.materials.003",
+          "lane": "materials",
+          "brief": "industrial refractory brick"
+        },
+        {
+          "id": "cs.delta-junction.materials.004",
+          "lane": "materials",
+          "brief": "process yard gravel"
+        },
+        {
+          "id": "cs.delta-junction.materials.005",
+          "lane": "materials",
+          "brief": "painted pipe steel"
+        },
+        {
+          "id": "cs.delta-junction.materials.006",
+          "lane": "materials",
+          "brief": "containment wall concrete"
+        },
+        {
+          "id": "cs.delta-junction.sound.001",
+          "lane": "sound",
+          "brief": "river freight ambience"
+        },
+        {
+          "id": "cs.delta-junction.sound.002",
+          "lane": "sound",
+          "brief": "industrial pump loop"
+        },
+        {
+          "id": "cs.delta-junction.sound.003",
+          "lane": "sound",
+          "brief": "distant process ventilation"
+        },
+        {
+          "id": "cs.delta-junction.sound.004",
+          "lane": "sound",
+          "brief": "rain on tank exterior"
+        },
+        {
+          "id": "cs.delta-junction.sound.005",
+          "lane": "sound",
+          "brief": "truck service garage tone"
+        },
+        {
+          "id": "cs.delta-junction.sound.006",
+          "lane": "sound",
+          "brief": "air hose coupling release"
+        },
+        {
+          "id": "cs.delta-junction.sound.007",
+          "lane": "sound",
+          "brief": "metal maintenance stair steps"
+        },
+        {
+          "id": "cs.delta-junction.sound.008",
+          "lane": "sound",
+          "brief": "river quay water"
+        },
+        {
+          "id": "cs.delta-junction.sound.009",
+          "lane": "sound",
+          "brief": "truck stop room tone"
+        },
+        {
+          "id": "cs.delta-junction.sound.010",
+          "lane": "sound",
+          "brief": "dispatch office tone"
+        },
+        {
+          "id": "cs.delta-junction.sound.011",
+          "lane": "sound",
+          "brief": "utility cabinet latch"
+        },
+        {
+          "id": "cs.delta-junction.sound.012",
+          "lane": "sound",
+          "brief": "freight gate motor"
+        },
+        {
+          "id": "cs.delta-junction.culture.001",
+          "lane": "culture",
+          "brief": "fictional river freight identity"
+        },
+        {
+          "id": "cs.delta-junction.culture.002",
+          "lane": "culture",
+          "brief": "process plant generic safety markings"
+        },
+        {
+          "id": "cs.delta-junction.culture.003",
+          "lane": "culture",
+          "brief": "truck service brand"
+        },
+        {
+          "id": "cs.delta-junction.culture.004",
+          "lane": "culture",
+          "brief": "utility operator wayfinding"
+        },
+        {
+          "id": "cs.delta-junction.culture.005",
+          "lane": "culture",
+          "brief": "driver rest stop graphic kit"
+        },
+        {
+          "id": "cs.delta-junction.culture.006",
+          "lane": "culture",
+          "brief": "regional freight route signage"
+        },
+        {
+          "id": "cs.delta-junction.characters.001",
+          "lane": "characters",
+          "brief": "freight dispatcher"
+        },
+        {
+          "id": "cs.delta-junction.characters.002",
+          "lane": "characters",
+          "brief": "industrial maintenance technician"
+        },
+        {
+          "id": "cs.delta-junction.characters.003",
+          "lane": "characters",
+          "brief": "process operator"
+        },
+        {
+          "id": "cs.delta-junction.characters.004",
+          "lane": "characters",
+          "brief": "truck driver"
+        },
+        {
+          "id": "cs.delta-junction.characters.005",
+          "lane": "characters",
+          "brief": "truck service mechanic"
+        },
+        {
+          "id": "cs.delta-junction.characters.006",
+          "lane": "characters",
+          "brief": "utility inspector"
+        },
+        {
+          "id": "cs.delta-junction.characters.007",
+          "lane": "characters",
+          "brief": "river dock worker"
+        },
+        {
+          "id": "cs.delta-junction.characters.008",
+          "lane": "characters",
+          "brief": "truck stop clerk"
+        }
+      ]
+    }
+  ],
+  "corridors": [
+    {
+      "id": "cs-link-01",
+      "a": "morrow-bay",
+      "b": "ironhaven",
+      "type": "bay-crossing",
+      "concept_modes": [
+        "road",
+        "rail",
+        "ferry"
+      ],
+      "gate": "G3",
+      "status": "survey-required",
+      "items": [
+        {
+          "id": "cs.link-01.kit.001",
+          "lane": "corridor",
+          "brief": "bridge approach deck"
+        },
+        {
+          "id": "cs.link-01.kit.002",
+          "lane": "corridor",
+          "brief": "deck expansion joint"
+        },
+        {
+          "id": "cs.link-01.kit.003",
+          "lane": "corridor",
+          "brief": "marine foundation and pier family"
+        },
+        {
+          "id": "cs.link-01.kit.004",
+          "lane": "corridor",
+          "brief": "span structural kit after span survey"
+        },
+        {
+          "id": "cs.link-01.kit.005",
+          "lane": "corridor",
+          "brief": "vehicle barrier"
+        },
+        {
+          "id": "cs.link-01.kit.006",
+          "lane": "corridor",
+          "brief": "inspection access recess"
+        },
+        {
+          "id": "cs.link-01.kit.007",
+          "lane": "corridor",
+          "brief": "regional sign gantry"
+        },
+        {
+          "id": "cs.link-01.kit.008",
+          "lane": "corridor",
+          "brief": "shoreline abutment"
+        },
+        {
+          "id": "cs.link-01.kit.009",
+          "lane": "corridor",
+          "brief": "distant city silhouette proxy"
+        },
+        {
+          "id": "cs.link-01.kit.010",
+          "lane": "corridor",
+          "brief": "marine fog boundary"
+        }
+      ]
+    },
+    {
+      "id": "cs-link-02",
+      "a": "morrow-bay",
+      "b": "redwood-heights",
+      "type": "north-bridge",
+      "concept_modes": [
+        "road",
+        "ferry"
+      ],
+      "gate": "G3+",
+      "status": "survey-required",
+      "items": [
+        {
+          "id": "cs.link-02.kit.001",
+          "lane": "corridor",
+          "brief": "coastal approach ramp"
+        },
+        {
+          "id": "cs.link-02.kit.002",
+          "lane": "corridor",
+          "brief": "wooded-side retaining wall"
+        },
+        {
+          "id": "cs.link-02.kit.003",
+          "lane": "corridor",
+          "brief": "bridge structural bay"
+        },
+        {
+          "id": "cs.link-02.kit.004",
+          "lane": "corridor",
+          "brief": "viewpoint pullout"
+        },
+        {
+          "id": "cs.link-02.kit.005",
+          "lane": "corridor",
+          "brief": "bridge drainage"
+        },
+        {
+          "id": "cs.link-02.kit.006",
+          "lane": "corridor",
+          "brief": "coastal wind break"
+        },
+        {
+          "id": "cs.link-02.kit.007",
+          "lane": "corridor",
+          "brief": "trail connector"
+        },
+        {
+          "id": "cs.link-02.kit.008",
+          "lane": "corridor",
+          "brief": "shoreline pier"
+        },
+        {
+          "id": "cs.link-02.kit.009",
+          "lane": "corridor",
+          "brief": "distant wooded ridge proxy"
+        },
+        {
+          "id": "cs.link-02.kit.010",
+          "lane": "corridor",
+          "brief": "road lighting mount"
+        }
+      ]
+    },
+    {
+      "id": "cs-link-03",
+      "a": "morrow-bay",
+      "b": "saltmere",
+      "type": "peninsula",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "gate": "G3+",
+      "status": "survey-required",
+      "items": [
+        {
+          "id": "cs.link-03.kit.001",
+          "lane": "corridor",
+          "brief": "regional arterial deck"
+        },
+        {
+          "id": "cs.link-03.kit.002",
+          "lane": "corridor",
+          "brief": "grade-separated junction"
+        },
+        {
+          "id": "cs.link-03.kit.003",
+          "lane": "corridor",
+          "brief": "rail embankment"
+        },
+        {
+          "id": "cs.link-03.kit.004",
+          "lane": "corridor",
+          "brief": "commuter platform connector"
+        },
+        {
+          "id": "cs.link-03.kit.005",
+          "lane": "corridor",
+          "brief": "noise barrier"
+        },
+        {
+          "id": "cs.link-03.kit.006",
+          "lane": "corridor",
+          "brief": "stormwater culvert"
+        },
+        {
+          "id": "cs.link-03.kit.007",
+          "lane": "corridor",
+          "brief": "road shoulder"
+        },
+        {
+          "id": "cs.link-03.kit.008",
+          "lane": "corridor",
+          "brief": "directional sign mount"
+        },
+        {
+          "id": "cs.link-03.kit.009",
+          "lane": "corridor",
+          "brief": "utility corridor crossing"
+        },
+        {
+          "id": "cs.link-03.kit.010",
+          "lane": "corridor",
+          "brief": "marsh edge proxy"
+        }
+      ]
+    },
+    {
+      "id": "cs-link-04",
+      "a": "saltmere",
+      "b": "silica-valley",
+      "type": "peninsula",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "gate": "G3+",
+      "status": "survey-required",
+      "items": [
+        {
+          "id": "cs.link-04.kit.001",
+          "lane": "corridor",
+          "brief": "regional arterial deck"
+        },
+        {
+          "id": "cs.link-04.kit.002",
+          "lane": "corridor",
+          "brief": "grade-separated junction"
+        },
+        {
+          "id": "cs.link-04.kit.003",
+          "lane": "corridor",
+          "brief": "rail embankment"
+        },
+        {
+          "id": "cs.link-04.kit.004",
+          "lane": "corridor",
+          "brief": "commuter platform connector"
+        },
+        {
+          "id": "cs.link-04.kit.005",
+          "lane": "corridor",
+          "brief": "noise barrier"
+        },
+        {
+          "id": "cs.link-04.kit.006",
+          "lane": "corridor",
+          "brief": "stormwater culvert"
+        },
+        {
+          "id": "cs.link-04.kit.007",
+          "lane": "corridor",
+          "brief": "road shoulder"
+        },
+        {
+          "id": "cs.link-04.kit.008",
+          "lane": "corridor",
+          "brief": "directional sign mount"
+        },
+        {
+          "id": "cs.link-04.kit.009",
+          "lane": "corridor",
+          "brief": "utility corridor crossing"
+        },
+        {
+          "id": "cs.link-04.kit.010",
+          "lane": "corridor",
+          "brief": "marsh edge proxy"
+        }
+      ]
+    },
+    {
+      "id": "cs-link-05",
+      "a": "ironhaven",
+      "b": "ashford",
+      "type": "east-shore",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "gate": "G3+",
+      "status": "survey-required",
+      "items": [
+        {
+          "id": "cs.link-05.kit.001",
+          "lane": "corridor",
+          "brief": "freight arterial junction"
+        },
+        {
+          "id": "cs.link-05.kit.002",
+          "lane": "corridor",
+          "brief": "rail corridor retaining structure"
+        },
+        {
+          "id": "cs.link-05.kit.003",
+          "lane": "corridor",
+          "brief": "industrial overpass"
+        },
+        {
+          "id": "cs.link-05.kit.004",
+          "lane": "corridor",
+          "brief": "freight crossing envelope"
+        },
+        {
+          "id": "cs.link-05.kit.005",
+          "lane": "corridor",
+          "brief": "roadside utility rack"
+        },
+        {
+          "id": "cs.link-05.kit.006",
+          "lane": "corridor",
+          "brief": "drainage channel"
+        },
+        {
+          "id": "cs.link-05.kit.007",
+          "lane": "corridor",
+          "brief": "noise wall"
+        },
+        {
+          "id": "cs.link-05.kit.008",
+          "lane": "corridor",
+          "brief": "shore retaining edge"
+        },
+        {
+          "id": "cs.link-05.kit.009",
+          "lane": "corridor",
+          "brief": "wayfinding mount"
+        },
+        {
+          "id": "cs.link-05.kit.010",
+          "lane": "corridor",
+          "brief": "industrial skyline proxy"
+        }
+      ]
+    },
+    {
+      "id": "cs-link-06",
+      "a": "ironhaven",
+      "b": "silica-valley",
+      "type": "east-shore",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "gate": "G3+",
+      "status": "survey-required",
+      "items": [
+        {
+          "id": "cs.link-06.kit.001",
+          "lane": "corridor",
+          "brief": "freight arterial junction"
+        },
+        {
+          "id": "cs.link-06.kit.002",
+          "lane": "corridor",
+          "brief": "rail corridor retaining structure"
+        },
+        {
+          "id": "cs.link-06.kit.003",
+          "lane": "corridor",
+          "brief": "industrial overpass"
+        },
+        {
+          "id": "cs.link-06.kit.004",
+          "lane": "corridor",
+          "brief": "freight crossing envelope"
+        },
+        {
+          "id": "cs.link-06.kit.005",
+          "lane": "corridor",
+          "brief": "roadside utility rack"
+        },
+        {
+          "id": "cs.link-06.kit.006",
+          "lane": "corridor",
+          "brief": "drainage channel"
+        },
+        {
+          "id": "cs.link-06.kit.007",
+          "lane": "corridor",
+          "brief": "noise wall"
+        },
+        {
+          "id": "cs.link-06.kit.008",
+          "lane": "corridor",
+          "brief": "shore retaining edge"
+        },
+        {
+          "id": "cs.link-06.kit.009",
+          "lane": "corridor",
+          "brief": "wayfinding mount"
+        },
+        {
+          "id": "cs.link-06.kit.010",
+          "lane": "corridor",
+          "brief": "industrial skyline proxy"
+        }
+      ]
+    },
+    {
+      "id": "cs-link-07",
+      "a": "ashford",
+      "b": "delta-junction",
+      "type": "inland-corridor",
+      "concept_modes": [
+        "road",
+        "rail"
+      ],
+      "gate": "G3+",
+      "status": "survey-required",
+      "items": [
+        {
+          "id": "cs.link-07.kit.001",
+          "lane": "corridor",
+          "brief": "river approach road"
+        },
+        {
+          "id": "cs.link-07.kit.002",
+          "lane": "corridor",
+          "brief": "rail grade crossing envelope"
+        },
+        {
+          "id": "cs.link-07.kit.003",
+          "lane": "corridor",
+          "brief": "floodwall connector"
+        },
+        {
+          "id": "cs.link-07.kit.004",
+          "lane": "corridor",
+          "brief": "river embankment"
+        },
+        {
+          "id": "cs.link-07.kit.005",
+          "lane": "corridor",
+          "brief": "drainage structure"
+        },
+        {
+          "id": "cs.link-07.kit.006",
+          "lane": "corridor",
+          "brief": "freight junction"
+        },
+        {
+          "id": "cs.link-07.kit.007",
+          "lane": "corridor",
+          "brief": "utility access route"
+        },
+        {
+          "id": "cs.link-07.kit.008",
+          "lane": "corridor",
+          "brief": "roadside barrier"
+        },
+        {
+          "id": "cs.link-07.kit.009",
+          "lane": "corridor",
+          "brief": "directional sign mount"
+        },
+        {
+          "id": "cs.link-07.kit.010",
+          "lane": "corridor",
+          "brief": "inland ridge proxy"
+        }
+      ]
+    },
+    {
+      "id": "cs-link-08",
+      "a": "ironhaven",
+      "b": "delta-junction",
+      "type": "freight-corridor",
+      "concept_modes": [
+        "road"
+      ],
+      "gate": "G3+",
+      "status": "survey-required",
+      "items": [
+        {
+          "id": "cs.link-08.kit.001",
+          "lane": "corridor",
+          "brief": "truck arterial module"
+        },
+        {
+          "id": "cs.link-08.kit.002",
+          "lane": "corridor",
+          "brief": "truck turning junction"
+        },
+        {
+          "id": "cs.link-08.kit.003",
+          "lane": "corridor",
+          "brief": "freight gate approach"
+        },
+        {
+          "id": "cs.link-08.kit.004",
+          "lane": "corridor",
+          "brief": "bridge inspection recess"
+        },
+        {
+          "id": "cs.link-08.kit.005",
+          "lane": "corridor",
+          "brief": "utility crossing"
+        },
+        {
+          "id": "cs.link-08.kit.006",
+          "lane": "corridor",
+          "brief": "road drainage"
+        },
+        {
+          "id": "cs.link-08.kit.007",
+          "lane": "corridor",
+          "brief": "lay-by service area"
+        },
+        {
+          "id": "cs.link-08.kit.008",
+          "lane": "corridor",
+          "brief": "barrier transition"
+        },
+        {
+          "id": "cs.link-08.kit.009",
+          "lane": "corridor",
+          "brief": "regional sign support"
+        },
+        {
+          "id": "cs.link-08.kit.010",
+          "lane": "corridor",
+          "brief": "distant industrial proxy"
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "id": "cs.shared.terrain-water.001",
+      "lane": "terrain-water",
+      "brief": "bay shoreline riprap"
+    },
+    {
+      "id": "cs.shared.terrain-water.002",
+      "lane": "terrain-water",
+      "brief": "seawall cap"
+    },
+    {
+      "id": "cs.shared.terrain-water.003",
+      "lane": "terrain-water",
+      "brief": "tidal marsh bank"
+    },
+    {
+      "id": "cs.shared.terrain-water.004",
+      "lane": "terrain-water",
+      "brief": "tidal mudflat surface"
+    },
+    {
+      "id": "cs.shared.terrain-water.005",
+      "lane": "terrain-water",
+      "brief": "riverbank erosion control"
+    },
+    {
+      "id": "cs.shared.terrain-water.006",
+      "lane": "terrain-water",
+      "brief": "wooded slope terrain seam"
+    },
+    {
+      "id": "cs.shared.terrain-water.007",
+      "lane": "terrain-water",
+      "brief": "inland rocky slope"
+    },
+    {
+      "id": "cs.shared.terrain-water.008",
+      "lane": "terrain-water",
+      "brief": "coastal bluff edge"
+    },
+    {
+      "id": "cs.shared.terrain-water.009",
+      "lane": "terrain-water",
+      "brief": "estuary sandbar"
+    },
+    {
+      "id": "cs.shared.terrain-water.010",
+      "lane": "terrain-water",
+      "brief": "drainage creek bed"
+    },
+    {
+      "id": "cs.shared.terrain-water.011",
+      "lane": "terrain-water",
+      "brief": "water foam edge decal"
+    },
+    {
+      "id": "cs.shared.terrain-water.012",
+      "lane": "terrain-water",
+      "brief": "shoreline wetness masks"
+    },
+    {
+      "id": "cs.shared.terrain-water.013",
+      "lane": "terrain-water",
+      "brief": "regional heightfield seam study"
+    },
+    {
+      "id": "cs.shared.terrain-water.014",
+      "lane": "terrain-water",
+      "brief": "bridge water reflection proxy"
+    },
+    {
+      "id": "cs.shared.terrain-water.015",
+      "lane": "terrain-water",
+      "brief": "port waterline marker"
+    },
+    {
+      "id": "cs.shared.terrain-water.016",
+      "lane": "terrain-water",
+      "brief": "hillslope rock outcrop"
+    },
+    {
+      "id": "cs.shared.terrain-water.017",
+      "lane": "terrain-water",
+      "brief": "coastal retaining stone"
+    },
+    {
+      "id": "cs.shared.terrain-water.018",
+      "lane": "terrain-water",
+      "brief": "marsh boardwalk foundation"
+    },
+    {
+      "id": "cs.shared.terrain-water.019",
+      "lane": "terrain-water",
+      "brief": "river floodwall cap"
+    },
+    {
+      "id": "cs.shared.terrain-water.020",
+      "lane": "terrain-water",
+      "brief": "distant landscape silhouette"
+    },
+    {
+      "id": "cs.shared.vegetation.001",
+      "lane": "vegetation",
+      "brief": "coastal redwood"
+    },
+    {
+      "id": "cs.shared.vegetation.002",
+      "lane": "vegetation",
+      "brief": "Douglas fir"
+    },
+    {
+      "id": "cs.shared.vegetation.003",
+      "lane": "vegetation",
+      "brief": "coast live oak"
+    },
+    {
+      "id": "cs.shared.vegetation.004",
+      "lane": "vegetation",
+      "brief": "Monterey cypress"
+    },
+    {
+      "id": "cs.shared.vegetation.005",
+      "lane": "vegetation",
+      "brief": "California bay laurel"
+    },
+    {
+      "id": "cs.shared.vegetation.006",
+      "lane": "vegetation",
+      "brief": "madrone"
+    },
+    {
+      "id": "cs.shared.vegetation.007",
+      "lane": "vegetation",
+      "brief": "alder"
+    },
+    {
+      "id": "cs.shared.vegetation.008",
+      "lane": "vegetation",
+      "brief": "willow"
+    },
+    {
+      "id": "cs.shared.vegetation.009",
+      "lane": "vegetation",
+      "brief": "coastal sage"
+    },
+    {
+      "id": "cs.shared.vegetation.010",
+      "lane": "vegetation",
+      "brief": "manzanita"
+    },
+    {
+      "id": "cs.shared.vegetation.011",
+      "lane": "vegetation",
+      "brief": "sword fern"
+    },
+    {
+      "id": "cs.shared.vegetation.012",
+      "lane": "vegetation",
+      "brief": "bracken fern"
+    },
+    {
+      "id": "cs.shared.vegetation.013",
+      "lane": "vegetation",
+      "brief": "bunchgrass"
+    },
+    {
+      "id": "cs.shared.vegetation.014",
+      "lane": "vegetation",
+      "brief": "dune grass"
+    },
+    {
+      "id": "cs.shared.vegetation.015",
+      "lane": "vegetation",
+      "brief": "tidal pickleweed"
+    },
+    {
+      "id": "cs.shared.vegetation.016",
+      "lane": "vegetation",
+      "brief": "bulrush"
+    },
+    {
+      "id": "cs.shared.vegetation.017",
+      "lane": "vegetation",
+      "brief": "saltgrass"
+    },
+    {
+      "id": "cs.shared.vegetation.018",
+      "lane": "vegetation",
+      "brief": "riparian shrub"
+    },
+    {
+      "id": "cs.shared.vegetation.019",
+      "lane": "vegetation",
+      "brief": "ornamental street tree"
+    },
+    {
+      "id": "cs.shared.vegetation.020",
+      "lane": "vegetation",
+      "brief": "deadwood snag"
+    },
+    {
+      "id": "cs.shared.transport.001",
+      "lane": "transport",
+      "brief": "regional road barrier transition"
+    },
+    {
+      "id": "cs.shared.transport.002",
+      "lane": "transport",
+      "brief": "rail platform edge"
+    },
+    {
+      "id": "cs.shared.transport.003",
+      "lane": "transport",
+      "brief": "rail signal housing"
+    },
+    {
+      "id": "cs.shared.transport.004",
+      "lane": "transport",
+      "brief": "crossing gate geometry"
+    },
+    {
+      "id": "cs.shared.transport.005",
+      "lane": "transport",
+      "brief": "rail catenary mast"
+    },
+    {
+      "id": "cs.shared.transport.006",
+      "lane": "transport",
+      "brief": "rail track ballast transition"
+    },
+    {
+      "id": "cs.shared.transport.007",
+      "lane": "transport",
+      "brief": "ferry gangway interface"
+    },
+    {
+      "id": "cs.shared.transport.008",
+      "lane": "transport",
+      "brief": "ferry terminal shelter"
+    },
+    {
+      "id": "cs.shared.transport.009",
+      "lane": "transport",
+      "brief": "ferry mooring hardware"
+    },
+    {
+      "id": "cs.shared.transport.010",
+      "lane": "transport",
+      "brief": "bus interchange shelter"
+    },
+    {
+      "id": "cs.shared.transport.011",
+      "lane": "transport",
+      "brief": "regional bus stop pole"
+    },
+    {
+      "id": "cs.shared.transport.012",
+      "lane": "transport",
+      "brief": "road sign gantry"
+    },
+    {
+      "id": "cs.shared.transport.013",
+      "lane": "transport",
+      "brief": "variable message sign housing"
+    },
+    {
+      "id": "cs.shared.transport.014",
+      "lane": "transport",
+      "brief": "road maintenance truck candidate"
+    },
+    {
+      "id": "cs.shared.transport.015",
+      "lane": "transport",
+      "brief": "commuter rail car exterior brief"
+    },
+    {
+      "id": "cs.shared.transport.016",
+      "lane": "transport",
+      "brief": "ferry vessel exterior brief"
+    },
+    {
+      "id": "cs.shared.transport.017",
+      "lane": "transport",
+      "brief": "freight tractor exterior brief"
+    },
+    {
+      "id": "cs.shared.transport.018",
+      "lane": "transport",
+      "brief": "intermodal trailer exterior brief"
+    },
+    {
+      "id": "cs.shared.transport.019",
+      "lane": "transport",
+      "brief": "municipal service van exterior brief"
+    },
+    {
+      "id": "cs.shared.transport.020",
+      "lane": "transport",
+      "brief": "emergency service vehicle exterior brief"
+    },
+    {
+      "id": "cs.shared.civic.001",
+      "lane": "civic",
+      "brief": "fictional regional route shield"
+    },
+    {
+      "id": "cs.shared.civic.002",
+      "lane": "civic",
+      "brief": "city welcome sign family"
+    },
+    {
+      "id": "cs.shared.civic.003",
+      "lane": "civic",
+      "brief": "regional transit map graphic"
+    },
+    {
+      "id": "cs.shared.civic.004",
+      "lane": "civic",
+      "brief": "municipal address system"
+    },
+    {
+      "id": "cs.shared.civic.005",
+      "lane": "civic",
+      "brief": "civic notice display"
+    },
+    {
+      "id": "cs.shared.civic.006",
+      "lane": "civic",
+      "brief": "accessible wayfinding system"
+    },
+    {
+      "id": "cs.shared.civic.007",
+      "lane": "civic",
+      "brief": "district street sign family"
+    },
+    {
+      "id": "cs.shared.civic.008",
+      "lane": "civic",
+      "brief": "utility cover identity set"
+    },
+    {
+      "id": "cs.shared.civic.009",
+      "lane": "civic",
+      "brief": "emergency services signage"
+    },
+    {
+      "id": "cs.shared.civic.010",
+      "lane": "civic",
+      "brief": "public library identity"
+    },
+    {
+      "id": "cs.shared.civic.011",
+      "lane": "civic",
+      "brief": "community center identity"
+    },
+    {
+      "id": "cs.shared.civic.012",
+      "lane": "civic",
+      "brief": "public park signage"
+    },
+    {
+      "id": "cs.shared.civic.013",
+      "lane": "civic",
+      "brief": "regional service directory"
+    },
+    {
+      "id": "cs.shared.civic.014",
+      "lane": "civic",
+      "brief": "original currency-neutral ticket graphics"
+    },
+    {
+      "id": "cs.shared.civic.015",
+      "lane": "civic",
+      "brief": "freight label system"
+    },
+    {
+      "id": "cs.shared.civic.016",
+      "lane": "civic",
+      "brief": "public sanitation marker"
+    },
+    {
+      "id": "cs.shared.civic.017",
+      "lane": "civic",
+      "brief": "public rest area signage"
+    },
+    {
+      "id": "cs.shared.civic.018",
+      "lane": "civic",
+      "brief": "ferry terminal boarding graphics"
+    },
+    {
+      "id": "cs.shared.civic.019",
+      "lane": "civic",
+      "brief": "campus direction signs"
+    },
+    {
+      "id": "cs.shared.civic.020",
+      "lane": "civic",
+      "brief": "regional radio station branding"
+    },
+    {
+      "id": "cs.shared.environment.001",
+      "lane": "environment",
+      "brief": "coastal fog study"
+    },
+    {
+      "id": "cs.shared.environment.002",
+      "lane": "environment",
+      "brief": "northern forest rain"
+    },
+    {
+      "id": "cs.shared.environment.003",
+      "lane": "environment",
+      "brief": "valley dry haze"
+    },
+    {
+      "id": "cs.shared.environment.004",
+      "lane": "environment",
+      "brief": "industrial river haze"
+    },
+    {
+      "id": "cs.shared.environment.005",
+      "lane": "environment",
+      "brief": "marsh dawn mist"
+    },
+    {
+      "id": "cs.shared.environment.006",
+      "lane": "environment",
+      "brief": "clear bay noon"
+    },
+    {
+      "id": "cs.shared.environment.007",
+      "lane": "environment",
+      "brief": "sea sunset"
+    },
+    {
+      "id": "cs.shared.environment.008",
+      "lane": "environment",
+      "brief": "rainy night corridor"
+    },
+    {
+      "id": "cs.shared.environment.009",
+      "lane": "environment",
+      "brief": "wooded ridge overcast"
+    },
+    {
+      "id": "cs.shared.environment.010",
+      "lane": "environment",
+      "brief": "distant city night silhouette"
+    },
+    {
+      "id": "cs.shared.environment.011",
+      "lane": "environment",
+      "brief": "wet road reflection study"
+    },
+    {
+      "id": "cs.shared.environment.012",
+      "lane": "environment",
+      "brief": "tide transition visual study"
+    },
+    {
+      "id": "cs.shared.audio.001",
+      "lane": "audio",
+      "brief": "bay wind"
+    },
+    {
+      "id": "cs.shared.audio.002",
+      "lane": "audio",
+      "brief": "ferry terminal room tone"
+    },
+    {
+      "id": "cs.shared.audio.003",
+      "lane": "audio",
+      "brief": "distant ferry engine"
+    },
+    {
+      "id": "cs.shared.audio.004",
+      "lane": "audio",
+      "brief": "bridge deck tire loop"
+    },
+    {
+      "id": "cs.shared.audio.005",
+      "lane": "audio",
+      "brief": "bridge wind loop"
+    },
+    {
+      "id": "cs.shared.audio.006",
+      "lane": "audio",
+      "brief": "commuter rail exterior pass"
+    },
+    {
+      "id": "cs.shared.audio.007",
+      "lane": "audio",
+      "brief": "regional highway distant"
+    },
+    {
+      "id": "cs.shared.audio.008",
+      "lane": "audio",
+      "brief": "rain on bridge steel"
+    },
+    {
+      "id": "cs.shared.audio.009",
+      "lane": "audio",
+      "brief": "wooded ridge wind"
+    },
+    {
+      "id": "cs.shared.audio.010",
+      "lane": "audio",
+      "brief": "marsh reed ambience"
+    },
+    {
+      "id": "cs.shared.audio.011",
+      "lane": "audio",
+      "brief": "river channel water"
+    },
+    {
+      "id": "cs.shared.audio.012",
+      "lane": "audio",
+      "brief": "freight corridor ambience"
+    },
+    {
+      "id": "cs.shared.audio.013",
+      "lane": "audio",
+      "brief": "rural roadside tone"
+    },
+    {
+      "id": "cs.shared.audio.014",
+      "lane": "audio",
+      "brief": "city boundary ambience transition"
+    },
+    {
+      "id": "cs.shared.audio.015",
+      "lane": "audio",
+      "brief": "coastal night ambience"
+    },
+    {
+      "id": "cs.shared.audio.016",
+      "lane": "audio",
+      "brief": "intercity vehicle cabin road tone"
+    },
+    {
+      "id": "cs.shared.audio.017",
+      "lane": "audio",
+      "brief": "coastal storm distant"
+    },
+    {
+      "id": "cs.shared.audio.018",
+      "lane": "audio",
+      "brief": "train station exterior ambience"
+    },
+    {
+      "id": "cs.shared.audio.019",
+      "lane": "audio",
+      "brief": "regional transport original chime"
+    },
+    {
+      "id": "cs.shared.audio.020",
+      "lane": "audio",
+      "brief": "regional radio original station ID"
+    }
+  ],
+  "northern_rainbelt": {
+    "status": "long-term concept only",
+    "gate": "after G5",
+    "briefs": [
+      "rainy river valley and evergreen landscape family study",
+      "mountain pass and winter road research",
+      "hydroelectric infrastructure reference brief",
+      "distinct northern port and urban typology studies"
+    ],
+    "dispatch": false
+  },
+  "return_contract": [
+    "work order ID",
+    "disposition: reuse/generated/quarantined/blocked",
+    "exact source and settings hashes",
+    "source rights and obligations",
+    "measured scale or explicit survey blocker",
+    "derivative hashes and budgets",
+    "native visual and performance acceptance evidence",
+    "no promotion without separate approval"
+  ]
+}

@@ -4,9 +4,11 @@ extends Node3D
 ## species, canopy variation, small shrubs and flower groups are seeded.
 const WorldPlan = preload("res://scripts/world_plan.gd")
 const HorizonFern = preload("res://scripts/horizon_fern_hero.gd")
+const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
 const SEED = 4201337
 const GRID_RADIUS = WorldPlan.GRID_RADIUS
 const CELL = 58.0
+const FLORA_BATCH_CELL = 116.0
 const PINE = "PINE"
 const GINKGO = "GINKGO"
 const PLUM = "PLUM"
@@ -18,6 +20,8 @@ var _meshes: Dictionary = {}
 var _materials: Dictionary = {}
 var _stats := {"street_trees": 0, "landmark_trees": 0, "shrubs": 0, "flowers": 0, "planter_pots": 0, "vegetation_instances": 0, "scanned_hero_ferns": 0}
 var _initialized := false
+# Native A/B only until GPU culling and draw submission tradeoff is measured.
+var spatial_batches := false
 var world_seed: int = 834726
 
 func set_world_seed(value: int) -> void:
@@ -28,6 +32,7 @@ func generate() -> void:
 	if _initialized:
 		return
 	_initialized = true
+	spatial_batches = spatial_batches or "--flora-spatial-batches" in OS.get_cmdline_user_args()
 	_rng.seed = int(SEED) ^ world_seed
 	_prepare_resources()
 	for ix in range(-GRID_RADIUS, GRID_RADIUS):
@@ -120,6 +125,9 @@ func _prepare_resources() -> void:
 
 func _push(mesh_kind: String, tint: String, at: Vector3, scale: Vector3, yaw: float = 0.0) -> void:
 	var key := mesh_kind + ":" + tint
+	if spatial_batches:
+		# Partition only the visual batch; RNG, geometry and collision stay put.
+		key += ":%d:%d" % [floori(at.x / FLORA_BATCH_CELL), floori(at.z / FLORA_BATCH_CELL)]
 	if not _batches.has(key):
 		_batches[key] = []
 	var poses: Array = _batches[key]
@@ -134,8 +142,9 @@ func _flush() -> void:
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
 		multimesh.mesh = _meshes[parts[0]]
 		multimesh.instance_count = poses.size()
-		for i in range(poses.size()):
-			multimesh.set_instance_transform(i, poses[i])
+		# Same layout as the streamed city batches; one bulk submission per
+		# mesh/material/cell instead of a rendering API call per plant part.
+		multimesh.buffer = RenderBatchOwner.pack_transforms(poses)
 		var node := MultiMeshInstance3D.new()
 		node.name = "Flora_%s" % key
 		node.multimesh = multimesh
