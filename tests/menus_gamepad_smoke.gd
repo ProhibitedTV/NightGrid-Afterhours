@@ -224,6 +224,83 @@ func _verify() -> void:
 	if (menu.call("get_buttons") as Dictionary)["new"].text != "NEW GAME":
 		_fail("Title must say NEW GAME, not New World or seed")
 		return
+	var title_buttons: Dictionary = menu.call("get_buttons")
+	if title_buttons.keys() != ["continue", "new", "settings", "controls", "quit"] or title_buttons["continue"].focus_mode != Control.FOCUS_NONE or menu.get("_first_focus") != title_buttons["new"]:
+		_fail("Fresh boot must have five clear rows and focus New Game when Continue is unavailable")
+		return
+	var title_gradient := menu.get_node_or_null("MenuRoot/TitleReadabilityGradient") as TextureRect
+	var title_panel := menu.find_child("MenuPanel", true, false) as PanelContainer
+	var title_wordmark := menu.find_child("TitleWordmark", true, false) as Label
+	if title_gradient == null or title_gradient.mouse_filter != Control.MOUSE_FILTER_IGNORE or title_wordmark == null or title_wordmark.text != "AFTERHOURS" or title_panel == null or (title_panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a > 0.01:
+		_fail("Cinematic title requires an input-transparent gradient, actual wordmark and unboxed panel")
+		return
+	var focus_style := title_buttons["new"].get_theme_stylebox("focus") as StyleBoxFlat
+	if focus_style.border_width_left != 3 or focus_style.border_width_right != 0:
+		_fail("Title focus must use the minimal neon rail")
+		return
+	# Reduced motion uses the exact same focus ownership with no tween.
+	menu.get("settings")["title_motion"] = false
+	menu.call("open_title")
+	title_buttons = menu.call("get_buttons")
+	if menu.find_child("TitleSignalInterference", true, false) != null:
+		_fail("Reduced motion must omit the entire interference effect")
+		return
+	var title_rule := menu.find_child("TitleRevealRule", true, false) as ColorRect
+	var new_rail := title_buttons["new"].get_node("TitleFocusRail") as ColorRect
+	menu.call("_title_focus_entered", title_buttons["new"])
+	if title_rule == null or title_rule.scale.x != 1.0 or not new_rail.visible or new_rail.scale.y != 1.0 or new_rail.has_meta("focus_tween"):
+		_fail("Reduced-motion title reveal and focus rail must remain static")
+		return
+	menu.call("_title_focus_exited", title_buttons["new"])
+	if new_rail.visible or new_rail.has_meta("focus_tween"):
+		_fail("Title focus exit must immediately clear the accent")
+		return
+	menu.get("settings")["title_motion"] = true
+	menu.call("open_title")
+	title_buttons = menu.call("get_buttons")
+	var signal_overlay := menu.find_child("TitleSignalInterference", true, false) as Control
+	if signal_overlay == null or signal_overlay.mouse_filter != Control.MOUSE_FILTER_IGNORE or not signal_overlay.clip_contents:
+		_fail("Interference must be a localized input-transparent overlay")
+		return
+	var signal_timer := signal_overlay.get_node("SignalTimer") as Timer
+	if not signal_timer.one_shot or signal_timer.is_stopped():
+		_fail("Title interference must use a sleeping one-shot timer")
+		return
+	menu.call("_pulse_title_interference", signal_overlay)
+	if signal_timer.wait_time != 37.0 or not signal_overlay.has_meta("signal_tween"):
+		_fail("Interference must schedule a bounded pulse and quiet interval")
+		return
+	menu.call("_clear_title_interference")
+	if not signal_timer.is_stopped() or (signal_overlay.get_node("SignalStrip0") as ColorRect).modulate.a != 0.0:
+		_fail("Leaving title must stop interference and hide its strips")
+		return
+	menu.call("_title_focus_entered", title_buttons["new"])
+	menu.call("_title_focus_exited", title_buttons["new"])
+	var settings_rail := title_buttons["settings"].get_node("TitleFocusRail") as ColorRect
+	menu.call("_title_focus_entered", title_buttons["settings"])
+	if not settings_rail.visible or not settings_rail.has_meta("focus_tween") or settings_rail.scale.y >= 1.0:
+		_fail("Animated title focus must start one bounded accent tween")
+		return
+	menu.call("_title_focus_exited", title_buttons["settings"])
+	if settings_rail.visible or settings_rail.has_meta("focus_tween"):
+		_fail("Changing focus must cancel the old rail tween")
+		return
+	menu.get("settings")["title_motion"] = saved_settings.get("title_motion", true)
+	menu.call("set_has_save", true)
+	menu.call("open_title")
+	title_buttons = menu.call("get_buttons")
+	if title_buttons["continue"].disabled or title_buttons.has("play") or menu.get("_first_focus") != title_buttons["continue"]:
+		_fail("Existing save must make Continue the primary boot action")
+		return
+	menu.call("set_has_save", false)
+	menu.call("open_pause")
+	menu.call("_choice", "title")
+	title_buttons = menu.call("get_buttons")
+	if not title_buttons.has("play") or title_buttons["play"].text != "RESUME SESSION":
+		_fail("Returning from pause must preserve the unsaved session")
+		return
+	menu.call("hide_for_game")
+	menu.call("open_title")
 	menu.call("_choice", "new")
 	if menu.has_node("MenuRoot/TitleBackdrop"):
 		_fail("Title backdrop leaked into the confirmation screen")

@@ -104,6 +104,9 @@ var _body_col: VBoxContainer
 var _menu_panel: PanelContainer
 var _focus_order: Array[Control] = []
 var _last_focus: Dictionary = {}
+var _title_resume_session := false
+var _title_last_focused := ""
+const TITLE_FONT = preload("res://assets/art/synaxis/DejaVuSansCondensed-Bold.ttf")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -271,6 +274,8 @@ func confirm_new_game() -> void:
 	_open("confirm_new")
 
 func hide_for_game() -> void:
+	if screen == "title":
+		_clear_title_interference()
 	if is_instance_valid(_opening_voice):
 		_opening_voice.call("stop")
 	if screen=="blue_hour_set":
@@ -298,6 +303,11 @@ func _finish_title_view() -> void:
 		_title_view = null
 
 func _open(value: String) -> void:
+	if value == "title":
+		if screen == "pause":
+			_title_resume_session = true
+		elif screen == "hidden":
+			_title_resume_session = false
 	if value != "title":
 		_finish_title_view()
 	if screen=="blue_hour_set" and value!="blue_hour_set":
@@ -403,6 +413,7 @@ func _render() -> void:
 	_buttons.clear()
 	_focus_order.clear()
 	_first_focus = null
+	_title_last_focused = ""
 	var staged := screen in ["breakroom","restroom","parking_guard","street_contact","staff_interview"] or (screen=="opening" and _physical_opening and _opening_stage in [2,3,4])
 	var live_title := false
 	if screen == "title" and is_instance_valid(_world):
@@ -423,6 +434,8 @@ func _render() -> void:
 		art.motion_enabled = bool(settings.get("title_motion", true))
 		art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_root.add_child(art)
+	if screen == "title":
+		_add_title_gradient()
 	var center := CenterContainer.new()
 	center.name = "Center"
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -432,22 +445,50 @@ func _render() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "MenuPanel"
 	_menu_panel = panel
-	panel.custom_minimum_size = Vector2(410.0 if screen == "phone" else (500.0 if staged else (540.0 if screen == "title" else 760.0)), 0.0)
+	panel.custom_minimum_size = Vector2(410.0 if screen == "phone" else (500.0 if staged else (490.0 if screen == "title" else 760.0)), 0.0)
 	var panel_style := Ui.card(0.97, 22)
 	if screen == "title":
-		panel_style.bg_color = Color(0.045, 0.055, 0.085, 0.96)
-		panel_style.border_color = Color("986779")
-		panel_style.border_width_left = 4
+		panel_style.bg_color = Color(0, 0, 0, 0)
+		panel_style.set_border_width_all(0)
+		panel_style.content_margin_left = 16
+		panel_style.content_margin_right = 16
+		panel_style.content_margin_top = 12
+		panel_style.content_margin_bottom = 12
 	panel.add_theme_stylebox_override("panel", panel_style)
 	center.add_child(panel)
 	var shell := VBoxContainer.new()
 	shell.add_theme_constant_override("separation", 12)
 	panel.add_child(shell)
-	_label(shell, "BITRIVER GAMING  /  RHYTHMICCARNAGE" if screen == "title" else ("MORROW MOBILE  ·  " + str(_phone_data.get("clock","--:--")) if screen == "phone" else "NIGHTGRID  /  MORROW BAY"), 14, Ui.AMBER)
 	if screen == "title":
-		_label(shell, "NIGHTGRID", 23, Color("81e0d4"), true)
-	_title(shell, "EXECUTIVE PRIVILEGE" if staged else ("AFTERHOURS" if screen == "title" else {"phone": "Morrow OS", "pause": "Paused", "settings": "Settings", "controls": "Controls", "map": "City atlas", "journal": "Journal", "inventory": "Player & inventory", "confirm_new": "New Game", "opening": "People operations"}.get(screen, "Afterhours")), 26 if staged or screen == "phone" else (48 if screen == "title" else 34), Ui.TEXT)
-	_divider(shell)
+		_label(shell, "N I G H T G R I D", 18, Ui.ACCENT, true)
+		var wordmark := Label.new()
+		wordmark.name = "TitleWordmark"
+		wordmark.text = "AFTERHOURS"
+		wordmark.add_theme_font_override("font", TITLE_FONT)
+		wordmark.add_theme_font_size_override("font_size", 56)
+		wordmark.add_theme_color_override("font_color", Ui.TEXT)
+		wordmark.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+		shell.add_child(wordmark)
+		if bool(settings.get("title_motion", true)):
+			_add_title_interference(wordmark)
+		# A short brand rule reveals once, then stays completely static.
+		var rule_slot := Control.new()
+		rule_slot.custom_minimum_size.y = 4.0
+		rule_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shell.add_child(rule_slot)
+		var rule := ColorRect.new()
+		rule.name = "TitleRevealRule"
+		rule.color = Ui.ACCENT
+		rule.size = Vector2(104, 2)
+		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rule_slot.add_child(rule)
+		if bool(settings.get("title_motion", true)):
+			rule.scale.x = 0.12
+			rule.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(rule, "scale:x", 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		_label(shell, "MORROW MOBILE  ·  " + str(_phone_data.get("clock","--:--")) if screen == "phone" else "NIGHTGRID  /  MORROW BAY", 14, Ui.AMBER)
+		_title(shell, "EXECUTIVE PRIVILEGE" if staged else {"phone": "Morrow OS", "pause": "Paused", "settings": "Settings", "controls": "Controls", "map": "City atlas", "journal": "Journal", "inventory": "Player & inventory", "confirm_new": "New Game", "opening": "People operations"}.get(screen, "Afterhours"), 26 if staged or screen == "phone" else 34, Ui.TEXT)
+		_divider(shell)
 	_body_scroll = ScrollContainer.new()
 	_body_scroll.name = "MenuScroll"
 	_body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -466,17 +507,15 @@ func _render() -> void:
 			_label(col, "The city never clocked out. Neither did you.", 17, Color("d4b4b7"))
 			if _creator_qa_save:
 				_label(col, "CREATOR QA • Separate test save slot", 15, Ui.ACCENT)
-			if _has_save:
-				_button(col, "continue", "CONTINUE SAVED GAME", "load")
-				_button(col, "play", "ENTER CURRENT SESSION", "play")
-			else:
-				_button(col, "play", "BEGIN YOUR NEXT CHAPTER", "play")
-				_button(col, "continue", "CONTINUE  •  NO COMPATIBLE SAVE", "load", false)
+			if _title_resume_session:
+				_button(col, "play", "RESUME SESSION", "resume")
+			_button(col, "continue", "CONTINUE", "load", _has_save)
+			if not _has_save:
+				_label(col, "No compatible save", 14, Ui.MUTED)
 			_button(col, "new", "NEW GAME", "new")
 			_button(col, "settings", "SETTINGS", "settings")
-			_button(col, "controls", "CONTROLS & GAMEPAD", "controls")
+			_button(col, "controls", "CONTROLS", "controls")
 			_button(col, "quit", "QUIT TO DESKTOP", "quit")
-			_label(col, "ONE CITY  •  YOUR STORY", 13, Ui.MUTED)
 		"restroom":
 			SynaxisBrand.ui_lockup(col)
 			_title(col,"AIR QUALITY INCIDENT" if _restroom_id==Restrooms.MEN else "FACILITIES / REQUIRED TRAINING",23,Ui.AMBER)
@@ -849,8 +888,15 @@ func _render() -> void:
 			_label(col, "The current unsaved session will be discarded. Your last saved slot will remain intact until you save your new game. Morrow Bay’s layout remains unchanged.", 17, Color("cbd8e3"))
 			_button(col, "cancel", "KEEP CURRENT SESSION", "cancel_new")
 			_button(col, "confirm_new", "DISCARD SESSION / NEW GAME", "confirm_new")
-	_divider(shell)
-	_label(shell, "Arrows / D-pad  Navigate   •   Enter / A  Select   •   Esc / B  Back", 16, Ui.MUTED)
+	if screen == "title":
+		_label(shell, "BITRIVER GAMING  /  RHYTHMICCARNAGE", 13, Ui.AMBER)
+		_label(shell, "Arrows / D-pad  ·  Enter / A", 14, Ui.MUTED)
+		if bool(settings.get("title_motion", true)):
+			shell.modulate.a = 0.68
+			shell.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(shell, "modulate:a", 1.0, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		_divider(shell)
+		_label(shell, "Arrows / D-pad  Navigate   •   Enter / A  Select   •   Esc / B  Back", 16, Ui.MUTED)
 	_wire_focus()
 	_fit_menu.call_deferred()
 	if screen != "confirm_new":
@@ -870,10 +916,21 @@ func _fit_menu() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	if is_instance_valid(_menu_panel):
 		var staged := screen in ["breakroom","restroom","parking_guard","street_contact"] or (screen == "opening" and _physical_opening and _opening_stage in [2,3,4])
-		var target_width := 500.0 if staged else (840.0 if screen in ["inventory","journal"] else (540.0 if screen == "title" else 760.0))
+		var target_width := 500.0 if staged else (840.0 if screen in ["inventory","journal"] else (490.0 if screen == "title" else 760.0))
 		if screen == "title":
 			var center: Control = _root.get_node("Center")
-			center.anchor_right = 0.55 if viewport_size.x >= 1100.0 else 1.0
+			center.anchor_right = 0.52 if viewport_size.x >= 1100.0 else 1.0
+			var gradient := _root.get_node_or_null("TitleReadabilityGradient") as TextureRect
+			if gradient != null:
+				# Narrow displays center the menu; use a uniform scrim instead of
+				# letting the desktop left-to-right fade cross the navigation.
+				gradient.visible = viewport_size.x >= 1100.0
+				var compact := _root.get_node_or_null("TitleCompactScrim") as ColorRect
+				if compact != null:
+					compact.visible = viewport_size.x < 1100.0
+			var wordmark := _root.find_child("TitleWordmark", true, false) as Label
+			if wordmark != null:
+				wordmark.add_theme_font_size_override("font_size", 56 if viewport_size.x >= 700.0 else 40)
 		_menu_panel.custom_minimum_size.x = minf(target_width, maxf(320.0, viewport_size.x - 64.0))
 	_body_scroll.custom_minimum_size.y = minf(_body_col.get_combined_minimum_size().y, maxf(100.0, viewport_size.y - (240.0 if screen == "title" else 200.0)))
 
@@ -1078,10 +1135,31 @@ func _button(parent: Control, key: String, caption: String, action: String, enab
 	button.disabled = not enabled
 	button.focus_mode = Control.FOCUS_ALL
 	button.add_theme_font_size_override("font_size", 17)
-	if screen == "title" and enabled and key in ["continue", "play", "new"]:
-		var primary := Ui.button_style(Color("322b40"), Color("986779"))
-		primary.border_width_left = 3
-		button.add_theme_stylebox_override("normal", primary)
+	if screen == "title":
+		button.add_theme_font_size_override("font_size", 21)
+		button.focus_mode = Control.FOCUS_ALL if enabled else Control.FOCUS_NONE
+		button.add_theme_stylebox_override("normal", _title_row(Color(0, 0, 0, 0)))
+		button.add_theme_stylebox_override("disabled", _title_row(Color(0, 0, 0, 0)))
+		button.add_theme_stylebox_override("hover", _title_row(Color(0.16, 0.32, 0.34, 0.22)))
+		button.add_theme_stylebox_override("pressed", _title_row(Color(0.16, 0.32, 0.34, 0.40)))
+		var focus_style := _title_row(Color(0.08, 0.20, 0.23, 0.38), true)
+		button.add_theme_stylebox_override("focus", focus_style)
+		button.add_theme_color_override("font_focus_color", Ui.ACCENT)
+		# Keep the native focus style as a static accessible indicator. A
+		# brighter accent glides into it once on focus and never loops.
+		var rail := ColorRect.new()
+		rail.name = "TitleFocusRail"
+		rail.color = Ui.ACCENT.lightened(0.25)
+		rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rail.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		rail.offset_left = 0
+		rail.offset_right = 3
+		rail.offset_top = 8
+		rail.offset_bottom = -8
+		rail.hide()
+		button.add_child(rail)
+		button.focus_entered.connect(func() -> void: _title_focus_entered(button))
+		button.focus_exited.connect(func() -> void: _title_focus_exited(button))
 	button.pressed.connect(func() -> void: _choice(action))
 	parent.add_child(button)
 	_buttons[key] = button
@@ -1089,6 +1167,153 @@ func _button(parent: Control, key: String, caption: String, action: String, enab
 		_focus_order.append(button)
 	if _first_focus == null and enabled:
 		_first_focus = button
+
+# A single stretched gradient keeps text legible at every visual hour without
+# masking the alley or adding any animated shader pass.
+func _add_title_gradient() -> void:
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.26, 0.42, 0.66, 1.0])
+	ramp.colors = PackedColorArray([Color(0.014, 0.024, 0.035, 0.94), Color(0.014, 0.024, 0.035, 0.87), Color(0.014, 0.024, 0.035, 0.56), Color(0.014, 0.024, 0.035, 0.0), Color(0, 0, 0, 0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = ramp
+	texture.width = 256
+	texture.height = 1
+	texture.fill_from = Vector2.ZERO
+	texture.fill_to = Vector2.RIGHT
+	var fade := TextureRect.new()
+	fade.name = "TitleReadabilityGradient"
+	fade.texture = texture
+	fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	fade.stretch_mode = TextureRect.STRETCH_SCALE
+	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(fade)
+	# The fallback artwork is added above Scrim, so compact contrast must
+	# also sit above that artwork, not just darken the older Scrim node.
+	var compact := ColorRect.new()
+	compact.name = "TitleCompactScrim"
+	compact.color = Color(0.014, 0.024, 0.035, 0.84)
+	compact.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	compact.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	compact.hide()
+	_root.add_child(compact)
+
+# Localized signal dropout, not a full-screen glitch or a copied UI asset.
+# Only two thin, low-opacity accents move; the actual wordmark stays legible.
+# A one-shot timer sleeps between events and reduced motion allocates nothing.
+func _add_title_interference(wordmark: Label) -> void:
+	var overlay := Control.new()
+	overlay.name = "TitleSignalInterference"
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.clip_contents = true
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wordmark.add_child(overlay)
+	for i in range(2):
+		var strip := ColorRect.new()
+		strip.name = "SignalStrip%d" % i
+		strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		strip.color = Color(0.38, 0.76, 0.72, 0.26) if i == 0 else Color(0.77, 0.36, 0.49, 0.18)
+		strip.anchor_left = 0.10 if i == 0 else 0.42
+		strip.anchor_right = 0.53 if i == 0 else 0.75
+		strip.anchor_top = 0.35 if i == 0 else 0.66
+		strip.anchor_bottom = strip.anchor_top
+		strip.offset_bottom = 2.0 if i == 0 else 3.0
+		strip.modulate.a = 0.0
+		overlay.add_child(strip)
+	var timer := Timer.new()
+	timer.name = "SignalTimer"
+	timer.one_shot = true
+	timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	overlay.add_child(timer)
+	timer.timeout.connect(func() -> void: _pulse_title_interference(overlay))
+	timer.start(0.85)
+
+func _pulse_title_interference(overlay: Control) -> void:
+	if screen != "title" or not visible or not bool(settings.get("title_motion", true)) or not overlay.is_inside_tree():
+		return
+	var previous := overlay.get_meta("signal_tween") as Tween if overlay.has_meta("signal_tween") else null
+	if previous != null and previous.is_valid():
+		previous.kill()
+	var first := overlay.get_node("SignalStrip0") as ColorRect
+	var second := overlay.get_node("SignalStrip1") as ColorRect
+	first.offset_left = -7.0
+	first.offset_right = -7.0
+	second.offset_left = 5.0
+	second.offset_right = 5.0
+	first.modulate.a = 0.0
+	second.modulate.a = 0.0
+	var tween := overlay.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	overlay.set_meta("signal_tween", tween)
+	tween.tween_property(first, "modulate:a", 1.0, 0.06)
+	tween.parallel().tween_property(second, "modulate:a", 1.0, 0.06)
+	tween.parallel().tween_property(first, "offset_left", 0.0, 0.14)
+	tween.parallel().tween_property(first, "offset_right", 0.0, 0.14)
+	tween.parallel().tween_property(second, "offset_left", 0.0, 0.14)
+	tween.parallel().tween_property(second, "offset_right", 0.0, 0.14)
+	tween.tween_property(first, "modulate:a", 0.0, 0.10)
+	tween.parallel().tween_property(second, "modulate:a", 0.0, 0.10)
+	# One brief interference event at entry, then a quiet 37-second interval.
+	(overlay.get_node("SignalTimer") as Timer).start(37.0)
+
+func _clear_title_interference() -> void:
+	var overlay := _root.find_child("TitleSignalInterference", true, false) as Control
+	if overlay == null:
+		return
+	(overlay.get_node("SignalTimer") as Timer).stop()
+	var tween := overlay.get_meta("signal_tween") as Tween if overlay.has_meta("signal_tween") else null
+	if tween != null and tween.is_valid():
+		tween.kill()
+	for name in ["SignalStrip0", "SignalStrip1"]:
+		(overlay.get_node(name) as ColorRect).modulate.a = 0.0
+
+func _title_row(fill: Color, selected: bool = false) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_width_left = 3 if selected else 0
+	style.border_color = Ui.ACCENT
+	style.content_margin_left = 16
+	style.content_margin_right = 12
+	style.content_margin_top = 7
+	style.content_margin_bottom = 7
+	return style
+
+func _title_focus_entered(button: Button) -> void:
+	if screen != "title" or not visible or button.disabled:
+		return
+	var previous := _title_last_focused
+	_title_last_focused = str(button.name)
+	var changed := not previous.is_empty() and previous != _title_last_focused
+	var rail := button.get_node_or_null("TitleFocusRail") as ColorRect
+	if rail != null:
+		_cancel_title_rail_tween(rail)
+		rail.show()
+		rail.pivot_offset = Vector2(0, rail.size.y * 0.5)
+		rail.scale.y = 1.0
+		if changed and bool(settings.get("title_motion", true)):
+			rail.scale.y = 0.30
+			var tween := rail.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			rail.set_meta("focus_tween", tween)
+			tween.tween_property(rail, "scale:y", 1.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if not changed:
+		return
+	var volume := float(settings.get("sfx_volume", 0.75))
+	if is_instance_valid(_ui_click) and volume > 0.0:
+		_ui_click.volume_db = linear_to_db(volume) - 21.0
+		_ui_click.play()
+
+func _cancel_title_rail_tween(rail: ColorRect) -> void:
+	var tween := rail.get_meta("focus_tween", null) as Tween if rail.has_meta("focus_tween") else null
+	if tween != null and tween.is_valid():
+		tween.kill()
+	if rail.has_meta("focus_tween"):
+		rail.remove_meta("focus_tween")
+
+func _title_focus_exited(button: Button) -> void:
+	var rail := button.get_node_or_null("TitleFocusRail") as ColorRect
+	if rail != null:
+		_cancel_title_rail_tween(rail)
+		rail.scale.y = 1.0
+		rail.hide()
 
 func _slider(parent: VBoxContainer, caption: String, key: String, lo: float, hi: float, step: float) -> void:
 	var row := HBoxContainer.new()
