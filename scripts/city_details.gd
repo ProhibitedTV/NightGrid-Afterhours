@@ -21,7 +21,7 @@ const ClothingStore = preload("res://scripts/clothing_store.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
 const StarterGarage = preload("res://scripts/starter_garage.gd")
 const SynaxisHQ = preload("res://scripts/synaxis_office.gd")
-## Seeded city dressing. Static shell collisions + batched decorative geometry.
+## Fixed city dressing. Static shell collisions + batched decorative geometry.
 ## The four neighborhoods deliberately share road geometry but not street character.
 
 const CELL = 58.0
@@ -70,7 +70,11 @@ var _emissive_brightness := 0.0
 var _emissive_updates := 0
 var _statistics := {"buildings": 0, "storefronts": 0, "street_props": 0, "batched_details": 0, "districts": 8, "landmarks": 0, "authored_lots": 0, "variant_lots": 0}
 var _initialized := false
-var world_seed: int = 834726
+var world_seed: int:
+	get:
+		return 834726
+	set(_ignored):
+		pass # Legacy diagnostics cannot change authored scenery.
 var world_manifest: Dictionary = {}
 # City-local immutable lot descriptors, independent of streamed node lifetime.
 var _lot_profile_cache: Dictionary = {}
@@ -110,16 +114,12 @@ var _occupied_collision_fallback_stages := 0
 var _server_visual_batches_created := 0
 var _server_detail_instances_created := 0
 
-func set_world_seed(value: int) -> void:
-	assert(not _initialized)
-	world_seed = value
-	_lot_profile_cache.clear()
+func set_world_seed(_value: int) -> void:
+	assert(not _initialized) # Legacy callers cannot change the city.
 
-func set_world_manifest(value: Dictionary) -> void:
+func set_world_manifest(_value: Dictionary) -> void:
 	assert(not _initialized)
-	if WorldPlan.valid_manifest(value):
-		world_manifest = value.duplicate(true)
-		_lot_profile_cache.clear()
+	world_manifest = WorldPlan.build_manifest(0)
 
 func _ready() -> void:
 	# Called from world.gd after attaching this node; never regenerate on reload.
@@ -129,6 +129,7 @@ func generate() -> void:
 	if _initialized:
 		return
 	_initialized = true
+	world_manifest = WorldPlan.build_manifest(0)
 	_rng.seed = int(SEED) ^ world_seed
 	_detail_unit_mesh.size = Vector3.ONE
 	# Roads, intersection controls and skyline are global; occupied blocks
@@ -745,16 +746,8 @@ func _block_lot_profile(ix: int, iz: int, which: int) -> Dictionary:
 	var key := Vector3i(ix, iz, which)
 	if _lot_profile_cache.has(key):
 		return _lot_profile_cache[key]
-	# Resolve the saved descriptor first: do not parse or construct a seeded
-	# fallback that will immediately be discarded. All building consumers read
-	# scalar descriptor fields; only the private cached copy is made read-only.
-	var blocks: Dictionary = world_manifest.get("blocks", {})
-	var parcel: Variant = blocks.get("%d,%d" % [ix, iz], [])
-	var profile: Dictionary
-	if parcel is Array and parcel.size() == 2:
-		profile = (parcel[which] as Dictionary).duplicate(true)
-	else:
-		profile = WorldPlan.lot_profile(ix, iz, which, world_seed)
+	# The canonical atlas is authoritative, even for legacy diagnostic callers.
+	var profile := WorldPlan.lot_profile(ix, iz, which)
 	profile.make_read_only()
 	_lot_profile_cache[key] = profile
 	return profile
