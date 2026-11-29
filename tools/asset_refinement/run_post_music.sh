@@ -37,7 +37,9 @@ if [[ "$mode" == plan ]]; then
   exit
 fi
 [[ "$EUID" == 0 ]] || { echo "Use existing root WSL terminal"; exit 2; }
-mountpoint -q /mnt/z && [[ -d "$root/Visual" && -d "$root/Characters" ]] || { echo "NAS unavailable; mount Z: first"; exit 2; }
+source tools/asset_refinement/anubis_nas.sh
+ensure_anubis_nas
+[[ -d "$root/Characters" ]] || { echo "NAS Characters library missing"; exit 2; }
 export PATH="/usr/lib/wsl/lib:$PATH"
 visual_home="${ANUBIS_VISUAL_HOME:-/root/.local/share/nightgrid-visual-py311}"
 [[ -d "$visual_home" ]] || { echo "Existing factory home required"; exit 2; }
