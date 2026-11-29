@@ -9,7 +9,7 @@ const VIEWS = [
 	["minus-y",Vector3.DOWN,Vector3.FORWARD],
 	["plus-z",Vector3.BACK,Vector3.UP],
 	["minus-z",Vector3.FORWARD,Vector3.UP],
-	["iso",Vector3(1,.8,1).normalized(),Vector3.UP]
+	["iso",Vector3(.615457,.492366,.615457),Vector3.UP]
 ]
 var stage: Node3D
 var camera: Camera3D

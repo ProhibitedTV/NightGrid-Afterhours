@@ -43,8 +43,11 @@ jobs:
           python3 tools/qa/anubis_orientation_sheets.py
           git rev-parse HEAD > qa-output/anubis-orientation/source-revision.txt
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: anubis-orientation-evidence
-          path: qa-output/anubis-orientation/
+          path: |
+            qa-output/anubis-orientation/
+            /tmp/orientation.log
           if-no-files-found: error
           retention-days: 30
