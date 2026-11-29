@@ -1,0 +1,561 @@
+{
+  "schema": 1,
+  "coordinate_system": "Godot +Y up; +Z semantic front in canonical asset space; actual site yaw is separate",
+  "source_revision": "17c3ab41c1080c5e9da1dea2339cf876ecbeafad",
+  "rule": "Source axes and signed rotation must be established by identifiable physical features in rendered orthogonal views, not by AABB alone. Null is unknown. No runtime changes are authorized by this review file.",
+  "assets": [
+    {
+      "id": "arcade/parts-bin",
+      "path": "assets/art/anubis/arcade/parts-bin.glb",
+      "git_blob": "758f4b602b4da733a5f6666a51a585131cb1af2a",
+      "placement_support": "floor or shelf base",
+      "required_up": "open top faces +Y",
+      "required_front": "label faces service aisle",
+      "envelope_m": [
+        0.38,
+        0.42,
+        0.54
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "arcade/service-a",
+      "path": "assets/art/anubis/arcade/service-a.glb",
+      "git_blob": "3da32817a1dfe90dec719294cdcc7a59a5763357",
+      "placement_support": "rear cabinet panel",
+      "required_up": "panel vertical, normal towards rear",
+      "required_front": "hinge and latch readable",
+      "envelope_m": [
+        0.57,
+        0.46,
+        0.055
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "arcade/service-b",
+      "path": "assets/art/anubis/arcade/service-b.glb",
+      "git_blob": "9b0ebc8d951f521ec95cd7b264d4c65493f5ecd3",
+      "placement_support": "rear cabinet panel",
+      "required_up": "panel vertical, normal towards rear",
+      "required_front": "hinge and latch readable",
+      "envelope_m": [
+        0.57,
+        0.46,
+        0.055
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "arcade/spare-crt",
+      "path": "assets/art/anubis/arcade/spare-crt.glb",
+      "git_blob": "241db93850ecc562b4d6d57cb4c5aa34f15fbe93",
+      "placement_support": "repair bench base",
+      "required_up": "CRT upright on feet",
+      "required_front": "screen faces accessible bench side",
+      "envelope_m": [
+        0.49,
+        0.5,
+        0.44
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "horizon/drain",
+      "path": "assets/art/anubis/horizon/drain.glb",
+      "git_blob": "eecd591668ba9bf470c02ae80816a20b0b443899",
+      "placement_support": "pavement plane",
+      "required_up": "grate face +Y, thickness along Y",
+      "required_front": "long axis aligned with drain slot",
+      "envelope_m": [
+        0.55,
+        0.055,
+        0.8
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "orientation-risk-review-required"
+    },
+    {
+      "id": "horizon/hose-pot",
+      "path": "assets/art/anubis/horizon/hose-pot.glb",
+      "git_blob": "d84641e229da2d3d1b214050ff55caf03fe76dd9",
+      "placement_support": "ground at bed edge",
+      "required_up": "container base down, opening up",
+      "required_front": "hose access toward gardener",
+      "envelope_m": [
+        0.44,
+        0.48,
+        0.44
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "horizon/toolbox-a",
+      "path": "assets/art/anubis/horizon/toolbox-a.glb",
+      "git_blob": "6187ba47a8b0e8c9ca65dffc48f8c6b9d806cd42",
+      "placement_support": "bed ledge",
+      "required_up": "toolbox base down, lid up",
+      "required_front": "handle accessible",
+      "envelope_m": [
+        0.36,
+        0.25,
+        0.28
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "horizon/toolbox-b",
+      "path": "assets/art/anubis/horizon/toolbox-b.glb",
+      "git_blob": "bddb913eac29dfe191881b72f2905a4200b7e8a4",
+      "placement_support": "bed ledge",
+      "required_up": "toolbox base down, lid up",
+      "required_front": "handle accessible",
+      "envelope_m": [
+        0.36,
+        0.25,
+        0.28
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "hospitality/cup",
+      "path": "assets/art/anubis/hospitality/cup.glb",
+      "git_blob": "7beeef10370cbaa8548a08b6bcaa665238576509",
+      "placement_support": "table",
+      "required_up": "saucer bottom down, cup opening up",
+      "required_front": "handle accessible",
+      "envelope_m": [
+        0.19,
+        0.14,
+        0.19
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "hospitality/espresso",
+      "path": "assets/art/anubis/hospitality/espresso.glb",
+      "git_blob": "c2ab7f39dc58ea692e479c59333c3cf35046a460",
+      "placement_support": "counter",
+      "required_up": "feet down, top up",
+      "required_front": "controls face host aisle",
+      "envelope_m": [
+        0.78,
+        0.53,
+        0.58
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "hospitality/grinder",
+      "path": "assets/art/anubis/hospitality/grinder.glb",
+      "git_blob": "861cf605c0bf0944265adb651912f0d367129c74",
+      "placement_support": "counter",
+      "required_up": "base down, hopper above",
+      "required_front": "controls face operator",
+      "envelope_m": [
+        0.31,
+        0.52,
+        0.37
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "hospitality/plates",
+      "path": "assets/art/anubis/hospitality/plates.glb",
+      "git_blob": "866191ca9385dbbd84730276540a6b7bb28fcf93",
+      "placement_support": "table",
+      "required_up": "stack flat, plate faces +Y",
+      "required_front": "no preferred horizontal axis",
+      "envelope_m": [
+        0.28,
+        0.2,
+        0.28
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "orientation-risk-review-required"
+    },
+    {
+      "id": "hospitality/shaker",
+      "path": "assets/art/anubis/hospitality/shaker.glb",
+      "git_blob": "aba9c4907085d7503afbba28c482164858266753",
+      "placement_support": "counter",
+      "required_up": "base down, lid up",
+      "required_front": "no preferred horizontal axis",
+      "envelope_m": [
+        0.12,
+        0.28,
+        0.12
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "hospitality/taps",
+      "path": "assets/art/anubis/hospitality/taps.glb",
+      "git_blob": "a04ef3aaff63a1cbd5d0711a219008c7124e3e47",
+      "placement_support": "counter",
+      "required_up": "mounting base down, spouts downward",
+      "required_front": "handles reachable by bartender",
+      "envelope_m": [
+        0.62,
+        0.48,
+        0.38
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "north_quay_market/delivery-a",
+      "path": "assets/art/anubis/north_quay_market/delivery-a.glb",
+      "git_blob": "e99ac4a5df6949ca2849bd6917a39c7cee47bb55",
+      "placement_support": "ground",
+      "required_up": "box bottom down",
+      "required_front": "label and handle visible",
+      "envelope_m": null,
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "north_quay_market/delivery-b",
+      "path": "assets/art/anubis/north_quay_market/delivery-b.glb",
+      "git_blob": "5ea6c7977b0e1a5960e6d721bdbe9ae2fa9ee3dd",
+      "placement_support": "ground",
+      "required_up": "box bottom down",
+      "required_front": "label and handle visible",
+      "envelope_m": null,
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "north_quay_market/display-tray",
+      "path": "assets/art/anubis/north_quay_market/display-tray.glb",
+      "git_blob": "18efb46c9fd15a98b385c7b53265a672b9cd40ab",
+      "placement_support": "counter",
+      "required_up": "broad tray face +Y",
+      "required_front": "long edge aligned to counter",
+      "envelope_m": [
+        0.55,
+        0.32,
+        0.45
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "orientation-risk-review-required"
+    },
+    {
+      "id": "north_quay_market/fish-tote",
+      "path": "assets/art/anubis/north_quay_market/fish-tote.glb",
+      "git_blob": "d427ef89f37b1eab6e06f77b14e6e9a428583d56",
+      "placement_support": "counter",
+      "required_up": "tote bottom down, open top up",
+      "required_front": "contents readable from aisle",
+      "envelope_m": [
+        0.55,
+        0.32,
+        0.45
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "orientation-risk-review-required"
+    },
+    {
+      "id": "north_quay_market/produce-crate",
+      "path": "assets/art/anubis/north_quay_market/produce-crate.glb",
+      "git_blob": "a6b49c870bd0c16d31f9c6ccc75fd4655d92982c",
+      "placement_support": "counter",
+      "required_up": "crate bottom down, contents up",
+      "required_front": "opening readable from aisle",
+      "envelope_m": [
+        0.55,
+        0.32,
+        0.45
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "orientation-risk-review-required"
+    },
+    {
+      "id": "street_furniture/bench-1",
+      "path": "assets/art/anubis/street_furniture/bench-1.glb",
+      "git_blob": "534b6c2c59c45dc337e32404d4a9107d7a5d5a52",
+      "placement_support": "sidewalk",
+      "required_up": "feet down, seat horizontal",
+      "required_front": "seat front faces roadway",
+      "envelope_m": [
+        3.1,
+        1.6,
+        0.8
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "street_furniture/bench-2",
+      "path": "assets/art/anubis/street_furniture/bench-2.glb",
+      "git_blob": "6cb3f876cfced5ea4ef801c2d5c93d55bcafa749",
+      "placement_support": "sidewalk",
+      "required_up": "feet down, seat horizontal",
+      "required_front": "seat front faces roadway",
+      "envelope_m": [
+        3.1,
+        1.6,
+        0.8
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "street_furniture/bin-1",
+      "path": "assets/art/anubis/street_furniture/bin-1.glb",
+      "git_blob": "7a135495690b7fdc4d8d3256802c3fbe1f18a702",
+      "placement_support": "sidewalk",
+      "required_up": "base down, lid up",
+      "required_front": "opening accessible from sidewalk",
+      "envelope_m": [
+        0.92,
+        0.99,
+        0.92
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "street_furniture/bin-2",
+      "path": "assets/art/anubis/street_furniture/bin-2.glb",
+      "git_blob": "dceaf6d6b0857ab11e867464bfa75a8f15aea81f",
+      "placement_support": "sidewalk",
+      "required_up": "base down, lid up",
+      "required_front": "opening accessible from sidewalk",
+      "envelope_m": [
+        0.92,
+        0.99,
+        0.92
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "street_furniture/bollard-1",
+      "path": "assets/art/anubis/street_furniture/bollard-1.glb",
+      "git_blob": "2358c67339245013ca2353c1f97267fc04795e08",
+      "placement_support": "sidewalk",
+      "required_up": "base down, post vertical",
+      "required_front": "no preferred horizontal axis",
+      "envelope_m": [
+        0.59,
+        1.215,
+        0.59
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "street_furniture/bollard-2",
+      "path": "assets/art/anubis/street_furniture/bollard-2.glb",
+      "git_blob": "b18bb861e2df6b03b335bc3e07c5b1b504a8540e",
+      "placement_support": "sidewalk",
+      "required_up": "base down, post vertical",
+      "required_front": "no preferred horizontal axis",
+      "envelope_m": [
+        0.59,
+        1.215,
+        0.59
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "street_furniture/grate-1",
+      "path": "assets/art/anubis/street_furniture/grate-1.glb",
+      "git_blob": "cb17bb5e449b436d745c47e67cb91b55481e8a96",
+      "placement_support": "pavement",
+      "required_up": "grate face +Y, thickness along Y",
+      "required_front": "long edge aligned with curb",
+      "envelope_m": [
+        0.54,
+        0.035,
+        1.22
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "orientation-risk-review-required"
+    },
+    {
+      "id": "street_furniture/grate-2",
+      "path": "assets/art/anubis/street_furniture/grate-2.glb",
+      "git_blob": "0c14e96cd19e3059bb6f05e9e6d3faa2581e35ea",
+      "placement_support": "pavement",
+      "required_up": "grate face +Y, thickness along Y",
+      "required_front": "long edge aligned with curb",
+      "envelope_m": [
+        0.54,
+        0.035,
+        1.22
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "orientation-risk-review-required"
+    },
+    {
+      "id": "street_furniture/planter-1",
+      "path": "assets/art/anubis/street_furniture/planter-1.glb",
+      "git_blob": "3f1e2478fc6f24c99dd00b5ba3c76e74e623090d",
+      "placement_support": "sidewalk",
+      "required_up": "planter base down, opening up",
+      "required_front": "long axis aligned with pavement",
+      "envelope_m": [
+        1.9,
+        1.78,
+        1.1
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "street_furniture/planter-2",
+      "path": "assets/art/anubis/street_furniture/planter-2.glb",
+      "git_blob": "ab1f5edf0f2cffea1323b226b8d2c1e7b3ca6091",
+      "placement_support": "sidewalk",
+      "required_up": "planter base down, opening up",
+      "required_front": "long axis aligned with pavement",
+      "envelope_m": [
+        1.9,
+        1.78,
+        1.1
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "synaxis_workfloor/power-a",
+      "path": "assets/art/anubis/synaxis_workfloor/power-a.glb",
+      "git_blob": "e7982d74b74f600935b0f9204adae32c8eda9a4d",
+      "placement_support": "collaboration table",
+      "required_up": "base down, sockets accessible",
+      "required_front": "align pod with table edge",
+      "envelope_m": [
+        0.33,
+        0.09,
+        0.25
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "synaxis_workfloor/power-b",
+      "path": "assets/art/anubis/synaxis_workfloor/power-b.glb",
+      "git_blob": "bfae776c111457fc3aa46b123b8ab0f8d0986309",
+      "placement_support": "collaboration table",
+      "required_up": "base down, sockets accessible",
+      "required_front": "align pod with table edge",
+      "envelope_m": [
+        0.33,
+        0.09,
+        0.25
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "synaxis_workfloor/tray-a",
+      "path": "assets/art/anubis/synaxis_workfloor/tray-a.glb",
+      "git_blob": "09d24303778b772b67cad9e9adba7f2d1b0e1c95",
+      "placement_support": "under desk",
+      "required_up": "long raceway along X, thin profile",
+      "required_front": "opening/attachment surface against desk",
+      "envelope_m": [
+        1.05,
+        0.085,
+        0.11
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "orientation-risk-review-required"
+    },
+    {
+      "id": "synaxis_workfloor/tray-b",
+      "path": "assets/art/anubis/synaxis_workfloor/tray-b.glb",
+      "git_blob": "274d80c925ecd6cbec4844e3068cf7ac003a92c0",
+      "placement_support": "under desk",
+      "required_up": "long raceway along X, thin profile",
+      "required_front": "opening/attachment surface against desk",
+      "envelope_m": [
+        1.05,
+        0.085,
+        0.11
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "orientation-risk-review-required"
+    }
+  ]
+}
