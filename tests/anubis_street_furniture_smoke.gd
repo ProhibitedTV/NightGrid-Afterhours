@@ -38,6 +38,9 @@ func _verify() -> void:
 				_fail("Undersized grate escaped fit quality gate")
 				return
 			var bounds: AABB = view.transform * view.mesh.get_aabb()
+			if id.begins_with("bollard") and (bounds.size.y < 1.0 or bounds.size.y < 2.0 * maxf(bounds.size.x,bounds.size.z)):
+				_fail("Bollard must stand upright at full post height")
+				return
 			if not bounds.position.is_finite() or not bounds.size.is_finite() or bounds.size.length() <= .001 or view.visibility_range_end != 110.0:
 				_fail("invalid fitted prop or visibility range")
 				return

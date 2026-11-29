@@ -21,6 +21,7 @@ static func place(parent: Node3D, label: String, scene: PackedScene, id: String,
 			pose = ancestor.transform * pose
 			ancestor = ancestor.get_parent() as Node3D
 		if source.mesh != null:
+			pose = Transform3D(_source_orientation(key), Vector3.ZERO) * pose
 			var box: AABB = pose * source.mesh.get_aabb()
 			if box.position.is_finite() and box.size.is_finite() and box.size[box.size.min_axis_index()] > 0.00001:
 				_cache[key] = {"mesh":source.mesh,"pose":pose,"box":box}
@@ -59,3 +60,23 @@ static func place(parent: Node3D, label: String, scene: PackedScene, id: String,
 		body.add_child(collision)
 		parent.add_child(body)
 	return view
+
+## Signed orientation established from six orthogonal imported-resource views.
+## +Z source up becomes +Y. For the CRT only, +X screen becomes +Z.
+static func _source_orientation(path: String) -> Basis:
+	match path:
+		"res://assets/art/anubis/street_furniture/bollard-1.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/street_furniture/bollard-2.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/street_furniture/bin-1.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/street_furniture/planter-2.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/hospitality/cup.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/hospitality/shaker.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/arcade/spare-crt.glb":
+			return Basis(Vector3.UP,-PI*.5) * Basis(Vector3.RIGHT,-PI*.5)
+	return Basis.IDENTITY
