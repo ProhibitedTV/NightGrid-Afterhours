@@ -35,6 +35,7 @@ var _last_atmosphere_profile := ""
 var _last_sky_light := -1.0
 var _atmosphere_updates := 0
 var _sky_updates := 0
+var _last_stable_renderer_writes := 0
 # Temporary comparison only. The legacy Filmic renderer remains the default;
 # we will not promote a preset without Windows Forward+ and frame-time review.
 var _compare_sky_aces := false
@@ -241,29 +242,65 @@ func _apply_atmosphere(light:float) -> void:
 		_sky.ground_horizon_color = Color("433145").lerp(Color("b4a999"), light)
 		_last_sky_light = light
 		_sky_updates += 1
-	_environment.environment.ambient_light_color = Color("8291b5").lerp(Color("f3dbb5"), light)
-	_environment.environment.ambient_light_energy = lerpf(0.40, 0.78, light)
-	# Godot 4.7.2 supports the video creator's AgX highlight rolloff.
-	# F11 cycles old Filmic (default), beta.3's ACES, then new AgX.
-	# Sky lighting, fog and shadows are identical for the two experimental
-	# modes: the ACES/AgX comparison isolates tonemapping differences.
-	# Do not enable heavy GI/volumetrics without RTX 3060 measurements.
+	# Keep plateau values stable without repeatedly dirtying renderer resources.
+	# Compare live properties rather than a cached desired state, so another
+	# owner restoring a property cannot leave the clock out of sync.
+	# Sun rotation and streamed subscriber cadence remain unchanged.
+	var env := _environment.environment
 	var experiment := _compare_sky_aces or _compare_sky_agx
-	_environment.environment.tonemap_mode = (Environment.TONE_MAPPER_AGX if _compare_sky_agx
-		else Environment.TONE_MAPPER_ACES if _compare_sky_aces else Environment.TONE_MAPPER_FILMIC)
-	_environment.environment.tonemap_exposure = 1.11 if experiment else 1.0
-	_environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if experiment else Environment.AMBIENT_SOURCE_COLOR
-	_environment.environment.ambient_light_sky_contribution = 0.78 if experiment else 0.0
-	_sun.directional_shadow_max_distance = 96.0 if experiment else _original_shadow_distance
-	_sun.light_angular_distance = 0.7 if experiment else _original_sun_angle
-	# Distance haze shifts from cool coastal night to warm daytime air, but does
-	# not override the player's fog toggle or allocate volumetric fog buffers.
-	_environment.environment.fog_density = (lerpf(0.0052, 0.0036, light)
-		if _compare_sky_aces or _compare_sky_agx else lerpf(0.0085, 0.0045, light)) * SkyboxLibrary.fog_factor(_sky_weather)
-	_environment.environment.fog_sky_affect = 0.24 if _compare_sky_aces or _compare_sky_agx else 0.35
-	_environment.environment.fog_light_color = Color("2b354b").lerp(Color("c4d0c7"), light).lerp(Color("b77d65"), twilight * 0.22)
-	_sun.light_color = Color("8eabda").lerp(Color("ffe6c2"), light).lerp(Color("ffad86"), twilight * 0.15)
-	_sun.light_energy = lerpf(0.13, 1.30, light) * SkyboxLibrary.sun_factor(_sky_weather)
+	_last_stable_renderer_writes = 0
+	var target_ambient_light_color := Color("8291b5").lerp(Color("f3dbb5"), light)
+	if not env.ambient_light_color.is_equal_approx(target_ambient_light_color):
+		env.ambient_light_color = target_ambient_light_color
+		_last_stable_renderer_writes += 1
+	var target_ambient_light_energy := lerpf(0.40, 0.78, light)
+	if not is_equal_approx(env.ambient_light_energy, target_ambient_light_energy):
+		env.ambient_light_energy = target_ambient_light_energy
+		_last_stable_renderer_writes += 1
+	var target_tonemap_mode := (Environment.TONE_MAPPER_AGX if _compare_sky_agx else Environment.TONE_MAPPER_ACES if _compare_sky_aces else Environment.TONE_MAPPER_FILMIC)
+	if env.tonemap_mode != target_tonemap_mode:
+		env.tonemap_mode = target_tonemap_mode
+		_last_stable_renderer_writes += 1
+	var target_tonemap_exposure := 1.11 if experiment else 1.0
+	if not is_equal_approx(env.tonemap_exposure, target_tonemap_exposure):
+		env.tonemap_exposure = target_tonemap_exposure
+		_last_stable_renderer_writes += 1
+	var target_ambient_light_source := Environment.AMBIENT_SOURCE_SKY if experiment else Environment.AMBIENT_SOURCE_COLOR
+	if env.ambient_light_source != target_ambient_light_source:
+		env.ambient_light_source = target_ambient_light_source
+		_last_stable_renderer_writes += 1
+	var target_ambient_light_sky_contribution := 0.78 if experiment else 0.0
+	if not is_equal_approx(env.ambient_light_sky_contribution, target_ambient_light_sky_contribution):
+		env.ambient_light_sky_contribution = target_ambient_light_sky_contribution
+		_last_stable_renderer_writes += 1
+	var target_directional_shadow_max_distance := 96.0 if experiment else _original_shadow_distance
+	if not is_equal_approx(_sun.directional_shadow_max_distance, target_directional_shadow_max_distance):
+		_sun.directional_shadow_max_distance = target_directional_shadow_max_distance
+		_last_stable_renderer_writes += 1
+	var target_light_angular_distance := 0.7 if experiment else _original_sun_angle
+	if not is_equal_approx(_sun.light_angular_distance, target_light_angular_distance):
+		_sun.light_angular_distance = target_light_angular_distance
+		_last_stable_renderer_writes += 1
+	var target_fog_density := (lerpf(0.0052, 0.0036, light) if experiment else lerpf(0.0085, 0.0045, light)) * SkyboxLibrary.fog_factor(_sky_weather)
+	if not is_equal_approx(env.fog_density, target_fog_density):
+		env.fog_density = target_fog_density
+		_last_stable_renderer_writes += 1
+	var target_fog_sky_affect := 0.24 if experiment else 0.35
+	if not is_equal_approx(env.fog_sky_affect, target_fog_sky_affect):
+		env.fog_sky_affect = target_fog_sky_affect
+		_last_stable_renderer_writes += 1
+	var target_fog_light_color := Color("2b354b").lerp(Color("c4d0c7"), light).lerp(Color("b77d65"), twilight * 0.22)
+	if not env.fog_light_color.is_equal_approx(target_fog_light_color):
+		env.fog_light_color = target_fog_light_color
+		_last_stable_renderer_writes += 1
+	var target_light_color := Color("8eabda").lerp(Color("ffe6c2"), light).lerp(Color("ffad86"), twilight * 0.15)
+	if not _sun.light_color.is_equal_approx(target_light_color):
+		_sun.light_color = target_light_color
+		_last_stable_renderer_writes += 1
+	var target_light_energy := lerpf(0.13, 1.30, light) * SkyboxLibrary.sun_factor(_sky_weather)
+	if not is_equal_approx(_sun.light_energy, target_light_energy):
+		_sun.light_energy = target_light_energy
+		_last_stable_renderer_writes += 1
 	var altitude := 9.0 + 64.0 * noon
 	_sun.rotation_degrees = Vector3(-altitude, hour * 15.0 + 90.0, -4.0)
 	_refresh_original_sky()
