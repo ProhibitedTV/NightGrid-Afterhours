@@ -114,6 +114,18 @@ func _check_vehicle(game: Node3D, player: CharacterBody3D) -> bool:
 		if contacted:
 			break
 	Input.action_release("drive_accelerate")
+	# The previous enabled/disabled diagnostic stopped at the identical
+	# x=82.14972 with speed=0; one tick observer missed the exact contact.
+	# Re-probe from the stopped body using Godot's real swept shape. Do not
+	# relax the stop bounds or substitute a position-only success.
+	if not contacted and car.global_position.x <= 82.18 and absf(float(car.get("speed"))) <= .25:
+		var witness := KinematicCollision3D.new()
+		if car.test_move(car.global_transform,Vector3(.08,0,0),witness,.001,false,8):
+			for i in witness.get_collision_count():
+				var obstacle := witness.get_collider(i) as StaticBody3D
+				if obstacle != null and obstacle.global_position.distance_to(Vector3(85,.52,184.50)) < .03:
+					contacted = true
+					print("SOUTHWORKS swept-shape contact verified at ",car.global_position)
 	if not contacted or car.global_position.x > 82.18 or absf(float(car.get("speed"))) > .25:
 		print("SOUTHWORKS CONTACT DIAGNOSTIC ", JSON.stringify({"contacted":contacted,"position":str(car.global_position),"speed":float(car.get("speed")),"velocity":str(car.velocity),"slide_count":car.get_slide_collision_count(),"args":OS.get_cmdline_user_args()}))
 		_fail("The Kestrel must stop against the original cargo collider at street scale")

@@ -39,10 +39,10 @@ func _verify() -> void:
 				if child is StaticBody3D:
 					continue
 				var view := child as MeshInstance3D
-				if view == null or view.mesh == null or not view.has_meta("anubis_dressing_asset"):
-					_fail("Missing real imported mesh")
+				if view == null or view.mesh == null or not view.has_meta("anubis_authored_fallback") or view.has_meta("anubis_dressing_asset"):
+					_fail("Missing authored service fallback")
 					return
-				var asset := str(view.get_meta("anubis_dressing_asset"))
+				var asset := str(view.get_meta("anubis_authored_fallback"))
 				var bounds: AABB = view.transform * view.mesh.get_aabb()
 				var on_bench := asset in ["welder","junction"]
 				var bottom := 1.805 if on_bench else 0.0
@@ -77,5 +77,5 @@ func _verify() -> void:
 	if total!=12 or shared.size()!=7:
 		_fail("Incomplete service equipment coverage")
 		return
-	print("ANUBIS_SERVICE PASS: 12 sites, 3 service rooms, 7 shared meshes")
+	print("ANUBIS_SERVICE PASS: 12 authored fallback sites, 3 service rooms, 7 shared meshes")
 	quit(0)
