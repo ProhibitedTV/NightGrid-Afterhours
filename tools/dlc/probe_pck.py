@@ -18,7 +18,7 @@ def main():
         (root / "project.godot").write_text(
             'config_version=5\n[application]\nconfig/name="NightGrid isolated DLC probe"\n'
             '[rendering]\nrenderer/rendering_method="gl_compatibility"\n', encoding="utf-8")
-        (root / "probe.gd").write_bytes(Path(__file__).with_name("probe.gd").read_bytes())
+        (root / "probe.gd").write_bytes(Path(__file__).with_name("probe.gd.in").read_bytes())
         env = dict(os.environ, XDG_DATA_HOME=str(root/"data"), XDG_CONFIG_HOME=str(root/"config"),
                    XDG_CACHE_HOME=str(root/"cache"))
         result = subprocess.run([args.godot, "--headless", "--path", str(root),

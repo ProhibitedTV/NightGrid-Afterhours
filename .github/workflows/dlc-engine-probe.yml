@@ -22,4 +22,5 @@ jobs:
         with:
           version: 4.7.2
           use-dotnet: false
+      - run: python3 -m unittest discover -s tools/dlc -p 'test_*.py' -v
       - run: python3 tools/dlc/probe_pck.py --godot godot
