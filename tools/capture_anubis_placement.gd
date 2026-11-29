@@ -62,30 +62,37 @@ func _capture_all() -> void:
 	await _settle()
 	if not await _screenshot("02-market-after.png"):
 		return
-	# A close view for each actual street furniture category in a streamed block.
-	var street := Vector3(-145,1.15,-203)
-	_stage_street(street,street+Vector3(5,3,6),street,false)
-	await _settle()
-	var sc := (city.get("_loaded") as Dictionary).get(Vector2i(-3,-4)) as Node3D
-	var group := sc.get_node_or_null("AnubisStreetFurniture") if sc != null else null
-	if group == null:
-		_abort("Missing street props")
-		return
+	# North Quay has bins and bollards. Glassline has the planter category.
+	# Explicitly visit both districts; the former single-block assumption
+	# silently omitted planters and caused the screenshot verifier to fail.
 	var seen: Dictionary = {}
-	for child in group.get_children():
-		var view := child as MeshInstance3D
-		var id: String = str(view.get_meta("anubis_dressing_asset"))
-		var kind: String = id.get_slice("-",0)
-		if seen.has(kind):
-			continue
-		seen[kind]=true
-		var bounds: AABB = view.global_transform * view.mesh.get_aabb()
-		var focus := bounds.get_center()
-		var distance := maxf(1.3,bounds.size.length()*1.25)
-		camera.global_position = focus+Vector3(distance*.7,distance*.65,distance)
-		camera.look_at(focus,Vector3.UP)
+	for block in [Vector2i(-3,-4),Vector2i(1,-1)]:
+		var street := Vector3((float(block.x)+.5)*58.0,1.15,(float(block.y)+.5)*58.0)
+		_stage_street(street,street+Vector3(5,3,6),street,false)
 		await _settle()
-		if not await _screenshot("03-street-"+kind+".png"):
+		var sc := (city.get("_loaded") as Dictionary).get(block) as Node3D
+		var group := sc.get_node_or_null("AnubisStreetFurniture") if sc != null else null
+		if group == null:
+			_abort("Missing street props in "+str(block))
+			return
+		for child in group.get_children():
+			var view := child as MeshInstance3D
+			var id: String = str(view.get_meta("anubis_dressing_asset"))
+			var kind: String = id.get_slice("-",0)
+			if seen.has(kind):
+				continue
+			seen[kind]=true
+			var bounds: AABB = view.global_transform * view.mesh.get_aabb()
+			var focus := bounds.get_center()
+			var distance := maxf(1.3,bounds.size.length()*1.25)
+			camera.global_position = focus+Vector3(distance*.7,distance*.65,distance)
+			camera.look_at(focus,Vector3.UP)
+			await _settle()
+			if not await _screenshot("03-street-"+kind+".png"):
+				return
+	for required in ["bin","bollard","planter"]:
+		if not seen.has(required):
+			_abort("Missing required street category "+required)
 			return
 	# Helix is a continuous physical lot, not a remote interior. Stage the
 	# real player inside the existing room and enable its local light.
