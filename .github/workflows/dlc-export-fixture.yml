@@ -1,0 +1,26 @@
+name: DLC exported fixture
+on:
+  pull_request:
+    paths:
+      - 'tools/dlc_export/**'
+      - '.github/workflows/dlc-export-fixture.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/dlc_export/**'
+      - '.github/workflows/dlc-export-fixture.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exported-fixture:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+      - run: python3 tools/dlc_export/probe.py --godot godot
