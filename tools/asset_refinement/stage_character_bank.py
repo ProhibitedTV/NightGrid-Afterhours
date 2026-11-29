@@ -21,9 +21,11 @@ def stage(source, target=TARGET):
         files[actor] = model
     manifest = {"schema": 1, "package": candidates.PACKAGE,
                 "source_revision": candidates.REVISION, "actors": records}
-    if target.exists():
+    if target.exists() or target.is_symlink():
         if target.is_symlink() or not target.is_dir():
             raise ValueError("Unsafe destination")
+        if (target / "bank.json").is_symlink():
+            raise ValueError("Unsafe bank manifest")
         if json.loads((target / "bank.json").read_text(encoding="utf-8")) != manifest:
             raise ValueError("Existing bank differs; preserve it outside the project")
         if {p.name for p in target.glob("*.glb")} != {a + ".glb" for a in files}:
@@ -47,6 +49,8 @@ def stage(source, target=TARGET):
 
 
 def verify_staged(target=TARGET):
+    if target.is_symlink() or not target.is_dir() or (target / "bank.json").is_symlink():
+        raise ValueError("Unsafe staged bank")
     manifest = json.loads((target / "bank.json").read_text(encoding="utf-8"))
     if (manifest.get("schema") != 1 or manifest.get("package") != candidates.PACKAGE
             or manifest.get("source_revision") != candidates.REVISION

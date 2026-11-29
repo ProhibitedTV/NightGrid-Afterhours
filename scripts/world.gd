@@ -1845,6 +1845,16 @@ func _actor() -> Node3D:
 		return current_transit
 	return current_car if current_car != null else player
 
+func _default_street_models() -> Array[PackedScene]:
+	var models: Array[PackedScene] = []
+	for path in PEDESTRIAN_MODELS:
+		var model := load(path) as PackedScene
+		if model == null:
+			models.clear()
+			return models
+		models.append(model)
+	return models
+
 func enable_living_streets() -> bool:
 	if is_instance_valid(pedestrians):
 		return true
@@ -1853,17 +1863,23 @@ func enable_living_streets() -> bool:
 		models = CharacterBank.street_models()
 		if models.is_empty():
 			push_warning("Creator character bank unavailable; keeping existing street models")
+	var using_bank := not models.is_empty()
+	if not using_bank:
+		models = _default_street_models()
 	if models.is_empty():
-		for path in PEDESTRIAN_MODELS:
-			var model := load(path) as PackedScene
-			if model == null:
-				return false
-			models.append(model)
+		return false
 	var director := PedestrianDirector.new()
 	director.name = "LivingStreets"
 	add_child(director)
 	var visual := load("res://scenes/pedestrian_visual.tscn") as PackedScene
-	if not director.configure(city_details, int(session.get("world_seed")), PedestrianRoutes.city_links(), visual, 12, models):
+	var links := PedestrianRoutes.city_links()
+	var seed_value := int(session.get("world_seed"))
+	var ready := director.configure(city_details, seed_value, links, visual, 12, models)
+	if not ready and using_bank:
+		push_warning("Creator street rigs failed runtime validation; retrying the existing approved street models")
+		models = _default_street_models()
+		ready = not models.is_empty() and director.configure(city_details, seed_value, links, visual, 12, models)
+	if not ready:
 		director.queue_free()
 		return false
 	pedestrians = director
