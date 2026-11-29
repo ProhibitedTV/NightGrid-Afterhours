@@ -393,6 +393,12 @@ jobs:
           set -o pipefail
           timeout 75s godot --headless --path . --script res://tests/police_radio_smoke.gd 2>&1 | tee /tmp/nightgrid-radio.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-radio.log; then exit 1; fi
+      - name: Verify Anubis street and office placements
+        run: |
+          timeout 120s godot --headless --path . --script res://tests/anubis_street_furniture_smoke.gd
+          timeout 120s godot --headless --path . --script res://tests/anubis_office_fixtures_smoke.gd
+      - name: Verify imported service equipment and fitted indoor collision
+        run: timeout 60s godot --headless --path . --script res://tests/anubis_service_equipment_smoke.gd
       - name: Validate Southworks solid cargo and player movement orientation regressions
         run: godot --headless --path . --script res://tests/southworks_playtest_smoke.gd
       - name: Validate the skinned courier, camera-relative movement, equipment and occupied saves
@@ -634,10 +640,14 @@ jobs:
         run: godot --headless --path . --script res://tests/traffic_spatial_audio_smoke.gd
       - name: Validate independent mix stems and all live interaction cues
         run: godot --headless --path . --script res://tests/audio_mix_actions_smoke.gd
+      - name: Verify imported Horizon Commons garden dressing
+        run: timeout 30s godot --headless --path . --script res://tests/anubis_horizon_garden_smoke.gd
       - name: Validate expanded eight-district seeded world and civic gameplay
         run: godot --headless --path . --script res://tests/expansion_smoke.gd
       - name: Validate on-demand district geometry and fully enterable interior rooms
         run: godot --headless --path . --script res://tests/streaming_interiors_smoke.gd
+      - name: Verify fitted Anubis hospitality assets and room lifecycle
+        run: timeout 60s godot --headless --path . --script res://tests/anubis_hospitality_smoke.gd
       - name: Validate predictive traversal streaming without multi-block frame spikes
         run: godot --headless --path . --script res://tests/predictive_streaming_smoke.gd
       - name: Validate staged parcel shells, deterministic completion and partial-load cancellation

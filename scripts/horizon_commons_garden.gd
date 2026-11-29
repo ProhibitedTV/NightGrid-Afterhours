@@ -1,6 +1,15 @@
 extends Node3D
 ## Fixed public garden furniture, independent of seed. Keep the central
 ## cross paths, pavilion columns and existing flora sites unobstructed.
+const Baked = preload("res://scripts/anubis_fitted_dressing.gd")
+const TOOL_A = preload("res://assets/art/anubis/horizon/toolbox-a.glb")
+const TOOL_B = preload("res://assets/art/anubis/horizon/toolbox-b.glb")
+const HOSE = preload("res://assets/art/anubis/horizon/hose-pot.glb")
+const DRAIN = preload("res://assets/art/anubis/horizon/drain.glb")
+const AGG_COLOR = preload("res://assets/art/anubis/horizon/aggregate-basecolor.png")
+const AGG_NORMAL = preload("res://assets/art/anubis/horizon/aggregate-normal.png")
+const AGG_ORM = preload("res://assets/art/anubis/horizon/aggregate-orm.png")
+static var _aggregate: StandardMaterial3D
 const Materials = preload("res://scripts/material_library.gd")
 const BED_TINT = Color("7d8982")
 const TIMBER = Color("a08468")
@@ -38,6 +47,9 @@ func _ready() -> void:
 			bed.position = Vector3(side*12.0,0.15,row)
 			add_child(bed)
 			_box(bed,"RetainingWall",Vector3(0,.29,0),Vector3(4.6,.58,2.1),BED_TINT,"CONCRETE",true)
+			var wall := bed.get_node("RetainingWall").get_child(1) as MeshInstance3D
+			wall.material_override = _aggregate_material()
+			wall.set_meta("anubis_dressing_asset","aggregate")
 			_box(bed,"Soil",Vector3(0,.60,0),Vector3(4.27,.08,1.77),Color("51463c"),"CONCRETE")
 			for edge in [-1.0,1.0]:
 				_box(bed,"StoneCap",Vector3(0,.62,edge*.96),Vector3(4.65,.12,.20),PATH,"PAVERS")
@@ -45,6 +57,9 @@ func _ready() -> void:
 				# Small authored planting clusters; existing scanned fern
 				# and landmark trees are retained, not duplicated.
 				_plant(bed,Vector3(-1.65+n*.82,.64,0.0),n)
+			var tool_scene: PackedScene = TOOL_A if side < 0 else TOOL_B
+			Baked.place(bed,"BakedToolbox",tool_scene,"toolbox-a" if side < 0 else "toolbox-b",Vector3(.36,.25,.28),Vector3(-1.83,.64,.62))
+			Baked.place(bed,"BakedHosePot",HOSE,"hose-pot",Vector3(.44,.48,.44),Vector3(0,0,1.46),true)
 		for row in [-7.0,3.8]:
 			var bench := Node3D.new()
 			bench.name = "GardenBench_%s_%d" % ["W" if side<0 else "E",int(row*10)]
@@ -58,9 +73,10 @@ func _ready() -> void:
 			drain.name = "GardenDrain_%s_%d" % ["W" if side<0 else "E",int(row)]
 			drain.position = Vector3(side*2.85,.205,row)
 			add_child(drain)
-			_box(drain,"Frame",Vector3.ZERO,Vector3(.55,.035,.80),STEEL,"METAL")
-			for n in range(7):
-				_box(drain,"GrateBar",Vector3(0,.025,-.33+n*.11),Vector3(.46,.025,.035),BED_TINT,"METAL")
+			if Baked.place(drain,"BakedDrain",DRAIN,"drain",Vector3(.55,.055,.80),Vector3(0,-.0175,0),false,Vector3(.55,0,.55)) == null:
+				_box(drain,"Frame",Vector3.ZERO,Vector3(.55,.035,.80),STEEL,"METAL")
+				for n in range(7):
+					_box(drain,"GrateBar",Vector3(0,.025,-.33+n*.11),Vector3(.46,.025,.035),BED_TINT,"METAL")
 	# Four physical interpretive panels on the inner faces of the beds.
 	for i in range(STOPS.size()):
 		var stop:Dictionary=STOPS[i]
@@ -140,3 +156,16 @@ func _box(parent:Node3D,label:String,at:Vector3,size:Vector3,tint:Color,kind:Str
 	else:
 		view.position=at
 		parent.add_child(view,true)
+
+static func _aggregate_material() -> StandardMaterial3D:
+	if _aggregate == null:
+		_aggregate = StandardMaterial3D.new()
+		_aggregate.albedo_texture = AGG_COLOR
+		_aggregate.normal_enabled = true
+		_aggregate.normal_texture = AGG_NORMAL
+		_aggregate.roughness = 1.0
+		_aggregate.roughness_texture = AGG_ORM
+		_aggregate.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		_aggregate.metallic = 0.0
+		_aggregate.uv1_triplanar = true
+	return _aggregate
