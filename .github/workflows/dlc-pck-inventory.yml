@@ -22,3 +22,14 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s tools/dlc_inventory -p 'test_*.py' -v
+  actual-export-inventory:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: true
+      - run: python3 tools/dlc_export/probe.py --godot godot --audit-inventory
