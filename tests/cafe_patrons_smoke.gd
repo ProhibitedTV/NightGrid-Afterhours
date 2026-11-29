@@ -68,6 +68,34 @@ func _verify() -> void:
 	if guest == null:
 		_fail("Rail mechanic regular is not rendered")
 		return
+	# All existing ellipsoids retain per-instance scale/material/pose but
+	# use one immutable geometry resource across the real five-person cast.
+	var shared_sphere: Mesh
+	var shared_collar: Mesh
+	var shared_neck: Mesh
+	var sphere_parts := 0
+	for entry in cast:
+		var patron := hero.get_node("Patron_" + str(entry["id"])) as Node3D
+		for part in patron.find_children("*", "MeshInstance3D", true, false):
+			var mesh_part := part as MeshInstance3D
+			if mesh_part.mesh is SphereMesh:
+				if shared_sphere == null:
+					shared_sphere = mesh_part.mesh
+				if mesh_part.mesh != shared_sphere:
+					_fail("Identical patron ellipsoids must share geometry")
+					return
+				sphere_parts += 1
+		var collar := patron.get_node("BreathingTorso/Collar") as MeshInstance3D
+		var neck := patron.get_node("BreathingTorso/Neck") as MeshInstance3D
+		if shared_collar == null:
+			shared_collar = collar.mesh
+			shared_neck = neck.mesh
+		if collar.mesh != shared_collar or neck.mesh != shared_neck:
+			_fail("Identical patron collars and necks must share geometry")
+			return
+	if sphere_parts < 75:
+		_fail("Expected existing ellipsoid detail to be preserved")
+		return
 	var state_before: Dictionary = guest.call("get_animation_state")
 	guest.call("_process", 1.0)
 	var state_after: Dictionary = guest.call("get_animation_state")
@@ -129,6 +157,11 @@ func _verify() -> void:
 		return
 	if rooms.call("get_patron_manifest") != cast:
 		_fail("Café crowd identity, anchor and activity changed on reload")
+		return
+	var restored_room: Node3D = rooms.get("_room")
+	var restored_hip := restored_room.get_node("LanternCupHero/Patron_rin/Hips") as MeshInstance3D
+	if restored_hip.mesh != shared_sphere:
+		_fail("Room reload must reuse the same immutable patron geometry")
 		return
 	if rooms.call("get_hero_metrics") != counts:
 		_fail("Art budgets changed after indoor save/restore")
