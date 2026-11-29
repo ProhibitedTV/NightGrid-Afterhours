@@ -1,5 +1,48 @@
 extends SceneTree
 ## Verifies authored anchors, useful botanicals, and day/night continuity.
+const Flora = preload("res://scripts/flora.gd")
+const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
+
+func _check_flora_upload(spatial: bool) -> bool:
+	var fixture := Flora.new()
+	root.add_child(fixture)
+	fixture.spatial_batches = spatial
+	fixture._prepare_resources()
+	fixture._push("CANOPY", "SHRUB", Vector3(-12, 1, 3), Vector3(2, 3, 4), 0.37)
+	fixture._push("CANOPY", "SHRUB", Vector3(-18, 2, 6), Vector3(4, 2, 1), -0.21)
+	fixture._push("CANOPY", "SHRUB", Vector3(125, 3, -9), Vector3(1, 2, 3), 0.8)
+	fixture._push("BOX", "SOIL", Vector3(-12, 0, 3), Vector3.ONE)
+	var expected: Dictionary = fixture._batches.duplicate(true)
+	var ok := expected.size() == (3 if spatial else 2)
+	fixture._flush()
+	ok = ok and fixture._batches.is_empty() and fixture.get_child_count() == expected.size()
+	var instances := 0
+	for key in expected:
+		var visual := fixture.get_node_or_null("Flora_%s" % key) as MultiMeshInstance3D
+		if visual == null or visual.multimesh == null:
+			ok = false
+			break
+		var parts: PackedStringArray = key.split(":")
+		var poses: Array = expected[key]
+		var batch := visual.multimesh
+		ok = ok and batch.instance_count == poses.size() and batch.mesh == fixture._meshes[parts[0]]
+		ok = ok and visual.material_override == fixture._materials[parts[1]]
+		ok = ok and RenderBatchOwner.pack_transforms(poses).size() == 12 * poses.size()
+		instances += batch.instance_count
+		# The dummy rendering backend does not guarantee buffer readback.
+		# Native execution compares actual transforms and bounds with the old API.
+		if DisplayServer.get_name() != "headless":
+			var reference := MultiMesh.new()
+			reference.transform_format = MultiMesh.TRANSFORM_3D
+			reference.mesh = batch.mesh
+			reference.instance_count = poses.size()
+			for i in range(poses.size()):
+				reference.set_instance_transform(i, poses[i])
+			ok = ok and reference.buffer == batch.buffer and reference.get_aabb() == batch.get_aabb()
+	ok = ok and instances == 4 and fixture.get_stats()["vegetation_instances"] == 4
+	fixture.free()
+	return ok
+
 func _initialize() -> void:
 	call_deferred("_check")
 
@@ -8,6 +51,9 @@ func _fail(message: String) -> void:
 	quit(1)
 
 func _check() -> void:
+	if not _check_flora_upload(false) or not _check_flora_upload(true):
+		_fail("Flora bulk upload changed grouping, resources, instance counts or native bounds")
+		return
 	var scene: PackedScene = load("res://scenes/main.tscn")
 	if scene == null:
 		_fail("World scene is missing")
@@ -80,5 +126,6 @@ func _check() -> void:
 		return
 	world.set("current_car",null)
 	driver_car.queue_free()
+	print("FLORA_BULK_UPLOAD PASS: global/spatial grouping, resources and counts; native readback only on graphical backend")
 	print("WORLD_SYSTEMS PASS: ", stats, " / landmarks: ", anchors.size())
 	quit(0)
