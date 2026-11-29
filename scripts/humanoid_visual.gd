@@ -2,7 +2,9 @@ extends Node3D
 ## Bounded, original human-scale placeholder replacement for the player and
 ## generic shopkeepers. A readable clothed figure with articulated limb rigs,
 ## not a rectangle mannequin. Art-final PBR/skinned mesh is still outstanding.
+const CharacterBank = preload("res://scripts/character_bank.gd")
 static var _shared_mats: Dictionary = {}
+var _imported_host: Node3D
 var palette_index := 0
 var role := "PLAYER"
 var _clock := 0.0
@@ -38,9 +40,18 @@ func get_visual_stats() -> Dictionary:
 	return _stats.duplicate()
 
 func set_locomotion(speed: float) -> void:
+	if is_instance_valid(_imported_host):
+		_imported_host.call("set_locomotion", speed)
+		return
 	_speed = clampf(speed / 8.0, 0.0, 1.6)
 
 func _ready() -> void:
+	_imported_host = CharacterBank.install_standing_host(self, role, palette_index)
+	if is_instance_valid(_imported_host):
+		# The imported rig owns bounded animation. Do not construct or animate
+		# a hidden primitive duplicate. Parent transforms and interactions stay put.
+		set_process(false)
+		return
 	_build_character()
 	if role == "PLAYER":
 		_build_weapon_display()
