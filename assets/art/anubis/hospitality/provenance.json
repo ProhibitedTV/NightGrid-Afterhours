@@ -1,0 +1,71 @@
+{
+  "source_commit": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+  "entries": [
+    {
+      "slot": "taps",
+      "candidate": "hospitality.bar-beverage-taps.v1",
+      "batch": "001",
+      "signature": "cb2b39b0e5abe1cec1bc6682f21cd25d38e2d3585ba74921970204a9aebe4c6a",
+      "source_path": "asset-library/anubis/001/meshes/hospitality.bar-beverage-taps.v1/cb2b39b0e5abe1cec1bc6682f21cd25d38e2d3585ba74921970204a9aebe4c6a/lod2.glb",
+      "blob_sha": "a04ef3aaff63a1cbd5d0711a219008c7124e3e47",
+      "sha256": "3fde6ab15f886593b00edc52739183a6f7a9aef4bf7d7f79c607bd276a53291c",
+      "bytes": 461464,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "shaker",
+      "candidate": "hospitality.bar-cocktail-shaker.v1",
+      "batch": "001",
+      "signature": "999e58dc23f89e477c961f7096335d2cc343331f253a974594bcbf80ad3a4a4e",
+      "source_path": "asset-library/anubis/001/meshes/hospitality.bar-cocktail-shaker.v1/999e58dc23f89e477c961f7096335d2cc343331f253a974594bcbf80ad3a4a4e/lod2.glb",
+      "blob_sha": "aba9c4907085d7503afbba28c482164858266753",
+      "sha256": "3328a8c89b9143ba924d7c029c3f24db9c6542d0caa2e1effa62959394332798",
+      "bytes": 443372,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "cup",
+      "candidate": "hospitality.coffee-cup-and-saucer.v1",
+      "batch": "001",
+      "signature": "8e3073d921774faffc7bbef127e09979750913b91dd5fbb6e5a2e961965542b8",
+      "source_path": "asset-library/anubis/001/meshes/hospitality.coffee-cup-and-saucer.v1/8e3073d921774faffc7bbef127e09979750913b91dd5fbb6e5a2e961965542b8/lod2.glb",
+      "blob_sha": "7beeef10370cbaa8548a08b6bcaa665238576509",
+      "sha256": "32e1e96eccaab587673090098ebbb667e489e1518ec85e09ab52c5a832c40e17",
+      "bytes": 423372,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "espresso",
+      "candidate": "hospitality.commercial-espresso-machine.v1",
+      "batch": "001",
+      "signature": "e063c0261770661bde6170cc08d248124abac219fda3dc353f01158e7b48b8b9",
+      "source_path": "asset-library/anubis/001/meshes/hospitality.commercial-espresso-machine.v1/e063c0261770661bde6170cc08d248124abac219fda3dc353f01158e7b48b8b9/lod2.glb",
+      "blob_sha": "c2ab7f39dc58ea692e479c59333c3cf35046a460",
+      "sha256": "cc1cc6079c05da33bcfd7237ddf75bf642596e8a3022720449f5705fba9293dd",
+      "bytes": 457976,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "grinder",
+      "candidate": "hospitality.commercial-stainless-espresso-grinder.v1",
+      "batch": "001",
+      "signature": "036b687d9ab75bb16e231b3ff6e3c40f24f0e3c79711523a82f9352c7f65aab1",
+      "source_path": "asset-library/anubis/001/meshes/hospitality.commercial-stainless-espresso-grinder.v1/036b687d9ab75bb16e231b3ff6e3c40f24f0e3c79711523a82f9352c7f65aab1/lod2.glb",
+      "blob_sha": "861cf605c0bf0944265adb651912f0d367129c74",
+      "sha256": "79d241a32e2c8b69c3df3c4eee9e5c0d415f5564859cf40561ddf71bf061b2bd",
+      "bytes": 456504,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "plates",
+      "candidate": "hospitality.stack-of-ceramic-plates.v1",
+      "batch": "001",
+      "signature": "057b974bc4c706e30581c938adfdfee8ed49f883951240d0d134fcebbe076c0b",
+      "source_path": "asset-library/anubis/001/meshes/hospitality.stack-of-ceramic-plates.v1/057b974bc4c706e30581c938adfdfee8ed49f883951240d0d134fcebbe076c0b/lod2.glb",
+      "blob_sha": "866191ca9385dbbd84730276540a6b7bb28fcf93",
+      "sha256": "8bd98da25320d6ada42983e7f871454689ca4749a4fe94f279866e76db80a29a",
+      "bytes": 456448,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    }
+  ]
+}

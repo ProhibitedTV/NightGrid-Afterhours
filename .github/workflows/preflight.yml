@@ -640,6 +640,8 @@ jobs:
         run: godot --headless --path . --script res://tests/expansion_smoke.gd
       - name: Validate on-demand district geometry and fully enterable interior rooms
         run: godot --headless --path . --script res://tests/streaming_interiors_smoke.gd
+      - name: Verify fitted Anubis hospitality assets and room lifecycle
+        run: timeout 60s godot --headless --path . --script res://tests/anubis_hospitality_smoke.gd
       - name: Validate predictive traversal streaming without multi-block frame spikes
         run: godot --headless --path . --script res://tests/predictive_streaming_smoke.gd
       - name: Validate staged parcel shells, deterministic completion and partial-load cancellation
