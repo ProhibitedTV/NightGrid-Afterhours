@@ -354,10 +354,27 @@ func _verify() -> void:
 	if absf(patch.global_position.distance_to(center) - .012) > .001:
 		_fail("Contact occlusion did not hug the actual road plane")
 		return
+	# A continuously supported footprint must never toggle visibility merely
+	# because a new suspension sample arrives.
+	var visibility_events := [0]
+	patch.visibility_changed.connect(func() -> void: visibility_events[0] += 1)
+	var prior_pose := patch.global_transform
+	for index in range(8):
+		rig.call("_update_contact_shadow", contacts)
+	if not patch.visible or visibility_events[0] != 0 or not patch.global_transform.is_equal_approx(prior_pose):
+		_fail("Stable grounded samples must preserve visibility and transform")
+		return
+	var translated := contacts.duplicate()
+	for index in range(translated.size()):
+		translated[index] += Vector3(0.12, 0.0, 0.08)
+	rig.call("_update_contact_shadow", translated)
+	if not patch.visible or visibility_events[0] != 0 or not patch.global_position.is_equal_approx(prior_pose.origin + Vector3(0.12, 0.0, 0.08)):
+		_fail("Moving supported shadow must update transform without visibility churn")
+		return
 	contacts[3] += Vector3.UP * .15
 	rig.call("_update_contact_shadow", contacts)
-	if patch.visible:
-		_fail("Noncoplanar curb contacts must not produce a bridging shadow")
+	if patch.visible or visibility_events[0] != 1:
+		_fail("Noncoplanar curb contacts must hide the shadow exactly once")
 		return
 	contacts[3] = Vector3.INF
 	rig.call("_update_contact_shadow", contacts)
