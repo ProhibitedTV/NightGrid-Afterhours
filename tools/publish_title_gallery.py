@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage a reviewed native title gallery and promote its real frame to the README."""
 import argparse
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -64,15 +65,40 @@ def publish(repo, folder, revision):
     return result
 
 
+def check_published(repo, require_native=False):
+    """Allow a pending placeholder only until native art has been published."""
+    readme = (repo / "README.md").read_text(encoding="utf-8")
+    destination = repo / GALLERY
+    manifest = destination / "capture.json"
+    if not manifest.exists():
+        require(not require_native, "Previously published native gallery is missing")
+        require(not destination.exists() and "docs/screenshots/title/" not in readme,
+                "Incomplete native title gallery")
+        require(readme.count(START) == 1 and readme.count(END) == 1,
+                "Missing or duplicate README title hero markers")
+        return "Native title hero pending"
+    revision = json.loads(manifest.read_text(encoding="utf-8"))["source_revision"]
+    verify(destination, revision, native=True)
+    require(readme == readme_with_hero(readme, revision),
+            "README must retain the verified native hero immediately under its heading")
+    return "Published native title gallery verified"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path)
-    parser.add_argument("--revision", required=True)
+    parser.add_argument("folder", type=Path, nargs="?")
+    parser.add_argument("--revision")
+    parser.add_argument("--check-published", action="store_true")
+    parser.add_argument("--require-native", action="store_true")
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--visual-reviewed", action="store_true",
                         help="Confirm all four native frames were personally inspected")
     args = parser.parse_args()
     try:
+        if args.check_published:
+            print(check_published(args.repo, args.require_native))
+            return 0
+        require(args.folder is not None and args.revision, "Provide capture folder and revision")
         require(args.visual_reviewed, "Inspect the actual frames before publication")
         result = publish(args.repo, args.folder, args.revision)
         print("Native title gallery prepared:", result["revision"], result["resolution"])
