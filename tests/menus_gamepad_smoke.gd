@@ -253,10 +253,22 @@ func _verify() -> void:
 	if focus_style.border_width_left != 3 or focus_style.border_width_right != 0:
 		_fail("Title focus must use the minimal neon rail")
 		return
+	# Each button owns its focus rail but all title rows share immutable
+	# styles; recreating the menu must retain the same gradient resource.
+	var gradient_resource := title_gradient.texture
+	for key in title_buttons:
+		var row: Button = title_buttons[key]
+		if row.get_theme_stylebox("focus") != focus_style or row.get_theme_stylebox("normal") != title_buttons["new"].get_theme_stylebox("normal"):
+			_fail("Title rows must share immutable style resources")
+			return
 	# Reduced motion uses the exact same focus ownership with no tween.
 	menu.get("settings")["title_motion"] = false
 	menu.call("open_title")
 	title_buttons = menu.call("get_buttons")
+	var refreshed_gradient := menu.get_node("MenuRoot/TitleReadabilityGradient") as TextureRect
+	if refreshed_gradient.texture != gradient_resource or title_buttons["new"].get_theme_stylebox("focus") != focus_style:
+		_fail("Title refresh recreated immutable rendering resources")
+		return
 	if menu.find_child("TitleSignalInterference", true, false) != null:
 		_fail("Reduced motion must omit the entire interference effect")
 		return
