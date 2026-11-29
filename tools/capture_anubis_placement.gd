@@ -33,6 +33,9 @@ func _capture_all() -> void:
 	clock.set("paused",true)
 	clock.call("set_hour",12.5)
 	var city: Node3D = game.get("city_details")
+	if "--brickwater-props-only" in OS.get_cmdline_user_args():
+		await _capture_brickwater(city)
+		return
 	var quay := Vector3(-29,1.15,-203)
 	_stage_street(quay,quay+Vector3(5,3,6),quay,false)
 	await _settle()
@@ -162,6 +165,54 @@ func _capture_all() -> void:
 		game.call("_toggle_interior")
 		await process_frame
 	print("SCREENSHOT_CAPTURE PASS: ", results)
+	quit(0)
+
+func _capture_brickwater(city: Node3D) -> void:
+	# Actual permanent city parcel and contiguous workshop, never isolated mesh previews.
+	var center := Vector3(-87,1.15,87)
+	_stage_street(center,center+Vector3(0,2,6),center,false)
+	await _settle()
+	var loaded: Dictionary = city.get("_loaded")
+	var chunk := loaded.get(Vector2i(-2,1)) as Node3D
+	var alley := chunk.get_node_or_null("BrickwaterServiceAlley") as Node3D if chunk != null else null
+	var props := alley.get_node_or_null("AuthoredStreetProps") as Node3D if alley != null else null
+	var shop := city.call("repair_storefront") as Node3D
+	if props == null or shop == null:
+		_abort("Permanent Brickwater parcel or workshop missing")
+		return
+	var sites := [
+		[props,"DeliveryCarton/AuthoredMesh","carton-a",1.0],
+		[props,"ReturnCarton/AuthoredMesh","carton-b",-1.0],
+		[props,"AnubisBottle","bottle",1.0],
+		[props,"AnubisInsulatedPipe","pipe",-1.0],
+		[props,"AnubisTiePlateA","tie-plate",1.0],
+		[props,"AnubisTiePlateB","tie-plate",1.0],
+		[props,"AnubisHoseStation","hose-station",-1.0],
+		[shop,"AnubisPunchClock","clock",1.0],
+		[shop,"AnubisPartsDrawer","drawer",1.0],
+		[shop,"AnubisDrillPress","drill",1.0],
+	]
+	var index := 0
+	for site in sites:
+		var owner := site[0] as Node3D
+		var view := owner.get_node_or_null(site[1]) as MeshInstance3D
+		if view == null or view.mesh == null or view.get_meta("anubis_candidate_slot","") != site[2]:
+			_abort("Wrong runtime asset at "+str(site[1]))
+			return
+		var bounds: AABB = owner.global_transform.affine_inverse() * view.global_transform * view.mesh.get_aabb()
+		var focus := bounds.get_center()
+		var distance := clampf(bounds.size.length()*1.9,.85,2.1)
+		var side := float(site[3])
+		# Offset toward the usable corridor, not through the wall.
+		camera.global_position = owner.to_global(focus+Vector3(side*distance,distance*.40,distance*.50))
+		camera.look_at(owner.to_global(focus),Vector3.UP)
+		await _settle()
+		index += 1
+		var label := "%02d-brickwater-%s.png" % [index,str(site[2])]
+		print("BRICKWATER_SITE: ",label," local_bounds=",bounds," camera=",camera.global_position)
+		if not await _screenshot(label):
+			return
+	print("SCREENSHOT_CAPTURE PASS: ",results)
 	quit(0)
 
 func _stage_street(at: Vector3, position: Vector3, look: Vector3, show_hud: bool) -> void:

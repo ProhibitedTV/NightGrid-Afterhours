@@ -5,6 +5,7 @@ on:
       - fix/anubis-placement-qa-20261129
       - feat/anubis-arcade-stool-trial
       - fix/anubis-hospitality-pose
+      - qa/brickwater-ten-prop-capture
     paths:
       - '.github/workflows/capture-anubis-placement.yml'
       - 'tools/capture_anubis_placement.gd'
@@ -51,22 +52,30 @@ jobs:
           set -o pipefail
           mkdir -p docs/screenshots/anubis-placement-20261129
           rm -f docs/screenshots/anubis-placement-20261129/*.png
+          args=()
+          if [ "$GITHUB_REF_NAME" = "qa/brickwater-ten-prop-capture" ]; then
+            args=(-- --brickwater-props-only)
+          fi
           xvfb-run -a -s "-screen 0 1024x576x24" \
             godot --path . --display-driver x11 --rendering-driver opengl3 \
               --rendering-method gl_compatibility --resolution 1024x576 \
-              --script res://tools/capture_anubis_placement.gd 2>&1 | tee /tmp/nightgrid-capture.log
+              --script res://tools/capture_anubis_placement.gd "${args[@]}" 2>&1 | tee /tmp/nightgrid-capture.log
           if grep -q 'SCRIPT ERROR:' /tmp/nightgrid-capture.log; then exit 1; fi
           grep -q 'SCREENSHOT_CAPTURE PASS:' /tmp/nightgrid-capture.log
       - name: Verify actual nonempty PNG outputs and dimensions
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import struct
+          import struct, os
           folder = Path('docs/screenshots/anubis-placement-20261129')
           expected = ['01-market-before.png','02-market-after.png','04-helix_espresso.png','04-copper_cup.png','04-ink_tonic.png','04-insert_coin.png','05-arcade-stool.png']
-          street = list(folder.glob('03-street-*.png'))
-          assert {p.name for p in street} == {'03-street-bin.png','03-street-bollard.png','03-street-planter.png'}, 'Missing or unexpected street furniture categories'
-          expected += [p.name for p in street]
+          if os.environ['GITHUB_REF_NAME'] == 'qa/brickwater-ten-prop-capture':
+              slots = ['carton-a','carton-b','bottle','pipe','tie-plate','tie-plate','hose-station','clock','drawer','drill']
+              expected = [f'{i:02d}-brickwater-{slot}.png' for i,slot in enumerate(slots,1)]
+          else:
+              street = list(folder.glob('03-street-*.png'))
+              assert {p.name for p in street} == {'03-street-bin.png','03-street-bollard.png','03-street-planter.png'}, 'Missing or unexpected street furniture categories'
+              expected += [p.name for p in street]
           for filename in expected:
               path = folder / filename
               assert path.exists(), f'Missing actual game screenshot: {path}'
