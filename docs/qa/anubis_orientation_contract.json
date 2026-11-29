@@ -169,10 +169,18 @@
         0.53,
         0.58
       ],
-      "source_up": null,
-      "source_front": null,
+      "source_up": [
+        0,
+        0,
+        1
+      ],
+      "source_front": [
+        0.906,
+        0.421,
+        0
+      ],
       "correction_quaternion_xyzw": null,
-      "status": "source-orientation-unverified"
+      "status": "provisional-source-up-confirmed-front-yaw-trial"
     },
     {
       "id": "hospitality/grinder",
@@ -189,7 +197,7 @@
       "source_up": null,
       "source_front": null,
       "correction_quaternion_xyzw": null,
-      "status": "source-orientation-unverified"
+      "status": "held-authored-fallback-pending-pose-or-reorder"
     },
     {
       "id": "hospitality/plates",
@@ -240,7 +248,7 @@
       "source_up": null,
       "source_front": null,
       "correction_quaternion_xyzw": null,
-      "status": "source-orientation-unverified"
+      "status": "held-authored-fallback-pending-pose-or-reorder"
     },
     {
       "id": "north_quay_market/delivery-a",

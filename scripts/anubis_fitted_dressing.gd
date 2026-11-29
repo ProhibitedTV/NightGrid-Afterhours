@@ -22,9 +22,24 @@ static func place(parent: Node3D, label: String, scene: PackedScene, id: String,
 			ancestor = ancestor.get_parent() as Node3D
 		if source.mesh != null:
 			pose = Transform3D(_source_orientation(key), Vector3.ZERO) * pose
-			var box: AABB = pose * source.mesh.get_aabb()
+			var mesh: Mesh = source.mesh
+			# Espresso is the first measured non-axis-aligned yaw correction.
+			# Transform vertices once so the original rotated AABB cannot
+			# artificially shrink the machine or leave the feet floating.
+			if key == "res://assets/art/anubis/hospitality/espresso.glb":
+				var corrected := ArrayMesh.new()
+				for surface in range(mesh.get_surface_count()):
+					var builder := SurfaceTool.new()
+					builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+					builder.append_from(mesh,surface,pose)
+					builder.set_material(source.get_active_material(surface))
+					builder.commit(corrected)
+				if corrected.get_surface_count() > 0:
+					mesh = corrected
+					pose = Transform3D.IDENTITY
+			var box: AABB = pose * mesh.get_aabb()
 			if box.position.is_finite() and box.size.is_finite() and box.size[box.size.min_axis_index()] > 0.00001:
-				_cache[key] = {"mesh":source.mesh,"pose":pose,"box":box}
+				_cache[key] = {"mesh":mesh,"pose":pose,"box":box}
 		model.free()
 	if not _cache.has(key):
 		return null
@@ -73,6 +88,10 @@ static func _source_orientation(path: String) -> Basis:
 			return Basis(Vector3.RIGHT,-PI*.5)
 		"res://assets/art/anubis/street_furniture/planter-2.glb":
 			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/hospitality/espresso.glb":
+			# Feet visible from -Z, top from +Z; service face is oblique +X/+Y.
+			# Establish +Y up and provisional service direction -Z (host side).
+			return Basis(Vector3.UP,PI-atan2(.906,-.421)) * Basis(Vector3.RIGHT,-PI*.5)
 		"res://assets/art/anubis/hospitality/cup.glb":
 			return Basis(Vector3.RIGHT,-PI*.5)
 		"res://assets/art/anubis/hospitality/shaker.glb":
