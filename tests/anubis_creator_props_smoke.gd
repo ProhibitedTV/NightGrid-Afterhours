@@ -17,7 +17,7 @@ func _verify() -> void:
 	var count := 0
 	for path in expected:
 		var view := alley.get_node_or_null(path) as MeshInstance3D
-		var actual := view != null and view.get_meta("anubis_candidate_slot", "") == expected[path]
+		var actual: bool = view != null and view.get_meta("anubis_candidate_slot", "") == expected[path]
 		if actual != Candidates.placement_enabled(expected[path]):
 			push_error("Unexpected creator asset state: " + path)
 			quit(1)
@@ -27,7 +27,7 @@ func _verify() -> void:
 	var workshop_slots := {"AnubisPunchClock":"clock","AnubisPartsDrawer":"drawer","AnubisDrillPress":"drill"}
 	for path in workshop_slots:
 		var view := shop.get_node_or_null(path) as MeshInstance3D
-		var actual := view != null and view.get_meta("anubis_candidate_slot", "") == workshop_slots[path]
+		var actual: bool = view != null and view.get_meta("anubis_candidate_slot", "") == workshop_slots[path]
 		if actual != Candidates.placement_enabled(workshop_slots[path]):
 			push_error("Unexpected workshop asset state: " + path)
 			quit(1)
