@@ -106,6 +106,7 @@ var _focus_order: Array[Control] = []
 var _last_focus: Dictionary = {}
 var _title_resume_session := false
 var _title_last_focused := ""
+var _title_entry_tweens: Array[Tween] = []
 const TITLE_FONT = preload("res://assets/art/synaxis/DejaVuSansCondensed-Bold.ttf")
 
 func _ready() -> void:
@@ -275,7 +276,7 @@ func confirm_new_game() -> void:
 
 func hide_for_game() -> void:
 	if screen == "title":
-		_clear_title_interference()
+		_stop_title_animations()
 	if is_instance_valid(_opening_voice):
 		_opening_voice.call("stop")
 	if screen=="blue_hour_set":
@@ -303,6 +304,8 @@ func _finish_title_view() -> void:
 		_title_view = null
 
 func _open(value: String) -> void:
+	if screen == "title":
+		_stop_title_animations()
 	if value == "title":
 		if screen == "pause":
 			_title_resume_session = true
@@ -403,6 +406,8 @@ func update_setting(key: String, value: Variant) -> void:
 	_save_settings()
 
 func _render() -> void:
+	if screen == "title":
+		_stop_title_animations()
 	if is_instance_valid(_opening_voice):
 		_opening_voice.call("select_scene", OpeningVoice.scene_for(screen, _opening_stage, _briefing_beat, _breakroom_choice))
 	# queue_free keeps the 3D world untouched; old menu controls are detached
@@ -484,7 +489,9 @@ func _render() -> void:
 		rule_slot.add_child(rule)
 		if bool(settings.get("title_motion", true)):
 			rule.scale.x = 0.12
-			rule.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(rule, "scale:x", 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			var reveal := rule.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			_title_entry_tweens.append(reveal)
+			reveal.tween_property(rule, "scale:x", 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
 		_label(shell, "MORROW MOBILE  ·  " + str(_phone_data.get("clock","--:--")) if screen == "phone" else "NIGHTGRID  /  MORROW BAY", 14, Ui.AMBER)
 		_title(shell, "EXECUTIVE PRIVILEGE" if staged else {"phone": "Morrow OS", "pause": "Paused", "settings": "Settings", "controls": "Controls", "map": "City atlas", "journal": "Journal", "inventory": "Player & inventory", "confirm_new": "New Game", "opening": "People operations"}.get(screen, "Afterhours"), 26 if staged or screen == "phone" else 34, Ui.TEXT)
@@ -893,7 +900,9 @@ func _render() -> void:
 		_label(shell, "Arrows / D-pad  ·  Enter / A", 14, Ui.MUTED)
 		if bool(settings.get("title_motion", true)):
 			shell.modulate.a = 0.68
-			shell.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(shell, "modulate:a", 1.0, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			var reveal := shell.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			_title_entry_tweens.append(reveal)
+			reveal.tween_property(shell, "modulate:a", 1.0, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
 		_divider(shell)
 		_label(shell, "Arrows / D-pad  Navigate   •   Enter / A  Select   •   Esc / B  Back", 16, Ui.MUTED)
@@ -1255,6 +1264,20 @@ func _pulse_title_interference(overlay: Control) -> void:
 	# One brief interference event at entry, then a quiet 37-second interval.
 	(overlay.get_node("SignalTimer") as Timer).start(37.0)
 
+# Stop all title-owned work synchronously, even when hide_for_game retains
+# the old Control tree. Rebuilds start fresh with no orphan animation.
+func _stop_title_animations() -> void:
+	for tween in _title_entry_tweens:
+		if tween.is_valid():
+			tween.kill()
+	_title_entry_tweens.clear()
+	if not is_instance_valid(_root):
+		return
+	_clear_title_interference()
+	for button in _buttons.values():
+		if is_instance_valid(button):
+			_title_focus_exited(button)
+
 func _clear_title_interference() -> void:
 	var overlay := _root.find_child("TitleSignalInterference", true, false) as Control
 	if overlay == null:
@@ -1263,6 +1286,8 @@ func _clear_title_interference() -> void:
 	var tween := overlay.get_meta("signal_tween") as Tween if overlay.has_meta("signal_tween") else null
 	if tween != null and tween.is_valid():
 		tween.kill()
+	if overlay.has_meta("signal_tween"):
+		overlay.remove_meta("signal_tween")
 	for name in ["SignalStrip0", "SignalStrip1"]:
 		(overlay.get_node(name) as ColorRect).modulate.a = 0.0
 
