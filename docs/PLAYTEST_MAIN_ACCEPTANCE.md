@@ -125,3 +125,7 @@ The published [RC8](https://github.com/ProhibitedTV/NightGrid-Afterhours/release
 ### F10 render context
 
 The adjacent F10 JSON now retains the render profile, weather, sky preset, render batch statistics and practical-light counters already supplied by the active world. Older captures may lack those additive schema-v1 fields; do not infer their values. Keep the PNG and JSON together and use matching profile, weather, sky, camera and resolution for visual comparisons. Batch/light counters are diagnostic context, not GPU timing.
+
+## RC9 optimization consolidation (2026-11-28)
+
+Use exact current-main Windows artifact, not the stale RC9 branch. See [RC9 candidate notes](BETA8_RC9.md) for matched native performance route and audio gate. Native measurements and creator visual/listening review remain outstanding. The replacement careers-page recording is integrated via #660; verify its delivery and captions in context. Do not restore the obsolete LinkedIn take. Do not use Anubis for this playtest until current production work is idle.
