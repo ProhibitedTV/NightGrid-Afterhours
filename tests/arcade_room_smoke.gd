@@ -64,6 +64,13 @@ func _verify() -> void:
 		var collision := body.get_child(0) as CollisionShape3D
 		if not check(absf(bounds.position.y-.04)<.002 and bounds.size.is_equal_approx((collision.shape as BoxShape3D).size),"repair bin floor and fitted collision"):
 			return
+	for label in ["BakedSpareCRT","BakedRepairToolbox"]:
+		var prop := room.dressing.get_node_or_null(label) as MeshInstance3D
+		if not check(prop != null and prop.has_meta("anubis_dressing_asset"),"repair bench imported "+label):
+			return
+		var bounds: AABB = prop.transform * prop.mesh.get_aabb()
+		if not check(absf(bounds.position.y-.96)<.002 and bounds.end.y<=1.461,"repair bench seated fit "+label):
+			return
 	var score_plate := room.cabinets[0].get_node("LocalScorePlate") as Label3D
 	var progress := room.get_node("LocalProgressSign") as Label3D
 	if not check(score_plate.text == "YOUR BEST -----  |  0/3" and progress.text.contains("0/30"),"fresh arcade shows no fabricated score"):
