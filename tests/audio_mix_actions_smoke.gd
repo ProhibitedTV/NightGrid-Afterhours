@@ -140,6 +140,34 @@ func _verify() -> void:
 			absf(AudioServer.get_bus_volume_db(effects_bus) - linear_to_db(0.8)) > 0.02):
 		_fail("Global audio bus gains do not match the saved sliders")
 		return
+	# Isolated site owner: same exact ray geometry, mask and slot lifecycle
+	# across context changes, without mutating the live game's soundscape.
+	var sites := preload("res://scripts/soundscape_sites.gd").new()
+	root.add_child(sites)
+	sites.set_process(false)
+	var ray: PhysicsRayQueryParameters3D = sites.get("_site_ray")
+	var site_position := Vector3(-88.0, 2.3, 88.5)
+	sites.set_context(site_position, 12.0, false, false, false)
+	sites._update_sites()
+	if ray.collision_mask != 1 or ray.from != site_position + Vector3.UP * 0.35 or ray.to != site_position or not 0 in sites.get("_selected"):
+		_fail("Street soundscape ray must preserve authored site and mask")
+		return
+	sites._process(0.01)
+	if not 0 in sites.get("_owners"):
+		_fail("Street soundscape failed to assign selected site")
+		return
+	sites.set_context(site_position, 12.0, true, false, false)
+	sites._update_sites()
+	sites._process(1.0)
+	if sites.get("_site_ray") != ray or sites.get("_owners") != [-1, -1] or int(sites.stats()["active_sites"]) != 0:
+		_fail("Indoor transition must release both voices without replacing query")
+		return
+	for voice in sites.get("_voices"):
+		if absf(voice.volume_db - (-64.0)) > 0.001:
+			_fail("Unowned street voice must settle at quiet gain")
+			return
+	sites._process(0.01)
+	sites.queue_free()
 	var origin := _count(director)
 	var next_voice := int(director.get("_event_cursor"))
 	director.call("play_event", "DOOR", Vector3(1.0, 1.0, 2.0))

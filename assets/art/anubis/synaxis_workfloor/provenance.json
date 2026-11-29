@@ -1,0 +1,49 @@
+{
+  "source_commit": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+  "entries": [
+    {
+      "slot": "tray-a",
+      "candidate": "glassline.under-desk-cable-tray.v1",
+      "batch": "coastal-detail-001",
+      "signature": "c4c35e423fea236d88d3448f45f1407dce4aa0148170e04bc2a492609d5b4fa6",
+      "source_path": "asset-library/anubis/coastal-detail-001/meshes/glassline.under-desk-cable-tray.v1/c4c35e423fea236d88d3448f45f1407dce4aa0148170e04bc2a492609d5b4fa6/lod2.glb",
+      "blob_sha": "09d24303778b772b67cad9e9adba7f2d1b0e1c95",
+      "sha256": "0d7c66697c448df65860a1d53f4850664cb5d10b5cd052ed819c253969253e4e",
+      "bytes": 442600,
+      "report": "evidence/86083dab1bccd379a929c6d4edfa804127e72ce81e7f1a3bc14f9aeff64afe4d.json"
+    },
+    {
+      "slot": "tray-b",
+      "candidate": "glassline.under-desk-cable-tray.v2",
+      "batch": "coastal-detail-001",
+      "signature": "d11cf5ee12817682ee20549488bbff1609922569449fab875661a52a9d8a95d5",
+      "source_path": "asset-library/anubis/coastal-detail-001/meshes/glassline.under-desk-cable-tray.v2/d11cf5ee12817682ee20549488bbff1609922569449fab875661a52a9d8a95d5/lod2.glb",
+      "blob_sha": "274d80c925ecd6cbec4844e3068cf7ac003a92c0",
+      "sha256": "cb2b72e820ad83458dc86e5d158ec4afce0f3e886496c088a986cc7e69804cad",
+      "bytes": 249220,
+      "report": "evidence/86083dab1bccd379a929c6d4edfa804127e72ce81e7f1a3bc14f9aeff64afe4d.json"
+    },
+    {
+      "slot": "power-a",
+      "candidate": "night2-glassline.conference-table-power-pod.v1",
+      "batch": "night2-glassline-reuse-001",
+      "signature": "5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.conference-table-power-pod.v1/5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5/lod2.glb",
+      "blob_sha": "e7982d74b74f600935b0f9204adae32c8eda9a4d",
+      "sha256": "08c4430cf7a081dbbf68e2bef395fbb23014901bbe5658abf6872c1b6585c075",
+      "bytes": 376872,
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json"
+    },
+    {
+      "slot": "power-b",
+      "candidate": "night2-glassline.conference-table-power-pod.v2",
+      "batch": "night2-glassline-reuse-001",
+      "signature": "0c274cd93edfc93665549acbd33a0b0883e846f3ed66595130c6439dc9ef558e",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.conference-table-power-pod.v2/0c274cd93edfc93665549acbd33a0b0883e846f3ed66595130c6439dc9ef558e/lod2.glb",
+      "blob_sha": "bfae776c111457fc3aa46b123b8ab0f8d0986309",
+      "sha256": "d9a1ba1c81c6c8a179306a6b040849abb60dc0683dc2f9584e92c9e680fe3294",
+      "bytes": 331984,
+      "report": "evidence/0c981470a80094f67484e2e904c0e233dfe72b48d3661f1dbd194dd54a7c5470.json"
+    }
+  ]
+}

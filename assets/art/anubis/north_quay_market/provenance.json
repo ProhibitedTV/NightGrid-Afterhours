@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "source_commit": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+  "status": "development-art-review-pending",
+  "entries": [
+    {
+      "slot": "produce-crate",
+      "batch": "night2-north-quay",
+      "candidate": "night2-north-quay.market-produce-crate.v1",
+      "signature": "6bdfede1b3e63d786865b85fc424caa62cd84578865893b41c59310bb2af934c",
+      "source_path": "asset-library/anubis/night2-north-quay/meshes/night2-north-quay.market-produce-crate.v1/6bdfede1b3e63d786865b85fc424caa62cd84578865893b41c59310bb2af934c/lod2.glb",
+      "blob_sha": "a6b49c870bd0c16d31f9c6ccc75fd4655d92982c",
+      "sha256": "e22aa1d695d2e3030f6398eaf032a210af3ed65899405db63fc29425271a30ba",
+      "bytes": 498656,
+      "triangles": 1493,
+      "manifest_sha256": "ca0bdc7ad89d6a56c193ba68f81b814e6b273e53939bd744f4b382be2de0c5f1",
+      "report": "asset-library/anubis/night2-north-quay/evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json"
+    },
+    {
+      "slot": "display-tray",
+      "batch": "night2-north-quay",
+      "candidate": "night2-north-quay.market-wooden-display-tray.v1",
+      "signature": "265b84ff962042bd6d1f2173a128d77f2b8a2c7a6f6f1ba7b7e4171c1daa6a85",
+      "source_path": "asset-library/anubis/night2-north-quay/meshes/night2-north-quay.market-wooden-display-tray.v1/265b84ff962042bd6d1f2173a128d77f2b8a2c7a6f6f1ba7b7e4171c1daa6a85/lod2.glb",
+      "blob_sha": "18efb46c9fd15a98b385c7b53265a672b9cd40ab",
+      "sha256": "93b6933b79a1a61b8391cfa0a8b09061c8818d20dc633cc148c41303ce0e7534",
+      "bytes": 397040,
+      "triangles": 1500,
+      "manifest_sha256": "817e275927940bfb46881e52a7ec9b2f574fe9ff13ef8e4c4106c4490ed75b14",
+      "report": "asset-library/anubis/night2-north-quay/evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json"
+    },
+    {
+      "slot": "fish-tote",
+      "batch": "coastal-detail-001",
+      "candidate": "north-quay.stackable-fish-tote.v1",
+      "signature": "4ae9f8965f89b1789c77acc35134a854ce3a3115df097effbdfa0b2d7972b313",
+      "source_path": "asset-library/anubis/coastal-detail-001/meshes/north-quay.stackable-fish-tote.v1/4ae9f8965f89b1789c77acc35134a854ce3a3115df097effbdfa0b2d7972b313/lod2.glb",
+      "blob_sha": "d427ef89f37b1eab6e06f77b14e6e9a428583d56",
+      "sha256": "08362f72945f79623db0a9b2352774d9ae5b24c43bb6b768eab99e7ec815b0bf",
+      "bytes": 479480,
+      "triangles": 1498,
+      "manifest_sha256": "58f4e0c8dd5b83b252432afa2f6413a53488babe6b56cf4bb3c9bd9e0159098e",
+      "report": "asset-library/anubis/coastal-detail-001/evidence/86083dab1bccd379a929c6d4edfa804127e72ce81e7f1a3bc14f9aeff64afe4d.json"
+    },
+    {
+      "slot": "delivery-a",
+      "batch": "night2-north-quay",
+      "candidate": "night2-north-quay.market-insulated-delivery-box.v1",
+      "signature": "91b4227ae903be49f9cf338b2a527c9a0757c37e55a271a59b2bc33f72dea25d",
+      "source_path": "asset-library/anubis/night2-north-quay/meshes/night2-north-quay.market-insulated-delivery-box.v1/91b4227ae903be49f9cf338b2a527c9a0757c37e55a271a59b2bc33f72dea25d/lod2.glb",
+      "blob_sha": "e99ac4a5df6949ca2849bd6917a39c7cee47bb55",
+      "sha256": "abbffea758c50c8fdc7b061490b88c6d12f1aacdfb244b54c35baf1f9dd62c21",
+      "bytes": 455352,
+      "triangles": 1500,
+      "manifest_sha256": "489425027993e5a80ab2d961b5f148bb40e47d49b2caacf4d6c812374f6142fe",
+      "report": "asset-library/anubis/night2-north-quay/evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json"
+    },
+    {
+      "slot": "delivery-b",
+      "batch": "night2-north-quay",
+      "candidate": "night2-north-quay.market-insulated-delivery-box.v2",
+      "signature": "a29d94ec45d835fdf1ff40983ae1b5d2e964c357eea6e6a655ed26bfe3b3c007",
+      "source_path": "asset-library/anubis/night2-north-quay/meshes/night2-north-quay.market-insulated-delivery-box.v2/a29d94ec45d835fdf1ff40983ae1b5d2e964c357eea6e6a655ed26bfe3b3c007/lod2.glb",
+      "blob_sha": "5ea6c7977b0e1a5960e6d721bdbe9ae2fa9ee3dd",
+      "sha256": "fd612726db500c48d6107e0f44c99145bd7483944d3c5e96e2d47cde38af4d1c",
+      "bytes": 456980,
+      "triangles": 1500,
+      "manifest_sha256": "472db646637305661a74482ca7458e9f65ea0d6d7e0cd51c39f8bf0e15c86263",
+      "report": "asset-library/anubis/night2-north-quay/evidence/0841eaeb7b1fda02ffd8c115700e8cc9dd50470eb52db13857c851f61ef90045.json"
+    }
+  ]
+}

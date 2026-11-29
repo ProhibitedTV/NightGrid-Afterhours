@@ -3,6 +3,7 @@ import gc
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -11,6 +12,7 @@ import traceback
 import types
 from batch import HOME, digest, verified, write_json, guard_storage
 from prompts import positive, NEGATIVE
+from concept_review import approved
 
 IMAGE_MODEL = "stabilityai/stable-diffusion-xl-base-1.0"
 MESH_MODEL = "stabilityai/TripoSR"
@@ -20,7 +22,10 @@ def revision(model):
     from huggingface_hub import HfApi
     path = HOME / (model.replace("/", "--") + ".revision")
     if path.exists():
-        return path.read_text().strip()
+        sha = path.read_text().strip()
+        if not re.fullmatch(r"[0-9a-f]{40}", sha):
+            raise ValueError("Invalid existing model revision")
+        return sha
     sha = HfApi().model_info(model).sha
     if not sha or len(sha) != 40:
         raise RuntimeError("Unable to lock model revision")
@@ -105,10 +110,34 @@ def mesh_backend():
         return {"model":MESH_MODEL,"revision":sha,"source_commit":SOURCE,"license":"MIT; review ancillary models and outputs","dino_config_sha256":digest(Path(dino)),"rembg_u2net_sha256":digest(mask_weights),"resolution":192,"marching_cubes":"scikit-image CPU adapter","vertices":len(mesh.vertices),"triangles":len(mesh.faces),"watertight":bool(mesh.is_watertight),"input_sha256":digest(folder/"concept.png"),"vertex_color":True,"scale":"unresolved","pbr":"not generated"}
     return generate
 
+def prepare_backend(stage):
+    """Explicit setup only: initialize the backend, never call its generator."""
+    if os.environ.get("ANUBIS_SETUP_APPROVED") != "1" or stage not in ("image", "mesh"):
+        raise ValueError("Explicit approved visual setup required")
+    import torch
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA required")
+    if stage == "image":
+        image_backend()
+    else:
+        mesh_backend()
+    print("VISUAL BACKEND READY:", stage)
+
+
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--prepare":
+        prepare_backend(sys.argv[2])
+        return 0
     stage, plan, output = sys.argv[1:]
     output = Path(output)
     jobs = json.loads(Path(plan).read_text())
+    if stage == "mesh":
+        waiting = [job["key"] for job in jobs
+                   if job.get("require_concept_review") is True
+                   and not approved(output/"candidates"/job["key"], job)]
+        if waiting:
+            print("CONCEPT REVIEW REQUIRED before mesh reconstruction:", ", ".join(waiting), flush=True)
+            return 2
     import torch
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA required")

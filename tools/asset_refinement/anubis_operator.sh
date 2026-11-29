@@ -23,10 +23,9 @@ if [[ -f .git ]]; then
   fi
 fi
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PIP_NO_INDEX=1 NPM_CONFIG_OFFLINE=true
+source tools/asset_refinement/anubis_nas.sh
+ensure_anubis_nas
 if [[ "$mode" == setup ]]; then
-  mkdir -p /mnt/z
-  mountpoint -q /mnt/z || mount -t drvfs Z: /mnt/z -o "uid=$(id -u anubis),gid=$(id -g anubis)"
-  mountpoint -q /mnt/z || { echo "Existing mapped Windows Z: is unavailable"; exit 2; }
   [[ -d "$ANUBIS_VISUAL_HOME" ]] || { echo "Existing Factory environment not found; no install attempted"; exit 2; }
   exec 7>>"$ANUBIS_VISUAL_HOME/production-dispatch.lock"
   flock -n 7 || { echo "Production already active; use status"; exit 2; }

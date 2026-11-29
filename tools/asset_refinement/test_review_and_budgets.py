@@ -50,3 +50,28 @@ class SharedReviewScanTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 combined.run(self.root, self.root, 128, self.review, self.review)
             scan.assert_not_called()
+
+
+class QuarantineReviewTests(unittest.TestCase):
+    def test_only_matching_source_is_reported_as_quarantined(self):
+        from review_queue import scan
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw = root / "raw"
+            refined = root / "refined"
+            (raw / "candidates" / "cage").mkdir(parents=True)
+            parent = refined / "cage"
+            parent.mkdir(parents=True)
+            record = parent / "quarantine-1024.json"
+            hashes = {"mesh.glb": "a"*64}
+            info = {"schema": 1, "candidate": "cage", "status": "quarantined-budget",
+                    "settings": {"source": hashes, "bake_size": 1024}, "reason": "LOD2 over budget"}
+            record.write_text(json.dumps(info))
+            with patch("review_queue.source", return_value=hashes):
+                rows = scan(raw, refined, 1024)
+                self.assertEqual(rows[0]["status"], "quarantined-budget")
+                self.assertEqual(rows[0]["versions"], [])
+                self.assertEqual(build_report(rows, 1024)["ready_for_review"], 0)
+                self.assertEqual(scan(raw, refined, 512)[0]["status"], "pending-refinement")
+            with patch("review_queue.source", return_value={"mesh.glb": "b"*64}):
+                self.assertEqual(scan(raw, refined, 1024)[0]["status"], "pending-refinement")

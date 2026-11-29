@@ -307,6 +307,8 @@ var notification_time := 8.0
 var police_cooldown := 4.0
 
 func _ready() -> void:
+	if "--opaque-parcel-occlusion" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+		get_tree().root.use_occlusion_culling = true
 	var clearance_ball := SphereShape3D.new()
 	clearance_ball.radius = 0.30
 	_camera_probe.shape = clearance_ball
@@ -421,6 +423,7 @@ func _build_game_menu() -> void:
 	game_menu.call("set_world_node", self)
 	game_menu.connect("action_requested", Callable(self, "_on_menu_action"))
 	game_menu.connect("settings_changed", Callable(self, "_apply_game_settings"))
+	game_menu.call("set_creator_qa_save", bool(session.call("is_creator_qa_save")))
 	game_menu.call("set_has_save", not (session.call("read_snapshot") as Dictionary).is_empty())
 	_apply_game_settings(game_menu.call("get_settings"))
 
