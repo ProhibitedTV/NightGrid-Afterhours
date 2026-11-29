@@ -17,3 +17,6 @@ __pycache__/
 # Creator-only candidate binaries staged during packaging.
 /assets/creator_playtest_cast/*
 !/assets/creator_playtest_cast/README.md
+
+# Private candidate props staged for creator-only in-game fitting.
+/assets/creator_playtest_props/
