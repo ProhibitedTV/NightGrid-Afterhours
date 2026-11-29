@@ -130,6 +130,47 @@ func _check_train_visual_updates(hero: Node3D) -> bool:
 	hero.call("_process", 0.1)
 	return first_lamp.material_override == old_material and first_spot.visible == old_visibility and first_door.position == old_position
 
+func _check_bus_stop_resources(traffic: Node3D) -> bool:
+	var stops: Array = traffic.get("_stops")
+	var meshes := {}
+	var materials := {}
+	var parts: Array[MeshInstance3D] = []
+	var labels: Array[Label3D] = []
+	for child in traffic.get_children():
+		if child is MeshInstance3D:
+			parts.append(child)
+		elif child is Label3D:
+			labels.append(child)
+	if stops.size() != 16 or parts.size() != 32 or labels.size() != 16:
+		return false
+	var directions := [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]
+	for i in range(stops.size()):
+		var direction: Vector3 = directions[floori(float(i % 8) / 2.0)]
+		var base: Vector3 = stops[i] + Vector3(-direction.z, 0, direction.x) * 8.0
+		base.y = 0.24
+		for part in range(2):
+			var node := parts[i * 2 + part]
+			var material := node.material_override as StandardMaterial3D
+			var mesh := node.mesh as BoxMesh
+			var sign := part == 1
+			if material == null or mesh == null:
+				return false
+			if mesh.size != (Vector3(1.55, 0.54, 0.19) if sign else Vector3(0.17, 2.9, 0.17)):
+				return false
+			if node.position != base + Vector3.UP * (2.7 if sign else 1.45):
+				return false
+			if material.albedo_color != (Color("d5a959") if sign else Color("b4b8b8")) or material.emission_enabled != sign:
+				return false
+			if sign and material.emission != Color("d5a959"):
+				return false
+			if meshes.has(part) and (mesh != meshes[part] or material != materials[part]):
+				return false
+			meshes[part] = mesh
+			materials[part] = material
+		if labels[i].position != base + Vector3.UP * 3.12 or labels[i].text != ("B / OUTER CONNECTOR" if i >= 8 else "B / CITY LOOP"):
+			return false
+	return meshes.size() == 2 and materials.size() == 2 and meshes[0] != meshes[1] and materials[0] != materials[1]
+
 func _check() -> void:
 	var scene: PackedScene = load("res://scenes/main.tscn")
 	if scene == null:
@@ -155,6 +196,9 @@ func _check() -> void:
 	var trains: Dictionary = rail.call("get_counts")
 	if fleet.get("ambient_cars") != 25 or fleet.get("buses") != 4 or fleet.get("stops") != 16:
 		_fail("Expected 25 NPC cars, four buses and sixteen curb stops: %s" % fleet)
+		return
+	if not _check_bus_stop_resources(traffic):
+		_fail("Bus stop geometry, placement, emission, labels or shared resource identity changed")
 		return
 	if trains.get("stations") != 5 or trains.get("trains") != 1:
 		_fail("Expected one five-station elevated line")

@@ -228,6 +228,18 @@ func get_counts() -> Dictionary:
 	return counts
 
 func _build_bus_stops() -> void:
+	# Immutable resources shared by all sixteen stops. The instances retain
+	# the meshes/materials; no global cache or additional lifetime owner.
+	var pole_mesh := BoxMesh.new()
+	pole_mesh.size = Vector3(0.17, 2.9, 0.17)
+	var pole_material := StandardMaterial3D.new()
+	pole_material.albedo_color = Color("b4b8b8")
+	var sign_mesh := BoxMesh.new()
+	sign_mesh.size = Vector3(1.55, 0.54, 0.19)
+	var sign_material := StandardMaterial3D.new()
+	sign_material.albedo_color = Color("d5a959")
+	sign_material.emission_enabled = true
+	sign_material.emission = sign_material.albedo_color
 	var directions := [Vector3.RIGHT, Vector3.RIGHT, Vector3.BACK, Vector3.BACK,
 		Vector3.LEFT, Vector3.LEFT, Vector3.FORWARD, Vector3.FORWARD,
 		Vector3.RIGHT, Vector3.RIGHT, Vector3.BACK, Vector3.BACK,
@@ -237,8 +249,8 @@ func _build_bus_stops() -> void:
 		var right_side := Vector3(-directions[i].z, 0.0, directions[i].x)
 		var base := _stops[i] + right_side * 8.0
 		base.y = 0.24
-		_stop_box(base + Vector3.UP * 1.45, Vector3(0.17, 2.9, 0.17), Color("b4b8b8"))
-		_stop_box(base + Vector3.UP * 2.7, Vector3(1.55, 0.54, 0.19), Color("d5a959"), true)
+		_stop_box(base + Vector3.UP * 1.45, pole_mesh, pole_material)
+		_stop_box(base + Vector3.UP * 2.7, sign_mesh, sign_material)
 		var name := Label3D.new()
 		name.text = "B / OUTER CONNECTOR" if i >= 8 else "B / CITY LOOP"
 		name.font_size = 35
@@ -248,16 +260,9 @@ func _build_bus_stops() -> void:
 		name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		add_child(name)
 
-func _stop_box(at: Vector3, dimensions: Vector3, color: Color, emissive: bool = false) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
+func _stop_box(at: Vector3, mesh: BoxMesh, material: StandardMaterial3D) -> void:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.position = at
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	if emissive:
-		material.emission_enabled = true
-		material.emission = color
 	instance.material_override = material
 	add_child(instance)
