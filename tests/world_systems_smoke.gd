@@ -17,8 +17,16 @@ func _check_flora_upload(spatial: bool) -> bool:
 	fixture._flush()
 	ok = ok and fixture._batches.is_empty() and fixture.get_child_count() == expected.size()
 	var instances := 0
+	# Godot sanitizes colons in Node names; match deterministic insertion
+	# order instead of treating the internal batch key as a NodePath.
+	var children := fixture.get_children()
+	var child_index := 0
 	for key in expected:
-		var visual := fixture.get_node_or_null("Flora_%s" % key) as MultiMeshInstance3D
+		if child_index >= children.size():
+			ok = false
+			break
+		var visual := children[child_index] as MultiMeshInstance3D
+		child_index += 1
 		if visual == null or visual.multimesh == null:
 			ok = false
 			break
