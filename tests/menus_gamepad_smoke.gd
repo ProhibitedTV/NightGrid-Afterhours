@@ -171,7 +171,12 @@ func _verify() -> void:
 				continue
 			var material := mesh_part.get_surface_override_material(surface_index) as ShaderMaterial
 			var title_material := hero_finishes[label] as ShaderMaterial
-			if material == null or title_material == material or not is_equal_approx(float(title_material.get_shader_parameter("title_reflection_softness")), 0.70) or not is_zero_approx(float(material.get_shader_parameter("title_reflection_softness"))):
+			if material == null or title_material == null or title_material == material:
+				_fail("Title and ordinary R9 must use distinct valid optical materials")
+				return
+			var title_softness: Variant = title_material.get_shader_parameter("title_reflection_softness")
+			var ordinary_softness: Variant = material.get_shader_parameter("title_reflection_softness")
+			if not title_softness is float or not ordinary_softness is float or not is_equal_approx(title_softness, 0.70) or not is_zero_approx(ordinary_softness):
 				_fail("Title optical treatment must not change ordinary R9 material settings")
 				return
 			verified_finishes[label] = true

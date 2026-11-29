@@ -156,6 +156,7 @@ func _create_materials() -> void:
 	_shared["BrakeCaliper"] = _finish_material(Color("bb4230"), 0.32, 0.34)
 	var glass := ShaderMaterial.new()
 	glass.shader = Glazing
+	glass.set_shader_parameter("title_reflection_softness", 0.0)
 	glass.set_shader_parameter("rain_beads", RAIN_BEADS)
 	_shared["Glazing"] = glass
 	var optic := _finish_material(Color(0.24, 0.28, 0.32, 0.115), 0.105)
@@ -260,6 +261,7 @@ func _finish(part: MeshInstance3D) -> void:
 	if not _shared.has(key):
 		var body := ShaderMaterial.new()
 		body.shader = Paint
+		body.set_shader_parameter("title_reflection_softness", 0.0)
 		body.set_shader_parameter("enamel", _color)
 		body.set_shader_parameter("rain_beads", RAIN_BEADS)
 		body.set_shader_parameter("flake_content", 0.42)
