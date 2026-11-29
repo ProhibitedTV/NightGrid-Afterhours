@@ -30,9 +30,17 @@ Begin at Synaxis Omnisystems, unravel the events behind your dismissal and build
 
 Weather captures: [dawn](docs/screenshots/skyboxes/01-dawn-clear.png) · [afternoon](docs/screenshots/skyboxes/02-afternoon-sunny.png) · [night](docs/screenshots/skyboxes/05-night-clear.png) · [storm](docs/screenshots/skyboxes/08-storm.png).
 
+## What's new in RC9 development — November 29
+
+- **Living title screen:** the actual playable Brickwater alley, a parked Cinder R9, a changing visual clock, subtle neon faults and cleaner cinematic navigation, including reduced-motion support.
+- **More detailed Morrow Bay:** continued integration of authored city art, vegetation, interiors and rigged characters; experimental and creator-only assets remain isolated from public builds.
+- **Rendering efficiency:** vehicle ground-contact shadows, neon materials, day/night lighting and the pooled street/storefront lights now avoid redundant renderer updates. These changes preserve the existing visual settings and light budget; native frame-time gains have not yet been measured.
+
+The latest title-specific optical refinement, grounded alley props and shared drifting volumetric mist are CI-tested candidates, not merged features. Native visual and performance review remains pending. [RC9 development notes](docs/BETA8_RC9.md) · [Open development PRs](https://github.com/ProhibitedTV/NightGrid-Afterhours/pulls)
+
 ## Play the game
 
-The latest published build is **Beta.8 RC8**. The development branch is preparing **Beta.8 RC9**, with city art, dialogue and sound, animation, streaming, vegetation, title screen and character integration improvements. Private creator-only character assets are not included in ordinary Windows builds.
+The latest published playtest is **[Beta.8 RC8 — Voices of Morrow Bay](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.8)**. The development branch is preparing **Beta.8 RC9**, with city art, dialogue and sound, animation, streaming, vegetation, title screen and character integration improvements. Private creator-only character assets are not included in ordinary Windows builds.
 
 1. Download a [published Windows x64 release](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases), or a successful main-branch [Windows Actions artifact](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) for the newest development work.
 2. Extract the entire archive, keeping the EXE and PCK together.
