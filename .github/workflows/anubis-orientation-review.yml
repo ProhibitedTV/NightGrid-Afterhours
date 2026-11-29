@@ -1,0 +1,50 @@
+name: Anubis source orientation review
+on:
+  push:
+    branches: [qa/anubis-orientation-review-20261129]
+    paths:
+      - 'tools/qa/anubis_orientation*'
+      - 'docs/qa/anubis_orientation_contract.json'
+      - '.github/workflows/anubis-orientation-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  orientation:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+      - name: Prepare renderer and contact-sheet tooling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libgl1 libx11-6 libxext6 libxrandr2 python3-pil espeak-ng
+          python3 tools/generate_mbpd_radio.py
+      - name: Import actual game assets
+        run: |
+          set -o pipefail
+          godot --headless --path . --import --quit 2>&1 | tee /tmp/orientation-import.log
+          if grep -q 'SCRIPT ERROR:' /tmp/orientation-import.log; then exit 1; fi
+      - name: Capture six source-axis views and isometric view of all merged models
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '3.3'
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 640x480x24" godot --path . --display-driver x11 --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 640x480 --script res://tools/qa/anubis_orientation_review.gd 2>&1 | tee /tmp/orientation.log
+          if grep -q 'SCRIPT ERROR:' /tmp/orientation.log; then exit 1; fi
+          grep -q 'ANUBIS_ORIENTATION PASS:' /tmp/orientation.log
+      - name: Build labeled review sheets and verify output
+        run: |
+          python3 tools/qa/anubis_orientation_sheets.py
+          git rev-parse HEAD > qa-output/anubis-orientation/source-revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anubis-orientation-evidence
+          path: qa-output/anubis-orientation/
+          if-no-files-found: error
+          retention-days: 30
