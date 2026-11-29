@@ -74,6 +74,7 @@ var _patrons: Dictionary = {}
 var _lights: Array[OmniLight3D] = []
 var _focus := Vector3.ZERO
 var _hour := 19.25
+var _last_lighting_writes := 0
 var _refresh_timer := 0.0
 var _map_pins: Array[Dictionary] = []
 var _ambience: Dictionary = {}
@@ -476,6 +477,7 @@ func _night_factor() -> float:
 	return preload("res://scripts/venue_lighting_curve.gd").darkness(_hour)
 
 func _refresh() -> void:
+	_last_lighting_writes = 0
 	_refresh_blue_hour_performer()
 	_refresh_static_room_performer()
 	_refresh_daddy_stanky()
@@ -492,14 +494,19 @@ func _refresh() -> void:
 		var venue_id: String = venue["id"]
 		var open_now := is_open(venue_id)
 		var material: StandardMaterial3D = _sign_materials[venue_id]
-		material.emission_energy_multiplier = (0.17 + 2.15 * darkness) if open_now else (0.045 + 0.16 * darkness)
+		var energy := (0.17 + 2.15 * darkness) if open_now else (0.045 + 0.16 * darkness)
+		if not is_equal_approx(material.emission_energy_multiplier, energy):
+			material.emission_energy_multiplier = energy
+			_last_lighting_writes += 1
 		var label: Label3D = _open_labels[venue_id]
 		var status := "OPEN" if open_now else "CLOSED"
 		var tint: Color = KIND_COLOR[str(venue["kind"])] if open_now else Color("718293")
 		if label.text != status:
 			label.text = status
+			_last_lighting_writes += 1
 		if label.modulate != tint:
 			label.modulate = tint
+			_last_lighting_writes += 1
 		var patrons: Array = _patrons[venue_id]
 		for patron in patrons:
 			var actor := patron as Node3D
@@ -524,13 +531,23 @@ func _refresh() -> void:
 	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["distance"] < b["distance"])
 	for index in range(_lights.size()):
 		var lamp := _lights[index]
-		lamp.visible = index < nearby.size()
-		if lamp.visible:
-			lamp.global_position = nearby[index]["position"] + Vector3(0.0, 3.4, 1.5)
-			lamp.light_color = nearby[index]["color"]
-			lamp.light_energy = 0.75 * darkness
-		else:
-			lamp.light_energy = 0.0
+		var enabled := index < nearby.size()
+		if lamp.visible != enabled:
+			lamp.visible = enabled
+			_last_lighting_writes += 1
+		var target_energy := 0.75 * darkness if enabled else 0.0
+		if enabled:
+			var target_position: Vector3 = nearby[index]["position"] + Vector3(0.0, 3.4, 1.5)
+			var target_color: Color = nearby[index]["color"]
+			if not lamp.global_position.is_equal_approx(target_position):
+				lamp.global_position = target_position
+				_last_lighting_writes += 1
+			if not lamp.light_color.is_equal_approx(target_color):
+				lamp.light_color = target_color
+				_last_lighting_writes += 1
+		if not is_equal_approx(lamp.light_energy, target_energy):
+			lamp.light_energy = target_energy
+			_last_lighting_writes += 1
 
 ## Static Room has a late-night synth resident; the retained visual is lazy.
 func _refresh_static_room_performer()->void:
