@@ -27,6 +27,8 @@ jobs:
         run: python -m unittest discover -s tools -p test_verify_creator_delivery.py -v
       - name: Test offline F8 trace analyzer
         run: python -m unittest discover -s tools -p test_analyze_vehicle_trace.py -v
+      - name: Test native mist evidence qualification
+        run: python -m unittest discover -s tools -p test_verify_mist_evidence.py -v
       - name: Test stationary F8 position trace analysis
         run: python -m unittest discover -s tools -p test_analyze_stationary_trace.py -v
       - name: Verify offline wardrobe authoring and manual review gates
