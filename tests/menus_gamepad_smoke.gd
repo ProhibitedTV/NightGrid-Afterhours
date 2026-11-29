@@ -238,6 +238,35 @@ func _verify() -> void:
 	if focus_style.border_width_left != 3 or focus_style.border_width_right != 0:
 		_fail("Title focus must use the minimal neon rail")
 		return
+	# Reduced motion uses the exact same focus ownership with no tween.
+	menu.get("settings")["title_motion"] = false
+	menu.call("open_title")
+	title_buttons = menu.call("get_buttons")
+	var title_rule := menu.find_child("TitleRevealRule", true, false) as ColorRect
+	var new_rail := title_buttons["new"].get_node("TitleFocusRail") as ColorRect
+	menu.call("_title_focus_entered", title_buttons["new"])
+	if title_rule == null or title_rule.scale.x != 1.0 or not new_rail.visible or new_rail.scale.y != 1.0 or new_rail.has_meta("focus_tween"):
+		_fail("Reduced-motion title reveal and focus rail must remain static")
+		return
+	menu.call("_title_focus_exited", title_buttons["new"])
+	if new_rail.visible or new_rail.has_meta("focus_tween"):
+		_fail("Title focus exit must immediately clear the accent")
+		return
+	menu.get("settings")["title_motion"] = true
+	menu.call("open_title")
+	title_buttons = menu.call("get_buttons")
+	menu.call("_title_focus_entered", title_buttons["new"])
+	menu.call("_title_focus_exited", title_buttons["new"])
+	var settings_rail := title_buttons["settings"].get_node("TitleFocusRail") as ColorRect
+	menu.call("_title_focus_entered", title_buttons["settings"])
+	if not settings_rail.visible or not settings_rail.has_meta("focus_tween") or settings_rail.scale.y >= 1.0:
+		_fail("Animated title focus must start one bounded accent tween")
+		return
+	menu.call("_title_focus_exited", title_buttons["settings"])
+	if settings_rail.visible or settings_rail.has_meta("focus_tween"):
+		_fail("Changing focus must cancel the old rail tween")
+		return
+	menu.get("settings")["title_motion"] = saved_settings.get("title_motion", true)
 	menu.call("set_has_save", true)
 	menu.call("open_title")
 	title_buttons = menu.call("get_buttons")

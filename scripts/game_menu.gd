@@ -467,6 +467,20 @@ func _render() -> void:
 		wordmark.add_theme_color_override("font_color", Ui.TEXT)
 		wordmark.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		shell.add_child(wordmark)
+		# A short brand rule reveals once, then stays completely static.
+		var rule_slot := Control.new()
+		rule_slot.custom_minimum_size.y = 4.0
+		rule_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shell.add_child(rule_slot)
+		var rule := ColorRect.new()
+		rule.name = "TitleRevealRule"
+		rule.color = Ui.ACCENT
+		rule.size = Vector2(104, 2)
+		rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rule_slot.add_child(rule)
+		if bool(settings.get("title_motion", true)):
+			rule.scale.x = 0.12
+			rule.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(rule, "scale:x", 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
 		_label(shell, "MORROW MOBILE  ·  " + str(_phone_data.get("clock","--:--")) if screen == "phone" else "NIGHTGRID  /  MORROW BAY", 14, Ui.AMBER)
 		_title(shell, "EXECUTIVE PRIVILEGE" if staged else {"phone": "Morrow OS", "pause": "Paused", "settings": "Settings", "controls": "Controls", "map": "City atlas", "journal": "Journal", "inventory": "Player & inventory", "confirm_new": "New Game", "opening": "People operations"}.get(screen, "Afterhours"), 26 if staged or screen == "phone" else 34, Ui.TEXT)
@@ -874,8 +888,8 @@ func _render() -> void:
 		_label(shell, "BITRIVER GAMING  /  RHYTHMICCARNAGE", 13, Ui.AMBER)
 		_label(shell, "Arrows / D-pad  ·  Enter / A", 14, Ui.MUTED)
 		if bool(settings.get("title_motion", true)):
-			shell.modulate.a = 0.84
-			shell.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(shell, "modulate:a", 1.0, 0.18)
+			shell.modulate.a = 0.68
+			shell.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(shell, "modulate:a", 1.0, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
 		_divider(shell)
 		_label(shell, "Arrows / D-pad  Navigate   •   Enter / A  Select   •   Esc / B  Back", 16, Ui.MUTED)
@@ -907,7 +921,9 @@ func _fit_menu() -> void:
 				# Narrow displays center the menu; use a uniform scrim instead of
 				# letting the desktop left-to-right fade cross the navigation.
 				gradient.visible = viewport_size.x >= 1100.0
-				(_root.get_node("Scrim") as ColorRect).color.a = 0.15 if viewport_size.x >= 1100.0 else 0.80
+				var compact := _root.get_node_or_null("TitleCompactScrim") as ColorRect
+				if compact != null:
+					compact.visible = viewport_size.x < 1100.0
 			var wordmark := _root.find_child("TitleWordmark", true, false) as Label
 			if wordmark != null:
 				wordmark.add_theme_font_size_override("font_size", 56 if viewport_size.x >= 700.0 else 40)
@@ -1125,7 +1141,21 @@ func _button(parent: Control, key: String, caption: String, action: String, enab
 		var focus_style := _title_row(Color(0.08, 0.20, 0.23, 0.38), true)
 		button.add_theme_stylebox_override("focus", focus_style)
 		button.add_theme_color_override("font_focus_color", Ui.ACCENT)
+		# Keep the native focus style as a static accessible indicator. A
+		# brighter accent glides into it once on focus and never loops.
+		var rail := ColorRect.new()
+		rail.name = "TitleFocusRail"
+		rail.color = Ui.ACCENT.lightened(0.25)
+		rail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rail.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+		rail.offset_left = 0
+		rail.offset_right = 3
+		rail.offset_top = 8
+		rail.offset_bottom = -8
+		rail.hide()
+		button.add_child(rail)
 		button.focus_entered.connect(func() -> void: _title_focus_entered(button))
+		button.focus_exited.connect(func() -> void: _title_focus_exited(button))
 	button.pressed.connect(func() -> void: _choice(action))
 	parent.add_child(button)
 	_buttons[key] = button
@@ -1154,6 +1184,15 @@ func _add_title_gradient() -> void:
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(fade)
+	# The fallback artwork is added above Scrim, so compact contrast must
+	# also sit above that artwork, not just darken the older Scrim node.
+	var compact := ColorRect.new()
+	compact.name = "TitleCompactScrim"
+	compact.color = Color(0.014, 0.024, 0.035, 0.84)
+	compact.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	compact.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	compact.hide()
+	_root.add_child(compact)
 
 func _title_row(fill: Color, selected: bool = false) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -1171,15 +1210,38 @@ func _title_focus_entered(button: Button) -> void:
 		return
 	var previous := _title_last_focused
 	_title_last_focused = str(button.name)
-	if previous.is_empty() or previous == _title_last_focused:
+	var changed := not previous.is_empty() and previous != _title_last_focused
+	var rail := button.get_node_or_null("TitleFocusRail") as ColorRect
+	if rail != null:
+		_cancel_title_rail_tween(rail)
+		rail.show()
+		rail.pivot_offset = Vector2(0, rail.size.y * 0.5)
+		rail.scale.y = 1.0
+		if changed and bool(settings.get("title_motion", true)):
+			rail.scale.y = 0.30
+			var tween := rail.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+			rail.set_meta("focus_tween", tween)
+			tween.tween_property(rail, "scale:y", 1.0, 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if not changed:
 		return
-	if bool(settings.get("title_motion", true)):
-		button.modulate.a = 0.82
-		button.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(button, "modulate:a", 1.0, 0.12)
 	var volume := float(settings.get("sfx_volume", 0.75))
 	if is_instance_valid(_ui_click) and volume > 0.0:
 		_ui_click.volume_db = linear_to_db(volume) - 21.0
 		_ui_click.play()
+
+func _cancel_title_rail_tween(rail: ColorRect) -> void:
+	var tween := rail.get_meta("focus_tween", null) as Tween if rail.has_meta("focus_tween") else null
+	if tween != null and tween.is_valid():
+		tween.kill()
+	if rail.has_meta("focus_tween"):
+		rail.remove_meta("focus_tween")
+
+func _title_focus_exited(button: Button) -> void:
+	var rail := button.get_node_or_null("TitleFocusRail") as ColorRect
+	if rail != null:
+		_cancel_title_rail_tween(rail)
+		rail.scale.y = 1.0
+		rail.hide()
 
 func _slider(parent: VBoxContainer, caption: String, key: String, lo: float, hi: float, step: float) -> void:
 	var row := HBoxContainer.new()
