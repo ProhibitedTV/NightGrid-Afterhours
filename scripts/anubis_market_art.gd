@@ -40,11 +40,23 @@ static func _asset(scene: PackedScene) -> Dictionary:
 	model.free()
 	return _cache.get(key, {})
 
-static func _fit(view: MeshInstance3D, scene: PackedScene, id: String, envelope: Vector3, center: Vector3, ground: bool) -> bool:
+static func _fit(view: MeshInstance3D, scene: PackedScene, id: String, envelope: Vector3, center: Vector3, ground: bool, orient: bool = true) -> bool:
+	# Multi-object reconstructions cannot be repaired by rotating the mesh.
+	# Leave the caller-owned stock/carton visual and collision contract intact.
+	if id in ["fish-tote", "delivery-b"]:
+		view.set_meta("anubis_market_fallback", id)
+		return false
 	var asset := _asset(scene)
 	if asset.is_empty():
 		return false
-	var bounds: AABB = asset["bounds"]
+	var pose: Transform3D = asset["transform"]
+	# The baked tray was reconstructed on edge. Its broad face normal in
+	# source space is approximately (+.25,+.08,+.965). Rotate that face up
+	# before computing fit bounds; do not apply this to unrelated assets.
+	if orient and id == "display-tray":
+		var correction := Basis(Quaternion(Vector3(.25,.08,.965).normalized(),Vector3.UP))
+		pose = Transform3D(correction,Vector3.ZERO) * pose
+	var bounds: AABB = pose * (asset["mesh"] as Mesh).get_aabb()
 	var ratio := envelope / bounds.size
 	var factor: float = minf(ratio.x, minf(ratio.y, ratio.z))
 	if not is_finite(factor) or factor <= 0.0:
@@ -54,13 +66,13 @@ static func _fit(view: MeshInstance3D, scene: PackedScene, id: String, envelope:
 		pivot.y = bounds.position.y
 	view.mesh = asset["mesh"] as Mesh
 	view.material_override = null
-	view.transform = Transform3D(Basis.from_scale(Vector3.ONE * factor), center - pivot * factor) * (asset["transform"] as Transform3D)
+	view.transform = Transform3D(Basis.from_scale(Vector3.ONE * factor), center - pivot * factor) * pose
 	view.set_meta("anubis_market_asset", id)
 	return true
 
-static func fit_stock(view: MeshInstance3D, index: int, envelope: Vector3, bottom: Vector3) -> bool:
+static func fit_stock(view: MeshInstance3D, index: int, envelope: Vector3, bottom: Vector3, orient: bool = true) -> bool:
 	var slot := posmod(index, STOCK.size())
-	return _fit(view, STOCK[slot], STOCK_IDS[slot], envelope, bottom, true)
+	return _fit(view, STOCK[slot], STOCK_IDS[slot], envelope, bottom, true, orient)
 
 static func fit_delivery(view: MeshInstance3D, index: int, envelope: Vector3) -> bool:
 	var slot := posmod(index, DELIVERY.size())

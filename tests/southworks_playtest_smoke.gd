@@ -115,6 +115,7 @@ func _check_vehicle(game: Node3D, player: CharacterBody3D) -> bool:
 			break
 	Input.action_release("drive_accelerate")
 	if not contacted or car.global_position.x > 82.18 or absf(float(car.get("speed"))) > .25:
+		print("SOUTHWORKS CONTACT DIAGNOSTIC ", JSON.stringify({"contacted":contacted,"position":str(car.global_position),"speed":float(car.get("speed")),"velocity":str(car.velocity),"slide_count":car.get_slide_collision_count(),"args":OS.get_cmdline_user_args()}))
 		_fail("The Kestrel must stop against the original cargo collider at street scale")
 		return false
 	var hit_x := car.global_position.x

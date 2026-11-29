@@ -7,7 +7,16 @@ from PIL import Image, ImageDraw, ImageFont
 root = Path("qa-output/anubis-orientation")
 rows = json.loads((root / "geometry.json").read_text())
 views = ["plus-x", "minus-x", "plus-y", "minus-y", "plus-z", "minus-z", "iso"]
-assert len(rows) == 33, len(rows)
+contract = json.loads(Path("docs/qa/anubis_orientation_contract.json").read_text())
+expected_ids = [row["id"] for row in contract["assets"]]
+expected_runtime = {row["path"] for row in contract["assets"] if row["path"].startswith("assets/art/anubis/")}
+actual_runtime = {p.as_posix() for p in Path("assets/art/anubis").rglob("*.glb")}
+assert expected_runtime == actual_runtime, f"Runtime orientation coverage mismatch: missing={actual_runtime-expected_runtime}, stale={expected_runtime-actual_runtime}"
+assert len(expected_ids) == len(set(expected_ids))
+assert [row["id"] for row in rows] == expected_ids, "Missing, duplicate, or out-of-order captures"
+for row in rows:
+    if "expected_sha256" in row:
+        assert row["source_sha256"] == row["expected_sha256"], row["id"]
 manifest = {}
 for row in rows:
     stem = row["id"].replace("/", "__")
@@ -32,5 +41,5 @@ for row in rows:
         draw.text((965, 495), "Fit: " + str([round(x,2) for x in row["identity_envelope_utilization_xyz"]]), fill="white")
     sheet.save(root / f"{stem}__contact.jpg", quality=91)
 (root / "frame-hashes.json").write_text(json.dumps(manifest, indent=2) + "\n")
-assert len(manifest) == 231, len(manifest)
+assert len(manifest) == 7 * len(expected_ids), len(manifest)
 print("ORIENTATION CONTACT SHEETS PASS:", len(rows), len(manifest))
