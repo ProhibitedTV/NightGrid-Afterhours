@@ -78,12 +78,41 @@ def visual_evidence(nas, suffix):
     return records
 
 
+def lighting_evidence(nas, entries):
+    from run_production import LIGHTING_REJECTED_EXIT, LIGHTING_STAGES
+    records = []
+    incomplete = []
+    for profile in LIGHTING_STAGES:
+        entry = entries[profile]
+        if entry["status"] == "deferred" and entry.get("exit_code") == LIGHTING_REJECTED_EXIT:
+            incomplete.append({"stage": profile, "reason": "native-lighting-quality-rejected"})
+            continue
+        if entry["status"] != "completed":
+            raise ValueError("Missing completed lighting stage: " + profile)
+        folder = Path(entry["candidate"])
+        if (nas / "Visual/Lighting").resolve() not in folder.resolve().parents:
+            raise ValueError("Unsafe lighting folder")
+        report = folder / "validated-bake.json"
+        data = json.loads(report.read_text(encoding="utf-8-sig"))
+        if data["status"] != "candidate-only" or not data["engine"].startswith("4.7.2"):
+            raise ValueError("Invalid native bake evidence")
+        inputs = json.loads((folder / "inputs.json").read_text())
+        if inputs["profile"] != profile:
+            raise ValueError("Wrong bake profile")
+        base = (folder / inputs["scene"]).parent
+        records.append({"lane": "lighting", "profile": profile, "manifest": str(report),
+                        "manifest_sha256": sha(report),
+                        "files": [checked(base, rec["file"], rec["sha256"]) for rec in data["outputs"]]})
+    return records, incomplete
+
+
 def index(nas, run):
     state = json.loads((run / "production.json").read_text())
     entries = state["entries"]
     batch = run.name
     post = "postmusic-" + batch
     results = []
+    lighting, incomplete = lighting_evidence(nas, entries)
     from run_production import MUSIC, music_complete
     music=nas/"Music"/MUSIC
     if not music_complete(music):
@@ -155,26 +184,13 @@ def index(nas, run):
         results.append({"lane": "character", "actor": actor, "manifest": str(path),
                         "manifest_sha256": sha(path),
                         "files": [checked(folder, data["model"], data["structural"]["sha256"])]})
-    for profile in ("reception", "synaxis-ground"):
-        folder = Path(entries[profile]["candidate"])
-        if (nas / "Visual/Lighting").resolve() not in folder.resolve().parents:
-            raise ValueError("Unsafe lighting folder")
-        report = folder / "validated-bake.json"
-        data = json.loads(report.read_text(encoding="utf-8-sig"))
-        if data["status"] != "candidate-only" or not data["engine"].startswith("4.7.2"):
-            raise ValueError("Invalid native bake evidence")
-        inputs = json.loads((folder / "inputs.json").read_text())
-        if inputs["profile"] != profile:
-            raise ValueError("Wrong bake profile")
-        base = (folder / inputs["scene"]).parent
-        results.append({"lane": "lighting", "profile": profile, "manifest": str(report),
-                        "manifest_sha256": sha(report),
-                        "files": [checked(base, rec["file"], rec["sha256"]) for rec in data["outputs"]]})
+    results.extend(lighting)
     for name in ("review_packet", "review_detail", "inventory"):
         entry = entries[name]
         path = run / entry["artifact"]
         results.append(dict(checked(run, entry["artifact"], entry["artifact_sha256"]), lane=name))
     return {"schema": 1, "status": "review-required",
+            "completion": "partial" if incomplete else "complete", "incomplete_stages": incomplete,
             "scope": "candidate integrity and review evidence only; no runtime approval",
             "source": state["signature"]["source"], "records": results}
 
