@@ -20,6 +20,8 @@ const PORTAL_LENS_LOCAL_Z = 1.08
 const PORTAL_LENS_LOCAL_Y = 3.07
 const PORTAL_LAMP_OFFSET_Y = -0.16
 var _fixtures: Array[Dictionary] = []
+# Fixed authored fixtures are indexed once; values retain original list indices.
+var _fixture_cells: Dictionary = {}
 var _pool: Array[OmniLight3D] = []
 var _focus := Vector3.ZERO
 var _night := 0.0
@@ -83,6 +85,7 @@ func _ready() -> void:
 			"color": portal["color"], "kind": "portal",
 			"key": "portal_%d_%d_%d" % [portal["ix"], portal["iz"], portal["lot"]]
 		})
+	_index_fixtures()
 	for i in range(MAX_LOCAL_LIGHTS):
 		var lamp := OmniLight3D.new()
 		lamp.name = "PooledStreetLight_%02d" % i
@@ -150,9 +153,34 @@ func get_practical_light_stats() -> Dictionary:
 		"selection_refreshes": _selection_refreshes
 	}
 
-func _nearby(kind: String) -> Array[Dictionary]:
+func _index_fixtures() -> void:
+	_fixture_cells.clear()
+	for index in range(_fixtures.size()):
+		var point: Vector3 = _fixtures[index]["position"]
+		var cell := Vector2i(floori(point.x / FIXTURE_GRID), floori(point.z / FIXTURE_GRID))
+		if not _fixture_cells.has(cell):
+			_fixture_cells[cell] = []
+		_fixture_cells[cell].append(index)
+
+func _local_fixture_indices() -> Array[int]:
+	var result: Array[int] = []
+	# A bounding square contains the original circular distance test.
+	# Include boundary cells and negative coordinates using floor, not truncation.
+	var lo := Vector2i(floori((_focus.x - MAX_DISTANCE) / FIXTURE_GRID), floori((_focus.z - MAX_DISTANCE) / FIXTURE_GRID))
+	var hi := Vector2i(floori((_focus.x + MAX_DISTANCE) / FIXTURE_GRID), floori((_focus.z + MAX_DISTANCE) / FIXTURE_GRID))
+	for x in range(lo.x, hi.x + 1):
+		for z in range(lo.y, hi.y + 1):
+			for index in _fixture_cells.get(Vector2i(x,z), []):
+				result.append(index)
+	# Preserve original insertion order before the existing approximate-distance
+	# comparator; a different initial order could otherwise alter near ties.
+	result.sort()
+	return result
+
+func _nearby(kind: String, indices: Array[int]) -> Array[Dictionary]:
 	var candidates: Array[Dictionary] = []
-	for fixture in _fixtures:
+	for index in indices:
+		var fixture: Dictionary = _fixtures[index]
 		if str(fixture["kind"]) != kind:
 			continue
 		var point: Vector3 = fixture["position"]
@@ -223,9 +251,10 @@ func _rebuild_selection(horizontal: Vector2) -> void:
 	_selection_refreshes += 1
 	# Dedicated allocation gives streetlights and shops both a real pool:
 	# neither can displace every instance of the other in a dense district.
-	var poles := _nearby("street")
-	var shops := _nearby("shop")
-	var walk_in := _nearby("portal")
+	var indices := _local_fixture_indices()
+	var poles := _nearby("street", indices)
+	var shops := _nearby("shop", indices)
+	var walk_in := _nearby("portal", indices)
 	# Each real source lens borrows a pre-existing sign-light slot only while
 	# the player is within the protected two-storefront reference block. Two
 	# remaining shop slots keep the wider district commercially readable.

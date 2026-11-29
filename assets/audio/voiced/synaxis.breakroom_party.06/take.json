@@ -4,7 +4,7 @@
       "id": "synaxis.breakroom_party.06",
       "character": "hr",
       "language": "English",
-      "text": "Before anyone eats, we need a group photo for LinkedIn. Please look like you're thriving.",
+      "text": "Before anyone eats, we need a group photo for the company careers page. Please look like you're thriving.",
       "direction": "Natural workplace conversation, dry humor.",
       "source": {
         "constant": "BREAKROOM_PARTY",
@@ -81,11 +81,11 @@
       "license_and_reference_checked": true
     }
   },
-  "fingerprint": "f8f2ae214dea397e569cc569915e77c8617c02a516e8e7dbcf3110bedb724f80",
-  "sha256": "0c5564af26ef4aacf36d751045e7d9338b9e8470728e171b3c5cf87f5704ef1f",
+  "fingerprint": "fd4a5ae089c8f0918c7a2e44abaf30b568b7e68f84b1d1b39c8b932dd673a3c2",
+  "sha256": "220d3292560c488cc23fd6fa0618f7b212919921873792641bda81e1293a2a66",
   "stats": {
-    "frames": 253440,
-    "peak": 16162,
+    "frames": 299520,
+    "peak": 17755,
     "rms": 2602.78
   }
 }

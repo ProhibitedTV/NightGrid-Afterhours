@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "batch": "visual-night2-horizon",
+  "variants": 2,
+  "assets": [
+    {
+      "id": "night2-horizon.residential-gas-meter",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "compact residential natural gas meter"
+    },
+    {
+      "id": "night2-horizon.porch-parcel-box",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "lockable residential porch delivery box"
+    },
+    {
+      "id": "night2-horizon.wooden-porch-swing",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "wooden porch swing seat with chains"
+    },
+    {
+      "id": "night2-horizon.garden-hose-pot",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "ceramic garden hose storage pot"
+    },
+    {
+      "id": "night2-horizon.residential-wheelie-bin",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "domestic wheeled recycling bin"
+    },
+    {
+      "id": "night2-horizon.folding-laundry-rack",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "domestic folding clothes drying rack"
+    },
+    {
+      "id": "night2-horizon.apartment-shoe-rack",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "small residential entry shoe storage rack"
+    },
+    {
+      "id": "night2-horizon.kitchen-dish-drainer",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "kitchen countertop dish drying rack"
+    },
+    {
+      "id": "night2-horizon.domestic-toaster",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "two slot domestic toaster"
+    },
+    {
+      "id": "night2-horizon.domestic-kettle",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "electric countertop kettle"
+    },
+    {
+      "id": "night2-horizon.entry-coat-stand",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "freestanding residential coat stand"
+    },
+    {
+      "id": "night2-horizon.wall-radiator",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "cast iron domestic column radiator"
+    },
+    {
+      "id": "night2-horizon.garage-wall-shelf",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "wall mounted garage storage shelf"
+    },
+    {
+      "id": "night2-horizon.garden-raised-bed",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "rectangular timber garden raised bed"
+    },
+    {
+      "id": "night2-horizon.balcony-privacy-screen",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "freestanding slatted balcony privacy screen"
+    },
+    {
+      "id": "night2-horizon.residential-water-heater",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "cylindrical domestic hot water tank"
+    },
+    {
+      "id": "night2-horizon.garage-door-opener",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "ceiling mounted garage door motor"
+    },
+    {
+      "id": "night2-horizon.porch-doorbell",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "small residential wall doorbell"
+    },
+    {
+      "id": "night2-horizon.residential-electrical-meter",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "round residential electricity meter in enclosure"
+    },
+    {
+      "id": "night2-horizon.community-garden-tool-box",
+      "kind": "prop",
+      "group": "horizon",
+      "subject": "weatherproof garden tool storage chest"
+    },
+    {
+      "id": "material.painted-wood-clapboard",
+      "kind": "material",
+      "group": "material",
+      "subject": "weathered painted timber clapboard siding"
+    },
+    {
+      "id": "material.scalloped-wood-shingles",
+      "kind": "material",
+      "group": "material",
+      "subject": "overlapping painted scalloped wood shingles"
+    },
+    {
+      "id": "material.buff-residential-stucco",
+      "kind": "material",
+      "group": "material",
+      "subject": "fine textured warm residential stucco"
+    },
+    {
+      "id": "material.terracotta-roof-tile",
+      "kind": "material",
+      "group": "material",
+      "subject": "weathered terracotta roof tile surface"
+    }
+  ]
+}

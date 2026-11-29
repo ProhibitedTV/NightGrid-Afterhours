@@ -1,6 +1,10 @@
 extends "res://scripts/lantern_patron.gd"
 ## HQ-only actors; authored identities, reusable static detail and bounded pose updates.
 ## No navigation, physics or economy ownership. The scene owns mission progression.
+const RigVisual = preload("res://scripts/pedestrian_rig_visual.gd")
+const STAFF_MODEL_DIR = "res://assets/models/nightgrid/synaxis_staff/"
+const STAFF_MODELS = {"mika":"mika_torres.glb","security":"owen_pike.glb","eli":"eli_brooks.glb","reception":"nina_bell.glb"}
+var _imported_visual: Node3D
 var display_name := ""
 var outfit := "office"
 var hair_style := "parted"
@@ -167,6 +171,38 @@ func _ready() -> void:
 		if str(child.name)=="Hand":
 			_left_wrist=child
 			break
+	_install_imported_pilot()
+
+static func pilot_model_path(id: String) -> String:
+	return STAFF_MODEL_DIR+str(STAFF_MODELS[id]) if STAFF_MODELS.has(id) else ""
+
+# The four exact uploaded standing rigs do not replace the separately
+# staged seated/social cast. The current office keeps all logical actors.
+func _install_imported_pilot() -> void:
+	var path := pilot_model_path(resident_id)
+	if seated or path.is_empty() or not ResourceLoader.exists(path,"PackedScene"):
+		return
+	var model := load(path) as PackedScene
+	if model == null:
+		return
+	var legacy := get_children()
+	var visual := RigVisual.new()
+	visual.name = "ImportedStaffVisual"
+	visual.set_pedestrian_model(model)
+	visual.idle_clip = &"Idle"
+	visual.walk_clip = &"Walk"
+	visual.scale = Vector3.ONE / scale
+	add_child(visual)
+	if not visual.is_pedestrian_visual_ready():
+		visual.queue_free()
+		return
+	_imported_visual = visual
+	for child in legacy:
+		if child is Node3D:
+			child.hide()
+
+func imported_staff_ready() -> bool:
+	return is_instance_valid(_imported_visual) and bool(_imported_visual.call("is_pedestrian_visual_ready"))
 
 func _install_role_badge() -> void:
 	# Keep the existing card body; replace raised placeholder marks with
@@ -189,7 +225,7 @@ func _install_role_badge() -> void:
 	_badge.add_child(face)
 
 func enable_walk_rig() -> void:
-	if seated or not _walk_rig.is_empty():
+	if imported_staff_ready() or seated or not _walk_rig.is_empty():
 		return
 	# Replace only the opted-in actor's rigid standing legs. Keep identity,
 	# upper-body detail, idle animation and material cache shared.
@@ -225,9 +261,16 @@ func enable_routine_props() -> void:
 	for i in range(5):
 		_box(_routine_page,"PrintLine",Vector3(0,.09-i*.035,.008),Vector3(.15,.006,.003),Color("667472"),"FABRIC")
 	_routine_page.hide()
+	_sync_routine_props()
 
 func set_routine_pose(pose:String) -> void:
+	if _routine_pose==pose:
+		return
 	_routine_pose=pose
+	_sync_routine_props()
+
+func _sync_routine_props() -> void:
+	var pose:=_routine_pose
 	if is_instance_valid(_clipboard):
 		_clipboard.visible=pose in ["carry","board"]
 	if is_instance_valid(_routine_cup):
@@ -285,7 +328,7 @@ func _animate_walk(delta:float) -> void:
 
 func attend(target: Vector3,active: bool) -> void:
 	_attentive=active and target.is_finite()
-	var imported:=get_node_or_null("CreatorCastVisual")
+	var imported: Node3D = _imported_visual if imported_staff_ready() else get_node_or_null("CreatorCastVisual") as Node3D
 	if is_instance_valid(imported):
 		imported.call("set_attention_target",target,_attentive)
 	if _attentive:
@@ -299,6 +342,10 @@ func get_staff_state() -> Dictionary:
 	return {"id":resident_id,"name":display_name,"outfit":outfit,"hair":hair_style,"attention":_attentive,"beat":_scene_beat,"activity":activity}
 
 func _process(delta: float) -> void:
+	if imported_staff_ready():
+		_imported_visual.call("set_locomotion",_walk_speed)
+		_imported_visual.call("set_activity","SOCIALIZE" if _attentive else "WALK")
+		return
 	super._process(delta)
 	if _head==null:
 		return

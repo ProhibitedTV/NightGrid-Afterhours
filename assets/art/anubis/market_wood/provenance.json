@@ -1,0 +1,36 @@
+{
+  "candidate": "material.weathered-wood-decking.v1",
+  "signature": "b89ee1c35ebd49fd40946a49d4c4a4d81d6ecfd01d93f8be5baf6d4034d3b4ef",
+  "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+  "normal_convention": "OpenGL +Y",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "entries": [
+    {
+      "name": "basecolor.png",
+      "source_path": "asset-library/anubis/001/materials/material.weathered-wood-decking.v1/b89ee1c35ebd49fd40946a49d4c4a4d81d6ecfd01d93f8be5baf6d4034d3b4ef/basecolor.png",
+      "git_blob": "54924bbd428255e8394034ff2704fe9d8606068a",
+      "sha256": "3e9980e549ea5247b8abef95d64a8e803fb175ba278d4de58aceb9841f82924d",
+      "bytes": 1188421
+    },
+    {
+      "name": "normal.png",
+      "source_path": "asset-library/anubis/001/materials/material.weathered-wood-decking.v1/b89ee1c35ebd49fd40946a49d4c4a4d81d6ecfd01d93f8be5baf6d4034d3b4ef/normal.png",
+      "git_blob": "c48a7a4f82929ed947dd052d0e70523b350e1f94",
+      "sha256": "6f0470a8bcdb0fbd0f393e5c8385c46c9ff7660754b128eb220e5308c8c59986",
+      "bytes": 894718
+    },
+    {
+      "name": "orm.png",
+      "source_path": "asset-library/anubis/001/materials/material.weathered-wood-decking.v1/b89ee1c35ebd49fd40946a49d4c4a4d81d6ecfd01d93f8be5baf6d4034d3b4ef/orm.png",
+      "git_blob": "b60a34a7e5dcfef36422b45446f2956ca1729962",
+      "sha256": "6ef000eb23a2d5739c70f6ba0b0580a0d37105a7c86acd4faf12165d05b0becd",
+      "bytes": 272919
+    }
+  ]
+}

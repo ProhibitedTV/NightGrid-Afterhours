@@ -116,6 +116,8 @@ jobs:
           if grep -Eq 'SCRIPT ERROR:|p_image->is_compressed\(\)|Cannot generate mipmaps from compressed image formats' /tmp/nightgrid-import.log; then exit 1; fi
       - name: Verify physical elevator call station availability
         run: godot --headless --path . --script res://tests/synaxis_lift_frontage_smoke.gd
+      - name: Verify Synaxis reception lightmap inputs
+        run: godot --headless --path . --script res://tools/lighting/validate_synaxis_reception.gd
       - name: Verify authored Synaxis breakroom and equipment
         timeout-minutes: 3
         run: |
@@ -144,6 +146,12 @@ jobs:
           timeout 120s godot --headless --path . --script res://tests/synaxis_creator_cast_smoke.gd 2>&1 | tee /tmp/nightgrid-creator-cast.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-creator-cast.log; then exit 1; fi
           grep -q "SYNAXIS_CREATOR_CAST PASS:" /tmp/nightgrid-creator-cast.log
+      - name: Verify four committed named skinned staff in the actual Synaxis office
+        run: |
+          set -o pipefail
+          timeout 120s godot --headless --path . --script res://tests/synaxis_uploaded_staff_smoke.gd 2>&1 | tee /tmp/nightgrid-uploaded-staff.log
+          if grep -q 'SCRIPT ERROR:' /tmp/nightgrid-uploaded-staff.log; then exit 1; fi
+          grep -q 'SYNAXIS_UPLOADED_STAFF PASS' /tmp/nightgrid-uploaded-staff.log
       - name: Verify private creator payload inventory
         shell: bash
         run: |
@@ -160,6 +168,20 @@ jobs:
           timeout 45s godot --headless --path . --script res://tests/synaxis_cinematic_smoke.gd 2>&1 | tee /tmp/nightgrid-cinematic.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-cinematic.log; then exit 1; fi
           grep -q "SYNAXIS_CINEMATIC PASS:" /tmp/nightgrid-cinematic.log
+      - name: Validate shared prop resource identity
+        timeout-minutes: 2
+        run: |
+          set -o pipefail
+          timeout 45s godot --headless --path . --script res://tests/shared_prop_resources_smoke.gd 2>&1 | tee /tmp/nightgrid-shared-props.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-shared-props.log; then exit 1; fi
+          grep -q "SHARED_PROP_RESOURCES PASS" /tmp/nightgrid-shared-props.log
+      - name: Validate shared venue lighting curve
+        timeout-minutes: 2
+        run: |
+          set -o pipefail
+          timeout 45s godot --headless --path . --script res://tests/venue_lighting_curve_smoke.gd 2>&1 | tee /tmp/nightgrid-venue-curve.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-venue-curve.log; then exit 1; fi
+          grep -q "VENUE_LIGHTING_CURVE PASS" /tmp/nightgrid-venue-curve.log
       - name: Validate original studio ident and skippable launch handoff
         timeout-minutes: 2
         run: |
@@ -377,6 +399,12 @@ jobs:
           set -o pipefail
           timeout 75s godot --headless --path . --script res://tests/police_radio_smoke.gd 2>&1 | tee /tmp/nightgrid-radio.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-radio.log; then exit 1; fi
+      - name: Verify Anubis street and office placements
+        run: |
+          timeout 120s godot --headless --path . --script res://tests/anubis_street_furniture_smoke.gd
+          timeout 120s godot --headless --path . --script res://tests/anubis_office_fixtures_smoke.gd
+      - name: Verify imported service equipment and fitted indoor collision
+        run: timeout 60s godot --headless --path . --script res://tests/anubis_service_equipment_smoke.gd
       - name: Validate Southworks solid cargo and player movement orientation regressions
         run: godot --headless --path . --script res://tests/southworks_playtest_smoke.gd
       - name: Validate the skinned courier, camera-relative movement, equipment and occupied saves
@@ -473,6 +501,8 @@ jobs:
         run: timeout 60s godot --headless --path . --script res://tests/arcade_world_smoke.gd
       - name: Validate NightGrid FM soundtrack catalog, radio and packaged tracks
         run: godot --headless --path . --script res://tests/nightgrid_fm_smoke.gd
+      - name: Chapter score policy smoke
+        run: timeout 30s godot --headless --path . --script res://tests/chapter_score_smoke.gd
       - name: Validate original city soundscapes, footfalls and volume settings
         run: godot --headless --path . --script res://tests/world_audio_smoke.gd
       - name: Validate shared NPC streaming visibility and collision safeguards
@@ -616,10 +646,14 @@ jobs:
         run: godot --headless --path . --script res://tests/traffic_spatial_audio_smoke.gd
       - name: Validate independent mix stems and all live interaction cues
         run: godot --headless --path . --script res://tests/audio_mix_actions_smoke.gd
+      - name: Verify imported Horizon Commons garden dressing
+        run: timeout 30s godot --headless --path . --script res://tests/anubis_horizon_garden_smoke.gd
       - name: Validate expanded eight-district seeded world and civic gameplay
         run: godot --headless --path . --script res://tests/expansion_smoke.gd
       - name: Validate on-demand district geometry and fully enterable interior rooms
         run: godot --headless --path . --script res://tests/streaming_interiors_smoke.gd
+      - name: Verify fitted Anubis hospitality assets and room lifecycle
+        run: timeout 60s godot --headless --path . --script res://tests/anubis_hospitality_smoke.gd
       - name: Validate predictive traversal streaming without multi-block frame spikes
         run: godot --headless --path . --script res://tests/predictive_streaming_smoke.gd
       - name: Validate staged parcel shells, deterministic completion and partial-load cancellation

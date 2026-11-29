@@ -4,11 +4,11 @@
 
 Lose the corporate badge. Find a place to live. Make a living on your own terms.
 
-[Download Beta.8 RC7 for Windows](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.7) · [Development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) · [Report a bug / suggest a feature](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
+[Download Beta.8 RC8 for Windows](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.8) · [Development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) · [Report a bug / suggest a feature](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
 
 ![Golden hour over Brickwater, captured inside the Godot game](docs/screenshots/skyboxes/04-evening-golden.png)
 
-*Actual in-engine golden-hour capture, not concept art. The images on this page come from earlier development builds; they do not depict every feature now on main.*
+*Actual in-engine golden-hour capture, not concept art. Historical and staged screenshots below are labeled by capture source; they do not depict every feature now on main.*
 
 ## Welcome to Morrow Bay
 
@@ -24,9 +24,31 @@ Explore the waterfront, corporate Glassline, Brickwater's repair shops, the Vesp
 
 *Native Windows 1920×1080 Forward+/Vulkan captures from Beta.8 RC1, on an RTX 3060. [Capture provenance and full gallery](docs/screenshots/beta8-rc1/GALLERY.md).*
 
+![Synaxis reception lettering and stone under the tuned fixture](docs/screenshots/synaxis/reception-lighting.png)
+
+*Synaxis reception lighting in the Windows engineering build at `0a502df`. Captured from the exported game pack at 1920×1080 in Godot 4.7.2 Forward+/Vulkan on an RTX 3060. [Source revision](https://github.com/ProhibitedTV/NightGrid-Afterhours/commit/0a502dfdf430fece87e945c57553c5eed263dfe3).*
+
+## November 29 — Anubis art integration preview
+
+Eleven new actual game frames from the consolidated candidate at [`fd69715`](https://github.com/ProhibitedTV/NightGrid-Afterhours/commit/fd697154808711e4f7acee2afb115c7fd9561b1e). Godot 4.7.2, 1280×720, Mesa OpenGL Compatibility; not native RTX/Vulkan. This candidate is not all merged and failed a Southworks collision regression. These images are capture evidence, not art or release acceptance.
+
+| Morrow Bay neon night | Vesper Market |
+|:--:|:--:|
+| ![Morrow Bay neon night](docs/screenshots/anubis-20261129/01-morrow-bay-neon-night.png) | ![Vesper nightlife](docs/screenshots/anubis-20261129/02-vesper-market-nightlife.png) |
+| **North Quay imported stock** | **Horizon Commons** |
+| ![North Quay baked stock](docs/screenshots/anubis-20261129/10-north-quay-baked-market.png) | ![Horizon Commons daylight](docs/screenshots/anubis-20261129/04-horizon-commons-daylight.png) |
+| **Street furniture candidate** | **M-Line terminal** |
+| ![Imported street furniture](docs/screenshots/anubis-20261129/11-baked-street-furniture.png) | ![M-Line Helix terminal](docs/screenshots/anubis-20261129/03-m-line-helix-terminal.png) |
+
+[All eleven new screenshots and exact capture provenance](docs/screenshots/anubis-20261129/GALLERY.md).
+
+### Delivered art and actual runtime use
+
+At the November 29 integration checkpoint, **18 distinct baked models and one material set (93 placements) are merged** via [#675](https://github.com/ProhibitedTV/NightGrid-Afterhours/pull/675), [#676](https://github.com/ProhibitedTV/NightGrid-Afterhours/pull/676) and [#679](https://github.com/ProhibitedTV/NightGrid-Afterhours/pull/679). The separate warehouse contains 598 candidates; 50 are selected for runtime across merged and active candidate branches, not 50 fully accepted models. Remaining staged art includes street furniture, office fixtures, Brickwater, arcade repair bench and service equipment. Native visual and performance review remains open.
+
 ## What you can do on development main
 
-The following systems are integrated as of **November 25, 2026 (Mountain Time)**. They are newer than the public release where noted; not all are final-quality content.
+The following systems are integrated as of **November 29, 2026 (Mountain Time)**. They are newer than the public release where noted; not all are final-quality content.
 
 | Activity | Playable development features |
 | --- | --- |
@@ -89,7 +111,7 @@ Twenty original **NightGrid FM** tracks accompany the city, with vehicle radio, 
 
 ## Download and playtest
 
-**Public release:** [Beta.8 RC7 — Executive Privilege](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.7). Published November 25, 2026; includes the corporate opening. [Release notes](docs/BETA8_RC7.md).
+**Public release:** [Beta.8 RC8](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.8). Published 2026-11-26 (UTC). [Release notes](docs/BETA8_RC8.md).
 
 **Latest development features:** choose a successful main-branch [Windows build](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) and download its `nightgrid-afterhours-windows-x64` artifact. GitHub may require login. Development builds are not public release candidates by default.
 

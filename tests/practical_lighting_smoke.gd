@@ -11,6 +11,22 @@ func _fail(reason: String) -> void:
 	push_error("PRACTICAL_LIGHT_SMOKE: " + reason)
 	quit(1)
 
+func _brute_nearby(fixtures: Array, focus: Vector3, kind: String) -> Array[Dictionary]:
+	# Independent historical full scan, including the same distance/tie policy.
+	var candidates: Array[Dictionary] = []
+	for fixture in fixtures:
+		if str(fixture["kind"]) != kind:
+			continue
+		var point: Vector3 = fixture["position"]
+		var distance := Vector2(point.x-focus.x,point.z-focus.z).length()
+		if distance <= 75.0:
+			candidates.append({"distance":distance,"position":point,"color":fixture["color"],"key":fixture["key"],"kind":fixture["kind"]})
+	candidates.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+		if not is_equal_approx(float(a["distance"]),float(b["distance"])):
+			return float(a["distance"]) < float(b["distance"])
+		return str(a["key"]) < str(b["key"]))
+	return candidates
+
 func _verify() -> void:
 	var packed := load("res://scenes/main.tscn") as PackedScene
 	if packed == null:
@@ -90,6 +106,25 @@ func _verify() -> void:
 	if physical_lamp_matches < 25 or actual_sign_matches < 80 or authentic_interior_lenses != 2:
 		_fail("Full real-fixture and storefront coverage is missing")
 		return
+	# Test the indexed selection against the historical full scan in every
+	# district, exact distance boundaries, negative cells and out-of-map focus.
+	var points: Array[Vector3] = [Vector3.ZERO,Vector3(-58,0,-58),Vector3(58,0,58),Vector3(999,0,999)]
+	for x in range(-4,5):
+		for z in range(-4,5):
+			points.append(Vector3(float(x)*58.0+29.0,3.0,float(z)*58.0+29.0))
+	var anchor: Vector3 = fixtures[0]["position"]
+	points.append(anchor+Vector3(75,0,0))
+	points.append(anchor-Vector3(75,0,0))
+	for at in points:
+		lamps.call("set_focus",at)
+		var indices: Array[int] = lamps.call("_local_fixture_indices")
+		if indices.size() >= fixtures.size():
+			_fail("Local lookup scanned the full fixture list")
+			return
+		for kind in ["street","shop","portal"]:
+			if lamps.call("_nearby",kind,indices) != _brute_nearby(fixtures,at,kind):
+				_fail("Indexed fixture selection changed historical order/coverage at " + str(at) + " / " + kind)
+				return
 	lamps.call("set_focus", Vector3(-29.0, 0.0, -29.0))
 	clock.call("set_hour", 12.0)
 	if int(lamps.call("active_light_count")) != 0:

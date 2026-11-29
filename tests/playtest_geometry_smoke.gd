@@ -106,6 +106,16 @@ func _verify() -> void:
 		return
 	obstacle.queue_free()
 	await process_frame
+	# Clear air well above the city forces the ray fallback. Two disjoint
+	# segments must reuse the same query and refresh every dynamic input.
+	var query: PhysicsRayQueryParameters3D = world.get("_camera_ray")
+	for sample in [Vector3(0, 500, 0), Vector3(80, 510, -30)]:
+		var start: Vector3 = sample
+		var end := start + Vector3(3, 2, 5)
+		var result: Vector3 = world.call("_camera_clearance", start, end)
+		if result != end or world.get("_camera_ray") != query or query.from != start or query.to != end or query.collision_mask != 1 or not query.exclude.has(player.get_rid()):
+			_fail("Camera fallback query lost current inputs or allocation identity")
+			return
 	# The generated real buildings must touch their advertised business walls.
 	# Sample the interior and exterior districts, including seeded parcels.
 	var plan = load("res://scripts/world_plan.gd")

@@ -1,4 +1,5 @@
 extends Node3D
+const StreetArt = preload("res://scripts/anubis_street_furniture.gd")
 const WorldPlan = preload("res://scripts/world_plan.gd")
 const Materials = preload("res://scripts/material_library.gd")
 const PhotoMasonry = preload("res://scripts/photo_masonry.gd")
@@ -21,7 +22,7 @@ const ClothingStore = preload("res://scripts/clothing_store.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
 const StarterGarage = preload("res://scripts/starter_garage.gd")
 const SynaxisHQ = preload("res://scripts/synaxis_office.gd")
-## Seeded city dressing. Static shell collisions + batched decorative geometry.
+## Fixed city dressing. Static shell collisions + batched decorative geometry.
 ## The four neighborhoods deliberately share road geometry but not street character.
 
 const CELL = 58.0
@@ -56,6 +57,13 @@ const DARK_GLASS = Color("1d3449")
 
 var _rng := RandomNumberGenerator.new()
 var _detail_unit_mesh := BoxMesh.new()
+# Opt-in native A/B; keep the baseline until construction timing and visuals agree.
+var _bulk_instance_upload := "--bulk-city-instances" in OS.get_cmdline_user_args()
+# City-owned immutable resources. Bound retained shapes/meshes even if future
+# authored lots introduce continuously varying dimensions.
+const STATIC_PRIMITIVE_CACHE_LIMIT = 128
+var _static_box_shapes: Dictionary = {}
+var _static_box_meshes: Dictionary = {}
 var _batches: Dictionary = {}
 var _palette: Dictionary = {}
 var _emissive_materials: Array[StandardMaterial3D] = []
@@ -63,8 +71,14 @@ var _emissive_brightness := 0.0
 var _emissive_updates := 0
 var _statistics := {"buildings": 0, "storefronts": 0, "street_props": 0, "batched_details": 0, "districts": 8, "landmarks": 0, "authored_lots": 0, "variant_lots": 0}
 var _initialized := false
-var world_seed: int = 834726
+var world_seed: int:
+	get:
+		return 834726
+	set(_ignored):
+		pass # Legacy diagnostics cannot change authored scenery.
 var world_manifest: Dictionary = {}
+# City-local immutable lot descriptors, independent of streamed node lifetime.
+var _lot_profile_cache: Dictionary = {}
 const STREAM_RADIUS = 2
 const UNLOAD_RADIUS = 3
 # Preload the approach before a car crosses the next block boundary. A single
@@ -101,14 +115,12 @@ var _occupied_collision_fallback_stages := 0
 var _server_visual_batches_created := 0
 var _server_detail_instances_created := 0
 
-func set_world_seed(value: int) -> void:
-	assert(not _initialized)
-	world_seed = value
+func set_world_seed(_value: int) -> void:
+	assert(not _initialized) # Legacy callers cannot change the city.
 
-func set_world_manifest(value: Dictionary) -> void:
+func set_world_manifest(_value: Dictionary) -> void:
 	assert(not _initialized)
-	if WorldPlan.valid_manifest(value):
-		world_manifest = value.duplicate(true)
+	world_manifest = WorldPlan.build_manifest(0)
 
 func _ready() -> void:
 	# Called from world.gd after attaching this node; never regenerate on reload.
@@ -118,6 +130,7 @@ func generate() -> void:
 	if _initialized:
 		return
 	_initialized = true
+	world_manifest = WorldPlan.build_manifest(0)
 	_rng.seed = int(SEED) ^ world_seed
 	_detail_unit_mesh.size = Vector3.ONE
 	# Roads, intersection controls and skyline are global; occupied blocks
@@ -138,6 +151,17 @@ func get_city_stats() -> Dictionary:
 	result["loaded_blocks"] = _loaded.size()
 	result["loaded_buildings"] = _count_loaded_buildings()
 	return result
+
+func get_frame_streaming_stats() -> Dictionary:
+	# Frame recorder and playtest logger need only these live counters.
+	# Do not scan loaded landmarks/buildings on every rendered frame.
+	return {
+		"loaded_blocks": _loaded.size(), "loads": _loads,
+		"pending_blocks": _pending.size(), "staging_blocks": _staging.size(),
+		"stage_steps": _stream_steps, "total_build_usec": _total_build_usec,
+		"last_build_usec": _last_stream_build_usec, "peak_build_usec": _peak_stream_build_usec,
+		"occupied_collision_fallback_stages": _occupied_collision_fallback_stages
+	}
 
 func get_streaming_stats() -> Dictionary:
 	return {
@@ -584,18 +608,32 @@ func _detail(at: Vector3, size: Vector3, color: Color, glow: bool = false, surfa
 	transforms.append(Transform3D(Basis().scaled(size), at))
 	_statistics["batched_details"] += 1
 
+func _static_box_shape(size: Vector3) -> BoxShape3D:
+	if _static_box_shapes.has(size):
+		return _static_box_shapes[size]
+	var shape := BoxShape3D.new()
+	shape.size = size
+	if _static_box_shapes.size() < STATIC_PRIMITIVE_CACHE_LIMIT:
+		_static_box_shapes[size] = shape
+	return shape
+
+func _static_box_mesh(size: Vector3) -> BoxMesh:
+	if _static_box_meshes.has(size):
+		return _static_box_meshes[size]
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	if _static_box_meshes.size() < STATIC_PRIMITIVE_CACHE_LIMIT:
+		_static_box_meshes[size] = mesh
+	return mesh
+
 func _solid(at: Vector3, size: Vector3, color: Color, surface_kind: String = "CONCRETE") -> void:
 	var body := StaticBody3D.new()
 	body.position = at
 	var shape := CollisionShape3D.new()
-	var box_shape := BoxShape3D.new()
-	box_shape.size = size
-	shape.shape = box_shape
+	shape.shape = _static_box_shape(size)
 	body.add_child(shape)
 	var visual := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	visual.mesh = mesh
+	visual.mesh = _static_box_mesh(size)
 	visual.material_override = PhotoMasonry.surface(color) if surface_kind == "PHOTO_BRICK" else Materials.surface(surface_kind, color)
 	body.add_child(visual)
 	(_active_chunk if _active_chunk != null else self).add_child(body)
@@ -609,8 +647,13 @@ func _flush_instance_key(key: String) -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = _detail_unit_mesh
 	multimesh.instance_count = transforms.size()
-	for index in range(transforms.size()):
-		multimesh.set_instance_transform(index, transforms[index])
+	if _bulk_instance_upload:
+		var upload_started := StreamProfile.begin()
+		multimesh.buffer = RenderBatchOwner.pack_transforms(transforms)
+		StreamProfile.end(upload_started, "bulk_instance_upload", transforms.size())
+	else:
+		for index in range(transforms.size()):
+			multimesh.set_instance_transform(index, transforms[index])
 	# One owner per chunk (or global road paint) replaces dozens of
 	# MultiMeshInstance3D children; all batches still render through the
 	# existing material-keyed, spatially grouped MultiMesh assets.
@@ -700,11 +743,14 @@ func _build_block_base(ix: int, iz: int) -> void:
 			_detail(center + Vector3(offset, 0.151, side * 19.3), Vector3(3.3, 0.018, 0.065), Color("747c81"))
 
 func _block_lot_profile(ix: int, iz: int, which: int) -> Dictionary:
-	var profile: Dictionary = WorldPlan.lot_profile(ix, iz, which, world_seed)
-	var blocks: Dictionary = world_manifest.get("blocks", {})
-	var parcel: Variant = blocks.get("%d,%d" % [ix, iz], [])
-	if parcel is Array and parcel.size() == 2:
-		profile = (parcel[which] as Dictionary).duplicate(true)
+	assert(WorldPlan.is_valid_block(ix, iz) and (which == 0 or which == 1))
+	var key := Vector3i(ix, iz, which)
+	if _lot_profile_cache.has(key):
+		return _lot_profile_cache[key]
+	# The canonical atlas is authoritative, even for legacy diagnostic callers.
+	var profile := WorldPlan.lot_profile(ix, iz, which)
+	profile.make_read_only()
+	_lot_profile_cache[key] = profile
 	return profile
 
 func _build_block_shells(ix: int, iz: int) -> void:
@@ -798,9 +844,7 @@ func _repair_parcel_around_room(volume: StaticBody3D, size: Vector3) -> void:
 func _parcel_section(volume: StaticBody3D, label: String, low: Vector3, high: Vector3) -> void:
 	var collider := CollisionShape3D.new()
 	collider.name = label
-	var shape := BoxShape3D.new()
-	shape.size = high - low
-	collider.shape = shape
+	collider.shape = _static_box_shape(high - low)
 	collider.position = (low + high) * 0.5
 	volume.add_child(collider)
 
@@ -879,11 +923,13 @@ func _build_landmark(center: Vector3, name: String) -> void:
 				for x in [-9.0, -3.0, 3.0, 9.0]:
 					var counter := MarketCounter.new()
 					counter.name = "MarketCounter_%d_%d" % [int(x),int(row)]
+					counter.stock_variant = posmod(roundi(x / 6.0) + (1 if row > 0 else 0), 3)
 					counter.position = center + Vector3(x,.15,row)
 					_active_chunk.add_child(counter)
 			for x in [-6.0, -1.85, 4.8, 10.6]:
 				var carton := MarketCarton.new()
 				carton.name = "DeliveryCarton_%d" % roundi(x * 100.0)
+				carton.delivery_variant = 0 if x < 0.0 else 1
 				carton.position = center + Vector3(x, 0.15, -11.55)
 				carton.rotation.y = x * 0.12
 				_active_chunk.add_child(carton)
@@ -1009,23 +1055,17 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				for side in [-1.0, 1.0]:
 					var flank := CollisionShape3D.new()
 					flank.name = "BuildingColliderFlank_%d" % int(side)
-					var flank_shape := BoxShape3D.new()
-					flank_shape.size = Vector3(flank_width, height, depth)
-					flank.shape = flank_shape
+					flank.shape = _static_box_shape(Vector3(flank_width, height, depth))
 					flank.position = Vector3(side * (width * 0.5 + portal_half) * 0.5, 0.0, 0.0)
 					volume.add_child(flank)
 				var rear := CollisionShape3D.new()
 				rear.name = "BuildingColliderVestibuleRear"
-				var rear_shape := BoxShape3D.new()
-				rear_shape.size = Vector3(portal_half * 2.0, height, depth - portal_depth)
-				rear.shape = rear_shape
+				rear.shape = _static_box_shape(Vector3(portal_half * 2.0, height, depth - portal_depth))
 				rear.position = Vector3(0.0, 0.0, portal_depth * 0.5)
 				volume.add_child(rear)
 				var header := CollisionShape3D.new()
 				header.name = "BuildingColliderVestibuleHeader"
-				var header_shape := BoxShape3D.new()
-				header_shape.size = Vector3(portal_half * 2.0, height - portal_height, portal_depth)
-				header.shape = header_shape
+				header.shape = _static_box_shape(Vector3(portal_half * 2.0, height - portal_height, portal_depth))
 				header.position = Vector3(0.0, portal_height * 0.5, -(depth - portal_depth) * 0.5)
 				volume.add_child(header)
 			else:
@@ -1033,9 +1073,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				# complete original single-Box save-stable collision as before.
 				var collision := CollisionShape3D.new()
 				collision.name = "BuildingCollider"
-				var shape := BoxShape3D.new()
-				shape.size = shell_size
-				collision.shape = shape
+				collision.shape = _static_box_shape(shell_size)
 				volume.add_child(collision)
 			(_active_chunk if _active_chunk != null else self).add_child(volume)
 		else:
@@ -1249,14 +1287,18 @@ func _furniture(center: Vector3, district: String) -> void:
 	# Furnishing faces the road, stays on the sidewalks, not in traffic lanes.
 	for side in [-1.0, 1.0]:
 		_bin(center + Vector3(side * 19.5, 0.0, -12.8), district == "SOUTHWORKS")
-		_detail(center + Vector3(side * 19.8, 0.17, -3.5), Vector3(0.54, 0.035, 1.22), Color("232d39"))
+		var grate_at := center + Vector3(side * 19.8, 0.1525, -3.5)
+		if district == "SOUTHWORKS" or not StreetArt.place(_active_chunk,"grate",grate_at,Vector3(.54,.035,1.22),_street_variant(grate_at)):
+			_detail(center + Vector3(side * 19.8, 0.17, -3.5), Vector3(0.54, 0.035, 1.22), Color("232d39"))
 	if district == "VESPER MARKET" or district == "NORTH QUAY":
 		_vendor(center + Vector3(-5.0, 0.0, -18.6), color)
 		_vendor(center + Vector3(5.0, 0.0, -18.6), Color("e48f8a"))
 		if district == "NORTH QUAY":
 			for bollard in [-14.0, 0.0, 14.0]:
-				_detail(center + Vector3(bollard, 0.55, 19.4), Vector3(0.38, 1.1, 0.40), Color("80a9a8"))
-				_detail(center + Vector3(bollard, 1.14, 19.4), Vector3(0.59, 0.15, 0.59), color)
+				var post_at := center + Vector3(bollard,0.0,19.4)
+				if not StreetArt.place(_active_chunk,"bollard",post_at,Vector3(.59,1.215,.59),_street_variant(post_at)):
+					_detail(center + Vector3(bollard, 0.55, 19.4), Vector3(0.38, 1.1, 0.40), Color("80a9a8"))
+					_detail(center + Vector3(bollard, 1.14, 19.4), Vector3(0.59, 0.15, 0.59), color)
 	elif district == "BRICKWATER" or district == "WEST DOCKS" or district == "SOUTHWORKS":
 		_crates(center + Vector3(-2.0, 0.0, -18.5), district == "SOUTHWORKS")
 		_crates(center + Vector3(6.0, 0.0, -18.5), district == "SOUTHWORKS")
@@ -1282,7 +1324,13 @@ func _furniture(center: Vector3, district: String) -> void:
 	# Retire the raised rectangular grime blocks. Ground art belongs in the
 	# shared photographic materials, not floating solid-looking cuboids.
 
+func _street_variant(at: Vector3) -> int:
+	return posmod(roundi(at.x*0.5)+roundi(at.z*0.5),2)
+
 func _bin(at: Vector3, physical: bool = false) -> void:
+	if not physical and StreetArt.place(_active_chunk,"bin",at,Vector3(.92,.99,.92),_street_variant(at)):
+		_statistics["street_props"] += 1
+		return
 	# Solid-looking waist-high street furniture must have an accurately
 	# matched collision body at South Bus Works. Keep its thin lid cosmetic:
 	# colliding both parts would introduce a seam/step at vehicle bumper level.
@@ -1307,10 +1355,8 @@ func _build_dumpster(at: Vector3) -> void:
 	body.position = at
 	for part in [[DUMPSTER_BODY_Y, DUMPSTER_BODY, Color("28666a")],
 			[DUMPSTER_LID_Y, DUMPSTER_LID, Color("1b353d")]]:
-		var box := BoxShape3D.new()
-		box.size = part[1]
 		var shape := CollisionShape3D.new()
-		shape.shape = box
+		shape.shape = _static_box_shape(part[1])
 		shape.position.y = part[0]
 		body.add_child(shape)
 		_dumpster_surface(body, Vector3.UP * float(part[0]), part[1], part[2])
@@ -1335,6 +1381,9 @@ func _vendor(at: Vector3, color: Color) -> void:
 	_statistics["street_props"] += 1
 
 func _planter(at: Vector3) -> void:
+	if StreetArt.place(_active_chunk,"planter",at,Vector3(1.9,1.78,1.1),_street_variant(at)):
+		_statistics["street_props"] += 1
+		return
 	_detail(at + Vector3.UP * 0.42, Vector3(1.9, 0.84, 1.1), Color("7a8a91"))
 	for stem in [-0.50, 0.0, 0.50]:
 		_detail(at + Vector3(stem, 1.23, 0.0), Vector3(0.50, 1.10, 0.62), Color("42816e"))
@@ -1394,6 +1443,9 @@ func nearby_vending(at: Vector3) -> Node3D:
 	return machine if machine.call("reachable",at) else null
 
 func _bench(at: Vector3) -> void:
+	if StreetArt.place(_active_chunk,"bench",at,Vector3(3.1,1.60,.80),_street_variant(at)):
+		_statistics["street_props"] += 1
+		return
 	_detail(at + Vector3.UP * 0.65, Vector3(3.1, 0.17, 0.72), Color("866e5a"))
 	_detail(at + Vector3(0.0, 1.15, 0.32), Vector3(3.1, 0.9, 0.16), Color("866e5a"))
 	for dx in [-1.25, 1.25]:

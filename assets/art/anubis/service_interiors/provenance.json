@@ -1,0 +1,82 @@
+{
+  "source_commit": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+  "entries": [
+    {
+      "slot": "jack",
+      "candidate": "brickwater.hydraulic-floor-jack.v1",
+      "batch": "001",
+      "signature": "9c88a21abdef9d54f8757a0b1a88d4a42c3ccff8c2596b67cf48ff122e045752",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.hydraulic-floor-jack.v1/9c88a21abdef9d54f8757a0b1a88d4a42c3ccff8c2596b67cf48ff122e045752/lod2.glb",
+      "blob_sha": "3cd5b910b16a71c6f0b16c1bd38a93c30fcfd7db",
+      "sha256": "4f5db73cd3fb53780e396a566464e055e2e394b304a71aeaebf68d54ee1f6c7b",
+      "bytes": 460288,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "compressor",
+      "candidate": "brickwater.mechanic-air-compressor.v1",
+      "batch": "001",
+      "signature": "d0cbacfaf37269f57626c2e2b3ecf333fd9f4f83a04db2c0eb66d2bc81fed73c",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.mechanic-air-compressor.v1/d0cbacfaf37269f57626c2e2b3ecf333fd9f4f83a04db2c0eb66d2bc81fed73c/lod2.glb",
+      "blob_sha": "b577de3edc9c248eb62f0911515fb683a9733ceb",
+      "sha256": "3aa6a7269353d011b8af286ec2cb9fd5b9d792560f73c2d0af7f889543b0ad95",
+      "bytes": 472264,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "welder",
+      "candidate": "brickwater.portable-welding-machine.v1",
+      "batch": "001",
+      "signature": "26611563b3cc3bb23d301cecc41b47ee0456d4cfef8f11bb004a4f669a7cb7e2",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.portable-welding-machine.v1/26611563b3cc3bb23d301cecc41b47ee0456d4cfef8f11bb004a4f669a7cb7e2/lod2.glb",
+      "blob_sha": "a1d713ee07579b6b3effb2f847759b7394a0a568",
+      "sha256": "f123e200d860fdf927534d0fe60374b475aaff0c9377502a98104c2861f0d17f",
+      "bytes": 454164,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "chest",
+      "candidate": "brickwater.rusted-steel-rolling-tool-chest.v1",
+      "batch": "001",
+      "signature": "d0ead194b8f90f5b6776ecf7573c6384f65d9209b3ecd266f2e45c369887d005",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.rusted-steel-rolling-tool-chest.v1/d0ead194b8f90f5b6776ecf7573c6384f65d9209b3ecd266f2e45c369887d005/lod2.glb",
+      "blob_sha": "3eee0e325622e5c1c25cd73dbe5fb7014f571464",
+      "sha256": "41b1b46bdb7d5addf21cc855a68a1d72034a1007e3f682c786994f56f915ff06",
+      "bytes": 459436,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "tires",
+      "candidate": "brickwater.stack-of-worn-rubber-tires.v1",
+      "batch": "001",
+      "signature": "720fb4d26d2c8660618dfaf5cec6442f555c1ba6070b5ead68aab2396835e01f",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.stack-of-worn-rubber-tires.v1/720fb4d26d2c8660618dfaf5cec6442f555c1ba6070b5ead68aab2396835e01f/lod2.glb",
+      "blob_sha": "deade88e35052a9ed2df545db9a65acf09b32f2f",
+      "sha256": "092df1020db9d531b265fdb9612d980eafb0edb21cba097d2c1499d89dbc093a",
+      "bytes": 455264,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "cabinet",
+      "candidate": "brickwater.weathered-industrial-electrical-cabinet.v1",
+      "batch": "001",
+      "signature": "2bd9da9fdb80c3dbd82b78bbf32ae0b1d0ee99b8dabb216f0e045676211804e9",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.weathered-industrial-electrical-cabinet.v1/2bd9da9fdb80c3dbd82b78bbf32ae0b1d0ee99b8dabb216f0e045676211804e9/lod2.glb",
+      "blob_sha": "2a6d7a682af3b92339a082c90db8ab27e4f49ad9",
+      "sha256": "c570eb91f683cdefbd0529f0406c203261a3f9df2ca613931386a9b3e61ccd07",
+      "bytes": 446648,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "junction",
+      "candidate": "brickwater.weathered-utility-junction-box.v1",
+      "batch": "001",
+      "signature": "97a8fe7f2aa36bec2f38ceba85ef90053b0ca802efb0b7f272e5dd2b41608be4",
+      "source_path": "asset-library/anubis/001/meshes/brickwater.weathered-utility-junction-box.v1/97a8fe7f2aa36bec2f38ceba85ef90053b0ca802efb0b7f272e5dd2b41608be4/lod2.glb",
+      "blob_sha": "e85db6d8cd33fba38d340b8640c285143e02da5a",
+      "sha256": "bf82a636df8f418236603e4f5e623a7623656d711230e9734bf555e2b700b789",
+      "bytes": 465320,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    }
+  ]
+}
