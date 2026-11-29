@@ -10,7 +10,7 @@ func _verify() -> void:
 	root.add_child(world)
 	await process_frame
 	var city: Node3D = world.get("city_details")
-	var cases := {Vector2i(-3,-4):7,Vector2i(3,1):7,Vector2i(1,-1):6,Vector2i(2,2):5,Vector2i(-3,1):4,Vector2i(1,3):0}
+	var cases := {Vector2i(-3,-4):5,Vector2i(3,1):5,Vector2i(1,-1):4,Vector2i(2,2):3,Vector2i(-3,1):2,Vector2i(1,3):0}
 	var meshes: Dictionary = {}
 	for block in cases:
 		var center := Vector3((float(block.x)+.5)*Plan.BLOCK_SIZE,0,(float(block.y)+.5)*Plan.BLOCK_SIZE)
@@ -34,6 +34,9 @@ func _verify() -> void:
 				_fail("missing baked mesh")
 				return
 			var id: String = str(view.get_meta("anubis_dressing_asset"))
+			if id.begins_with("grate"):
+				_fail("Undersized grate escaped fit quality gate")
+				return
 			var bounds: AABB = view.transform * view.mesh.get_aabb()
 			if not bounds.position.is_finite() or not bounds.size.is_finite() or bounds.size.length() <= .001 or view.visibility_range_end != 110.0:
 				_fail("invalid fitted prop or visibility range")
