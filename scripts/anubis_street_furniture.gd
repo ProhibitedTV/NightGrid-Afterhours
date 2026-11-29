@@ -20,8 +20,12 @@ static func place(chunk: Node3D, kind: String, bottom: Vector3, envelope: Vector
 		owner = Node3D.new()
 		owner.name = "AnubisStreetFurniture"
 		chunk.add_child(owner)
-	var view := Baked.place(owner,kind+"_"+str(owner.get_child_count()),choices[index],id,envelope,bottom)
+	var minimum := Vector3(.55,0,.55) if kind == "grate" else Vector3.ZERO
+	var view := Baked.place(owner,kind+"_"+str(owner.get_child_count()),choices[index],id,envelope,bottom,false,minimum)
 	if view == null:
+		if owner.get_child_count() == 0:
+			chunk.remove_child(owner)
+			owner.free()
 		return false
 	# These props are small. Preserve the existing chunk lifecycle and cull
 	# small details at distance without adding script processing.

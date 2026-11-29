@@ -14,6 +14,7 @@ func _verify() -> void:
 	root.add_child(rooms)
 	var shared: Dictionary = {}
 	var total := 0
+	var plate_fallbacks := 0
 	var venues := Venues.new()
 	# Use the actual authored catalog rather than synthetic room IDs.
 	for id in ["copper_cup","ink_tonic","afterimage","dock_nine"]:
@@ -34,12 +35,18 @@ func _verify() -> void:
 			return
 		for node in props.get_children():
 			var view := node as MeshInstance3D
-			if view == null or view.mesh == null or not view.has_meta("anubis_dressing_asset"):
-				_fail("Missing real imported mesh")
+			if view == null or view.mesh == null:
+				_fail("Missing furnishing mesh")
 				return
-			var asset: String = str(view.get_meta("anubis_dressing_asset"))
+			var asset: String = str(view.get_meta("anubis_dressing_asset",""))
+			if view.get_meta("anubis_authored_fallback","") == "plates" and asset.is_empty():
+				asset = "plates-fallback"
+				plate_fallbacks += 1
+			elif asset not in ["cup","espresso","grinder","taps","shaker"]:
+				_fail("Rejected or unknown hospitality asset")
+				return
 			var bounds: AABB = view.transform * view.mesh.get_aabb()
-			var bottom := .915 if asset in ["cup","plates"] else 1.885
+			var bottom := .915 if asset in ["cup","plates-fallback"] else 1.885
 			if absf(bounds.position.y-bottom)>.002 or not bounds.position.is_finite() or bounds.size.length()<=.001:
 				_fail("Floating or invalid prop "+asset)
 				return
@@ -56,8 +63,8 @@ func _verify() -> void:
 			_fail("Room and its dressing did not free")
 			return
 	venues.free()
-	if total!=20 or shared.size()!=6:
+	if total!=20 or shared.size()!=6 or plate_fallbacks!=6:
 		_fail("Incomplete venue coverage")
 		return
-	print("ANUBIS_HOSPITALITY PASS: 20 fitted sites, 4 generic venues, 6 shared meshes")
+	print("ANUBIS_HOSPITALITY PASS: 14 imported sites and six authored plate stacks, 4 generic venues, 6 shared meshes")
 	quit(0)

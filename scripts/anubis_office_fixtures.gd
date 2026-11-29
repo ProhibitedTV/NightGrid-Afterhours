@@ -13,7 +13,8 @@ var _meshes: Dictionary = {}
 func add_fixture(id: String, envelope: Vector3, bottom: Vector3) -> bool:
 	# The fitted helper caches the mesh and source transform. Temporary
 	# nodes are never retained in the finished workfloor.
-	var view := Fit.place(self,"FitProbe",SOURCES[id],id,envelope,bottom)
+	var minimum := Vector3(.60,0,0) if id.begins_with("tray") else Vector3.ZERO
+	var view := Fit.place(self,"FitProbe",SOURCES[id],id,envelope,bottom,false,minimum)
 	if view == null:
 		return false
 	if not _poses.has(id):

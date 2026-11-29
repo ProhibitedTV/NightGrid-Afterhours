@@ -1,8 +1,5 @@
 extends "res://scripts/synaxis_workfloor.gd"
 ## Physical B1 infrastructure level. No permanent per-rack processing.
-const BakedBench = preload("res://scripts/anubis_fitted_dressing.gd")
-const BENCH_ART = [preload("res://assets/art/anubis/synaxis_basement/switch-a.glb"), preload("res://assets/art/anubis/synaxis_basement/switch-b.glb"), preload("res://assets/art/anubis/synaxis_basement/scanner.glb")]
-const BENCH_IDS = ["switch-a","switch-b","scanner"]
 const GeneratedSFX=preload("res://scripts/synaxis_generated_audio.gd")
 const Equipment = preload("res://scripts/synaxis_equipment.gd")
 const FLOOR=-1
@@ -59,11 +56,7 @@ func _ready() -> void:
 	_solid(Vector3(5,.46,2.7),Vector3(2.8,.92,.9))
 	_part("blue",Vector3(5,.97,2.7),Vector3(1.5,.02,.72))
 	for i in range(3):
-		var at := Vector3(4.05+i*.55,.98,2.72)
-		if BakedBench.place(self,"BakedBenchEquipment%d"%i,BENCH_ART[i],BENCH_IDS[i],Vector3(.42,.23,.45),at) == null:
-			_part("black",Vector3(4.05+i*.55,1.09,2.72),Vector3(.42,.23,.45))
-		else:
-			_parts += 1
+		_part("black",Vector3(4.05+i*.55,1.09,2.72),Vector3(.42,.23,.45))
 	InteriorFinish.nameplate(self,"HearingProtection","CAUTION / HIGH NOISE AREA\nHEARING PROTECTION RECOMMENDED",Vector3(4.88,1.92,9.85),PI,Vector2(2.75,.48),Color("ffc568"))
 	InteriorFinish.nameplate(self,"ElectricalSafety","DANGER / ELECTRICAL HAZARD\nAUTHORIZED PERSONNEL ONLY",Vector3(0,2.45,-9.85),0.0,Vector2(2.75,.48),Color("ffc568"))
 	_install_lift("B1","UP / LOBBY","NO SERVICE")

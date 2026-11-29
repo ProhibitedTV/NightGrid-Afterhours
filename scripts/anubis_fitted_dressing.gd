@@ -2,7 +2,7 @@ extends RefCounted
 ## Imported scene resources shared across repeated static placements.
 static var _cache: Dictionary = {}
 
-static func place(parent: Node3D, label: String, scene: PackedScene, id: String, envelope: Vector3, bottom: Vector3, solid: bool = false) -> MeshInstance3D:
+static func place(parent: Node3D, label: String, scene: PackedScene, id: String, envelope: Vector3, bottom: Vector3, solid: bool = false, min_coverage: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var key: String = scene.resource_path
 	if not _cache.has(key):
 		var model := scene.instantiate() as Node3D
@@ -21,6 +21,7 @@ static func place(parent: Node3D, label: String, scene: PackedScene, id: String,
 			pose = ancestor.transform * pose
 			ancestor = ancestor.get_parent() as Node3D
 		if source.mesh != null:
+			pose = Transform3D(_source_orientation(key), Vector3.ZERO) * pose
 			var box: AABB = pose * source.mesh.get_aabb()
 			if box.position.is_finite() and box.size.is_finite() and box.size[box.size.min_axis_index()] > 0.00001:
 				_cache[key] = {"mesh":source.mesh,"pose":pose,"box":box}
@@ -33,6 +34,11 @@ static func place(parent: Node3D, label: String, scene: PackedScene, id: String,
 	var factor: float = minf(ratios.x,minf(ratios.y,ratios.z))
 	if not is_finite(factor) or factor <= 0.0:
 		return null
+	# A fit that technically stays inside its envelope can still be useless.
+	# Check only caller-defined functional axes; never stretch the source mesh.
+	var coverage: Vector3 = bounds.size * factor / envelope
+	if not coverage.is_finite() or coverage.x < min_coverage.x or coverage.y < min_coverage.y or coverage.z < min_coverage.z:
+		return null
 	var anchor := bounds.get_center()
 	anchor.y = bounds.position.y
 	var view := MeshInstance3D.new()
@@ -40,6 +46,7 @@ static func place(parent: Node3D, label: String, scene: PackedScene, id: String,
 	view.mesh = asset["mesh"] as Mesh
 	view.transform = Transform3D(Basis.from_scale(Vector3.ONE*factor),bottom-anchor*factor)*(asset["pose"] as Transform3D)
 	view.set_meta("anubis_dressing_asset",id)
+	view.set_meta("anubis_envelope_coverage",coverage)
 	parent.add_child(view)
 	if solid:
 		var fitted: AABB = view.transform * view.mesh.get_aabb()
@@ -53,3 +60,23 @@ static func place(parent: Node3D, label: String, scene: PackedScene, id: String,
 		body.add_child(collision)
 		parent.add_child(body)
 	return view
+
+## Signed orientation established from six orthogonal imported-resource views.
+## +Z source up becomes +Y. For the CRT only, +X screen becomes +Z.
+static func _source_orientation(path: String) -> Basis:
+	match path:
+		"res://assets/art/anubis/street_furniture/bollard-1.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/street_furniture/bollard-2.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/street_furniture/bin-1.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/street_furniture/planter-2.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/hospitality/cup.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/hospitality/shaker.glb":
+			return Basis(Vector3.RIGHT,-PI*.5)
+		"res://assets/art/anubis/arcade/spare-crt.glb":
+			return Basis(Vector3.UP,-PI*.5) * Basis(Vector3.RIGHT,-PI*.5)
+	return Basis.IDENTITY

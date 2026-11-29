@@ -7,7 +7,8 @@ const SHAKER = preload("res://assets/art/anubis/hospitality/shaker.glb")
 const CUP = preload("res://assets/art/anubis/hospitality/cup.glb")
 const ESPRESSO = preload("res://assets/art/anubis/hospitality/espresso.glb")
 const GRINDER = preload("res://assets/art/anubis/hospitality/grinder.glb")
-const PLATES = preload("res://assets/art/anubis/hospitality/plates.glb")
+static var _plate_stack: ArrayMesh
+static var _ceramic: StandardMaterial3D
 
 static func dress(room: Node3D, kind: String) -> void:
 	if kind != "CAFE" and kind != "BAR":
@@ -24,7 +25,7 @@ static func dress(room: Node3D, kind: String) -> void:
 		for x in [-5.1,5.1]:
 			for z in [-4.1,.5,4.5]:
 				Baked.place(group,"Cup%d"%i,CUP,"cup",Vector3(.19,.14,.19),Vector3(x-.36,.915,z))
-				Baked.place(group,"Plates%d"%i,PLATES,"plates",Vector3(.28,.20,.28),Vector3(x+.36,.915,z))
+				_place_plates(group,"Plates%d"%i,Vector3(x+.36,.915,z))
 				i += 1
 	else:
 		Baked.place(group,"Taps",TAPS,"taps",Vector3(.62,.48,.38),Vector3(-1.45,1.885,-5.72))
@@ -44,4 +45,30 @@ static func dress_physical_cafe(lot: Node3D, tops: Array[Vector3]) -> void:
 	for i in tops.size():
 		var at: Vector3 = tops[i]
 		Baked.place(group,"Cup%d"%i,CUP,"cup",Vector3(.19,.14,.19),at+Vector3(-.52,0,-.23))
-		Baked.place(group,"Plates%d"%i,PLATES,"plates",Vector3(.28,.20,.28),at+Vector3(.52,0,.23))
+		_place_plates(group,"Plates%d"%i,at+Vector3(.52,0,.23))
+
+## One shared static mesh, no physics or per-frame callbacks. Replaces the
+## disconnected multi-object reconstruction while its single-stack alternate is reviewed.
+static func _place_plates(parent: Node3D, label: String, bottom: Vector3) -> void:
+	if _plate_stack == null:
+		var plate := CylinderMesh.new()
+		plate.top_radius = .13
+		plate.bottom_radius = .108
+		plate.height = .022
+		plate.radial_segments = 32
+		plate.rings = 1
+		var builder := SurfaceTool.new()
+		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in range(4):
+			builder.append_from(plate,0,Transform3D(Basis.IDENTITY,Vector3(0,.011+float(i)*.022,0)))
+		_plate_stack = builder.commit()
+		_ceramic = StandardMaterial3D.new()
+		_ceramic.albedo_color = Color("d7d8d4")
+		_ceramic.roughness = .28
+	var view := MeshInstance3D.new()
+	view.name = label
+	view.mesh = _plate_stack
+	view.material_override = _ceramic
+	view.position = bottom
+	view.set_meta("anubis_authored_fallback","plates")
+	parent.add_child(view)

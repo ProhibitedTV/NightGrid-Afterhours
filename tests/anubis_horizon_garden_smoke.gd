@@ -28,14 +28,9 @@ func _verify() -> void:
 			shared = mat
 			count += 3
 		for row in [-12,-4,4]:
-			var drain := garden.get_node_or_null("GardenDrain_%s_%d/BakedDrain"%[side,row]) as MeshInstance3D
-			if drain == null:
-				push_error("Missing baked drain")
-				quit(1)
-				return
-			var bounds: AABB = drain.transform * drain.mesh.get_aabb()
-			if bounds.size.y > .056 or bounds.end.y > .0385:
-				push_error("Drain exceeds original shallow envelope")
+			var drain := garden.get_node("GardenDrain_%s_%d"%[side,row])
+			if drain.has_node("BakedDrain") or not drain.has_node("Frame"):
+				push_error("Undersized imported drain must retain original frame and bars")
 				quit(1)
 				return
 			count += 1
@@ -43,5 +38,5 @@ func _verify() -> void:
 		push_error("Garden sites or civic trail changed")
 		quit(1)
 		return
-	print("ANUBIS_HORIZON PASS: 18 dressed sites")
+	print("ANUBIS_HORIZON PASS: 12 dressed sites and six authored drain fallbacks")
 	quit(0)
