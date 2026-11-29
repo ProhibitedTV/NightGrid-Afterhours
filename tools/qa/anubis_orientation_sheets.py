@@ -13,7 +13,7 @@ for row in rows:
     stem = row["id"].replace("/", "__")
     sheet = Image.new("RGB", (1280, 800), "#20262d")
     draw = ImageDraw.Draw(sheet)
-    draw.text((16, 12), row["id"] + " — SOURCE ORIENTATION REVIEW", fill="white")
+    draw.text((16, 12), row["id"] + " - SOURCE ORIENTATION REVIEW", fill="white")
     draw.text((16, 30), "Target: " + row["required_up"] + " | " + row["required_front"], fill="#d0dbe4")
     for i, name in enumerate(views):
         path = root / f"{stem}__{name}.png"
