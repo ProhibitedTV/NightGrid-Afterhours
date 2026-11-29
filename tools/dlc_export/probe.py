@@ -4,6 +4,8 @@ Test-only, Linux headless. No NightGrid game resources, Steam or real saves.
 """
 import argparse
 import hashlib
+import json
+import sys
 from pathlib import Path
 import shutil
 import subprocess
@@ -97,9 +99,34 @@ def run(command, cwd, marker=None):
         raise RuntimeError("Command failed: " + repr(command))
 
 
+def audit_fixture(base_path, optional_path):
+    # This optional diagnostic imports the separately authored inventory tool.
+    # Do not use this fixture policy as a production release allowlist.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "dlc_inventory"))
+    from inventory import compare, inventory, GENERATED_SHARED
+
+    base, optional = inventory(base_path), inventory(optional_path)
+    report = compare(base, optional, PACK)
+    print(json.dumps(report, indent=2, sort_keys=True))
+    expected = {PREFIX + "/badge.svg.import", PREFIX + "/room.tscn.remap"}
+    outside = report["outside_namespace"]
+    if (len(base) != 7 or len(optional) != 7
+            or any(k.startswith(PREFIX + "/") for k in base)
+            or set(report["namespaced"]) != expected
+            or {x["path"] for x in report["collisions"]} != GENERATED_SHARED
+            or not all(x["known_generated_metadata"] for x in report["collisions"])
+            or len(outside) != 2
+            or sum(k.startswith(".godot/imported/") and k.endswith(".ctex") for k in outside) != 1
+            or sum(k.startswith(".godot/exported/") and k.endswith(".scn") for k in outside) != 1
+            or report["release_approved"]):
+        raise RuntimeError("Unexpected actual fixture inventory; review export contract")
+    print("DLC_REAL_INVENTORY PASS: 7 base + 7 optional entries; 3 metadata collisions, 2 authored remaps, 2 compiled resources")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--godot", default="godot")
+    p.add_argument("--audit-inventory", action="store_true")
     args = p.parse_args()
     godot = shutil.which(args.godot)
     if not godot:
@@ -140,6 +167,8 @@ def main():
         for path in (exe, delivery / "fixture.pck", optional):
             if not path.is_file() or not path.stat().st_size:
                 raise RuntimeError("Missing export: " + str(path))
+        if args.audit_inventory:
+            audit_fixture(delivery / "fixture.pck", optional)
         digest = hashlib.sha256(optional.read_bytes()).hexdigest()
         # Ensure runtime cannot accidentally resolve the editor's loose project.
         shutil.rmtree(src)
