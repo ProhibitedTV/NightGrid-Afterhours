@@ -40,6 +40,7 @@ var _clock_tick := 0.0
 
 func begin(world: Node3D, animate: bool, allow_headless: bool = false) -> bool:
 	if active:
+		set_motion_enabled(animate)
 		return true
 	if not is_instance_valid(world) or not get_tree().paused:
 		return false
@@ -138,6 +139,19 @@ func begin(world: Node3D, animate: bool, allow_headless: bool = false) -> bool:
 	_neon.apply(0.0, 1.0 - float(_clock.call("daylight_amount")), motion_enabled)
 	set_process(motion_enabled)
 	return true
+
+# A title UI refresh must not rebuild the camera, car or streamed alley.
+# Freeze in place, restore steady neon, and resume from the same visual time.
+func set_motion_enabled(value: bool) -> void:
+	if motion_enabled == value:
+		return
+	motion_enabled = value
+	if not active:
+		return
+	if is_instance_valid(_steam):
+		_steam.speed_scale = 0.75 if value else 0.0
+	_neon.apply(_elapsed, 1.0 - float(_clock.call("daylight_amount")), value)
+	set_process(value)
 
 func _set_visual_hour(hour: float) -> void:
 	_clock.call("set_hour", hour)
