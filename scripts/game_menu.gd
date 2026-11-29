@@ -902,6 +902,12 @@ func _fit_menu() -> void:
 		if screen == "title":
 			var center: Control = _root.get_node("Center")
 			center.anchor_right = 0.52 if viewport_size.x >= 1100.0 else 1.0
+			var gradient := _root.get_node_or_null("TitleReadabilityGradient") as TextureRect
+			if gradient != null:
+				# Narrow displays center the menu; use a uniform scrim instead of
+				# letting the desktop left-to-right fade cross the navigation.
+				gradient.visible = viewport_size.x >= 1100.0
+				(_root.get_node("Scrim") as ColorRect).color.a = 0.15 if viewport_size.x >= 1100.0 else 0.80
 			var wordmark := _root.find_child("TitleWordmark", true, false) as Label
 			if wordmark != null:
 				wordmark.add_theme_font_size_override("font_size", 56 if viewport_size.x >= 700.0 else 40)

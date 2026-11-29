@@ -231,7 +231,7 @@ func _verify() -> void:
 	var title_gradient := menu.get_node_or_null("MenuRoot/TitleReadabilityGradient") as TextureRect
 	var title_panel := menu.find_child("MenuPanel", true, false) as PanelContainer
 	var title_wordmark := menu.find_child("TitleWordmark", true, false) as Label
-	if title_gradient == null or title_gradient.mouse_filter != Control.MOUSE_FILTER_IGNORE or title_wordmark == null or title_wordmark.text != "AFTERHOURS" or title_panel.get_theme_stylebox("panel").bg_color.a > 0.01:
+	if title_gradient == null or title_gradient.mouse_filter != Control.MOUSE_FILTER_IGNORE or title_wordmark == null or title_wordmark.text != "AFTERHOURS" or title_panel == null or (title_panel.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a > 0.01:
 		_fail("Cinematic title requires an input-transparent gradient, actual wordmark and unboxed panel")
 		return
 	var focus_style := title_buttons["new"].get_theme_stylebox("focus") as StyleBoxFlat
