@@ -1,7 +1,7 @@
 name: Capture live title gallery
 on:
   push:
-    branches: [ui/morrow-title-motion]
+    branches: [ui/morrow-title-motion, docs/live-title-hero]
     paths:
       - 'scripts/**'
       - 'assets/**'
@@ -76,7 +76,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish verified gallery to feature branch only
-        if: github.ref == 'refs/heads/ui/morrow-title-motion'
+        if: github.ref == 'refs/heads/ui/morrow-title-motion' || github.ref == 'refs/heads/docs/live-title-hero'
         env:
           CAPTURE: ${{ runner.temp }}/title-gallery
         run: |
@@ -99,13 +99,9 @@ jobs:
           start="<!-- live-title-gallery:start -->"
           end="<!-- live-title-gallery:end -->"
           block="""<!-- live-title-gallery:start -->
-          ## A living title screen
+          ![NightGrid Afterhours — live title screen in Brickwater at night](docs/screenshots/title/01-title-night.png)
 
-          | Brickwater after dark | Dawn over the same alley |
-          |:--:|:--:|
-          | ![Live title at night with Cinder R9](docs/screenshots/title/01-title-night.png) | ![Live title at dawn](docs/screenshots/title/02-title-dawn.png) |
-
-          The real playable alley, a parked Cinder R9 and a continuously changing visual clock. [Daytime](docs/screenshots/title/03-title-day.png) · [Neon fault](docs/screenshots/title/04-title-neon-dip.png) · [Capture provenance](docs/screenshots/title/capture.json).
+          [Dawn](docs/screenshots/title/02-title-dawn.png) · [Daylight](docs/screenshots/title/03-title-day.png) · [Neon fault](docs/screenshots/title/04-title-neon-dip.png) · [Capture provenance](docs/screenshots/title/capture.json)
 
           *Godot Forward+ software Vulkan development captures; not a native RTX benchmark. Sky radiance convolution resolution reduced for capture only.*
 
@@ -114,7 +110,7 @@ jobs:
               a=text.index(start); b=text.index(end,a)+len(end)
               text=text[:a]+block+text[b:]
           else:
-              text=text.replace("## Welcome to Morrow Bay",block+"\n\n## Welcome to Morrow Bay",1)
+              raise SystemExit("README title hero markers missing; refusing to publish")
           p.write_text(text)
           PY
             git add README.md docs/screenshots/title
