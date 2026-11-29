@@ -76,6 +76,8 @@ const BrickwaterRepair = preload("res://scripts/brickwater_storefront.gd")
 const StreamProfile = preload("res://scripts/streaming_profile.gd")
 const RenderQuality = preload("res://scripts/render_quality.gd")
 var _render_quality := RenderQuality.new()
+const LocalMist = preload("res://scripts/local_drifting_mist.gd")
+var _active_local_mist: Node3D
 const PlaytestEvidence = preload("res://scripts/playtest_evidence.gd")
 const PlaytestLogger = preload("res://scripts/playtest_logger.gd")
 const BuildInfo = preload("res://scripts/build_info.gd")
@@ -1095,6 +1097,8 @@ func _apply_game_settings(options: Dictionary) -> void:
 	if bus_index >= 0:
 		AudioServer.set_bus_volume_db(bus_index, linear_to_db(maxf(0.001, float(options.get("master_volume", 0.8)))))
 	_render_quality.apply(world_environment.environment, get_viewport(), options)
+	if _render_quality.active_profile != "cinematic" or not world_environment.environment.fog_enabled:
+		_update_local_mist(Vector3.INF)
 	performance_overlay = bool(options.get("show_fps", false))
 	performance_label.visible = performance_overlay
 	if DisplayServer.get_name() != "headless":
@@ -1394,6 +1398,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	if is_instance_valid(_opening_office):
+		_update_local_mist(Vector3.INF)
 		var opening_stream:Dictionary=city_details.call("get_frame_streaming_stats")
 		frame_time_recorder.sample_frame(delta,opening_stream,player.global_position,false)
 		playtest_logger.sample_frame(delta,opening_stream,player.global_position,"synaxis_opening")
@@ -1492,6 +1497,7 @@ func _process(delta: float) -> void:
 			if actor is CharacterBody3D:
 				traversal_velocity = (actor as CharacterBody3D).velocity
 			city_details.call("request_focus", actor.global_position, traversal_velocity)
+		_update_local_mist(actor.global_position if not indoors and not in_workshop and not in_physical_room else Vector3.INF)
 		city_details.call("update_walk_in_light", actor.global_position if not indoors and current_car == null and current_transit == null else Vector3.INF)
 		var headquarters: Node3D = city_details.call("synaxis_headquarters")
 		if is_instance_valid(headquarters):
@@ -1541,6 +1547,28 @@ func _process(delta: float) -> void:
 	if _hud_update_clock >= 0.1:
 		_hud_update_clock = 0.0
 		_update_hud()
+
+# Only the cinematic profile pays the volumetric pass during gameplay,
+# and only near the streamed pilot. Title preview separately leases it.
+func _update_local_mist(at: Vector3) -> void:
+	var environment := world_environment.environment
+	var distance_squared := at.distance_squared_to(Vector3(-87.0, 0.0, 87.0)) if at.is_finite() else INF
+	var wanted := LocalMist.gameplay_allowed(_render_quality.active_profile, environment.fog_enabled, RenderingServer.get_current_rendering_method() == "forward_plus" and DisplayServer.get_name() != "headless", distance_squared, is_instance_valid(_active_local_mist))
+	if wanted and not is_instance_valid(_active_local_mist):
+		var alley := city_details.find_child("BrickwaterServiceAlley", true, false) if is_instance_valid(city_details) else null
+		if alley != null:
+			_active_local_mist = alley.get_node_or_null("StreetAtmosphere/LocalDriftingMist") as Node3D
+			if is_instance_valid(_active_local_mist):
+				_active_local_mist.call("set_active", true, true)
+				environment.volumetric_fog_length = 36.0
+				environment.volumetric_fog_enabled = true
+	elif not wanted and is_instance_valid(_active_local_mist):
+		_active_local_mist.call("set_active", false, false)
+		_active_local_mist = null
+		environment.volumetric_fog_enabled = false
+	elif not is_instance_valid(_active_local_mist) and environment.volumetric_fog_enabled:
+		# Streaming may have removed the active owner before this tick.
+		environment.volumetric_fog_enabled = false
 
 func _physics_process(delta: float) -> void:
 	# Gameplay mission/heat/damage timers are fixed-tick, not render-tick.
@@ -2574,6 +2602,8 @@ func _build_environment() -> void:
 	environment.fog_density = 0.0085
 	environment.fog_light_color = Color("2b354b")
 	environment.fog_sky_affect = 0.35
+	# Local volumes only; never fill the entire city with global volume fog.
+	environment.volumetric_fog_density = 0.0
 	world_environment.environment = environment
 	add_child(world_environment)
 	sun_light = DirectionalLight3D.new()
