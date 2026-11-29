@@ -1,0 +1,23 @@
+# NightGrid: Afterhours — Beta.8 RC9 | Morrow Bay Comes Alive
+
+Windows x64 playtest prerelease; Godot 4.7.2, Forward+/Vulkan. **Promotion blocked on #658** until the revised careers-page dialogue is generated and validated. This candidate is based on integrated main, not the stale RC9 branch. RC8 remains the rollback; do not publish or merge this promotion until its audio requirement and exact current-main CI are satisfied.
+
+## Integrated improvements since RC8
+- Broader dialogue and generated sound effects, with verified audio provenance and caption fallback. The publisher requires at least 86 verified current-script dialogue takes and all 37 staged effects; at this candidate's base there are only 85 tracked takes and 37 SFX. Human listening remains pending.
+- Cached pedestrian planning and immutable route mathematics; no population reduction.
+- Bulk vegetation transform uploads with preserved mesh/material grouping, placements and collision; native graphical parity pending.
+- Shared bus-stop meshes and materials; all 16 stops retain their geometry and labels.
+- Street soundscape query reuse and settled audio update reductions.
+- Read-only texture import audit and Godot optimization roadmap; no blanket texture quality reduction.
+- Existing Synaxis, driving, transit, arcade, music, city and phone systems remain available. Unmerged creator art, experimental DLC and neural worker experiments are not implied to be included.
+
+## Native acceptance
+Use a fresh extracted bundle, keep EXE/PCK together, verify BUILD-INFO and SHA256SUMS, back up saves. Run the included PLAYTEST-GUIDE.md and report build SHA. Start with 1080p Forward+/Vulkan on RTX 3060 12GB, same render profile and driver as baseline. Do not interrupt Anubis production to benchmark.
+- Cold then warm matched driving route Southworks → Central Exchange → Vesper Market → Brickwater → West Docks, same time/weather, F8 traces and F10 matched evidence; record p50/p95/p99/max and counts over 16.67/33.3/50 ms. Compare to exact previous accepted build; no FPS claims based on headless CI.
+- Check all transit stop signs, board/alight, street plant positions and trunk collision; repeat with spatial flora opt-in separately, keeping other settings fixed.
+- Walk with and without living streets pilot; inspect idle/walk transitions, interactions, musician/gaze and office poses.
+- Play Synaxis through exit and QuotaDrop; verify corrected spoken line, subtitles, cue cancellation and physical door sound placement. Listen to city ambience, rail/bus and footsteps. Check saves with disposable profiles.
+- Capture real GPU/CPU timing and VRAM with available native profiling; do not mistake frame callback intervals for GPU time.
+
+## Release contract
+Exact current-main successful Project preflight, Windows artifact build and delivered Windows startup smoke, current-script voice verification >=86, staged SFX verification ==37, immutable release tag and checksummed actual tested artifact. Native acceptance is tracked separately and remains unverified until evidence is supplied. This draft is not a release or commercial clearance.
