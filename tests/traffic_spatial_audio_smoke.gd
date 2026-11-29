@@ -88,6 +88,20 @@ func _verify() -> void:
 	if moving_volume <= -80.0:
 		_fail("The passing car remained silent at positive SFX volume")
 		return
+	# Constant speed and unchanged listener context should settle the audio
+	# envelope without re-submitting volume or pitch to the audio server.
+	for tick in range(12):
+		soundfield.call("_process", 1.0 / 60.0)
+		if int(soundfield.call("get_stats")["last_envelope_writes"]) != 0:
+			_fail("Settled traffic envelope submitted redundant audio properties")
+			return
+	for index in range(owners.size()):
+		if owners[index] == car:
+			voices[index].pitch_scale = 0.75
+	soundfield.call("_process", 1.0 / 60.0)
+	if int(soundfield.call("get_stats")["last_envelope_writes"]) != 1:
+		_fail("Traffic pitch guard failed to restore changed live audio state")
+		return
 	soundfield.call("update_listener", point, true, false, 0.7)
 	soundfield.call("_process", 2.0)
 	var indoor_volume := -80.0
