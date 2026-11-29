@@ -285,7 +285,8 @@ func _target_db(kind: String) -> float:
 func _update_cabin(delta: float, dimmed: bool) -> void:
 	var moving := not _dedicated_transport_foley and not _transport.is_empty() and _transport_speed > 1.0
 	var target := -80.0
-	if moving and sfx_volume > 0.0:
+	var audible := moving and sfx_volume > 0.0
+	if audible:
 		target = lerpf(-40.0, -13.0, clampf(_transport_speed / 26.0, 0.0, 1.0))
 		if dimmed:
 			target -= 20.0
@@ -298,7 +299,9 @@ func _update_cabin(delta: float, dimmed: bool) -> void:
 	var next_db := move_toward(current_db, target, delta * 80.0)
 	if next_db != current_db:
 		_cabin.volume_db = next_db
-	if not moving and _cabin.playing and _cabin.volume_db < -75.0:
+	# A muted moving vehicle also releases its otherwise inaudible loop.
+	# Keep the same fade and resume from quiet when SFX is enabled again.
+	if not audible and _cabin.playing and _cabin.volume_db < -75.0:
 		_cabin.stop()
 	_brake_cooldown = maxf(0.0, _brake_cooldown - delta)
 	if not dimmed and _brake_cooldown == 0.0 and moving and _previous_speed > 4.5 and (
