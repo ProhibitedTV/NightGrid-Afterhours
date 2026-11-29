@@ -288,7 +288,7 @@ func _build_room(site: Dictionary) -> void:
 		"BAR", "CLUB":
 			_lounge(room, accent, kind)
 	# Preserve the authored Lantern Cup hero set and nightclub stages.
-	if active_group == "VENUE" and active_id != "lantern_cup":
+	if active_group == "VENUE" and active_id not in ["lantern_cup","helix_espresso"]:
 		Hospitality.dress(room, kind)
 	if active_group == "VENUE" and active_id in MUSIC_ROOMS:
 		_build_music_backline(room, accent)

@@ -87,10 +87,31 @@ func _capture_all() -> void:
 		await _settle()
 		if not await _screenshot("03-street-"+kind+".png"):
 			return
-	# Enter actual venues using the gameplay H path. Direct view of the installed assets.
-	for id in ["helix_espresso","ink_tonic","insert_coin"]:
-		var at: Vector3
-		at = game.get("venue_system").call("venue_position",id)
+	# Helix is a continuous physical lot, not a remote interior. Stage the
+	# real player inside the existing room and enable its local light.
+	var cafe_at: Vector3 = game.get("venue_system").call("venue_position","helix_espresso")
+	_stage_street(cafe_at,cafe_at+Vector3(3,3,5),cafe_at,false)
+	var cafe: Node3D = city.get("_loaded")[Vector2i(0,-3)].get_node("WalkInLot_1")
+	if cafe.get("physical_venue_id") != "helix_espresso":
+		_abort("Missing physical cafe")
+		return
+	var player: CharacterBody3D = game.get("player")
+	player.global_position = cafe.call("service_counter")
+	city.call("update_walk_in_light",player.global_position)
+	var cafe_props := cafe.get_node_or_null("AnubisHospitality")
+	if cafe_props == null:
+		_abort("Missing physical cafe art")
+		return
+	var focus: Vector3 = cafe_props.get_child(0).global_position
+	camera.global_position = cafe.to_global(Vector3(-2.1,2.5,1.2))
+	camera.look_at(focus,Vector3.UP)
+	await _settle()
+	if not await _screenshot("04-helix_espresso.png"):
+		return
+	# Open arcade at a valid local hour; preserve gameplay entry path.
+	clock.call("set_hour",19.5)
+	for id in ["copper_cup","ink_tonic","insert_coin"]:
+		var at: Vector3 = game.get("venue_system").call("venue_position",id)
 		_stage_street(at,at+Vector3(3,3,5),at,false)
 		game.call("_toggle_interior")
 		var rooms: Node = game.get("interiors")
@@ -100,8 +121,7 @@ func _capture_all() -> void:
 		var room: Node3D = rooms.get("_room")
 		var prop: MeshInstance3D
 		if id == "insert_coin":
-			var views := room.find_children("*","MeshInstance3D",true,false)
-			for item in views:
+			for item in room.find_children("*","MeshInstance3D",true,false):
 				if item.get_meta("anubis_dressing_asset","") == "spare-crt":
 					prop = item as MeshInstance3D
 					break
@@ -113,13 +133,13 @@ func _capture_all() -> void:
 			_abort("No imported asset at "+id)
 			return
 		var bounds: AABB = prop.global_transform * prop.mesh.get_aabb()
-		var focus := bounds.get_center()
-		camera.global_position = focus+Vector3(1.5,.9,2.0)
-		camera.look_at(focus,Vector3.UP)
+		var center := bounds.get_center()
+		camera.global_position = center+Vector3(1.5,.9,2.0)
+		camera.look_at(center,Vector3.UP)
 		await _settle()
 		if not await _screenshot("04-"+id+".png"):
 			return
-		(game.get("player") as CharacterBody3D).global_position = rooms.call("get_entry_point")
+		player.global_position = rooms.call("get_entry_point")
 		game.call("_toggle_interior")
 		await process_frame
 	print("SCREENSHOT_CAPTURE PASS: ", results)

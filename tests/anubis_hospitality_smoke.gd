@@ -16,7 +16,7 @@ func _verify() -> void:
 	var total := 0
 	var venues := Venues.new()
 	# Use the actual authored catalog rather than synthetic room IDs.
-	for id in ["helix_espresso","copper_cup","ink_tonic","afterimage","dock_nine"]:
+	for id in ["copper_cup","ink_tonic","afterimage","dock_nine"]:
 		var site: Dictionary = {}
 		for candidate in venues.VENUES:
 			if candidate["id"] == id:
@@ -56,8 +56,8 @@ func _verify() -> void:
 			_fail("Room and its dressing did not free")
 			return
 	venues.free()
-	if total!=34 or shared.size()!=6:
+	if total!=20 or shared.size()!=6:
 		_fail("Incomplete venue coverage")
 		return
-	print("ANUBIS_HOSPITALITY PASS: 34 fitted sites, 5 real venues, 6 shared meshes")
+	print("ANUBIS_HOSPITALITY PASS: 20 fitted sites, 4 generic venues, 6 shared meshes")
 	quit(0)

@@ -61,7 +61,7 @@ jobs:
           from pathlib import Path
           import struct
           folder = Path('docs/screenshots/anubis-placement-20261129')
-          expected = ['01-market-before.png','02-market-after.png','04-helix_espresso.png','04-ink_tonic.png','04-insert_coin.png']
+          expected = ['01-market-before.png','02-market-after.png','04-helix_espresso.png','04-copper_cup.png','04-ink_tonic.png','04-insert_coin.png']
           street = list(folder.glob('03-street-*.png'))
           assert len(street) >= 3, 'Missing street furniture categories'
           expected += [p.name for p in street]
@@ -94,11 +94,13 @@ jobs:
               json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')
           PY
       - name: Attach screenshot proof to CI run
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nightgrid-anubis-placement
           path: |
             docs/screenshots/anubis-placement-20261129/*.png
             docs/screenshots/anubis-placement-20261129/capture-manifest.json
+            /tmp/nightgrid-capture.log
           if-no-files-found: error
           retention-days: 30

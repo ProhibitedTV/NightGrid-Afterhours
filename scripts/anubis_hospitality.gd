@@ -29,3 +29,19 @@ static func dress(room: Node3D, kind: String) -> void:
 	else:
 		Baked.place(group,"Taps",TAPS,"taps",Vector3(.62,.48,.38),Vector3(-1.45,1.885,-5.72))
 		Baked.place(group,"Shaker",SHAKER,"shaker",Vector3(.12,.28,.12),Vector3(1.45,1.885,-5.72))
+
+## Actual physical Helix lot. Reuse its six authored support surfaces, not the
+## remote-room coordinates. Appliances and cups never add new obstacles.
+static func dress_physical_cafe(lot: Node3D, tops: Array[Vector3]) -> void:
+	if tops.size() != 6 or lot.has_node("AnubisHospitality"):
+		return
+	var group := Node3D.new()
+	group.name = "AnubisHospitality"
+	lot.add_child(group)
+	var service := tops[0]
+	Baked.place(group,"Espresso",ESPRESSO,"espresso",Vector3(.78,.53,.58),service+Vector3(0,0,-.53))
+	Baked.place(group,"Grinder",GRINDER,"grinder",Vector3(.31,.52,.37),service+Vector3(0,0,.53))
+	for i in tops.size():
+		var at: Vector3 = tops[i]
+		Baked.place(group,"Cup%d"%i,CUP,"cup",Vector3(.19,.14,.19),at+Vector3(-.52,0,-.23))
+		Baked.place(group,"Plates%d"%i,PLATES,"plates",Vector3(.28,.20,.28),at+Vector3(.52,0,.23))

@@ -272,6 +272,16 @@ func _verify() -> void:
 	var cafe: Node3D = city.get("_loaded")[Vector2i(0,-3)].get_node("WalkInLot_1")
 	if not check(str(cafe.get("physical_venue_id"))=="helix_espresso","named café bound to physical lot"):
 		return
+	var cafe_props := cafe.get_node_or_null("AnubisHospitality")
+	if not check(cafe_props != null and cafe_props.get_child_count()==14,"actual streamed cafe has fourteen imported props"):
+		return
+	for item in cafe_props.get_children():
+		var view := item as MeshInstance3D
+		if not check(view != null and view.has_meta("anubis_dressing_asset"),"physical cafe uses baked meshes"):
+			return
+		var bounds: AABB = view.transform * view.mesh.get_aabb()
+		if not check(absf(bounds.position.y-1.12)<.002 or absf(bounds.position.y-2.09)<.002,"physical cafe props rest on authored worktops"):
+			return
 	player.global_position = cafe.to_global(Vector3(0,1.15,-1.5))
 	player.velocity = Vector3.ZERO
 	world.call("_toggle_interaction")
