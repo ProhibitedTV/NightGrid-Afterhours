@@ -1,0 +1,3 @@
+# Synaxis surveillance insert scope
+
+Reconciled #534 to current main as a single fixed ingress camera insert with a 76-degree lens and camera identifier. Ordinary arrival lens, gate timing, route, finish/skip behavior and updated HQ geometry remain unchanged. The prior badge reader, sliding gate, and optional audio prototype stays in original head b184a6663bd9f227a8bda37528d978e3021bb43b; it is not promoted over newer architectural work. Parent #532 retains badge animation, physical CCTV fitting, authored door behavior, audio and native visual acceptance. This is cinematic presentation only; no surveillance simulation.
