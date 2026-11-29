@@ -12,6 +12,16 @@ from check_title_gallery import EXPECTED, require, verify
 START = "<!-- live-title-gallery:start -->"
 END = "<!-- live-title-gallery:end -->"
 GALLERY = Path("docs/screenshots/title")
+GAME_PATHS = ("project.godot", "scripts", "scenes", "assets", "shaders")
+# The documented capture preparation generates these offline WAVs and Godot
+# import sidecars. Only untracked files with these exact names are exempt.
+RADIO_NAMES = ("report", "assigned", "ack", "contact", "search", "closed",
+               "released", "unavailable", "available", "civicmotorist",
+               "civictraffic", "civicpublic")
+GENERATED_RADIO = {
+    f"assets/audio/mbpd/{name}.wav{suffix}"
+    for name in RADIO_NAMES for suffix in ("", ".import")
+}
 
 
 def readme_with_hero(text, revision):
@@ -35,6 +45,17 @@ def git(repo, *args):
     return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
 
 
+def require_clean_game(repo):
+    require(not git(repo, "status", "--porcelain", "--untracked-files=no", "--", *GAME_PATHS),
+            "Game source contains uncommitted tracked changes")
+    # NUL-delimited names avoid Git quoting and ambiguous whitespace.
+    raw = subprocess.check_output(["git", "-C", str(repo), "ls-files",
+                                   "--others", "--exclude-standard", "-z", "--", *GAME_PATHS])
+    untracked = {name.decode("utf-8", errors="surrogateescape")
+                 for name in raw.split(b"\0") if name}
+    require(not untracked - GENERATED_RADIO, "Game source contains unexpected untracked changes")
+
+
 def publish(repo, folder, revision):
     repo = repo.resolve(strict=True)
     folder = folder.resolve(strict=True)
@@ -45,9 +66,7 @@ def publish(repo, folder, revision):
             "Game source changed since capture; recapture on this checkout")
     require(not git(repo, "status", "--porcelain", "--", "README.md", str(GALLERY)),
             "README or title gallery contains uncommitted changes")
-    require(not git(repo, "status", "--porcelain", "--", "project.godot",
-                    "scripts", "scenes", "assets", "shaders"),
-            "Game source contains uncommitted changes")
+    require_clean_game(repo)
     readme = repo / "README.md"
     destination = repo / GALLERY
     require(destination.resolve().is_relative_to(repo) and not destination.is_symlink(),

@@ -105,6 +105,41 @@ class TitleGalleryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Game source changed"):
             publisher.publish(repo, self.root, revision)
 
+    def test_generated_radio_does_not_mask_dirty_game_source(self):
+        repo = self.root / "radio-repo"
+        repo.mkdir()
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+        git("init")
+        git("config", "user.name", "Title test")
+        git("config", "user.email", "title-test@example.invalid")
+        project = repo / "project.godot"
+        project.write_text("original", encoding="utf-8")
+        git("add", "project.godot")
+        git("commit", "-m", "fixture")
+        radio = repo / "assets/audio/mbpd"
+        radio.mkdir(parents=True)
+        for relative in publisher.GENERATED_RADIO:
+            (repo / relative).write_bytes(b"generated fixture")
+        publisher.require_clean_game(repo)
+        rogue = radio / "unknown.wav"
+        rogue.write_bytes(b"untracked source")
+        with self.assertRaisesRegex(ValueError, "unexpected untracked"):
+            publisher.require_clean_game(repo)
+        rogue.unlink()
+        tracked = radio / "report.wav"
+        git("add", str(tracked))
+        with self.assertRaisesRegex(ValueError, "uncommitted tracked"):
+            publisher.require_clean_game(repo)
+        git("commit", "-m", "track fixture")
+        tracked.write_bytes(b"changed tracked file")
+        with self.assertRaisesRegex(ValueError, "uncommitted tracked"):
+            publisher.require_clean_game(repo)
+        git("restore", str(tracked))
+        project.write_text("modified", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "uncommitted tracked"):
+            publisher.require_clean_game(repo)
+
     def test_native_and_wrong_revision(self):
         self.assertEqual(gallery.verify(self.root, self.sha, True)["images"], 4)
         with self.assertRaisesRegex(ValueError, "revision mismatch"):
