@@ -30,6 +30,26 @@ class CreatorBuildTests(unittest.TestCase):
                 file.write_bytes(b"candidate")
                 self.assertEqual(build.sha256(file), hashlib.sha256(b"candidate").hexdigest())
 
+    def test_private_preset_preserves_normal_and_restores(self):
+        original = b'[preset.0]\nname="Windows Desktop"\nrunnable=true\ninclude_filter="legacy"\nexclude_filter="assets/creator_character_bank/*,assets/creator_character_bank/**/*,other/*"\nexport_path="dist/NightGrid-Afterhours.exe"\n[preset.0.options]\n'
+        temporary = build.private_preset_bytes(original)
+        self.assertTrue(temporary.startswith(original))
+        extra = temporary[len(original):]
+        self.assertIn(b'[preset.1]', extra)
+        self.assertIn(b'name="Private Creator Character Bank"', extra)
+        self.assertIn(b'include_filter="assets/creator_character_bank/bank.json,legacy"', extra)
+        self.assertIn(b'exclude_filter="other/*"', extra)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "export_presets.cfg"
+            path.write_bytes(original)
+            with self.assertRaisesRegex(ValueError, "export failed"):
+                with build.private_export_preset(path):
+                    self.assertEqual(path.read_bytes(), temporary)
+                    raise ValueError("export failed")
+            self.assertEqual(path.read_bytes(), original)
+        with self.assertRaises(RuntimeError):
+            build.private_preset_bytes(original.replace(b'other/*', b'other/*') + b'[preset.1]')
+
     def test_audio_inventory_contract(self):
         bank = '[{"id":"step_tile","loop":false,"reviewed":false}]'
         count, effects = build.audio_inventory("Verified published lines: 86\n", bank)
