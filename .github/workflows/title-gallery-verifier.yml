@@ -2,6 +2,8 @@ name: Verify title gallery tooling
 on:
   pull_request:
     paths:
+      - 'README.md'
+      - 'docs/screenshots/title/**'
       - 'tools/check_title_gallery.py'
       - 'tools/publish_title_gallery.py'
       - 'tests/test_title_gallery.py'
@@ -15,8 +17,19 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Exercise native capture provenance and tamper rejection
         run: python -m unittest discover -s tests -p test_title_gallery.py -v
+      - name: Protect the published native README hero
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          args=()
+          if [ -n "$BASE_SHA" ] && git cat-file -e "$BASE_SHA:docs/screenshots/title/capture.json" 2>/dev/null; then
+            args+=(--require-native)
+          fi
+          python tools/publish_title_gallery.py --check-published "${args[@]}"
