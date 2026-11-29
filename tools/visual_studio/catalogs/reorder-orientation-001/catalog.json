@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "batch": "visual-reorder-orientation-001",
+  "variants": 1,
+  "assets": [
+    {
+      "id": "reorder.garden-toolbox",
+      "kind": "prop",
+      "group": "reorder",
+      "subject": "One closed portable steel toolbox resting on its flat base"
+    },
+    {
+      "id": "reorder.plate-stack",
+      "kind": "prop",
+      "group": "reorder",
+      "subject": "One compact stack of ceramic dinner plates resting flat"
+    },
+    {
+      "id": "reorder.delivery-carton",
+      "kind": "prop",
+      "group": "reorder",
+      "subject": "One sealed rectangular corrugated delivery carton resting flat"
+    },
+    {
+      "id": "reorder.fish-tote",
+      "kind": "prop",
+      "group": "reorder",
+      "subject": "One shallow rectangular fish market tote with fish inside"
+    },
+    {
+      "id": "reorder.street-bench",
+      "kind": "prop",
+      "group": "reorder",
+      "subject": "One assembled public bench with four feet and horizontal seat"
+    },
+    {
+      "id": "reorder.street-bin",
+      "kind": "prop",
+      "group": "reorder",
+      "subject": "One upright municipal litter bin with opening at top"
+    }
+  ]
+}
