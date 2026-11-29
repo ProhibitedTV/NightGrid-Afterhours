@@ -136,6 +136,9 @@ func _verify() -> void:
 				if id.is_empty() or absf(bounds.position.y - 1.23) > 0.002 or bounds.size.x > 0.551 or bounds.size.y > 0.321 or bounds.size.z > 0.451:
 					_fail("Imported stock is missing, floating or outside original envelope")
 					return
+				if id == "display-tray" and bounds.size.y >= minf(bounds.size.x,bounds.size.z):
+					_fail("Display tray must lie horizontally on the counter")
+					return
 				stock_ids[id] = true
 				stock_count += 1
 		elif str(node.name).begins_with("DeliveryCarton_"):
