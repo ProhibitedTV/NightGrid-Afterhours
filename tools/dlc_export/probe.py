@@ -193,7 +193,11 @@ def main():
         # Godot generates this source-side import identity before export. The
         # fixture runner is the trusted producer; this is not a player grant.
         import_text = (src / PREFIX / "badge.svg.import").read_text(encoding="utf-8")
-        uids = re.findall(r'^uid="(uid://[a-z0-9]+)", "Base", str(exe)], src)
+        uids = re.findall(r'^uid="(uid://[a-z0-9]+)"\s*$', import_text, re.MULTILINE)
+        if len(uids) != 1:
+            raise RuntimeError("Expected one exact imported texture UID")
+        uid = uids[0]
+        run([godot, "--headless", "--path", str(src), "--export-release", "Base", str(exe)], src)
         run([godot, "--headless", "--path", str(src), "--export-pack", "Optional", str(optional)], src)
         for path in (exe, delivery / "fixture.pck", optional):
             if not path.is_file() or not path.stat().st_size:
@@ -202,7 +206,6 @@ def main():
             audit_fixture(delivery / "fixture.pck", optional)
         digest = hashlib.sha256(optional.read_bytes()).hexdigest()
         # Ensure runtime cannot accidentally resolve the editor's loose project.
-        shutil.rmtree(src)
         def launch(mode):
             run([str(exe), "--headless", "--", mode, digest, uid], delivery,
                 "DLC_EXPORTED_FIXTURE PASS: " + mode,
@@ -216,37 +219,6 @@ def main():
             print("DLC_EXPLICIT_UID PASS: conflict rejected before mount; registered texture resolves without fallback")
         else:
             launch("installed")
-        with installed.open("ab") as file:
-            file.write(b"tampered")
-        launch("rejected")
-        installed.unlink()
-        launch("absent")
-        print("DLC_EXPORT_ROUNDTRIP PASS: independently exported base and optional PCK, fresh-process install, tamper, removal")
-
-
-if __name__ == "__main__":
-    main()
-, import_text, re.MULTILINE)
-        if len(uids) != 1:
-            raise RuntimeError("Expected one exact imported texture UID")
-        uid = uids[0]
-        run([godot, "--headless", "--path", str(src), "--export-release", "Base", str(exe)], src)
-        run([godot, "--headless", "--path", str(src), "--export-pack", "Optional", str(optional)], src)
-        for path in (exe, delivery / "fixture.pck", optional):
-            if not path.is_file() or not path.stat().st_size:
-                raise RuntimeError("Missing export: " + str(path))
-        if args.audit_inventory:
-            audit_fixture(delivery / "fixture.pck", optional)
-        digest = hashlib.sha256(optional.read_bytes()).hexdigest()
-        # Ensure runtime cannot accidentally resolve the editor's loose project.
-        shutil.rmtree(src)
-        def launch(mode):
-            run([str(exe), "--headless", "--", mode, digest], delivery,
-                "DLC_EXPORTED_FIXTURE PASS: " + mode)
-        launch("absent")
-        installed = delivery / "optional.pck"
-        shutil.copyfile(optional, installed)
-        launch("installed")
         with installed.open("ab") as file:
             file.write(b"tampered")
         launch("rejected")
