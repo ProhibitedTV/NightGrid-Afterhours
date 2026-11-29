@@ -1,0 +1,68 @@
+name: Capture cinematic title review (artifact only)
+on:
+  push:
+    branches: [qa/cinematic-title-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+      - name: Prepare Mesa
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libgl1 libx11-6 libxext6 libxrandr2 espeak-ng
+          python3 tools/generate_mbpd_radio.py
+      - name: Import actual game
+        run: |
+          set -o pipefail
+          godot --headless --path . --import --quit 2>&1 | tee /tmp/title-import.log
+          if grep -q 'SCRIPT ERROR:' /tmp/title-import.log; then exit 1; fi
+      - name: Render actual title night dawn day and staged signal pulse
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MESA_GL_VERSION_OVERRIDE: '3.3'
+          NIGHTGRID_SOURCE_REVISION: 05db56f864ea76b72bd274db65163b1b822c19cf
+          NIGHTGRID_TITLE_CAPTURE_DIR: ${{ runner.temp }}/cinematic-title
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --display-driver x11 --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 --script res://tools/capture_cinematic_title_review.gd -- --software-capture 2>&1 | tee /tmp/title-capture.log
+          if grep -q 'SCRIPT ERROR:' /tmp/title-capture.log; then exit 1; fi
+          grep -q 'TITLE_CAPTURE PASS: 4' /tmp/title-capture.log
+      - name: Verify actual PNG inventory and provenance
+        env:
+          CAPTURE: ${{ runner.temp }}/cinematic-title
+        run: |
+          python3 - <<'PY'
+          import os,json,hashlib,struct
+          from pathlib import Path
+          p=Path(os.environ["CAPTURE"])
+          m=json.loads((p/"capture.json").read_text())
+          assert m["source_revision"]=="05db56f864ea76b72bd274db65163b1b822c19cf" and m["renderer"]=="gl_compatibility"
+          expected={"01-title-night.png","02-title-dawn.png","03-title-day.png","04-title-signal.png"}
+          assert {s["file"] for s in m["shots"]}==expected=={f.name for f in p.glob("*.png")}
+          seen=set()
+          for s in m["shots"]:
+              raw=(p/s["file"]).read_bytes()
+              assert raw[:8]==bytes.fromhex("89504e470d0a1a0a") and len(raw)>16000
+              assert struct.unpack(">II",raw[16:24])==(1280,720)
+              digest=hashlib.sha256(raw).hexdigest()
+              assert digest==s["sha256"] and digest not in seen and len(raw)==s["bytes"]
+              seen.add(digest)
+          print("Four real title framebuffers verified; software OpenGL, not native Vulkan")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-title-review
+          path: ${{ runner.temp }}/cinematic-title
+          if-no-files-found: error
+          retention-days: 30
