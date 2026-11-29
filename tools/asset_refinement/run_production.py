@@ -73,7 +73,7 @@ def preflight(godot, linux_godot, visual_mode):
         raise RuntimeError("Linux Godot 4.7.2 required: " + linux_version)
     if not (NAS / "Characters").is_dir():
         raise RuntimeError("Existing NAS character library missing")
-    if not music_complete(NAS / "Music" / MUSIC) and not Path("/home/anubis/AI/ACE-Step-1.5/.venv/bin/python").is_file():
+    if not music_complete(NAS / "Music" / MUSIC) and not (Path(os.environ.get("ANUBIS_MUSIC_HOME","/home/anubis/AI/ACE-Step-1.5")) / ".venv/bin/python").is_file():
         raise RuntimeError("Existing music environment missing")
     if (NAS / "Audio/factory-001/.audio.lock").exists():
         raise RuntimeError("Audio lock present; inspect before production")
