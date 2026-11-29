@@ -26,6 +26,7 @@ var _owners: Array[Node3D] = []
 var _owner_ids: Array[String] = []
 var _retiring: Array[bool] = []
 var _reassignments := 0
+var _last_envelope_writes := 0
 
 static func bus_sound() -> AudioStreamWAV:
 	if _bus_loop != null:
@@ -168,6 +169,7 @@ func _same_vehicle(slot: int) -> bool:
 	return is_instance_valid(owner) and str(owner.get("vehicle_id")) == _owner_ids[slot]
 
 func _process(delta: float) -> void:
+	_last_envelope_writes = 0
 	_refresh_clock += delta
 	if _refresh_clock >= REFRESH_SECONDS:
 		_refresh_clock = fposmod(_refresh_clock, REFRESH_SECONDS)
@@ -180,7 +182,7 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(source) and _owner_ids[index].is_empty() and not voice.playing and voice.volume_db == -80.0:
 			continue
 		if _retiring[index] or not _same_vehicle(index):
-			voice.volume_db = move_toward(voice.volume_db, -80.0, delta * 94.0)
+			_set_envelope_volume(voice, move_toward(voice.volume_db, -80.0, delta * 94.0))
 			if voice.volume_db < -72.0:
 				if voice.playing:
 					voice.stop()
@@ -201,8 +203,17 @@ func _process(delta: float) -> void:
 			elif _riding:
 				target_db -= 9.0
 			target_db += clampf((speed - 7.0) * 0.45, -4.5, 4.0)
-		voice.volume_db = move_toward(voice.volume_db, target_db, FADE_DB_PER_SECOND * delta)
-		voice.pitch_scale = clampf((0.80 if bus else 0.89) + speed * 0.014, 0.75, 1.38)
+		_set_envelope_volume(voice, move_toward(voice.volume_db, target_db, FADE_DB_PER_SECOND * delta))
+		var pitch := clampf((0.80 if bus else 0.89) + speed * 0.014, 0.75, 1.38)
+		if not is_equal_approx(voice.pitch_scale, pitch):
+			voice.pitch_scale = pitch
+			_last_envelope_writes += 1
+
+func _set_envelope_volume(voice: AudioStreamPlayer3D, value: float) -> void:
+	# Keep the exact -80 dB idle sentinel, including the final retirement step.
+	if (value == -80.0 and voice.volume_db != -80.0) or not is_equal_approx(voice.volume_db, value):
+		voice.volume_db = value
+		_last_envelope_writes += 1
 
 func get_stats() -> Dictionary:
 	var active := 0
@@ -216,5 +227,6 @@ func get_stats() -> Dictionary:
 		"voice_limit": VOICE_LIMIT, "allocated_voices": _voices.size(),
 		"active_voices": active, "bus_voices": bus_voices,
 		"reassignments": _reassignments,
+		"last_envelope_writes": _last_envelope_writes,
 		"distinct_cached_sounds": 2 if _bus_loop != null and CarAudio.sound() != null else 0
 	}
