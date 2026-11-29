@@ -1,0 +1,32 @@
+name: Verify and retrieve native RC9 gallery
+on:
+  push:
+    branches: [qa/rc9-native-gallery-proof]
+permissions:
+  contents: read
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ce2bd29cf9857e91c976b3a38fca4f20cce580ad
+          persist-credentials: false
+      - name: Verify all native screenshot bytes and provenance
+        run: |
+          python3 tools/check_expanded_capture.py docs/screenshots/beta8-rc9-native
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          m = json.loads(Path('docs/screenshots/beta8-rc9-native/capture-manifest.json').read_text())
+          assert m['source_revision'] == '14345fdbf36925b220b9a5576a5838a383e17451'
+          assert m['renderer'] == 'forward_plus' and m['driver'] == 'vulkan'
+          assert 'RTX 3060' in m['adapter']
+          print('Native capture provenance verified; human visual review still required')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc9-native-gallery-originals
+          path: docs/screenshots/beta8-rc9-native/
+          if-no-files-found: error
+          retention-days: 30
