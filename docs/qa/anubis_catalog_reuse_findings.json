@@ -40,5 +40,78 @@
       "status": "hold",
       "evidence": "Recognizable scanner, lid/base and front oblique"
     }
-  ]
+  ],
+  "followup": {
+    "source_revision": "5447510e48867005013af39cb11e6a12dc18620f",
+    "orientation_run": 46282682286,
+    "artifact": 15318663510,
+    "assets": [
+      {
+        "id": "service_interiors/jack",
+        "status": "reject",
+        "evidence": "T-shaped handle extends above chassis; identity fit uses 31% width/30% length, incompatible with low stowed envelope.",
+        "git_blob": "3cd5b910b16a71c6f0b16c1bd38a93c30fcfd7db"
+      },
+      {
+        "id": "service_interiors/compressor",
+        "status": "hold",
+        "evidence": "Recognizable motor and tank; irregular pose, source up/front unresolved.",
+        "git_blob": "b577de3edc9c248eb62f0911515fb683a9733ceb"
+      },
+      {
+        "id": "service_interiors/chest",
+        "status": "hold",
+        "evidence": "Drawer/caster direction sideways, oblique roll; base/front unresolved.",
+        "git_blob": "3eee0e325622e5c1c25cd73dbe5fb7014f571464"
+      },
+      {
+        "id": "service_interiors/tires",
+        "status": "reject",
+        "evidence": "Several distorted overlapping tires, not a stable horizontal stack.",
+        "git_blob": "deade88e35052a9ed2df545db9a65acf09b32f2f"
+      },
+      {
+        "id": "service_interiors/welder",
+        "status": "hold",
+        "evidence": "Recognizable portable body and loop, handle and control orientation oblique.",
+        "git_blob": "a1d713ee07579b6b3effb2f847759b7394a0a568"
+      },
+      {
+        "id": "service_interiors/cabinet",
+        "status": "reject",
+        "evidence": "Sideways cabinet occupies only 24% intended height at identity fit; no credible floor cabinet until corrected.",
+        "git_blob": "2a6d7a682af3b92339a082c90db8ab27e4f49ad9"
+      },
+      {
+        "id": "service_interiors/junction",
+        "status": "hold",
+        "evidence": "Oblique box cover and base; mounting sign unresolved.",
+        "git_blob": "e85db6d8cd33fba38d340b8640c285143e02da5a"
+      },
+      {
+        "id": "catalog-review/arcade-stool.v1",
+        "status": "hold",
+        "evidence": "Plausible round seat and legs, source up near +X/+Z; correction trial warranted.",
+        "git_blob": "85c796e52a65905c8dda13a243a5d23e5c613a80"
+      },
+      {
+        "id": "catalog-review/arcade-stool.v2",
+        "status": "hold",
+        "evidence": "Seat and legs oblique; less clean silhouette than v1.",
+        "git_blob": "1b3d2a8dee194fc92a67402afdbe50dd7b9294a4"
+      },
+      {
+        "id": "catalog-review/stack-of-game-cartridge-cases.v1",
+        "status": "reject",
+        "evidence": "Broken irregular multi-part stack, not readable cases.",
+        "git_blob": "ad91951fbff51488af69d177c36df13e28531141"
+      },
+      {
+        "id": "catalog-review/stack-of-game-cartridge-cases.v2",
+        "status": "hold",
+        "evidence": "Single rectangular case-like shape, oblique; support plane and stack identity unresolved.",
+        "git_blob": "e49f2f740b9f4e2697c496580c4cd67181fb5e05"
+      }
+    ]
+  }
 }
