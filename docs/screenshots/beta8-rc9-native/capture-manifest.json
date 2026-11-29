@@ -1,0 +1,378 @@
+{
+	"adapter": "NVIDIA GeForce RTX 3060",
+	"capture_only_sky_radiance": 0,
+	"capture_type": "staged actual game root viewport",
+	"driver": "vulkan",
+	"engine": "4.7.2-stable (official)",
+	"images": {
+		"01-morrow-bay-neon-night.png": {
+			"bytes": 1335348,
+			"camera": [
+				0.0,
+				3.20000004768372,
+				-21.5
+			],
+			"hour": 20.18,
+			"interior": "",
+			"sha256": "9bea3eccd0fbfb2af529f91e4e29d63f1487c6ce3ab3c12cd19589ab6f9a9836"
+		},
+		"02-vesper-market-nightlife.png": {
+			"bytes": 1971158,
+			"camera": [
+				-147.699996948242,
+				5.84999990463257,
+				-177.800003051758
+			],
+			"hour": 20.18,
+			"interior": "",
+			"sha256": "37ba8dc767d3eb5a493a987c29b90d109426a6ce7296f8e5565e242d7f3b7d33"
+		},
+		"03-m-line-helix-terminal.png": {
+			"bytes": 888261,
+			"camera": [
+				115.5,
+				8.5,
+				-32.0
+			],
+			"hour": 20.18,
+			"interior": "",
+			"sha256": "5a6830e669f3e2e84947c42e8d5c77b2a514ce5b5808a27555740ad08492551c"
+		},
+		"04-horizon-commons-daylight.png": {
+			"bytes": 1502854,
+			"camera": [
+				180.0,
+				14.0,
+				73.0
+			],
+			"hour": 12.5,
+			"interior": "",
+			"sha256": "e55a650fd077270c64907a5f268522adab9a3103fa7f064ce5f006d5bb5e61e8"
+		},
+		"05-quay-fresh-interior.png": {
+			"bytes": 452290,
+			"camera": [
+				954.0,
+				3.79999995231628,
+				956.799987792969
+			],
+			"hour": 19.5,
+			"interior": "quay_fresh",
+			"sha256": "7e0d2059fc4163c6d97ab01060791b24b298171830bdf3442045aef70653fa34"
+		},
+		"06-title-menu.png": {
+			"bytes": 2494092,
+			"camera": [
+				0.0,
+				3.20000004768372,
+				-21.5
+			],
+			"hour": 22.12,
+			"interior": "",
+			"sha256": "b990eb2e64772d22957f53ade3094fa75fc4004cfc360aa68aedd662f788bb6e"
+		},
+		"07-city-map-menu.png": {
+			"bytes": 674854,
+			"camera": [
+				0.0,
+				3.20000004768372,
+				-21.5
+			],
+			"hour": 19.5,
+			"interior": "",
+			"sha256": "65ca822e4c1bbb55c49e43ad56c0f2e3a41e074ff972e12e031bcfad26991e40"
+		},
+		"08-city-bus-coachwork.png": {
+			"bytes": 1920686,
+			"camera": [
+				-147.0,
+				3.25,
+				-179.0
+			],
+			"hour": 12.5,
+			"interior": "",
+			"sha256": "12efbd0a5ab16b7b95bfa2b30f32a4675ad84fbac2a37c4a688ac58373ecf2d3"
+		},
+		"09-civilian-sedan-coachwork.png": {
+			"bytes": 1746660,
+			"camera": [
+				-136.5,
+				2.65000009536743,
+				-177.699996948242
+			],
+			"hour": 20.18,
+			"interior": "",
+			"sha256": "5ae32b3f37acd7e98ef2f9e806345a117b1c031e8435f437326810a9569fafbf"
+		},
+		"10-central-exchange-daylight.png": {
+			"bytes": 1421712,
+			"camera": [
+				0.0,
+				3.20000004768372,
+				-21.5
+			],
+			"hour": 12.5,
+			"interior": "",
+			"sha256": "ca3a06fed9047455e30b9fcbfab6873f9c2a3449be652d06b48be42fd0a1cf68"
+		},
+		"11-brickwater-streetfront.png": {
+			"bytes": 2075818,
+			"camera": [
+				-3.70000004768372,
+				3.0,
+				3.79999995231628
+			],
+			"hour": 12.0,
+			"interior": "",
+			"sha256": "9f1db31daf392d7acc48f9b1ac4db4fb2f9574a54fc703a7bd70752268014d89"
+		},
+		"12-afterhours-streetfront.png": {
+			"bytes": 1256880,
+			"camera": [
+				3.70000004768372,
+				3.0,
+				3.79999995231628
+			],
+			"hour": 21.0,
+			"interior": "",
+			"sha256": "43f24414fc8194f067cc7fec09eb027429ac10b0041e6b56e51d3c49f31ec944"
+		},
+		"13-north-quay-exchange.png": {
+			"bytes": 2259210,
+			"camera": [
+				-29.0,
+				4.5,
+				-230.0
+			],
+			"hour": 9.5,
+			"interior": "",
+			"sha256": "a48e82e18f0a14495ee724bef6620034ac58c4b3ddb6556616f42c692f49a713"
+		},
+		"14-pier-nine-depot.png": {
+			"bytes": 1816923,
+			"camera": [
+				-203.0,
+				4.5,
+				1.0
+			],
+			"hour": 17.5,
+			"interior": "",
+			"sha256": "60d8bd2e93a52a3c2ef0abb9aef81d2857db7c8f14ee4a5bebff126012d0267d"
+		},
+		"15-southworks-hall.png": {
+			"bytes": 1878547,
+			"camera": [
+				29.0,
+				4.5,
+				175.0
+			],
+			"hour": 13.0,
+			"interior": "",
+			"sha256": "c890929a7c311160b30e0fde91d780793095cbafb311683b747bab3cf741bde5"
+		},
+		"16-lantern-cup-exterior.png": {
+			"bytes": 1461901,
+			"camera": [
+				-68.6999969482422,
+				5.84999990463257,
+				-177.800003051758
+			],
+			"hour": 17.5,
+			"interior": "",
+			"sha256": "1d2d6d004df26bec7a5df06fab08ab1af6886a5aaaed77bc3e8c6d694caeab2e"
+		},
+		"17-prism-club-exterior.png": {
+			"bytes": 1284375,
+			"camera": [
+				163.300003051758,
+				5.84999990463257,
+				-61.7999992370605
+			],
+			"hour": 22.0,
+			"interior": "",
+			"sha256": "3b0012368de6130c955342e471bd5c3955775e9298f3855414a5c2130bfeff41"
+		},
+		"18-static-room-exterior.png": {
+			"bytes": 1689209,
+			"camera": [
+				142.300003051758,
+				5.84999990463257,
+				54.1999969482422
+			],
+			"hour": 22.5,
+			"interior": "",
+			"sha256": "f9df670aebce583aae7b905992b15155fcb69d11ef4ed6a77feb956d4ab091bc"
+		},
+		"19-dock-nine-social.png": {
+			"bytes": 1843457,
+			"camera": [
+				-147.699996948242,
+				5.84999990463257,
+				-3.79999923706055
+			],
+			"hour": 20.5,
+			"interior": "",
+			"sha256": "ef9b9c687895ddd280ed4cdb913ce0f75ccd3b9599f87b1cc2883e1ddd4c450e"
+		},
+		"20-blue-hour-exterior.png": {
+			"bytes": 1395091,
+			"camera": [
+				142.300003051758,
+				5.84999990463257,
+				112.199996948242
+			],
+			"hour": 21.0,
+			"interior": "",
+			"sha256": "ad2106c72db7c158483bf32a5f25c9c4a9e087cf7818cf9925baacf19a4ea9f9"
+		},
+		"21-helix-espresso.png": {
+			"bytes": 1691317,
+			"camera": [
+				47.2999992370605,
+				5.84999990463257,
+				-177.800003051758
+			],
+			"hour": 10.0,
+			"interior": "",
+			"sha256": "92f693b94416e4cf2467ddbdc5b196f5311155b9d1bf0daf0a6a60dc6ca5cf25"
+		},
+		"22-neon-bao-streetfood.png": {
+			"bytes": 1742732,
+			"camera": [
+				47.2999992370605,
+				5.84999990463257,
+				54.1999969482422
+			],
+			"hour": 20.0,
+			"interior": "",
+			"sha256": "36def5a00992bfaeb3f1ca50b2621c57f6543c50d35779e4ba40565dc908dd05"
+		},
+		"23-crane-and-gear.png": {
+			"bytes": 1881958,
+			"camera": [
+				-184.699996948242,
+				5.84999990463257,
+				-119.800003051758
+			],
+			"hour": 12.0,
+			"interior": "",
+			"sha256": "8c2b697bbb15e2566835c57121be564052e8b978a3b787604698503eee9218c7"
+		},
+		"24-mbpd-dispatch-exterior.png": {
+			"bytes": 1172449,
+			"camera": [
+				84.3000030517578,
+				5.84999990463257,
+				-3.80000019073486
+			],
+			"hour": 19.5,
+			"interior": "",
+			"sha256": "1330ecb6d49f76fdccccff6b43aacee3c364dff622dee30d104852cc58634ab3"
+		},
+		"25-eastside-fire.png": {
+			"bytes": 1792388,
+			"camera": [
+				200.300003051758,
+				5.84999990463257,
+				-61.7999992370605
+			],
+			"hour": 14.0,
+			"interior": "",
+			"sha256": "2815fb0241cfe38c3e8a53a573619d08c97f6502442c4b977f4fbf395cbebb2a"
+		},
+		"26-courier-street-view.png": {
+			"bytes": 1941323,
+			"camera": [
+				-2.3796169757843,
+				5.37691354751587,
+				12.5479898452759
+			],
+			"hour": 12.5,
+			"interior": "",
+			"sha256": "15cb29db2fd8ad98735e1f4f00e5830cd2d08b4a6cf7e5897ed9493d0b440ffb"
+		},
+		"27-vesper-player-view.png": {
+			"bytes": 1090936,
+			"camera": [
+				-156.996566772461,
+				4.3464183807373,
+				-160.181930541992
+			],
+			"hour": 20.18,
+			"interior": "",
+			"sha256": "dbd2c8e2f3d15c11a32ae179f9d2f8009764feef8ba999010e68094a10cb4b99"
+		},
+		"28-lantern-cup-interior.png": {
+			"bytes": 681305,
+			"camera": [
+				954.0,
+				3.79999995231628,
+				956.799987792969
+			],
+			"hour": 17.5,
+			"interior": "lantern_cup",
+			"sha256": "293345f250faf342f991fb7e232e9ba5c99dafa38c154579205b993f3bbc0b0f"
+		},
+		"29-prism-club-interior.png": {
+			"bytes": 499740,
+			"camera": [
+				954.0,
+				3.79999995231628,
+				956.799987792969
+			],
+			"hour": 22.0,
+			"interior": "prism_club",
+			"sha256": "c3ad109958626c80f07150ad0159c16014066d06bd163cd38b5ef211f3e4fa9e"
+		},
+		"30-static-room-interior.png": {
+			"bytes": 488209,
+			"camera": [
+				946.0,
+				3.79999995231628,
+				956.799987792969
+			],
+			"hour": 22.5,
+			"interior": "static_room",
+			"sha256": "a383ef24bd270686a668aaaea577af068cd0c72b991d58e304d8d6cfa140a60c"
+		},
+		"31-mbpd-dispatch-interior.png": {
+			"bytes": 459578,
+			"camera": [
+				954.0,
+				3.79999995231628,
+				956.799987792969
+			],
+			"hour": 19.5,
+			"interior": "police_hq",
+			"sha256": "c8f5b9784aeb375893c866503fc7c59c41755c9d639bd1b26c7028e4aac4be5b"
+		},
+		"32-horizon-health-interior.png": {
+			"bytes": 415285,
+			"camera": [
+				954.0,
+				3.79999995231628,
+				956.799987792969
+			],
+			"hour": 12.0,
+			"interior": "garden_clinic",
+			"sha256": "d7b4dd939f4d39fbc68b61b400c596c5c85b37de157fa2783e41fed751c3a4ac"
+		},
+		"33-crane-and-gear-interior.png": {
+			"bytes": 393401,
+			"camera": [
+				946.0,
+				3.79999995231628,
+				956.799987792969
+			],
+			"hour": 12.0,
+			"interior": "crane_supply",
+			"sha256": "210ee9710651b6d070e7bdae7cfc4aef7b106db3db710a365cbe387fd6a9c029"
+		}
+	},
+	"renderer": "forward_plus",
+	"resolution": [
+		1920,
+		1061
+	],
+	"source_revision": "14345fdbf36925b220b9a5576a5838a383e17451"
+}
