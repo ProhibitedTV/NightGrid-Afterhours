@@ -2,8 +2,6 @@ extends Node3D
 ## Fixed public garden furniture, independent of seed. Keep the central
 ## cross paths, pavilion columns and existing flora sites unobstructed.
 const Baked = preload("res://scripts/anubis_fitted_dressing.gd")
-const TOOL_A = preload("res://assets/art/anubis/horizon/toolbox-a.glb")
-const TOOL_B = preload("res://assets/art/anubis/horizon/toolbox-b.glb")
 const HOSE = preload("res://assets/art/anubis/horizon/hose-pot.glb")
 const DRAIN = preload("res://assets/art/anubis/horizon/drain.glb")
 const AGG_COLOR = preload("res://assets/art/anubis/horizon/aggregate-basecolor.png")
@@ -57,8 +55,9 @@ func _ready() -> void:
 				# Small authored planting clusters; existing scanned fern
 				# and landmark trees are retained, not duplicated.
 				_plant(bed,Vector3(-1.65+n*.82,.64,0.0),n)
-			var tool_scene: PackedScene = TOOL_A if side < 0 else TOOL_B
-			Baked.place(bed,"BakedToolbox",tool_scene,"toolbox-a" if side < 0 else "toolbox-b",Vector3(.36,.25,.28),Vector3(-1.83,.64,.62))
+			# Both neural toolboxes failed or have unresolved base orientation.
+			# Keep a dimensioned, closed maintenance toolbox at the same site.
+			_toolbox_fallback(bed,Vector3(-1.83,.64,.62))
 			Baked.place(bed,"BakedHosePot",HOSE,"hose-pot",Vector3(.44,.48,.44),Vector3(0,0,1.46),true)
 		for row in [-7.0,3.8]:
 			var bench := Node3D.new()
@@ -134,6 +133,18 @@ func _plant(parent:Node3D,at:Vector3,index:int)->void:
 	plant.position=at+Vector3.UP*.27
 	plant.material_override=Materials.surface("WOOD",Color("62856b") if index%2==0 else Color("78976a"))
 	parent.add_child(plant)
+
+func _toolbox_fallback(parent: Node3D, at: Vector3) -> void:
+	var kit := Node3D.new()
+	kit.name = "AuthoredToolbox"
+	kit.position = at
+	parent.add_child(kit)
+	_box(kit,"Case",Vector3(0,.075,0),Vector3(.34,.15,.26),STEEL,"METAL")
+	_box(kit,"Lid",Vector3(0,.17,0),Vector3(.36,.04,.28),STEEL,"METAL")
+	for x in [-.10,.10]:
+		_box(kit,"Latch",Vector3(x,.135,.133),Vector3(.035,.06,.012),Color("aeb8be"),"METAL")
+		_box(kit,"HandleFoot",Vector3(x,.205,0),Vector3(.025,.03,.025),STEEL,"METAL")
+	_box(kit,"Handle",Vector3(0,.23,0),Vector3(.225,.02,.025),STEEL,"METAL")
 
 func _box(parent:Node3D,label:String,at:Vector3,size:Vector3,tint:Color,kind:String,solid:bool=false)->void:
 	var view := MeshInstance3D.new()
