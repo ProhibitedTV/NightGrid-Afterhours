@@ -42,6 +42,9 @@ func _verify() -> void:
 		return
 	if not _check(pool.activate(pop,id,0.0,allow) and not pool.activate(pop,id,0.0,allow) and not pool.activate(pop,other,0.0,allow),"unique lease and capacity"):
 		return
+	var route: Dictionary = pop.sample(id)
+	if not _check(pool.get("_leases")[id]["axis"] == ((route["end"] as Vector3)-(route["start"] as Vector3)).normalized(),"cached certified route axis"):
+		return
 	var body := pool.get_child(0) as CharacterBody3D
 	var instance := body.get_instance_id()
 	var camera_rids := pool.live_body_rid_snapshot()
@@ -173,6 +176,9 @@ func _verify() -> void:
 	if not _check((pop.sample(id)["position"] as Vector3).distance_to(last)<0.5,"live phase preserved"):
 		return
 	if not _check(pool.activate(pop,other,0.0,allow) and body.get_instance_id()==instance,"same physical body reused"):
+		return
+	var next_route: Dictionary = pop.sample(other)
+	if not _check(pool.get("_leases")[other]["axis"] == ((next_route["end"] as Vector3)-(next_route["start"] as Vector3)).normalized(),"reused body receives new certified route axis"):
 		return
 	if not _check(pool.live_body_rid_snapshot().size()==1 and pool.live_body_rid_snapshot()[0]==body.get_rid(),"reacquisition restores exclusion membership"):
 		return

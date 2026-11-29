@@ -123,7 +123,9 @@ func activate(population, id: String, ground_y: float, allowed: Callable) -> boo
 		body.global_position = Vector3(at.x,ground_y+0.02,at.z)
 		body.rotation.y = atan2(heading.x,heading.z)
 		body.velocity = Vector3.ZERO
-		_leases[id] = {"slot":i,"start":sample["start"],"end":sample["end"],"heading":heading,"speed":sample["speed"],
+		# Certified endpoints never change within a lease; recompute on reuse.
+		var axis := ((sample["end"] as Vector3)-(sample["start"] as Vector3)).normalized()
+		_leases[id] = {"slot":i,"start":sample["start"],"end":sample["end"],"axis":axis,"heading":heading,"speed":sample["speed"],
 			"blocked_time":0.0,"turn_cooldown":0.0,"state":"WALK","hold":0.0,"alert":0.0,
 			"arrival":sample.get("arrival", ""), "signal":sample.get("signal", Vector3i.ZERO),
 			"social":0.0,"social_cooldown":0.0,"social_facing":Vector3.ZERO,
@@ -156,7 +158,7 @@ func step(delta: float, signals: Node = null, hour: float = -1.0) -> void:
 		var heading: Vector3 = lease["heading"]
 		var a: Vector3 = lease["start"]
 		var b: Vector3 = lease["end"]
-		var axis := (b-a).normalized()
+		var axis: Vector3 = lease["axis"]
 		var toward_end := heading.dot(axis)>0.0
 		var target := b if toward_end else a
 		var remaining := (target-body.global_position).dot(heading)
