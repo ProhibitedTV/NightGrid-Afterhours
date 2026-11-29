@@ -2,8 +2,6 @@ extends Node3D
 ## Bounded static shop props, original print assets and four animated regulars.
 const Baked = preload("res://scripts/anubis_fitted_dressing.gd")
 const SPARE_CRT = preload("res://assets/art/anubis/arcade/spare-crt.glb")
-const TOOLBOX = preload("res://assets/art/anubis/horizon/toolbox-a.glb")
-const PARTS_BIN = preload("res://assets/art/anubis/arcade/parts-bin.glb")
 const Human = preload("res://scripts/humanoid_visual.gd")
 const REPAIR = preload("res://assets/arcade/repair_poster.svg")
 const TOURNAMENT = preload("res://assets/arcade/tournament_poster.svg")
@@ -26,19 +24,17 @@ func _ready() -> void:
 	if Baked.place(self,"BakedSpareCRT",SPARE_CRT,"spare-crt",Vector3(.49,.50,.44),Vector3(-3.68,.96,-7.2)) == null:
 		_prop("SpareCRT",Vector3(-3.68,1.25,-7.2),Vector3(.49,.50,.44),Color("41474d"))
 		_prop("SpareCRTGlass",Vector3(-3.68,1.25,-6.965),Vector3(.39,.38,.025),Color("212a2e"))
-	if Baked.place(self,"BakedRepairToolbox",TOOLBOX,"horizon-toolbox-a",Vector3(.44,.24,.36),Vector3(-3.0,.96,-7.2)) == null:
-		_prop("Toolbox",Vector3(-3.0,1.08,-7.2),Vector3(.44,.24,.36),Color("8d494a"))
-		_prop("Handle",Vector3(-3.0,1.23,-7.2),Vector3(.17,.035,.08),Color("a1a6a3"))
+	# Keep a closed, correctly seated repair toolbox while source orientation is unresolved.
+	_prop("Toolbox",Vector3(-3.0,1.05,-7.2),Vector3(.42,.18,.34),Color("8d494a"))
+	_prop("ToolboxLid",Vector3(-3.0,1.155,-7.2),Vector3(.44,.03,.36),Color("8d494a"))
+	_prop("ToolboxHandle",Vector3(-3.0,1.195,-7.2),Vector3(.17,.03,.08),Color("a1a6a3"))
 	# Bench inventory is static, kept behind the staffed counter.
 	_prop("CircuitBoard",Vector3(-3.38,.985,-7.0),Vector3(.34,.04,.22),Color("3d7768"))
 	for n in range(4):
 		_prop("Chip",Vector3(-3.49+n*.07,1.013,-7.0),Vector3(.045,.018,.10),Color("252b2e"))
 	_prop("ServiceManual",Vector3(-3.12,.985,-7.0),Vector3(.19,.04,.24),Color("c3af8b"))
 	for n in range(3):
-		var bin := Baked.place(self,"BakedPartsBin%d"%n,PARTS_BIN,"parts-bin",Vector3(.38,.42,.54),Vector3(3.2+n*.43,.04,-7.3),true)
-		if bin == null:
-			_prop("PartsBin",Vector3(3.2+n*.43,.25,-7.3),Vector3(.38,.42,.54),Color("4c5759"),true)
-			_prop("BinLabel",Vector3(3.2+n*.43,.35,-7.02),Vector3(.23,.08,.018),Color("c7b89a"))
+		_parts_bin(n,Vector3(3.2+n*.43,.25,-7.3))
 	for data in REGULARS:
 		var human := Human.new()
 		human.name = str(data["id"])
@@ -114,3 +110,18 @@ func _prop(label: String, at: Vector3, dimensions: Vector3, tint: Color, collida
 		collider.shape = shape
 		body.add_child(collider)
 		add_child(body)
+
+## Exact original physical envelope, not the tilted candidate AABB.
+func _parts_bin(index: int, at: Vector3) -> void:
+	var label := "AuthoredPartsBin%d"%index
+	_prop(label,at,Vector3(.38,.42,.54),Color("4c5759"))
+	_prop("BinLabel%d"%index,at+Vector3(0,.10,.271),Vector3(.23,.08,.002),Color("c7b89a"))
+	var body := StaticBody3D.new()
+	body.name = label+"Collision"
+	body.position = at
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(.38,.42,.54)
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	body.add_child(collider)
+	add_child(body)
