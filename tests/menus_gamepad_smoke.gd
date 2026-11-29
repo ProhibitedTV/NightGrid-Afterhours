@@ -157,6 +157,22 @@ func _verify() -> void:
 	if not hero_finishes.has("Paint") or not hero_finishes.has("Glazing"):
 		_fail("Title car requires separate paint and glazing finishes")
 		return
+	var bound_title_finishes := {}
+	for part in hero.get_node("Coachwork").get_children():
+		if not part is MeshInstance3D:
+			continue
+		var mesh_part := part as MeshInstance3D
+		for surface_index in range(mesh_part.mesh.get_surface_count()):
+			var label := mesh_part.mesh.surface_get_material(surface_index).resource_name
+			if label not in ["Paint", "Glazing"]:
+				continue
+			if mesh_part.get_surface_override_material(surface_index) != hero_finishes[label]:
+				_fail("Visible title surface must bind its local optical material")
+				return
+			bound_title_finishes[label] = true
+	if bound_title_finishes.size() != 2:
+		_fail("Title coachwork must bind both optical materials")
+		return
 	var ordinary := load("res://scripts/road_car_visual.gd").new() as Node3D
 	ordinary.call("configure", Color("9c2338"))
 	world.add_child(ordinary)
@@ -176,7 +192,7 @@ func _verify() -> void:
 				return
 			var title_softness: Variant = title_material.get_shader_parameter("title_reflection_softness")
 			var ordinary_softness: Variant = material.get_shader_parameter("title_reflection_softness")
-			if not title_softness is float or not ordinary_softness is float or not is_equal_approx(title_softness, 0.70) or not is_zero_approx(ordinary_softness):
+			if not title_softness is float or not ordinary_softness is float or not is_equal_approx(title_softness, 1.0) or not is_zero_approx(ordinary_softness):
 				_fail("Title optical treatment must not change ordinary R9 material settings")
 				return
 			verified_finishes[label] = true

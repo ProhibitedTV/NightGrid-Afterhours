@@ -40,10 +40,11 @@ void fragment() {
 	ROUGHNESS = mix(.092, .049, film);
 	CLEARCOAT = .86;
 	CLEARCOAT_ROUGHNESS = mix(.095, .046, film);
-	ROUGHNESS = mix(ROUGHNESS, max(ROUGHNESS, .29), title_reflection_softness);
-	SPECULAR = mix(SPECULAR, .42, title_reflection_softness);
-	CLEARCOAT = mix(CLEARCOAT, CLEARCOAT * .40, title_reflection_softness);
-	CLEARCOAT_ROUGHNESS = mix(CLEARCOAT_ROUGHNESS, max(CLEARCOAT_ROUGHNESS, .27), title_reflection_softness);
+	// Preserve transmission; soften the reflected neon independently.
+	ROUGHNESS = mix(ROUGHNESS, max(ROUGHNESS, .36), title_reflection_softness);
+	SPECULAR = mix(SPECULAR, .23, title_reflection_softness);
+	CLEARCOAT = mix(CLEARCOAT, CLEARCOAT * .15, title_reflection_softness);
+	CLEARCOAT_ROUGHNESS = mix(CLEARCOAT_ROUGHNESS, max(CLEARCOAT_ROUGHNESS, .36), title_reflection_softness);
 	ALPHA = min(.99, mix(.57, .94, grazing) + film * .029 + privacy_tint);
 	// Cracked laminated glass stays in the frame; no fake detached glass bodies.
 	if (impact > .48) {

@@ -291,7 +291,7 @@ func _finish(part: MeshInstance3D) -> void:
 func _title_finish(label: String, original: Material) -> Material:
 	if not _title_finishes.has(label):
 		var finish := original.duplicate() as ShaderMaterial
-		finish.set_shader_parameter("title_reflection_softness", 0.70)
+		finish.set_shader_parameter("title_reflection_softness", 1.0)
 		_title_finishes[label] = finish
 	return _title_finishes[label]
 
