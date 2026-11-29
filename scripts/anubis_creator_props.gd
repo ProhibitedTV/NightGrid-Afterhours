@@ -4,6 +4,10 @@ const ROOT = "res://assets/creator_playtest_props/"
 const FLAG = "--creator-props"
 const DISABLE_FLAG = "--no-anubis-props"
 const IDS = ["carton-a", "carton-b", "bottle", "pipe", "clock", "drawer", "drill", "tie-plate", "hose-station"]
+# Actual 10-site render run 46295502614: bounds alone did not establish usable art.
+# Retain exact source payloads, but gate failed assets behind an explicit QA flag.
+const REVIEW_FLAG = "--review-rejected-anubis-props"
+const QUARANTINED = ["carton-a", "carton-b", "bottle", "pipe", "drill", "hose-station"]
 static var _checked := false
 static var _entries: Dictionary = {}
 static var _cache: Dictionary = {}
@@ -31,6 +35,10 @@ static func _manifest() -> Dictionary:
 	for id: String in IDS:
 		if not rows.has(id) or not rows[id] is Dictionary:
 			return _entries
+		# Ordinary exported packages omit the six rejected sources. Validate
+		# every enabled payload, preserving strict all-ten source review.
+		if not placement_enabled(id):
+			continue
 		var entry: Dictionary = rows[id]
 		var file: String = ROOT + id + ".bin"
 		if not FileAccess.file_exists(file) or FileAccess.get_sha256(file) != entry.get("sha256"):
@@ -39,8 +47,11 @@ static func _manifest() -> Dictionary:
 	_entries = rows
 	return _entries
 
+static func placement_enabled(id: String) -> bool:
+	return enabled() and (id not in QUARANTINED or (REVIEW_FLAG in OS.get_cmdline_user_args() and FileAccess.file_exists(ROOT + id + ".bin")))
+
 static func _mesh(id: String) -> Dictionary:
-	if not enabled() or not _manifest().has(id):
+	if not placement_enabled(id) or not _manifest().has(id):
 		return {}
 	if _cache.has(id):
 		return _cache[id]

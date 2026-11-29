@@ -28,7 +28,7 @@ func _run() -> void:
 	var shop := city.call("repair_storefront") as Shop
 	if not _expect(shop != null and shop.door.art_ready, "authored shop art and collision in the permanent chunk"):
 		return
-	if preload("res://scripts/anubis_creator_props.gd").enabled():
+	if preload("res://scripts/anubis_creator_props.gd").placement_enabled("drill"):
 		var drill := shop.get_node_or_null("AnubisDrillPress") as MeshInstance3D
 		var drill_collision := shop.get_node_or_null("WorkshopEnclosure/AnubisDrillPress") as CollisionShape3D
 		if not _expect(drill != null and drill.get_meta("anubis_candidate_slot", "") == "drill" and drill_collision != null, "delivered drill press on real workbench"):
