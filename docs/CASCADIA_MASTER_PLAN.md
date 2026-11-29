@@ -58,3 +58,7 @@ The creator's explicit Nov 22/23 decision in #200 waives historical pre-alpha v1
 - [Living regional economy and gameplay](CASCADIA_REGIONAL_GAMEPLAY.md): one shared economy, careers and inventory; place-specific demand, daily schedules, first freight loop and acceptance cases.
 - [Terrain and transportation](CASCADIA_TERRAIN_TRANSPORT.md): geographic survey layers, corridor kit, first bridge design and measured performance gates.
 These are proposed contracts, not approved new payout values, route distances or current playable features.
+
+
+## Future optional content distribution
+See [DLC architecture](DLC_ARCHITECTURE.md) and [future content portfolio](DLC_FUTURE_CONTENT.md), tracked by #644. The existing G0–G6 gates govern all geography irrespective of eventual free/paid distribution; no city has been designated paid content. A separate small engine/package fixture precedes any expansion integration.

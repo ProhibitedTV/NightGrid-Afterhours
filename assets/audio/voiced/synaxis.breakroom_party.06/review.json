@@ -1,0 +1,9 @@
+{
+  "take_sha256": "220d3292560c488cc23fd6fa0618f7b212919921873792641bda81e1293a2a66",
+  "record_sha256": "1024b0c45eeae1b12b8dfb815e4f145b74acc785826877082bfe85e9fdccc511",
+  "reviewer": "Anubis automated playtest QC",
+  "notes": "Machine QC passed; human listening review pending.",
+  "qc_sha256": "cb1864bbf44f9a1aaa52e6ba1463b3ead39a67bca24ee74278f7e8bbe2d117e2",
+  "qc_override": "",
+  "license_and_reference_checked": true
+}

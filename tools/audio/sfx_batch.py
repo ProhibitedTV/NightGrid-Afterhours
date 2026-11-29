@@ -3,6 +3,8 @@
 import argparse
 import json
 import math
+import os
+import subprocess
 from pathlib import Path
 import shutil
 import tempfile
@@ -73,17 +75,48 @@ def stage_candidate(wav, meta, spec, pin, destination=None):
     write_json(sidecar,record)
 
 
+def load_backend(loader, model_name, device):
+    return loader(model_name, device=device, model_half=device=="cuda")
+
+
+def setup_backend(loader, model_name, device, cache, disk_usage=shutil.disk_usage):
+    """Prepare the selected model without synthesizing or staging any cue."""
+    cache = Path(cache).expanduser()
+    if not cache.is_dir():
+        raise ValueError("Set the actual existing Hugging Face hub cache directory")
+    if disk_usage(cache).free < 40*1024**3:
+        raise ValueError("SFX setup requires 40 GiB free (planning allowance plus 25 GiB reserve)")
+    load_backend(loader, model_name, device)
+    if disk_usage(cache).free < 25*1024**3:
+        raise ValueError("SFX cache volume reserve breached")
+    print("SFX SETUP READY: backend initialized; no effects generated or staged")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", choices=("cuda","cpu"), default="cuda")
     parser.add_argument("--upstream-sha", required=True)
     parser.add_argument("--rights-checked", action="store_true")
+    parser.add_argument("--setup-only", action="store_true")
+    parser.add_argument("--upstream-root", type=Path)
+    parser.add_argument("--local-idle-confirmed", action="store_true")
     args = parser.parse_args()
     if not args.rights_checked:
         parser.error("Stable Audio model and output rights confirmation required")
     import re
     if not re.fullmatch(r"[0-9a-f]{40}", args.upstream_sha):
         parser.error("Exact upstream revision required")
+    if args.setup_only:
+        if not args.local_idle_confirmed or args.upstream_root is None:
+            parser.error("Setup requires --local-idle-confirmed and --upstream-root")
+        # Do not silently accept a caller's asserted code revision.
+        git_env = dict(os.environ)
+        for key in subprocess.check_output(["git","rev-parse","--local-env-vars"],text=True).splitlines():
+            git_env.pop(key,None)
+        actual = subprocess.check_output(["git","-C",str(args.upstream_root),"rev-parse","HEAD"],
+                                         env=git_env,text=True,timeout=30).strip()
+        if actual != args.upstream_sha:
+            parser.error("Upstream checkout revision mismatch")
     import importlib.metadata as md
     from huggingface_hub import HfApi, hf_hub_download
     from stable_audio_3 import StableAudioModel
@@ -94,7 +127,6 @@ def main():
         raise RuntimeError("CUDA unavailable; rerun with --sfx-device cpu")
     manifest = json.loads(sfx.MANIFEST.read_text(encoding="utf-8"))
     OUT.mkdir(parents=True, exist_ok=True)
-    CANDIDATES.mkdir(parents=True, exist_ok=True)
     if PINS.exists():
         saved = json.loads(PINS.read_text(encoding="utf-8"))
         if saved.get("repo") != REPO or not re.fullmatch(r"[0-9a-f]{40}", saved.get("revision","")):
@@ -117,6 +149,14 @@ def main():
     pin = {"repo":REPO,"revision":revision,"upstream":args.upstream_sha,"device":args.device,
            "steps":8,"cfg_scale":1.0,"auxiliary_encoder":"upstream-managed; not independently pinned",
            "packages":{name:md.version(name) for name in ("stable-audio-3","torch","torchaudio","transformers")}}
+    if args.setup_only:
+        from huggingface_hub.constants import HF_HUB_CACHE
+        try:
+            setup_backend(StableAudioModel.from_pretrained,manifest["model"],args.device,HF_HUB_CACHE)
+        finally:
+            ModelConfig.resolve = original
+        return 0
+    CANDIDATES.mkdir(parents=True, exist_ok=True)
     results = []
     model = None
     engine_blocked = False
@@ -143,8 +183,7 @@ def main():
                     # The initial download may require prior gated-model access.
                     # Failure here is systemic; stop rather than retry 37 times.
                     try:
-                        model = StableAudioModel.from_pretrained(manifest["model"],device=args.device,
-                                                                 model_half=args.device=="cuda")
+                        model = load_backend(StableAudioModel.from_pretrained,manifest["model"],args.device)
                     except Exception as exc:
                         engine_blocked = True
                         results.append({"id":ident,"state":"engine blocked","error":str(exc)})
