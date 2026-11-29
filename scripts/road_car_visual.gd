@@ -535,23 +535,26 @@ func sample_suspension(car_rid: RID, grounded: bool, delta: float,
 ## or SSAO. Require four reachable, nearly coplanar contacts to avoid
 ## drawing a dark rectangle across a curb, drop-off or unsupported wheel.
 func _update_contact_shadow(contacts: PackedVector3Array) -> void:
-	if is_instance_valid(_contact_shadow):
-		_contact_shadow.hide()
 	if contacts.size() != 4:
+		_hide_contact_shadow()
 		return
 	for contact in contacts:
 		if not contact.is_finite():
+			_hide_contact_shadow()
 			return
 	var lateral := ((contacts[1] - contacts[0]) + (contacts[3] - contacts[2])) * .5
 	var longitudinal := ((contacts[2] - contacts[0]) + (contacts[3] - contacts[1])) * .5
 	if lateral.length() < 1.0 or longitudinal.length() < 2.0:
+		_hide_contact_shadow()
 		return
 	var normal := longitudinal.cross(lateral).normalized()
 	if normal.y < .97:
+		_hide_contact_shadow()
 		return
 	var center := (contacts[0] + contacts[1] + contacts[2] + contacts[3]) * .25
 	for contact in contacts:
 		if absf((contact - center).dot(normal)) > .012:
+			_hide_contact_shadow()
 			return
 	# Keep the patch mostly inside the footprint sampled by the rays.
 	if _contact_shadow_mesh == null:
@@ -568,9 +571,15 @@ func _update_contact_shadow(contacts: PackedVector3Array) -> void:
 		add_child(_contact_shadow)
 	var x_axis := lateral.normalized()
 	var z_axis := x_axis.cross(normal).normalized()
-	_contact_shadow.global_transform = Transform3D(Basis(x_axis, normal, z_axis),
-		center + normal * .012)
-	_contact_shadow.show()
+	var pose := Transform3D(Basis(x_axis, normal, z_axis), center + normal * .012)
+	if not _contact_shadow.global_transform.is_equal_approx(pose):
+		_contact_shadow.global_transform = pose
+	if not _contact_shadow.visible:
+		_contact_shadow.show()
+
+func _hide_contact_shadow() -> void:
+	if is_instance_valid(_contact_shadow) and _contact_shadow.visible:
+		_contact_shadow.hide()
 
 ## Soft transparent original radial mask, shared by all four emitters.
 func _make_spray_resources() -> void:
