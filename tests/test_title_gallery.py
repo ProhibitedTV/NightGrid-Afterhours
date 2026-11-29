@@ -2,6 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -56,6 +57,44 @@ class TitleGalleryTest(unittest.TestCase):
         self.assertEqual(updated, publisher.readme_with_hero(updated, self.sha))
         with self.assertRaisesRegex(ValueError, "one README hero block"):
             publisher.readme_with_hero("# NIGHTGRID: AFTERHOURS", self.sha)
+
+    def test_publish_native_gallery_and_reject_changed_source(self):
+        repo = self.root / "repo"
+        repo.mkdir()
+        def git(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+        git("init")
+        git("config", "user.name", "Title test")
+        git("config", "user.email", "title-test@example.invalid")
+        readme = repo / "README.md"
+        readme.write_text("# NIGHTGRID: AFTERHOURS\n\nPitch\n\n" +
+                          publisher.START + "\nold alley\n" + publisher.END + "\n",
+                          encoding="utf-8")
+        project = repo / "project.godot"
+        project.write_text("original", encoding="utf-8")
+        git("add", "README.md", "project.godot")
+        git("commit", "-m", "fixture")
+        revision = git("rev-parse", "HEAD")
+        self.record["source_revision"] = revision
+        self.save()
+        result = publisher.publish(repo, self.root, revision)
+        self.assertEqual(result["images"], 4)
+        destination = repo / publisher.GALLERY
+        for name in [*gallery.EXPECTED, "capture.json"]:
+            self.assertEqual((destination / name).read_bytes(), (self.root / name).read_bytes())
+        self.assertTrue(readme.read_text(encoding="utf-8").startswith(
+            "# NIGHTGRID: AFTERHOURS\n\n" + publisher.START))
+        with self.assertRaisesRegex(ValueError, "uncommitted changes"):
+            publisher.publish(repo, self.root, revision)
+        git("add", "README.md", str(publisher.GALLERY))
+        git("commit", "-m", "publish")
+        publisher.publish(repo, self.root, revision)
+        self.assertEqual(git("status", "--porcelain"), "")
+        project.write_text("different", encoding="utf-8")
+        git("add", "project.godot")
+        git("commit", "-m", "changed source")
+        with self.assertRaisesRegex(ValueError, "Game source changed"):
+            publisher.publish(repo, self.root, revision)
 
     def test_native_and_wrong_revision(self):
         self.assertEqual(gallery.verify(self.root, self.sha, True)["images"], 4)
