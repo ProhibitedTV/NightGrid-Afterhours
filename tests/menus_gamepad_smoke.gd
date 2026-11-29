@@ -151,6 +151,40 @@ func _verify() -> void:
 	if hero == null or hero is CollisionObject3D or hero.get_node_or_null("Coachwork/FrontClip") == null or hero.get_node_or_null("Coachwork/LiveInstrumentCluster") != null or (world.get("cars") as Array).size() != 12:
 		_fail("Title must stage the real R9 rig without adding a gameplay car or instruments")
 		return
+	# Check that the title optics are real per-rig material overrides, not
+	# globally changed car paint or glass.
+	var hero_finishes: Dictionary = hero.get("_title_finishes")
+	if not hero_finishes.has("Paint") or not hero_finishes.has("Glazing"):
+		_fail("Title car requires separate paint and glazing finishes")
+		return
+	var ordinary := load("res://scripts/road_car_visual.gd").new() as Node3D
+	ordinary.call("configure", Color("9c2338"))
+	world.add_child(ordinary)
+	var verified_finishes := {}
+	for part in ordinary.get_node("Coachwork").get_children():
+		if not part is MeshInstance3D:
+			continue
+		var mesh_part := part as MeshInstance3D
+		for surface_index in range(mesh_part.mesh.get_surface_count()):
+			var label := mesh_part.mesh.surface_get_material(surface_index).resource_name
+			if label not in ["Paint", "Glazing"]:
+				continue
+			var material := mesh_part.get_surface_override_material(surface_index) as ShaderMaterial
+			var title_material := hero_finishes[label] as ShaderMaterial
+			if material == null or title_material == null or title_material == material:
+				_fail("Title and ordinary R9 must use distinct valid optical materials")
+				return
+			var title_softness: Variant = title_material.get_shader_parameter("title_reflection_softness")
+			var ordinary_softness: Variant = material.get_shader_parameter("title_reflection_softness")
+			if not title_softness is float or not ordinary_softness is float or not is_equal_approx(title_softness, 0.70) or not is_zero_approx(ordinary_softness):
+				_fail("Title optical treatment must not change ordinary R9 material settings")
+				return
+			verified_finishes[label] = true
+	world.remove_child(ordinary)
+	ordinary.queue_free()
+	if verified_finishes.size() != 2:
+		_fail("Ordinary R9 paint and glazing must both be checked")
+		return
 	if hero.get_node_or_null("TitleRoadContactOcclusion") == null:
 		_fail("Title R9 requires a grounded underbody shadow")
 		return
@@ -215,6 +249,27 @@ func _verify() -> void:
 	if is_equal_approx(float(clock.get("hour")), 22.1) or not paused or player.global_position != title_original_position:
 		_fail("Title clock must advance visually without running gameplay or moving the player")
 		return
+	# Refreshing the active title with reduced motion must not reconstruct
+	# the actual alley camera or hero car, or leave environmental motion live.
+	var title_camera := root.get_camera_3d()
+	var frozen_pose := title_camera.global_transform
+	var frozen_hour: float = clock.get("hour")
+	var frozen_elapsed: float = preview.get("_elapsed")
+	faults.call("apply", 9.825, 1.0, true)
+	if not preview.call("begin", world, false, true) or preview.is_processing() or steam.speed_scale != 0.0 or pavement.get_instance_shader_parameter("title_neon_power") != Vector2.ONE:
+		_fail("Refreshing active title must immediately honor reduced motion")
+		return
+	preview.call("_process", 1.0)
+	if title_camera != root.get_camera_3d() or title_camera.global_transform != frozen_pose or float(clock.get("hour")) != frozen_hour or float(preview.get("_elapsed")) != frozen_elapsed or world.get_node("TitleCinderR9") != hero:
+		_fail("Reduced-motion refresh must freeze the same camera, time and hero")
+		return
+	if not preview.call("begin", world, true, true) or not preview.is_processing() or not is_equal_approx(steam.speed_scale, 0.75):
+		_fail("Live title must resume existing environmental motion")
+		return
+	preview.call("_process", 0.1)
+	if float(preview.get("_elapsed")) <= frozen_elapsed or root.get_camera_3d() != title_camera:
+		_fail("Resuming title motion must continue the existing preview")
+		return
 	preview.call("finish")
 	for surface in neon_surfaces:
 		if is_instance_valid(surface["mesh"]) and surface["mesh"].get_surface_override_material(surface["surface"]) != surface["base"]:
@@ -253,10 +308,22 @@ func _verify() -> void:
 	if focus_style.border_width_left != 3 or focus_style.border_width_right != 0:
 		_fail("Title focus must use the minimal neon rail")
 		return
+	# Each button owns its focus rail but all title rows share immutable
+	# styles; recreating the menu must retain the same gradient resource.
+	var gradient_resource := title_gradient.texture
+	for key in title_buttons:
+		var row: Button = title_buttons[key]
+		if row.get_theme_stylebox("focus") != focus_style or row.get_theme_stylebox("normal") != title_buttons["new"].get_theme_stylebox("normal"):
+			_fail("Title rows must share immutable style resources")
+			return
 	# Reduced motion uses the exact same focus ownership with no tween.
 	menu.get("settings")["title_motion"] = false
 	menu.call("open_title")
 	title_buttons = menu.call("get_buttons")
+	var refreshed_gradient := menu.get_node("MenuRoot/TitleReadabilityGradient") as TextureRect
+	if refreshed_gradient.texture != gradient_resource or title_buttons["new"].get_theme_stylebox("focus") != focus_style:
+		_fail("Title refresh recreated immutable rendering resources")
+		return
 	if menu.find_child("TitleSignalInterference", true, false) != null:
 		_fail("Reduced motion must omit the entire interference effect")
 		return
@@ -300,6 +367,23 @@ func _verify() -> void:
 	if settings_rail.visible or settings_rail.has_meta("focus_tween"):
 		_fail("Changing focus must cancel the old rail tween")
 		return
+	# Hide keeps the Control tree alive. Every title-owned animation must
+	# be stopped before resuming gameplay, not just when nodes are freed.
+	menu.call("_pulse_title_interference", signal_overlay)
+	menu.call("_title_focus_entered", title_buttons["new"])
+	var exit_rail := title_buttons["new"].get_node("TitleFocusRail") as ColorRect
+	var entry_tweens: Array = menu.get("_title_entry_tweens").duplicate()
+	if entry_tweens.size() != 2 or not exit_rail.has_meta("focus_tween"):
+		_fail("Expected active title entry and focus animations")
+		return
+	menu.call("hide_for_game")
+	if not signal_timer.is_stopped() or signal_overlay.has_meta("signal_tween") or exit_rail.visible or exit_rail.has_meta("focus_tween") or not menu.get("_title_entry_tweens").is_empty():
+		_fail("Hidden title retained animation work")
+		return
+	for tween in entry_tweens:
+		if tween.is_valid():
+			_fail("Title entry tween survived gameplay transition")
+			return
 	menu.get("settings")["title_motion"] = saved_settings.get("title_motion", true)
 	menu.call("set_has_save", true)
 	menu.call("open_title")
