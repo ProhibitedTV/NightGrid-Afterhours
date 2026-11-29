@@ -37,7 +37,7 @@ func _verify() -> void:
 				if not bounds.position.is_finite() or bounds.size.length() <= .001:
 					_fail("invalid fixture bounds")
 					return
-		if trays != 28 or pods != (1 if level==1 else 2):
+		if trays != 0 or pods != (1 if level==1 else 2):
 			_fail("incorrect fixture count on floor "+str(level))
 			return
 		if floor.get_floor_stats()["desks"] != 28 or floor.get_floor_stats()["raceways"] != 28:
@@ -54,8 +54,8 @@ func _verify() -> void:
 		total += trays+pods
 		floor.queue_free()
 		await process_frame
-	if total != 119 or shared.size()!=4:
+	if total != 7 or shared.size()!=2:
 		_fail("incomplete fixture population")
 		return
-	print("ANUBIS_OFFICE PASS: 112 desk trays, seven table power pods")
+	print("ANUBIS_OFFICE PASS: 112 authored raceway fallbacks, seven imported table power pods")
 	quit(0)

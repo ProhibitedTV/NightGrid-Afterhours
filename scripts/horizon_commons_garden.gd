@@ -73,7 +73,7 @@ func _ready() -> void:
 			drain.name = "GardenDrain_%s_%d" % ["W" if side<0 else "E",int(row)]
 			drain.position = Vector3(side*2.85,.205,row)
 			add_child(drain)
-			if Baked.place(drain,"BakedDrain",DRAIN,"drain",Vector3(.55,.055,.80),Vector3(0,-.0175,0)) == null:
+			if Baked.place(drain,"BakedDrain",DRAIN,"drain",Vector3(.55,.055,.80),Vector3(0,-.0175,0),false,Vector3(.55,0,.55)) == null:
 				_box(drain,"Frame",Vector3.ZERO,Vector3(.55,.035,.80),STEEL,"METAL")
 				for n in range(7):
 					_box(drain,"GrateBar",Vector3(0,.025,-.33+n*.11),Vector3(.46,.025,.035),BED_TINT,"METAL")

@@ -9,6 +9,9 @@ rows = json.loads((root / "geometry.json").read_text())
 views = ["plus-x", "minus-x", "plus-y", "minus-y", "plus-z", "minus-z", "iso"]
 contract = json.loads(Path("docs/qa/anubis_orientation_contract.json").read_text())
 expected_ids = [row["id"] for row in contract["assets"]]
+expected_runtime = {row["path"] for row in contract["assets"] if row["path"].startswith("assets/art/anubis/")}
+actual_runtime = {p.as_posix() for p in Path("assets/art/anubis").rglob("*.glb")}
+assert expected_runtime == actual_runtime, f"Runtime orientation coverage mismatch: missing={actual_runtime-expected_runtime}, stale={expected_runtime-actual_runtime}"
 assert len(expected_ids) == len(set(expected_ids))
 assert [row["id"] for row in rows] == expected_ids, "Missing, duplicate, or out-of-order captures"
 for row in rows:

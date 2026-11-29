@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "source_revision": "3a4e22067b0ab7e8373f305cc090054e80ab196f",
+  "orientation_run": 46281730904,
+  "artifact": 15318726304,
+  "assets": [
+    {
+      "id": "catalog-review/garden-drain-v2",
+      "git_blob": "d7dea1f7ae1dacd2d2e8cea077b99ad6f461ec05",
+      "status": "reject",
+      "evidence": "Irregular thick grate; corrected shallow fit cannot cover the envelope"
+    },
+    {
+      "id": "catalog-review/fish-tote-v2",
+      "git_blob": "dd4a65b963bc860975bd3c763bdbe8e190092a9d",
+      "status": "reject",
+      "evidence": "Crumpled bag-like form, no credible rigid tote"
+    },
+    {
+      "id": "catalog-review/plates-v2",
+      "git_blob": "69ed89b334f84677f8c4dce8b26279892a8ede2c",
+      "status": "hold",
+      "evidence": "Plausible single stack; top/base sign and residual tilt unresolved"
+    },
+    {
+      "id": "catalog-review/switch-a",
+      "git_blob": "e641504def9eb0f58be480767cec09ae98701e98",
+      "status": "reject",
+      "evidence": "Tilted compartment enclosure, not identifiable network switch"
+    },
+    {
+      "id": "catalog-review/switch-b",
+      "git_blob": "c108fa30782cdce795d06154b2ab2592ad21adb7",
+      "status": "reject",
+      "evidence": "Irregular thin sheet without port row"
+    },
+    {
+      "id": "catalog-review/scanner",
+      "git_blob": "6dcd7eadb4fb60ec1c15945ad4345999d4583467",
+      "status": "hold",
+      "evidence": "Recognizable scanner, lid/base and front oblique"
+    }
+  ]
+}
