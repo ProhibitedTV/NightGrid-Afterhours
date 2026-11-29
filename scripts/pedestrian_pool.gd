@@ -66,6 +66,10 @@ func build(visual_scene: PackedScene, capacity: int = Population.MAX_ACTIVE,
 			valid = false
 	return valid
 
+## Logical phase advancement needs lease identity, not scene transforms.
+func active_ids() -> Array:
+	return _leases.keys()
+
 func active_positions() -> Dictionary:
 	var result := {}
 	for id in _leases:

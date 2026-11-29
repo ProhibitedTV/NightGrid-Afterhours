@@ -116,17 +116,22 @@ func tick(delta: float, focus: Vector3, camera: Camera3D, indoors: bool, occupie
 	_last_tick = frame
 	var space := get_world_3d().direct_space_state
 	_pool.call("step", delta, signals, hour)
-	var active: Dictionary = _pool.call("active_positions")
 	_phase_clock += delta
 	if _phase_clock >= PLAN_PERIOD:
-		_population.advance(_phase_clock, active.keys())
+		_population.advance(_phase_clock, _pool.call("active_ids"))
 		_phase_clock = 0.0
 	_safety.observe(camera,delta)
 	if indoors or not is_finite(hour) or not focus.is_finite() or not is_instance_valid(camera) or not camera.current:
 		return
+	# Snapshot transforms only on planning ticks; ordinary live simulation
+	# and indoor phase advancement need no position dictionary.
+	var active: Dictionary
+	var sampled := false
 	if _leases.size() < int(_pool.call("capacity")):
 		_candidate_clock += delta
 		if _candidate_clock >= 0.12:
+			active = _pool.call("active_positions")
+			sampled = true
 			_candidates = _local_candidates(focus, camera, active, hour)
 			_candidate_clock = 0.0
 		_cert.advance_candidates(_city, space, _candidates)
@@ -134,6 +139,8 @@ func tick(delta: float, focus: Vector3, camera: Camera3D, indoors: bool, occupie
 	if _clock<PLAN_PERIOD:
 		return
 	_clock = fposmod(_clock,PLAN_PERIOD)
+	if not sampled:
+		active = _pool.call("active_positions")
 	var certified := func(entry: Dictionary) -> bool: return _cert.cached_clear(_city,entry)
 	var allow := func(entry: Dictionary) -> bool:
 		return _quest_slot_available(entry) and _safety.pedestrian_spawn_allowed(camera,_city,space,entry,certified)
