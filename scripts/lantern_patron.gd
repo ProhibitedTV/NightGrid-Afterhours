@@ -3,6 +3,10 @@ extends Node3D
 ## pathfinding, additional lights, runtime mesh creation or save-schema changes.
 ## Local origin stays on the café floor. Customization is applied before _ready.
 static var _shared_materials: Dictionary = {}
+# Identical immutable geometry is shared across all five patrons and room visits.
+static var _ellipsoid_mesh: SphereMesh
+static var _cylinder_meshes: Dictionary = {}
+static var _box_meshes: Dictionary = {}
 
 var resident_id := ""
 var role := ""
@@ -140,29 +144,35 @@ func _part(parent: Node3D, label: String, mesh: Mesh, at: Vector3,
 
 func _ellipsoid(parent: Node3D, label: String, at: Vector3,
 		shape: Vector3, tint: Color, kind: String) -> MeshInstance3D:
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.5
-	mesh.height = 1.0
-	mesh.radial_segments = 10
-	mesh.rings = 5
-	var part := _part(parent, label, mesh, at, tint, kind)
+	if _ellipsoid_mesh == null:
+		_ellipsoid_mesh = SphereMesh.new()
+		_ellipsoid_mesh.radius = 0.5
+		_ellipsoid_mesh.height = 1.0
+		_ellipsoid_mesh.radial_segments = 10
+		_ellipsoid_mesh.rings = 5
+	var part := _part(parent, label, _ellipsoid_mesh, at, tint, kind)
 	part.scale = shape
 	return part
 
 func _cylinder(parent: Node3D, label: String, at: Vector3, radius: float,
 		height: float, tint: Color, kind: String) -> MeshInstance3D:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = height
-	mesh.radial_segments = 9
-	return _part(parent, label, mesh, at, tint, kind)
+	var key := Vector2(radius, height)
+	if not _cylinder_meshes.has(key):
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = radius
+		mesh.bottom_radius = radius
+		mesh.height = height
+		mesh.radial_segments = 9
+		_cylinder_meshes[key] = mesh
+	return _part(parent, label, _cylinder_meshes[key], at, tint, kind)
 
 func _box(parent: Node3D, label: String, at: Vector3,
 		dimensions: Vector3, tint: Color, kind: String) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
-	return _part(parent, label, mesh, at, tint, kind)
+	if not _box_meshes.has(dimensions):
+		var mesh := BoxMesh.new()
+		mesh.size = dimensions
+		_box_meshes[dimensions] = mesh
+	return _part(parent, label, _box_meshes[dimensions], at, tint, kind)
 
 func _pivot(parent: Node3D, label: String, at: Vector3) -> Node3D:
 	var pivot := Node3D.new()
