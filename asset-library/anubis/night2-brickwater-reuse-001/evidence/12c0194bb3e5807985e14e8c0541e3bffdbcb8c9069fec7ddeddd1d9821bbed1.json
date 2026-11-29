@@ -1,0 +1,1197 @@
+{
+  "engine": {
+    "binary_sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+    "script_sha256": "f7e6a561a711b7ea0ad5615d973bd113df5e63c3bea5bfb58d9eca9cefd7620d",
+    "version": "4.7.2.stable.official.ed1daf0bf"
+  },
+  "failed": 0,
+  "passed": 37,
+  "rows": [
+    {
+      "candidate": "night2-brickwater.bench-vise.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "9fc180ce3bbb64339365aad85571ed417dad43efe72188bbb98feb8b4abc90aa",
+          "surfaces": 1,
+          "vertices": 198
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "4e41757e9dca0da6b22d24caecbbcd2a24722490f1c06357bf378eb30417c561",
+          "surfaces": 1,
+          "vertices": 35992
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "3b52ca1c968f02caf8829dfe08ab323c1cbae1abeef91720841907b8a7a959a9",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "4e4a2a1282e0071bd89bdef558b5164cefcb16bc8f3a36373fd48738f504a488",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "68e53ce4ebbff422da7e40a47140854c8a733945bc7077f7fd9a8c2c95587009",
+      "signature": "d8bdf9d60bf98e1391c951280cb0c886738688651cc51293036c448b51828bba",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.bench-vise.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "d6adc40df83768a5bb92cfd2f65dddcef4246a6b8a664dd3dacf98d47e96689b",
+          "surfaces": 1,
+          "vertices": 162
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "d625a6241ce09b50cbdb446d12fd8afcbc24f61f4250bb35d3ae41492c729991",
+          "surfaces": 1,
+          "vertices": 35976
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "0e5b544d76c6058cf1efa996c1070be2bd490d2f4fd6716d88b3980c38cddf16",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "1855d6d7917e3eac07e01b9876f1673b7206aa25d82c403718305bc486a191ca",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "0f9f775329172a61d09d112550f0abcff843d876bd279856798df61f50591fe2",
+      "signature": "9583e285e231cb5bc56ea4c53ed0594dd08e3aa7660fa537c37ae9fe1f53fff1",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.brick-wall-tie-plate.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "c98001229f643321777139f4b749b5c416c455b92b30b0d07a4d901cbb20e045",
+          "surfaces": 1,
+          "vertices": 174
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "37754c0966fd9139e1aa04453a4807e479ef549a32ed7fb5e1fe035c40df8fca",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "4752411279be7cd3d17a51f03591823a4828b02086fe317bf129cf1d71ff689d",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "b7f3cc4ceb9aa472881323372523271c9e3fd719a10f5aa7fae1041a0087118c",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "5fb68194808ec70e42490ae62c07bbadab4d6cf9b9f2c33c146cae44b0d007b3",
+      "signature": "138b6ce2d06e5e7040ce9a700e910c1a0562ee3a050093b4a132d784e204bd22",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.brick-wall-tie-plate.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "078dbf7a919ed2755b9f21c166e189e702e97f47a2a45c1417238ea5be72e34d",
+          "surfaces": 1,
+          "vertices": 90
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "1d668cb901decba7d9e46912cdeb67af38e180e6dd226bc59a4e8d479e74afed",
+          "surfaces": 1,
+          "vertices": 35997
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "a41e66ac22695966b044b0e78f5d3fe833d03ff49beadff59fe021f832529ed0",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "065d58c8a97e5405b805d41ef24c416466d7632fa2ec1f3264c46db67bbd63d0",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "666a28d7b3bb7a46a702615e9a49be8c721a9e20693294bf7eca50b7581a0c00",
+      "signature": "ce81674397428d708396a0b27873c2b1dbf87675bae2cdfccdad8e2ee8bfd8e7",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.drill-press.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "1965769ab6c749c10bfa77cc5fa1a6bf9783f2195458141864202850a9cccb5f",
+          "surfaces": 1,
+          "vertices": 162
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "941c45024078607c93d5b7a9fb89feb5b5187cd05e83509a95585258e270bf0c",
+          "surfaces": 1,
+          "vertices": 35987
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "f594aaba1378b515b098b9d53518b5e19c3a4f41ab3620bb20ee7b6246c996d5",
+          "surfaces": 1,
+          "vertices": 14992
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "3e0a6b2f5d632dd71fe27e195eec9eb9371c83ee7fe4233b5d15eb99679f8a58",
+          "surfaces": 1,
+          "vertices": 4489
+        }
+      },
+      "manifest_sha256": "89baf22ed5ce180b27200b6ba06b6ba2ad552b555f13abef1cfb8585d9fafd5c",
+      "signature": "6b70026bb0dbc70a5b3b74097dfea35fc95cabc0ba36b4f7bb9fcdb4df0fd189",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.drill-press.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "2b8ddd4ed7efcb9d925220908b0cf5e3552aa961c4a00e857c3ad97c881ce1d6",
+          "surfaces": 1,
+          "vertices": 108
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "61743abb9d76e2d1746e05f4fb8ba344ce7d9ac5312c83db475a99185e04ebaf",
+          "surfaces": 1,
+          "vertices": 35966
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "d8c57ce05b97253fc7ab2cb735098b086a6cc54847aad79188ab6e51e6bbb1a0",
+          "surfaces": 1,
+          "vertices": 14986
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "25de505e981e45e9149558783a89b1fe7023ae3a106a77dac220aa089ea1e141",
+          "surfaces": 1,
+          "vertices": 4483
+        }
+      },
+      "manifest_sha256": "a606c18309a4aeb46f989bdee6c4d5bc53e011fa5e5f4f5aa1c7be9377ba1558",
+      "signature": "bc5ea5205fcffb920c5f879691a82f45b4d4297f0ee16b271f53711116e638f9",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.folding-loading-ramp.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "3924fbd54ffd2cd35354c38e78d874c2dffe9b52cfaa6729c51a6e431d84a3eb",
+          "surfaces": 1,
+          "vertices": 240
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "e53b6e6b908f0993993e15fc6dd14877729f6218f9efb8768e456a7718c91274",
+          "surfaces": 1,
+          "vertices": 35988
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "7d2479b7a2ad65fa87c924b3928505974addcd3c222033b12060176dee2b68f6",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "00ddc5fd2a952c7c2c85dc470d04b990ad6116ca83a93f8a5b3d600b62a239e5",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "de50d3de3e6ac96139d041450e1ee61fd62cb738face3809845e143627aaa97e",
+      "signature": "327f22ae19bceb117468e76b175d6cea14a3ef38e66f000fbfcb7565e33c372a",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.folding-loading-ramp.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "f8ae859c45c8d0e531af917206f50e782d8e2a7c7391d89f6ae7e31b16751c69",
+          "surfaces": 1,
+          "vertices": 168
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "d1a1ebea188e0fa95c8109d444df8cc46eeef648c458df644f086c2c7ebfbb52",
+          "surfaces": 1,
+          "vertices": 35977
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "bc86b95e9388364b819bf51ae3b283bba622bf2761541fab5a7421113a477da6",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "1ec28138de5842b7d0d299751ba24ffbb5ce5b32d4ff66f9337d089495c27108",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "85b1a6fb67dc2b5be152b368c06fe13390fe18ba6edfdb66f07eefd876d223e3",
+      "signature": "65c552fe843ec102272d45f91db8880b8c42a7703dbefa1729ab019ed8b7fcf1",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.freight-pallet-jack.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "00bcda92ac43bdee8a18ac3b4d156c59debb22e55425a60565bbff7a66cf28d8",
+          "surfaces": 1,
+          "vertices": 282
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "f70760a7f4f3135eb7c1356f87fd9251ca6cf065d9a4194c4710e52285b7f5d2",
+          "surfaces": 1,
+          "vertices": 35995
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "318880a3630cdee6c0b1e815c64773be93b29ecc4cabcf9eddc244daff4a8101",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "89806f6c6b1b6aa109d9555c8e61b48ab8eb12f44080c7f134fcea5020a919c2",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "72e16c4bcc430c9fa70803455449a9d39e22ea64ba21c5625ede419ed1b8e3fb",
+      "signature": "83f9c62a948931e525d421d16a3f06607d53a03574dae4e78914db59f4199dc2",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.freight-pallet-jack.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "d8f30c32f03854a6e3f642dd1976040dd50f09ae79b9a53514fa4fa85b00995b",
+          "surfaces": 1,
+          "vertices": 210
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "b6b1ca4177ad2bab9e5bcbcb1f2c95cdd508c0a29916e926fc22d52cc36a61c1",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "b3f8b0b844f6740c6043a2a5032f164b2d2f0a0c92544bc2630d60b8b9a1c85d",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "9229ae1c8be922cca3d87540ae9e473776e68c6f461525457f8b049282bfb0dd",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "3f067870f22a886a14a725eec5d1b3d40fa4e462f9115b06a1f969aa7cc695ab",
+      "signature": "0493228c994b68e8cf596d4ecd4fdf542ea5a5e29ce3e173677a66f6d2fd152a",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.freight-platform-scale.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "cdc0e4883578454c1a97c7a1dc221e82c977ada3f8992c8004209a692ef5d930",
+          "surfaces": 1,
+          "vertices": 264
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "497edd10067e9ccfcaf3b7cbd63419e19acd3edc1999b2155ba84c85fb6ea83b",
+          "surfaces": 1,
+          "vertices": 35988
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "c247ca0c5312796aca3336612269474c6cd3fb4dfb6a0207a61f0eba9485c58b",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "7fb5b8c3ec7b1bcc3db40649ab931370a32a481dcbaa25e3bf95ee9ee3e0a5f7",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "c7f4d2c2641753ff41845b32939f211ae3c35021ea294b69d213e4d661e277c6",
+      "signature": "55d29a301176b47b425369e40d187442092a109d552850cb5605bdf96f81c66e",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.freight-platform-scale.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "fcfcf268c6279b9cb31279b659601901306a3b32c4d2ed015af7d8116092e194",
+          "surfaces": 1,
+          "vertices": 222
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "f29f1e22fd34b6d62ecd85069da1d9da9c2c5841cfcdd89dc45cb8b4ab531f2e",
+          "surfaces": 1,
+          "vertices": 35975
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "6149d4947429a786a7d067d4abd685d106a55957a08c6742b2f0b63cbeee284d",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "d80a6abbc3d38712cae4fd50db15184d52832ea7451542a7a3ee34818c9683b9",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "084bb8a3843cddd369a43ffb86b9f85062a7051b2eea199759a125a1c83e8588",
+      "signature": "1aab3a13e737c5080ad929fec4259fd23f23e485c8c2b5ae0d28edab0f7f9b74",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.hose-coupling-station.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "ef63351ff4d1817939d38647bfab5ba06e00519a3a13dcebf16d5e8b7149aba2",
+          "surfaces": 1,
+          "vertices": 162
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "66254733a6f5557d5869eaf5f833df674bd93acc3629d20e72ab5b848cfea9b0",
+          "surfaces": 1,
+          "vertices": 35931
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "4d8f2001b2e12169f6a1358469748fa9b0c76f41a2ccadeb2d209fa5e9e139cf",
+          "surfaces": 1,
+          "vertices": 14988
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "3e0a8eb7b0cb976bfb03bb7208e44469c87f6a2258b910a3f3c6ac647f9d6d0a",
+          "surfaces": 1,
+          "vertices": 4473
+        }
+      },
+      "manifest_sha256": "19f9a926969592c80f5be73a1a83468bd54bbd9e22f20582f6a0df22b189c4b4",
+      "signature": "9543096ebacbefc00bae3e26c7fcae7e79c7eb90c897be6f8324cbb6b5a65baf",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.hose-coupling-station.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "6c160aec599e696f993676d82f09bedd16a9730542e036be58ec782b068d09e2",
+          "surfaces": 1,
+          "vertices": 210
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "8b8f07726660bd3634ae1f735e2a1f15e3c5f7314eedbc5c2857505bbd67c959",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "0ddf9ff95c7c1edef41b31a27ed88127cdb8b44a484e0735d84ded7bbe6c7fbf",
+          "surfaces": 1,
+          "vertices": 14998
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "5f3fd2f9fb500a431a40eeb31dfc21da154ff2b6d374d05253abf4518aa06ac9",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "f70c78e52a92d63e09afe473780f2b07bad44c4262fd0b04fd5754376e2552ad",
+      "signature": "07cd3b808fa060f2191dc00ed9045d4c2a0d0093a3df56824031f105c98a1b94",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.industrial-parts-washer.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "1d53ac713189fb8fafc7ab555fb419e084eb549d03979125892ae7d2550d481a",
+          "surfaces": 1,
+          "vertices": 384
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "50e63dc988805c5d555fb721289042be500919c59400172f472b21cc6958c37d",
+          "surfaces": 1,
+          "vertices": 35995
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "d584e74253ee3672bdf6dcd02cfcfda448187ed7e9301bdfa28b47922bd4206b",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "9aba4007689a247aa844fc9bdab58a86b2b6667dc405e488ce2592c2bf056cc5",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "b6b8e1e105b646bdd177db39a0f0bbc0a2c571f6c504f9a397d59d975c0ced3f",
+      "signature": "9c0cf817f4b558b3310e7f1ea0a2df69fd353c88b54853b90c9aae76056fc50f",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.industrial-parts-washer.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "fec8e2826b5569c7cbb5a5ed16f3033949e1a45fec3fb33fc1ca60b5b8c813b5",
+          "surfaces": 1,
+          "vertices": 204
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "026f40a89f1d688375329e32a27e97136eb3860d527fd51aa25f0d7075a7f11d",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "3f2244d196762e8d3e007a763b3c78fba8251bf5d896dd9647be8e081f43f52f",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "583fbbf1ea7448cde38bbb1f49a8e6295370fbfddb9b721081d8fc852c6badd7",
+          "surfaces": 1,
+          "vertices": 4498
+        }
+      },
+      "manifest_sha256": "5ea577bfebde262123c9da837d9a589040506c5f99bc2fc5acb55ad72b80f327",
+      "signature": "77e24f79385d1db4425953e5ff0ae5ff717c7d6e6b87ee5dd28db49f2e1440e5",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.loading-dock-leveler.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "306586eff28a9e48f1c4ef785abfad950a7da19cffe87a8d5e18fc1bd1c8a0de",
+          "surfaces": 1,
+          "vertices": 174
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "55b49b788b398eb1c42b7fd50a5b41a388d976afa7ecd8612df05191fe4f5cd1",
+          "surfaces": 1,
+          "vertices": 35998
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "a3d951bf84266aeec48ccef97e73cfff1970b572cd53305e5a72e08bb3100bcd",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "e636dbb4a308923acaea6146207a54431c635c1fd60174cedaf2f5e3518f5fc1",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "d4eca1d4504146b5d6eba546521b911038d997691a4867ed9968ab70eea8f5e2",
+      "signature": "cdf5f5a9affe7496316e4a287983fefc21e3057172f410e44b97df18e2a0cc57",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.loading-dock-leveler.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "727f51b013c0b77dc7817033e87e1c13eb53408b2d4ccb9b630515a0eca241f4",
+          "surfaces": 1,
+          "vertices": 294
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "fdde1124ad0def16859d3b3f990517cfcae87df38c475a78757366cd16b47b60",
+          "surfaces": 1,
+          "vertices": 35989
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "bb9621e02a2cefbb0e972be557cc1dc97a87cede7a270bff3cb02e6f770e1ea8",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "848f46fe2902f3e34d9ea9ef8f5645f07a80c2b7ca54b4ef35acf6a3f02b7354",
+          "surfaces": 1,
+          "vertices": 4498
+        }
+      },
+      "manifest_sha256": "75935471ad551a72ceae7bfa8ae7fc495668c8db37c42477b4a771c4d0feae64",
+      "signature": "0558eb760cfc8e7e5f596d0c5d951912fdf0636e8b4481b3b13f305ece699989",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.roof-access-hatch.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "d017f3a9af6f1134c2643ee74ebd92e867bb2f7aa8add830a08c8300827a86e6",
+          "surfaces": 1,
+          "vertices": 312
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "65b1291fc4bd196d6a42930f6969c5e3aa67ce362bd0b00fe0813d12dc5bcbf4",
+          "surfaces": 1,
+          "vertices": 35987
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "1fd009b4cf9d29b8fc43d597e3acbe423d5fac7ef3324f4d6dcb345c753d7f90",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "cf0dd0440df075d68a76c19a545883e0734c162cb6c39c7e786164efce171117",
+          "surfaces": 1,
+          "vertices": 4498
+        }
+      },
+      "manifest_sha256": "4556dbffbd23f670dbf321962f5709ce44f447eeaf5c38755e8441945db993e3",
+      "signature": "40d3d762066c2dcc92bf4cc57fc3912e6bff4e75ff3798ed9321d3500a2a5446",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.roof-access-hatch.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "7c5ef2208f56e253f4bfbeb5f6462d46bea11a74430502645fd2e058ad008260",
+          "surfaces": 1,
+          "vertices": 306
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "6c6961b2f6b3b564611fb7296771dc4e9e473f7d0de61ddfc48d9ac80f372def",
+          "surfaces": 1,
+          "vertices": 35948
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "cf615a06191f6ef0f660692f6a0d9197f5260963b428657894fa921aa0b54f7e",
+          "surfaces": 1,
+          "vertices": 14981
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "34fd5a2c461670e830574c02d69ce549a6b0527516840a340d2c4b1a3be386ea",
+          "surfaces": 1,
+          "vertices": 4467
+        }
+      },
+      "manifest_sha256": "558e6a71d473c1e3e08124fb1e71d30be5a0000f44b4eb0c5916f3ae89f9462b",
+      "signature": "3daef26af4d64ccfa8098109a8ae710db4a8af148897766756c7aa14f85ec111",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.roof-vent-cowl.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "813e4c57d196b2f786e149b2b98706d97b1af386cc1a605be7eba205656e1156",
+          "surfaces": 1,
+          "vertices": 258
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "4a413a518676c2c1a3a42f875a48e4c0d6aa3b26735fbd4b6c8e1344523d6b82",
+          "surfaces": 1,
+          "vertices": 35991
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "b1b701c088bc242b4b353db2328a831173c9cb0e463c2552de90bfc37b215bcf",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "2b1bed56970c916fd5eb8c6f7ac07b5bec218ab679a33b80f5c951e54eacffc9",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "11461753038cec0527aa7a28e9bc4a8867bc94cace83483b2b77ad988fbecc3e",
+      "signature": "b122a1b45be961d2d0c35d9687c8a153157fadcdc356a14b19cb2e8d080d3e5a",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.roof-vent-cowl.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "73447216eb3e03797a930fafbddf94325a9e0cfa2d6737f827779b3e62fda933",
+          "surfaces": 1,
+          "vertices": 432
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "8c7542e2fb924aa153d0935447a0040904d5c40c839408f3c27318a2453c2d70",
+          "surfaces": 1,
+          "vertices": 35993
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "043efb90761f53606a2cf9c46896e79c5b158f7bac70f7ba706a4ed4cc8ebd3e",
+          "surfaces": 1,
+          "vertices": 14995
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "9e4e18339f64ed0cb54b86b2a2fd781cdfb77d8dc72c99c08165c73f8aa619f7",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "e870e44d9b57cbae5c0f74b728a2f69c74f11f064b3268620ae28135d1213db8",
+      "signature": "a11c0c3aaa4462f4f4b081552213bf169853560004bf7d0eb73d372a069f5dbb",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.service-stair-guard.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "6f8867ef80ed84afee8e6a47bf5f2449c4fc57c2138eb883ebf26cf4e199ca2a",
+          "surfaces": 1,
+          "vertices": 204
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "b14df7772b441e0672fc3dc92d91590f46e95eb7386b8af9ca6f91f20de13620",
+          "surfaces": 1,
+          "vertices": 35989
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "fb9e0c1c14b009357b002f187e53f410109731bc40512b9824b9e5929edde37a",
+          "surfaces": 1,
+          "vertices": 14985
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "4b3e0eb7c04efff9588f1db60d46aeb4fe25b50d0f5b6f46d5ce99251f71149a",
+          "surfaces": 1,
+          "vertices": 4488
+        }
+      },
+      "manifest_sha256": "6a041888882f3b68ec37bcd2c1672618309279a8fa7245acede770724b5e766a",
+      "signature": "d456e5e9ea8ebf659b9a4c68b334597e4cfb74be9f1bacd757f7ab6603893b05",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.service-stair-guard.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "29e700e91939bf4d7dab56046457252dc0bab6162f3832d75077193ab087496a",
+          "surfaces": 1,
+          "vertices": 180
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "96496e6e736dae8a6705f8e542851cbf184881e86dff4146fad946eedacc595e",
+          "surfaces": 1,
+          "vertices": 35977
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "e66d61a1292ed595b81b13449c0ab6a8a8e777b8a8dac51905d18c4dd529a0b2",
+          "surfaces": 1,
+          "vertices": 14988
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "fcd047711e402a78932b1cb179b2fa4da68aebbe80029bfe50570cf29f02338b",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "2b99c81e6ab3edbb642354eac4e5991363062b841418ea586f7c314f518d7bad",
+      "signature": "83e8a145cf53d38ed73298aee64fe15cc2fabfab24ef3769dba7502251d92ea1",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.shop-safety-barrier.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "8ce198951c97cfadeacda0ea30187c48cab191e3a4e80e2a7e64187c0ee6d65a",
+          "surfaces": 1,
+          "vertices": 180
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "ecec2bf6f00c8397a712378cfa55d763f9cecb40bfc688c02c18dc965c0eeac8",
+          "surfaces": 1,
+          "vertices": 35973
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "78819116e74b1760f88dc691a00ffa19afcc2119a3f56040999e745d5eb05d3d",
+          "surfaces": 1,
+          "vertices": 14967
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "1b4a51932aa4fc9b468ebb7d3a8e5151cc2f5b1e7626c0314db6b6e78b785d0a",
+          "surfaces": 1,
+          "vertices": 4455
+        }
+      },
+      "manifest_sha256": "ad45dc97686c0b4c78ad798b7dc6344a4f7d6ef4064b549c0abb2084d0c261a1",
+      "signature": "8f14e3a25b177b36b07bfd00bf4fc88dfa2aa2028bb6f50dafe1ab49e5863009",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.shop-safety-barrier.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "4efe4868528ede9085447e1c179f0aeb804c15d31f7c02593450c43dc92ffe7c",
+          "surfaces": 1,
+          "vertices": 156
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "d6662456b01f866e39a1a5cd85b6d54233231677a243ba1a3425dedfe1c254e8",
+          "surfaces": 1,
+          "vertices": 35989
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "874ef91d38eded2e16961f92eb37ed3bffbb476a94190e8a568e261cd3ec5113",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "11ca068b7c97c46a436370ce49ed2e4335894d3614e941e41fd6865f5df03776",
+          "surfaces": 1,
+          "vertices": 4497
+        }
+      },
+      "manifest_sha256": "08199cdb546738115ee7c5511b89c40a6d8af519e26c118d48c3dab8237d3486",
+      "signature": "eb508f798fc488da9dbbb6cd3c6b2474404cbea3036ed65f2c4b4d22989778da",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.steel-drum-bund.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "59a1304ca3c76854b395e6fc74363db5bb2488c3fe6cacd2067ba88b8722938a",
+          "surfaces": 1,
+          "vertices": 306
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "7850b9c57e8e3db71b4cf834a8c4e8579bf9528a688f9c48380cf16196f95738",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "379c3c2c0c84492a02c9a20e9e949beb15f5dccd9d7457a69b7ef9a5b18828b5",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "b86bf6ed0e93f2d60533125fcb17f1a4493eb1c00fb9e0934f106e6a82e70346",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "1c5c2201b3e1d69d2250677d39ce043bf88127a45dbeb38bbe5ec6cc1b96a060",
+      "signature": "a468f7f79823c7b6a749de0ab3fa7e964e61df0b08f091187fb6774c5b88063e",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.steel-drum-bund.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "7f8f6363c17bc318d2eff9c48bd7731fa0ebfed3102c1db408a1f63bbe0dbe9c",
+          "surfaces": 1,
+          "vertices": 300
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "dfef82b7af0b9b201b39cd85b54c3985d83ce411ff3423b136864c641c1c796a",
+          "surfaces": 1,
+          "vertices": 35980
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "333d518700c91861fade4372035a881725b5bc0356e0476ccfb10ae8b929086f",
+          "surfaces": 1,
+          "vertices": 14995
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "97b6d6a91b8df1fb7b958f4139e786e22cbee22bbe430a56fdea4a40e73caba5",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "7d7b64dfe5ec08bfffd22ae53987b81905f71799dfd066d61cad1a0eef17a511",
+      "signature": "e3a6d78c97bc6b4a8b0a2cf6922cb85cb19848cf0486cb796cfb7013d13c9d6a",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.steel-storage-cage.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "836161972f473992f3e8b793c4e8b98f49349350b8fbd03ded8dde278162722c",
+          "surfaces": 1,
+          "vertices": 222
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "1e0e8b3f0ef958002a33b9fdc1e6ace2e8ee2f24dec83032352c76945c38334f",
+          "surfaces": 1,
+          "vertices": 35943
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "a5ede9ca317f9e86822c68a3c7464116a7363e1819eef5034fb0a829480ede92",
+          "surfaces": 1,
+          "vertices": 14988
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "3d1dc9044389424ad8aed6d3bdd087d9e6ea3e0379c927d992e2481daad07850",
+          "surfaces": 1,
+          "vertices": 4479
+        }
+      },
+      "manifest_sha256": "13df252850411a18f4cd3498b185245f76e0685e7ea78ff97fd72f7594e8e51d",
+      "signature": "1fefbe2839c0018ea688fc3612872f144b4cad48b97525101b73a46c2a6d4486",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.warehouse-pallet-rack.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "4ff4bf552b34adb2f4a0db57d0eb54252049a5d38ebdf03a87965c1fc47de70f",
+          "surfaces": 1,
+          "vertices": 306
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "eec2d77d8cffcd11637fcfd1f5d386482b314d7eba3c11bcc4951635d71bd107",
+          "surfaces": 1,
+          "vertices": 35976
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "26df42a9866fe48ca8dbe85fc4868754d81bdc40ea4429dbb03089d4ce64edf4",
+          "surfaces": 1,
+          "vertices": 14989
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "e01a293f56536445e02eccf2817469b9f7207d5bae3426452465565ff1e173dc",
+          "surfaces": 1,
+          "vertices": 4491
+        }
+      },
+      "manifest_sha256": "6a805a264b05bdf68a7dc199ffa60c70c78639c6a469cfa09d0ee12bbcebe32b",
+      "signature": "dc1814e3a4565052e3949d750111ab3a2077d7f7b8557bd6f6fc498c19236a51",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.warehouse-pallet-rack.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "d054e6e6fb35e197b60e85be02436126060629c5170ce8dc2f10186f50fb3f97",
+          "surfaces": 1,
+          "vertices": 234
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "c756ff9c06b6a5e569d54d6c791373e641d2fc46dd09ae0c10d08110b14a4ec2",
+          "surfaces": 1,
+          "vertices": 35965
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "79ffd9ee8801dec4b8fbc3f9f33b1f12f129cab25f4bac4369db5a823ac465d1",
+          "surfaces": 1,
+          "vertices": 14985
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "8e1278950c7fb587a98e6a3481de6470cf264521ef1796e3ba92799e70c78a6c",
+          "surfaces": 1,
+          "vertices": 4488
+        }
+      },
+      "manifest_sha256": "7f64e3c16995ca37e5a78217429a3bba806503651f4e144bc018e0987bd2e12d",
+      "signature": "b2e3f888630814fab92ad874e39e7fa3588953b3c61f5e848a9552b628ba000d",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.workshop-bench.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "f357a7c6e09bb13dee9b3438a86c22950fbd8280d2183bf089b04f670ccfbc94",
+          "surfaces": 1,
+          "vertices": 228
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "cd5a28148e263b84beae501ada53c894cc8a224de443a8e8b827ca912553e601",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "db8c92eb2309370b8f9cbb7de7577c75f9ddcd21033100573362ae594ba319fd",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "08370c2b220be1c4f66bbd075d29a4b6ffd2e45fdd912a8d480f52afe5c0ccdf",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "e051bf829b4e6e64008548171f672bddc6986fdb8d97404f5222922c24110528",
+      "signature": "ec661dcff6765bae6f79af08b41755b8f5bdfa485cb72a46c98f97f9ed65b4f5",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.workshop-bench.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "1924da817bda8cf746b1bd89a97b97111dfaa302ce688a57d2246b932465962d",
+          "surfaces": 1,
+          "vertices": 180
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "82abbb515d4635015e0cde417fe93db0ac2d630f933d3e38a417c45a22bdcb52",
+          "surfaces": 1,
+          "vertices": 35996
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "4f356eda0cca878105a85bcdcab1bf3dfd29e6fd3911bc1d0eb4b0f7e3d07586",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "b9a9b4fae6288e9ddf9bae4df007ebd600eaae34675fe0c3db1668317e516cde",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "3215eecba19575642ba05b11d196cc909e2a3cb2764ec5e3593af5db17e833e0",
+      "signature": "29c1e4ea4a86a3f363df80d8660ff264db3cda25968b2cd22a2693af3fe71608",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.workshop-parts-drawer.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "4622c21c0036933a52874f433268a02cf52d31e4002e71334fa6f28c8ff4b143",
+          "surfaces": 1,
+          "vertices": 300
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "af99dd6de7a5c97b2ee6b6bab0c22e647747661403f8c928930a263710479497",
+          "surfaces": 1,
+          "vertices": 35980
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "a1c87eb10cb2665d41e187f8c035bc2c3527e45a0edf778dc1c3b6ab632d5ccf",
+          "surfaces": 1,
+          "vertices": 14994
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "2f6928c60abb49ac30bb477b0b3d98d3f21c005b955dfb8054eac71b849784dc",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "188066170c0c7e054f4fc46320d66da2648655e312e058597f5642081c37addd",
+      "signature": "77a2009471b76c8e538cfeb13f92e94c948fd80e1ab5ce0ff6187631559e77f5",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.workshop-parts-drawer.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "a1df4c1631ed3b00e7498ef28c66938450390d2ad6ddd5e67a02da358fa5ca6c",
+          "surfaces": 1,
+          "vertices": 384
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "9844713d28051941967786dfd16c7766c5a383311ccc83330e1b4bc04a7f0eda",
+          "surfaces": 1,
+          "vertices": 35992
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "70b897887e81c8ecd7227216a00d9b60d3bcd0357fd876764925f9399c1918e2",
+          "surfaces": 1,
+          "vertices": 15000
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "8b8ad6621678ce4851a2120a78e947f1c47e37d263d34093cbfe0e7ad0c90c94",
+          "surfaces": 1,
+          "vertices": 4496
+        }
+      },
+      "manifest_sha256": "3121c7c96255caadc0247503d5a14d9def6fa8fae07137a3c1e8a3b1f5f6498a",
+      "signature": "5e05f206962dd0c3fb1e2592faf056d49c6ed2318710b99b745e4166218d4516",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.workshop-punch-clock.v1",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "837d912e8344df0ba91f2db55e14358c5d9c4342d64b1c9900639a0d0e13ff76",
+          "surfaces": 1,
+          "vertices": 258
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "30d900e9774a65e5446bd6750c25973517640a4c921f940070402539b7bdcefc",
+          "surfaces": 1,
+          "vertices": 35994
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "16309c399b098b58ac250a934eee5de89d7cc29e1ef678e686c726526850be60",
+          "surfaces": 1,
+          "vertices": 14996
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "b0892c83dff6e7500cf7bc4d3eeb47d564542c7380604c3960fe8d76b4593d72",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "7e7e96d64a3a3f86d1eac98833490fa995a4fdd7366ed2bb1e010ba6e92cfbea",
+      "signature": "f93b9dc3e1ce89852cb96e171166b3c89f99219a81daaa02f9f3d68ea21ab9e4",
+      "status": "import-passed"
+    },
+    {
+      "candidate": "night2-brickwater.workshop-punch-clock.v2",
+      "files": {
+        "collision.glb": {
+          "meshes": 1,
+          "sha256": "49ef5968c63e516150e1d77ac44de92c5d95dff8715b3c8778742e2d4a3edb41",
+          "surfaces": 1,
+          "vertices": 324
+        },
+        "lod0.glb": {
+          "meshes": 1,
+          "sha256": "aa37c52a63adbbe086cddd7cc838ff2d8e873c55c7f82ada5d942bb532eca443",
+          "surfaces": 1,
+          "vertices": 35975
+        },
+        "lod1.glb": {
+          "meshes": 1,
+          "sha256": "713e55e06ca939dcbd4a880d96edd8a0d8143cba0f9a8fc5b67f10abfb2574ee",
+          "surfaces": 1,
+          "vertices": 14997
+        },
+        "lod2.glb": {
+          "meshes": 1,
+          "sha256": "f8f24175f534fff59c2af8b66ff4a848e910c0e965f9ac4b90815fd8e9ea2486",
+          "surfaces": 1,
+          "vertices": 4500
+        }
+      },
+      "manifest_sha256": "eeb01493f6b240be83b5975edf3906bd068652e19b21da3efa8a826bbbd426f1",
+      "signature": "d213f9b0d89c7498373a46b2b358ef3a512d61fe4cf647f0e29707ea377ca00d",
+      "status": "import-passed"
+    }
+  ],
+  "schema": 1,
+  "scope": "headless structural import only"
+}

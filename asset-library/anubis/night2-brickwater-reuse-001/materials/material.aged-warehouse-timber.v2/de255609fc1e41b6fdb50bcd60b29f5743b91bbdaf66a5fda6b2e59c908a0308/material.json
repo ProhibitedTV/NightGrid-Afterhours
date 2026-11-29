@@ -1,0 +1,93 @@
+{
+  "candidate": "material.aged-warehouse-timber.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "0fbb3ab7037af912a586e63dc63b3198bbab8779685b57aaa4af4807af549c90",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "5bb8c04096f941904b6075b1c52f89cab354e6a2afa9223531e37aac75599eb4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "db73be5d04ebb70e3df90da550a8bf7dd2bc9fabb1cd9ced18f68d686b3c8e6f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "a279906d2d7bf3c7768d17b1e200834d41227f989f42b2e0c4a909dd29bbc3f2",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "1d2e8e2e3f0bee69366a5f77a61eb0706d748c7c7ee54b810df19f76de623c65",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "66d527a1452864354c0819cf82e3f10d5d9481f8bd619faeb86131458c81c4a1",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.82,
+      0,
+      1,
+      1.2
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "56120e42dc16809c3d427280220d29aabb05f7bf42584a44a955731073f7b8df",
+      "kind": "aged-warehouse-timber",
+      "metadata": "c23ab220288795d1645556ebe3cbc5986ef4428b63c4f3853045e93e1f17b426"
+    }
+  },
+  "signature": "de255609fc1e41b6fdb50bcd60b29f5743b91bbdaf66a5fda6b2e59c908a0308",
+  "status": "unapproved"
+}

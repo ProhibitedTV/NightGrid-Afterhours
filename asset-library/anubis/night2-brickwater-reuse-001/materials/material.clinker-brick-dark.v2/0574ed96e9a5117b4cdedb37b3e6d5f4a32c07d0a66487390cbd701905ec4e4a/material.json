@@ -1,0 +1,93 @@
+{
+  "candidate": "material.clinker-brick-dark.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "acb8beb0b019da5093542b5089f1236bafff17f5bf9799cefc9a25b07cbdb854",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "4375ada516069e9f581f099ea11c7d70100fea17acd7018a07e0ed19ec97fde0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "6a78b5abe870d4547bb521cb44c6ea251324bf5ea40c6888e5f287a486e7b610",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "bc220225c9eaf7771b21e9f5b1b566e1881a9a316139607765fec3c540767375",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "729238b1f450de35a5061d405b82c86749b4f0467ecc7d78211ef7c0471e8e0e",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "a375b369b2674ba69b12876f7cc3097c19a851207c9f3d36a739470a8b754d75",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.86,
+      0,
+      1,
+      1.8
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "e034f20c45c8268a07cf3cee0e80f826949c506ebfbe651bff167117754ef9aa",
+      "kind": "clinker-brick-dark",
+      "metadata": "771e5f0a40ecd301d10c48a69f54defaae14af2d7cbcde1e6774807cc97e88cd"
+    }
+  },
+  "signature": "0574ed96e9a5117b4cdedb37b3e6d5f4a32c07d0a66487390cbd701905ec4e4a",
+  "status": "unapproved"
+}

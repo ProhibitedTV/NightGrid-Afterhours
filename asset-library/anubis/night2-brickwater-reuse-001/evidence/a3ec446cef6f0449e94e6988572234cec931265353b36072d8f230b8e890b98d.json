@@ -1,0 +1,55 @@
+{
+  "partial": false,
+  "rows": [
+    {
+      "candidate": "material.aged-warehouse-timber.v1",
+      "manifest_sha256": "6ff2980d689e1fb3d7d35d4cf47f5016c4f45272c9994b93599ac3a76cfa21a7",
+      "signature": "43018344899983227f0dc8994eb0dedf2172b8427c4ee4f88ab827446e7e9db4",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.aged-warehouse-timber.v2",
+      "manifest_sha256": "d95c4058b528186528276814090f51907177d6df9cb99f2f0c0b70f59171694e",
+      "signature": "de255609fc1e41b6fdb50bcd60b29f5743b91bbdaf66a5fda6b2e59c908a0308",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.clinker-brick-dark.v1",
+      "manifest_sha256": "e9052a538ae178befb21ce5e5ebaf74d7d1a064ee46732ab1facf076c11e0de5",
+      "signature": "2da9104c8f22adf74869bf0c3c913d20698bee99952249f9b7fd83f2767321db",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.clinker-brick-dark.v2",
+      "manifest_sha256": "a9f2dc63c47689b532c632ed7df31ded30d5b4c69d2ab87590f4fc2c5fe2f56e",
+      "signature": "0574ed96e9a5117b4cdedb37b3e6d5f4a32c07d0a66487390cbd701905ec4e4a",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.industrial-diamond-plate.v1",
+      "manifest_sha256": "76431625f579a0d9e300c46339194337d165afdcd60aa27de303ca48c8c511bf",
+      "signature": "90a9942bc0dd8c31272f746819cf6ccb603011c1b0cd7d69e074b1abc1b8ff62",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.industrial-diamond-plate.v2",
+      "manifest_sha256": "1c02610e1a417758c21817ba592f1927f6cf78ade7584d6a5190467fde099a58",
+      "signature": "5c1b8a6b4ef90a268c62d5e10eedb5b91af63b63ab10c297ba89ea2f593481f8",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.oil-stained-workshop-concrete.v1",
+      "manifest_sha256": "34fd658e2532e98df1148aee328d455bff3e9d9c0db2209620389240547c8dd2",
+      "signature": "e707c0a6042f118133436760501eb687a6a5cdb6528c9350a823792e4ebfb664",
+      "status": "review-required"
+    },
+    {
+      "candidate": "material.oil-stained-workshop-concrete.v2",
+      "manifest_sha256": "b29115c4c0032a5a62b6b0eed5ed45487a18a44761516f947c3880c4915a0e33",
+      "signature": "8fd9bffd2962e87ebcfbb93166d0a12020fa7514fdac4137c456b5ae2a9eaf2e",
+      "status": "review-required"
+    }
+  ],
+  "size": 1024,
+  "status": "unapproved"
+}

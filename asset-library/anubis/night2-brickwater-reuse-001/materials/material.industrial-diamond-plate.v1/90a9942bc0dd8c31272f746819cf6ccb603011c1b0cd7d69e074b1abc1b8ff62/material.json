@@ -1,0 +1,93 @@
+{
+  "candidate": "material.industrial-diamond-plate.v1",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "16bd680cc55bb9059a8b5c4d89abe590a0348a7f38755e002de061f616d2a41a",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "6af2307ec2d4283fb95061554dd29d7a4f8438108177272d9c848e3c0df3c2b6",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "b1569c16d691fd83b624c627a3b8286ed4a29b0566a34d46c154a1a3794e740f",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "5ed11e3dfe2f8a33a3cdd51e872a3db1a2fbbdab553aeea946ef9273a9f3e3f3",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "e3d6ed78b2b841686d9d8935e64554abe5e7bea15b9cefbf69f699c528510720",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "ae2008be3f42092acb858d04fe7acd3e6e388918c1c90ed06eb34ff08ce9efcb",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "bad6671c1833b1f9d0b265d374b9b447eb3dddd22509b2cca047d7eb36198b8e",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.55,
+      1,
+      1,
+      1.3
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "0429554c57c129a0a270cfd9684460fdfc3b820aabdf33049e4ff0e084cb4c4a",
+      "kind": "industrial-diamond-plate",
+      "metadata": "941d5ca1dc5500ae4437aa8eb5f9d7220fae24ffe59f5c7fa52050b95904e5b4"
+    }
+  },
+  "signature": "90a9942bc0dd8c31272f746819cf6ccb603011c1b0cd7d69e074b1abc1b8ff62",
+  "status": "unapproved"
+}

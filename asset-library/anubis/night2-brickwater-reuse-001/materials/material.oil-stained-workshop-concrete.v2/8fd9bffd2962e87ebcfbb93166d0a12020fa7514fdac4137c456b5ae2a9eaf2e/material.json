@@ -1,0 +1,93 @@
+{
+  "candidate": "material.oil-stained-workshop-concrete.v2",
+  "limitations": [
+    "source color may include lighting",
+    "height and normal are luminance-derived",
+    "AO estimate not geometry-based",
+    "tile seams and physical scale need review",
+    "mixed metal masks and true PBR properties need authoring"
+  ],
+  "normal_convention": "OpenGL +Y",
+  "orm_channels": [
+    "neutral AO",
+    "estimated roughness",
+    "profile metallic"
+  ],
+  "outputs": {
+    "ao-estimate.png": {
+      "color_space": "linear",
+      "sha256": "94ef68be696d02a49f5952ecb288ab2315bec86702f7c7cebe6c604c9b919ea0",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "basecolor.png": {
+      "color_space": "sRGB",
+      "sha256": "ec7670f64bb7aa107fe38faa1cb8968eadcb270f9749535e6681676f90e2d4b4",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "height.png": {
+      "color_space": "linear",
+      "sha256": "0bf819511d976f4b76bf89a64c00e420735e5f6ff19f09256b921412a060bda9",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "metallic.png": {
+      "color_space": "linear",
+      "sha256": "c8b6bb3e837f846489438b47ae42f3960b820a17095ea66df3c5fa00fcd60665",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "normal.png": {
+      "color_space": "linear",
+      "sha256": "7e26238952b7e3dcb201b77ae85b8f2a28859a3b619a655c40825ac028b6c14d",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "orm.png": {
+      "color_space": "linear",
+      "sha256": "3077d27b0a25495d0cdf7184731d848cdde514fee3edd6a7ab00c4a7fe4c74f7",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    "roughness.png": {
+      "color_space": "linear",
+      "sha256": "b89ac7a68349797a4560cf00fad240f17b2db7041f9e475c5a9437ba29c2f7d4",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "settings": {
+    "numpy": "1.26.4",
+    "pillow": "10.4.0",
+    "profile": [
+      0.78,
+      0,
+      1,
+      0.9
+    ],
+    "script": "c49cd08f6cc03be48b52b51463e80ad32f7c4e36ed73768fffcfd2ce8f004942",
+    "size": 1024,
+    "source": {
+      "image": "cfcca652f1181daa8b1806abc9003cb56049013194a0972732753d7be42df37e",
+      "kind": "oil-stained-workshop-concrete",
+      "metadata": "167c4660068965be5d5b546c6df4304812ffbc5ad8cb1a131a5743ce3eb96984"
+    }
+  },
+  "signature": "8fd9bffd2962e87ebcfbb93166d0a12020fa7514fdac4137c456b5ae2a9eaf2e",
+  "status": "unapproved"
+}
