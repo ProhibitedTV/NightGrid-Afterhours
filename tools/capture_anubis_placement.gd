@@ -139,6 +139,18 @@ func _capture_all() -> void:
 		await _settle()
 		if not await _screenshot("04-"+id+".png"):
 			return
+		if id == "insert_coin":
+			var stool := room.get_node_or_null("ArcadeRoom/ArcadeDressing/BakedRepairStool") as MeshInstance3D
+			if stool == null:
+				_abort("Missing catalog stool")
+				return
+			var stool_box: AABB = stool.global_transform * stool.mesh.get_aabb()
+			var stool_center := stool_box.get_center()
+			camera.global_position = stool_center+Vector3(1.15,.90,1.55)
+			camera.look_at(stool_center,Vector3.UP)
+			await _settle()
+			if not await _screenshot("05-arcade-stool.png"):
+				return
 		player.global_position = rooms.call("get_entry_point")
 		game.call("_toggle_interior")
 		await process_frame

@@ -837,26 +837,30 @@
       "status": "source-orientation-unverified"
     },
     {
-      "id": "catalog-review/arcade-stool.v1",
-      "path": "qa-candidates/anubis/arcade-stool.v1.glb",
+      "id": "arcade/stool-v1",
+      "path": "assets/art/anubis/arcade/stool-v1.glb",
       "git_blob": "85c796e52a65905c8dda13a243a5d23e5c613a80",
       "expected_sha256": "6e7a4274a19225039ec123789956621066dd0c99e367e239896346e26da106b4",
       "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
       "source_path": "asset-library/anubis/001/meshes/arcade.arcade-stool.v1/b45c297717982f656dc41663560b239fdc1b994c30e68e69159c6e07e9f2efe6/lod2.glb",
       "source_bytes": 469340,
-      "proposed_site": "INSERT COIN seating outside cabinet approach; exact site pending",
+      "proposed_site": "INSERT COIN repair bench side, local (-3.4,0,-6.42)",
       "placement_support": "floor",
       "required_up": "feet down; level seat +Y",
       "required_front": "seat accessible",
       "envelope_m": [
-        0.48,
+        0.55,
         0.78,
-        0.48
+        0.55
       ],
-      "source_up": null,
+      "source_up": [
+        0.36064048,
+        0.00584802,
+        0.93268657
+      ],
       "source_front": null,
       "correction_quaternion_xyzw": null,
-      "status": "source-orientation-unverified"
+      "status": "signed-support-plane-correction-trial"
     },
     {
       "id": "catalog-review/arcade-stool.v2",
@@ -925,6 +929,6 @@
       "status": "source-orientation-unverified"
     }
   ],
-  "runtime_coverage_revision": "cdd6da788be19060bcf04da8cd2bc3e3bd57dba6",
-  "runtime_coverage_count": 40
+  "runtime_coverage_revision": "5167c514b499b7f010666c8325945ac7c7cb5891",
+  "runtime_coverage_count": 41
 }
