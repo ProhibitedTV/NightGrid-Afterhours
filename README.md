@@ -6,7 +6,15 @@ Lose the corporate badge. Find a place to live. Make a living on your own terms.
 
 [Download the latest public playtest](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases) · [Windows development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) · [Report a bug](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
 
-![Golden hour over Brickwater — actual Godot game capture](docs/screenshots/skyboxes/04-evening-golden.png)
+## Your night. Your city.
+
+The title screen is a window into the actual game world: a late-night street in Brickwater, a Cinder R9 parked under the neon, and a city that changes from dusk to dawn. No pre-rendered menu backdrop. Explore the same alley when you start playing.
+
+<!-- live-title-gallery:start -->
+![The playable Brickwater alley at night — native environment capture](docs/screenshots/development/brickwater/01-alley-night-north.png)
+
+*The playable location behind the live title screen, shown in an earlier native Forward+/Vulkan environment capture. [Live-title development preview (earlier menu, software render)](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/runs/46299524019/artifacts/15326903629). A new capture of the redesigned navigation is pending.*
+<!-- live-title-gallery:end -->
 
 ## Life in Morrow Bay
 
@@ -27,6 +35,8 @@ Begin at Synaxis Omnisystems, unravel the events behind your dismissal and build
 *Historical native Windows captures from Beta.8 RC1; the current game continues to evolve.*
 
 [Native gameplay gallery](docs/screenshots/development/GALLERY.md) · [November 29 development gallery](docs/screenshots/anubis-20261129/GALLERY.md) · [Full sky and weather gallery](docs/screenshots/skyboxes/GALLERY.md)
+
+![Golden hour over Brickwater — actual Godot game capture](docs/screenshots/skyboxes/04-evening-golden.png)
 
 Weather captures: [dawn](docs/screenshots/skyboxes/01-dawn-clear.png) · [afternoon](docs/screenshots/skyboxes/02-afternoon-sunny.png) · [night](docs/screenshots/skyboxes/05-night-clear.png) · [storm](docs/screenshots/skyboxes/08-storm.png).
 
