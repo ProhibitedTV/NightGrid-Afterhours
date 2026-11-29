@@ -300,6 +300,23 @@ func _verify() -> void:
 	if settings_rail.visible or settings_rail.has_meta("focus_tween"):
 		_fail("Changing focus must cancel the old rail tween")
 		return
+	# Hide keeps the Control tree alive. Every title-owned animation must
+	# be stopped before resuming gameplay, not just when nodes are freed.
+	menu.call("_pulse_title_interference", signal_overlay)
+	menu.call("_title_focus_entered", title_buttons["new"])
+	var exit_rail := title_buttons["new"].get_node("TitleFocusRail") as ColorRect
+	var entry_tweens: Array = menu.get("_title_entry_tweens").duplicate()
+	if entry_tweens.size() != 2 or not exit_rail.has_meta("focus_tween"):
+		_fail("Expected active title entry and focus animations")
+		return
+	menu.call("hide_for_game")
+	if not signal_timer.is_stopped() or signal_overlay.has_meta("signal_tween") or exit_rail.visible or exit_rail.has_meta("focus_tween") or not menu.get("_title_entry_tweens").is_empty():
+		_fail("Hidden title retained animation work")
+		return
+	for tween in entry_tweens:
+		if tween.is_valid():
+			_fail("Title entry tween survived gameplay transition")
+			return
 	menu.get("settings")["title_motion"] = saved_settings.get("title_motion", true)
 	menu.call("set_has_save", true)
 	menu.call("open_title")
