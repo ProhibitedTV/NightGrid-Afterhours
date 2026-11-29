@@ -2,6 +2,7 @@ extends StaticBody3D
 ## Two accessible levels at their actual street coordinates. The surrounding
 ## solid volume stays intact; no teleports, sub-worlds or loading overlays.
 ## Collision and matching shell meshes arrive in the existing stage zero.
+const HospitalityArt = preload("res://scripts/anubis_hospitality.gd")
 const Materials = preload("res://scripts/material_library.gd")
 const PhotoMasonry = preload("res://scripts/photo_masonry.gd")
 const Door = preload("res://scripts/storefront_door.gd")
@@ -24,6 +25,7 @@ var _width: float
 var _depth: float
 var _height: float
 var _dressed := false
+var _worktop_anchors: Array[Vector3] = []
 var physical_venue_id := ""
 var home_id := ""
 var clothing_store_id := ""
@@ -160,6 +162,7 @@ func dress(district: String, accent: Color, variant: int) -> void:
 			var tall := industrial and posmod(variant,2)==0
 			_section("Furnishing",Vector3(x,1.0 if tall else .52,z),Vector3(1.65,2.0 if tall else 1.04,1.45 if office else 1.9),counter)
 			_visual("Worktop",Vector3(x,2.04 if tall else 1.07,z),Vector3(1.72,.10,2.0),_mat(accent.darkened(.52)))
+			_worktop_anchors.append(Vector3(x,2.09 if tall else 1.12,z))
 	# Low-cost luminous fixtures; a single local light follows the player.
 	for z in [2.3,6.1,10.7,14.5]:
 		_visual("CeilingFixture",Vector3(0,ROOM_HEIGHT-.13,z),Vector3(3.0,.12,.42),_mat(Color("d8dad2"),true))
@@ -447,6 +450,9 @@ func bind_physical_venue(id: String) -> void:
 	physical_venue_id = id
 	# Existing lobby furniture supplies the actual service counter on the
 	# left. A permanent label identifies the interaction from the entrance.
+	if id == "helix_espresso":
+		HospitalityArt.dress_physical_cafe(self, _worktop_anchors)
+		_worktop_anchors.clear()
 	var label := Label3D.new()
 	label.name = "PhysicalServiceCounter"
 	label.text = "HELIX ESPRESSO / ORDER HERE"
