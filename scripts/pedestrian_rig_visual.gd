@@ -15,6 +15,9 @@ const PALETTE = [
 const START_SPEED = 0.23
 const STOP_SPEED = 0.12
 const TRANSITION = 0.18
+const LOOK_ACTIVITIES = ["ALERT", "YIELD", "STOREFRONT", "WAIT_CROSSING", "ERRAND", "NIGHT_OUT"]
+var _has_look_clip := false
+var _has_wave_clip := false
 var _skeleton: Skeleton3D
 var _player: AnimationPlayer
 var _clothing: MeshInstance3D
@@ -72,6 +75,10 @@ func _ready() -> void:
 		_apply_street_surface()
 	_build_variants()
 	_valid = true
+	# Optional clips are stable between library changes. Godot emits this
+	# signal after updating its animation set, including runtime additions.
+	_player.animation_list_changed.connect(_refresh_optional_clips)
+	_refresh_optional_clips()
 	_music_bindings = MusicPose.bind(_skeleton)
 	for i in _skeleton.get_bone_count():
 		var bone_name:=str(_skeleton.get_bone_name(i)).to_lower()
@@ -82,6 +89,10 @@ func _ready() -> void:
 	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_player.play(idle_clip)
 	set_process(true)
+
+func _refresh_optional_clips() -> void:
+	_has_look_clip = _player.has_animation(&"look_around")
+	_has_wave_clip = _player.has_animation(&"wave")
 
 func _validate() -> bool:
 	if not is_instance_valid(_skeleton) or _skeleton.get_bone_count()<2 or not is_instance_valid(_player):
@@ -278,13 +289,18 @@ func _process(delta: float) -> void:
 	_walking = next_walk
 	var clip := walk_clip if _walking else idle_clip
 	if not _walking:
-		if _activity in ["ALERT", "YIELD", "STOREFRONT", "WAIT_CROSSING", "ERRAND", "NIGHT_OUT"] and _player.has_animation(&"look_around"):
+		if _has_look_clip and _activity in LOOK_ACTIVITIES:
 			clip = &"look_around"
-		elif _activity == "SOCIALIZE" and _player.has_animation(&"wave"):
+		elif _has_wave_clip and _activity == "SOCIALIZE":
 			clip = &"wave"
 	if _player.assigned_animation != clip:
 		_player.play(clip, TRANSITION)
-	_player.speed_scale = clampf(_filtered_speed/authored_walk_speed,0.65,1.45) if _walking else 1.0
+	# Preserve exact float semantics and external speed changes; idle
+	# clips have an exactly representable unit scale.
+	if _walking:
+		_player.speed_scale = clampf(_filtered_speed/authored_walk_speed,0.65,1.45)
+	elif _player.speed_scale != 1.0:
+		_player.speed_scale = 1.0
 	var camera := get_viewport().get_camera_3d()
 	var interval := 0.0
 	if is_instance_valid(camera):
