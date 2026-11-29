@@ -46,6 +46,7 @@ var _labels: Dictionary = {}
 var _map_pins: Array[Dictionary] = []
 var _material_cache: Dictionary = {}
 var _hour := 19.25
+var _last_lighting_writes := 0
 var _focus := Vector3.ZERO
 var _tick := 0.0
 var _light_pool: Array[OmniLight3D] = []
@@ -348,6 +349,7 @@ func _darkness() -> float:
 	return preload("res://scripts/venue_lighting_curve.gd").darkness(_hour)
 
 func _refresh() -> void:
+	_last_lighting_writes = 0
 	var darkness := _darkness()
 	var nearby: Array[Dictionary] = []
 	for index in range(SITES.size()):
@@ -356,10 +358,19 @@ func _refresh() -> void:
 		var opened := is_open(id)
 		_map_pins[index]["open"] = opened
 		var material: StandardMaterial3D = _glow[id]
-		material.emission_energy_multiplier = (0.25 + 1.80 * darkness) if opened else (0.04 + 0.10 * darkness)
+		var energy := (0.25 + 1.80 * darkness) if opened else (0.04 + 0.10 * darkness)
+		if not is_equal_approx(material.emission_energy_multiplier, energy):
+			material.emission_energy_multiplier = energy
+			_last_lighting_writes += 1
 		var label: Label3D = _labels[id]
-		label.text = "OPEN" if opened else "CLOSED"
-		label.modulate = KIND_COLOR[str(site["kind"])] if opened else Color("79868c")
+		var status := "OPEN" if opened else "CLOSED"
+		var tint: Color = KIND_COLOR[str(site["kind"])] if opened else Color("79868c")
+		if label.text != status:
+			label.text = status
+			_last_lighting_writes += 1
+		if label.modulate != tint:
+			label.modulate = tint
+			_last_lighting_writes += 1
 		var point := position_for(id)
 		var gap := Vector2(point.x - _focus.x, point.z - _focus.z).length()
 		if opened and gap < 31.0 and darkness > 0.03:
@@ -367,10 +378,20 @@ func _refresh() -> void:
 	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["distance"] < b["distance"])
 	for index in range(_light_pool.size()):
 		var lamp := _light_pool[index]
-		lamp.visible = index < nearby.size()
-		if lamp.visible:
-			lamp.global_position = nearby[index]["position"] + Vector3(0.0, 3.45, 0.4)
-			lamp.light_color = nearby[index]["color"]
-			lamp.light_energy = 0.72 * darkness
-		else:
-			lamp.light_energy = 0.0
+		var enabled := index < nearby.size()
+		if lamp.visible != enabled:
+			lamp.visible = enabled
+			_last_lighting_writes += 1
+		var target_energy := 0.72 * darkness if enabled else 0.0
+		if enabled:
+			var target_position: Vector3 = nearby[index]["position"] + Vector3(0.0, 3.45, 0.4)
+			var target_color: Color = nearby[index]["color"]
+			if not lamp.global_position.is_equal_approx(target_position):
+				lamp.global_position = target_position
+				_last_lighting_writes += 1
+			if not lamp.light_color.is_equal_approx(target_color):
+				lamp.light_color = target_color
+				_last_lighting_writes += 1
+		if not is_equal_approx(lamp.light_energy, target_energy):
+			lamp.light_energy = target_energy
+			_last_lighting_writes += 1
