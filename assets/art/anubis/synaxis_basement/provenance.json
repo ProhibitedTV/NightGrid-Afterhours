@@ -1,0 +1,38 @@
+{
+  "source_commit": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+  "entries": [
+    {
+      "slot": "switch-a",
+      "candidate": "synaxis.network-switch-rack-unit.v1",
+      "batch": "001",
+      "signature": "8f4dc0d3afaba78a155a6ee23a33bef02a65b3e8eaaacdeab076976c70ffeaf6",
+      "source_path": "asset-library/anubis/001/meshes/synaxis.network-switch-rack-unit.v1/8f4dc0d3afaba78a155a6ee23a33bef02a65b3e8eaaacdeab076976c70ffeaf6/lod2.glb",
+      "blob_sha": "e641504def9eb0f58be480767cec09ae98701e98",
+      "sha256": "0e6e4c2f8c31060cf5f8c0a39be69fa5dd7e1b97e1ace7fa5a607d6b6f96e0cc",
+      "bytes": 430072,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "switch-b",
+      "candidate": "synaxis.network-switch-rack-unit.v2",
+      "batch": "001",
+      "signature": "35e9d91c4de2f9c09d935544d1e1e754062b72634dbe3f25cf8da793c1353589",
+      "source_path": "asset-library/anubis/001/meshes/synaxis.network-switch-rack-unit.v2/35e9d91c4de2f9c09d935544d1e1e754062b72634dbe3f25cf8da793c1353589/lod2.glb",
+      "blob_sha": "c108fa30782cdce795d06154b2ab2592ad21adb7",
+      "sha256": "1948e53b214cef695d29e54c43de7daf54e9b37c431c74a37b85c2ea75a79e04",
+      "bytes": 389712,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    },
+    {
+      "slot": "scanner",
+      "candidate": "synaxis.office-document-scanner.v1",
+      "batch": "001",
+      "signature": "e880d7e44c47c78a8f5c141717f46d570e17b09290726d733f508c77d51175fb",
+      "source_path": "asset-library/anubis/001/meshes/synaxis.office-document-scanner.v1/e880d7e44c47c78a8f5c141717f46d570e17b09290726d733f508c77d51175fb/lod2.glb",
+      "blob_sha": "6dcd7eadb4fb60ec1c15945ad4345999d4583467",
+      "sha256": "64032ad4e1fdf633abe680fd6ebd017ff8b2d463f69b12bb757bdf3058b77282",
+      "bytes": 421844,
+      "report": "asset-library/anubis/001/evidence/03627710866f5e545dd082f4d7d6cf232fb0054e6ce57755ea1fccc91cd45600.json"
+    }
+  ]
+}
