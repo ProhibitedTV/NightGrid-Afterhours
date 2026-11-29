@@ -28,6 +28,18 @@ Explore the waterfront, corporate Glassline, Brickwater's repair shops, the Vesp
 
 *Synaxis reception lighting in the Windows engineering build at `0a502df`. Captured from the exported game pack at 1920×1080 in Godot 4.7.2 Forward+/Vulkan on an RTX 3060. [Source revision](https://github.com/ProhibitedTV/NightGrid-Afterhours/commit/0a502dfdf430fece87e945c57553c5eed263dfe3).*
 
+## Explore the city — expanded visual gallery
+
+| A courier on the streets | Physical M-Line and traffic signals |
+|:--:|:--:|
+| ![Native courier walking](docs/screenshots/development/courier/day-walking-after.png) | ![Native M-Line and traffic signals](docs/screenshots/development/physical/m-line-and-signals-after.png) |
+| **Horizon Commons** | **West Docks storage** |
+| ![Native Horizon Commons gameplay camera](docs/screenshots/development/physical/horizon-gameplay-camera-after.png) | ![Native pier storage](docs/screenshots/development/physical/pier-storage-after.png) |
+
+*Four additional authentic historical Windows captures, not evidence of the current asset wave.* [Native gallery and provenance](docs/screenshots/development/GALLERY.md).
+
+**Current Anubis visual refresh:** [candidate screenshot gallery](docs/screenshots/anubis-20261129/GALLERY.md) · [capture workflow](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/capture-anubis-showcase.yml). Fresh images are published only after real framebuffer capture and checksum validation. Windows Forward+/Vulkan close-ups of all six art areas remain a separate acceptance gate.
+
 ## What you can do on development main
 
 The following systems are integrated as of **November 25, 2026 (Mountain Time)**. They are newer than the public release where noted; not all are final-quality content.
@@ -99,7 +111,7 @@ Twenty original **NightGrid FM** tracks accompany the city, with vehicle radio, 
 
 1. Extract the complete ZIP to a fresh directory. Keep the EXE and PCK together.
 2. Check `BUILD-INFO.txt` for the exact source SHA and verify `SHA256SUMS.txt`.
-3. Back up existing saves, then start a New Game to experience Chapter One.
+3. Back up existing saves, then start a New World to experience Chapter One.
 4. Follow the [integrated native playtest tracker](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues/362) and [playtest instructions](docs/PLAYTEST_MAIN_ACCEPTANCE.md).
 
 | Keyboard | Action |
@@ -132,6 +144,8 @@ As of November 29, 2026, eight offline Anubis batches have been delivered to the
 | Synaxis | Shared under-desk cable trays and collaboration-table power pods |
 
 [Download the first combined Windows development artifact](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/runs/46236624601/artifacts/15300053569) (source `84b1acd`, 22 selected candidates, before the street and office waves). Windows export/startup and focused art checks passed on that revision. Full preflight failed the Southworks Kestrel cargo regression. Newer waves need their own CI, native visual review and frame-time measurements; older screenshots are not evidence of those waves.
+
+A follow-up showcase branch adds one more baked CRT model (411,008 bytes) and reuses an existing Horizon toolbox at two original repair-bench sites: 36 distinct models, one material set and approximately 446 intended sites across the combined stack, subject to exact-head acceptance. The previous 35-model count belongs to PR #677 alone. No new generation or NAS access required.
 
 GitHub work orders → Anubis offline manufacture → verified binary delivery → runtime placement → Windows export → native playtest. Bulk intake is now operational; incremental publication remains planned. See [bulk delivery](docs/ANUBIS_BULK_DELIVERY.md) and [consolidated art candidate](docs/ANUBIS_CONSOLIDATED_PLAYTEST_01.md).
 
