@@ -1,5 +1,6 @@
 extends Node3D
 ## Night Shift Repairs keeps the original two openings in its west alley parcel.
+const CandidateProps = preload("res://scripts/anubis_creator_props.gd")
 const SwingDoor = preload("res://scripts/storefront_door.gd")
 const Foley = preload("res://scripts/city_foley.gd")
 const Mix = preload("res://scripts/audio_mix.gd")
@@ -61,6 +62,14 @@ func install_art() -> void:
 	var view := WORKSHOP.instantiate() as Node3D
 	view.name = "AuthoredWorkshop"
 	add_child(view)
+	# Fixed creator candidate fits: rear wall above the bench and the bench top.
+	CandidateProps.place(self, "AnubisPunchClock", "clock", Vector3(0.18, 0.38, 0.30), Vector3(-5.44, 1.56, -4.65))
+	CandidateProps.place(self, "AnubisPartsDrawer", "drawer", Vector3(0.48, 0.32, 0.42), Vector3(-5.18, 1.043, -3.05))
+	CandidateProps.place(self, "AnubisDrillPress", "drill", Vector3(0.44, 0.68, 0.45), Vector3(-5.18, 1.04, -4.05))
+	var drill := get_node_or_null("AnubisDrillPress") as MeshInstance3D
+	if drill != null:
+		var drill_bounds: AABB = drill.transform * drill.mesh.get_aabb()
+		_solid("AnubisDrillPress", drill_bounds.position, drill_bounds.end)
 	door.install_art(LEAF)
 	_sign("NamePlate", "NIGHT SHIFT REPAIRS", Vector3(0.297, 2.695, 0), 0.0041, Color("eddfbc"))
 	_sign("HoursPlate", "SERVICE  /  24 HOURS", Vector3(0.297, 2.594, 0), 0.00245, Color("e8c58f"))

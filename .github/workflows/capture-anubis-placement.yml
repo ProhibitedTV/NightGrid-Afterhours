@@ -4,6 +4,7 @@ on:
     branches:
       - fix/anubis-placement-qa-20261129
       - feat/anubis-arcade-stool-trial
+      - fix/anubis-hospitality-pose
     paths:
       - '.github/workflows/capture-anubis-placement.yml'
       - 'tools/capture_anubis_placement.gd'
