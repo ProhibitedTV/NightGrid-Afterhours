@@ -30,6 +30,14 @@ featured_manifest = json.loads(
     (IMAGES / "beta8-rc1" / "provenance.json").read_text(encoding="utf-8")
 )
 issues: list[str] = []
+# Gallery evidence is ordinary documentation, never an imported texture bank.
+if not (IMAGES / ".gdignore").is_file():
+    issues.append("Screenshot archives must be excluded from Godot resource import")
+for folder in ("scripts", "scenes", "shaders", "assets"):
+    for resource in (ROOT / folder).rglob("*"):
+        if resource.is_file() and resource.suffix in (".gd", ".tscn", ".tres", ".gdshader", ".godot"):
+            if "res://docs/screenshots" in resource.read_text(encoding="utf-8-sig"):
+                issues.append(f"Runtime resource references documentation screenshot: {resource.relative_to(ROOT)}")
 seen_hashes: set[str] = set()
 manifest = json.loads((IMAGES / "capture-manifest.json").read_text(encoding="utf-8"))
 if set(manifest.get("images", {})) != set(NAMES):
