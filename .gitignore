@@ -27,3 +27,7 @@ __pycache__/
 !/assets/creator_playtest_props/pipe.bin
 !/assets/creator_playtest_props/clock.bin
 !/assets/creator_playtest_props/drawer.bin
+
+!/assets/creator_playtest_props/drill.bin
+!/assets/creator_playtest_props/tie-plate.bin
+!/assets/creator_playtest_props/hose-station.bin

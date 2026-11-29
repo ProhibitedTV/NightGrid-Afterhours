@@ -1,4 +1,4 @@
-"""Copy six already baked candidates into a game checkout for development integration.
+"""Copy selected already baked candidates into a game checkout for development integration.
 No regeneration, no network, no Git writes, no final visual approval.
 """
 import argparse
@@ -16,6 +16,9 @@ SLOTS = {
     "pipe": ("night3-coastal-001", "night3-coastal.copper-pipe.v1", "lod1.glb"),
     "clock": ("night2-brickwater-reuse-001", "night2-brickwater.workshop-punch-clock.v1", "lod1.glb"),
     "drawer": ("night2-brickwater-reuse-001", "night2-brickwater.workshop-parts-drawer.v1", "lod1.glb"),
+    "drill": ("night2-brickwater-reuse-001", "night2-brickwater.drill-press.v1", "lod1.glb"),
+    "tie-plate": ("night2-brickwater-reuse-001", "night2-brickwater.brick-wall-tie-plate.v1", "lod2.glb"),
+    "hose-station": ("night2-brickwater-reuse-001", "night2-brickwater.hose-coupling-station.v1", "lod1.glb"),
 }
 
 def require(ok, reason):

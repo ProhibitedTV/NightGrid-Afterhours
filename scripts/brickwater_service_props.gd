@@ -174,3 +174,8 @@ func _install_candidate_props() -> void:
 	# Candidate service pipe, above head height and within the existing wall-side strip.
 	CandidateProps.place(self, "AnubisInsulatedPipe", "pipe", Vector3(0.25, 0.48, 0.85),
 		Vector3(right_wall - 0.16, 2.95, 6.15))
+
+	# Small structural details above head height: no new street obstruction.
+	CandidateProps.place_wall(self, "AnubisTiePlateA", "tie-plate", Vector3(0.10, 0.24, 0.24), left_wall, 2.60, -1.6, 1.0)
+	CandidateProps.place_wall(self, "AnubisTiePlateB", "tie-plate", Vector3(0.10, 0.24, 0.24), left_wall, 2.60, 1.6, 1.0)
+	CandidateProps.place_wall(self, "AnubisHoseStation", "hose-station", Vector3(0.22, 0.46, 0.60), right_wall, 2.20, 8.4, -1.0)

@@ -3,7 +3,7 @@ extends RefCounted
 const ROOT = "res://assets/creator_playtest_props/"
 const FLAG = "--creator-props"
 const DISABLE_FLAG = "--no-anubis-props"
-const IDS = ["carton-a", "carton-b", "bottle", "pipe", "clock", "drawer"]
+const IDS = ["carton-a", "carton-b", "bottle", "pipe", "clock", "drawer", "drill", "tie-plate", "hose-station"]
 static var _checked := false
 static var _entries: Dictionary = {}
 static var _cache: Dictionary = {}
@@ -95,3 +95,15 @@ static func place(parent: Node3D, label: String, id: String, envelope: Vector3, 
 		parent.add_child(view)
 	else:
 		view.free()
+
+## Mount the fitted bounds against the actual masonry plane, not the source pivot.
+static func place_wall(parent: Node3D, label: String, id: String, envelope: Vector3, wall_x: float, bottom_y: float, z: float, inward: float) -> void:
+	var view := MeshInstance3D.new()
+	if not fit(view, id, envelope, Vector3(wall_x, bottom_y, z)):
+		view.free()
+		return
+	var bounds: AABB = view.transform * view.mesh.get_aabb()
+	var edge: float = bounds.position.x if inward > 0.0 else bounds.end.x
+	view.position.x += wall_x - edge + inward * 0.002
+	view.name = label
+	parent.add_child(view)
