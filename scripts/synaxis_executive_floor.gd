@@ -1,6 +1,8 @@
 extends "res://scripts/synaxis_workfloor.gd"
 ## Executive-only fit-out and authored staff. All static furniture batched.
 const Staff=preload("res://scripts/synaxis_staff.gd")
+const PhotoMaterials=preload("res://scripts/synaxis_breakroom.gd")
+const PARTITION = preload("res://assets/models/nightgrid/synaxis_architecture/executive_glazing.glb")
 const FLOOR=13
 const BASE=FLOOR*FLOOR_HEIGHT
 const CEO_ANCHOR=Vector3(5.2,0,-6.8)
@@ -55,6 +57,14 @@ var _remark:=""
 var _lux_materials: Dictionary={}
 
 func _material(key: String) -> StandardMaterial3D:
+	if key=="boardroom_walnut":
+		if not _lux_materials.has(key):
+			var veneer:=PhotoMaterials.material_for("Walnut").duplicate() as StandardMaterial3D
+			veneer.uv1_triplanar=true
+			veneer.uv1_world_triplanar=true
+			veneer.uv1_scale=Vector3(1.25,1.25,1.25)
+			_lux_materials[key]=veneer
+		return _lux_materials[key]
 	if not LUXURY.has(key):
 		return super._material(key)
 	if not _lux_materials.has(key):
@@ -87,32 +97,27 @@ func _ready() -> void:
 		_part("vein",Vector3(0,.014,z),Vector3(16.6,.004,.012))
 	for side in [-1.0,1.0]:
 		if side<0:
-			_part("walnut",Vector3(-8.30,1.65,0),Vector3(.08,3.3,19.7))
-			_part("brass",Vector3(-8.24,.12,0),Vector3(.045,.18,19.7))
-			for z in [-8.0,-4.0,0.0,4.0,8.0]:
-				_part("brass",Vector3(-8.245,1.66,z),Vector3(.035,3.25,.035))
-			_part("walnut",Vector3(-5.65,1.65,-9.79),Vector3(5.2,3.3,.07))
+			InteriorFinish.strip(self,"ExecutiveWestWalnut",Vector3(-8.375,0,0),PI/2,19.7,InteriorFinish.WALNUT)
+			InteriorFinish.strip(self,"ExecutiveNorthWalnut",Vector3(-5.65,0,-9.875),0.0,5.2,InteriorFinish.WALNUT)
 			_part("navy",Vector3(-5.65,.019,-5.8),Vector3(4.85,.015,5.5))
 			_private_office(side)
 		else:
-			_part("walnut",Vector3(8.30,1.65,4.65),Vector3(.08,3.3,10.3))
+			InteriorFinish.strip(self,"ExecutiveEastWalnut",Vector3(8.375,0,4.65),-PI/2,10.3,InteriorFinish.WALNUT)
 	_founder_suite()
 	for edge in WALL_EDGES:
 		var a:Vector2=edge[0]
 		var b:Vector2=edge[1]
 		var center:Vector2=(a+b)*.5
 		var size:=Vector3(absf(b.x-a.x)+.08,2.7,absf(b.y-a.y)+.08)
-		_part("glass_tint",Vector3(center.x,1.35,center.y),size)
-		_part("brass",Vector3(center.x,2.72,center.y),Vector3(size.x,.045,size.z))
+		var along := b-a
+		InteriorFinish.assembly(self,"ExecutiveGlazing",PARTITION,Vector3(center.x,0,center.y),
+			-atan2(along.y,along.x),Vector3((along.length()+.08)/1.8,1,1))
 		_solid(Vector3(center.x,1.35,center.y),size)
 	_boardroom()
 	_people_suite()
 	_lounge()
-	_part("navy",Vector3(0,2.2,9.80),Vector3(9.6,1.85,.10))
-	_label("SYNAXIS  /  EXECUTIVE LEADERSHIP",Vector3(0,2.66,9.73),.006,PI)
-	_label("OUR PEOPLE. OUR PURPOSE. OUR PERFORMANCE.",Vector3(0,2.12,9.73),.004,PI)
-	_label("EXECUTIVE ACCESS / PLEASE RESPECT THE PRIVACY OF LEADERSHIP",Vector3(0,1.72,9.73),.0026,PI)
-	_label("BOARDROOM / STRATEGY",Vector3(0,2.80,-9.78),.0048)
+	InteriorFinish.strip(self,"ExecutiveHonedStone",Vector3(-4.90,0,9.875),PI,5.6,InteriorFinish.STONE)
+	InteriorFinish.nameplate(self,"ExecutiveIdentity","SYNAXIS / EXECUTIVE LEADERSHIP",Vector3(-4.90,2.20,9.81),PI,Vector2(4.2,.45))
 	_install_lift("14","NO SERVICE","DOWN / OFFICES")
 	for x in [-5.5,0.0,5.5]:
 		for z in [-6.5,0.0,6.5]:
@@ -146,12 +151,11 @@ func _private_office(side: float) -> void:
 	_plant(Vector3(side*7.65,0,-8.7),.65)
 	_part("walnut",Vector3(x,.55,-9.25),Vector3(3.2,1.1,.60))
 	_solid(Vector3(x,.55,-9.25),Vector3(3.2,1.1,.60))
-	_label("FINANCE / CAPITAL ALLOCATION" if side<0 else "TECHNOLOGY / PRODUCT STRATEGY",Vector3(x,2.6,-9.68),.004)
 
 func _founder_suite() -> void:
 	# 6.35 x 9.15 m private corner suite, plus an exterior 2.7 x 7.4 m terrace.
 	_part("navy",Vector3(5.18,.022,-5.45),Vector3(5.95,.024,7.5))
-	_part("walnut",Vector3(5.18,1.67,-9.80),Vector3(6.15,3.30,.07))
+	InteriorFinish.strip(self,"FounderWalnut",Vector3(5.18,0,-9.875),0.0,6.15,InteriorFinish.WALNUT)
 	_part("marble",Vector3(5.2,.95,-5.55),Vector3(4.2,.14,1.22))
 	_part("walnut",Vector3(5.2,.53,-5.04),Vector3(4.02,.78,.12))
 	_part("brass",Vector3(5.2,.89,-4.92),Vector3(4.2,.035,.035))
@@ -177,9 +181,7 @@ func _founder_suite() -> void:
 		_part("black",Vector3(x,1.16,-9.28),Vector3(.40,.08,.38))
 		_part("brass",Vector3(x,1.48,-9.28),Vector3(.15,.56,.15),.2)
 		_part("glass_tint",Vector3(x,1.77,-9.28),Vector3(.28,.18,.28),.4)
-	_part("black",Vector3(5.2,2.55,-9.73),Vector3(4.75,1.05,.06))
-	_label("SYNAXIS  /  FOUNDER'S OFFICE",Vector3(5.2,2.76,-9.68),.005)
-	_label("THE FUTURE BELONGS TO THOSE WHO OWN IT.",Vector3(5.2,2.40,-9.68),.0027)
+	InteriorFinish.nameplate(self,"FounderIdentity","SYNAXIS  /  FOUNDER'S OFFICE\nTHE FUTURE BELONGS TO THOSE WHO OWN IT.",Vector3(5.2,2.55,-9.80),0.0,Vector2(4.25,.65))
 	_plant(Vector3(2.55,0,-8.9),.7)
 	_part("velvet",Vector3(3.35,.43,-2.05),Vector3(1.7,.50,.70))
 	_part("velvet",Vector3(3.35,.79,-1.79),Vector3(1.7,.52,.18))
@@ -202,16 +204,15 @@ func _founder_suite() -> void:
 	_part("velvet",Vector3(10.41,.79,-7.6),Vector3(.18,.52,1.55))
 	_solid(Vector3(10.04,.50,-7.6),Vector3(.85,1.0,1.55))
 	_plant(Vector3(9.75,0,-2.05),.55)
-	_label("PRIVATE TERRACE",Vector3(8.22,2.60,-4.0),.003,-PI/2)
 
 func _boardroom() -> void:
-	_part("walnut",Vector3(0,.84,-6.05),Vector3(1.52,.13,4.7))
+	_part("boardroom_walnut",Vector3(0,.84,-6.05),Vector3(1.52,.13,4.7))
 	_part("brass",Vector3(0,.79,-6.05),Vector3(.10,.025,4.66))
 	_part("marble",Vector3(0,.40,-6.05),Vector3(.66,.80,3.35))
 	_solid(Vector3(0,.46,-6.05),Vector3(1.52,.91,4.7))
 	for side in [-1.0,1.0]:
 		for z in [-7.7,-6.3,-5.5,-4.35]:
-			_chair(Vector3(side*1.15,0,z),1.0)
+			_chair(Vector3(side*1.15,0,z),1.0,-side*PI/2)
 			_part("paper",Vector3(side*.46,.924,z),Vector3(.27,.028,.24))
 			_part("glass",Vector3(side*.48,1.0,z+.22),Vector3(.075,.14,.075),0.0,"cyl")
 	_part("black",Vector3(0,2.0,-9.73),Vector3(3.8,1.53,.09))
@@ -228,10 +229,6 @@ func _people_suite() -> void:
 		_monitor(Vector3(x+.55,1.18,2.25),1.0)
 		_chair(Vector3(x,0,1.18),1.0)
 		_plant(Vector3(x-.95,.91,2.35),.23)
-	_label("PEOPLE EXPERIENCE / CULTURE",Vector3(-5.6,2.5,2.35),.0038)
-	_label("TECHNOLOGY / PRODUCT STRATEGY",Vector3(5.6,2.5,2.35),.0038)
-	_label("WE LISTEN. WE CARE. WE OPTIMIZE.",Vector3(-8.17,2.6,3.1),.004,PI/2)
-	_label("EMPOWERING YOUR NEXT CHAPTER",Vector3(8.17,2.6,3.1),.004,-PI/2)
 
 func _lounge() -> void:
 	for side in [-1.0,1.0]:
@@ -247,7 +244,6 @@ func _lounge() -> void:
 	_solid(Vector3(7.78,.58,5.7),Vector3(.75,1.16,1.85))
 	_part("black",Vector3(7.76,1.43,5.7),Vector3(.56,.53,.65))
 	_part("brass",Vector3(7.46,1.43,5.7),Vector3(.025,.31,.48))
-	_label("EXECUTIVE ESPRESSO / COMPLIMENTARY",Vector3(7.31,1.97,5.7),.0024,-PI/2)
 
 func _build_executives() -> void:
 	for spec in EXECUTIVES:
@@ -273,6 +269,13 @@ func set_occupied(active: bool) -> void:
 func executive_stats() -> Dictionary:
 	return {"executives":_executives.size(),"chairs":_chairs,"plants":_plants,"colliders":_colliders,"parts":_parts,"occupied":_occupied,"ceo_suite_area":6.35*9.15,"other_office_area":5.25*9.15,"balcony_area":2.7*7.4}
 
+## Use the actual glazed wall segments; door openings remain unobstructed.
+static func blocks_staff_sight(from:Vector2,to:Vector2) -> bool:
+	for edge in WALL_EDGES:
+		if Geometry2D.segment_intersects_segment(from,to,edge[0],edge[1])!=null:
+			return true
+	return false
+
 func staff_remark(at: Vector3,stage: int) -> String:
 	if not _occupied or not at.is_finite():
 		return ""
@@ -282,10 +285,7 @@ func staff_remark(at: Vector3,stage: int) -> String:
 	for id in _executives:
 		var actor:Node3D=_executives[id]
 		var anchor:=actor.position
-		# Do not converse through the glass office partitions.
-		if (local.z<-.7)!=(anchor.z<-.7):
-			continue
-		if local.z< -3.5 and anchor.z< -3.5 and int(signf(local.x)*float(absf(local.x)>3.1))!=int(signf(anchor.x)*float(absf(anchor.x)>3.1)):
+		if blocks_staff_sight(Vector2(local.x,local.z),Vector2(anchor.x,anchor.z)):
 			continue
 		var distance:=actor.global_position.distance_squared_to(at-Vector3.UP*1.15)
 		if distance<best:

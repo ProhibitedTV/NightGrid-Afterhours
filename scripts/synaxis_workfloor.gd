@@ -1,4 +1,7 @@
 extends Node3D
+const BakedFixtures = preload("res://scripts/anubis_office_fixtures.gd")
+var _baked_fixtures: Node3D
+const InteriorFinish = preload("res://scripts/synaxis_architecture.gd")
 ## Four authored workfloor layouts, using static material/primitive batches.
 ## Real desk and partition collision; no per-desk process or lights.
 const Rage=preload("res://scripts/synaxis_keyboard_rage.gd")
@@ -35,6 +38,7 @@ var _groups: Dictionary={}
 var _materials: Dictionary={}
 var _chairs:=0
 var _desks:=0
+var _raceways:=0
 var _plants:=0
 var _parts:=0
 var _colliders:=0
@@ -53,6 +57,9 @@ static func desk_positions() -> Array[Vector2]:
 	return result
 
 func _ready() -> void:
+	_baked_fixtures = BakedFixtures.new()
+	_baked_fixtures.name = "AnubisOfficeFixtures"
+	add_child(_baked_fixtures)
 	var accent: String=ACCENTS[level-1]
 	_part("carpet",Vector3(0,.007,0),Vector3(16.55,.012,19.65))
 	for row in range(4):
@@ -78,6 +85,7 @@ func _ready() -> void:
 	_architecture(accent)
 	_noticeboard(accent)
 	_flush()
+	_baked_fixtures.call("finish")
 	_office_ambience=GeneratedAudio.emitter(self,"office_air",Vector3(0,1,-1),-22.0,18.0,true)
 	_services=Services.new()
 	_services.name="OfficeServices"
@@ -104,7 +112,7 @@ func _ready() -> void:
 	set_occupied(false)
 
 func get_floor_stats() -> Dictionary:
-	return {"level":level,"department":DEPARTMENTS[level-1],"desks":_desks,"chairs":_chairs,"plants":_plants,"parts":_parts,"colliders":_colliders,"batches":get_children().filter(func(n):return n is MultiMeshInstance3D).size()}
+	return {"level":level,"department":DEPARTMENTS[level-1],"desks":_desks,"raceways":_raceways,"chairs":_chairs,"plants":_plants,"parts":_parts,"colliders":_colliders,"batches":get_children().filter(func(n):return n is MultiMeshInstance3D).size()}
 
 func set_story_stage(stage:int) -> void:
 	if is_instance_valid(_people):
@@ -112,6 +120,8 @@ func set_story_stage(stage:int) -> void:
 
 func set_occupied(active: bool) -> void:
 	GeneratedAudio.activate(_office_ambience,active)
+	if is_instance_valid(_baked_fixtures):
+		_baked_fixtures.visible = active
 	var chairs:=get_node_or_null("AuthoredTaskChairs") as MultiMeshInstance3D
 	if chairs!=null:
 		chairs.visible=active
@@ -213,6 +223,16 @@ func _station(at: Vector3,face: float,row: int,col: int,accent: String) -> void:
 	_desks+=1
 	_part("oak",at+Vector3(0,.82,0),Vector3(1.72,.055,.78))
 	_part("oak_edge",at+Vector3(0,.81,face*.39),Vector3(1.72,.055,.018))
+	# Under-desk power raceway inside the existing desk collision envelope.
+	_raceways+=1
+	var tray_id: String = "tray-a" if (row+col+level)%2==0 else "tray-b"
+	if not _baked_fixtures.call("add_fixture",tray_id,Vector3(1.05,.085,.11),at+Vector3(-.18,.685,-face*.26)):
+		_part("steel",at+Vector3(-.18,.73,-face*.26),Vector3(1.05,.07,.11))
+		_part("black",at+Vector3(-.18,.695,-face*.26),Vector3(.88,.02,.07))
+	else:
+		_parts += 1
+	if (row+col+level)%3==0:
+		_part("black",at+Vector3(-.66,.53,-face*.24),Vector3(.022,.29,.025))
 	for side in [-1.0,1.0]:
 		_part("steel",at+Vector3(side*.78,.40,0),Vector3(.055,.80,.64))
 	_part("white",at+Vector3(.61,.39,0),Vector3(.36,.72,.62))
@@ -264,10 +284,12 @@ func _monitor(at: Vector3,face: float) -> void:
 	_part("black",at+Vector3(0,-.26,0),Vector3(.23,.028,.16))
 
 
-func _chair(at: Vector3,face: float) -> void:
+func _chair(at: Vector3,face: float,yaw_offset: float=0.0) -> void:
 	_chairs+=1
 	_parts+=1
-	_chair_poses.append(ChairAsset.pose(at,face,.92))
+	var pose:=ChairAsset.pose(at,face,.92)
+	pose.basis=pose.basis.rotated(Vector3.UP,yaw_offset)
+	_chair_poses.append(pose)
 
 
 func _plant(at: Vector3,size: float) -> void:
@@ -290,16 +312,12 @@ func _shared_area(accent: String) -> void:
 		for dx in [-.55,.55]:
 			_chair(Vector3(x+dx,0,6.5),1.0)
 			_chair(Vector3(x+dx,0,8.60),-1.0)
-		_part("paper",Vector3(x,.81,7.55),Vector3(.33,.02,.25))
+		var pod_id: String = "power-a" if x<0 else "power-b"
+		if not _baked_fixtures.call("add_fixture",pod_id,Vector3(.33,.09,.25),Vector3(x,.7975,7.55)):
+			_part("paper",Vector3(x,.81,7.55),Vector3(.33,.02,.25))
+		else:
+			_parts += 1
 		_plant(Vector3(x+.8,.80,7.55),.24)
-	# Small original background jokes, deliberately not map objectives.
-	if level==1:
-		_label("PRINTER 07 / PAPER JAM\nIT TICKET CLOSED: USER EDUCATED",Vector3(-7.48,1.52,-.4),.0019,PI/2)
-	elif level==3:
-		_part("paper",Vector3(7.47,1.55,-.4),Vector3(.015,.30,.23))
-		_label("PLEASE FILE YOUR\nPAPERLESS INITIATIVE\nIN TRIPLICATE",Vector3(7.45,1.55,-.4),.0014,-PI/2)
-	elif level==4:
-		_label("UNCLAIMED PERSONAL PROPERTY\nALL ITEMS BECOME COMPANY ASSETS",Vector3(-8.21,2.2,2.8),.003,PI/2)
 	# Printer alcove and storage on perimeter.
 	for x in [-7.85,7.85]:
 		_part("oak",Vector3(x,.53,-.4),Vector3(.68,1.06,1.4))
@@ -323,7 +341,9 @@ func _label(value: String,at: Vector3,pixel: float,yaw: float=0.0) -> void:
 	sign.position=at
 	sign.pixel_size=pixel
 	sign.font_size=44
-	sign.outline_size=2
+	sign.outline_size=0
+	sign.fixed_size=false
+	sign.no_depth_test=false
 	sign.rotation.y=yaw
 	add_child(sign)
 
@@ -355,15 +375,14 @@ func _noticeboard(accent:String) -> void:
 	_label("BACKLOG",Vector3(-8.12,2.25,6.0),.0016,PI/2)
 	_label("IN PROGRESS",Vector3(-8.12,2.25,6.8),.0016,PI/2)
 	_label("BLOCKED",Vector3(-8.12,2.25,7.62),.0016,PI/2)
-	_label("ALL HANDS / THURSDAY / ATTENDANCE REQUIRED",Vector3(-8.20,1.10,6.8),.002,PI/2)
 	_part("black",Vector3(-8.24,1.87,8.08),Vector3(.05,.72,.98))
 	_label("DAILY STAND-UP",Vector3(-8.20,2.10,8.08),.0021,PI/2)
 	_label(DepartmentMeeting.TITLES[level-1],Vector3(-8.20,1.87,8.08),.0017,PI/2)
 	_label("AFTER EQUIPMENT ROUND",Vector3(-8.20,1.65,8.08),.0014,PI/2)
 	_part("white",Vector3(-4.7,2.00,9.76),Vector3(2.65,1.0,.05))
 	_part("steel",Vector3(-4.7,1.48,9.69),Vector3(2.65,.045,.16))
-	_label("THIS WEEK: ALIGN ON THE ALIGNMENT",Vector3(-4.7,2.29,9.72),.0024,PI)
-	_label("OWNER?      DUE DATE?      FOLLOW UP?",Vector3(-4.7,1.98,9.72),.0020,PI)
+	_label("THIS WEEK: ALIGN ON THE ALIGNMENT",Vector3(-4.7,2.29,9.729),.0019,PI)
+	_label("OWNER?      DUE DATE?      FOLLOW UP?",Vector3(-4.7,1.98,9.729),.0016,PI)
 	for marker in range(3):
 		_part(accent if marker==1 else "black",Vector3(-5.6+marker*.22,1.52,9.66),Vector3(.15,.018,.018))
 
@@ -376,12 +395,9 @@ func _architecture(accent: String) -> void:
 			_part("glass",Vector3(x,2.34,z),Vector3(.045,1.02,2.62))
 	_part(accent,Vector3(0,1.7,-9.81),Vector3(16.6,3.35,.08))
 	_part("oak",Vector3(0,.48,-9.73),Vector3(16.4,.95,.06))
-	_label(DEPARTMENTS[level-1]+" / LEVEL "+str(level+1),Vector3(0,2.73,-9.70),.008)
-	_label(SLOGANS[level-1],Vector3(0,1.98,-9.70),.006)
-	_label(SUBLINES[level-1],Vector3(0,1.55,-9.70),.0035)
-	_part(accent,Vector3(0,2.12,9.81),Vector3(5.8,1.54,.065))
-	_label("SYNAXIS / "+DEPARTMENTS[level-1],Vector3(0,2.45,9.76),.0048,PI)
-	_label("COLLABORATION IS MANDATORY",Vector3(0,1.94,9.76),.004,PI)
+	InteriorFinish.nameplate(self,"DepartmentEntry",DEPARTMENTS[level-1]+" / LEVEL "+str(level+1),Vector3(0,2.73,-9.755),0.0,Vector2(3.5,.36))
+	InteriorFinish.strip(self,"DepartmentAcousticWall",Vector3(4.90,0,9.875),PI,5.8,InteriorFinish.FABRIC)
+	InteriorFinish.nameplate(self,"DepartmentIdentity","SYNAXIS / "+DEPARTMENTS[level-1],Vector3(4.90,2.93,9.81),PI,Vector2(3.5,.32))
 	for x in [-6,-3,0,3,6]:
 		for z in [-7.5,-2.5,2.5,7.5]:
 			_part("white",Vector3(x,3.31,z),Vector3(2.85,.045,4.85))

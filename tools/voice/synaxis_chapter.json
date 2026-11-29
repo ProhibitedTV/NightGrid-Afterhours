@@ -9,7 +9,7 @@
       "CALL_MANDARIN": "林雪：上校，解放军那边收到资料了吗？……好，董事长还以为这是市场调研。\n林雪：不，他妻子不知道。……知道了，我会继续保持联系。",
       "CONFERENCE_END": "Lin Xue: Sorry. International customer support.\nPlayer: Did you just say colonel?\nLin Xue: It's a very senior customer.\nJetson Wang: She's our director of strategic partnerships.\nPlayer: She's listed as your assistant.\nJetson Wang: We believe in flat organizational structures.\nPlayer: The audit says you approved the transfer at a hotel.\nJetson Wang: It was an off-site.\nLin Xue: A very productive off-site.\nJetson Wang: Let's not make a personnel matter out of a security matter.",
       "OFFBOARDING": "SYNAXIS PEOPLE EXPERIENCE / EXIT INTERVIEW\nBefore you leave, please train your replacement.\nReplacement: Synaxis Assistant Enterprise.\nYour final performance review: Exceeds Expectations.\nYour employment status: Does Not Exist.\nHR: We are not replacing you with AI. We are replacing your position with a more scalable version of your contribution.",
-      "BREAKROOM_PARTY": "HR: Happy Global Talent Appreciation Day! Our H-1B sponsorship team has approved a cultural celebration.\nPlayer: What country celebrates this?\nDev: I asked my parents back home. They've never heard of it.\nRina: Neither has HR. They needed something for the diversity slide before earnings.\nDev: I said it sounded like a holiday. They said it sounded like a catering expense. We agreed to stop asking questions.\nHR: Before anyone eats, we need a group photo for LinkedIn. Please look like you're thriving.\nRina: The pizza is cold. The quarterly profit is not.",
+      "BREAKROOM_PARTY": "HR: Happy Global Talent Appreciation Day! Our H-1B sponsorship team has approved a cultural celebration.\nPlayer: What country celebrates this?\nDev: I asked my parents back home. They've never heard of it.\nRina: Neither has HR. They needed something for the diversity slide before earnings.\nDev: I said it sounded like a holiday. They said it sounded like a catering expense. We agreed to stop asking questions.\nHR: Before anyone eats, we need a group photo for the company careers page. Please look like you're thriving.\nRina: The pizza is cold. The quarterly profit is not.",
       "BREAKROOM_PHOTO": "HR: Perfect! Caption: Building belonging, one slice at a time.\nDev: Can we put the premium increase in the caption?\nHR: Let's keep the messaging positive.",
       "BREAKROOM_DECLINE": "Rina: Good call. They'll use the same photo for the next three quarters anyway.\nDev: Don't worry. I'll save you a napkin. That's the only thing they ordered enough of.",
       "CALL_SUBTITLES": "Lin Xue: Colonel, did the People's Liberation Army receive the files? ... Good. The chairman still thinks this is market research.\nLin Xue: No, his wife doesn't know. ... Understood. I'll stay in touch."
@@ -57,6 +57,15 @@
     },
     "rae": {
       "direction": "Original adult venue host, warm and dry, pragmatic underground musician, no celebrity likeness."
+    },
+    "daddy_stanky": {
+      "direction": "Original adult male New Jersey accent; gravelly, quick rhyming, conversational swagger and sudden sincere pauses; no imitation of a real voice."
+    },
+    "rc": {
+      "direction": "Original adult male voice; grounded, dry, technical, understated affection, natural American cadence."
+    },
+    "boon": {
+      "direction": "Original adult male voice; wiry, fast and exuberant, contagious laughter, playful interruptions, genuine warmth. No real-voice imitation."
     }
   },
   "lines": [
@@ -286,7 +295,7 @@
       "id": "synaxis.breakroom_party.06",
       "character": "hr",
       "language": "English",
-      "text": "Before anyone eats, we need a group photo for LinkedIn. Please look like you're thriving.",
+      "text": "Before anyone eats, we need a group photo for the company careers page. Please look like you're thriving.",
       "direction": "Natural workplace conversation, dry humor.",
       "source": {
         "constant": "BREAKROOM_PARTY",
@@ -1112,6 +1121,750 @@
         "character": "rae",
         "venue_job": "soundcheck_pass",
         "beat": "ending"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.talk.1",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Yo, three dead toes but I still walk the beat. Corporate suits got nothin' on me. I'll beat ya brain, put the bass in your street. Daddy Stanky, underground, never sold a seat.",
+      "direction": "Loose conversational swagger, spontaneous rhyme and comic timing.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "topic": 0,
+        "question": "Let's hear some bars."
+      }
+    },
+    {
+      "id": "street.daddy_stanky.talk.2",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Everybody thinks they know me, bro. Calm down, little predatah. I got jokes, I got bars, but I got a heart too. I'll show you my humanity.",
+      "direction": "Quiet, vulnerable and sincere; allow a beat of silence.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "topic": 1,
+        "question": "What's Humanity about?"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.talk.3",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "SHAWKTOOTH! Three dead toes, nobody knows. No cashy, still flashy. Smokey the cokey, hokey pokey. Man, I rhyme when I order a sandwich. That's a condition, bro.",
+      "direction": "Loose conversational swagger, spontaneous rhyme and comic timing.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "topic": 2,
+        "question": "Why do they call you Sharktooth?"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.talk.4",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Mother Mary, shit got scary. I was in a car I had no business bein' in. Swear I heard that pendant tell me to stay put. Then BANG, somebody sideswiped the whole thing. Coulda been luck, coulda been my head. I still wear her.",
+      "direction": "Loose conversational swagger, spontaneous rhyme and comic timing.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "topic": 3,
+        "question": "What's with the necklace?"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.talk.5",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Me and my neighbor had a disagreement. The shovel had a different opinion. Big talky, little walky. I ain't proud of every damn thing I done, bro.",
+      "direction": "Loose conversational swagger, spontaneous rhyme and comic timing.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "topic": 4,
+        "question": "You ever get in trouble?"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.talk.6",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Calm down, little predatah. I can't stand diddlas. But bein' loud don't make me a detective. Some things you gotta leave to people who know what they're doin'.",
+      "direction": "Loose conversational swagger, spontaneous rhyme and comic timing.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "topic": 5,
+        "question": "What about the neighborhood?"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.talk.7",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Bro, you ever actually read that book? I was sittin' there one night, cryin' my eyes out. The Bible is beautiful, man. People think I'm all jokes. There's beautiful shit in this world. I'll show you my humanity.",
+      "direction": "Quiet, vulnerable and sincere; allow a beat of silence.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "topic": 6,
+        "question": "You ever read the Bible?"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.talk.8",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Cokey Smokey, everybody knows me. Daddy Stanky, pockets lanky. I got a mixtape called Humanity and a whole city of people who think they're too good to listen. Their loss, bro.",
+      "direction": "Loose conversational swagger, spontaneous rhyme and comic timing.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "topic": 7,
+        "question": "How's life on the underground?"
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.fan.1",
+      "character": "night_regular",
+      "language": "English",
+      "text": "SHAWKTOOTH! Sorry. Daddy Stanky does that and everybody starts yelling. You won't hear him on a corporate playlist, but somebody always has his bootleg.",
+      "direction": "Underground music fan, animated and affectionate, natural conversational delivery.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_rumor": 0
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.fan.2",
+      "character": "night_regular",
+      "language": "English",
+      "text": "He rhymed through an entire livestream once. Even when he was arguing with his own chat. Ask him about the necklace, but don't expect the short version.",
+      "direction": "Underground music fan, animated and affectionate, natural conversational delivery.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_rumor": 1
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.fan.3",
+      "character": "night_regular",
+      "language": "English",
+      "text": "I used to think the guy was just a walking punchline. Then I heard Humanity. Dude can be surprisingly sincere. Keep a copy of that tape, the stream could disappear tomorrow.",
+      "direction": "Underground music fan, animated and affectionate, natural conversational delivery.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_rumor": 2
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.show.1",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Welcome to Sharktooth Sessions! No chat delay, no moderators, no subscription fee. You got a face, you got a voice. Make some noise!",
+      "direction": "Big live introduction; projected, comedic swagger.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 0
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.show.2",
+      "character": "night_regular",
+      "language": "English",
+      "text": "SHAWKTOOTH!",
+      "direction": "Excited crowd shout, brief and emphatic.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 1
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.show.3",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "No cashy, still flashy, suit man lookin' trashy. Three dead toes but I still got flows. They got a board of directors; I got a board with a busted speaker. I'll beat ya brain!",
+      "direction": "Rhythmic spoken freestyle, energetic, original bars.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 2
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.show.4",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Yo, somebody asked me about the pendant again. Mother Mary, shit got scary. I got a whole book of bad decisions and somehow I'm still here. What a fuckin' story, bro.",
+      "direction": "Comic storytelling; allow room for a laugh.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 3
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.show.5",
+      "character": "night_regular",
+      "language": "English",
+      "text": "Tell 'em, Stanky!",
+      "direction": "Warm audience response.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 4
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.show.6",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "For everybody who ever got laughed at, written off, or left outside. This one's called Humanity. There's still beautiful shit in this world. I'll show you my humanity.",
+      "direction": "Slow down, sincere, no punchline.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 5
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.show.7",
+      "character": "night_regular",
+      "language": "English",
+      "text": "Humanity! We love you, man!",
+      "direction": "Warm closing crowd response.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 6
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.fight.1",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Fight night, baby. The champ's got a twelve-million-dollar sponsorship and the challenger got a coupon for a sandwich. Who you got?",
+      "direction": "Playful sports pundit energy.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 0,
+        "stanky_set": "fight"
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.fight.2",
+      "character": "night_regular",
+      "language": "English",
+      "text": "Stanky, you picked the loser three fights in a row!",
+      "direction": "Affectionate heckle, smiling.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 1,
+        "stanky_set": "fight"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.fight.3",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Wrongy the gongy. My predictions are an independent art form, bro. Ain't nobody payin' me for accuracy.",
+      "direction": "Fast absurd rhyme.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 2,
+        "stanky_set": "fight"
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.fight.4",
+      "character": "night_regular",
+      "language": "English",
+      "text": "Play that stupid frog beat again!",
+      "direction": "Audience teasing; original fictional novelty tune reference.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 3,
+        "stanky_set": "fight"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.fight.5",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "You people got the worst taste in music. Except when you listen to me. Then you're fuckin' geniuses.",
+      "direction": "Mock outrage, amused.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 4,
+        "stanky_set": "fight"
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.fight.6",
+      "character": "night_regular",
+      "language": "English",
+      "text": "You good, man? You want some water?",
+      "direction": "Genuine concern, normal volume.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 5,
+        "stanky_set": "fight"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.fight.7",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Yeah, bro. Appreciate ya. That's my people right there. Roast me all night, still make sure I get home.",
+      "direction": "Warm, sincere.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 6,
+        "stanky_set": "fight"
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.family.1",
+      "character": "night_regular",
+      "language": "English",
+      "text": "Patron saint of beating a diddla!",
+      "direction": "Exaggerated affectionate nickname, not a call to action.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 0,
+        "stanky_set": "family"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.family.2",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Calm down, little predatah! Tonight the only thing gettin' beat is your ego in a rap battle.",
+      "direction": "Comedic challenge.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 1,
+        "stanky_set": "family"
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.family.3",
+      "character": "night_regular",
+      "language": "English",
+      "text": "Three dead toes!",
+      "direction": "Playful familiar heckle.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 2,
+        "stanky_set": "family"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.family.4",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Nobody knows! You motherfuckers know my rhymes better than I do. Might as well put you on the payroll. There ain't a payroll, by the way.",
+      "direction": "Quick rhyming banter.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 3,
+        "stanky_set": "family"
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.family.5",
+      "character": "night_regular",
+      "language": "English",
+      "text": "You know we love you, Stanky.",
+      "direction": "Sincere, no sarcasm.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 4,
+        "stanky_set": "family"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.family.6",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "I know. Sometimes I don't get it. But I know. No more jokes for a second. Thank you for showin' up.",
+      "direction": "Brief vulnerable pause.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 5,
+        "stanky_set": "family"
+      }
+    },
+    {
+      "id": "street.night_regular.stanky.family.7",
+      "character": "night_regular",
+      "language": "English",
+      "text": "STANKY! STANKY!",
+      "direction": "Joyful crowd chant.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "night_regular",
+        "stanky_show": 6,
+        "stanky_set": "family"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.family.8",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "I'll show you my humanity. Now quit lookin' at me like that. I'm not cryin', you're cryin'.",
+      "direction": "Tender, then playful.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 7,
+        "stanky_set": "family"
+      }
+    },
+    {
+      "id": "street.rc.stanky.trio.1",
+      "character": "rc",
+      "language": "English",
+      "text": "Stream's up. Local recording's running. If the megacorps take the feed down, I've got three copies.",
+      "direction": "Deadpan netrunner, casual and assured.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "rc",
+        "stanky_show": 0,
+        "stanky_set": "trio"
+      }
+    },
+    {
+      "id": "street.boon.stanky.trio.2",
+      "character": "boon",
+      "language": "English",
+      "text": "Yo, five bucks and I'll do a backflip! No refunds if I eat pavement!",
+      "direction": "Very high energy, skinny adult male, rapid-fire delivery.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "boon",
+        "stanky_show": 1,
+        "stanky_set": "trio"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.trio.3",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Flippy the dippy! Boon, you motherfucker, you can't even stand still for the introduction!",
+      "direction": "Affectionate spontaneous rhyme.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 2,
+        "stanky_set": "trio"
+      }
+    },
+    {
+      "id": "street.rc.stanky.trio.4",
+      "character": "rc",
+      "language": "English",
+      "text": "I'm not debugging your spine.",
+      "direction": "Dry delivery, slight smile.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "rc",
+        "stanky_show": 3,
+        "stanky_set": "trio"
+      }
+    },
+    {
+      "id": "street.boon.stanky.trio.5",
+      "character": "boon",
+      "language": "English",
+      "text": "That's what you said last time! Stanky, tell 'em about the shark!",
+      "direction": "Infectious laughter, interrupts with enthusiasm.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "boon",
+        "stanky_show": 4,
+        "stanky_set": "trio"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.trio.6",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "SHAWKTOOTH! My boy RC got servers in his closet. Boon got springs in his shoes. What the fuck do I got? Three dead toes!",
+      "direction": "Big comedic timing.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 5,
+        "stanky_set": "trio"
+      }
+    },
+    {
+      "id": "street.rc.stanky.trio.7",
+      "character": "rc",
+      "language": "English",
+      "text": "A room full of people who showed up for you. That's not nothing.",
+      "direction": "Matter-of-fact warmth.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "rc",
+        "stanky_show": 6,
+        "stanky_set": "trio"
+      }
+    },
+    {
+      "id": "street.boon.stanky.trio.8",
+      "character": "boon",
+      "language": "English",
+      "text": "Hell yeah, brother. We ain't goin' nowhere.",
+      "direction": "High energy softens to genuine loyalty.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "boon",
+        "stanky_show": 7,
+        "stanky_set": "trio"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.trio.9",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "That's my crew, bro. No fancy label, no algorithm. Just my people. I'll show you my humanity.",
+      "direction": "Quiet heartfelt delivery.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 8,
+        "stanky_set": "trio"
+      }
+    },
+    {
+      "id": "street.rc.stanky.offclock.1",
+      "character": "rc",
+      "language": "English",
+      "text": "Synaxis badge? They let you go? Yeah. Seen that look before. Don't let a company convince you your entire life was a performance review.",
+      "direction": "Quiet recognition; no self-pity.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "rc",
+        "stanky_show": 0,
+        "stanky_set": "offclock"
+      }
+    },
+    {
+      "id": "street.boon.stanky.offclock.2",
+      "character": "boon",
+      "language": "English",
+      "text": "Bro, you are OFF THE CLOCK. For the first time today nobody's measuring how fast you walk to the bathroom.",
+      "direction": "Exuberant but kind.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "boon",
+        "stanky_show": 1,
+        "stanky_set": "offclock"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.offclock.3",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "They got a spreadsheet for your ass but not a chair for your soul. Sit with us a minute, bro.",
+      "direction": "Rhythmic, inviting.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 2,
+        "stanky_set": "offclock"
+      }
+    },
+    {
+      "id": "street.rc.stanky.offclock.4",
+      "character": "rc",
+      "language": "English",
+      "text": "We run our own little stream here. No corporate account, no sponsors. If something breaks, I fix it. If Stanky breaks it, I fix it twice.",
+      "direction": "Understated humor.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "rc",
+        "stanky_show": 3,
+        "stanky_set": "offclock"
+      }
+    },
+    {
+      "id": "street.boon.stanky.offclock.5",
+      "character": "boon",
+      "language": "English",
+      "text": "And I provide premium entertainment. Five bucks. Backflip. You know the deal.",
+      "direction": "Rapid playful pitch.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "boon",
+        "stanky_show": 4,
+        "stanky_set": "offclock"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.offclock.6",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Nah, leave the kid alone, Boon. Listen. You ain't your job. You got the whole fuckin' city out there. Find your people.",
+      "direction": "Warm, grounded emphasis.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 5,
+        "stanky_set": "offclock"
+      }
+    },
+    {
+      "id": "street.rc.stanky.offclock.7",
+      "character": "rc",
+      "language": "English",
+      "text": "Come back when you feel like it. You don't owe us a delivery, a review, or a subscription.",
+      "direction": "Simple invitation.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "rc",
+        "stanky_show": 6,
+        "stanky_set": "offclock"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.offclock.8",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Welcome to the afterhours, baby.",
+      "direction": "Quiet smile.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 7,
+        "stanky_set": "offclock"
+      }
+    },
+    {
+      "id": "street.rc.stanky.archive.1",
+      "character": "rc",
+      "language": "English",
+      "text": "Good to see you again. Got the old recordings backed up. Turns out the internet's not forever if the people who own the servers decide otherwise.",
+      "direction": "Technical but personal.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "rc",
+        "stanky_show": 0,
+        "stanky_set": "archive"
+      }
+    },
+    {
+      "id": "street.boon.stanky.archive.2",
+      "character": "boon",
+      "language": "English",
+      "text": "You saved the clip where I landed the flip, right? Not the one where I fell into the trash can?",
+      "direction": "Excited concern.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "boon",
+        "stanky_show": 1,
+        "stanky_set": "archive"
+      }
+    },
+    {
+      "id": "street.rc.stanky.archive.3",
+      "character": "rc",
+      "language": "English",
+      "text": "Both. Archival integrity.",
+      "direction": "Perfectly dry.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "rc",
+        "stanky_show": 2,
+        "stanky_set": "archive"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.archive.4",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "You motherfuckers make me laugh. I thought nobody would remember half this shit. Look at us now.",
+      "direction": "Laugh fades into sincerity.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 3,
+        "stanky_set": "archive"
+      }
+    },
+    {
+      "id": "street.boon.stanky.archive.5",
+      "character": "boon",
+      "language": "English",
+      "text": "We remember, bro. All of it. Even the stuff you wish we'd forget.",
+      "direction": "Affectionate teasing.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "boon",
+        "stanky_show": 4,
+        "stanky_set": "archive"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.archive.6",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "Keep the good with the bad. That's a whole human being, ain't it? Not just the highlights. That's Humanity.",
+      "direction": "Reflective.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 5,
+        "stanky_set": "archive"
+      }
+    },
+    {
+      "id": "street.rc.stanky.archive.7",
+      "character": "rc",
+      "language": "English",
+      "text": "The archive stays with us. Nobody gets to erase it for a quarterly target.",
+      "direction": "Steady conviction.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "rc",
+        "stanky_show": 6,
+        "stanky_set": "archive"
+      }
+    },
+    {
+      "id": "street.daddy_stanky.stanky.archive.8",
+      "character": "daddy_stanky",
+      "language": "English",
+      "text": "And you, new friend? Go make some memories of your own. We'll be here.",
+      "direction": "Warm farewell.",
+      "source": {
+        "catalog": "street_satire",
+        "character": "daddy_stanky",
+        "stanky_show": 7,
+        "stanky_set": "archive"
       }
     }
   ]

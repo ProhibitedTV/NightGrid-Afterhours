@@ -15,6 +15,7 @@ var _staff_exit_open:=false
 var _lobby_light: OmniLight3D
 var _lobby_active := false
 var _prologue_active := false
+const CreatorCast = preload("res://scripts/synaxis_creator_cast.gd")
 const Staff = preload("res://scripts/synaxis_staff.gd")
 const Interviews = preload("res://scripts/synaxis_interviews.gd")
 const Cast = preload("res://scripts/synaxis_cast.gd")
@@ -30,6 +31,9 @@ const FounderParking=preload("res://scripts/synaxis_founder_parking.gd")
 const Radar = preload("res://scripts/hud_radar.gd")
 const Arrival = preload("res://scripts/synaxis_arrival.gd")
 const Restrooms = preload("res://scripts/synaxis_restrooms.gd")
+const Architecture = preload("res://scripts/synaxis_architecture.gd")
+const LIFT_DIRECTION_SIGN = preload("res://assets/models/nightgrid/synaxis_architecture/lift_direction_sign.glb")
+const GROUND_ENVELOPE = preload("res://scenes/synaxis/ground_envelope.tscn")
 const Workfloor = preload("res://scripts/synaxis_workfloor.gd")
 const ExecutiveFloor = preload("res://scripts/synaxis_executive_floor.gd")
 const Basement = preload("res://scripts/synaxis_basement.gd")
@@ -43,7 +47,8 @@ var _lift_audio:AudioStreamPlayer3D
 const LiftTransition=preload("res://scripts/synaxis_lift_transition.gd")
 const LiftFrontage=preload("res://scripts/synaxis_lift_frontage.gd")
 const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
-const Campus=preload("res://scripts/synaxis_campus_layout.gd")
+const BreakroomArt = preload("res://scripts/synaxis_breakroom.gd")
+const Equipment = preload("res://scripts/synaxis_equipment.gd")
 var _lift_transition:CanvasLayer
 var _lift_target:=0
 var _restrooms: Node3D
@@ -66,7 +71,7 @@ var _assistant: Node3D
 var _ceo: Node3D
 var _hr: Node3D
 const START = Vector3(0,1.15,4.9)
-const BREAKROOM_POINT = Vector3(-4.2,1.15,6.85)+Campus.PARTY_OFFSET
+const BREAKROOM_POINT = Vector3(-4.2,1.15,6.85)
 var _breakroom_seen := false
 const POINTS = {-2:CUBICLE_POINT,-1:Vector3(-5,1.15-Workfloor.FLOOR_HEIGHT,4),0:Vector3(-5,1.15-Workfloor.FLOOR_HEIGHT,4),2:ExecutiveFloor.CEO_GOAL+Vector3.UP*ExecutiveFloor.BASE,4:ExecutiveFloor.HR_GOAL+Vector3.UP*ExecutiveFloor.BASE,5:Vector3(5,1.15,5),6:Vector3(5,1.15,5),7:CUBICLE_POINT,8:Vector3(0,1.15,-12.32)}
 const TITLES = {-2:"CORPORATE IP SECURITY / COLLECT THE FOLDER",-1:"B1 IT DEPARTMENT / DROP OFF THE FOLDER",0:"B1 IT DESK / REVIEW THE ALERT",2:"EXECUTIVE OFFICE / ATTEND BRIEFING",4:"PEOPLE EXPERIENCE / EXIT INTERVIEW",5:"RECEPTION / COLLECT FINAL NOTICE",6:"RECEPTION / RETURN LAPTOP AND BADGE",7:"DESK 04 / COLLECT PERSONAL BELONGINGS",8:"EXIT / LEAVE SYNAXIS"}
@@ -76,23 +81,32 @@ var _mat: Dictionary = {}
 func _ready() -> void:
 	var floor_mat := _material("floor",Color("b4ada1"))
 	_configure_stone(floor_mat)
-	var wall := _material("wall",Color("d8d4c9"))
+	var wall := Architecture.surface("Drywall")
 	var desk := _material("desk",Color("242e36"))
 	var accent := _material("accent",Color("b9cbd0"))
 	var screen := _material("screen",Color("508f8d"),true)
-	_solid("Floor",Vector3(0,-.15,0),Vector3(17,.3,20),floor_mat)
-	_solid("Ceiling",Vector3(0,3.5,0),Vector3(17,.3,20),_material("ceiling",Color("d4d1c7")))
+	var envelope := GROUND_ENVELOPE.instantiate()
+	var practicals := envelope.get_node("Shell/Practicals") as MeshInstance3D
+	var diffuser := envelope.get_node("ReceptionLuminaire/Diffuser") as MeshInstance3D
+	# Keep the visible lamp face within the existing bloom range. The editor's
+	# higher source radiance has already been integrated into the indirect atlas.
+	var lens := practicals.material_override.duplicate() as StandardMaterial3D
+	lens.emission_energy_multiplier = 1.6
+	practicals.material_override = lens
+	diffuser.material_override = lens
+	add_child(envelope)
+	_collision("Floor",Vector3(0,-.15,0),Vector3(17,.3,20))
+	_collision("Ceiling",Vector3(0,3.5,0),Vector3(17,.3,20))
 	for side in [-1.0,1.0]:
-		_solid("FrontWall",Vector3(side*4.9,1.75,-10),Vector3(7.2,3.5,.25),wall)
-	_solid("EntranceHeader",Vector3(0,3.15,-10),Vector3(2.6,.7,.25),wall)
+		_collision("FrontWall",Vector3(side*4.9,1.75,-10),Vector3(7.2,3.5,.25))
+	_collision("EntranceHeader",Vector3(0,3.15,-10),Vector3(2.6,.7,.25))
 	# Street vestibule is public; a full-width security barrier separates it from the offices.
 	for side in [-1.0,1.0]:
-		_solid("SecurityFlank",Vector3(side*4.9,1.75,-7.65),Vector3(7.2,3.5,.24),wall)
+		_collision("SecurityFlank",Vector3(side*4.9,1.75,-7.65),Vector3(7.2,3.5,.24))
 	_solid("SecurityGate",Vector3(0,1.4,-7.65),Vector3(2.6,2.8,.25),_material("security",Color("293842")))
-	_solid("SecurityHeader",Vector3(0,3.15,-7.65),Vector3(2.6,.7,.25),wall)
-	_sign("RESTRICTED / BADGE ACCESS",Vector3(0,2.96,-7.80),.004).rotation.y=PI
-	Brand.wall_logo(self,"EntranceBrand",Vector3(0,3.12,-10.17),PI,2.15)
-	_sign("PUBLIC LOBBY",Vector3(0,2.65,-10.17),.0045).rotation.y = PI
+	_collision("SecurityHeader",Vector3(0,3.15,-7.65),Vector3(2.6,.7,.25))
+	_plaque("BADGE ACCESS",Vector3(0,3.02,-7.793),PI,Vector2(1.40,.25))
+	Architecture.brand_wall(self,"EntranceBrand",Vector3(0,2.94,-10.12),.62)
 	# Fixed upper-floor shell, not a second generic building intersecting the office.
 	_solid("TowerCore",Vector3(0,32.85,0),Vector3(17,29.2,20),_material("glass",Color("354c60")))
 	_build_workfloor_shell(wall,floor_mat)
@@ -105,29 +119,23 @@ func _ready() -> void:
 	_visual("Crown",Vector3(0,50.8,0),Vector3(17.5,.75,20.5),desk)
 	Brand.wall_logo(self,"TowerBrandFront",Vector3(0,48.2,-10.24),PI,11.8)
 	Brand.wall_logo(self,"TowerBrandRear",Vector3(0,48.2,10.24),0.0,11.8)
-	_solid("SouthWall",Vector3(0,1.75,10),Vector3(17,3.5,.25),wall)
-	_solid("WestWallNorth",Vector3(-8.5,1.75,-3.25),Vector3(.25,3.5,13.5),wall)
-	_solid("WestWallSouth",Vector3(-8.5,1.75,7.75),Vector3(.25,3.5,4.5),wall)
-	_solid("StaffExitHeader",Vector3(-8.5,3.05,4.5),Vector3(.25,.90,2.0),wall)
+	_collision("SouthWall",Vector3(0,1.75,10),Vector3(17,3.5,.25))
+	_collision("WestWallNorth",Vector3(-8.5,1.75,-3.25),Vector3(.25,3.5,13.5))
+	_collision("WestWallSouth",Vector3(-8.5,1.75,7.75),Vector3(.25,3.5,4.5))
+	_collision("StaffExitHeader",Vector3(-8.5,3.05,4.5),Vector3(.25,.90,2.0))
 	_solid("StaffExitDoor",Vector3(-8.5,1.30,4.5),Vector3(.16,2.60,2.0),desk)
 	_visual("StaffExitFrameNorth",Vector3(-8.5,1.30,3.48),Vector3(.29,2.60,.10),accent)
 	_visual("StaffExitFrameSouth",Vector3(-8.5,1.30,5.52),Vector3(.29,2.60,.10),accent)
-	_sign("STAFF EXIT / PARKING",Vector3(-8.33,2.85,4.5),.004).rotation.y=PI/2
-	_sign("STAFF BADGE ACCESS",Vector3(-8.67,2.85,4.5),.004).rotation.y=-PI/2
+	_plaque("STAFF EXIT / PARKING",Vector3(-8.357,2.85,4.5),PI/2,Vector2(1.72,.24))
+	_plaque("STAFF ACCESS",Vector3(-8.643,2.85,4.5),-PI/2,Vector2(1.25,.24))
 	_visual("StaffExitReader",Vector3(-8.66,1.18,3.25),Vector3(.065,.18,.12),screen)
-	_solid("EastWallNorth",Vector3(8.5,1.75,-3.325),Vector3(.25,3.5,13.35),wall)
-	_solid("EastWallSouth",Vector3(8.5,1.75,7.825),Vector3(.25,3.5,4.35),wall)
-	_solid("CampusEntryHeader",Vector3(8.5,3.025,4.50),Vector3(.25,.95,2.30),wall)
-	for z in [3.35,5.65]:
-		_visual("CampusEntryJamb",Vector3(8.5,1.275,z),Vector3(.34,2.55,.09),accent)
-	_visual("CampusEntryThreshold",Vector3(8.5,.012,4.5),Vector3(.42,.015,2.30),accent)
-	_build_campus_podium(wall,floor_mat,desk,accent)
+	_collision("EastWall",Vector3(8.5,1.75,0),Vector3(.25,3.5,20))
 	# Leave a physical turning vestibule behind the security gate.
 	var partition_length: float=Arrival.PARTITION_FAR_Z-Arrival.PARTITION_NEAR_Z
-	_solid("ExecutivePartition",Vector3(0,1.5,Arrival.PARTITION_NEAR_Z+partition_length*.5),Vector3(.18,3.0,partition_length),wall)
-	_build_lobby(desk,accent,screen)
+	_collision("ExecutivePartition",Vector3(0,1.5,Arrival.PARTITION_NEAR_Z+partition_length*.5),Vector3(.18,3.0,partition_length))
+	_build_lobby(accent)
 	_build_office_details(desk,accent,screen)
-	_build_breakroom(desk,accent)
+	_build_breakroom()
 	_build_ground_wayfinding(wall,accent)
 	_build_corporate_relics(desk,accent,screen)
 	_restrooms=Restrooms.new()
@@ -154,11 +162,11 @@ func _ready() -> void:
 	_build_exit_props(desk,accent,screen)
 	_visual("ExitBox",Vector3(5,1.25,6.5),Vector3(.42,.34,.4),_material("cardboard",Color("a88a63")))
 	# Local pools of light instead of four overlapping omnidirectional washes.
-	var diffuser:=_material("light",Color("e9e3d4"),true)
-	diffuser.emission_energy_multiplier=.24
 	for z in [-7.5,-2.5,2.5,7.5]:
 		for x in [-3.7,3.7]:
-			_visual("CeilingStrip",Vector3(x,3.28,z),Vector3(3.2,.035,.28),diffuser)
+			if x > 0 and z > 5:
+				_build_reception_light(Vector3(x,3.294,z))
+				continue
 			var light:=SpotLight3D.new()
 			light.name="OfficeDownlight"
 			light.position=Vector3(x,3.14,z)
@@ -168,17 +176,23 @@ func _ready() -> void:
 			light.spot_attenuation=1.1
 			light.light_color=Color("fff0da")
 			light.light_energy=.85
+			light.light_bake_mode=Light3D.BAKE_DISABLED
 			# Bound shadow passes to four, irrespective of decorative fixtures.
 			light.shadow_enabled=(x<0.0)==(z<0.0)
 			add_child(light)
-	Brand.wall_logo(self,"ReceptionBrand",Vector3(5.2,2.78,9.81),PI,3.65)
+	Architecture.brand_wall(self,"ReceptionBrand",Vector3(5.2,2.40,9.825))
+	Architecture.nameplate(self,"VisitorDirectory","VISITOR ACCESS\nBADGE CHECK   /   RECEPTION",Vector3(-2.61,2.18,-9.85),0.0,Vector2(1.92,.43))
 	Brand.wall_logo(self,"ExecutiveMark",Vector3(8.30,2.75,-5.9),-PI/2,.72,false,true)
 	Brand.wall_logo(self,"ExitCartonMark",Vector3(5,1.25,6.285),PI,.22)
 	_plaque("THINK OUTSIDE THE BOX\nBOX SOLD SEPARATELY",Vector3(-8.31,2.58,2.25),PI/2,Vector2(1.45,.38))
 	_plaque("PEOPLE EXPERIENCE",Vector3(-8.31,2.94,-5.0),PI/2,Vector2(1.7,.24))
 	_plaque("EXECUTIVE AFFAIRS",Vector3(8.31,2.94,-4.9),-PI/2,Vector2(1.7,.24))
-	_plaque("RECEPTION / EXIT PROCESSING",Vector3(5.2,2.34,9.81),PI,Vector2(2.40,.26))
-	_plaque("EMPLOYEE SERVICES",Vector3(8.31,2.98,4.50),-PI/2,Vector2(2.18,.30))
+	_plaque("RECEPTION / EXIT PROCESSING",Vector3(5.2,2.05,9.81),PI,Vector2(2.40,.26))
+	_plaque("ELEVATORS / B1 IT + OFFICES",Vector3(8.31,2.64,4.25),-PI/2,Vector2(2.3,.30))
+	var overhead := Architecture.assembly(self,"LobbyLiftDirection",LIFT_DIRECTION_SIGN,Vector3(2.15,2.86,3.66),PI)
+	Architecture.inscription(overhead,"←  RECEPTION      LIFTS  →",Vector3(0,0,.068),Vector2(2.22,.155))
+	Architecture.inscription(overhead,"←  STAFF EXIT      SECURITY  ↑",Vector3(0,0,-.068),Vector2(2.22,.155)).rotation.y=PI
+	_plaque("STAFF EXIT",Vector3(-8.34,2.89,4.50),PI/2,Vector2(1.21,.23))
 	var canvas := CanvasLayer.new()
 	_intro_canvas = canvas
 	canvas.layer = 5
@@ -322,7 +336,7 @@ func _build_workfloor_shell(wall: Material,floor_mat: Material) -> void:
 	lift.up_label="UP / OFFICES"
 	lift.down_label="DOWN / B1 IT"
 	add_child(lift)
-	var utility:=_material("basement_concrete",Color("637078"))
+	var utility := Architecture.surface("Concrete")
 	_solid("BasementSlab",Vector3(0,-Workfloor.FLOOR_HEIGHT-.15,0),Vector3(17,.3,20),utility)
 	for side in [-1.0,1.0]:
 		_solid("BasementSide",Vector3(side*8.5,-Workfloor.FLOOR_HEIGHT+1.675,0),Vector3(.25,3.35,20),utility)
@@ -362,12 +376,23 @@ func _select_floor(level: int) -> void:
 	for child in get_children():
 		if child is Light3D:
 			child.visible=_prologue_active and _active_floor==0
+	# Opaque slabs and lift transitions separate these contents visually.
+	# Visibility does not disable the existing collision or room anchors.
 	for i in _workfloors.size():
-		_workfloors[i].call("set_occupied",_prologue_active and _active_floor==i+1)
+		var occupied := _prologue_active and _active_floor == i + 1
+		_workfloors[i].visible = occupied
+		_workfloors[i].call("set_occupied", occupied)
 	if is_instance_valid(_executive_floor):
-		_executive_floor.call("set_occupied",_prologue_active and _active_floor==ExecutiveFloor.FLOOR)
+		var occupied := _prologue_active and _active_floor == ExecutiveFloor.FLOOR
+		_executive_floor.visible = occupied
+		_executive_floor.call("set_occupied", occupied)
 	if is_instance_valid(_basement):
-		_basement.call("set_occupied",_prologue_active and _active_floor==Basement.FLOOR)
+		var occupied := _prologue_active and _active_floor == Basement.FLOOR
+		_basement.visible = occupied
+		_basement.call("set_occupied", occupied)
+	var breakroom := get_node_or_null("BreakroomArt") as Node3D
+	if breakroom != null:
+		breakroom.visible = _active_floor == 0
 	for id in _staff:
 		var actor:Node3D=_staff[id]
 		var occupied:bool=_prologue_active and _active_floor==staff_floor(id)
@@ -434,7 +459,7 @@ func lift_active() -> bool:
 func tick_lift(delta:float,player:CharacterBody3D) -> bool:
 	if not lift_active():
 		return false
-	_lift_transition.call("advance",delta)
+	var doors_opening:bool=_lift_transition.call("advance",delta)
 	var moved:=false
 	if _lift_transition.call("transfer_ready"):
 		_select_floor(_lift_target)
@@ -442,14 +467,53 @@ func tick_lift(delta:float,player:CharacterBody3D) -> bool:
 		player.velocity=Vector3.ZERO
 		_lift_transition.set("transferred",true)
 		moved=true
-		if is_instance_valid(_lift_audio):
-			_lift_audio.position.y=_active_floor*Workfloor.FLOOR_HEIGHT+1.2
-			_lift_audio.play()
+	if doors_opening and is_instance_valid(_lift_audio):
+		_lift_audio.position.y=_active_floor*Workfloor.FLOOR_HEIGHT+1.2
+		_lift_audio.play()
 	if _lift_transition.call("complete"):
 		_lift_transition.call("reset")
 		player.set("input_blocked",false)
 		_intro_canvas.show()
 	return moved
+
+# Acoustic zones share the physical campus coordinates. Parking and the
+# executive terrace are outdoors; an elevator ride is enclosed even while
+# its staged transfer changes floors.
+static func acoustic_zone(local:Vector3,level:int,parking_open:bool,in_lift:bool) -> String:
+	if not local.is_finite():
+		return ""
+	if in_lift:
+		return "SYNAXIS_LIFT"
+	var relative_y:=local.y-level*Workfloor.FLOOR_HEIGHT
+	if relative_y<-.3 or relative_y>3.35:
+		return ""
+	if level==0:
+		if absf(local.x)<=8.5 and local.z>=-10.0 and local.z< -7.65:
+			return "SYNAXIS_LOBBY"
+		var washroom:=local-Restrooms.OFFSET
+		if absf(washroom.x)<2.35 and washroom.z>6.25 and washroom.z<9.76:
+			return "SYNAXIS_FACILITIES"
+		if GroundLayout.in_breakroom(local):
+			return "SYNAXIS_FACILITIES"
+		if absf(local.x)<=8.5 and local.z>=-7.65 and local.z<=10.0:
+			return "SYNAXIS_OFFICE"
+		if parking_open and within_chapter_bounds(local,0,true,false):
+			return "SYNAXIS_PARKING"
+		return ""
+	if level==ExecutiveFloor.FLOOR and local.x>8.5 and within_chapter_bounds(local,level,false,false):
+		return "SYNAXIS_PARKING"
+	if not (absf(local.x)<=8.5 and absf(local.z)<=10.0):
+		return ""
+	if level==Basement.FLOOR:
+		return "SYNAXIS_BASEMENT"
+	if level==ExecutiveFloor.FLOOR:
+		return "SYNAXIS_EXECUTIVE"
+	if level>=1 and level<=Workfloor.FLOOR_COUNT:
+		return "SYNAXIS_CARPET" if absf(local.x)<=8.275 and absf(local.z)<=9.825 else "SYNAXIS_OFFICE"
+	return ""
+
+func acoustic_room(at:Vector3) -> String:
+	return acoustic_zone(to_local(at),_active_floor,_staff_exit_open,lift_active())
 
 func recovery_floor() -> float:
 	return global_position.y+_active_floor*Workfloor.FLOOR_HEIGHT-2.0
@@ -467,8 +531,6 @@ static func within_chapter_bounds(local:Vector3,level:int,parking_open:bool,exit
 		return false
 	if level==0:
 		if absf(local.x)<=8.6 and local.z>=-7.8 and local.z<=10.1:
-			return true
-		if Campus.contains(local):
 			return true
 		# The only ground-floor street exit is the completed offboarding route.
 		if exit_unlocked and absf(local.x)<=1.6 and local.z>=-14.2 and local.z<=-7.6:
@@ -495,11 +557,9 @@ func needs_recovery(at:Vector3) -> bool:
 func recovery_position() -> Vector3:
 	return to_global(CUBICLE_POINT if _active_floor==0 else Vector3(0,_active_floor*Workfloor.FLOOR_HEIGHT+1.15,Workfloor.LIFT.y))
 
-func _build_lobby(desk: Material,accent: Material,screen: Material) -> void:
-	_solid("VisitorKiosk",Vector3(-2.8,.61,-8.65),Vector3(.62,1.22,.44),desk)
-	_visual("VisitorDisplay",Vector3(-2.8,1.05,-8.9),Vector3(.48,.33,.04),screen)
-	_sign("VISITOR SERVICES\nALL APPOINTMENTS REQUIRE APPROVAL",Vector3(-6.45,1.8,-7.80),.004).rotation.y=PI
-	_sign("SECURITY NOTICE\nEMPLOYEE ACCESS MAY EXPIRE WITHOUT NOTICE",Vector3(6.45,1.8,-7.80),.004).rotation.y=PI
+func _build_lobby(accent: Material) -> void:
+	_collision("VisitorKiosk", Vector3(-2.8,.61,-8.65), Vector3(.62,1.22,.44))
+	Equipment.place(self, Equipment.KIOSK, "VisitorKioskArt", Vector3(-2.8,0,-8.65))
 	for x in [-1.55,1.55]:
 		_solid("CardReaderPedestal",Vector3(x,.55,-8.1),Vector3(.19,1.1,.19),accent)
 		_visual("BadgeReader",Vector3(x,1.14,-8.1),Vector3(.23,.10,.25),_material("denied",Color("be5155"),true))
@@ -512,6 +572,37 @@ func _build_lobby(desk: Material,accent: Material,screen: Material) -> void:
 	_lobby_light.shadow_enabled=false
 	add_child(_lobby_light)
 
+func _build_reception_light(at: Vector3) -> void:
+	var light: Light3D
+	if "--experimental-reception-area-light" in OS.get_cmdline_user_args() and RenderingServer.get_current_rendering_method() == "forward_plus":
+		var area := AreaLight3D.new()
+		area.name = "ReceptionAreaLight"
+		area.area_size = Vector2(3.16,.218)
+		area.area_attenuation = 2.0
+		area.area_range = 6.0
+		area.light_energy = 1.8
+		area.light_size = .33
+		light = area
+	else:
+		var spot := SpotLight3D.new()
+		spot.name = "ReceptionSpot"
+		spot.spot_range = 7.0
+		spot.spot_angle = 58.0
+		spot.spot_attenuation = 1.1
+		spot.light_energy = 1.35
+		light = spot
+	light.position = at - Vector3(0,.154,0)
+	light.rotation.x = -PI/2
+	if light is SpotLight3D:
+		# Feed the reception worktop from the desk end of the linear lens.
+		# The existing shadow pass also reaches Nina and the stone behind her.
+		light.position.x += 1.04
+		light.basis = Basis.looking_at(Vector3(6.15, 1.25, 8.30) - light.position)
+	light.light_color = Color("fff0da")
+	light.light_bake_mode = Light3D.BAKE_DISABLED
+	light.shadow_enabled = true
+	add_child(light)
+
 func _build_office_details(desk: Material,accent: Material,screen: Material) -> void:
 	# Ground floor former IT alcove is now a records and compliance station.
 	for x in [-7.55,-6.7]:
@@ -519,9 +610,6 @@ func _build_office_details(desk: Material,accent: Material,screen: Material) -> 
 		for row in range(4):
 			_visual("FileDrawer",Vector3(x,.35+row*.50,1.14),Vector3(.63,.43,.035),accent)
 			_visual("FileHandle",Vector3(x,.40+row*.50,1.17),Vector3(.21,.035,.025),desk)
-	_sign("RECORDS / COMPLIANCE\nIT SUPPORT HAS MOVED TO B1",Vector3(-5.55,1.65,2.54),.0018)
-	_sign("EMPLOYEE RETENTION\n100% OF DEPARTURES ARE SUCCESSFUL",Vector3(-8.32,2.36,-3),.005).rotation.y=PI/2
-	_sign("EARNINGS / RECORD QUARTER\nWORKFORCE / OPTIMIZED",Vector3(8.32,2.4,-3.6),.005).rotation.y=-PI/2
 	for x in [-6.4,6.4]:
 		_visual("DeskNamePlate",Vector3(x,1.13,-5.05),Vector3(.47,.13,.08),accent)
 	var carpet:=_material("carpet",Color.WHITE)
@@ -530,61 +618,6 @@ func _build_office_details(desk: Material,accent: Material,screen: Material) -> 
 	carpet.uv1_scale=Vector3(2,2,2)
 	carpet.roughness=.96
 	_visual("ExecutiveCarpet",Vector3(5,.012,-3.3),Vector3(5,.015,3.1),carpet)
-
-func _build_campus_podium(wall:Material,floor_mat:Material,desk:Material,accent:Material) -> void:
-	var region:Rect2=Campus.PODIUM
-	var center:=region.get_center()
-	_solid("CampusFloor",Vector3(center.x,-.15,center.y),Vector3(region.size.x,.30,region.size.y),floor_mat)
-	_solid("CampusRoof",Vector3(center.x,3.50,center.y),Vector3(region.size.x,.30,region.size.y),wall)
-	for i in Campus.WALL_EDGES.size():
-		var edge:Array=Campus.WALL_EDGES[i]
-		var mid:Vector2=(edge[0]+edge[1])*.5
-		var span:Vector2=(edge[1]-edge[0]).abs()
-		_solid("CampusWall"+str(i),Vector3(mid.x,1.675,mid.y),Vector3(maxf(span.x,.16),3.35,maxf(span.y,.16)),wall)
-	for entry in [Vector3(12,2.925,3.25),Vector3(23,2.925,3.25),Vector3(11,2.925,6.25),Vector3(22,2.925,6.25)]:
-		_solid("CampusRoomHeader",entry,Vector3(2.0,.85,.16),wall)
-	_solid("CampusBreakroomHeader",Vector3(17,2.925,20.5),Vector3(.16,.85,2.0),wall)
-	_plaque("CONFERENCE",Vector3(12,2.88,3.36),0,Vector2(1.8,.30))
-	_plaque("TRAINING",Vector3(23,2.88,3.36),0,Vector2(1.8,.30))
-	_plaque("FACILITIES",Vector3(11,2.88,6.14),PI,Vector2(1.8,.30))
-	_plaque("EMPLOYEE LOUNGE",Vector3(22,2.88,6.14),PI,Vector2(1.8,.30))
-	_plaque("BREAKROOM",Vector3(16.89,2.88,20.5),-PI/2,Vector2(1.8,.30))
-	_plaque("MAIN OFFICE / ELEVATORS",Vector3(8.65,2.98,4.50),PI/2,Vector2(2.18,.30))
-	_plaque("← ELEVATORS / MAIN OFFICE",Vector3(17.0-.105,2.30,15.6),-PI/2,Vector2(2.4,.32))
-	_plaque("← MAIN OFFICE",Vector3(19.8,2.30,3.36),0,Vector2(1.9,.32))
-	_plaque("← BREAKROOM",Vector3(14.0+.105,2.30,17.0),PI/2,Vector2(1.8,.32))
-	# Furnished destinations rather than an empty enlarged shell.
-	for at in [Vector3(13.5,0,-1.3),Vector3(24.0,0,-1.3)]:
-		_solid("CampusMeetingTable",at+Vector3.UP*.47,Vector3(4.2,.94,1.5),desk)
-		_visual("CampusMeetingWorktop",at+Vector3.UP*.98,Vector3(4.25,.08,1.55),accent)
-		for x in [-1.45,0.0,1.45]:
-			for side in [-1.0,1.0]:
-				_solid("CampusMeetingSeat",at+Vector3(x,.25,side*1.25),Vector3(.48,.50,.48),accent)
-	for x in [19.0,25.0]:
-		_solid("CampusLoungeBench",Vector3(x,.35,13.5),Vector3(3.6,.70,.85),desk)
-		_visual("CampusLoungeBack",Vector3(x,.95,13.85),Vector3(3.6,.60,.16),accent)
-	_solid("CampusKitchenCounter",Vector3(28.85,.47,21.3),Vector3(.80,.94,4.6),desk)
-	_visual("CampusKitchenWorktop",Vector3(28.85,.97,21.3),Vector3(.88,.08,4.7),accent)
-	_solid("CampusFridge",Vector3(28.85,1.05,18.25),Vector3(.8,2.1,.95),accent)
-	_visual("CampusSink",Vector3(28.85,1.02,21.25),Vector3(.50,.025,.58),desk)
-	for z in [8.0,13.0,18.0,23.0]:
-		_campus_lamp(Vector3(15.5,3.23,z))
-	for x in [12.5,24.0]:
-		for z in [-1.5,4.75,10.5,21.5]:
-			_campus_lamp(Vector3(x,3.23,z))
-	# Shallow exterior cornice and grounded company identity.
-	_visual("CampusCornice",Vector3(center.x,3.70,-5.57),Vector3(21.2,.32,.24),desk)
-	Brand.wall_logo(self,"CampusBrand",Vector3(19,2.75,-5.61),PI,4.2)
-
-func _campus_lamp(at:Vector3) -> void:
-	_visual("CampusDiffuser",at,Vector3(1.2,.045,.28),_material("campus_fixture",Color("eee8da"),true))
-	var lamp:=OmniLight3D.new()
-	lamp.position=at-Vector3.UP*.24
-	lamp.omni_range=5.5
-	lamp.light_energy=.50
-	lamp.light_color=Color("fff0da")
-	lamp.shadow_enabled=false
-	add_child(lamp)
 
 func _build_ground_wayfinding(wall:Material,accent:Material) -> void:
 	# Rear shaft side, exterior walls and these two spans form a separate
@@ -598,9 +631,7 @@ func _build_ground_wayfinding(wall:Material,accent:Material) -> void:
 	for x in [GroundLayout.DOOR_LEFT,GroundLayout.DOOR_RIGHT]:
 		_visual("BreakroomJamb",Vector3(x,1.25,GroundLayout.BREAKROOM_FRONT),Vector3(.065,2.5,.24),accent)
 	_visual("BreakroomSill",Vector3(door_center,.012,GroundLayout.BREAKROOM_FRONT),Vector3(1.9,.015,.27),accent)
-	_plaque("RECORDS STORAGE",Vector3(door_center,2.83,GroundLayout.BREAKROOM_FRONT-.105),PI,Vector2(1.76,.29))
-	for x in [-7.3,-6.2]:
-		_solid("ArchiveStorage",Vector3(x,1.0,9.30),Vector3(.92,2.0,.75),accent)
+	_plaque("EMPLOYEE BREAKROOM",Vector3(door_center,2.83,GroundLayout.BREAKROOM_FRONT-.105),PI,Vector2(1.76,.29))
 	_plaque("MAIN OFFICE",Vector3(door_center,2.83,GroundLayout.BREAKROOM_FRONT+.105),0,Vector2(1.76,.29))
 	_plaque("ELEVATORS / B1 IT",Vector3(-6.62,2.20,GroundLayout.BREAKROOM_FRONT-.105),PI,Vector2(2.30,.32))
 	# The approach from the arrival corridor and desk 04 uses flush,
@@ -626,21 +657,17 @@ func _floor_arrow(at:Vector3,yaw:float) -> void:
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node,true)
 
-func _build_breakroom(desk: Material,accent: Material) -> void:
-	# Furniture is permanent; the short party performance is intro-only.
-	_collision("BreakroomTable",Vector3(-4.2,.47,8.12)+Campus.PARTY_OFFSET,Vector3(3.4,.94,1.02))
-	var card:=_material("party_cardboard",Color("c3a880"))
-	var cheese:=_material("party_food",Color("d5aa56"))
-	var paper:=_material("party_paper",Color("eceae1"))
-	_visual("CateringCarton",Vector3(-5.12,1.01,8.12)+Campus.PARTY_OFFSET,Vector3(.67,.12,.64),card)
-	_visual("OpenPizzaCarton",Vector3(-4.28,.98,8.12)+Campus.PARTY_OFFSET,Vector3(.68,.07,.66),card)
-	_visual("LastTwoSlices",Vector3(-4.28,1.04,8.12)+Campus.PARTY_OFFSET,Vector3(.36,.035,.31),cheese)
-	_visual("NapkinStack",Vector3(-2.90,1.00,8.18)+Campus.PARTY_OFFSET,Vector3(.22,.09,.22),paper)
-	_visual("PartyBannerBacking",Vector3(-4.2,2.98,9.80)+Campus.PARTY_OFFSET,Vector3(4.7,.66,.04),_material("party_navy",Brand.NAVY))
-	Brand.wall_logo(self,"PartyBrand",Vector3(-6.03,2.98,9.765)+Campus.PARTY_OFFSET,PI,.72)
-	_sign("GLOBAL TALENT APPRECIATION DAY",Vector3(-3.77,3.07,9.76)+Campus.PARTY_OFFSET,.004).rotation.y=PI
-	_sign("SPONSORSHIP TEAM / PHOTO BEFORE FOOD",Vector3(-3.77,2.86,9.76)+Campus.PARTY_OFFSET,.003).rotation.y=PI
-	_sign("CATERING BUDGET: $48\nATTENDANCE GOAL: 65",Vector3(-2.85,1.40,8.14)+Campus.PARTY_OFFSET,.0028).rotation.y=PI
+func _build_breakroom() -> void:
+	var art := BreakroomArt.new()
+	art.name = "BreakroomArt"
+	add_child(art)
+	# Same table footprint and room routes. Colliders match the new furniture.
+	_collision("BreakroomTable", Vector3(-4.2,.38,8.12), Vector3(3.4,.76,1.02))
+	_collision("BreakroomCasework", Vector3(-7.992,.468,8.0), Vector3(.749,.936,3.20))
+	for x in [-5.36, -3.04]:
+		_collision("BreakroomDiningChair",Vector3(x,.39,7.25),Vector3(.48,.78,.49))
+	Architecture.nameplate(self,"AppreciationDayDisplay","PEOPLE EXPERIENCE  /  TALENT APPRECIATION DAY",Vector3(-4.2,3.025,9.84),PI,Vector2(4.32,.30))
+
 
 func _build_corporate_relics(desk: Material,accent: Material,screen: Material) -> void:
 	# Actual desk objects, not floating tutorial text. Keep the circulation aisle clear.
@@ -648,19 +675,18 @@ func _build_corporate_relics(desk: Material,accent: Material,screen: Material) -
 	_visual("RecognitionPlinth",Vector3(-6.0,1.125,2.59),Vector3(.30,.09,.22),desk)
 	_visual("RecognitionStem",Vector3(-6.0,1.30,2.59),Vector3(.075,.27,.075),trophy_gold)
 	_visual("RecognitionAward",Vector3(-6.0,1.46,2.59),Vector3(.24,.13,.065),trophy_gold)
-	_sign("ABOVE & BEYOND\n$0 CASH VALUE",Vector3(-6.0,1.50,2.635),.0014)
+	_sign("ABOVE & BEYOND\n$0 CASH VALUE",Vector3(-6.0,1.46,2.627),.00034)
 	_visual("DeskTimeTracker",Vector3(-4.0,1.15,2.81),Vector3(.24,.12,.12),desk)
 	_visual("TimeTrackerDisplay",Vector3(-4.0,1.15,2.878),Vector3(.20,.07,.007),screen)
-	_sign("IDLE: 00:01",Vector3(-4.0,1.15,2.886),.0009)
+	_sign("IDLE: 00:01",Vector3(-4.0,1.15,2.886),.00065)
 	# A real executive-only amenity contrasts with the employee catering table.
 	_solid("ExecutiveRefreshmentCabinet",Vector3(7.62,.49,-.25),Vector3(.85,.98,1.5),desk)
 	_visual("ExecutiveCoffeeMachine",Vector3(7.62,1.18,-.52),Vector3(.42,.40,.41),accent)
 	_visual("ExecutiveCoffeeDisplay",Vector3(7.385,1.24,-.52),Vector3(.012,.12,.26),screen)
-	_sign("EXECUTIVE RESERVE\nNO EMPLOYEE ACCESS",Vector3(7.13,1.49,-.25),.003).rotation.y=-PI/2
 	_visual("ExecutivePorcelainCup",Vector3(7.57,1.07,.12),Vector3(.13,.16,.13),_material("porcelain",Brand.WHITE))
 	# Exit packaging price: consistent with the existing HR line. No charge until a future shop transaction.
 	_visual("CartonPriceCard",Vector3(5.47,1.13,6.19),Vector3(.20,.11,.018),_material("exit_card",Brand.PAPER))
-	var price_label:=_sign("BOX $4.99",Vector3(5.47,1.13,6.176),.0018)
+	var price_label:=_sign("BOX $4.99",Vector3(5.47,1.13,6.176),.00085)
 	price_label.rotation.y=PI
 	price_label.modulate=Brand.INK
 
@@ -672,7 +698,7 @@ func restroom_encounter(at: Vector3) -> String:
 	return str(_restrooms.call("encounter",local))
 
 func breakroom_reachable(at: Vector3) -> bool:
-	return _prologue_active and _active_floor==0 and at.is_finite() and Campus.in_breakroom(to_local(at)) and at.distance_to(to_global(BREAKROOM_POINT))<1.35
+	return _prologue_active and _active_floor==0 and at.is_finite() and GroundLayout.in_breakroom(to_local(at)) and at.distance_to(to_global(BREAKROOM_POINT))<1.35
 
 func mark_breakroom_seen() -> void:
 	_breakroom_seen=true
@@ -771,6 +797,9 @@ func _build_cast() -> void:
 		actor.rotation.y=float(spec["yaw"])
 		actor.process_mode=Node.PROCESS_MODE_ALWAYS
 		_cast.add_child(actor)
+		CreatorCast.install(actor, str(spec["id"]))
+		for mesh: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
+			mesh.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		_staff[spec["id"]]=actor
 	_ceo=_staff["jetson_wang"]
 	_hr=_staff["people_ops"]
@@ -781,32 +810,76 @@ func _build_cast() -> void:
 	_assistant.process_mode=Node.PROCESS_MODE_ALWAYS
 	_cast.add_child(_assistant)
 
+# Fixed room-local coverage, not a free camera moving through furniture.
+# Each cut changes emphasis while preserving the established actor anchors.
+var _dialogue_lens: Tween
+var _dialogue_camera: Camera3D
+var _dialogue_original_fov := 68.0
+
 func dialogue_camera(camera: Camera3D,stage: int,beat: int) -> void:
+	if not is_instance_valid(camera) or stage not in [2,3,4]:
+		return
+	if _dialogue_camera != camera:
+		_dialogue_camera = camera
+		_dialogue_original_fov = camera.fov
+	if is_instance_valid(_dialogue_lens):
+		_dialogue_lens.kill()
 	var from := Vector3(3.2,1.95,-3.85)
-	var toward := ExecutiveFloor.CEO_ANCHOR+Vector3.UP*1.55
+	var toward := ExecutiveFloor.CEO_ANCHOR+Vector3.UP*1.30
+	var lens := 58.0
+	var framing := .48
 	if stage == 4:
 		from = Vector3(-7.3,1.85,3.9)
-		toward = ExecutiveFloor.HR_ANCHOR+Vector3.UP*1.55
-	elif beat == 1:
+		toward = ExecutiveFloor.HR_ANCHOR+Vector3.UP*1.26
+		lens = 51.0
+		framing = .40
+	elif stage == 2 and beat == 1:
 		from = Vector3(5.9,1.85,-3.65)
-		toward = ExecutiveFloor.ASSISTANT_ANCHOR+Vector3.UP*1.55
-	camera.global_position = to_global(from+Vector3.UP*ExecutiveFloor.BASE)
-	camera.look_at(to_global(toward+Vector3.UP*ExecutiveFloor.BASE),Vector3.UP)
-	_assistant.call("set_phone_call",stage==2 and beat==1)
+		toward = ExecutiveFloor.ASSISTANT_ANCHOR+Vector3.UP*1.48
+		lens = 52.0
+		framing = .28
+	elif stage == 3 or beat == 2:
+		# Return to the founder for the decision and its immediate fallout.
+		from = Vector3(3.65,1.75,-4.08)
+		lens = 48.0 if stage == 3 else 53.0
+		framing = .42
+	var position_world := to_global(from+Vector3.UP*ExecutiveFloor.BASE)
+	var subject := to_global(toward+Vector3.UP*ExecutiveFloor.BASE)
+	var right := (subject-position_world).normalized().cross(Vector3.UP).normalized()
+	camera.global_position = position_world
+	# Frame the speaker left of center; the existing conversation panel sits right.
+	camera.look_at(subject+right*framing,Vector3.UP)
+	camera.fov = lens+2.0
+	_dialogue_lens = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_dialogue_lens.tween_property(camera,"fov",lens,.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_intro_canvas.hide()
+	if is_instance_valid(_assistant):
+		_assistant.call("set_phone_call",stage==2 and beat==1)
 	if is_instance_valid(_ceo):
-		_ceo.call("set_scene_beat",beat if stage==2 else -1)
+		_ceo.call("set_scene_beat",beat if stage==2 else (2 if stage==3 else -1))
+		_ceo.call("attend",to_global(ExecutiveFloor.CEO_GOAL+Vector3.UP*ExecutiveFloor.BASE),stage in [2,3] and beat!=1)
 	if is_instance_valid(_hr):
 		_hr.call("set_scene_beat",2 if stage==4 else -1)
+		_hr.call("attend",to_global(ExecutiveFloor.HR_GOAL+Vector3.UP*ExecutiveFloor.BASE),stage==4)
 
 func breakroom_camera(camera: Camera3D) -> void:
-	camera.global_position=to_global(Vector3(-7.25,2.15,6.65)+Campus.PARTY_OFFSET)
-	camera.look_at(to_global(Vector3(-3.7,1.5,8.7)+Campus.PARTY_OFFSET),Vector3.UP)
+	camera.global_position=to_global(Vector3(-7.25,2.15,6.65))
+	camera.look_at(to_global(Vector3(-3.7,1.5,8.7)),Vector3.UP)
 
 func end_dialogue() -> void:
+	if is_instance_valid(_dialogue_lens):
+		_dialogue_lens.kill()
+	_dialogue_lens = null
+	if is_instance_valid(_dialogue_camera):
+		_dialogue_camera.fov = _dialogue_original_fov
+	_dialogue_camera = null
+	if _prologue_active and is_instance_valid(_intro_canvas):
+		_intro_canvas.show()
 	if is_instance_valid(_assistant):
 		_assistant.call("set_phone_call",false)
 	for actor in _staff.values():
 		actor.call("set_scene_beat",-1)
+		actor.call("attend",Vector3.ZERO,false)
 
 # Reuse the existing CC0 photo-derived concrete maps, documented in
 # central_exchange_curb/SOURCE.json, as a honed aggregate finish.
@@ -857,25 +930,7 @@ func _collision(id: String,at: Vector3,size: Vector3) -> void:
 	add_child(body)
 
 func _plaque(value:String,at:Vector3,yaw:float,size:Vector2) -> void:
-	var backing:=MeshInstance3D.new()
-	var mesh:=BoxMesh.new()
-	mesh.size=Vector3(size.x,size.y,.035)
-	backing.mesh=mesh
-	backing.material_override=_material("wayfinding",Color("26343a"))
-	backing.position=at
-	backing.rotation.y=yaw
-	add_child(backing)
-	var label:=Label3D.new()
-	label.text=value
-	label.font_size=40
-	var width:=1.0
-	var lines:=value.split("\n")
-	for line in lines:
-		width=maxf(width,ThemeDB.fallback_font.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,40).x)
-	label.pixel_size=minf((size.x-.08)/width,(size.y-.04)/(ThemeDB.fallback_font.get_height(40)*lines.size()))
-	label.outline_size=0
-	label.position=Vector3(0,0,.021)
-	backing.add_child(label)
+	Architecture.nameplate(self,"MountedWayfinding",value,at,yaw,size)
 
 func _sign(value: String,at: Vector3,pixel: float) -> Label3D:
 	var label := Label3D.new()
@@ -883,7 +938,9 @@ func _sign(value: String,at: Vector3,pixel: float) -> Label3D:
 	label.position = at
 	label.font_size = 40
 	label.pixel_size = pixel
-	label.outline_size = 3
+	label.outline_size = 0
+	label.fixed_size = false
+	label.no_depth_test = false
 	add_child(label)
 	return label
 
@@ -1069,8 +1126,16 @@ func set_stage(stage: int) -> void:
 	if not POINTS.has(stage):
 		return
 
+func _clear_staff_attention() -> void:
+	_near_staff=""
+	_staff_remark=""
+	_staff_phase=-1
+	for actor in _staff.values():
+		actor.call("attend",Vector3.ZERO,false)
+
 func update_staff_attention(stage: int,at: Vector3) -> String:
 	if not _prologue_active or _arrival!=null or not at.is_finite():
+		_clear_staff_attention()
 		return ""
 	var closest := ""
 	var best := 2.25*2.25
@@ -1086,6 +1151,16 @@ func update_staff_attention(stage: int,at: Vector3) -> String:
 			continue
 		if _active_floor==0 and local.z>Arrival.PARTITION_NEAR_Z and local.z<Arrival.PARTITION_FAR_Z and anchor.z>Arrival.PARTITION_NEAR_Z and anchor.z<Arrival.PARTITION_FAR_Z and local.x*anchor.x<0.0:
 			continue
+		if _active_floor==ExecutiveFloor.FLOOR and ExecutiveFloor.blocks_staff_sight(Vector2(local.x,local.z),Vector2(anchor.x,anchor.z)):
+			continue
+		if _active_floor==0:
+			var blocked:=false
+			for edge in GroundLayout.BREAKROOM_EDGES:
+				if Geometry2D.segment_intersects_segment(Vector2(local.x,local.z),Vector2(anchor.x,anchor.z),edge[0],edge[1])!=null:
+					blocked=true
+					break
+			if blocked:
+				continue
 		if distance<best:
 			closest=id
 			best=distance
@@ -1098,21 +1173,31 @@ func update_staff_attention(stage: int,at: Vector3) -> String:
 		_staff[id].call("attend",at,id==closest)
 	return _staff_remark
 
+static func lift_goal_pad(current:int,desired:int) -> Vector2:
+	if current==desired:
+		return Workfloor.LIFT
+	return Workfloor.LIFT+Vector2(.90 if desired<current else -.90,0)
+
 func _lift_hint(stage:int,local:Vector3) -> String:
 	var desired:=objective_floor(stage)
 	if desired==_active_floor:
 		return ""
-	var distance:=Vector2(local.x,local.z).distance_to(Workfloor.LIFT)
+	var pad:=lift_goal_pad(_active_floor,desired)
+	var distance:=Vector2(local.x,local.z).distance_to(pad)
 	var button:="RIGHT / DOWN" if desired<_active_floor else "LEFT / UP"
+	if local.z>=4.15 and local.z<=5.85 and absf(local.x)<=.12:
+		return "\nStep onto the %s call mat toward %s" % [button,floor_title(desired)]
 	return "\nFollow the marked aisle to ELEVATORS · %.0f m · %s toward %s" % [distance,button,floor_title(desired)]
 
-func update_prompt(stage: int,at: Vector3,gamepad: bool) -> void:
+func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.FORWARD) -> void:
 	if not POINTS.has(stage):
 		return
 	update_parking_guard(at)
 	var local := to_local(at)
 	var goal: Vector3=POINTS[stage]
-	_radar.call("set_office_state",Vector2(local.x,local.z),Vector2(goal.x,goal.z) if _active_floor==objective_floor(stage) else Workfloor.LIFT,_active_floor)
+	var local_heading:=global_basis.inverse()*heading
+	_radar.call("set_office_heading",Vector2(local_heading.x,local_heading.z))
+	_radar.call("set_office_state",Vector2(local.x,local.z),Vector2(goal.x,goal.z) if _active_floor==objective_floor(stage) else lift_goal_pad(_active_floor,objective_floor(stage)),_active_floor)
 	if _active_floor==Basement.FLOOR:
 		_hint.text="SYNAXIS / "+Basement.TITLE+"\n"+TITLES[stage]
 		if objective_floor(stage)!=Basement.FLOOR:
@@ -1136,6 +1221,8 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool) -> void:
 			var executive_line: String=_executive_floor.call("staff_remark",at,stage)
 			if executive_line.is_empty():
 				executive_line=update_staff_attention(stage,at)
+			else:
+				_clear_staff_attention()
 			if not executive_line.is_empty():
 				_hint.text+="\n"+executive_line
 		if _active_floor<=Workfloor.FLOOR_COUNT:

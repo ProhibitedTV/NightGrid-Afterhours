@@ -107,8 +107,96 @@ func _verify() -> void:
 	if not WorldPlan.valid_manifest(saved_manifest) or saved_manifest != city.get("world_manifest"):
 		_fail("Coastal perimeter altered the player's stored city blocks")
 		return
-	if int((city.call("get_city_stats") as Dictionary)["buildings"]) != 111:
-		_fail("Expected original city inventory minus the one consolidated HQ lot")
+	if int((city.call("get_city_stats") as Dictionary)["buildings"]) != 112:
+		_fail("Coastal redesign changed authored building inventory")
 		return
+	# Verify the actual streamed market and its existing destructible props.
+	var market_block := Vector2i(-1, -4)
+	city.call("set_focus", Vector3(-29, 0, -203))
+	await process_frame
+	var market: Node3D = (city.get("_loaded") as Dictionary).get(market_block)
+	if market == null:
+		_fail("North Quay market did not stream")
+		return
+	var shared_wood: Material
+	var wood_count := 0
+	var stock_count := 0
+	var delivery_count := 0
+	var stock_ids: Dictionary = {}
+	var fallback_stock := 0
+	var fallback_delivery := 0
+	var delivery_ids: Dictionary = {}
+	var witness: StaticBody3D
+	for node in market.get_children():
+		if str(node.name).begins_with("MarketCounter_"):
+			witness = node as StaticBody3D
+			var top := node.get_node_or_null("WeatheredCountertop") as MeshInstance3D
+			var material := top.material_override as StandardMaterial3D if top != null else null
+			if material == null or material.albedo_texture == null or not material.normal_enabled or material.normal_texture == null or material.roughness_texture == null or material.roughness_texture_channel != BaseMaterial3D.TEXTURE_CHANNEL_GREEN or (shared_wood != null and shared_wood != material):
+				_fail("Market countertop PBR maps or shared material missing")
+				return
+			shared_wood = material
+			wood_count += 1
+			var items: Array = node.get("_stock")
+			if items.size() != 3:
+				_fail("Market stock count changed")
+				return
+			for item in items:
+				var id: String = str(item.get_meta("anubis_market_asset", ""))
+				var bounds: AABB = item.transform * item.mesh.get_aabb()
+				var fallback: String = str(item.get_meta("anubis_market_fallback", ""))
+				if fallback == "fish-tote" and id.is_empty() and item.mesh is BoxMesh:
+					fallback_stock += 1
+				elif id in ["produce-crate", "display-tray"] and fallback.is_empty():
+					stock_ids[id] = true
+				else:
+					_fail("Rejected fish tote escaped quarantine or valid stock missing")
+					return
+				if absf(bounds.position.y - 1.23) > 0.002 or bounds.size.x > 0.551 or bounds.size.y > 0.321 or bounds.size.z > 0.451:
+					_fail("Imported stock is missing, floating or outside original envelope")
+					return
+				if id == "display-tray" and bounds.size.y >= minf(bounds.size.x,bounds.size.z):
+					_fail("Display tray must lie horizontally on the counter")
+					return
+				stock_count += 1
+		elif str(node.name).begins_with("DeliveryCarton_"):
+			var item: MeshInstance3D = node.get("_view")
+			var collider: CollisionShape3D = node.get("_collider")
+			var bounds: AABB = item.transform * item.mesh.get_aabb()
+			var id: String = str(item.get_meta("anubis_market_asset", ""))
+			var fallback: String = str(item.get_meta("anubis_market_fallback", ""))
+			if fallback == "delivery-b" and id.is_empty():
+				fallback_delivery += 1
+			elif id == "delivery-a" and fallback.is_empty():
+				delivery_ids[id] = true
+			else:
+				_fail("Rejected delivery carton escaped quarantine or valid carton missing")
+				return
+			if absf(bounds.position.y) > 0.002 or not bounds.size.is_equal_approx((collider.shape as BoxShape3D).size):
+				_fail("Imported delivery crate is missing or its collider is mismatched")
+				return
+			delivery_count += 1
+	if wood_count != 8 or stock_count != 24 or delivery_count != 4 or stock_ids.size() != 2 or delivery_ids.size() != 1 or fallback_stock != 8 or fallback_delivery != 2 or witness == null:
+		_fail("Expected 18 imported placements and ten original fallback placements across 28 sites")
+		return
+	witness.call("receive_fixture_impact", 8.0, Vector3.RIGHT, witness.global_position)
+	await process_frame
+	var debris_count := 0
+	for node in witness.get_children():
+		if node is RigidBody3D:
+			var views := node.find_children("*", "MeshInstance3D", true, false)
+			if views.size() != 1:
+				_fail("Spill lost its imported stock")
+				return
+			var view := views[0] as MeshInstance3D
+			var bounds: AABB = view.transform * view.mesh.get_aabb()
+			if not bounds.get_center().is_equal_approx(Vector3.ZERO):
+				_fail("Spill moved the imported mesh off its collision center")
+				return
+			debris_count += 1
+	if debris_count != 3:
+		_fail("Impact no longer generates exactly three bounded debris bodies")
+		return
+	print("ANUBIS_MARKET PASS: 24 counter props, 4 delivery boxes, 3 centered spill bodies")
 	print("COASTAL_PERIMETER_SMOKE PASS: 4 visible solid boundaries, 36 terminal roads, 2 harbor seas, 2 horizons, 7 piers, immutable save layout")
 	quit(0)

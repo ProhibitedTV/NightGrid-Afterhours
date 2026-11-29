@@ -24,6 +24,7 @@ const FADE_DB_PER_SECOND = 44.0
 const STEPS = {
 	"CONCRETE": "stone",
 	"TILE": "tile",
+	"CARPET": "carpet",
 	"ASPHALT": "asphalt",
 	"GRAVEL": "gravel",
 }
@@ -100,7 +101,7 @@ func _ready() -> void:
 			var path := STEP_ROOT + ("%s_%d.wav" % [STEPS[surface], variant + 1])
 			var stream := load(path) as AudioStream if ResourceLoader.exists(path) else null
 			var approved:=GeneratedAudio.stream("step_%s_%d" % [STEPS[surface],variant+1])
-			samples.append(approved if approved!=null else (stream if stream!=null else Foley.sound("STEP_TILE" if surface=="TILE" else "STEP_CONCRETE",variant)))
+			samples.append(approved if approved!=null else (stream if stream!=null else Foley.sound("STEP_CARPET" if surface=="CARPET" else ("STEP_TILE" if surface=="TILE" else "STEP_CONCRETE"),variant)))
 		_step_bank[surface] = samples
 	for index in range(EVENT_VOICES):
 		var voice := AudioStreamPlayer3D.new()
@@ -165,6 +166,12 @@ func set_preferences(ambience: float, effects: float) -> void:
 	sfx_volume = clampf(effects, 0.0, 1.0)
 	AudioMix.apply_game_levels(ambience_volume, sfx_volume)
 
+# Do not carry stride or landing history through a scripted teleport.
+func reset_foot_tracking() -> void:
+	_has_foot=false
+	_floor_observed=false
+	_travel=0.0
+
 func update_context(actor_position: Vector3, foot_position: Vector3,
 		on_foot: bool, on_ground: bool, indoors: bool,
 		district: String, hour: float, speed: float, vertical_speed: float = 0.0) -> void:
@@ -177,7 +184,9 @@ func update_context(actor_position: Vector3, foot_position: Vector3,
 	_step_speed = speed
 	_was_grounded = _grounded
 	_grounded = on_ground
-	_footsteps.global_position = foot_position - Vector3.UP * 0.70
+	var foot_audio_position := foot_position - Vector3.UP * 0.70
+	if _footsteps.global_position != foot_audio_position:
+		_footsteps.global_position = foot_audio_position
 	var nearby := _has_foot and _last_foot.distance_squared_to(foot_position) < 9.0
 	if nearby and on_foot and _floor_observed:
 		if _was_grounded and not on_ground and vertical_speed > 1.0:
@@ -203,7 +212,7 @@ func update_context(actor_position: Vector3, foot_position: Vector3,
 	var stride := maxf(0.70, speed / cadence)
 	if _travel >= stride:
 		_travel = fposmod(_travel, stride)
-		_step_surface = "CONCRETE" if _room_kind == "WORKSHOP" else surface_at(foot_position, indoors)
+		_step_surface = "CARPET" if _room_kind=="SYNAXIS_CARPET" else ("CONCRETE" if _room_kind in ["WORKSHOP","SYNAXIS_BASEMENT","SYNAXIS_PARKING"] else surface_at(foot_position, indoors))
 		_play_step()
 
 static func surface_at(foot_position: Vector3, indoors: bool) -> String:
@@ -251,7 +260,7 @@ func get_audio_stats() -> Dictionary:
 	return {"environment_layers": _beds.size(), "steps": _step_index,
 		"foley_cached": Foley.cache_count(), "district": _district,
 		"action_voices": _events.size(), "action_cues": _event_count,
-		"inside": _indoors, "traffic_audio": _traffic_audio.call("get_stats"),
+		"inside": _indoors, "room_kind": _room_kind, "traffic_audio": _traffic_audio.call("get_stats"),
 		"surface": _step_surface, "last_event": _last_event, "transport": _transport,
 		"exterior_cutoff": _enclosure, "sites": _sites.call("stats")}
 
@@ -282,9 +291,14 @@ func _update_cabin(delta: float, dimmed: bool) -> void:
 			target -= 20.0
 		if not _cabin.playing:
 			_cabin.play()
-	_cabin.pitch_scale = clampf((_transport_speed * 0.026) + (0.61 if _transport == "TRAIN" else 0.76), 0.65, 1.43)
-	_cabin.volume_db = move_toward(_cabin.volume_db, target, delta * 80.0)
-	if not moving and _cabin.volume_db < -75.0:
+	var pitch := clampf((_transport_speed * 0.026) + (0.61 if _transport == "TRAIN" else 0.76), 0.65, 1.43)
+	if _cabin.pitch_scale != pitch:
+		_cabin.pitch_scale = pitch
+	var current_db := _cabin.volume_db
+	var next_db := move_toward(current_db, target, delta * 80.0)
+	if next_db != current_db:
+		_cabin.volume_db = next_db
+	if not moving and _cabin.playing and _cabin.volume_db < -75.0:
 		_cabin.stop()
 	_brake_cooldown = maxf(0.0, _brake_cooldown - delta)
 	if not dimmed and _brake_cooldown == 0.0 and moving and _previous_speed > 4.5 and (
@@ -310,4 +324,7 @@ func _process(delta: float) -> void:
 		var target := _target_db(kind)
 		if dimmed and target > -80.0:
 			target -= 13.0
-		player.volume_db = move_toward(player.volume_db, target, FADE_DB_PER_SECOND * delta)
+		var current_db := player.volume_db
+		var next_db := move_toward(current_db, target, FADE_DB_PER_SECOND * delta)
+		if next_db != current_db:
+			player.volume_db = next_db

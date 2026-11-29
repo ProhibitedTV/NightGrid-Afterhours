@@ -3,7 +3,7 @@ extends Node3D
 ## meshes are batched by material, primitive and zone; no process or extra lights.
 const PALETTE = {
 	"stone": Color("637078"), "joint": Color("28343b"), "trim": Color("a4aeb1"),
-	"ceiling": Color("e1e3dd"), "steel": Color("465159"), "black": Color("1c242a"),
+	"steel": Color("465159"), "black": Color("1c242a"),
 	"laminate": Color("d0b58e"), "walnut": Color("644b3c"), "leather": Color("30353b"),
 	"paper": Color("e5e4d8"), "screen": Color("142a31"), "signal": Color("85c9bc"),
 	"blue": Color("547d9a"), "amber": Color("d5ae63"), "red": Color("b55850"),
@@ -12,7 +12,6 @@ const PALETTE = {
 	"food": Color("d9a951")
 }
 const ChairAsset=preload("res://scripts/synaxis_chair_asset.gd")
-const Campus=preload("res://scripts/synaxis_campus_layout.gd")
 const Desktop=preload("res://scripts/synaxis_desktop_material.gd")
 var _chair_poses:Array[Transform3D]=[]
 var _groups: Dictionary = {}
@@ -24,7 +23,6 @@ func _ready() -> void:
 	_facade()
 	_workplaces()
 	_lobby()
-	_breakroom()
 	_flush()
 
 func get_detail_stats() -> Dictionary:
@@ -93,7 +91,7 @@ func _flush() -> void:
 	_chair_poses.clear()
 
 func _architecture() -> void:
-	# Large-format stone tiles, recessed skirting, suspended acoustic ceiling.
+	# Large-format stone joints, recessed skirting and ceiling service hardware.
 	# All floor trim is at most 6 mm tall; circulation remains unchanged.
 	for x in range(-8,9):
 		_part("interior","joint",Vector3(x,.003,0),Vector3(.012,.006,19.7))
@@ -106,17 +104,11 @@ func _architecture() -> void:
 				_part("interior","steel",Vector3(-8.32,.09,(bounds.x+bounds.y)*.5),Vector3(.055,.18,bounds.y-bounds.x))
 				_part("interior","trim",Vector3(-8.30,.19,(bounds.x+bounds.y)*.5),Vector3(.06,.025,bounds.y-bounds.x))
 		else:
-			# East portal at z3.35..5.65: do not render skirting across it.
-			for span in [Vector2(-9.85,3.35),Vector2(5.65,9.85)]:
-				var bounds:Vector2=span
-				_part("interior","steel",Vector3(8.32,.09,(bounds.x+bounds.y)*.5),Vector3(.055,.18,bounds.y-bounds.x))
-				_part("interior","trim",Vector3(8.30,.19,(bounds.x+bounds.y)*.5),Vector3(.06,.025,bounds.y-bounds.x))
+			_part("interior","steel",Vector3(side*8.32,.09,0),Vector3(.055,.18,19.7))
+			_part("interior","trim",Vector3(side*8.30,.19,0),Vector3(.06,.025,19.7))
 	_part("interior","steel",Vector3(0,.09,9.82),Vector3(16.7,.18,.05))
 	_part("interior","steel",Vector3(4.9,.09,-9.82),Vector3(7,.18,.05))
 	_part("interior","steel",Vector3(-4.9,.09,-9.82),Vector3(7,.18,.05))
-	for x in range(-7,8,2):
-		for z in range(-9,10,2):
-			_part("interior","ceiling",Vector3(x,3.34,z),Vector3(1.94,.04,1.94))
 	for x in [-6.0,6.0]:
 		for z in [-7.0,-1.0,5.0]:
 			_part("interior","steel",Vector3(x,3.30,z),Vector3(.85,.07,.85))
@@ -124,7 +116,8 @@ func _architecture() -> void:
 				_part("interior","black",Vector3(x-.33+i*.11,3.258,z),Vector3(.05,.012,.69))
 	for z in [-7.5,-2.5,2.5,7.5]:
 		for x in [-3.7,3.7]:
-			_part("interior","steel",Vector3(x,3.317,z),Vector3(3.34,.04,.38))
+			if z < 6.05 or x > 0.0:
+				_part("interior","steel",Vector3(x,3.317,z),Vector3(3.34,.04,.38))
 	# Floor inlay defines the two circulation zones without collision.
 	for x in [-1.55,1.55]:
 		_part("interior","trim",Vector3(x,.007,1.1),Vector3(.035,.008,17.0))
@@ -234,8 +227,6 @@ func _lobby() -> void:
 		_part("interior","trim",Vector3(side*1.55,1.10,-8.1),Vector3(.26,.045,.28))
 		_part("interior","red",Vector3(side*1.55,1.197,-8.1),Vector3(.11,.012,.13))
 	_part("interior","red",Vector3(0,2.92,-7.80),Vector3(.37,.04,.035))
-	_part("interior","trim",Vector3(-2.8,.61,-8.875),Vector3(.50,.04,.03))
-	_part("interior","black",Vector3(-2.8,.39,-8.881),Vector3(.29,.08,.03))
 	# Public entry threshold and tactile mat edge: flat and non-obstructive.
 	_part("interior","trim",Vector3(0,.008,-9.96),Vector3(2.54,.012,.22))
 	# Flush CCTV mounting plate and cylindrical lens, no surveillance simulation.
@@ -243,21 +234,3 @@ func _lobby() -> void:
 		_part("interior","steel",Vector3(x,3.24,-8.0),Vector3(.26,.09,.23))
 		_part("interior","porcelain",Vector3(x,3.09,-8.0),Vector3(.20,.22,.20),0.0,"cyl")
 		_part("interior","black",Vector3(x,2.965,-8.0),Vector3(.11,.045,.11),0.0,"cyl")
-
-func _breakroom() -> void:
-	var at := Vector3(-4.2,0,8.12)+Campus.PARTY_OFFSET
-	_part("furniture","laminate",at+Vector3.UP*.89,Vector3(3.4,.10,1.02))
-	for x in [-1.45,1.45]:
-		for z in [-.39,.39]:
-			_part("furniture","steel",at+Vector3(x,.42,z),Vector3(.07,.84,.07))
-	_part("furniture","steel",at+Vector3(0,.24,0),Vector3(2.92,.06,.06))
-	for i in range(3):
-		var x := -3.62+i*.22
-		_part("furniture","paper",Vector3(x,1.055,8.10)+Campus.PARTY_OFFSET,Vector3(.11,.23,.11),0.0,"cyl")
-		_part("furniture","black",Vector3(x,1.172,8.10)+Campus.PARTY_OFFSET,Vector3(.096,.008,.096),0.0,"cyl")
-		_part("furniture","card",Vector3(x,1.025,8.10)+Campus.PARTY_OFFSET,Vector3(.116,.09,.116),0.0,"cyl")
-	# Raised lid and grease marks on the existing catering carton.
-	_part("furniture","card",Vector3(-4.28,1.22,8.43)+Campus.PARTY_OFFSET,Vector3(.68,.42,.035))
-	_part("furniture","paper",Vector3(-4.28,1.22,8.406)+Campus.PARTY_OFFSET,Vector3(.54,.30,.008))
-	for i in range(5):
-		_part("furniture","red",Vector3(-4.43+i*.07,1.065,8.11+(i%2)*.08),Vector3(.045,.012,.045),0.0,"cyl")

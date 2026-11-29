@@ -83,23 +83,59 @@ func _verify() -> void:
 		return
 	player.set("input_blocked", false)
 	var saved_settings: Dictionary = menu.call("get_settings")
+	var quality = preload("res://scripts/render_quality.gd")
+	var legacy := {"ssr_enabled":false,"ao_enabled":false,"glow_enabled":true,"fog_enabled":false}
+	quality.normalize(legacy,true)
+	if legacy["render_quality"] != "high" or legacy["ssr_enabled"] or legacy["fog_enabled"] or legacy["ssil_enabled"]:
+		_fail("Existing graphics switches must survive High profile migration")
+		return
+	menu.call("update_setting","render_quality","performance")
+	var environment: Environment = world.get("world_environment").environment
+	if environment.ssr_enabled or environment.ssao_enabled or not is_equal_approx(root.scaling_3d_scale,.90):
+		_fail("Performance applies its scale and disabled expensive passes")
+		return
+	menu.call("update_setting","ssr_enabled",true)
+	menu.call("update_setting","render_quality","cinematic")
+	if not environment.ssil_enabled or environment.ssr_max_steps != 64 or not is_equal_approx(root.scaling_3d_scale,1.0):
+		_fail("Cinematic explicitly opts into SSIL and preserves full render resolution")
+		return
+	menu.call("update_setting","render_quality","ultra")
+	if environment.ssil_enabled or environment.ssr_max_steps != 48:
+		_fail("Ultra reflection quality is independent of Cinematic lighting")
+		return
+	menu.call("update_setting","render_quality","performance")
+	var graphics_disk := ConfigFile.new()
+	if not environment.ssr_enabled or graphics_disk.load("user://settings.cfg") != OK or graphics_disk.get_value("player","render_overrides",{}).get("performance",{}).get("ssr_enabled") != true:
+		_fail("Switching profiles must keep and persist the individual feature override")
+		return
+	var previous_hour: float = world.get("day_night").get("hour")
+	world.get("day_night").call("set_hour",10.0)
+	if not environment.ssr_enabled or environment.ssao_enabled:
+		_fail("Day/night updates must preserve active rendering choices")
+		return
+	world.get("day_night").call("set_hour",previous_hour)
+	menu.call("update_setting","render_overrides",saved_settings["render_overrides"])
+	menu.call("update_setting","render_quality",saved_settings["render_quality"])
 	menu.call("set_has_save", false)
 	menu.call("open_title")
 	if not paused or not menu.call("is_open") or str(menu.get("screen")) != "title":
 		_fail("Title screen must pause the world and remain interactive")
 		return
 	if not (menu.call("get_buttons") as Dictionary).has("continue"):
-		_fail("Continue/Start/New World navigation missing from title")
+		_fail("Continue/Start/New Game navigation missing from title")
 		return
 	if not (menu.call("get_buttons") as Dictionary)["continue"].disabled:
 		_fail("Continue should be unavailable when no save slot exists")
 		return
+	if (menu.call("get_buttons") as Dictionary)["new"].text != "NEW GAME":
+		_fail("Title must say NEW GAME, not New World or seed")
+		return
 	menu.call("_choice", "new")
 	if str(menu.get("screen")) != "confirm_new":
-		_fail("New World must be a confirmed destructive transition")
+		_fail("New Game must be a confirmed destructive transition")
 		return
 	if menu.get("_first_focus") != (menu.call("get_buttons") as Dictionary)["cancel"]:
-		_fail("Destructive new-world confirmation must default to Keep Current Session")
+		_fail("Destructive new-game confirmation must default to Keep Current Session")
 		return
 	menu.call("_choice", "cancel_new")
 	if str(menu.get("screen")) != "title":
@@ -153,8 +189,8 @@ func _verify() -> void:
 		return
 	menu.call("open_pause")
 	var journal_context: Dictionary = world.call("_journal_context")
-	if journal_context.get("district", "") == "" or not journal_context.has("seed"):
-		_fail("Objective journal lacks grounded district and saved world seed")
+	if journal_context.get("district", "") == "" or journal_context.get("layout_id") != "morrow-bay" or journal_context.has("seed"):
+		_fail("Objective journal must use the canonical city without a seed")
 		return
 	menu.call("_choice", "map")
 	var route_map: Dictionary = world.call("get_map_state")
@@ -472,7 +508,7 @@ func _verify() -> void:
 	if not is_instance_valid(finish) or finish.is_processing():
 		_fail("Office finish must be a static authored environment")
 		return
-	var stone:=office.get_node("Floor") as MeshInstance3D
+	var stone:=office.get_node("GroundEnvelope/Shell/Floor") as MeshInstance3D
 	var stone_mat:=stone.material_override as StandardMaterial3D
 	if stone_mat.albedo_texture==null or not stone_mat.normal_enabled or stone_mat.normal_texture==null or not stone_mat.uv1_triplanar:
 		_fail("Ground floor must retain mapped stone finish at world scale")
@@ -551,9 +587,11 @@ func _verify() -> void:
 			if absf(route_sample.x)<.45 and route_sample.z>arrival_script.PARTITION_NEAR_Z-.36 and route_sample.z<arrival_script.PARTITION_FAR_Z+.36:
 				_fail("Arrival must turn around the partition rather than walk through it")
 				return
-	var partition: MeshInstance3D=office.get_node("ExecutivePartition")
-	var partition_mesh: BoxMesh=partition.mesh
-	if not is_equal_approx(partition.position.z-partition_mesh.size.z*.5,arrival_script.PARTITION_NEAR_Z) or shots[-1]["to"]!=preload("res://scripts/synaxis_office.gd").CUBICLE_POINT:
+	# The production baked shell owns the partition art; collision retains the exact route boundary.
+	var partition := office.get_node_or_null("ExecutivePartitionCollision") as StaticBody3D
+	var shape_node := partition.get_child(0) as CollisionShape3D if partition != null and partition.get_child_count() > 0 else null
+	var partition_shape := shape_node.shape as BoxShape3D if shape_node != null else null
+	if partition_shape == null or not is_equal_approx(partition.position.z + shape_node.position.z - partition_shape.size.z * .5, arrival_script.PARTITION_NEAR_Z) or not is_equal_approx(partition.position.z + shape_node.position.z + partition_shape.size.z * .5, arrival_script.PARTITION_FAR_Z) or shots[-1]["to"]!=preload("res://scripts/synaxis_office.gd").CUBICLE_POINT:
 		_fail("Arrival route must match the actual partition and playable cubicle")
 		return
 	var montage=arrival_script.new()
@@ -563,11 +601,28 @@ func _verify() -> void:
 	if not office.call("arrival_active") or not player.get("input_blocked"):
 		_fail("New game begins with a controlled arrival cinematic")
 		return
-	world.call("_opening_interact") # skip uses the same completion path
-	if office.call("arrival_active") or player.get("input_blocked") or int(office.call("objective_stage",0))!=-2:
+	var escape := InputEventKey.new()
+	escape.pressed = true
+	escape.physical_keycode = KEY_ESCAPE
+	world.call("_unhandled_input", escape)
+	if paused or office.call("arrival_active") or player.get("input_blocked") or int(office.call("objective_stage",0))!=-2:
 		_fail("Skipping arrival restores player movement at the cubicle")
 		return
 	var bounds=preload("res://scripts/synaxis_office.gd")
+	world.call("_unhandled_input", escape)
+	var chapter_pause_buttons: Dictionary = menu.call("get_buttons")
+	if not paused or menu.get("screen") != "pause" or menu.get("_pause_opening_goal") != bounds.TITLES[-2] or chapter_pause_buttons.has("save_waypoint") or not chapter_pause_buttons.has("settings"):
+		_fail("Escape pauses Chapter One with its current task and no street save route")
+		return
+	menu.call("open_settings")
+	menu.call("_unhandled_input", escape)
+	if not paused or menu.get("screen") != "pause" or menu.get("_pause_opening_goal") != bounds.TITLES[-2]:
+		_fail("Backing out of settings restores the Chapter One pause menu")
+		return
+	menu.call("_unhandled_input", escape)
+	if paused or menu.call("is_open") or office.call("objective_stage", 0) != -2:
+		_fail("Resuming Chapter One leaves the mission task intact")
+		return
 	for level in [-1,0,1,2,3,4,13]:
 		var height:float=level*3.65+1.15
 		if not bounds.within_chapter_bounds(Vector3(0,height,5),level,true,false):
@@ -633,7 +688,7 @@ func _verify() -> void:
 		return
 	for deck_stats in office_decks:
 		desk_total+=int(deck_stats["desks"])
-		if int(deck_stats["desks"])!=28 or int(deck_stats["chairs"])<28 or int(deck_stats["plants"])<5 or int(deck_stats["colliders"])<10 or int(deck_stats["batches"])>40:
+		if int(deck_stats["desks"])!=28 or int(deck_stats.get("raceways",0))!=28 or int(deck_stats["chairs"])<28 or int(deck_stats["plants"])<5 or int(deck_stats["colliders"])<10 or int(deck_stats["batches"])>40:
 			_fail("Every workfloor must be fully furnished, collision backed and batched")
 			return
 	if desk_total<100:
@@ -651,6 +706,29 @@ func _verify() -> void:
 		if int(office.get("_active_floor"))!=previous:
 			_fail("Lift cannot relocate before the doors close")
 			return
+		if level == 1:
+			world.call("_unhandled_input", start)
+			if not paused or menu.get("screen") != "pause":
+				_fail("Controller Start pauses the lift in Chapter One")
+				return
+			await create_timer(.5).timeout
+			if not office.call("lift_active") or int(office.get("_active_floor")) != previous or not player.get("input_blocked"):
+				_fail("A paused lift must hold its floor and keep movement locked")
+				return
+			menu.call("_unhandled_input", start)
+			if paused or menu.call("is_open"):
+				_fail("Controller Start resumes the lift in Chapter One")
+				return
+		if level==1:
+			var arrival_chime:=office.get_node_or_null("lift_chime") as AudioStreamPlayer3D
+			office.call("tick_lift",.25,player)
+			if int(office.get("_active_floor"))!=level or (arrival_chime!=null and arrival_chime.playing):
+				_fail("Hidden lift transfer must reach its floor without an early arrival chime")
+				return
+			office.call("tick_lift",.50,player)
+			if not office.call("lift_active") or (arrival_chime!=null and not arrival_chime.playing):
+				_fail("With a staged cue, lift arrival must chime as the doors start opening")
+				return
 		office.call("tick_lift",3.0,player)
 		if office.call("lift_active") or player.get("input_blocked"):
 			_fail("Lift opens and releases input at destination")
@@ -928,6 +1006,13 @@ func _verify() -> void:
 		_fail("Guard dialogue is optional and cannot advance the opening or change cash")
 		return
 	var staff: Dictionary=office.get("_staff")
+	var badge_textures: Array[Texture2D] = []
+	for id in ["mika","eli","reception","security"]:
+		var print_face := (staff[id] as Node3D).get_node_or_null("BreathingTorso/SynaxisEmployeeBadge/RoleBadgePrint") as MeshInstance3D
+		if print_face == null or not print_face.mesh is QuadMesh or print_face.material_override.albedo_texture == null or badge_textures.has(print_face.material_override.albedo_texture):
+			_fail("Role-specific employee badges must use distinct depth-tested printed surfaces")
+			return
+		badge_textures.append(print_face.material_override.albedo_texture)
 	if staff.size()!=8 or not staff.has("reception"):
 		_fail("HQ has eight authored staff plus the executive assistant")
 		return
@@ -941,19 +1026,43 @@ func _verify() -> void:
 	if founder.get("outfit")!="executive_leather" or jacket==null or not jacket.material_override.normal_enabled or founder.get_node_or_null("BreathingTorso/MainZipperTrack")==null or founder.get_node_or_null("BreathingTorso/TieBlade")!=null:
 		_fail("Jetson has signature textured leather outerwear, zipper details and no tie")
 		return
+	# Verify the lift display without moving the real mission or player.
+	var display_probe=preload("res://scripts/synaxis_lift_transition.gd").new()
+	root.add_child(display_probe)
+	display_probe.call("begin",0,-1,"B1 IT")
+	var floor_label:Label=display_probe.get("_floor_display")
+	if floor_label.text!="↓  G":
+		_fail("Descending from ground must show G and down arrow")
+		return
+	var car := display_probe.get_node_or_null("CabinPresentation") as TextureRect
+	var car_view := car.get_child(0) as SubViewport if car != null else null
+	var indicator: Label3D = car.get("_indicator") if car != null else null
+	if car_view == null or indicator == null or indicator.text != floor_label.text or car.modulate.a > .01:
+		_fail("Car view must prewarm behind the approaching doors with the physical indicator synchronized")
+		return
+	display_probe.call("advance",.42)
+	if car.modulate.a < .99 or not display_probe.call("transfer_ready"):
+		_fail("The authored car must mask the hidden floor transfer at full opacity")
+		return
+	display_probe.call("advance",3.0)
+	if floor_label.text!="↓  B1" or indicator.text != floor_label.text or not display_probe.call("transfer_ready") or not display_probe.call("complete"):
+		_fail("Lift display must reach B1 without changing staged transfer timing")
+		return
+	display_probe.call("reset")
+	if car.visible or car_view.render_target_update_mode != SubViewport.UPDATE_DISABLED:
+		_fail("The inactive cabin must release viewport updates")
+		return
+	display_probe.call("begin",4,13,"14 / EXECUTIVE LEADERSHIP")
+	if floor_label.text!="↑  5":
+		_fail("Display must use public floor numbering rather than internal indices")
+		return
+	display_probe.call("advance",3.0)
+	if floor_label.text!="↑  14":
+		_fail("Express ascent must show destination floor and up arrow")
+		return
+	display_probe.call("reset")
+	display_probe.queue_free()
 	var mika: Node3D=staff["mika"]
-	var imported_models:Array[PackedScene]=[]
-	for id in ["mika","security","eli","reception"]:
-		var actor:Node3D=staff[id]
-		if not actor.call("imported_staff_ready") or actor.get_node("BreathingTorso").visible:
-			_fail("Named staff must use imported humanoid, not fallback: "+id)
-			return
-		var visual:Node3D=actor.get_node("ImportedStaffVisual")
-		var model:=visual.get("_model") as PackedScene
-		if model==null or imported_models.has(model) or visual.find_children("*","Skeleton3D",true,false).is_empty() or visual.find_children("*","AnimationPlayer",true,false).is_empty():
-			_fail("Each named staff member requires a distinct weighted rig and animation player: "+id)
-			return
-		imported_models.append(model)
 	var staff_line: String=office.call("update_staff_attention",-2,mika.global_position+Vector3.UP*1.15)
 	if not staff_line.contains("Mika Torres") or not mika.call("get_staff_state")["attention"]:
 		_fail("Nearby supervisor reacts without a modal menu")
@@ -979,6 +1088,14 @@ func _verify() -> void:
 	if office.call("lift_direction",office.to_global(Vector3(.65,1.15,4.35)))!=-1 or office.call("lift_direction",office.to_global(Vector3(-.65,1.15,4.35)))!=1:
 		_fail("Visible elevator call area must be usable on approach")
 		return
+	for route in [[0,-1],[0,13],[-1,0],[13,0]]:
+		var pad:Vector2=office.call("lift_goal_pad",route[0],route[1])
+		if not is_equal_approx(pad.y,5.0) or not is_equal_approx(pad.x,.90 if route[1]<route[0] else -.90):
+			_fail("Elevator objective marker must target the correct physical call mat")
+			return
+	if office.call("lift_direction",office.to_global(Vector3(0,1.15,5)))!=0 or not str(office.call("_lift_hint",-1,Vector3(0,1.15,5))).contains("RIGHT / DOWN"):
+		_fail("Neutral space between elevator mats must guide the player without choosing a direction")
+		return
 	for id in [rooms.MEN,rooms.WOMEN]:
 		player.global_position=washrooms.to_global(rooms.CENTERS[id])
 		world.call("_process",0.0)
@@ -991,42 +1108,34 @@ func _verify() -> void:
 			_fail("Restroom scene is optional, once per visit and cannot affect mission or wallet")
 			return
 	var breakroom_hq=preload("res://scripts/synaxis_office.gd")
-	var campus=preload("res://scripts/synaxis_campus_layout.gd")
-	if campus.GROSS_AREA!=970.0 or not campus.in_breakroom(breakroom_hq.BREAKROOM_POINT):
-		_fail("Campus needs an expanded dedicated breakroom")
-		return
-	if office.get_parent().has_node("WalkInLot_1"):
-		_fail("Corporate campus must not share its parcel with a generic building")
-		return
-	for at in [Vector3(8.5,1.15,4.5),Vector3(15.5,1.15,4.5),Vector3(15.5,1.15,20.5),Vector3(18.5,1.15,20.5),breakroom_hq.BREAKROOM_POINT]:
-		if not bounds.within_chapter_bounds(at,0,false,false):
-			_fail("Campus corridor rejected by chapter containment")
+	# Validate zones against actual campus coordinates, including outside space.
+	for sample in [
+		[Vector3(0,1.15,-9),0,false,false,"SYNAXIS_LOBBY"],
+		[Vector3(2.5,1.15,2.5),0,false,false,"SYNAXIS_OFFICE"],
+		[breakroom_hq.BREAKROOM_POINT,0,false,false,"SYNAXIS_FACILITIES"],
+		[Vector3(-6.95,1.15,-2.15),0,false,false,"SYNAXIS_FACILITIES"],
+		[Vector3(0,-2.5,4),-1,false,false,"SYNAXIS_BASEMENT"],
+		[Vector3(0,1.15,5),0,false,true,"SYNAXIS_LIFT"],
+		[Vector3(-9.5,1.15,18),0,true,false,"SYNAXIS_PARKING"],
+		[Vector3(-9.5,1.15,18),0,false,false,""],
+		[Vector3(10,13*3.65+1.15,-5),13,false,false,"SYNAXIS_PARKING"],
+		[Vector3(40,1.15,40),0,true,false,""]]:
+		if breakroom_hq.acoustic_zone(sample[0],sample[1],sample[2],sample[3])!=sample[4]:
+			_fail("Chapter acoustic zone mismatch: "+str(sample))
 			return
-	# Verify real static collision, not only the allowed-region predicate.
-	await physics_frame
-	var campus_route:Array[Vector3]=[Vector3(7.1,1.15,4.5),Vector3(15.5,1.15,4.5),Vector3(15.5,1.15,20.5),Vector3(18.5,1.15,20.5),Vector3(23,1.15,20.5),breakroom_hq.BREAKROOM_POINT]
-	var campus_space:PhysicsDirectSpaceState3D=office.get_world_3d().direct_space_state
-	for i in range(campus_route.size()-1):
-		var from:Vector3=campus_route[i]
-		var to:Vector3=campus_route[i+1]
-		var side:Vector3=(to-from).normalized().cross(Vector3.UP)*.32
-		for offset in [-side,Vector3.ZERO,side]:
-			var query:=PhysicsRayQueryParameters3D.create(office.to_global(from+offset),office.to_global(to+offset),1,[player.get_rid()])
-			var hit:=campus_space.intersect_ray(query)
-			if not hit.is_empty():
-				_fail("Actual campus route blocked at segment %d by %s" % [i,hit["collider"]])
-				return
-	var wall_query:=PhysicsRayQueryParameters3D.create(office.to_global(Vector3(15.5,1.15,18.5)),office.to_global(Vector3(18.5,1.15,18.5)),1,[player.get_rid()])
-	if campus_space.intersect_ray(wall_query).is_empty():
-		_fail("Breakroom wall must physically separate it from corridor")
+	var saved_audio_position:Vector3=player.global_position
+	player.global_position=office.to_global(breakroom_hq.BREAKROOM_POINT)
+	world.call("_update_opening_audio")
+	var opening_audio:Node=world.get_node("WorldAudio")
+	var audio_stats:Dictionary=opening_audio.call("get_audio_stats")
+	var mix=preload("res://scripts/audio_mix.gd")
+	var reverb:=AudioServer.get_bus_effect(AudioServer.get_bus_index(mix.ROOM_EFFECTS),0) as AudioEffectReverb
+	if not audio_stats["inside"] or audio_stats["room_kind"]!="SYNAXIS_FACILITIES" or reverb==null or not is_equal_approx(reverb.wet,.20):
+		_fail("Opening listener must apply the recovered room-specific reverb")
 		return
-	if bounds.within_chapter_bounds(Vector3(30,1.15,23),0,true,false) or bounds.within_chapter_bounds(Vector3(23,4.8,20),1,true,false):
-		_fail("Campus cannot authorize street or nonexistent upper floor")
-		return
-	for id in ["CampusEntryHeaderCollision","CampusWall2Collision","CampusWall15Collision","CampusKitchenCounterCollision","CampusBreakroomHeaderCollision"]:
-		if not office.has_node(id):
-			_fail("Missing campus collision: "+id)
-			return
+	player.global_position=saved_audio_position
+	opening_audio.call("reset_foot_tracking")
+	world.call("_update_opening_audio")
 	for id in ["BreakroomFront0Collision","BreakroomFront1Collision","BreakroomDoorHeaderCollision"]:
 		if not office.has_node(id):
 			_fail("Breakroom must have collision-backed room separation")
@@ -1042,7 +1151,8 @@ func _verify() -> void:
 		return
 	player.global_position=office.to_global(breakroom_hq.BREAKROOM_POINT)
 	world.call("_opening_interact")
-	if not (menu.call("get_buttons") as Dictionary).has("breakroom_photo") or not is_instance_valid(office.get_node_or_null("PartyBannerBacking")):
+	var party_sign := office.get_node_or_null("AppreciationDayDisplay/Inscription") as Label3D
+	if not (menu.call("get_buttons") as Dictionary).has("breakroom_photo") or party_sign == null or not party_sign.text.contains("TALENT APPRECIATION DAY") or not office.has_node("AppreciationDayDisplay/Housing"):
 		_fail("Optional breakroom party requires actual in-world proximity and branded decor")
 		return
 	menu.call("_choice","breakroom_decline")

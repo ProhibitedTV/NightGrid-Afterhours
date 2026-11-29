@@ -9,6 +9,8 @@ const AmbientGuitar=preload("res://scripts/ambient_guitar_performer.gd")
 var _lantern_guitar:Node3D
 const AmbientSynth=preload("res://scripts/ambient_synth_performer.gd")
 var _static_room_performer:Node3D
+var _daddy_stanky:Node3D
+var _stanky_show_active:=false
 const MusicVisual=preload("res://scripts/pedestrian_rig_visual.gd")
 const MusicianModel=preload("res://assets/models/nightgrid/pedestrians/casual-walker.glb")
 var _blue_hour_performer:Node3D
@@ -38,7 +40,7 @@ const VENUES = [
 	{"id": "dock_nine", "name": "DOCK NINE SOCIAL", "kind": "BAR", "ix": -3, "iz": 0, "side": 0, "opens": 15.0, "closes": 2.0, "price": 22, "host": "Old Ren", "flavor": "Shift workers trade stories under copper lamps.", "item": "Safehouse tip"},
 	{"id": "furnace_skewers", "name": "FURNACE SKEWERS", "kind": "STALL", "ix": -2, "iz": 1, "side": 1, "opens": 12.0, "closes": 1.0, "price": 17, "host": "Nell", "flavor": "Charcoal smoke and stubborn neighborhood pride.", "item": "Midnight skewers"},
 	{"id": "copper_cup", "name": "COPPER CUP", "kind": "CAFE", "ix": -1, "iz": 2, "side": 0, "opens": 6.0, "closes": 19.0, "price": 15, "host": "Hal", "flavor": "A tiny espresso counter built from scrap brass.", "item": "Restorative coffee"},
-	{"id": "static_room", "name": "STATIC ROOM", "kind": "CLUB", "ix": 2, "iz": 1, "side": 0, "opens": 21.0, "closes": 5.0, "price": 45, "host": "Nyx", "flavor": "No cameras. One unforgettable wall of violet light.", "item": "Anonymous floor pass"},
+	{"id": "static_room", "name": "STATIC ROOM", "kind": "CLUB", "ix": 2, "iz": 1, "side": 0, "opens": 21.0, "closes": 5.0, "price": 45, "host": "Nyx", "flavor": "No cameras. Violet light. Daddy Stanky, underground legend, holds court out front after 9 PM.", "item": "Anonymous floor pass"},
 	{"id": "neon_bao", "name": "NEON BAO", "kind": "STALL", "ix": 0, "iz": 1, "side": 1, "opens": 14.0, "closes": 4.0, "price": 19, "host": "Jun", "flavor": "A midnight counter where even rivals share a table.", "item": "Steamed bao"},
 	{"id": "blue_hour", "name": "BLUE HOUR", "kind": "CLUB", "ix": 2, "iz": 2, "side": 0, "opens": 19.0, "closes": 4.0, "price": 35, "host": "Rae", "flavor": "Live light sculptures over a sunken dance floor.", "item": "Back-door discretion"}
 ]
@@ -63,6 +65,8 @@ const KIND_COLOR = {
 	"ARCADE": Color("72d7cf")
 }
 
+var _venue_index: Dictionary = {}
+var _venue_positions: Dictionary = {}
 var _nodes: Dictionary = {}
 var _sign_materials: Dictionary = {}
 var _open_labels: Dictionary = {}
@@ -73,6 +77,14 @@ var _hour := 19.25
 var _refresh_timer := 0.0
 var _map_pins: Array[Dictionary] = []
 var _ambience: Dictionary = {}
+
+func _init() -> void:
+	# Immutable authored catalog: one index and position calculation per ID.
+	for venue: Dictionary in VENUES:
+		var id: String = venue["id"]
+		assert(not _venue_index.has(id), "Duplicate venue ID: " + id)
+		_venue_index[id] = venue
+		_venue_positions[id] = _catalog_position(venue)
 
 func _ready() -> void:
 	for venue in VENUES:
@@ -118,10 +130,7 @@ func get_venue_count() -> int:
 	return _nodes.size()
 
 func venue_by_id(venue_id: String) -> Dictionary:
-	for venue in VENUES:
-		if str(venue["id"]) == venue_id:
-			return venue
-	return {}
+	return _venue_index.get(venue_id, {})
 
 func job_by_id(job_id: String) -> Dictionary:
 	for job in SIDE_JOBS:
@@ -136,9 +145,9 @@ func job_from(venue_id: String) -> Dictionary:
 	return {}
 
 func venue_position(venue_id: String) -> Vector3:
-	var venue := venue_by_id(venue_id)
-	if venue.is_empty():
-		return Vector3.ZERO
+	return _venue_positions.get(venue_id, Vector3.ZERO)
+
+static func _catalog_position(venue: Dictionary) -> Vector3:
 	var center := Vector3((float(venue["ix"]) + 0.5) * CELL, 0.0,
 		(float(venue["iz"]) + 0.5) * CELL)
 	var x := -10.5 if int(venue["side"]) == 0 else 10.5
@@ -213,6 +222,8 @@ func _build_venue(venue: Dictionary) -> void:
 	front.position = sidewalk + Vector3(0.0, -1.15, 2.3)
 	add_child(front)
 	_nodes[venue_id] = front
+	if venue_id=="static_room":
+		_build_stanky_flyer(front)
 	if venue_id in ["copper_cup","dock_nine","blue_hour","static_room"]:
 		var flyer:=_make_label(front,"",Vector3(-2.65,2.7,1.30),Color("e6a8cf"),20)
 		flyer.name="BandFlyer"
@@ -273,7 +284,11 @@ func _build_venue(venue: Dictionary) -> void:
 	var patrons: Array[Node3D] = []
 	for i in range(1 if venue_id=="lantern_cup" else 0,2 if kind != "CLUB" else (3 if venue_id in ["blue_hour","static_room"] else 4)):
 		var x := -3.2 + float(i) * 1.3
-		var patron := _build_patron(front, Vector3(x, 0.3, -2.1), kind, i)
+		var patron:Node3D
+		if venue_id=="static_room" and i<2:
+			patron=_build_stanky_friend(front,Vector3(x,.3,-2.1),i)
+		else:
+			patron=_build_patron(front,Vector3(x,.3,-2.1),kind,i)
 		patrons.append(patron)
 	_patrons[venue_id] = patrons
 	var audio := AudioStreamPlayer3D.new()
@@ -458,15 +473,12 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, tint: Color, surface_kind:
 	parent.add_child(visual)
 
 func _night_factor() -> float:
-	if _hour >= 17.5:
-		return smoothstep(17.5, 20.0, _hour)
-	if _hour < 7.0:
-		return 1.0 - smoothstep(5.0, 7.0, _hour)
-	return 0.0
+	return preload("res://scripts/venue_lighting_curve.gd").darkness(_hour)
 
 func _refresh() -> void:
 	_refresh_blue_hour_performer()
 	_refresh_static_room_performer()
+	_refresh_daddy_stanky()
 	_refresh_lantern_guitar()
 	if is_instance_valid(_sampler_display):
 		_sampler_display.visible=is_open("copper_cup") and venue_position("copper_cup").distance_squared_to(_focus)<35.0*35.0
@@ -482,11 +494,22 @@ func _refresh() -> void:
 		var material: StandardMaterial3D = _sign_materials[venue_id]
 		material.emission_energy_multiplier = (0.17 + 2.15 * darkness) if open_now else (0.045 + 0.16 * darkness)
 		var label: Label3D = _open_labels[venue_id]
-		label.text = "OPEN" if open_now else "CLOSED"
-		label.modulate = KIND_COLOR[str(venue["kind"])] if open_now else Color("718293")
+		var status := "OPEN" if open_now else "CLOSED"
+		var tint: Color = KIND_COLOR[str(venue["kind"])] if open_now else Color("718293")
+		if label.text != status:
+			label.text = status
+		if label.modulate != tint:
+			label.modulate = tint
 		var patrons: Array = _patrons[venue_id]
 		for patron in patrons:
-			(patron as Node3D).visible = open_now
+			var actor := patron as Node3D
+			if actor.visible != open_now:
+				actor.visible = open_now
+			if venue_id=="static_room" and patron.has_meta("stanky_friend"):
+				var visual:Node3D=patron.get_node("CharacterRig")
+				var active := open_now and venue_position(venue_id).distance_squared_to(_focus)<24.0*24.0
+				if visual.is_processing() != active:
+					visual.set_process(active)
 		var sound_position := venue_position(venue_id)
 		var sound_distance := Vector2(sound_position.x - _focus.x, sound_position.z - _focus.z).length()
 		var nearby_audio := open_now and sound_distance < 26.0
@@ -496,10 +519,8 @@ func _refresh() -> void:
 		elif not nearby_audio and ambient_player.playing:
 			ambient_player.stop()
 		if open_now and darkness > 0.02:
-			var point := venue_position(venue_id)
-			var distance := Vector2(point.x - _focus.x, point.z - _focus.z).length()
-			if distance < 34.0:
-				nearby.append({"distance": distance, "position": point, "color": KIND_COLOR[str(venue["kind"])]})
+			if sound_distance < 34.0:
+				nearby.append({"distance": sound_distance, "position": sound_position, "color": KIND_COLOR[str(venue["kind"])]})
 	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["distance"] < b["distance"])
 	for index in range(_lights.size()):
 		var lamp := _lights[index]
@@ -612,3 +633,139 @@ func _refresh_lantern_guitar()->void:
 		var front:Node3D=_nodes["lantern_cup"]
 		front.add_child(_lantern_guitar)
 	_lantern_guitar.call("set_active",active)
+
+## One retained, fixed-address guest artist. Not part of the random crowd pool.
+func _refresh_daddy_stanky() -> void:
+	var active := is_open("static_room") and venue_position("static_room").distance_squared_to(_focus)<24.0*24.0
+	if not is_instance_valid(_daddy_stanky):
+		if not active:
+			return
+		var front:Node3D = _nodes["static_room"]
+		_daddy_stanky = MusicVisual.new()
+		_daddy_stanky.name = "DaddyStanky"
+		_daddy_stanky.position = Vector3(2.15,.24,-1.3)
+		_daddy_stanky.rotation.y = PI
+		_daddy_stanky.call("set_pedestrian_model",MusicianModel)
+		front.add_child(_daddy_stanky)
+		_daddy_stanky.call("set_pedestrian_style",4)
+	_daddy_stanky.visible = active
+	_daddy_stanky.set_process(active)
+	if not active:
+		set_stanky_show_active(false)
+		_daddy_stanky.call("set_attention_target",Vector3.ZERO,false)
+
+func daddy_stanky_near(at:Vector3) -> Node3D:
+	if not is_instance_valid(_daddy_stanky) or not _daddy_stanky.is_visible_in_tree() or not is_open("static_room") or not at.is_finite():
+		return null
+	var feet := at-Vector3.UP*1.15
+	if feet.distance_squared_to(_daddy_stanky.global_position)>2.25*2.25:
+		return null
+	# Frontage-only interaction, never through the club wall.
+	if _daddy_stanky.to_local(feet).z<-.25:
+		return null
+	return _daddy_stanky
+
+# Actual textured print on the solid club front panel, not a floating Label3D.
+func _build_stanky_flyer(front:Node3D) -> void:
+	var frame:=MeshInstance3D.new()
+	frame.name="HumanityFlyer"
+	var backing:=BoxMesh.new()
+	backing.size=Vector3(.58,.78,.025)
+	frame.mesh=backing
+	frame.position=Vector3(-1.38,2.99,.826)
+	var dark:=StandardMaterial3D.new()
+	dark.albedo_color=Color("292827")
+	dark.roughness=.92
+	frame.material_override=dark
+	front.add_child(frame)
+	var print_mesh:=MeshInstance3D.new()
+	print_mesh.name="PrintedArtwork"
+	var quad:=QuadMesh.new()
+	quad.size=Vector2(.55,.75)
+	print_mesh.mesh=quad
+	print_mesh.rotation.y=PI
+	print_mesh.position.z=-.014
+	var ink:=StandardMaterial3D.new()
+	ink.albedo_texture=preload("res://assets/art/daddy_stanky_humanity.svg")
+	ink.roughness=.9
+	print_mesh.material_override=ink
+	frame.add_child(print_mesh)
+
+func stanky_fan_near(at:Vector3) -> Dictionary:
+	if not at.is_finite() or not is_open("static_room"):
+		return {}
+	var patrons:Array=_patrons.get("static_room",[])
+	var best:=1.65*1.65
+	var result:Dictionary={}
+	for i in range(patrons.size()):
+		var fan:Node3D=patrons[i]
+		var feet:=at-Vector3.UP*1.15
+		var distance:=feet.distance_squared_to(fan.global_position)
+		if fan.is_visible_in_tree() and feet.z<=fan.global_position.z+.35 and distance<best:
+			best=distance
+			result=Satire.stanky_rumor(i)
+			result["speaker"]=fan
+	return result
+
+# Performance uses one existing artist and resident audience; no spawned crowd.
+func stanky_show_speaker(character:String,beat:int) -> Node3D:
+	if not is_instance_valid(_daddy_stanky) or not _daddy_stanky.is_visible_in_tree() or not is_open("static_room"):
+		return null
+	if character==Satire.STANKY_ID:
+		return _daddy_stanky
+	var fans:Array=_patrons.get("static_room",[])
+	if character in Satire.STANKY_FRIENDS:
+		for friend:Node3D in fans:
+			if friend.get_meta("stanky_friend","")==character and friend.is_visible_in_tree():
+				return friend
+		return null
+	if character!="night_regular":
+		return null
+	if fans.is_empty():
+		return null
+	var fan:Node3D=fans[posmod(beat,fans.size())]
+	return fan if fan.is_visible_in_tree() else null
+
+func stanky_show_reachable(at:Vector3) -> bool:
+	var performer:=stanky_show_speaker(Satire.STANKY_ID,0)
+	return is_instance_valid(performer) and at.is_finite() and at.distance_squared_to(performer.global_position+Vector3.UP*1.15)<=8.0*8.0 and performer.to_local(at).z>=-.25
+
+func set_stanky_show_active(active:bool) -> void:
+	if active==_stanky_show_active:
+		return
+	_stanky_show_active=active
+	if is_instance_valid(_daddy_stanky):
+		if active:
+			_daddy_stanky.call("set_music_performance","rap")
+		else:
+			_daddy_stanky.call("clear_music_performance")
+	# Turn the existing fans toward the performer; restore original orientation.
+	if is_instance_valid(_daddy_stanky):
+		for fan:Node3D in _patrons.get("static_room",[]):
+			if active:
+				fan.set_meta("stanky_previous_yaw",fan.rotation.y)
+				var target:=_daddy_stanky.global_position
+				target.y=fan.global_position.y
+				if target.distance_squared_to(fan.global_position)>.01:
+					fan.look_at(target,Vector3.UP,true)
+			elif fan.has_meta("stanky_previous_yaw"):
+				fan.rotation.y=float(fan.get_meta("stanky_previous_yaw"))
+				fan.remove_meta("stanky_previous_yaw")
+
+func _build_stanky_friend(parent:Node3D,at:Vector3,index:int) -> Node3D:
+	var friend:=Node3D.new()
+	var identity:String=Satire.STANKY_FRIENDS[index]
+	friend.name="RC" if identity=="rc" else "Boon"
+	friend.set_meta("stanky_friend",identity)
+	friend.position=at
+	parent.add_child(friend)
+	var visual:=MusicVisual.new()
+	visual.name="CharacterRig"
+	visual.rotation.y=PI
+	visual.call("set_pedestrian_model",MusicianModel)
+	friend.add_child(visual)
+	visual.call("set_pedestrian_style",2 if identity=="rc" else 5)
+	if identity=="boon":
+		# Interim silhouette only, not a replacement for an authored mesh.
+		visual.scale=Vector3(.89,1.03,.89)
+	return friend

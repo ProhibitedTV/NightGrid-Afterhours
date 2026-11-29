@@ -90,6 +90,38 @@ func _verify() -> void:
 	rig.reset_pedestrian_visual()
 	if not _check(not rig.animation_state()["walking"] and rig.animation_state()["clip"]=="idle","pooled reset"):
 		return
+	# Optional clip availability follows runtime library mutation, not a
+	# one-time assumption about imported models.
+	var anim_player := rig.get_node("AnimationPlayer") as AnimationPlayer
+	var street_library := anim_player.get_animation_library(&"")
+	rig.set_activity("ALERT")
+	rig._process(.1)
+	if not _check(rig.animation_state()["clip"]=="idle","missing optional clip falls back to idle"):
+		return
+	street_library.add_animation(&"look_around",anim_player.get_animation(&"idle").duplicate())
+	rig._process(.1)
+	if not _check(rig.animation_state()["clip"]=="look_around","added look clip becomes available"):
+		return
+	# Godot 4.7.2 can crash when a playing/blending animation is removed.
+	# Stop and clear active blends before editing the library; then verify
+	# the signal-driven cache follows the mutation and playback resumes.
+	anim_player.stop(true)
+	street_library.remove_animation(&"look_around")
+	rig._process(.1)
+	if not _check(rig.animation_state()["clip"]=="idle","removed optional clip falls back"):
+		return
+	street_library.add_animation(&"wave",anim_player.get_animation(&"idle").duplicate())
+	rig.set_activity("SOCIALIZE")
+	anim_player.speed_scale = .5
+	rig._process(.1)
+	if not _check(rig.animation_state()["clip"]=="wave" and anim_player.speed_scale==1.0,"social clip and external speed correction"):
+		return
+	anim_player.stop(true)
+	street_library.rename_animation(&"wave",&"other")
+	rig._process(.1)
+	if not _check(rig.animation_state()["clip"]=="idle","renamed optional clip invalidates cache"):
+		return
+	rig.reset_pedestrian_visual()
 	# An additive head turn preserves the animated base pose and resets cleanly.
 	var head:=rig.get_node("Skeleton") as Skeleton3D
 	var base_rotation:=head.get_bone_pose_rotation(2)
@@ -112,6 +144,29 @@ func _verify() -> void:
 	rig._process(.2)
 	rig.reset_pedestrian_visual()
 	if not _check(not rig.get("_attention_applied") and head.get_bone_pose_rotation(2).is_equal_approx(base_rotation),"pool reset clears gaze"):
+		return
+	# An authored office clip must remain selected even when street speed changes.
+	var office_player:=rig.get_node("AnimationPlayer") as AnimationPlayer
+	var office_library:=AnimationLibrary.new()
+	office_library.add_animation(&"seated",office_player.get_animation(&"idle").duplicate())
+	office_player.add_animation_library(&"office",office_library)
+	office_player.play(&"office/seated")
+	office_player.seek(.25,true)
+	rig.enable_authored_office_pose()
+	rig.set_process(false)
+	rig.set_locomotion(1.2)
+	rig.set_attention_target(Vector3(2,1.5,3),true)
+	for i in range(20):
+		rig._process(1.0/60.0)
+	if not _check(office_player.current_animation=="office/seated" and office_player.current_animation_position>.25 and rig.get("_attention_applied"),"authored office clip advances without street replacement and keeps gaze"):
+		return
+	rig.set_attention_target(Vector3.ZERO,false)
+	for i in range(30):
+		rig._process(1.0/60.0)
+	if not _check(not rig.get("_attention_applied") and head.get_bone_pose_rotation(2).is_equal_approx(base_rotation),"office gaze releases to authored pose"):
+		return
+	rig.reset_pedestrian_visual()
+	if not _check(not rig.get("_office_pose") and rig.animation_state()["clip"]=="idle","pool reset releases office mode"):
 		return
 	# Synthetic arms exercise the reversible layer independently of mesh art.
 	var body := Node3D.new()

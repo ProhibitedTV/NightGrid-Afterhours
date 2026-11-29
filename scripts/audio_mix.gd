@@ -69,7 +69,7 @@ static func set_exterior_cutoff(hz: float) -> void:
 	for bus in [OUTSIDE_BEDS, OUTSIDE_EFFECTS]:
 		var index := AudioServer.get_bus_index(bus)
 		var filter := AudioServer.get_bus_effect(index, 0) as AudioEffectLowPassFilter
-		if filter != null:
+		if filter != null and filter.cutoff_hz != hz:
 			filter.cutoff_hz = hz
 
 static func exterior_cutoff() -> float:
@@ -80,28 +80,35 @@ static func exterior_cutoff() -> float:
 static func set_room_character(kind: String) -> void:
 	var index := AudioServer.get_bus_index(ROOM_EFFECTS)
 	var room := AudioServer.get_bus_effect(index, 0) as AudioEffectReverb
-	if room == null:
-		return
-	var profile := Vector2(.32, .16)
-	match kind:
-		"CLUB":
-			profile = Vector2(.52, .23)
-		"CAFE":
-			profile = Vector2(.24, .12)
-		"SYNAXIS_OFFICE":
-			profile = Vector2(.22, .06)
-		"SYNAXIS_LIFT":
-			profile = Vector2(.16, .09)
-		"SYNAXIS_FACILITIES":
-			profile = Vector2(.24, .20)
-		"SYNAXIS_BASEMENT":
-			profile = Vector2(.35, .12)
-		"SYNAXIS_LOBBY", "SYNAXIS_EXECUTIVE":
-			profile = Vector2(.46, .17)
-		"SYNAXIS_PARKING":
-			profile = Vector2(.52, .21)
-	room.room_size = profile.x
-	room.wet = profile.y
+	if room != null:
+		match kind:
+			"SYNAXIS_LOBBY":
+				room.room_size = .48
+				room.wet = .18
+			"SYNAXIS_FACILITIES":
+				room.room_size = .30
+				room.wet = .20
+			"SYNAXIS_OFFICE":
+				room.room_size = .24
+				room.wet = .09
+			"SYNAXIS_CARPET":
+				room.room_size = .22
+				room.wet = .06
+			"SYNAXIS_BASEMENT":
+				room.room_size = .42
+				room.wet = .19
+			"SYNAXIS_LIFT":
+				room.room_size = .18
+				room.wet = .13
+			"SYNAXIS_EXECUTIVE":
+				room.room_size = .34
+				room.wet = .12
+			"SYNAXIS_PARKING":
+				room.room_size = .10
+				room.wet = .0
+			_:
+				room.room_size = 0.52 if kind == "CLUB" else (0.24 if kind == "CAFE" else 0.32)
+				room.wet = 0.23 if kind == "CLUB" else (0.12 if kind == "CAFE" else 0.16)
 
 static func is_routed() -> bool:
 	for stem in STEMS:

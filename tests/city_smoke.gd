@@ -3,7 +3,30 @@ extends SceneTree
 func _initialize() -> void:
 	call_deferred("_check")
 
+func _check_static_primitives() -> bool:
+	# Exercise independent city lifetime and the bounded overflow path.
+	var fixture := preload("res://scripts/city_details.gd").new()
+	var size := Vector3(1.25, 2.5, 3.75)
+	var shape: BoxShape3D = fixture.call("_static_box_shape", size)
+	var mesh: BoxMesh = fixture.call("_static_box_mesh", size)
+	var same: bool = shape == fixture.call("_static_box_shape", size) and mesh == fixture.call("_static_box_mesh", size)
+	var distinct: bool = shape != fixture.call("_static_box_shape", size + Vector3.ONE) and mesh != fixture.call("_static_box_mesh", size + Vector3.ONE)
+	for i in range(150):
+		var extent := Vector3(float(i) + 10.0, 2.0, 3.0)
+		var other_shape: BoxShape3D = fixture.call("_static_box_shape", extent)
+		var other_mesh: BoxMesh = fixture.call("_static_box_mesh", extent)
+		if other_shape.size != extent or other_mesh.size != extent:
+			fixture.free()
+			return false
+	var bounded: bool = fixture.get("_static_box_shapes").size() == 128 and fixture.get("_static_box_meshes").size() == 128
+	fixture.free()
+	return same and distinct and bounded and shape.size == size and mesh.size == size
+
 func _check() -> void:
+	if not _check_static_primitives():
+		push_error("Static city primitive resource identity, size or cache bound changed")
+		quit(1)
+		return
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	if packed == null:
 		push_error("Unable to load main scene")
@@ -18,16 +41,16 @@ func _check() -> void:
 		quit(1)
 		return
 	var stats: Dictionary = city.call("get_city_stats")
-	if int(stats.get("buildings", 0)) != 111:
-		push_error("Expected 111 authored buildings after the HQ lot consolidation, got %s" % stats)
+	if int(stats.get("buildings", 0)) != 112:
+		push_error("Expected 112 authored building shells, got %s" % stats)
 		quit(1)
 		return
-	if int(stats.get("storefronts", 0)) != 111:
+	if int(stats.get("storefronts", 0)) != 112:
 		push_error("All procedural building fronts must have signs and shop treatment")
 		quit(1)
 		return
-	if int(stats.get("authored_lots", 0)) != 111:
-		push_error("All 111 parcel buildings should come from fixed design manifest: %s" % stats)
+	if int(stats.get("authored_lots", 0)) != 112:
+		push_error("All 112 parcel buildings should come from fixed design manifest: %s" % stats)
 		quit(1)
 		return
 	if int(stats.get("landmarks", 0)) != 8:

@@ -36,10 +36,16 @@ func _verify() -> void:
 		_fail("Expected four city atmosphere buses")
 		return
 	var bank: Dictionary = director.get("_step_bank")
-	if bank.size() != 4 or not bank.values().all(func(samples: Array) -> bool:
-		return samples.size() == 4 and samples.all(func(clip: AudioStream) -> bool: return clip.get_length() > 0.2)):
-		_fail("Expected four distinct prewarmed recordings for each pavement class")
+	var surfaces := ["CONCRETE", "TILE", "ASPHALT", "GRAVEL", "CARPET"]
+	if bank.size() != surfaces.size():
+		_fail("Expected four original pavement classes plus carpet")
 		return
+	for surface in surfaces:
+		var samples: Array = bank.get(surface, [])
+		var minimum := .17 if surface == "CARPET" else .2
+		if samples.size() != 4 or not samples.all(func(clip: AudioStream) -> bool: return clip != null and clip.get_length() > minimum):
+			_fail("Expected four prewarmed footfalls for " + surface)
+			return
 	director.call("set_preferences", 0.65, 0.75)
 	director.call("update_context", Vector3.ZERO, Vector3.ZERO,
 		true, true, false, "SOUTHWORKS", 22.0, 8.0)
@@ -70,6 +76,33 @@ func _verify() -> void:
 		true, true, false, "GLASSLINE", 13.0, 7.5)
 	if int((director.call("get_audio_stats") as Dictionary)["steps"]) != 1:
 		_fail("Teleport must not emit a burst of phantom footsteps")
+		return
+	# Direct, deterministic update steps: preserve transition rates and settled
+	# values independently of the real audio backend or device.
+	var beds: Dictionary = director.get("_beds")
+	var industrial: AudioStreamPlayer = beds["INDUSTRIAL"]
+	industrial.volume_db = -80.0
+	director.call("_process", 0.25)
+	if absf(industrial.volume_db - (-69.0)) > 0.001:
+		_fail("Ambience fade rate changed")
+		return
+	director.call("_process", 10.0)
+	var settled := industrial.volume_db
+	director.call("_process", 0.25)
+	if industrial.volume_db != settled:
+		_fail("Settled ambience drifted")
+		return
+	var cabin: AudioStreamPlayer = director.get("_cabin")
+	director.call("set_transport", "TRAIN", 12.0, false)
+	director.call("_update_cabin", 0.25, false)
+	if absf(cabin.pitch_scale - 0.922) > 0.001:
+		_fail("Transport pitch changed")
+		return
+	director.call("set_transport", "", 0.0, false)
+	director.call("_update_cabin", 10.0, false)
+	director.call("_update_cabin", 0.25, false)
+	if cabin.playing or absf(cabin.volume_db - (-80.0)) > 0.001:
+		_fail("Idle cabin must remain stopped and silent")
 		return
 	var saved: Dictionary = menu.call("get_settings")
 	menu.call("update_setting", "ambience_volume", 0.4)

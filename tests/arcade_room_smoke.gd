@@ -44,6 +44,34 @@ func _verify() -> void:
 				return
 		if not check(shapes == 2 and cabinet.get_node_or_null("CRTAttract") != null, "collidable shell and attract screen"):
 			return
+	var shared_panel: Mesh
+	for cabinet in room.cabinets:
+		var panel := cabinet.get_node_or_null("AuthoredRearServiceDoor") as MeshInstance3D
+		if not check(panel != null and panel.get_meta("anubis_authored_fallback","") == "rear-service-door" and not cabinet.has_node("BakedRearServiceDoor"),"authored rear service panel"):
+			return
+		var bounds: AABB = panel.transform * panel.mesh.get_aabb()
+		if not check(absf(bounds.end.z + .397) < .002 and bounds.size.x <= .571 and bounds.size.y <= .461 and bounds.size.z <= .055,"panel mounted on rear shell"):
+			return
+		if not check(shared_panel == null or shared_panel == panel.mesh,"rear panel mesh shared"):
+			return
+		shared_panel = panel.mesh
+	for i in range(3):
+		var bin := room.dressing.get_node_or_null("AuthoredPartsBin%d"%i) as MeshInstance3D
+		var body := room.dressing.get_node_or_null("AuthoredPartsBin%dCollision"%i) as StaticBody3D
+		if not check(bin != null and body != null and not room.dressing.has_node("BakedPartsBin%d"%i),"authored repair bin and collision"):
+			return
+		var bounds: AABB = bin.transform * bin.mesh.get_aabb()
+		var collision := body.get_child(0) as CollisionShape3D
+		if not check(absf(bounds.position.y-.04)<.002 and bounds.size.is_equal_approx((collision.shape as BoxShape3D).size) and body.position.is_equal_approx(bounds.get_center()),"repair bin floor and fitted collision"):
+			return
+	var crt := room.dressing.get_node_or_null("BakedSpareCRT") as MeshInstance3D
+	if not check(crt != null and crt.has_meta("anubis_dressing_asset"),"corrected CRT retained"):
+		return
+	var crt_bounds: AABB = crt.transform * crt.mesh.get_aabb()
+	if not check(absf(crt_bounds.position.y-.96)<.002 and crt_bounds.end.y<=1.461,"CRT seated fit"):
+		return
+	if not check(room.dressing.has_node("Toolbox") and room.dressing.has_node("ToolboxLid") and room.dressing.has_node("ToolboxHandle") and not room.dressing.has_node("BakedRepairToolbox"),"authored repair toolbox"):
+		return
 	var score_plate := room.cabinets[0].get_node("LocalScorePlate") as Label3D
 	var progress := room.get_node("LocalProgressSign") as Label3D
 	if not check(score_plate.text == "YOUR BEST -----  |  0/3" and progress.text.contains("0/30"),"fresh arcade shows no fabricated score"):

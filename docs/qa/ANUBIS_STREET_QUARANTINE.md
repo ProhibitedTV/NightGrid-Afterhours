@@ -1,0 +1,3 @@
+# Runtime quarantine follow-up
+
+Signed evidence from #687: bin-2 and bench-2 contain disconnected variants, bench-1 is on its side, planter-1 has an unresolved base and both garden toolboxes are rejected or unresolved. Reuse corrected bin-1 and planter-2 across both variant slots (signed up established, native acceptance pending). Restore authored street bench and grate fallback; add a closed dimensioned garden toolbox at all four original anchors. No changes to collision, streaming ownership, or gameplay. Preserve all original GLBs for further review and the eleven orders from #689. Exact CI and in-scene appearance pending.

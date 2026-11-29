@@ -6,7 +6,6 @@ const Restrooms = preload("res://scripts/synaxis_restrooms.gd")
 const Arrival = preload("res://scripts/synaxis_arrival.gd")
 const LiftFrontage=preload("res://scripts/synaxis_lift_frontage.gd")
 const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
-const Campus=preload("res://scripts/synaxis_campus_layout.gd")
 const RANGE_METRES = 116.0
 const BORDER = 9.0
 var world_node: Node3D
@@ -22,12 +21,25 @@ var _office_floor:=0
 var _office_mode := false
 var _office_actor := Vector2.ZERO
 var _office_target := Vector2.ZERO
+var _office_heading := Vector2.UP
 
 func set_office_state(actor: Vector2,target: Vector2,floor: int=0) -> void:
 	_office_floor=floor
 	_office_mode=true
 	_office_actor=actor
 	_office_target=target
+
+func set_office_heading(heading:Vector2) -> void:
+	_office_heading=normalized_heading(heading)
+
+static func normalized_heading(heading:Vector2) -> Vector2:
+	return heading.normalized() if heading.is_finite() and heading.length_squared()>=.001 else Vector2.UP
+
+func _draw_heading(heading:Vector2) -> void:
+	var direction:=normalized_heading(heading)
+	var cross:=Vector2(-direction.y,direction.x)
+	draw_circle(_center,10.0,Color("101821"),true,-1.0,true)
+	draw_colored_polygon(PackedVector2Array([_center+direction*10.0,_center-direction*6.0+cross*6.0,_center-direction*3.0,_center-direction*6.0-cross*6.0]),Color("e7edf0"))
 
 func _process(delta: float) -> void:
 	_redraw_clock += delta
@@ -41,6 +53,10 @@ static func clip_segment(a: Vector2, b: Vector2, radius: float) -> PackedVector2
 	var d := b - a
 	var aa := d.length_squared()
 	if not a.is_finite() or not b.is_finite() or not is_finite(radius) or radius <= 0.0 or aa < 0.000001:
+		return PackedVector2Array()
+	# Reject segments wholly beyond one side of the bounding square before
+	# solving the circle quadratic. Tangencies remain governed by the solver.
+	if (a.x > radius and b.x > radius) or (a.x < -radius and b.x < -radius) or (a.y > radius and b.y > radius) or (a.y < -radius and b.y < -radius):
 		return PackedVector2Array()
 	var bb := 2.0 * a.dot(d)
 	var cc := a.length_squared() - radius * radius
@@ -106,7 +122,7 @@ func _draw() -> void:
 	if _office_mode:
 		_draw_office()
 	elif is_instance_valid(world_node):
-		var state: Dictionary = world_node.call("get_map_state")
+		var state: Dictionary = world_node.call("get_radar_state")
 		_origin = state["player"]
 		var extent: float = float(Plan.GRID_RADIUS) * Plan.BLOCK_SIZE
 		for i in range(-Plan.GRID_RADIUS, Plan.GRID_RADIUS + 1):
@@ -172,13 +188,7 @@ func _draw() -> void:
 			_target(state["civic_quest"],Color("95e7bc"),true)
 		if bool(state.get("mission_active",true)):
 			_target(state["mission"],Color("38e5e4") if state["carrying"] else Color("ffba56"))
-		var heading: Vector2 = state.get("player_heading",Vector2.UP)
-		if not heading.is_finite() or heading.length_squared() < 0.001:
-			heading = Vector2.UP
-		heading = heading.normalized()
-		var cross := Vector2(-heading.y,heading.x)
-		draw_circle(_center,10.0,Color("101821"),true,-1.0,true)
-		draw_colored_polygon(PackedVector2Array([_center+heading*10.0,_center-heading*6.0+cross*6.0,_center-heading*3.0,_center-heading*6.0-cross*6.0]),Color("e7edf0"))
+		_draw_heading(state.get("player_heading",Vector2.UP))
 	draw_arc(_center,_radius+2.0,0.0,TAU,96,Color("8599a5"),1.8,true)
 	# North remains fixed; no atlas/camera rotation or mirrored bearings.
 	draw_string(ThemeDB.fallback_font,_center+Vector2(-6.0,-_radius+16.0),"N",HORIZONTAL_ALIGNMENT_LEFT,-1,15,Color("e7edf0"))
@@ -217,28 +227,25 @@ func _draw_office() -> void:
 			for desk in Workfloor.desk_positions():
 				_segment(desk-Vector2(.85,0),desk+Vector2(.85,0),Color("52616e"),3.5)
 		_target(_office_target,Color("ffba56"),true)
-		draw_circle(_center,5.0,Color("e7edf0"),true,-1.0,true)
+		_draw_heading(_office_heading)
 		return
 	for edge in [
 		[Vector2(-8.5,-10),Vector2(-1.3,-10)],
 		[Vector2(1.3,-10),Vector2(8.5,-10)],
 		[Vector2(-8.5,-10),Vector2(-8.5,3.5)],
 		[Vector2(-8.5,5.5),Vector2(-8.5,10)],
-		[Vector2(8.5,-10),Vector2(8.5,3.35)],
-		[Vector2(8.5,5.65),Vector2(8.5,10)],
+		[Vector2(8.5,-10),Vector2(8.5,10)],
 		[Vector2(-8.5,10),Vector2(8.5,10)],
 		[Vector2(-8.5,-7.65),Vector2(8.5,-7.65)],
 		[Vector2(0,Arrival.PARTITION_NEAR_Z),Vector2(0,Arrival.PARTITION_FAR_Z)]
 	]:
-		_segment(edge[0],edge[1],wall,2.6)
-	for edge in Campus.WALL_EDGES:
 		_segment(edge[0],edge[1],wall,2.6)
 	for edge in GroundLayout.BREAKROOM_EDGES:
 		_segment(edge[0],edge[1],wall,2.6)
 	var offset:=Vector2(Restrooms.OFFSET.x,Restrooms.OFFSET.z)
 	for edge in Restrooms.WALL_EDGES:
 		_segment(edge[0]+offset,edge[1]+offset,wall,2.6)
-	for desk in [Vector2(-5,2.55),Vector2(4.5,1.7),Vector2(-5,-5.4),Vector2(5,-5.4),Vector2(5,6.5),Vector2(23,22.57),Vector2(13.5,-1.3),Vector2(24,-1.3)]:
+	for desk in [Vector2(-5,2.55),Vector2(4.5,1.7),Vector2(-5,-5.4),Vector2(5,-5.4),Vector2(5,6.5),Vector2(-4.2,8.12)]:
 		_segment(desk-Vector2(1.1,0),desk+Vector2(1.1,0),Color("52616e"),5.0)
 	_target(_office_target,Color("ffba56"),true)
-	draw_circle(_center,5.0,Color("e7edf0"),true,-1.0,true)
+	_draw_heading(_office_heading)

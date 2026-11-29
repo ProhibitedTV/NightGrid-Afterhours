@@ -4,6 +4,7 @@ const AudioMix = preload("res://scripts/audio_mix.gd")
 const MinimapScript = preload("res://scripts/minimap.gd")
 const CityFoley = preload("res://scripts/city_foley.gd")
 const Ui = preload("res://scripts/ui_style.gd")
+const DialogueWheel = preload("res://scripts/dialogue_wheel.gd")
 const Rhythm=preload("res://scripts/rhythm_rehearsal.gd")
 var _rhythm=Rhythm.new()
 var _rhythm_sequence:=0
@@ -32,12 +33,14 @@ signal action_requested(action: String)
 signal settings_changed(settings: Dictionary)
 
 const SAVE_SETTINGS = "user://settings.cfg"
+const RenderQuality = preload("res://scripts/render_quality.gd")
 const DEFAULT_SETTINGS = {
 	"master_volume": 0.80, "music_volume": 0.65, "ambience_volume": 0.65,
 	"sfx_volume": 0.75, "dialogue_volume": 0.82, "radio_on": true, "mouse_sensitivity": 0.0032,
 	"stick_sensitivity": 2.6, "invert_look_y": false,
 	"ssr_enabled": true, "glow_enabled": true,
-	"ao_enabled": true, "fog_enabled": true,
+	"ao_enabled": true, "fog_enabled": true, "ssil_enabled": false,
+	"render_quality": "high", "render_overrides": {},
 	"vsync_enabled": true, "show_fps": false,
 	"show_control_hints": true, "show_hud_inventory": true
 }
@@ -52,7 +55,7 @@ const HELP_SECTIONS = [
 		"pad": "RT accelerate · LT reverse · Left stick steer · B brake · D-pad Right radio · D-pad Up next · D-pad Left Cinder view"},
 	{"title": "SHOP / CONTACTS", "keyboard": "G interact/close · 1 buy/use · 2 contract · Esc close",
 		"pad": "X interact/contract · A service · B close · D-pad navigate"},
-	{"title": "SYSTEM", "keyboard": "Esc pause · M map · Tab journal · P phone · F5 save at hotel · F9 load · F6 new world · F3 FPS · F8 CSV · F10 photo",
+	{"title": "SYSTEM", "keyboard": "Esc pause · M map · Tab journal · P phone · F5 save at hotel · F9 load · F6 new game · F3 FPS · F8 CSV · F10 photo",
 		"pad": "Start pause · View/Select map · B back · Phone/Save/Load/New in pause menu"}
 ]
 
@@ -60,6 +63,8 @@ var screen := "hidden"
 var _back_screen := "pause"
 var _confirmation_origin := "pause"
 var _has_save := false
+var _creator_qa_save := false
+var _pause_opening_goal := ""
 var _save_feedback := ""
 var _world: Node3D
 var _journal_data: Dictionary = {}
@@ -149,6 +154,9 @@ func open_inventory(context: Dictionary) -> void:
 func set_has_save(value: bool) -> void:
 	_has_save = value
 
+func set_creator_qa_save(value: bool) -> void:
+	_creator_qa_save = value
+
 func set_save_feedback(value: String) -> void:
 	_save_feedback = value
 
@@ -182,7 +190,8 @@ func open_restroom(id: String) -> void:
 var _street_contact:Dictionary={}
 
 func open_street_contact(contact:Dictionary)->void:
-	if contact.get("topics",[]).size()!=2:
+	var count:int=contact.get("topics",[]).size()
+	if count!=2 and (contact.get("character","")!="daddy_stanky" or count!=8):
 		return
 	_street_contact=contact.duplicate(true)
 	_open("street_contact")
@@ -241,8 +250,9 @@ func _phone_back() -> void:
 	else:
 		hide_for_game()
 
-func open_pause() -> void:
+func open_pause(opening_goal: String = "") -> void:
 	_save_feedback = ""
+	_pause_opening_goal = opening_goal
 	_open("pause")
 
 func open_settings() -> void:
@@ -331,12 +341,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(SAVE_SETTINGS) != OK:
+		_normalize()
 		return
 	for key in DEFAULT_SETTINGS:
 		settings[key] = config.get_value("player", key, DEFAULT_SETTINGS[key])
-	_normalize()
+	_normalize(not config.has_section_key("player", "render_quality"))
 
-func _normalize() -> void:
+func _normalize(legacy_graphics: bool = false) -> void:
 	settings["master_volume"] = clampf(float(settings.get("master_volume", 0.8)), 0.0, 1.0)
 	settings["music_volume"] = clampf(float(settings.get("music_volume", 0.65)), 0.0, 1.0)
 	settings["ambience_volume"] = clampf(float(settings.get("ambience_volume", 0.65)), 0.0, 1.0)
@@ -345,8 +356,9 @@ func _normalize() -> void:
 	settings["radio_on"] = bool(settings.get("radio_on", true))
 	settings["mouse_sensitivity"] = clampf(float(settings.get("mouse_sensitivity", 0.0032)), 0.001, 0.010)
 	settings["stick_sensitivity"] = clampf(float(settings.get("stick_sensitivity", 2.6)), 0.5, 5.0)
-	for key in ["invert_look_y", "ssr_enabled", "glow_enabled", "ao_enabled", "fog_enabled", "vsync_enabled", "show_fps", "show_control_hints", "show_hud_inventory"]:
+	for key in ["invert_look_y", "vsync_enabled", "show_fps", "show_control_hints", "show_hud_inventory"]:
 		settings[key] = bool(settings.get(key, DEFAULT_SETTINGS[key]))
+	RenderQuality.normalize(settings, legacy_graphics)
 
 func _save_settings() -> void:
 	var config := ConfigFile.new()
@@ -358,7 +370,10 @@ func _save_settings() -> void:
 func update_setting(key: String, value: Variant) -> void:
 	if not DEFAULT_SETTINGS.has(key):
 		return
-	settings[key] = value
+	if key in RenderQuality.FEATURES:
+		RenderQuality.set_feature(settings, key, bool(value))
+	else:
+		settings[key] = value
 	_normalize()
 	_save_settings()
 
@@ -373,7 +388,7 @@ func _render() -> void:
 	_buttons.clear()
 	_focus_order.clear()
 	_first_focus = null
-	var staged := screen in ["breakroom","restroom","parking_guard","street_contact","staff_interview"] or (screen=="opening" and _physical_opening and _opening_stage in [2,4])
+	var staged := screen in ["breakroom","restroom","parking_guard","street_contact","staff_interview"] or (screen=="opening" and _physical_opening and _opening_stage in [2,3,4])
 	var shade := ColorRect.new()
 	shade.name = "Scrim"
 	shade.color = Color(0.028, 0.045, 0.060, .36 if screen == "phone" else (.12 if staged else (.94 if screen in ["title", "opening"] else .68)))
@@ -395,7 +410,7 @@ func _render() -> void:
 	shell.add_theme_constant_override("separation", 12)
 	panel.add_child(shell)
 	_label(shell, "MORROW MOBILE  ·  " + str(_phone_data.get("clock","--:--")) if screen == "phone" else "NIGHTGRID  /  MORROW BAY", 14, Ui.AMBER)
-	_title(shell, "EXECUTIVE PRIVILEGE" if staged else ("AFTERHOURS" if screen == "title" else {"phone": "Morrow OS", "pause": "Paused", "settings": "Settings", "controls": "Controls", "map": "City atlas", "journal": "Journal", "inventory": "Player & inventory", "confirm_new": "New session", "opening": "People operations"}.get(screen, "Afterhours")), 26 if staged or screen == "phone" else 34, Ui.TEXT)
+	_title(shell, "EXECUTIVE PRIVILEGE" if staged else ("AFTERHOURS" if screen == "title" else {"phone": "Morrow OS", "pause": "Paused", "settings": "Settings", "controls": "Controls", "map": "City atlas", "journal": "Journal", "inventory": "Player & inventory", "confirm_new": "New Game", "opening": "People operations"}.get(screen, "Afterhours")), 26 if staged or screen == "phone" else 34, Ui.TEXT)
 	_divider(shell)
 	_body_scroll = ScrollContainer.new()
 	_body_scroll.name = "MenuScroll"
@@ -413,13 +428,15 @@ func _render() -> void:
 		"title":
 			_title(col, "YOUR NIGHT. YOUR CITY.", 22, Color("f0dfcd"))
 			_label(col, "A persistent noir metropolis, shaped by your choices.", 17, Color("a8b6c9"))
+			if _creator_qa_save:
+				_label(col, "CREATOR QA • Separate test save slot", 15, Ui.ACCENT)
 			if _has_save:
 				_button(col, "continue", "CONTINUE SAVED GAME", "load")
 				_button(col, "play", "ENTER CURRENT SESSION", "play")
 			else:
 				_button(col, "play", "BEGIN YOUR NEXT CHAPTER", "play")
-				_button(col, "continue", "CONTINUE  •  NO SAVE FOUND", "load", false)
-			_button(col, "new", "NEW WORLD / NEW SEED", "new")
+				_button(col, "continue", "CONTINUE  •  NO COMPATIBLE SAVE", "load", false)
+			_button(col, "new", "NEW GAME", "new")
 			_button(col, "settings", "SETTINGS", "settings")
 			_button(col, "controls", "CONTROLS & GAMEPAD", "controls")
 			_button(col, "quit", "QUIT TO DESKTOP", "quit")
@@ -456,8 +473,18 @@ func _render() -> void:
 		"street_contact":
 			_title(col,str(_street_contact["name"]).to_upper(),23,Ui.AMBER)
 			_label(col,str(_street_contact["role"]),16,Ui.MUTED)
-			for i in range(2):
-				var key:="street_reply_%d"%i
+			if _street_contact.get("character","")=="daddy_stanky":
+				_button(col,"stanky_show","SHARKTOOTH SESSIONS / FREESTYLE","stanky_show")
+				_button(col,"stanky_fight","FIGHT NIGHT / LIVE COMMENTARY","stanky_fight")
+				_button(col,"stanky_family","AFTERHOURS / THE REGULARS","stanky_family")
+				_button(col,"stanky_trio","RC & BOON / OLD FRIENDS","stanky_trio")
+				var story_next:=str(_street_contact.get("story_next",""))
+				if story_next=="offclock":
+					_button(col,"stanky_story","I JUST GOT LAID OFF / OFF THE CLOCK","stanky_story")
+				elif story_next=="archive":
+					_button(col,"stanky_story","GOOD TO SEE YOU AGAIN / KEEP A COPY","stanky_story")
+			for i in range(_street_contact["topics"].size()):
+				var key:="stanky_reply_%d"%i if _street_contact.get("character","")=="daddy_stanky" else "street_reply_%d"%i
 				_button(col,key,str(_street_contact["topics"][i]["question"]),key)
 			match int(_street_contact.get("cal_quest",-1)):
 				0: _button(col,"cal_accept","HELP WITH THE ANNIVERSARY GIFT","cal_accept")
@@ -501,15 +528,22 @@ func _render() -> void:
 			_title(col,str(_interview["name"]),23,Ui.AMBER)
 			_label(col,str(_interview["role"]),15,Ui.MUTED)
 			var topics:Array=_interview["topics"]
-			if _interview_topic<0:
-				for i in topics.size():
+			if _interview_topic<0 and topics.size()==2:
+				_dialogue_wheel(col, [
+					["interview_0", "Ask about work", str(topics[0]["question"]), "left"],
+					["interview_1", "Ask about access", str(topics[1]["question"]), "right"],
+					["notes_open", "Review notes", "Read private investigation notes.", "up"],
+					["interview_leave", "Back to work", "End this conversation.", "down"]])
+			elif _interview_topic<0:
+				for i in mini(topics.size(),2):
 					_button(col,"interview_%d" % i,str(topics[i]["question"]),"interview_%d" % i)
 			else:
 				_label(col,str(topics[_interview_topic]["question"]),16,Ui.MUTED)
 				_label(col,str(topics[_interview_topic]["reply"]),17,Ui.TEXT)
 				_button(col,"interview_back","ASK SOMETHING ELSE","interview_back")
-			_button(col,"notes_open","REVIEW PRIVATE NOTES (%d)" % _investigation_notes.size(),"notes_open")
-			_button(col,"interview_leave","BACK TO WORK","interview_leave")
+			if _interview_topic>=0 or topics.size()!=2:
+				_button(col,"notes_open","REVIEW PRIVATE NOTES (%d)" % _investigation_notes.size(),"notes_open")
+				_button(col,"interview_leave","BACK TO WORK","interview_leave")
 		"parking_guard":
 			SynaxisBrand.ui_lockup(col)
 			_title(col,"MARCUS VALE / PARKING SECURITY",23,Ui.AMBER)
@@ -528,8 +562,9 @@ func _render() -> void:
 			_title(col,Opening.BREAKROOM_TITLE,23,Ui.AMBER)
 			if _breakroom_choice.is_empty():
 				_label(col,Opening.BREAKROOM_PARTY,16,Ui.TEXT)
-				_button(col,"breakroom_photo","JOIN THE CORPORATE PHOTO","breakroom_photo")
-				_button(col,"breakroom_decline","SKIP THE PHOTO","breakroom_decline")
+				_dialogue_wheel(col, [
+					["breakroom_photo","Play along","Join the corporate photo.","right"],
+					["breakroom_decline","Decline","Skip the corporate photo.","left"]])
 			else:
 				_label(col,Opening.BREAKROOM_PHOTO if _breakroom_choice=="breakroom_photo" else Opening.BREAKROOM_DECLINE,17,Ui.TEXT)
 				_button(col,"breakroom_leave","BACK TO WORK","breakroom_leave")
@@ -564,8 +599,9 @@ func _render() -> void:
 							_label(col, Opening.CONFERENCE_END, 17, Color("cbd8e3"))
 							if not _investigation_notes.is_empty():
 								_button(col,"notes_open","REVIEW PRIVATE NOTES (%d)" % _investigation_notes.size(),"notes_open")
-							_button(col, "opening_security", "ESCALATE TO SECURITY DIRECTOR", "opening_security")
-							_button(col, "opening_legal", "ASK LEGAL TO PRESERVE AUDIT", "opening_legal")
+							_dialogue_wheel(col, [
+								["opening_security","Escalate","Escalate to the security director.","right"],
+								["opening_legal","Preserve evidence","Ask legal to preserve the audit.","left"]])
 				3:
 					_title(col, "YOUR CONCERN HAS BEEN RECEIVED", 29, Ui.TEXT)
 					_label(col, Opening.REPORT_RESPONSE if _opening_report == "opening_security" else Opening.LEGAL_RESPONSE, 17, Color("cbd8e3"))
@@ -574,8 +610,9 @@ func _render() -> void:
 				4:
 					_title(col, "WE VALUE YOUR FEEDBACK", 29, Ui.TEXT)
 					_label(col, Opening.OFFBOARDING, 17, Color("cbd8e3"))
-					_button(col, "opening_exit_accept", "SUBMIT EXIT FEEDBACK", "opening_exit_accept")
-					_button(col, "opening_exit_decline", "DECLINE EXIT INTERVIEW", "opening_exit_decline")
+					_dialogue_wheel(col, [
+						["opening_exit_accept","Give feedback","Submit exit feedback.","right"],
+						["opening_exit_decline","Decline","Decline the exit interview.","left"]])
 				5:
 					_label(col, Opening.EXIT_ACCEPT if _opening_exit == "opening_exit_accept" else Opening.EXIT_DECLINE, 16, Ui.MUTED)
 					_title(col, Opening.HEADLINE, 29, Color("e3a39b"))
@@ -587,20 +624,26 @@ func _render() -> void:
 			_render_phone(col)
 		"pause":
 			_button(col, "resume", "Resume game", "resume")
-			_section_heading(col, "WORLD")
-			_button(col, "map", "City atlas", "map")
-			_button(col, "journal", "Mission journal", "journal")
-			_button(col, "phone", "Smartphone", "phone", is_instance_valid(_world) and bool(_world.call("phone_available")))
-			_button(col, "inventory", "Player & inventory", "inventory")
+			if _pause_opening_goal.is_empty():
+				_section_heading(col, "WORLD")
+				_button(col, "map", "City atlas", "map")
+				_button(col, "journal", "Mission journal", "journal")
+				_button(col, "phone", "Smartphone", "phone", is_instance_valid(_world) and bool(_world.call("phone_available")))
+				_button(col, "inventory", "Player & inventory", "inventory")
+			else:
+				_section_heading(col, "CHAPTER ONE / EXECUTIVE PRIVILEGE")
+				_label(col, _pause_opening_goal, 17, Ui.AMBER)
 			_section_heading(col, "SESSION")
 			var save_info: Dictionary = _world.call("save_availability") if is_instance_valid(_world) else {"allowed": false, "reason": "Visit Lantern Court to save."}
 			var can_save := bool(save_info["allowed"])
 			_button(col, "save", "SAVE PROGRESS" if can_save else "SAVE PROGRESS  /  UNAVAILABLE", "save", can_save)
 			_label(col, _save_feedback if not _save_feedback.is_empty() else str(save_info["reason"]), 15, Ui.ACCENT if can_save else Ui.MUTED)
-			if not can_save:
+			if not can_save and _pause_opening_goal.is_empty():
 				_button(col, "save_waypoint", "ROUTE TO LANTERN COURT", "save_waypoint")
+			if _creator_qa_save:
+				_label(col, "CREATOR QA • Separate test save slot", 15, Ui.ACCENT)
 			_button(col, "load", "Load saved game", "load", _has_save)
-			_button(col, "new", "New session", "new")
+			_button(col, "new", "New Game", "new")
 			_section_heading(col, "SYSTEM")
 			_button(col, "settings", "Settings", "settings")
 			_button(col, "controls", "Controls & gamepad", "controls")
@@ -626,13 +669,15 @@ func _render() -> void:
 			_label(col, "Nearby actions, navigation and health remain visible. Review controls and status from the pause menu.", 14, Ui.MUTED)
 			_divider(col)
 			_label(col, "DISPLAY & PERFORMANCE", 16, Ui.AMBER)
+			_quality_selector(col)
 			_check(col, "SCREEN-SPACE REFLECTIONS", "ssr_enabled")
 			_check(col, "NEON BLOOM", "glow_enabled")
 			_check(col, "CONTACT SHADOWS / AO", "ao_enabled")
 			_check(col, "ATMOSPHERIC DISTANCE HAZE", "fog_enabled")
+			_check(col, "SCREEN-SPACE INDIRECT LIGHT (SSIL)", "ssil_enabled")
 			_check(col, "VERTICAL SYNC", "vsync_enabled")
 			_check(col, "SHOW LIVE FPS & CHUNK METRICS", "show_fps")
-			_label(col, "Changes save automatically. Toggle SSR, AO, haze and bloom to profile GPU cost.", 14, Color("90a7ba"))
+			_label(col, "Each profile remembers its feature switches. Cinematic enables a more expensive indirect-light pass.", 14, Color("90a7ba"))
 			_button(col, "back", "BACK", "back")
 		"controls":
 			for section in HELP_SECTIONS:
@@ -762,12 +807,12 @@ func _render() -> void:
 			_label(col, "Purple = waypoint / route. Dotted purple = off-street access. Orange dashed = closed street. Esc / B back.", 14, Ui.MUTED)
 			_button(col, "back", "BACK TO PAUSE", "back")
 		"confirm_new":
-			_title(col, "START ANOTHER WORLD?", 24, Color("f0cdab"))
-			_label(col, "The current unsaved session will be discarded. Your last saved slot will remain intact until you save the new world.", 17, Color("cbd8e3"))
+			_title(col, "START A NEW GAME?", 24, Color("f0cdab"))
+			_label(col, "The current unsaved session will be discarded. Your last saved slot will remain intact until you save your new game. Morrow Bay’s layout remains unchanged.", 17, Color("cbd8e3"))
 			_button(col, "cancel", "KEEP CURRENT SESSION", "cancel_new")
-			_button(col, "confirm_new", "DISCARD SESSION / NEW WORLD", "confirm_new")
+			_button(col, "confirm_new", "DISCARD SESSION / NEW GAME", "confirm_new")
 	_divider(shell)
-	_label(shell, "↑ ↓  Navigate   •   Enter / A  Select   •   Esc / B  Back", 16, Ui.MUTED)
+	_label(shell, "Arrows / D-pad  Navigate   •   Enter / A  Select   •   Esc / B  Back", 16, Ui.MUTED)
 	_wire_focus()
 	_fit_menu.call_deferred()
 	if screen != "confirm_new":
@@ -786,7 +831,7 @@ func _fit_menu() -> void:
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
 	if is_instance_valid(_menu_panel):
-		var staged := screen in ["breakroom","restroom","parking_guard","street_contact"] or (screen == "opening" and _physical_opening and _opening_stage in [2,4])
+		var staged := screen in ["breakroom","restroom","parking_guard","street_contact"] or (screen == "opening" and _physical_opening and _opening_stage in [2,3,4])
 		var target_width := 500.0 if staged else (840.0 if screen in ["inventory","journal"] else 760.0)
 		_menu_panel.custom_minimum_size.x = minf(target_width, maxf(320.0, viewport_size.x - 64.0))
 	_body_scroll.custom_minimum_size.y = minf(_body_col.get_combined_minimum_size().y, maxf(140.0, viewport_size.y - 200.0))
@@ -802,6 +847,10 @@ func _wire_focus() -> void:
 		item.focus_neighbor_bottom = item.get_path_to(next)
 		item.focus_previous = item.get_path_to(prev)
 		item.focus_next = item.get_path_to(next)
+	# Override the list focus chain within the wheel. Surrounding controls remain
+	# reachable via Tab and the original list order.
+	for node in _root.find_children("DialogueWheel", "Control", true, false):
+		node.call("wire_directions")
 	if screen == "phone" and _phone_app.is_empty() and _focus_order.size() == Phone.APPS.size()+1:
 		var count: int = Phone.APPS.size()
 		for i in range(count):
@@ -952,7 +1001,34 @@ func _divider(parent: VBoxContainer) -> void:
 	var line := HSeparator.new()
 	parent.add_child(line)
 
-func _button(parent: VBoxContainer, key: String, caption: String, action: String, enabled: bool = true) -> void:
+# Keep the existing action dispatcher and Button focus semantics. A wheel only
+# changes presentation, never conversation state or mission consequences.
+func _dialogue_wheel(parent: VBoxContainer, choices: Array) -> void:
+	var wheel := DialogueWheel.new()
+	wheel.name = "DialogueWheel"
+	parent.add_child(wheel)
+	var preview := Label.new()
+	preview.name = "DialogueIntentPreview"
+	preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	preview.custom_minimum_size.y = 44
+	preview.add_theme_font_size_override("font_size", 15)
+	preview.add_theme_color_override("font_color", Ui.MUTED)
+	parent.add_child(preview)
+	for choice in choices:
+		var id := str(choice[0])
+		_button(wheel, id, str(choice[1]), id)
+		var button := _buttons[id] as Button
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.add_theme_font_size_override("font_size", 15)
+		button.tooltip_text = str(choice[2])
+		wheel.register_choice(str(choice[3]), button)
+		var reveal := func() -> void: preview.text = button.tooltip_text
+		button.focus_entered.connect(reveal)
+		button.mouse_entered.connect(reveal)
+	preview.text = str(choices[0][2])
+
+func _button(parent: Control, key: String, caption: String, action: String, enabled: bool = true) -> void:
 	var button := Button.new()
 	button.name = "Menu_" + key
 	button.text = caption
@@ -1002,6 +1078,21 @@ func _format_setting(key: String, value: float) -> String:
 		return "%d%%" % roundi(value * 100.0)
 	return "%.4f" % value if key == "mouse_sensitivity" else "%.1f" % value
 
+func _quality_selector(parent: VBoxContainer) -> void:
+	var selector := OptionButton.new()
+	selector.name = "Setting_render_quality"
+	selector.custom_minimum_size.y = 40
+	for profile: String in RenderQuality.PROFILES:
+		selector.add_item(profile.capitalize())
+	selector.select(RenderQuality.PROFILES.find(settings["render_quality"]))
+	parent.add_child(selector)
+	_focus_order.append(selector)
+	selector.item_selected.connect(func(index: int) -> void:
+		update_setting("render_quality", RenderQuality.PROFILES[index])
+		for key: String in RenderQuality.FEATURES:
+			var toggle := parent.get_node("Setting_" + key) as CheckButton
+			toggle.set_pressed_no_signal(settings[key]))
+
 func _check(parent: VBoxContainer, caption: String, key: String) -> void:
 	var toggle := CheckButton.new()
 	toggle.name = "Setting_" + key
@@ -1016,6 +1107,19 @@ func _check(parent: VBoxContainer, caption: String, key: String) -> void:
 		_first_focus = toggle
 
 func _choice(action: String) -> void:
+	if action in ["stanky_show","stanky_fight","stanky_family","stanky_trio","stanky_story"]:
+		if screen=="street_contact" and _street_contact.get("character","")=="daddy_stanky":
+			_street_contact={}
+			hide_for_game()
+			action_requested.emit(action)
+		return
+	if action.begins_with("stanky_reply_"):
+		var suffix:=action.trim_prefix("stanky_reply_")
+		if screen=="street_contact" and _street_contact.get("character","")=="daddy_stanky" and suffix.is_valid_int() and int(suffix)>=0 and int(suffix)<_street_contact["topics"].size():
+			_street_contact={}
+			hide_for_game()
+			action_requested.emit(action)
+		return
 	if action.begins_with("music_desk_name:"):
 		if screen=="music_desk":
 			action_requested.emit(action)
@@ -1149,6 +1253,8 @@ func _choice(action: String) -> void:
 			if screen == "opening" and _opening_stage == 2 and _briefing_beat == 2:
 				_opening_report = action
 				_opening_stage = 3
+				if _physical_opening:
+					action_requested.emit("opening_camera")
 				_render()
 		"opening_read_notice":
 			if screen == "opening" and _opening_stage == 3:
