@@ -1,0 +1,38 @@
+{
+  "source_commit": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+  "entries": [
+    {
+      "slot": "service-a",
+      "candidate": "night2-afterhours.arcade-cabinet-service-door.v1",
+      "batch": "night2-afterhours",
+      "signature": "ccae9898dd7767800ccdc24f8af6cd6d76236b97fe89d41beabe663ffb12db99",
+      "source_path": "asset-library/anubis/night2-afterhours/meshes/night2-afterhours.arcade-cabinet-service-door.v1/ccae9898dd7767800ccdc24f8af6cd6d76236b97fe89d41beabe663ffb12db99/lod2.glb",
+      "blob_sha": "3da32817a1dfe90dec719294cdcc7a59a5763357",
+      "sha256": "a5524154908ca2ac81b58b0fbe2aeb54ede76cd7051a5147a88d6c15293a5c56",
+      "bytes": 456828,
+      "report": "evidence/b51a9accba0ff734679791f42105b36f3250a53e85ce4b8e6c370fcff274fd50.json"
+    },
+    {
+      "slot": "service-b",
+      "candidate": "night2-afterhours.arcade-cabinet-service-door.v2",
+      "batch": "night2-afterhours",
+      "signature": "382259103d0b0a637ada346dc3a636d244f7c71bd37025c6db18f797e181e4bf",
+      "source_path": "asset-library/anubis/night2-afterhours/meshes/night2-afterhours.arcade-cabinet-service-door.v2/382259103d0b0a637ada346dc3a636d244f7c71bd37025c6db18f797e181e4bf/lod2.glb",
+      "blob_sha": "9b0ebc8d951f521ec95cd7b264d4c65493f5ecd3",
+      "sha256": "764e7a75816562967b1c2d5f8519dfde251241bf2c1b1f0d8badd217d7b5dfc3",
+      "bytes": 373236,
+      "report": "evidence/b51a9accba0ff734679791f42105b36f3250a53e85ce4b8e6c370fcff274fd50.json"
+    },
+    {
+      "slot": "parts-bin",
+      "candidate": "automotive-service.garage-parts-bin.v1",
+      "batch": "coastal-detail-001",
+      "signature": "bf0792214ae6dbef355be8204f8614edbc24dcdcd5e93cb35f491b219d52983a",
+      "source_path": "asset-library/anubis/coastal-detail-001/meshes/automotive-service.garage-parts-bin.v1/bf0792214ae6dbef355be8204f8614edbc24dcdcd5e93cb35f491b219d52983a/lod2.glb",
+      "blob_sha": "758f4b602b4da733a5f6666a51a585131cb1af2a",
+      "sha256": "e4080db3f93bc05370d261a28380404c77960640db5364c482a48fb6b401a44e",
+      "bytes": 477700,
+      "report": "evidence/86083dab1bccd379a929c6d4edfa804127e72ce81e7f1a3bc14f9aeff64afe4d.json"
+    }
+  ]
+}

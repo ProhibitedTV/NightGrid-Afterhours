@@ -1,5 +1,7 @@
 extends Node3D
 ## Bounded static shop props, original print assets and four animated regulars.
+const Baked = preload("res://scripts/anubis_fitted_dressing.gd")
+const PARTS_BIN = preload("res://assets/art/anubis/arcade/parts-bin.glb")
 const Human = preload("res://scripts/humanoid_visual.gd")
 const REPAIR = preload("res://assets/arcade/repair_poster.svg")
 const TOURNAMENT = preload("res://assets/arcade/tournament_poster.svg")
@@ -29,8 +31,10 @@ func _ready() -> void:
 		_prop("Chip",Vector3(-3.49+n*.07,1.013,-7.0),Vector3(.045,.018,.10),Color("252b2e"))
 	_prop("ServiceManual",Vector3(-3.12,.985,-7.0),Vector3(.19,.04,.24),Color("c3af8b"))
 	for n in range(3):
-		_prop("PartsBin",Vector3(3.2+n*.43,.25,-7.3),Vector3(.38,.42,.54),Color("4c5759"),true)
-		_prop("BinLabel",Vector3(3.2+n*.43,.35,-7.02),Vector3(.23,.08,.018),Color("c7b89a"))
+		var bin := Baked.place(self,"BakedPartsBin%d"%n,PARTS_BIN,"parts-bin",Vector3(.38,.42,.54),Vector3(3.2+n*.43,.04,-7.3),true)
+		if bin == null:
+			_prop("PartsBin",Vector3(3.2+n*.43,.25,-7.3),Vector3(.38,.42,.54),Color("4c5759"),true)
+			_prop("BinLabel",Vector3(3.2+n*.43,.35,-7.02),Vector3(.23,.08,.018),Color("c7b89a"))
 	for data in REGULARS:
 		var human := Human.new()
 		human.name = str(data["id"])

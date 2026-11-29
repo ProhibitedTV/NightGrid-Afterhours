@@ -634,6 +634,8 @@ jobs:
         run: godot --headless --path . --script res://tests/traffic_spatial_audio_smoke.gd
       - name: Validate independent mix stems and all live interaction cues
         run: godot --headless --path . --script res://tests/audio_mix_actions_smoke.gd
+      - name: Verify imported Horizon Commons garden dressing
+        run: timeout 30s godot --headless --path . --script res://tests/anubis_horizon_garden_smoke.gd
       - name: Validate expanded eight-district seeded world and civic gameplay
         run: godot --headless --path . --script res://tests/expansion_smoke.gd
       - name: Validate on-demand district geometry and fully enterable interior rooms
