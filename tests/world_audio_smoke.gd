@@ -104,6 +104,34 @@ func _verify() -> void:
 	if cabin.playing or absf(cabin.volume_db - (-80.0)) > 0.001:
 		_fail("Idle cabin must remain stopped and silent")
 		return
+	# Muting a moving passenger loop must release playback, not just its bus.
+	director.call("set_transport", "TRAIN", 12.0, false)
+	director.call("_update_cabin", 1.0, false)
+	if not cabin.playing:
+		_fail("Moving train must start the passenger loop")
+		return
+	var active_db := cabin.volume_db
+	director.call("set_preferences", 0.65, 0.0)
+	director.call("_update_cabin", 0.1, false)
+	if not cabin.playing or absf(cabin.volume_db - (active_db - 8.0)) > 0.001:
+		_fail("Muted passenger loop must retain the existing fade")
+		return
+	director.call("_update_cabin", 1.0, false)
+	director.call("_update_cabin", 0.25, false)
+	if cabin.playing or absf(cabin.volume_db - (-80.0)) > 0.001:
+		_fail("Muted moving passenger loop must stop at quiet gain")
+		return
+	director.call("set_preferences", 0.65, 0.75)
+	director.call("_update_cabin", 0.25, false)
+	if not cabin.playing or absf(cabin.volume_db - (-60.0)) > 0.001 or absf(cabin.pitch_scale - 0.922) > 0.001:
+		_fail("Unmuted moving passenger loop must resume with its normal fade and pitch")
+		return
+	director.call("set_transport", "TRAIN", 12.0, false, true)
+	director.call("_update_cabin", 1.0, false)
+	if cabin.playing:
+		_fail("Dedicated transport foley must release the generic passenger loop")
+		return
+	director.call("set_transport", "", 0.0, false)
 	var saved: Dictionary = menu.call("get_settings")
 	menu.call("update_setting", "ambience_volume", 0.4)
 	menu.call("update_setting", "sfx_volume", 0.2)
