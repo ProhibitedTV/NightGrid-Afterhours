@@ -1,14 +1,20 @@
 name: Publish Beta.8 RC9 candidate
 on:
-  workflow_run:
-    workflows: ["Project preflight", "Windows playtest build"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       source_sha:
         description: Exact tested main commit (40 hex characters)
         required: true
+      native_accepted:
+        description: Exact source native visual, performance and audio acceptance recorded
+        type: boolean
+        required: true
+        default: false
+      distribution_approved:
+        description: Explicit distribution approval for all assets in this candidate
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: write
   actions: read
@@ -17,18 +23,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.event == 'push' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.head_repository.full_name == github.repository)
+    if: github.ref == 'refs/heads/main' && inputs.native_accepted && inputs.distribution_approved
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
       GH_TOKEN: ${{ github.token }}
-      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || inputs.source_sha }}
+      SOURCE_SHA: ${{ inputs.source_sha }}
       RELEASE_TAG: v0.1.0-beta.8-rc.9
     steps:
       - uses: actions/checkout@v4
@@ -43,6 +43,10 @@ jobs:
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
           test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           echo "publish=false" >> "$GITHUB_OUTPUT"
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" != true ]; then
+            echo "RC9 is a private creator prerelease; public repository publication refused." >&2
+            exit 1
+          fi
           if [ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" != "$SOURCE_SHA" ]; then
             echo "Newer main exists; skip stale candidate."
             exit 0
@@ -54,7 +58,7 @@ jobs:
           for wf in preflight.yml windows-build.yml; do
             run="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?head_sha=$SOURCE_SHA&branch=main&event=push&status=success&per_page=10" --jq ".workflow_runs[] | select(.head_sha==\"$SOURCE_SHA\" and .head_branch==\"main\" and .event==\"push\" and .conclusion==\"success\") | .id" | head -n 1)"
             if [ -z "$run" ]; then
-              echo "Waiting on exact main $wf; other completion event can publish."
+              echo "Waiting on exact main $wf; dispatch again after the required run succeeds."
               exit 0
             fi
             if [ "$wf" = windows-build.yml ]; then
@@ -113,5 +117,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq '.private')" = true
           package="NightGrid-Afterhours-$RELEASE_TAG-windows-x64"
           gh release create "$RELEASE_TAG" "dist/$package.zip" dist/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --title "NightGrid: Afterhours — Beta.8 RC9 — Morrow Bay Comes Alive" --notes-file docs/BETA8_RC9.md --prerelease
