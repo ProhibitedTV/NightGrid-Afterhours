@@ -77,8 +77,12 @@ class TitleGalleryTest(unittest.TestCase):
         revision = git("rev-parse", "HEAD")
         self.record["source_revision"] = revision
         self.save()
+        self.assertEqual(publisher.check_published(repo), "Native title hero pending")
+        with self.assertRaisesRegex(ValueError, "native gallery is missing"):
+            publisher.check_published(repo, True)
         result = publisher.publish(repo, self.root, revision)
         self.assertEqual(result["images"], 4)
+        self.assertEqual(publisher.check_published(repo, True), "Published native title gallery verified")
         destination = repo / publisher.GALLERY
         for name in [*gallery.EXPECTED, "capture.json"]:
             self.assertEqual((destination / name).read_bytes(), (self.root / name).read_bytes())
@@ -90,6 +94,11 @@ class TitleGalleryTest(unittest.TestCase):
         git("commit", "-m", "publish")
         publisher.publish(repo, self.root, revision)
         self.assertEqual(git("status", "--porcelain"), "")
+        original = readme.read_text(encoding="utf-8")
+        readme.write_text(original.replace("1920×1080", "software render"), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "retain the verified native hero"):
+            publisher.check_published(repo, True)
+        readme.write_text(original, encoding="utf-8")
         project.write_text("different", encoding="utf-8")
         git("add", "project.godot")
         git("commit", "-m", "changed source")
