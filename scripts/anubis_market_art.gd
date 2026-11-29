@@ -41,6 +41,11 @@ static func _asset(scene: PackedScene) -> Dictionary:
 	return _cache.get(key, {})
 
 static func _fit(view: MeshInstance3D, scene: PackedScene, id: String, envelope: Vector3, center: Vector3, ground: bool, orient: bool = true) -> bool:
+	# Multi-object reconstructions cannot be repaired by rotating the mesh.
+	# Leave the caller-owned stock/carton visual and collision contract intact.
+	if id in ["fish-tote", "delivery-b"]:
+		view.set_meta("anubis_market_fallback", id)
+		return false
 	var asset := _asset(scene)
 	if asset.is_empty():
 		return false
