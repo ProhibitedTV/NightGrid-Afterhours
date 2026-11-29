@@ -26,6 +26,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(queue_redraw)
 	# Explicit diagnostic mode. No world creation, saves, or normal intro handoff.
+	if auto_handoff and "--verify-character-bank" in OS.get_cmdline_user_args():
+		set_process(false)
+		_verify_character_bank.call_deferred()
+		return
 	if auto_handoff and "--verify-creator-pck" in OS.get_cmdline_user_args():
 		set_process(false)
 		_verify_creator_pck.call_deferred()
@@ -37,6 +41,20 @@ func _ready() -> void:
 		_requested = ResourceLoader.load_threaded_request(GAME_SCENE, "PackedScene") == OK
 	if DisplayServer.get_name() != "headless" and auto_handoff:
 		_prepare_audio()
+
+func _verify_character_bank() -> void:
+	var bank = load("res://scripts/character_bank.gd")
+	var args := OS.get_cmdline_user_args()
+	var index := args.find("--verify-character-bank")
+	if bank == null or index < 0 or index + 1 >= args.size():
+		push_error("CHARACTER_BANK FAIL: verifier or expected manifest hash missing")
+		get_tree().quit(1)
+		return
+	if FileAccess.get_sha256(bank.ROOT + "bank.json") != args[index + 1] or args[index + 1].length() != 64:
+		push_error("CHARACTER_BANK FAIL: packaged manifest hash mismatch")
+		get_tree().quit(1)
+		return
+	get_tree().quit(0 if bank.verify_imported_bank(get_tree().root) else 1)
 
 func _verify_creator_pck() -> void:
 	var cast = load("res://scripts/synaxis_creator_cast.gd")
