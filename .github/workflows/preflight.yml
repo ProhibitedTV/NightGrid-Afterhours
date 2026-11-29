@@ -115,7 +115,7 @@ jobs:
           godot --headless --path . --import --quit 2>&1 | tee /tmp/nightgrid-import.log
           if grep -Eq 'SCRIPT ERROR:|p_image->is_compressed\(\)|Cannot generate mipmaps from compressed image formats' /tmp/nightgrid-import.log; then exit 1; fi
       - name: Verify all consolidated Anubis art placements before unrelated gameplay regressions
-        timeout-minutes: 8
+        timeout-minutes: 10
         run: |
           set -o pipefail
           status=0
@@ -134,6 +134,7 @@ jobs:
           check anubis_horizon_garden_smoke
           check arcade_room_smoke
           check anubis_street_furniture_smoke
+          check anubis_office_fixtures_smoke
           exit "$status"
       - name: Verify physical elevator call station availability
         run: godot --headless --path . --script res://tests/synaxis_lift_frontage_smoke.gd

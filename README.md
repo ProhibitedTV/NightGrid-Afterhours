@@ -4,7 +4,7 @@
 
 Lose the corporate badge. Find a place to live. Make a living on your own terms.
 
-[Download Beta.8 RC7 for Windows](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.7) · [Development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) · [Report a bug / suggest a feature](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
+[Download Beta.8 RC8 for Windows](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.8) · [Development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) · [Report a bug / suggest a feature](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
 
 ![Golden hour over Brickwater, captured inside the Godot game](docs/screenshots/skyboxes/04-evening-golden.png)
 
@@ -93,13 +93,13 @@ Twenty original **NightGrid FM** tracks accompany the city, with vehicle radio, 
 
 ## Download and playtest
 
-**Public release:** [Beta.8 RC7 — Executive Privilege](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.7). Published November 25, 2026; includes the corporate opening. [Release notes](docs/BETA8_RC7.md).
+**Public release:** [Beta.8 RC8 — Voices of Morrow Bay](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.8). Published November 26, 2026; adds 78 authored dialogue recordings to the corporate opening and street encounters. [Release notes](docs/BETA8_RC8.md).
 
 **Latest development features:** choose a successful main-branch [Windows build](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) and download its `nightgrid-afterhours-windows-x64` artifact. GitHub may require login. Development builds are not public release candidates by default.
 
 1. Extract the complete ZIP to a fresh directory. Keep the EXE and PCK together.
 2. Check `BUILD-INFO.txt` for the exact source SHA and verify `SHA256SUMS.txt`.
-3. Back up existing saves, then start a New World to experience Chapter One.
+3. Back up existing saves, then start a New Game to experience Chapter One.
 4. Follow the [integrated native playtest tracker](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues/362) and [playtest instructions](docs/PLAYTEST_MAIN_ACCEPTANCE.md).
 
 | Keyboard | Action |
@@ -116,13 +116,32 @@ Twenty original **NightGrid FM** tracks accompany the city, with vehicle radio, 
 
 Controller input is supported; native controller feel is still being validated. The street-crowd pilot is optional: run `NightGrid-Afterhours.exe -- --living-streets` in PowerShell from the extracted directory.
 
+## Art Department — from local production to playable city
+
+As of November 29, 2026, eight offline Anubis batches have been delivered to the [pinned GitHub asset warehouse](https://github.com/ProhibitedTV/NightGrid-Afterhours/tree/33e6665dd57f24aa8e24a075c5d0905036d7088c/asset-library/anubis): 598 candidates (494 baked model candidates and 104 material sets), approximately 2.89 GB including LODs and evidence. The warehouse is not the installed game. Selected assets move into the runtime tree with source provenance; no NAS connection is required for these development builds.
+
+[Consolidated art integration PR #677](https://github.com/ProhibitedTV/NightGrid-Afterhours/pull/677) tracks 35 model candidates and one material set, approximately 444 intended runtime sites (69 initial sites, 256 estimated recurring street sites and 119 office sites). This branch is under review, not part of main or RC8.
+
+| Art wave | Runtime integration |
+| --- | --- |
+| Brickwater | Repair-shop equipment and alley props |
+| North Quay | Market produce crates, trays, fish totes and impact-sensitive delivery boxes |
+| Horizon Commons | Garden tools, hose pots, drains and aggregate bed surfaces |
+| INSERT COIN | Rear cabinet service panels and repair inventory |
+| Streets | Repeated bins, benches, grates, planters and bollards |
+| Synaxis | Shared under-desk cable trays and collaboration-table power pods |
+
+[Download the first combined Windows development artifact](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/runs/46236624601/artifacts/15300053569) (source `84b1acd`, 22 selected candidates, before the street and office waves). Windows export/startup and focused art checks passed on that revision. Full preflight failed the Southworks Kestrel cargo regression. Newer waves need their own CI, native visual review and frame-time measurements; older screenshots are not evidence of those waves.
+
+GitHub work orders → Anubis offline manufacture → verified binary delivery → runtime placement → Windows export → native playtest. Bulk intake is now operational; incremental publication remains planned. See [bulk delivery](docs/ANUBIS_BULK_DELIVERY.md) and [consolidated art candidate](docs/ANUBIS_CONSOLIDATED_PLAYTEST_01.md).
+
 ## Development status
 
 **Engine:** Godot 4.7.2, Forward+ / Vulkan. **Target hardware:** Ryzen 7, RTX 3060 12 GB, 1080p at 60 FPS. This is a performance target, not a measured guarantee.
 
 The last fully checked gameplay baseline documented here is [`72dd874`](https://github.com/ProhibitedTV/NightGrid-Afterhours/commit/72dd8740715dbbf5a9a08ee0e694f0b8c1e994c1): [full preflight](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/runs/45729614406) and [Windows export/startup](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/runs/45729614381) passed. Later commits must pass their own verification. Automated checks do not replace native art, audio, input or frame-pacing acceptance.
 
-Current development priorities include competitive driving, repeatable freight and passenger jobs, deeper park activities, more physical clothing and music assets, pursuit/recovery consequences, streamed city fidelity and the next story chapters. Work under review is not part of main until merged: [active pull requests](https://github.com/ProhibitedTV/NightGrid-Afterhours/pulls).
+Current development priorities are integrating the delivered art library into playable districts, resolving gameplay regressions, and producing consolidated Windows builds before expanding production. Competitive driving, freight and passenger jobs, deeper park activities, clothing, music and future story chapters remain in the backlog. Work under review is not part of main until merged: [active pull requests](https://github.com/ProhibitedTV/NightGrid-Afterhours/pulls).
 
 The game is still in development: many models, performances, animations and systems are provisional. Full character voice coverage, complete campaign, physical race opponents, native performance acceptance and the expanded current-build screenshot gallery remain open.
 
