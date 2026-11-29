@@ -25,6 +25,8 @@ SCHEMA = {"type": "object", "required": list(ROLES), "additionalProperties": Fal
               "proposal": {"type": "string", "minLength": 1, "maxLength": 600}}}
               for r in ROLES}}
 OPTIONS = {"num_ctx": 4096, "num_predict": 2048, "temperature": 0.4, "seed": 308}
+THINKING_FAMILIES = frozenset(("qwen35", "qwen3", "gemma4"))
+THINKING_POLICY = "disable-for-known-thinking-families-v1"
 
 
 def canonical(value):
@@ -124,6 +126,7 @@ def run(call, names, batch, root=NAS, check=guard):
     out = parent/batch
     out.mkdir(parents=True, exist_ok=False)
     contract = {"schema": 1, "production_enabled": False, "brief": BRIEF,
+                "thinking_policy": THINKING_POLICY,
                 "format": SCHEMA, "options": OPTIONS, "models": {n: models[n] for n in names}}
     def record(filename, data):
         check()
@@ -136,12 +139,25 @@ def run(call, names, batch, root=NAS, check=guard):
         idle(call)
         if inventory(call).get(name, {}).get("digest") != models[name]["digest"]:
             raise ValueError("Model identity changed")
+        payload = {"model": name, "prompt": BRIEF, "format": SCHEMA,
+                   "options": OPTIONS, "stream": False, "keep_alive": 0}
+        if models[name]["details"].get("family") in THINKING_FAMILIES:
+            payload["think"] = False
+        print("Generating:", name, "thinking:", payload.get("think", "model default"), flush=True)
         started = time.monotonic()
-        result = call("/api/generate", {"model": name, "prompt": BRIEF, "format": SCHEMA,
-                     "options": OPTIONS, "stream": False, "keep_alive": 0})
+        result = call("/api/generate", payload)
         elapsed = time.monotonic()-started
+        # Report bounded metadata, never raw reasoning or unvalidated model text.
+        diagnostic = {"model":str(result.get("model"))[:128],
+                      "done":result.get("done") is True,
+                      "reason":str(result.get("done_reason"))[:80],
+                      "eval_count":result.get("eval_count"),
+                      "response_chars":len(result["response"]) if isinstance(result.get("response"),str) else None,
+                      "thinking_chars":len(result["thinking"]) if isinstance(result.get("thinking"),str) else None,
+                      "elapsed_seconds":round(elapsed,3)}
+        print("Completion:", json.dumps(diagnostic), flush=True)
         if result.get("done") is not True or result.get("done_reason") != "stop" or result.get("model") != name:
-            raise ValueError("Incomplete or unexpected model response")
+            raise ValueError("Incomplete or unexpected model response; see completion metadata above")
         if inventory(call).get(name, {}).get("digest") != models[name]["digest"]:
             raise ValueError("Model identity changed")
         candidate = validate(result["response"])

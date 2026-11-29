@@ -17,7 +17,7 @@ class Pilot(unittest.TestCase):
     def api(self,path,payload=None):
         self.calls.append((path,payload))
         if path=="/api/tags":
-            return {"models":[{"name":"qwen:local","digest":"a"*64},
+            return {"models":[{"name":"qwen:local","digest":"a"*64,"details":{"family":"qwen35"}},
                               {"name":"gemma:local","digest":"b"*64},
                               {"name":"remote:cloud","digest":"c"*64},
                               {"name":"remote:alias","digest":"d"*64,"remote_host":"cloud"}]}
@@ -36,6 +36,10 @@ class Pilot(unittest.TestCase):
             self.assertFalse(c["production_enabled"])
         self.assertTrue((out/"complete.json").is_file())
         self.assertTrue(all(p["keep_alive"]==0 for path,p in self.calls if path=="/api/generate"))
+        payloads=[p for path,p in self.calls if path=="/api/generate"]
+        self.assertIs(payloads[0]["think"],False)
+        self.assertNotIn("think",payloads[1])
+        self.assertEqual(contract["thinking_policy"],pilot.THINKING_POLICY)
         with self.assertRaises(FileExistsError):
             self.launch()
     def test_reject_cloud_busy(self):

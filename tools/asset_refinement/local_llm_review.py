@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
-from local_llm_pilot import NAS, ROLES, BRIEF, SCHEMA, OPTIONS, canonical, digest, unique, validate
+from local_llm_pilot import NAS, ROLES, BRIEF, SCHEMA, OPTIONS, THINKING_POLICY, canonical, digest, unique, validate
 
 MAX_BYTES = 1024 * 1024
 RUBRIC = {
@@ -31,7 +31,8 @@ def verify(batch):
     contract = read(batch/"contract.json")
     if (contract["schema"] != 1 or contract["production_enabled"] is not False
             or contract["brief"] != BRIEF or contract["format"] != SCHEMA
-            or contract["options"] != OPTIONS):
+            or contract["options"] != OPTIONS
+            or ("thinking_policy" in contract and contract["thinking_policy"] != THINKING_POLICY)):
         raise ValueError("Unknown comparison contract")
     models = contract["models"]
     if not isinstance(models, dict) or not 1 <= len(models) <= 4:
