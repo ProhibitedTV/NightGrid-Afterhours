@@ -27,3 +27,11 @@ wsl -d Ubuntu -u root -- python3 tools/asset_refinement/local_llm_review.py --ba
 ```
 
 The review command is read-only: it verifies the complete record and exact candidate count, contract and content digests, schema and model identity; rejects extra or incomplete files; and prints each role's proposals side by side with a human scoring rubric. It never invokes Ollama, executes model text, writes to the NAS or selects a winner. These hashes detect accidental inconsistency, not a malicious actor who can rewrite every record. No score or production approval is inferred.
+
+## Native completion troubleshooting
+
+Initial Anubis run reached Ollama but stopped at the first completion gate; the old error did not retain the reason. For known Qwen 3/3.5 and Gemma 4 families, the pilot now explicitly sends `think: false` (top-level Ollama generate field). Other families retain their default. The batch contract records this policy; the review reader still accepts original complete batches. Each inference prints the model, requested thinking mode, completion reason, token count, response/thinking lengths and elapsed time. No raw reasoning is recorded. A non-stop, wrong-model or invalid-schema result remains rejected. Use a fresh batch ID; preserve the original incomplete batch. Keep Novel Generator idle. Native success still requires a rerun. See https://docs.ollama.com/capabilities/thinking .
+
+## Content-quality correction (contract v2)
+
+Native batch llm-pilot-002 completed both models but their proposals were headings rather than useful design content. Version 2 requests role-specific concrete deliverables and requires at least 180 characters and 25 words per proposal; headings-only responses are rejected. The existing 600 character ceiling and digest checks remain. Length is only a screening heuristic, not proof of useful or accurate design. Review supports the original version 1 batches for historical inspection, explicitly labels them structural-only, and never promotes either version automatically. Use a new batch ID. Native v2 test remains required.
