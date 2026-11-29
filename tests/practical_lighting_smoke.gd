@@ -164,6 +164,23 @@ func _verify() -> void:
 	if int(relocated["active"]) < 2 or int(relocated["active"]) > 8 or int(relocated["selection_refreshes"]) != selection_count + 1:
 		_fail("Lighting did not follow the real streamed district")
 		return
+	# Movement must still rebuild exact nearest-source selection, but a
+	# small step within a stable ordering must not dirty any pooled light.
+	var stable_focus := Vector3(201.23, 0.0, 204.37)
+	lamps.call("set_focus", stable_focus)
+	lamps.call("set_night_factor", 1.0)
+	var prior: Dictionary = lamps.call("get_practical_light_stats")
+	lamps.call("set_focus", stable_focus + Vector3(0.001, 0.0, 0.0))
+	lamps.call("set_night_factor", 1.0)
+	var step: Dictionary = lamps.call("get_practical_light_stats")
+	if int(step["selection_refreshes"]) != int(prior["selection_refreshes"]) + 1 or int(step["last_pool_writes"]) != 0:
+		_fail("Stable source slots were rewritten on a small horizontal step: " + str(step))
+		return
+	lamps.call("set_night_factor", .62)
+	var twilight: Dictionary = lamps.call("get_practical_light_stats")
+	if int(twilight["last_pool_writes"]) != int(twilight["active"]) or int(twilight["selection_refreshes"]) != int(step["selection_refreshes"]):
+		_fail("Twilight should change only active energy, without reselecting sources")
+		return
 	clock.call("set_hour", 12.0)
 	if int(lamps.call("active_light_count")) != 0:
 		_fail("Moving light pool failed to release GPU cost at noon")

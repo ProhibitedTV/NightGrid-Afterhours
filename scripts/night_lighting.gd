@@ -31,6 +31,7 @@ var _selected_focus := Vector2.INF
 var _selected_poles: Array[Dictionary] = []
 var _selected_retail: Array[Dictionary] = []
 var _selection_refreshes := 0
+var _last_pool_writes := 0
 var _last_applied_night := -1.0
 var _active_street := 0
 var _active_shop := 0
@@ -150,7 +151,8 @@ func get_practical_light_stats() -> Dictionary:
 		"active_walk_in_portals": _active_portals,
 		"active": active_light_count(),
 		"shadow_casting": 0,
-		"selection_refreshes": _selection_refreshes
+		"selection_refreshes": _selection_refreshes,
+		"last_pool_writes": _last_pool_writes
 	}
 
 func _index_fixtures() -> void:
@@ -198,6 +200,7 @@ func _nearby(kind: String, indices: Array[int]) -> Array[Dictionary]:
 	return candidates
 
 func _refresh() -> void:
+	_last_pool_writes = 0
 	if _pool.is_empty():
 		return
 	var horizontal := Vector2(_focus.x, _focus.z)
@@ -208,8 +211,8 @@ func _refresh() -> void:
 		_active_shop = 0
 		_active_portals = 0
 		for lamp in _pool:
-			lamp.visible = false
-			lamp.light_energy = 0.0
+			_apply_visibility(lamp, false)
+			_apply_energy(lamp, 0.0)
 		_last_applied_night = _night
 		return
 	var moved := horizontal != _selected_focus
@@ -227,16 +230,27 @@ func _refresh() -> void:
 		var index := i if use_pole else i - STREET_SLOTS
 		var lamp := _pool[i]
 		var enabled := index < selection.size()
-		lamp.visible = enabled
+		_apply_visibility(lamp, enabled)
 		if enabled:
 			var fixture: Dictionary = selection[index]
 			var in_portal := str(fixture["kind"]) == "portal"
 			if moved:
-				lamp.position = fixture["position"]
-				lamp.light_color = fixture["color"]
-				lamp.omni_range = 18.0 if use_pole else (PORTAL_RANGE if in_portal else 11.5)
-			lamp.light_energy = (1.8 if use_pole else (
-				PORTAL_ENERGY if in_portal else 1.2)) * _night
+				# The nearest-source selection may refresh on every movement,
+				# while most slots still refer to the same authored fixtures.
+				var target_position: Vector3 = fixture["position"]
+				var target_color: Color = fixture["color"]
+				var target_range := 18.0 if use_pole else (PORTAL_RANGE if in_portal else 11.5)
+				if lamp.position != target_position:
+					lamp.position = target_position
+					_last_pool_writes += 1
+				if not lamp.light_color.is_equal_approx(target_color):
+					lamp.light_color = target_color
+					_last_pool_writes += 1
+				if not is_equal_approx(lamp.omni_range, target_range):
+					lamp.omni_range = target_range
+					_last_pool_writes += 1
+			_apply_energy(lamp, (1.8 if use_pole else (
+				PORTAL_ENERGY if in_portal else 1.2)) * _night)
 			if use_pole:
 				_active_street += 1
 			elif in_portal:
@@ -244,7 +258,17 @@ func _refresh() -> void:
 			else:
 				_active_shop += 1
 		else:
-			lamp.light_energy = 0.0
+			_apply_energy(lamp, 0.0)
+
+func _apply_visibility(lamp: OmniLight3D, enabled: bool) -> void:
+	if lamp.visible != enabled:
+		lamp.visible = enabled
+		_last_pool_writes += 1
+
+func _apply_energy(lamp: OmniLight3D, energy: float) -> void:
+	if not is_equal_approx(lamp.light_energy, energy):
+		lamp.light_energy = energy
+		_last_pool_writes += 1
 
 func _rebuild_selection(horizontal: Vector2) -> void:
 	_selected_focus = horizontal
