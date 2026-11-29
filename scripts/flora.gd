@@ -4,6 +4,7 @@ extends Node3D
 ## species, canopy variation, small shrubs and flower groups use fixed authored placement rules.
 const WorldPlan = preload("res://scripts/world_plan.gd")
 const HorizonFern = preload("res://scripts/horizon_fern_hero.gd")
+const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
 const SEED = 4201337
 const GRID_RADIUS = WorldPlan.GRID_RADIUS
 const CELL = 58.0
@@ -144,8 +145,9 @@ func _flush() -> void:
 		multimesh.transform_format = MultiMesh.TRANSFORM_3D
 		multimesh.mesh = _meshes[parts[0]]
 		multimesh.instance_count = poses.size()
-		for i in range(poses.size()):
-			multimesh.set_instance_transform(i, poses[i])
+		# Same layout as the streamed city batches; one bulk submission per
+		# mesh/material/cell instead of a rendering API call per plant part.
+		multimesh.buffer = RenderBatchOwner.pack_transforms(poses)
 		var node := MultiMeshInstance3D.new()
 		node.name = "Flora_%s" % key
 		node.multimesh = multimesh

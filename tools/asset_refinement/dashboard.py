@@ -21,6 +21,37 @@ def load_safe(path):
         return None
 
 
+def refinement_summary(review):
+    """Saved review evidence only; missing/malformed reports are unknown."""
+    if not isinstance(review,dict) or review.get("schema")!=1 or review.get("bake_size")!=1024:
+        return None
+    rows=review.get("rows")
+    if not isinstance(rows,list):
+        return None
+    allowed={"review-required","pending-refinement","quarantined-budget","invalid-source","no-complete-mesh"}
+    seen=set()
+    counts={key:0 for key in allowed}
+    quarantine=[]
+    for row in rows:
+        if not isinstance(row,dict):
+            return None
+        name=row.get("candidate")
+        state=row.get("status")
+        if not isinstance(name,str) or not name or name in seen or not isinstance(state,str) or state not in allowed:
+            return None
+        seen.add(name)
+        counts[state]+=1
+        if state=="quarantined-budget":
+            reason=row.get("reason")
+            digest=row.get("quarantine_sha256")
+            if not isinstance(reason,str) or not reason or not isinstance(digest,str) or not re.fullmatch(r"[a-f0-9]{64}",digest):
+                return None
+            quarantine.append({"candidate":name,"reason":reason,"sha256":digest})
+    if counts["review-required"]!=review.get("ready_for_review"):
+        return None
+    return {"counts":counts,"quarantine":quarantine}
+
+
 def collect(root):
     batches=[]
     for folder in sorted(root.iterdir()):
@@ -53,7 +84,7 @@ def collect(root):
                         "materials":sum(r.get("status")=="review-required" for r in material.get("rows",[])) if isinstance(material,dict) else None,
                         "imports":godot.get("passed") if isinstance(godot,dict) else None,
                         "import_failures":godot.get("failed") if isinstance(godot,dict) else None,
-                        "ledger":ledger,"triage":triage})
+                        "ledger":ledger,"triage":triage,"refinement":refinement_summary(review)})
     queues=[]
     qroot=root/"FactoryQueues"
     if qroot.is_dir() and not qroot.is_symlink():
@@ -88,6 +119,17 @@ def html(batches,queues):
         for label,key in [("Props ready for review","review"),("Material candidates","materials"),("Passed import versions","imports"),("Failed import versions","import_failures")]:
             parts.append(metric(label,batch[key]))
         parts.append("</div>")
+        refinement=batch.get("refinement")
+        parts.append("<p>Saved refinement review (not a live re-verification):</p><div class='metrics'>")
+        for label,key in [("Budget quarantines","quarantined-budget"),("Pending refinement","pending-refinement"),
+                          ("Invalid source","invalid-source"),("No complete mesh (includes material-only)","no-complete-mesh")]:
+            parts.append(metric(label,refinement["counts"][key] if refinement else None))
+        parts.append("</div>")
+        if refinement and refinement["quarantine"]:
+            parts.append("<table><thead><tr><th>Quarantined candidate</th><th>Budget rejection reason</th></tr></thead><tbody>")
+            for row in refinement["quarantine"]:
+                parts.append("<tr><td>"+e(row["candidate"])+"</td><td>"+e(row["reason"])+"</td></tr>")
+            parts.append("</tbody></table>")
         triage=batch.get("triage")
         if isinstance(triage,dict):
             parts.append("<p>Raw generation timing (successful job metadata only):</p><div class='metrics'>")

@@ -78,6 +78,10 @@ func configure(seed_value: int, links: Array[Dictionary]) -> void:
 		_routes[id] = link.duplicate(true)
 		_agents[id] = {"phase":rng.randf(),"speed":rng.randf_range(0.9,1.45),"style":rng.randi_range(0,5),
 			"routine":Routines.identity(seed_value,id,str(link.get("district","")))}
+		# Route endpoints and walking speed are immutable until configure().
+		# Preserve RNG order and the exact previous period expression.
+		var length: float = a.distance_to(b)*2.0
+		_agents[id]["period"] = length/float(_agents[id]["speed"])
 
 func ids() -> Array:
 	return _agents.keys()
@@ -131,9 +135,7 @@ func advance(seconds: float, active_ids: Array) -> void:
 		if active.has(id):
 			continue
 		var agent: Dictionary = _agents[id]
-		var route: Dictionary = _routes[id]
-		var length: float = route["start"].distance_to(route["end"])*2.0
-		var period := length/float(agent["speed"])
+		var period: float = agent["period"]
 		agent["phase"] = fposmod(float(agent["phase"])+fposmod(seconds,period)/period,1.0)
 
 func capture_live(id: String, position: Vector3, heading: Vector3) -> bool:

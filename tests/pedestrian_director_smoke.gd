@@ -61,6 +61,9 @@ func _verify() -> void:
 			break
 	if not _check(director.stats()["active"]==1 and city.leases.size()==1,"certified hidden actor and parcel lease"):
 		return
+	var pool: Node3D = director.get("_pool")
+	if not _check(pool.call("active_ids") == director.active_positions().keys(), "identity-only query matches live snapshot order"):
+		return
 	var expected := Pop.new()
 	expected.configure(123,Pop.block_candidates(0,0))
 	for id in director.active_routines():
@@ -71,6 +74,16 @@ func _verify() -> void:
 		await physics_frame
 		director.tick(1.0/60.0,focus,camera,false,occupied,8.0)
 	if not _check(director.stats()["active"]==1 and city.leases.size()==1,"schedule change does not unload nearby actor"):
+		return
+	# Indoor phase advancement must still exclude the live lease while
+	# outdoor admission planning is disabled. Preserve its logical phase.
+	var population: RefCounted = director.get("_population")
+	var id: String = pool.call("active_ids")[0]
+	var phase_before: float = population.snapshot()["phases"][id]
+	for i in range(30):
+		await physics_frame
+		director.tick(1.0/60.0,focus,camera,true,occupied,8.0)
+	if not _check(population.snapshot()["phases"][id] == phase_before and pool.call("active_ids") == [id], "indoor phase advancement preserves live identity"):
 		return
 	if not _check(not director.snapshot().is_empty() and not director.restore({}),"active save and restore guard"):
 		return

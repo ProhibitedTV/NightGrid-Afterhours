@@ -42,8 +42,23 @@ def scan(raw, refined, size):
                                      "godot_import": info["godot_import"]})
                 except (ValueError, OSError, KeyError, TypeError):
                     continue
-        rows.append({"candidate": folder.name, "status": "review-required" if versions else "pending-refinement",
-                     "versions": versions})
+        row = {"candidate": folder.name, "status": "review-required" if versions else "pending-refinement",
+               "versions": versions}
+        if not versions and parent.is_dir() and not parent.is_symlink():
+            record = parent / ("quarantine-%d.json" % size)
+            try:
+                if not record.is_symlink():
+                    info = load(record)
+                    if (info["schema"] == 1 and info["candidate"] == folder.name
+                            and info["status"] == "quarantined-budget"
+                            and info["settings"]["source"] == hashes
+                            and info["settings"]["bake_size"] == size
+                            and isinstance(info["reason"], str) and info["reason"]):
+                        row.update(status="quarantined-budget", reason=info["reason"],
+                                   quarantine_sha256=sha(record))
+            except (ValueError, OSError, KeyError, TypeError):
+                pass
+        rows.append(row)
     return rows
 
 
