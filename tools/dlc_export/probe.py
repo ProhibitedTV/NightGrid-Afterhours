@@ -206,6 +206,7 @@ def main():
             audit_fixture(delivery / "fixture.pck", optional)
         digest = hashlib.sha256(optional.read_bytes()).hexdigest()
         # Ensure runtime cannot accidentally resolve the editor's loose project.
+        shutil.rmtree(src)
         def launch(mode):
             run([str(exe), "--headless", "--", mode, digest, uid], delivery,
                 "DLC_EXPORTED_FIXTURE PASS: " + mode,
