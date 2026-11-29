@@ -14,6 +14,10 @@ for name in required:
 for path in root.rglob("*.gd"):
     data = path.read_text(encoding="utf8")
     for ref in re.findall(r'res://([^"\']+)', data):
+        # This optional local bank is intentionally absent from public checkouts.
+        # Only the directory constant is exempt; every static asset ref still fails.
+        if path.relative_to(root).as_posix() == "scripts/character_bank.gd" and ref == "assets/creator_character_bank/":
+            continue
         if not (root / ref).exists():
             errors.append(f"Broken resource in {path.relative_to(root)}: {ref}")
     if re.search(r"^const\s+\w+\s*:=", data, flags=re.M):

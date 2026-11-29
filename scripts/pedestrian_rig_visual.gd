@@ -18,6 +18,7 @@ const TRANSITION = 0.18
 const LOOK_ACTIVITIES = ["ALERT", "YIELD", "STOREFRONT", "WAIT_CROSSING", "ERRAND", "NIGHT_OUT"]
 var _has_look_clip := false
 var _has_wave_clip := false
+var _has_talk_clip := false
 var _skeleton: Skeleton3D
 var _player: AnimationPlayer
 var _clothing: MeshInstance3D
@@ -59,9 +60,12 @@ func _ready() -> void:
 			_skeleton = skeletons[0] as Skeleton3D
 			_player = players[0] as AnimationPlayer
 		if is_instance_valid(_player):
+			if not _player.has_animation(idle_clip) and not _player.has_animation(walk_clip) and _player.has_animation(&"Idle") and _player.has_animation(&"Walk"):
+				idle_clip = &"Idle"
+				walk_clip = &"Walk"
 			# Godot's imported clips default to one shot. Share the already
 			# imported resources and only set playback metadata.
-			for name in [idle_clip, walk_clip, &"look_around", &"wave"]:
+			for name in [idle_clip, walk_clip, &"look_around", &"wave", &"Talk with gestures"]:
 				if _player.has_animation(name):
 					_player.get_animation(name).loop_mode = Animation.LOOP_LINEAR
 	else:
@@ -93,6 +97,7 @@ func _ready() -> void:
 func _refresh_optional_clips() -> void:
 	_has_look_clip = _player.has_animation(&"look_around")
 	_has_wave_clip = _player.has_animation(&"wave")
+	_has_talk_clip = _player.has_animation(&"Talk with gestures")
 
 func _validate() -> bool:
 	if not is_instance_valid(_skeleton) or _skeleton.get_bone_count()<2 or not is_instance_valid(_player):
@@ -291,6 +296,8 @@ func _process(delta: float) -> void:
 	if not _walking:
 		if _has_look_clip and _activity in LOOK_ACTIVITIES:
 			clip = &"look_around"
+		elif _has_talk_clip and _activity == "SOCIALIZE":
+			clip = &"Talk with gestures"
 		elif _has_wave_clip and _activity == "SOCIALIZE":
 			clip = &"wave"
 	if _player.assigned_animation != clip:

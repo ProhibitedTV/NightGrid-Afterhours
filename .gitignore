@@ -31,3 +31,6 @@ __pycache__/
 !/assets/creator_playtest_props/drill.bin
 !/assets/creator_playtest_props/tie-plate.bin
 !/assets/creator_playtest_props/hose-station.bin
+
+# Private local character bank and generated Godot import sidecars.
+/assets/creator_character_bank/

@@ -4,6 +4,7 @@
 No generation, publishing, git reset, or overwrite. Requires #510 and #511.
 """
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import re
@@ -159,15 +160,71 @@ def stamp(original, revision):
         raise RuntimeError("Not a development-channel checkout")
     return original.replace(MARKER, f'const REVISION = "{revision}"'.encode())
 
+PRIVATE_PRESET = "Private Creator Character Bank"
+PRIVATE_BANK = Path("assets/creator_character_bank")
+
+def private_preset_bytes(original):
+    # Leave the normal Windows preset byte-for-byte intact. Append a temporary
+    # second, non-runnable preset solely for the explicit local export.
+    text = original.decode("utf-8")
+    if text.count("[preset.0]") != 1 or text.count("[preset.0.options]") != 1 or "[preset.1" in text:
+        raise RuntimeError("Unexpected export presets; inspect before private packaging")
+    duplicate = text.replace("[preset.0", "[preset.1")
+    for before, after in (
+        ('name="Windows Desktop"', 'name="' + PRIVATE_PRESET + '"'),
+        ('runnable=true', 'runnable=false'),
+        ('include_filter="', 'include_filter="assets/creator_character_bank/bank.json,'),
+        ('exclude_filter="assets/creator_character_bank/*,assets/creator_character_bank/**/*,', 'exclude_filter="'),
+        ('export_path="dist/NightGrid-Afterhours.exe"', 'export_path=""'),
+    ):
+        if duplicate.count(before) != 1:
+            raise RuntimeError("Unexpected private export filter or preset")
+        duplicate = duplicate.replace(before, after)
+    return original + b"\n" + duplicate.encode("utf-8")
+
+@contextmanager
+def private_export_preset(path):
+    if path.is_symlink():
+        raise RuntimeError("Unsafe export preset path")
+    original = path.read_bytes()
+    temporary = private_preset_bytes(original)
+    try:
+        path.write_bytes(temporary)
+        yield PRIVATE_PRESET
+    finally:
+        if path.read_bytes() == temporary:
+            path.write_bytes(original)
+        else:
+            raise RuntimeError("Export presets changed concurrently; preserve and inspect before any export")
+
+def verified_character_bank():
+    sys.path.insert(0, str(ROOT / "tools/asset_refinement"))
+    try:
+        from stage_character_bank import verify_staged
+        folder = ROOT / PRIVATE_BANK
+        bank = verify_staged(folder)
+        return {"manifest_sha256": sha256(folder / "bank.json"),
+                "candidate_hashes": {actor + ".glb": record["sha256"]
+                                     for actor, record in bank["actors"].items()}}
+    finally:
+        sys.path.pop(0)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", required=True, type=Path, help="Godot 4.7.2 Windows console executable")
     parser.add_argument("--out", required=True, type=Path, help="New private artifact directory outside checkout")
+    parser.add_argument("--private-character-bank", action="store_true", help="Explicitly include locally staged 24-rig bank; never publish this package")
     args = parser.parse_args()
     if sys.platform != "win32":
         raise RuntimeError("Run in native Windows on Anubis, not WSL")
     engine = args.godot.resolve(strict=True)
     require_clean()
+    bank = None
+    folder = ROOT / PRIVATE_BANK
+    if args.private_character_bank:
+        bank = verified_character_bank()
+    elif folder.exists() or folder.is_symlink():
+        raise RuntimeError("Private bank present: explicitly select --private-character-bank or use an unstaged checkout")
     revision = git("rev-parse", "HEAD")
     if not (ROOT / "tests/synaxis_creator_cast_smoke.gd").is_file():
         raise RuntimeError("Strict creator cast smoke is missing; integrate #510 first")
@@ -211,8 +268,16 @@ def main():
         step(logs, "strict-cast", [engine, "--headless", "--path", ROOT, "--script",
                                   "res://tests/synaxis_creator_cast_smoke.gd", "--", "--require-cast"],
              marker="SYNAXIS_CREATOR_CAST PASS: all four staged actors", timeout=180)
-        step(logs, "windows-export", [engine, "--headless", "--path", ROOT,
-                                     "--export-release", "Windows Desktop", exe])
+        if bank is not None:
+            step(logs, "strict-character-bank", [engine, "--headless", "--path", ROOT, "--script",
+                                                "res://tests/character_bank_smoke.gd", "--", "--require-bank"],
+                 marker="CHARACTER_BANK PASS: all 24 imported rigs and 12-slot street pool", timeout=240)
+            with private_export_preset(ROOT / "export_presets.cfg") as preset:
+                step(logs, "windows-export", [engine, "--headless", "--path", ROOT,
+                                             "--export-release", preset, exe])
+        else:
+            step(logs, "windows-export", [engine, "--headless", "--path", ROOT,
+                                         "--export-release", "Windows Desktop", exe])
     finally:
         if info.read_bytes() == stamped:
             info.write_bytes(original)
@@ -228,6 +293,11 @@ def main():
             raise RuntimeError("Missing export payload: " + str(path))
     step(logs, "packaged-cast", [exe, "--headless", "--", "--verify-creator-pck"], cwd=out,
          marker="CREATOR_PCK PASS: all four exact candidate hashes", timeout=120)
+    if bank is not None:
+        if verified_character_bank() != bank:
+            raise RuntimeError("Private character bank changed during export")
+        step(logs, "packaged-character-bank", [exe, "--headless", "--", "--verify-character-bank", bank["manifest_sha256"]],
+             cwd=out, marker="CHARACTER_BANK PASS: all 24 imported rigs", timeout=240)
     # Ordinary launch is deliberately left to native QA to avoid touching existing saves.
     for src, dest in CREDITS.items():
         shutil.copyfile(ROOT / src, out / dest)
@@ -246,6 +316,10 @@ def main():
                 "checks": ["voice-contract", "voice-library", "sfx-library", "import",
                            "voice-import", "sfx-import", "strict-cast", "windows-export", "packaged-cast"],
                 "native_acceptance": "pending"}
+    if bank is not None:
+        manifest["private_character_bank"] = bank
+        manifest["checks"] += ["strict-character-bank", "packaged-character-bank"]
+        manifest["distribution"] = "private creator only; no publication"
     (out / "CREATOR-MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     payload = [exe, pck, out / "BUILD-INFO.txt", out / "CREATOR-MANIFEST.json"]
     payload += [out / name for name in CREDITS.values()]
