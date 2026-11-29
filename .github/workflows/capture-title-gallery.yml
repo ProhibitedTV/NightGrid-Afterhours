@@ -1,17 +1,9 @@
 name: Capture live title gallery
+# Software Vulkan is development evidence only. The native publisher owns README art.
 on:
-  push:
-    branches: [ui/morrow-title-motion]
-    paths:
-      - 'scripts/**'
-      - 'assets/**'
-      - 'scenes/**'
-      - 'project.godot'
-      - 'tools/capture_title_gallery.gd'
-      - '.github/workflows/capture-title-gallery.yml'
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: title-gallery-${{ github.ref }}
   cancel-in-progress: true
@@ -25,6 +17,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.7.2
@@ -63,6 +57,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           path: ${{ runner.temp }}/title-parts
@@ -75,51 +71,3 @@ jobs:
           path: ${{ runner.temp }}/title-gallery
           if-no-files-found: error
           retention-days: 30
-      - name: Publish verified gallery to feature branch only
-        if: github.ref == 'refs/heads/ui/morrow-title-motion'
-        env:
-          CAPTURE: ${{ runner.temp }}/title-gallery
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in 1 2 3; do
-            git fetch origin "${GITHUB_REF_NAME}"
-            if ! git diff --quiet "$GITHUB_SHA" "origin/${GITHUB_REF_NAME}" -- project.godot scripts scenes assets tools/capture_title_gallery.gd .github/workflows/capture-title-gallery.yml; then
-              echo "Source changed during capture; refusing stale screenshots" >&2
-              exit 1
-            fi
-            git reset --hard "origin/${GITHUB_REF_NAME}"
-            mkdir -p docs/screenshots/title
-            cp "$CAPTURE/"*.png "$CAPTURE/capture.json" docs/screenshots/title/
-            python3 - <<'PY'
-          from pathlib import Path
-          p=Path("README.md")
-          text=p.read_text()
-          start="<!-- live-title-gallery:start -->"
-          end="<!-- live-title-gallery:end -->"
-          block="""<!-- live-title-gallery:start -->
-          ## A living title screen
-
-          | Brickwater after dark | Dawn over the same alley |
-          |:--:|:--:|
-          | ![Live title at night with Cinder R9](docs/screenshots/title/01-title-night.png) | ![Live title at dawn](docs/screenshots/title/02-title-dawn.png) |
-
-          The real playable alley, a parked Cinder R9 and a continuously changing visual clock. [Daytime](docs/screenshots/title/03-title-day.png) · [Neon fault](docs/screenshots/title/04-title-neon-dip.png) · [Capture provenance](docs/screenshots/title/capture.json).
-
-          *Godot Forward+ software Vulkan development captures; not a native RTX benchmark. Sky radiance convolution resolution reduced for capture only.*
-
-          <!-- live-title-gallery:end -->"""
-          if start in text:
-              a=text.index(start); b=text.index(end,a)+len(end)
-              text=text[:a]+block+text[b:]
-          else:
-              text=text.replace("## Welcome to Morrow Bay",block+"\n\n## Welcome to Morrow Bay",1)
-          p.write_text(text)
-          PY
-            git add README.md docs/screenshots/title
-            git diff --cached --quiet && exit 0
-            git commit -m "docs(title): attach verified real Forward+ title screenshots"
-            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
-          done
-          exit 1
