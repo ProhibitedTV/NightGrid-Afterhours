@@ -39,9 +39,9 @@ func _run() -> void:
 	for i in old_bodies.size():
 		var old_body := old_bodies[i] as StaticBody3D
 		var new_body := new_bodies[i] as StaticBody3D
-		var old_shape := old_body.get_child(0) as CollisionShape3D
-		var new_shape := new_body.get_child(0) as CollisionShape3D
-		if not old_body.transform.is_equal_approx(new_body.transform) or old_shape.shape.height != new_shape.shape.height or old_shape.shape.radius != new_shape.shape.radius:
+		var old_shape := (old_body.get_child(0) as CollisionShape3D).shape as CylinderShape3D
+		var new_shape := (new_body.get_child(0) as CollisionShape3D).shape as CylinderShape3D
+		if old_shape == null or new_shape == null or not old_body.transform.is_equal_approx(new_body.transform) or old_shape.height != new_shape.height or old_shape.radius != new_shape.radius:
 			_fail("Street collision changed")
 			return
 	var near_count := 0
