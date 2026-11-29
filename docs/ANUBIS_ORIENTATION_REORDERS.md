@@ -10,3 +10,12 @@ bash tools/asset_refinement/run_queue.sh tools/visual_studio/catalogs/reorder-or
 ```
 
 Use existing verified Godot executable and model caches; no new downloads. Return source and derivative SHA256, signed orthogonal views, exact real dimensions, physical contact and native validation. Local operator execution is required; this commit does not start the Anubis workstation.
+
+## Enforced concept review pause
+The new catalog opts in to a hash-bound human approval before the mesh worker loads TripoSR. First queue run generates concept images and deliberately stops at reconstruction until all six exact concepts are reviewed. This is an expected pause, not a completed batch. Inspect each concept locally, then run for each accepted candidate using its exact reviewed digest:
+
+```bash
+python3 tools/visual_studio/concept_review.py /actual/candidate/folder --sha256 REVIEWED_SHA256 --reviewer YOUR_REVIEWER_ID --confirm-single-object
+```
+
+Do not approve a failed concept. Reorder it under a new catalog identity after review, without overwriting the sealed catalog. Rerun the same queue only for approved concepts. Use the existing generation checkout at a revision containing this worker change (see ANUBIS_GENERATION_REPO in the factory script); an older worker cannot enforce this gate. The approval authorizes reconstruction, never runtime promotion.

@@ -7,37 +7,43 @@
       "id": "reorder.garden-toolbox",
       "kind": "prop",
       "group": "reorder",
-      "subject": "One closed portable steel toolbox resting on its flat base"
+      "subject": "One closed portable steel toolbox resting on its flat base",
+      "require_concept_review": true
     },
     {
       "id": "reorder.plate-stack",
       "kind": "prop",
       "group": "reorder",
-      "subject": "One compact stack of ceramic dinner plates resting flat"
+      "subject": "One compact stack of ceramic dinner plates resting flat",
+      "require_concept_review": true
     },
     {
       "id": "reorder.delivery-carton",
       "kind": "prop",
       "group": "reorder",
-      "subject": "One sealed rectangular corrugated delivery carton resting flat"
+      "subject": "One sealed rectangular corrugated delivery carton resting flat",
+      "require_concept_review": true
     },
     {
       "id": "reorder.fish-tote",
       "kind": "prop",
       "group": "reorder",
-      "subject": "One shallow rectangular fish market tote with fish inside"
+      "subject": "One shallow rectangular fish market tote with fish inside",
+      "require_concept_review": true
     },
     {
       "id": "reorder.street-bench",
       "kind": "prop",
       "group": "reorder",
-      "subject": "One assembled public bench with four feet and horizontal seat"
+      "subject": "One assembled public bench with four feet and horizontal seat",
+      "require_concept_review": true
     },
     {
       "id": "reorder.street-bin",
       "kind": "prop",
       "group": "reorder",
-      "subject": "One upright municipal litter bin with opening at top"
+      "subject": "One upright municipal litter bin with opening at top",
+      "require_concept_review": true
     }
   ]
 }
