@@ -215,6 +215,27 @@ func _verify() -> void:
 	if is_equal_approx(float(clock.get("hour")), 22.1) or not paused or player.global_position != title_original_position:
 		_fail("Title clock must advance visually without running gameplay or moving the player")
 		return
+	# Refreshing the active title with reduced motion must not reconstruct
+	# the actual alley camera or hero car, or leave environmental motion live.
+	var title_camera := root.get_camera_3d()
+	var frozen_pose := title_camera.global_transform
+	var frozen_hour: float = clock.get("hour")
+	var frozen_elapsed: float = preview.get("_elapsed")
+	faults.call("apply", 9.825, 1.0, true)
+	if not preview.call("begin", world, false, true) or preview.is_processing() or steam.speed_scale != 0.0 or pavement.get_instance_shader_parameter("title_neon_power") != Vector2.ONE:
+		_fail("Refreshing active title must immediately honor reduced motion")
+		return
+	preview.call("_process", 1.0)
+	if title_camera != root.get_camera_3d() or title_camera.global_transform != frozen_pose or float(clock.get("hour")) != frozen_hour or float(preview.get("_elapsed")) != frozen_elapsed or world.get_node("TitleCinderR9") != hero:
+		_fail("Reduced-motion refresh must freeze the same camera, time and hero")
+		return
+	if not preview.call("begin", world, true, true) or not preview.is_processing() or not is_equal_approx(steam.speed_scale, 0.75):
+		_fail("Live title must resume existing environmental motion")
+		return
+	preview.call("_process", 0.1)
+	if float(preview.get("_elapsed")) <= frozen_elapsed or root.get_camera_3d() != title_camera:
+		_fail("Resuming title motion must continue the existing preview")
+		return
 	preview.call("finish")
 	for surface in neon_surfaces:
 		if is_instance_valid(surface["mesh"]) and surface["mesh"].get_surface_override_material(surface["surface"]) != surface["base"]:
