@@ -24,7 +24,11 @@ Begin at Synaxis Omnisystems, unravel the events behind your dismissal and build
 | **M-Line** | **Southworks** |
 | ![M-Line platform](docs/screenshots/beta8-rc1/east-gardens-m-line.png) | ![Southworks driving](docs/screenshots/beta8-rc1/southworks-at-night.png) |
 
-*Historical native Windows captures from Beta.8 RC1; the current game continues to evolve.* [More actual game screenshots](docs/screenshots/anubis-20261129/GALLERY.md).
+*Historical native Windows captures from Beta.8 RC1; the current game continues to evolve.*
+
+[Native gameplay gallery](docs/screenshots/development/GALLERY.md) · [November 29 development gallery](docs/screenshots/anubis-20261129/GALLERY.md) · [Full sky and weather gallery](docs/screenshots/skyboxes/GALLERY.md)
+
+Weather captures: [dawn](docs/screenshots/skyboxes/01-dawn-clear.png) · [afternoon](docs/screenshots/skyboxes/02-afternoon-sunny.png) · [night](docs/screenshots/skyboxes/05-night-clear.png) · [storm](docs/screenshots/skyboxes/08-storm.png).
 
 ## Play the game
 
