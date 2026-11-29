@@ -19,3 +19,11 @@ Replace placeholders; one to four selected local models, sequential, same brief 
 Output: NAS Visual/Gen2/llm-pilots/<batch>, immutable contract, per-model candidate and completion record. Existing output refused, partial outputs are not promoted. Four structured role proposals per model, same inputs for comparison. No LLM output executed or passed to shell or Godot. Human review checks specificity, coherence, originality, material realism, dimensions, LOD/collision and scope. Later author independent role contracts (world design, art direction, narrative, QA), compare outputs and route by demonstrated strengths. Never auto-promote into production. Model fit, latency, rights, artistic results and native tests remain outstanding.
 
 API references: https://docs.ollama.com/api/tags ; https://docs.ollama.com/api/ps ; https://docs.ollama.com/api/generate .
+
+## Review after the first run
+
+```bat
+wsl -d Ubuntu -u root -- python3 tools/asset_refinement/local_llm_review.py --batch llm-pilot-001 --format markdown
+```
+
+The review command is read-only: it verifies the complete record and exact candidate count, contract and content digests, schema and model identity; rejects extra or incomplete files; and prints each role's proposals side by side with a human scoring rubric. It never invokes Ollama, executes model text, writes to the NAS or selects a winner. These hashes detect accidental inconsistency, not a malicious actor who can rewrite every record. No score or production approval is inferred.
