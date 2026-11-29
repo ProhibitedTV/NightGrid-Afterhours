@@ -1,0 +1,73 @@
+{
+  "source_commit": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+  "entries": [
+    {
+      "slot": "toolbox-a",
+      "candidate": "night2-horizon.community-garden-tool-box.v1",
+      "batch": "night2-horizon",
+      "signature": "1636e8783bd528e0b713fc41cda82dd15bb8ea0a17e0714ff4b114553923db1c",
+      "source_path": "asset-library/anubis/night2-horizon/meshes/night2-horizon.community-garden-tool-box.v1/1636e8783bd528e0b713fc41cda82dd15bb8ea0a17e0714ff4b114553923db1c/lod2.glb",
+      "blob_sha": "6187ba47a8b0e8c9ca65dffc48f8c6b9d806cd42",
+      "sha256": "c645574b5864f4cb20f28071818a84a03c2fcfb92999e86b87f25b93f5cd74d8",
+      "bytes": 455144,
+      "report": "evidence/6b88ed6653ffdd2423e4c32c4bfbeeef57970b0fa2e49727e999dbee1146c6d0.json"
+    },
+    {
+      "slot": "toolbox-b",
+      "candidate": "night2-horizon.community-garden-tool-box.v2",
+      "batch": "night2-horizon",
+      "signature": "723b1982813c7318a2e4a2a9af0edddbf2811e133fa01ad169a5603f9399fb4c",
+      "source_path": "asset-library/anubis/night2-horizon/meshes/night2-horizon.community-garden-tool-box.v2/723b1982813c7318a2e4a2a9af0edddbf2811e133fa01ad169a5603f9399fb4c/lod2.glb",
+      "blob_sha": "bddb913eac29dfe191881b72f2905a4200b7e8a4",
+      "sha256": "6c32274cbcd11c3959744d3fe244fad2460d7d5c433165b36110ec8d8bf764c4",
+      "bytes": 461512,
+      "report": "evidence/6b88ed6653ffdd2423e4c32c4bfbeeef57970b0fa2e49727e999dbee1146c6d0.json"
+    },
+    {
+      "slot": "hose-pot",
+      "candidate": "night2-horizon.garden-hose-pot.v1",
+      "batch": "night2-horizon",
+      "signature": "8e0fc1bddb89b80dae80dc40c43db0d3445ab9674890f799a01a297e50de3205",
+      "source_path": "asset-library/anubis/night2-horizon/meshes/night2-horizon.garden-hose-pot.v1/8e0fc1bddb89b80dae80dc40c43db0d3445ab9674890f799a01a297e50de3205/lod1.glb",
+      "blob_sha": "d84641e229da2d3d1b214050ff55caf03fe76dd9",
+      "sha256": "2c70efa901c43c6d8a528ea96adf6bc3d912ca9eb1e80fe3f88a9cccd5819626",
+      "bytes": 1427676,
+      "report": "evidence/6b88ed6653ffdd2423e4c32c4bfbeeef57970b0fa2e49727e999dbee1146c6d0.json"
+    },
+    {
+      "slot": "drain",
+      "candidate": "coastal-street.curbside-storm-drain-inlet.v1",
+      "batch": "coastal-detail-001",
+      "signature": "90068105fd2eab7020a76ab2dd2662540d1a6acc2524da8f597f1f5c5522f407",
+      "source_path": "asset-library/anubis/coastal-detail-001/meshes/coastal-street.curbside-storm-drain-inlet.v1/90068105fd2eab7020a76ab2dd2662540d1a6acc2524da8f597f1f5c5522f407/lod2.glb",
+      "blob_sha": "eecd591668ba9bf470c02ae80816a20b0b443899",
+      "sha256": "9d74f33f78d9f46b89a13cd5fdf8760e1cf67dd6ed0cc2e2d9db41f900b1277d",
+      "bytes": 428684,
+      "report": "evidence/86083dab1bccd379a929c6d4edfa804127e72ce81e7f1a3bc14f9aeff64afe4d.json"
+    },
+    {
+      "slot": "aggregate",
+      "candidate": "material.exposed-aggregate-sidewalk.v1",
+      "maps": [
+        {
+          "source_path": "asset-library/anubis/coastal-detail-001/materials/material.exposed-aggregate-sidewalk.v1/60ba7d29205376a79be5f9c0f96534fcf16f7c3285ed71a47324050b0ab20e2c/basecolor.png",
+          "sha256": "4e9fdc582d043cf77f7327230019133fecdf4efb5aeb8ddf05bd8498bc32c730",
+          "bytes": 1547998,
+          "blob_sha": "856d5f1a93e0ecc092edc8c40a6665b5d54e9edb"
+        },
+        {
+          "source_path": "asset-library/anubis/coastal-detail-001/materials/material.exposed-aggregate-sidewalk.v1/60ba7d29205376a79be5f9c0f96534fcf16f7c3285ed71a47324050b0ab20e2c/normal.png",
+          "sha256": "c80bd4030aac70f3e6cb30e2ac37c37f70f3a4bbef8d5c9e3ff10cdbf9de4276",
+          "bytes": 1361374,
+          "blob_sha": "caf1e5155b31b041d21315f9a842cbc98590917c"
+        },
+        {
+          "source_path": "asset-library/anubis/coastal-detail-001/materials/material.exposed-aggregate-sidewalk.v1/60ba7d29205376a79be5f9c0f96534fcf16f7c3285ed71a47324050b0ab20e2c/orm.png",
+          "sha256": "cf73ddecf3ea027c588e9e90caf44305207c3227d7890b6e8b926c6f744bb0bc",
+          "bytes": 401518,
+          "blob_sha": "b053f48da5f9d24027f9fd9f92f62c55a973d7fb"
+        }
+      ]
+    }
+  ]
+}

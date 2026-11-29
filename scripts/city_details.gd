@@ -922,11 +922,13 @@ func _build_landmark(center: Vector3, name: String) -> void:
 				for x in [-9.0, -3.0, 3.0, 9.0]:
 					var counter := MarketCounter.new()
 					counter.name = "MarketCounter_%d_%d" % [int(x),int(row)]
+					counter.stock_variant = posmod(roundi(x / 6.0) + (1 if row > 0 else 0), 3)
 					counter.position = center + Vector3(x,.15,row)
 					_active_chunk.add_child(counter)
 			for x in [-6.0, -1.85, 4.8, 10.6]:
 				var carton := MarketCarton.new()
 				carton.name = "DeliveryCarton_%d" % roundi(x * 100.0)
+				carton.delivery_variant = 0 if x < 0.0 else 1
 				carton.position = center + Vector3(x, 0.15, -11.55)
 				carton.rotation.y = x * 0.12
 				_active_chunk.add_child(carton)

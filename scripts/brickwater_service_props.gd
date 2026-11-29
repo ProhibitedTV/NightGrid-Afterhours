@@ -1,5 +1,6 @@
 extends Node3D
 ## Selected authored meshes, never the full source-kit display layout.
+const CandidateProps = preload("res://scripts/anubis_creator_props.gd")
 const BAG = preload("res://assets/models/polyhaven/trashbag/trashbag.gltf")
 const BOX = preload("res://assets/models/polyhaven/cardboard_box_01/cardboard_box_01.gltf")
 const CRATE = preload("res://assets/models/polyhaven/plastic_crate_01/plastic_crate_01.gltf")
@@ -46,6 +47,7 @@ func _ready() -> void:
 	for i in range(4):
 		_part("ServiceMain", PIPES, "pipe_200cm_metal", Vector3(right_wall - 0.105, 3.65, -7.0 + 2.0 * i), Vector3(PI * 0.5, 0, 0))
 	_service_feeds()
+	_install_candidate_props()
 
 func _service_feeds() -> void:
 	# Two narrow supplies beside the existing meter cabinet. The horizontal
@@ -152,3 +154,28 @@ func _fixture(label: String, x: float, z: float, yaw: float) -> void:
 	lamp.shadow_enabled = false
 	fixture.add_child(lamp)
 	_practicals.append(lamp)
+
+func _install_candidate_props() -> void:
+	# Preserve authored collision and fallback art unless the exact private candidate fits.
+	for entry in [["DeliveryCarton", "carton-a"], ["ReturnCarton", "carton-b"]]:
+		var body := get_node(entry[0]) as StaticBody3D
+		var view := body.get_node("AuthoredMesh") as MeshInstance3D
+		var collider := body.get_node("BoundsCollider") as CollisionShape3D
+		var envelope := (collider.shape as BoxShape3D).size
+		if CandidateProps.fit(view, entry[1], envelope, Vector3.ZERO):
+			var bounds: AABB = view.transform * view.mesh.get_aabb()
+			var shape := BoxShape3D.new()
+			shape.size = bounds.size
+			collider.shape = shape
+			collider.position = bounds.get_center()
+	# Small non-solid litter at the wall edge, never a navigation blocker.
+	CandidateProps.place(self, "AnubisBottle", "bottle", Vector3(0.12, 0.12, 0.30),
+		Vector3(left_wall + 0.19, floor_y + 0.004, 2.85))
+	# Candidate service pipe, above head height and within the existing wall-side strip.
+	CandidateProps.place(self, "AnubisInsulatedPipe", "pipe", Vector3(0.25, 0.48, 0.85),
+		Vector3(right_wall - 0.16, 2.95, 6.15))
+
+	# Small structural details above head height: no new street obstruction.
+	CandidateProps.place_wall(self, "AnubisTiePlateA", "tie-plate", Vector3(0.10, 0.24, 0.24), left_wall, 2.60, -1.6, 1.0)
+	CandidateProps.place_wall(self, "AnubisTiePlateB", "tie-plate", Vector3(0.10, 0.24, 0.24), left_wall, 2.60, 1.6, 1.0)
+	CandidateProps.place_wall(self, "AnubisHoseStation", "hose-station", Vector3(0.22, 0.46, 0.60), right_wall, 2.20, 8.4, -1.0)

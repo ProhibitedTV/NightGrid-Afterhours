@@ -1,19 +1,23 @@
 extends StaticBody3D
 ## Structural market counter with one bounded, impact-triggered stock spill.
 ## This is a streamed prop, not a collapsible building or permanent save state.
+const MarketArt = preload("res://scripts/anubis_market_art.gd")
 const Materials = preload("res://scripts/material_library.gd")
 const SPILL_SPEED = 6.0
 const STOCK_SIZE = Vector3(.55,.32,.45)
 const DEBRIS_SECONDS = 5.0
 var _stock: Array[MeshInstance3D] = []
 var spilled := false
+var stock_variant := 0
 
 func _ready() -> void:
 	_solid(Vector3(0,.50,0),Vector3(4.15,1.02,2.20),Color("69777b"),"CONCRETE")
 	_solid(Vector3(0,1.115,0),Vector3(3.75,.23,1.80),Color("d1a775"),"WOOD")
-	for x in [-1.0,0.0,1.0]:
+	for i in range(3):
+		var x := float(i - 1)
 		var item := _view(STOCK_SIZE,Color("78af78"),"WOOD")
 		item.position=Vector3(x,1.39,0)
+		MarketArt.fit_stock(item, stock_variant + i, STOCK_SIZE, Vector3(x, 1.23, 0))
 		add_child(item)
 		_stock.append(item)
 
@@ -36,13 +40,14 @@ func _scatter(direction:Vector3,closing:float)->void:
 		# No debris-debris collisions and at most three bodies per counter.
 		body.collision_layer=0
 		body.collision_mask=1
-		body.position=item.position
+		var visual_bounds: AABB = item.transform * item.mesh.get_aabb()
+		body.position=visual_bounds.get_center()
 		add_child(body)
 		item.reparent(body,false)
-		item.position=Vector3.ZERO
+		item.position -= body.position
 		var shape:=CollisionShape3D.new()
 		var bounds:=BoxShape3D.new()
-		bounds.size=STOCK_SIZE
+		bounds.size=visual_bounds.size
 		shape.shape=bounds
 		body.add_child(shape)
 		var lateral:=Vector3(-direction.z,0,direction.x)*float(i-1)*.9

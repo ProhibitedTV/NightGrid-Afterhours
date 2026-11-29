@@ -1,0 +1,55 @@
+extends RefCounted
+## Imported scene resources shared across repeated static placements.
+static var _cache: Dictionary = {}
+
+static func place(parent: Node3D, label: String, scene: PackedScene, id: String, envelope: Vector3, bottom: Vector3, solid: bool = false) -> MeshInstance3D:
+	var key: String = scene.resource_path
+	if not _cache.has(key):
+		var model := scene.instantiate() as Node3D
+		if model == null:
+			return null
+		var meshes := model.find_children("*","MeshInstance3D",true,false)
+		if model is MeshInstance3D:
+			meshes.push_front(model)
+		if meshes.size() != 1:
+			model.free()
+			return null
+		var source := meshes[0] as MeshInstance3D
+		var pose := source.transform
+		var ancestor := source.get_parent() as Node3D
+		while ancestor != null:
+			pose = ancestor.transform * pose
+			ancestor = ancestor.get_parent() as Node3D
+		if source.mesh != null:
+			var box: AABB = pose * source.mesh.get_aabb()
+			if box.position.is_finite() and box.size.is_finite() and box.size[box.size.min_axis_index()] > 0.00001:
+				_cache[key] = {"mesh":source.mesh,"pose":pose,"box":box}
+		model.free()
+	if not _cache.has(key):
+		return null
+	var asset: Dictionary = _cache[key]
+	var bounds: AABB = asset["box"]
+	var ratios := envelope / bounds.size
+	var factor: float = minf(ratios.x,minf(ratios.y,ratios.z))
+	if not is_finite(factor) or factor <= 0.0:
+		return null
+	var anchor := bounds.get_center()
+	anchor.y = bounds.position.y
+	var view := MeshInstance3D.new()
+	view.name = label
+	view.mesh = asset["mesh"] as Mesh
+	view.transform = Transform3D(Basis.from_scale(Vector3.ONE*factor),bottom-anchor*factor)*(asset["pose"] as Transform3D)
+	view.set_meta("anubis_dressing_asset",id)
+	parent.add_child(view)
+	if solid:
+		var fitted: AABB = view.transform * view.mesh.get_aabb()
+		var body := StaticBody3D.new()
+		body.name = label+"Collision"
+		body.position = fitted.get_center()
+		var shape := BoxShape3D.new()
+		shape.size = fitted.size
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		body.add_child(collision)
+		parent.add_child(body)
+	return view

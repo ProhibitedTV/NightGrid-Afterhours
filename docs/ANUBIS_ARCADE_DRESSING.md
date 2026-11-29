@@ -1,0 +1,1 @@
+Two rear cabinet service-door variants on ten playable cabinets and three fitted parts bins in the repair area. Reuses normal imported GLBs and cached meshes. Existing front interaction zones, physical cabinet shapes, controls, score logic and room layout remain unchanged. Native visual orientation and performance review pending.
