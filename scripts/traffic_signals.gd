@@ -21,6 +21,9 @@ var _casing := BoxMesh.new()
 var _lens := CylinderMesh.new()
 var _mounts := MultiMesh.new()
 var _mount_transforms: Array[Transform3D] = []
+# Immutable shape resources shared by identical fixed signal components.
+# Each collider retains its own transform and body attachment.
+var _collider_shapes: Dictionary = {}
 
 func _ready() -> void:
 	_steel.albedo_color = Color("566773")
@@ -139,8 +142,11 @@ func _install_mast_member(mast: StaticBody3D, at: Vector3, dimensions: Vector3) 
 	_mast_collider(mast, at - mast.position, dimensions)
 
 func _mast_collider(mast: StaticBody3D, local_at: Vector3, dimensions: Vector3, turn: float = 0.0) -> void:
-	var shape := BoxShape3D.new()
-	shape.size = dimensions
+	var shape := _collider_shapes.get(dimensions) as BoxShape3D
+	if shape == null:
+		shape = BoxShape3D.new()
+		shape.size = dimensions
+		_collider_shapes[dimensions] = shape
 	var collider := CollisionShape3D.new()
 	collider.position = local_at
 	collider.rotation.y = turn
