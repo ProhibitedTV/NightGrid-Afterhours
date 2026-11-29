@@ -37,6 +37,7 @@ static var _contact_shadow_mesh: PlaneMesh
 var _night := true
 var _founder_display:=false
 var _title_display := false
+var _title_finishes: Dictionary = {}
 var _founder_finishes:Dictionary={}
 var _color: Color
 var _spec: Dictionary
@@ -276,10 +277,21 @@ func _finish(part: MeshInstance3D) -> void:
 		var material: Material = _shared.get(key if label == "Paint" else label)
 		if _founder_display and material!=null:
 			material=_founder_finish(label,material)
+		if _title_display and material != null and label in ["Paint", "Glazing"]:
+			material = _title_finish(label, material)
 		if material != null:
 			part.set_surface_override_material(index, material)
 	if part.name.ends_with("Lenses") or part.name == &"HeadProjectors":
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# Only the staged title R9 gets these finishes. Never mutate shared gameplay
+# material resources or the alley practical lights.
+func _title_finish(label: String, original: Material) -> Material:
+	if not _title_finishes.has(label):
+		var finish := original.duplicate() as ShaderMaterial
+		finish.set_shader_parameter("title_reflection_softness", 0.70)
+		_title_finishes[label] = finish
+	return _title_finishes[label]
 
 func _founder_finish(label:String,original:Material) -> Material:
 	if label not in ["MachinedAlloy","BrakeCaliper","Glazing","Seat","Paint"]:

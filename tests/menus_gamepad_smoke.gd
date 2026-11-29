@@ -151,6 +151,35 @@ func _verify() -> void:
 	if hero == null or hero is CollisionObject3D or hero.get_node_or_null("Coachwork/FrontClip") == null or hero.get_node_or_null("Coachwork/LiveInstrumentCluster") != null or (world.get("cars") as Array).size() != 12:
 		_fail("Title must stage the real R9 rig without adding a gameplay car or instruments")
 		return
+	# Check that the title optics are real per-rig material overrides, not
+	# globally changed car paint or glass.
+	var hero_finishes: Dictionary = hero.get("_title_finishes")
+	if not hero_finishes.has("Paint") or not hero_finishes.has("Glazing"):
+		_fail("Title car requires separate paint and glazing finishes")
+		return
+	var ordinary := load("res://scripts/road_car_visual.gd").new() as Node3D
+	ordinary.call("configure", Color("9c2338"))
+	world.add_child(ordinary)
+	var verified_finishes := {}
+	for part in ordinary.get_node("Coachwork").get_children():
+		if not part is MeshInstance3D:
+			continue
+		var mesh_part := part as MeshInstance3D
+		for surface_index in range(mesh_part.mesh.get_surface_count()):
+			var label := mesh_part.mesh.surface_get_material(surface_index).resource_name
+			if label not in ["Paint", "Glazing"]:
+				continue
+			var material := mesh_part.get_surface_override_material(surface_index) as ShaderMaterial
+			var title_material := hero_finishes[label] as ShaderMaterial
+			if material == null or title_material == material or not is_equal_approx(float(title_material.get_shader_parameter("title_reflection_softness")), 0.70) or not is_zero_approx(float(material.get_shader_parameter("title_reflection_softness"))):
+				_fail("Title optical treatment must not change ordinary R9 material settings")
+				return
+			verified_finishes[label] = true
+	world.remove_child(ordinary)
+	ordinary.queue_free()
+	if verified_finishes.size() != 2:
+		_fail("Ordinary R9 paint and glazing must both be checked")
+		return
 	if hero.get_node_or_null("TitleRoadContactOcclusion") == null:
 		_fail("Title R9 requires a grounded underbody shadow")
 		return
