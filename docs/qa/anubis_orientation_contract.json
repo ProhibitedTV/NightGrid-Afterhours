@@ -556,6 +556,138 @@
       "source_front": null,
       "correction_quaternion_xyzw": null,
       "status": "orientation-risk-review-required"
+    },
+    {
+      "id": "catalog-review/garden-drain-v2",
+      "path": "qa-candidates/anubis/garden-drain-v2.glb",
+      "git_blob": "d7dea1f7ae1dacd2d2e8cea077b99ad6f461ec05",
+      "expected_sha256": "5c461b02f8f02bd87a161229a516950aa846022a882a0b02e7f2b5fedd69abb2",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/coastal-detail-001/meshes/coastal-street.curbside-storm-drain-inlet.v2/e7c6763e9d8ba7559c5c39741dd9a7162c0ed5e810d06efc2a3cb97f8183ef3d/lod2.glb",
+      "source_bytes": 410392,
+      "proposed_site": "horizon/drain",
+      "placement_support": "horizontal flush frame",
+      "required_up": "top bars +Y",
+      "required_front": "length +Z",
+      "envelope_m": [
+        0.55,
+        0.055,
+        0.8
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "catalog-review/plates-v2",
+      "path": "qa-candidates/anubis/plates-v2.glb",
+      "git_blob": "69ed89b334f84677f8c4dce8b26279892a8ede2c",
+      "expected_sha256": "c0f062cef76ed9c19c35dbf1be6f34c486faf38ca31af402326fb3452c564477",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/001/meshes/hospitality.stack-of-ceramic-plates.v2/9bbfbab0ebc01921990b8a5a002a673d1ac906b03904759505297ea429b97fc0/lod2.glb",
+      "source_bytes": 451180,
+      "proposed_site": "hospitality/plates",
+      "placement_support": "tabletop",
+      "required_up": "single plate stack upright +Y",
+      "required_front": "no directional front",
+      "envelope_m": [
+        0.28,
+        0.2,
+        0.28
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "catalog-review/fish-tote-v2",
+      "path": "qa-candidates/anubis/fish-tote-v2.glb",
+      "git_blob": "dd4a65b963bc860975bd3c763bdbe8e190092a9d",
+      "expected_sha256": "d87895177d2251fbe6ed3a6c9ecd7c3c77588be6c51bf75bf698ec7f5311e190",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/coastal-detail-001/meshes/north-quay.stackable-fish-tote.v2/f1c6195c116c2a3c201b20b78ad58182b5f6b0071eb1aca4162b26b6adf0edab/lod2.glb",
+      "source_bytes": 469588,
+      "proposed_site": "north_quay_market/fish-tote",
+      "placement_support": "market counter",
+      "required_up": "open tote +Y",
+      "required_front": "handles accessible",
+      "envelope_m": [
+        0.55,
+        0.32,
+        0.45
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "catalog-review/switch-a",
+      "path": "qa-candidates/anubis/switch-a.glb",
+      "git_blob": "e641504def9eb0f58be480767cec09ae98701e98",
+      "expected_sha256": "0e6e4c2f8c31060cf5f8c0a39be69fa5dd7e1b97e1ace7fa5a607d6b6f96e0cc",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/001/meshes/synaxis.network-switch-rack-unit.v1/8f4dc0d3afaba78a155a6ee23a33bef02a65b3e8eaaacdeab076976c70ffeaf6/lod2.glb",
+      "source_bytes": 430072,
+      "proposed_site": "synaxis_basement/switch-a",
+      "placement_support": "IT workbench",
+      "required_up": "feet down; top +Y",
+      "required_front": "ports face accessible side",
+      "envelope_m": [
+        0.42,
+        0.23,
+        0.45
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "catalog-review/switch-b",
+      "path": "qa-candidates/anubis/switch-b.glb",
+      "git_blob": "c108fa30782cdce795d06154b2ab2592ad21adb7",
+      "expected_sha256": "1948e53b214cef695d29e54c43de7daf54e9b37c431c74a37b85c2ea75a79e04",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/001/meshes/synaxis.network-switch-rack-unit.v2/35e9d91c4de2f9c09d935544d1e1e754062b72634dbe3f25cf8da793c1353589/lod2.glb",
+      "source_bytes": 389712,
+      "proposed_site": "synaxis_basement/switch-b",
+      "placement_support": "IT workbench",
+      "required_up": "feet down; top +Y",
+      "required_front": "ports face accessible side",
+      "envelope_m": [
+        0.42,
+        0.23,
+        0.45
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "catalog-review/scanner",
+      "path": "qa-candidates/anubis/scanner.glb",
+      "git_blob": "6dcd7eadb4fb60ec1c15945ad4345999d4583467",
+      "expected_sha256": "64032ad4e1fdf633abe680fd6ebd017ff8b2d463f69b12bb757bdf3058b77282",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/001/meshes/synaxis.office-document-scanner.v1/e880d7e44c47c78a8f5c141717f46d570e17b09290726d733f508c77d51175fb/lod2.glb",
+      "source_bytes": 421844,
+      "proposed_site": "synaxis_basement/scanner",
+      "placement_support": "IT workbench",
+      "required_up": "document lid +Y",
+      "required_front": "controls face accessible side",
+      "envelope_m": [
+        0.42,
+        0.23,
+        0.45
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
     }
   ]
 }
