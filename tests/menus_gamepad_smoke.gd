@@ -193,6 +193,10 @@ func _verify() -> void:
 	if steam == null or steam.process_mode != Node.PROCESS_MODE_ALWAYS or not is_equal_approx(steam.speed_scale, 0.75):
 		_fail("Live title must reuse the authored drain steam")
 		return
+	var shared_mist := alley.get_node_or_null("StreetAtmosphere/LocalDriftingMist") as Node3D
+	if shared_mist == null or shared_mist.process_mode != Node.PROCESS_MODE_ALWAYS or not bool(shared_mist.get("animate")):
+		_fail("Title must lease the shared mist motion owner")
+		return
 	# Independent smooth sign faults drive actual practicals and puddle reflection.
 	var faults: RefCounted = preview.get("_neon")
 	var pavement: MeshInstance3D = alley.get_node("PhotographicAlleyPavement")
@@ -259,6 +263,9 @@ func _verify() -> void:
 	if not preview.call("begin", world, false, true) or preview.is_processing() or steam.speed_scale != 0.0 or pavement.get_instance_shader_parameter("title_neon_power") != Vector2.ONE:
 		_fail("Refreshing active title must immediately honor reduced motion")
 		return
+	if bool(shared_mist.get("animate")) or shared_mist.is_processing():
+		_fail("Reduced motion must stop the shared mist lease too")
+		return
 	preview.call("_process", 1.0)
 	if title_camera != root.get_camera_3d() or title_camera.global_transform != frozen_pose or float(clock.get("hour")) != frozen_hour or float(preview.get("_elapsed")) != frozen_elapsed or world.get_node("TitleCinderR9") != hero:
 		_fail("Reduced-motion refresh must freeze the same camera, time and hero")
@@ -266,11 +273,22 @@ func _verify() -> void:
 	if not preview.call("begin", world, true, true) or not preview.is_processing() or not is_equal_approx(steam.speed_scale, 0.75):
 		_fail("Live title must resume existing environmental motion")
 		return
+	if not bool(shared_mist.get("animate")):
+		_fail("Resuming title motion must also resume the shared mist preference")
+		return
+	var previous_mist_process: int = preview.get("_saved_mist_process")
+	var previous_mist_active: bool = preview.get("_saved_mist_active")
+	var previous_mist_motion: bool = preview.get("_saved_mist_animate")
 	preview.call("_process", 0.1)
 	if float(preview.get("_elapsed")) <= frozen_elapsed or root.get_camera_3d() != title_camera:
 		_fail("Resuming title motion must continue the existing preview")
 		return
 	preview.call("finish")
+	# Streaming may release the alley during focus restoration. If retained,
+	# the owner must have exactly its pre-title state, not the menu lease.
+	if is_instance_valid(shared_mist) and (shared_mist.process_mode != previous_mist_process or bool(shared_mist.get("active")) != previous_mist_active or bool(shared_mist.get("animate")) != previous_mist_motion):
+		_fail("Title leaked shared mist state into gameplay")
+		return
 	for surface in neon_surfaces:
 		if is_instance_valid(surface["mesh"]) and surface["mesh"].get_surface_override_material(surface["surface"]) != surface["base"]:
 			_fail("Title neon material overrides leaked into gameplay")
