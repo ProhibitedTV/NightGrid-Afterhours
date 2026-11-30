@@ -34,3 +34,6 @@ __pycache__/
 
 # Private local character bank and generated Godot import sidecars.
 /assets/creator_character_bank/
+
+# Local native campus bundle; review only, never ship or commit.
+/campus_native_review/
