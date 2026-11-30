@@ -1084,6 +1084,28 @@ func _verify() -> void:
 			_fail("Upper office monitor bank incomplete")
 			return
 	var workfloor_script = preload("res://scripts/synaxis_workfloor.gd")
+	var glass_script=preload("res://scripts/synaxis_meeting_glazing.gd")
+	if not glass_script.schedule(1).is_empty() or not glass_script.collision_schedule(1).is_empty():
+		_fail("Engineering robotics bay must not receive meeting partitions")
+		return
+	for level in [2,3,4]:
+		var panels_glass: Array=glass_script.schedule(level)
+		var walls_glass: Array=glass_script.collision_schedule(level)
+		if panels_glass.size()<20 or walls_glass.size()!=4:
+			_fail("Meeting suite needs physical framed glazing and open portal")
+			return
+		# 0.45 m player capsule at eye/centre height through the portal.
+		var capsule_clear:=AABB(Vector3(6.50,.05,5.20),Vector3(.90,1.90,1.10))
+		for wall_piece: Dictionary in walls_glass:
+			var bounds:=AABB(wall_piece["at"]-wall_piece["size"]*.5,wall_piece["size"])
+			if bounds.intersects(capsule_clear):
+				_fail("Meeting portal obstructs human-scale access")
+				return
+		var actual_deck: Node3D=office.get("_workfloors")[level-1]
+		var pane_batch:=actual_deck.get_node_or_null("meeting_glass_box") as MultiMeshInstance3D
+		if pane_batch==null or pane_batch.multimesh.instance_count<4 or pane_batch.material_override.transparency!=BaseMaterial3D.TRANSPARENCY_ALPHA:
+			_fail("Meeting glass must be transparent and batched in actual floor")
+			return
 	var ceiling_script=preload("res://scripts/synaxis_workfloor_ceiling.gd")
 	var ceiling_rows: Array=ceiling_script.schedule()
 	var panels:=0
