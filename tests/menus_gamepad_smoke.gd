@@ -1040,10 +1040,34 @@ func _verify() -> void:
 			_fail("Ground workstations require textured desktop artwork")
 			return
 		monitor_count+=screen.multimesh.instance_count
-	if monitor_count!=6:
-		_fail("All six ground monitors must retain their screen positions")
+	if monitor_count!=8:
+		_fail("Six original monitors plus two analyst screens must be present")
 		return
 	var ground_chairs:=finish.get_node("AuthoredTaskChairs") as MultiMeshInstance3D
+	if ground_chairs.multimesh.instance_count!=5:
+		_fail("Ground office must retain three original imported chairs plus two analyst seats")
+		return
+	var analyst_layout = preload("res://scripts/synaxis_ground_layout.gd")
+	for i in analyst_layout.ANALYST_CENTERS.size():
+		var center: Vector3 = analyst_layout.ANALYST_CENTERS[i]
+		var desk_body := office.get_node_or_null("AnalystDesk%dCollision"%i) as StaticBody3D
+		var chair_body := office.get_node_or_null("AnalystChair%dCollision"%i) as StaticBody3D
+		if desk_body==null or chair_body==null:
+			_fail("Analyst furniture must have real collision")
+			return
+		var desk_shape := (desk_body.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		var chair_shape := (chair_body.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		if desk_shape.size!=analyst_layout.ANALYST_DESK or not desk_body.position.is_equal_approx(center+Vector3.UP*.375) or not chair_body.position.is_equal_approx(center+analyst_layout.ANALYST_CHAIR_OFFSET+Vector3.UP*.47):
+			_fail("Analyst furniture dimensions and collision datums disagree")
+			return
+		# Main arrival lane ends at x=2.15 before the lateral desk approach.
+		if desk_body.position.x-desk_shape.size.x*.5<3.50 or chair_body.position.x-chair_shape.size.x*.5<3.50 or chair_body.position.z+chair_shape.size.z*.5>-.9:
+			_fail("Analyst furniture intrudes on the arrival or Desk 04 approach")
+			return
+	var divider := office.get_node_or_null("AnalystDividerCollision") as StaticBody3D
+	if divider==null or divider.position!=analyst_layout.ANALYST_DIVIDER_CENTER or (divider.get_child(0).shape as BoxShape3D).size!=analyst_layout.ANALYST_DIVIDER_SIZE:
+		_fail("Analyst acoustic partition lacks matching collision")
+		return
 	for deck in office.get("_workfloors"):
 		var chairs:=deck.get_node_or_null("AuthoredTaskChairs") as MultiMeshInstance3D
 		if chairs==null or chairs.multimesh.mesh!=ground_chairs.multimesh.mesh or chairs.multimesh.instance_count<28 or chairs.visible:
