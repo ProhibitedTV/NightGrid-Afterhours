@@ -160,6 +160,8 @@ def stage(out, candidate):
     shutil.copy2(manifest,out/"campus_layout.json")
     validator = "tools/lighting/validate_synaxis_campus.gd"
     shutil.copy2(ROOT/validator,out/validator)
+    capture = "tools/lighting/capture_synaxis_campus.gd"
+    shutil.copy2(ROOT/capture,out/capture)
     inputs_path=out/"inputs.json"
     inputs=json.loads(inputs_path.read_text(encoding="utf-8"))
     inputs.update(profile="synaxis-campus", receivers=89, probes=14,
@@ -168,6 +170,8 @@ def stage(out, candidate):
                   unbaked_scene_sha256=digest(source_path),
                   scope="fixed shell and recessed fixtures only; native acceptance pending")
     inputs["dependencies"][validator]=digest(out/validator)
+    inputs["dependencies"][capture]=digest(out/capture)
+    inputs["dependencies"][CANDIDATE+".import"]=digest(out/(CANDIDATE+".import"))
     inputs["dependencies"][CANDIDATE]=digest(dest)
     inputs["dependencies"]["campus_layout.json"]=digest(out/"campus_layout.json")
     inputs_path.write_text(json.dumps(inputs,indent=2)+"\n",encoding="utf-8")

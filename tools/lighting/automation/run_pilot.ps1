@@ -9,7 +9,7 @@ $Project = (Resolve-Path $Project).Path
 if (!(Test-Path (Join-Path $Project 'nightgrid_bake_pilot.marker'))) { throw 'Not an isolated pilot' }
 if (Test-Path (Join-Path $Project 'bake-result.json')) { throw 'Use a fresh pilot directory' }
 $inputs = Get-Content -Raw (Join-Path $Project 'inputs.json') | ConvertFrom-Json
-$scenes = @{reception='tools/lighting/synaxis_reception_bake.tscn'; 'synaxis-ground'='scenes/synaxis/ground_envelope.tscn'}
+$scenes = @{reception='tools/lighting/synaxis_reception_bake.tscn'; 'synaxis-ground'='scenes/synaxis/ground_envelope.tscn'; 'synaxis-campus'='scenes/synaxis/ground_envelope.tscn'}
 if (!$scenes.ContainsKey($inputs.profile) -or $scenes[$inputs.profile] -ne $inputs.scene) { throw 'Unknown lighting profile' }
 $source = Join-Path $Project $inputs.scene
 function Measure-Sha256([string]$Path) {
@@ -68,6 +68,10 @@ $enabled = Get-Content -Raw $cfg
 $disabled = $enabled.Replace('enabled=PackedStringArray("res://addons/nightgrid_bake/plugin.cfg")','enabled=PackedStringArray()')
 $disabled | Set-Content -Encoding ASCII $cfg
 Run-Guarded 'initial-import' "--headless --editor --path `"$Project`" --import"
+if ($inputs.profile -eq 'synaxis-campus') {
+    Run-Guarded 'validate-input' "--headless --path `"$Project`" --script res://tools/lighting/validate_synaxis_campus.gd"
+    if (!(Select-String -Quiet -SimpleMatch 'CAMPUS_BAKE_INPUT PASS' (Join-Path $Project 'validate-input.stdout.log'))) { throw 'Missing independent campus input marker' }
+}
 $enabled | Set-Content -Encoding ASCII $cfg
 # Native editor, not headless bake. The pilot plugin saves and exits.
 Run-Guarded 'bake' "--editor --path `"$Project`" --rendering-method forward_plus --rendering-driver vulkan --language en"
@@ -77,10 +81,16 @@ if ($result.status -ne 'candidate-only' -or $result.scene -ne $inputs.scene -or 
 $cfg = Join-Path $Project 'project.godot'
 (Get-Content -Raw $cfg).Replace('enabled=PackedStringArray("res://addons/nightgrid_bake/plugin.cfg")','enabled=PackedStringArray()') | Set-Content -Encoding ASCII $cfg
 Run-Guarded 'import' "--headless --editor --path `"$Project`" --import"
-Run-Guarded 'validate' "--headless --path `"$Project`" --script res://tools/lighting/validate_synaxis_reception.gd -- $($inputs.profile)"
-if (!(Select-String -Quiet -SimpleMatch 'SYNAXIS_RECEPTION_LIGHTMAP_INPUT PASS' (Join-Path $Project 'validate.stdout.log'))) { throw 'Missing independent validation marker' }
 $evidence = Join-Path $Project 'evidence'
-Run-Guarded 'capture' "--path `"$Project`" --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan --script res://tools/lighting/capture_synaxis_reception_bake.gd -- `"$evidence`" $($inputs.profile)"
+if ($inputs.profile -eq 'synaxis-campus') {
+    Run-Guarded 'validate' "--headless --path `"$Project`" --script res://tools/lighting/validate_synaxis_campus.gd -- --baked"
+    if (!(Select-String -Quiet -SimpleMatch 'CAMPUS_BAKE_INPUT PASS' (Join-Path $Project 'validate.stdout.log'))) { throw 'Missing independent campus baked marker' }
+    Run-Guarded 'capture' "--path `"$Project`" --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan --script res://tools/lighting/capture_synaxis_campus.gd -- `"$evidence`""
+} else {
+    Run-Guarded 'validate' "--headless --path `"$Project`" --script res://tools/lighting/validate_synaxis_reception.gd -- $($inputs.profile)"
+    if (!(Select-String -Quiet -SimpleMatch 'SYNAXIS_RECEPTION_LIGHTMAP_INPUT PASS' (Join-Path $Project 'validate.stdout.log'))) { throw 'Missing independent validation marker' }
+    Run-Guarded 'capture' "--path `"$Project`" --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan --script res://tools/lighting/capture_synaxis_reception_bake.gd -- `"$evidence`" $($inputs.profile)"
+}
 if (!(Test-Path (Join-Path $evidence 'pilot.json'))) { throw 'Native matched image/probe comparison did not pass' }
 $prefix = [IO.Path]::GetFileNameWithoutExtension($source)
 $atlas = @(Get-ChildItem (Split-Path $source) -File | Where-Object { $_.BaseName.StartsWith($prefix) -and $_.Extension -in '.exr','.lmbake','.tscn' })
