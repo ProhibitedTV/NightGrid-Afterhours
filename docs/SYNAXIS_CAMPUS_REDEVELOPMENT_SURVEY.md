@@ -15,7 +15,7 @@ Keep existing entrance X and front facade datum; asymmetric expansion east and s
 
 Conflicts that must be resolved before activation:
 - Neighboring G1 tower / lot 1: approximately 234 m² overlap. Survey all actual business IDs and entrances, then relocate or redesign the lot as a separate building with continuity of identity.
-- Founder and staff parking: approximately 146 m² overlap. Existing paving extends approximately 0.36 m beyond the inner curb edge; row separation is too narrow for conventional two-sided maneuvering. Redesign leadership and employee parking, possibly on a neighboring parcel or under the podium; preserve founder car, guard and dialogue.
+- Founder and staff parking: approximately 146 m² overlap. Original paving extended approximately 0.36 m beyond the inner curb edge; the interim curb-contact correction trims that overrun without moving parked cars or mission anchors; row separation is too narrow for conventional two-sided maneuvering. Redesign leadership and employee parking, possibly on a neighboring parcel or under the podium; preserve founder car, guard and dialogue.
 - Generic service alley: approximately 94 m² overlap. Replace with a purposeful service entrance and separated loading route.
 - Existing west wall moves 0.88 m east in this candidate; staff exit and accessibility must be redesigned, not left behind.
 
