@@ -32,6 +32,9 @@ func _test() -> void:
 	var first_quarter := easing.sample()
 	var start: Vector3 = Arrival.SHOTS[0]["camera"]
 	var end: Vector3 = Arrival.SHOTS[0]["camera_end"]
+	if start.z>-17.0 or end.z>-16.0 or start.y<3.2 or end.y<3.0:
+		_fail("Establish the headquarters frontage rather than starting inside the entrance portal")
+		return
 	if not (first_quarter["camera"] as Vector3).is_equal_approx(start.lerp(end, .15625)) or first_quarter["handoff"] != 0.0:
 		_fail("Establishing dolly easing or premature fade")
 		return
