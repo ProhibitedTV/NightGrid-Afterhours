@@ -492,6 +492,13 @@ jobs:
         run: godot --headless --path . --script res://tests/frame_pacing_smoke.gd
       - name: Validate on-device frame interval percentile and CSV capture integrity
         run: godot --headless --path . --script res://tests/frame_time_recorder_smoke.gd
+      - name: Compile native occupied department capture and baked bundle tools
+        run: |
+          set -o pipefail
+          for script in tools/qa/capture_synaxis_department_review.gd tools/lighting/export_synaxis_campus_bundle.gd; do
+            godot --headless --path . --check-only --script "res://$script" 2>&1 | tee "$RUNNER_TEMP/department-tool-parse.log"
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/department-tool-parse.log"; then exit 1; fi
+          done
       - name: Validate F10 real-frame evidence exporter, camera pose and paired metrics JSON
         run: godot --headless --path . --script res://tests/playtest_evidence_smoke.gd
       - name: Validate automatic local playtest logs and F7 incident markers

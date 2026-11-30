@@ -32,7 +32,9 @@ func _run() -> void:
 	if DisplayServer.get_name()=="headless" or RenderingServer.get_current_rendering_method()!="forward_plus" or RenderingServer.get_current_rendering_driver_name()!="vulkan" or not adapter.contains("3060") or not "--synaxis-campus-preview" in OS.get_cmdline_user_args():
 		_fail("Require native RTX 3060 Vulkan and save-isolated campus preview")
 		return
-	if regex.search(revision)==null or not out.is_absolute_path() or DirAccess.dir_exists_absolute(out) or DirAccess.make_dir_recursive_absolute(out)!=OK:
+	out=out.simplify_path()
+	var checkout:=ProjectSettings.globalize_path("res://").simplify_path().trim_suffix("/")
+	if regex.search(revision)==null or not out.is_absolute_path() or out==checkout or out.begins_with(checkout+"/") or DirAccess.dir_exists_absolute(out) or DirAccess.make_dir_recursive_absolute(out)!=OK:
 		_fail("Use exact source revision and fresh absolute output")
 		return
 	create_timer(900.0,true,false,true).timeout.connect(func()->void: _fail("Review timeout"))
@@ -46,6 +48,9 @@ func _run() -> void:
 	var camera:Camera3D=world.get("camera")
 	if office==null or not office.call("arrival_active") or world.call("save_availability")["allowed"]:
 		_fail("Missing real opening or review save isolation")
+		return
+	if actor==null or camera==null or root.get_texture().get_size()!=SIZE:
+		_fail("Require actual player, camera and 1920x1080 framebuffer")
 		return
 	world.set_process(false)
 	world.set_physics_process(false)
@@ -76,6 +81,9 @@ func _run() -> void:
 		var target:Vector3=row[3]+Vector3.UP*level*3.65
 		camera.global_position=office.to_global(at)
 		camera.look_at(office.to_global(target))
+		if not camera.global_position.is_equal_approx(office.to_global(at)) or not camera.is_current():
+			_fail("Review camera datum changed")
+			return
 		office.call("update_prompt",int(office.call("objective_stage",0)),actor.global_position,false,Vector3.FORWARD)
 		for frame in 90:
 			await RenderingServer.frame_post_draw
