@@ -439,7 +439,7 @@ func _verify() -> void:
 		if not check(screen.state == "play" and screen.round.game_id == id, "catalog launches " + id):
 			return
 	screen.abort_session()
-	var screen_ref:=weakref(screen)
+	var screen_ref:WeakRef=weakref(screen)
 	screen.queue_free()
 	await process_frame
 	await process_frame
