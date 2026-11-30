@@ -69,8 +69,8 @@ var _folder_desk: Node3D
 var _errand_phase := 0
 var _arrival_fov := 68.0
 var _gate_open := false
-const GATE_TRAVEL := 1.30
-const GATE_TRAVEL_SECONDS := .42
+const GATE_TRAVEL = 1.30
+const GATE_TRAVEL_SECONDS = .42
 var _gate_fraction := 0.0
 var _gate_left: Node3D
 var _gate_right: Node3D
