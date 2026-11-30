@@ -4,6 +4,8 @@ extends RefCounted
 const PARTITION_NEAR_Z = -5.95
 const PARTITION_FAR_Z = -.4
 const HANDOFF_FADE_SECONDS = 0.36
+# Acceleration/deceleration occupy the outer fifths of each walking beat.
+const GAIT_RAMP = 0.20
 const SHOTS = [
 	{"duration":2.7,"from":Vector3(0,1.15,-12.32),"to":Vector3(0,1.15,-8.95),"camera":Vector3(-2.2,2.65,-12.8),"camera_end":Vector3(-1.8,2.55,-12.35),"look":Vector3(0,1.65,-9.8),"caption":"MORROW BAY / GLASSLINE / SHIFT CHANGE"},
 	{"duration":2.0,"from":Vector3(0,1.15,-8.95),"to":Vector3(0,1.15,-8.95),"camera":Vector3(-1.12,2.35,-9.60),"look":Vector3(0,1.45,-8.2),"caption":"SYNAXIS OMNISYSTEMS / EMPLOYEE ACCESS"},
@@ -25,6 +27,54 @@ func advance(delta: float) -> bool:
 		index += 1
 	return index < SHOTS.size()
 
+# Adjacent straight walking beats share a boundary speed; a stop or a
+# direction change comes to rest before the next beat. No corner cutting.
+static func _segment_velocity(shot_index: int) -> Vector3:
+	if shot_index < 0 or shot_index >= SHOTS.size():
+		return Vector3.ZERO
+	var shot: Dictionary = SHOTS[shot_index]
+	var displacement: Vector3 = shot["to"] - shot["from"]
+	return displacement / float(shot["duration"])
+
+static func _boundary_speed(a: Vector3, b: Vector3) -> float:
+	if a.is_zero_approx() or b.is_zero_approx():
+		return 0.0
+	if a.normalized().dot(b.normalized()) < .999:
+		return 0.0
+	return minf(a.length(), b.length())
+
+# Integral of smoothstep, used to keep the reported animation velocity
+# equal to the derivative of the authored position, not just an estimate.
+static func _ramp_area(t: float) -> float:
+	return t * t * t * (1.0 - .5 * t)
+
+# x: fraction of the exact original segment; y: instantaneous m/s.
+static func walk_sample(shot_index: int, progress: float) -> Vector2:
+	var velocity := _segment_velocity(shot_index)
+	var mean_speed := velocity.length()
+	if is_zero_approx(mean_speed):
+		return Vector2.ZERO
+	var t := clampf(progress, 0.0, 1.0)
+	var entry := _boundary_speed(_segment_velocity(shot_index - 1), velocity)
+	var exit := _boundary_speed(velocity, _segment_velocity(shot_index + 1))
+	var ramp := GAIT_RAMP
+	# The integrated speed over normalized time must equal mean_speed.
+	var cruise := (mean_speed - .5 * ramp * (entry + exit)) / (1.0 - ramp)
+	var distance: float
+	var speed: float
+	if t < ramp:
+		var u := t / ramp
+		distance = ramp * (entry * u + (cruise - entry) * _ramp_area(u))
+		speed = lerpf(entry, cruise, smoothstep(0.0, 1.0, u))
+	elif t > 1.0 - ramp:
+		var u := (1.0 - t) / ramp
+		distance = mean_speed - ramp * (exit * u + (cruise - exit) * _ramp_area(u))
+		speed = lerpf(exit, cruise, smoothstep(0.0, 1.0, u))
+	else:
+		distance = .5 * ramp * (entry + cruise) + (t - ramp) * cruise
+		speed = cruise
+	return Vector2(clampf(distance / mean_speed, 0.0, 1.0), speed)
+
 func sample() -> Dictionary:
 	if index >= SHOTS.size():
 		return {}
@@ -37,12 +87,15 @@ func sample() -> Dictionary:
 	var camera_end: Vector3=shot.get("camera_end",camera_start)
 	var look_start: Vector3=shot["look"]
 	var look_end: Vector3=shot.get("look_end",look_start)
-	# Ease the establishing and desk dolly only. The aisle tracking shot
-	# remains linear with the actor, and the fixed CCTV cut stays fixed.
+	# Keep the tracking lens synchronized with the actor on the aisle.
+	# The establishing and desk dollies retain independent easing.
+	var gait := walk_sample(index, progress)
 	var lens_progress := smoothstep(0.0, 1.0, progress) if index in [0, SHOTS.size()-1] else progress
+	if index == 4:
+		lens_progress = gait.x
 	var handoff := smoothstep(duration-HANDOFF_FADE_SECONDS, duration, elapsed) if index==SHOTS.size()-1 else 0.0
-	return {"position":start.lerp(end,progress),
-		"motion":(end-start)/duration,"camera":camera_start.lerp(camera_end,lens_progress),
+	return {"position":start.lerp(end,gait.x),
+		"motion":(end-start).normalized()*gait.y,"camera":camera_start.lerp(camera_end,lens_progress),
 		"look":look_start.lerp(look_end,lens_progress),"caption":shot["caption"],"handoff":handoff,
 		"gate_open":index==2,"desk":index==SHOTS.size()-1,
 		"surveillance":bool(shot.get("surveillance",false)), "fov":float(shot.get("fov",60.0))}

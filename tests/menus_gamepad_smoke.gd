@@ -885,10 +885,14 @@ func _verify() -> void:
 		_fail("Arrival must update its controller hint without advancing the shot")
 		return
 	var surveillance: Control = office.get("_arrival_surveillance")
-	if surveillance.visible or float(office.call("arrival_walk_speed")) <= 0.0:
-		_fail("Conventional first shot must walk without surveillance treatment")
+	if surveillance.visible or not is_zero_approx(float(office.call("arrival_walk_speed"))):
+		_fail("Conventional first shot starts from rest without surveillance treatment")
 		return
-	office.call("tick_arrival", 4.8, player, world.get("camera"), true)
+	office.call("tick_arrival", .25, player, world.get("camera"), true)
+	if surveillance.visible or float(office.call("arrival_walk_speed")) <= 0.0:
+		_fail("Conventional first shot accelerates into walking without surveillance treatment")
+		return
+	office.call("tick_arrival", 4.55, player, world.get("camera"), true)
 	if not surveillance.visible or float(office.call("arrival_walk_speed")) <= 0.0:
 		_fail("Fixed ingress insert must enable the dedicated framing and retain motion")
 		return
