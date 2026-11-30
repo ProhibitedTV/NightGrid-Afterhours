@@ -123,21 +123,6 @@ material_override = SubResource("Plaster")
     return source
 
 
-def glb_node_indices(model):
-    import struct
-    raw = model.read_bytes()
-    if raw[:4] != b"glTF" or len(raw)<20:
-        raise ValueError("Not GLB")
-    size, kind = struct.unpack_from("<II", raw,12)
-    if kind != 0x4E4F534A:
-        raise ValueError("Missing GLB JSON")
-    data = json.loads(raw[20:20+size])
-    root, = data["scenes"][data.get("scene",0)]["nodes"]
-    children = data["nodes"][root].get("children",[])
-    # Blender can export a flat root list instead of a synthetic root.
-    return {data["nodes"][index]["name"]: i for i,index in enumerate(children)}
-
-
 def stage(out, candidate):
     model, manifest = validated_candidate(candidate)
     layout = ROOT/"scripts/synaxis_campus_lighting.gd"
@@ -173,6 +158,8 @@ def stage(out, candidate):
     preset=re.sub(r'^source_file=.*$',f'source_file="res://{CANDIDATE}"',preset,flags=re.M)
     (out/(CANDIDATE+".import")).write_text(preset,encoding="utf-8")
     shutil.copy2(manifest,out/"campus_layout.json")
+    validator = "tools/lighting/validate_synaxis_campus.gd"
+    shutil.copy2(ROOT/validator,out/validator)
     inputs_path=out/"inputs.json"
     inputs=json.loads(inputs_path.read_text(encoding="utf-8"))
     inputs.update(profile="synaxis-campus", receivers=89, probes=14,
@@ -180,6 +167,7 @@ def stage(out, candidate):
                   fixture_layout_sha256=digest(layout),
                   unbaked_scene_sha256=digest(source_path),
                   scope="fixed shell and recessed fixtures only; native acceptance pending")
+    inputs["dependencies"][validator]=digest(out/validator)
     inputs["dependencies"][CANDIDATE]=digest(dest)
     inputs["dependencies"]["campus_layout.json"]=digest(out/"campus_layout.json")
     inputs_path.write_text(json.dumps(inputs,indent=2)+"\n",encoding="utf-8")
