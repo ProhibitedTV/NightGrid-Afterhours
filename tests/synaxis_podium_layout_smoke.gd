@@ -107,9 +107,17 @@ func _reachable(graph: Dictionary,start: String) -> Dictionary:
 func _verify_stair(stage: Node3D) -> bool:
 	var stair := stage.get_node_or_null("StaffStairCore") as Node3D
 	var spec = preload("res://qa-candidates/synaxis-podium/stair_core.gd")
-	if stair==null or stair.get_child_count()!=22 or spec.RISE>.18 or spec.GOING<.28:
+	if stair==null or stair.get_child_count()!=23 or spec.RISE>.18 or spec.GOING<.28:
 		_fail("Staff stair dimensional contract")
 		return false
+	var guards := stair.get_node_or_null("StairGuards")
+	if guards==null or guards.get_child_count()!=93:
+		_fail("Stair guard and half landing assembly missing")
+		return false
+	for child in guards.get_children():
+		if not child is StaticBody3D or not child.get_child(0) is CollisionShape3D or not child.get_child(1) is MeshInstance3D:
+			_fail("Guard geometry must share collision")
+			return false
 	var previous := 0.0
 	for flight in ["Lower","Upper"]:
 		for i in range(10):
