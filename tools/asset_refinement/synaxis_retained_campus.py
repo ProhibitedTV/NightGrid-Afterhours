@@ -14,7 +14,7 @@ ROOM_HEADERS = ((12,3.25),(23,3.25),(11,6.25),(22,6.25))
 
 def east_wall_boxes(campus=False):
     if not campus:
-        return [((8.5,1.75,0),(.25,3.5,20))]
+        return [((8.50,1.75,0),(.25,3.50,20.00))]
     lo,hi=PORTAL
     return [
         ((8.5,1.75,(-10+lo)/2),(.25,3.5,lo+10)),
