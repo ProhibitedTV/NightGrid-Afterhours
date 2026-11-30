@@ -325,12 +325,13 @@ func _build_roof_envelope() -> void:
 	var deck_top := ROOF_DATUM+ROOF_MEMBRANE_THICKNESS
 	_visual("RoofMembrane",Vector3(0,ROOF_DATUM+ROOF_MEMBRANE_THICKNESS*.5,0),Vector3(17,ROOF_MEMBRANE_THICKNESS,20),membrane)
 	for side in [-1.0,1.0]:
+		var suffix := "NorthWest" if side<0.0 else "SouthEast"
 		var y := deck_top+ROOF_PARAPET_HEIGHT*.5
-		_visual("RoofParapetEnd",Vector3(0,y,side*9.88),Vector3(17,ROOF_PARAPET_HEIGHT,ROOF_PARAPET_THICKNESS),concrete)
-		_visual("RoofParapetSide",Vector3(side*8.38,y,0),Vector3(ROOF_PARAPET_THICKNESS,ROOF_PARAPET_HEIGHT,19.52),concrete)
+		_visual("RoofParapetEnd"+suffix,Vector3(0,y,side*9.88),Vector3(17,ROOF_PARAPET_HEIGHT,ROOF_PARAPET_THICKNESS),concrete)
+		_visual("RoofParapetSide"+suffix,Vector3(side*8.38,y,0),Vector3(ROOF_PARAPET_THICKNESS,ROOF_PARAPET_HEIGHT,19.52),concrete)
 		var coping_y := deck_top+ROOF_PARAPET_HEIGHT+.035
-		_visual("RoofCopingEnd",Vector3(0,coping_y,side*9.88),Vector3(17.08,.07,.32),metal)
-		_visual("RoofCopingSide",Vector3(side*8.38,coping_y,0),Vector3(.32,.07,19.44),metal)
+		_visual("RoofCopingEnd"+suffix,Vector3(0,coping_y,side*9.88),Vector3(17.08,.07,.32),metal)
+		_visual("RoofCopingSide"+suffix,Vector3(side*8.38,coping_y,0),Vector3(.32,.07,19.44),metal)
 	# Retain the existing physical ceiling as the only roof collision.
 	# No roof access, rooftop interaction or unapproved mechanical assets.
 
