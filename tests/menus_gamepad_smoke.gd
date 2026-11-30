@@ -1324,6 +1324,23 @@ func _verify() -> void:
 		_fail("Department routine visits the task board and coworker with authored props")
 		return
 	var lab_stats:Dictionary=robotics_lab.call("lab_stats")
+	var lab_static: Node3D=robotics_lab.call("static_bake_root")
+	if lab_static==null or lab_static.get_child_count()<30 or int(lab_stats["articulated_elbows"])!=4:
+		_fail("Robotics architecture must be separated from glazing and articulated units")
+		return
+	for prototype_id in ["CARETAKER_03","HARMONY_08"]:
+		var robot: Node3D=robotics_lab.get_node_or_null(prototype_id)
+		if robot==null or not robot.has_node("Torso/HeadGimbal") or not robot.has_node("Torso/ShoulderL/Elbow/Wrist") or not robot.has_node("HipR/Knee/Ankle"):
+			_fail("Humanoid prototypes need independent articulated engineering pivots")
+			return
+		var robot_meshes:=robot.find_children("*","MeshInstance3D",true,false)
+		if robot_meshes.size()<25 or robot_meshes.size()>90:
+			_fail("Humanoid detail must remain bounded per rigid material group")
+			return
+		for robot_mesh: MeshInstance3D in robot_meshes:
+			if robot_mesh.mesh==null or robot_mesh.gi_mode!=GeometryInstance3D.GI_MODE_DYNAMIC:
+				_fail("Animated robot geometry must never be a static lightmap receiver")
+				return
 	if int(lab_stats["prototypes"])!=2 or int(lab_stats["barriers"])!=4 or not bool(lab_stats["active"]):
 		_fail("Robotics lab has two articulated display prototypes and a closed collision bay")
 		return
