@@ -25,6 +25,14 @@ var _office_heading := Vector2.UP
 var _office_gate_open := false
 var _office_staff_exit_open := false
 var _office_target_reachable := false
+var _campus_wall_edges: Array = []
+var _campus_table := Vector2(-4.2,8.12)
+
+# Installed once from the candidate collision manifest, not per HUD frame.
+func configure_campus(edges: Array,table: Vector2) -> void:
+	_campus_wall_edges=edges.duplicate(true)
+	_campus_table=table
+	queue_redraw()
 
 func set_office_state(actor: Vector2,target: Vector2,floor: int=0,gate_open: bool=false,staff_exit_open: bool=false,target_reachable: bool=false) -> void:
 	_office_floor=floor
@@ -239,11 +247,15 @@ func _draw_office() -> void:
 		[Vector2(1.3,-10),Vector2(8.5,-10)],
 		[Vector2(-8.5,-10),Vector2(-8.5,3.5)],
 		[Vector2(-8.5,5.5),Vector2(-8.5,10)],
-		[Vector2(8.5,-10),Vector2(8.5,10)],
 		[Vector2(-8.5,10),Vector2(8.5,10)],
 		[Vector2(0,Arrival.PARTITION_NEAR_Z),Vector2(0,Arrival.PARTITION_FAR_Z)]
 	]:
 		_segment(edge[0],edge[1],wall,2.6)
+	if _campus_wall_edges.is_empty():
+		_segment(Vector2(8.5,-10),Vector2(8.5,10),wall,2.6)
+	else:
+		for edge in _campus_wall_edges:
+			_segment(edge[0],edge[1],wall,2.6)
 	# Security flanks are permanent; only the 2.6 m physical gate opens.
 	for edge in ground_access_edges(_office_gate_open,_office_staff_exit_open):
 		_segment(edge[0],edge[1],wall,2.6)
@@ -252,7 +264,7 @@ func _draw_office() -> void:
 	var offset:=Vector2(Restrooms.OFFSET.x,Restrooms.OFFSET.z)
 	for edge in Restrooms.WALL_EDGES:
 		_segment(edge[0]+offset,edge[1]+offset,wall,2.6)
-	for desk in [Vector2(-5,2.55),Vector2(4.5,1.7),Vector2(-5,-5.4),Vector2(5,-5.4),Vector2(5,6.5),Vector2(-4.2,8.12)]:
+	for desk in [Vector2(-5,2.55),Vector2(4.5,1.7),Vector2(-5,-5.4),Vector2(5,-5.4),Vector2(5,6.5),_campus_table]:
 		_segment(desk-Vector2(1.1,0),desk+Vector2(1.1,0),Color("52616e"),5.0)
 	_draw_office_goal()
 
