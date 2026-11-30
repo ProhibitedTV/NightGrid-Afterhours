@@ -1,4 +1,5 @@
 extends Node3D
+const FitoutPrimitives=preload("res://scripts/synaxis_fitout_primitives.gd")
 const BakedFixtures = preload("res://scripts/anubis_office_fixtures.gd")
 var _baked_fixtures: Node3D
 const InteriorFinish = preload("res://scripts/synaxis_architecture.gd")
@@ -252,25 +253,12 @@ static func _survey_pose(pose: Transform3D) -> Array:
 		pose.origin.x,pose.origin.y,pose.origin.z]
 
 func _flush() -> void:
-	var box:=BoxMesh.new()
-	box.size=Vector3.ONE
-	var quad:=QuadMesh.new()
-	quad.size=Vector2.ONE
-	var cyl:=CylinderMesh.new()
-	cyl.top_radius=.5
-	cyl.bottom_radius=.5
-	cyl.height=1.0
-	cyl.radial_segments=10
-	var leaf:=SphereMesh.new()
-	leaf.radius=.5
-	leaf.height=1.0
-	leaf.radial_segments=8
-	leaf.rings=4
 	for key in _groups:
 		var transforms: Array=_groups[key]
 		var mm:=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.mesh=quad if str(key).ends_with("|quad") else (cyl if str(key).ends_with("|cyl") else (leaf if str(key).ends_with("|leaf") else box))
+		var kind:="quad" if str(key).ends_with("|quad") else ("cyl10" if str(key).ends_with("|cyl") else ("leaf" if str(key).ends_with("|leaf") else "box"))
+		mm.mesh=FitoutPrimitives.mesh(kind)
 		mm.instance_count=transforms.size()
 		for i in transforms.size():
 			mm.set_instance_transform(i,transforms[i])
