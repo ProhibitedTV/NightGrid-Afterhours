@@ -87,6 +87,8 @@ func _verify() -> void:
 		if _blocked(stage,p-normal*.3,p+normal*.3):
 			_fail("Exterior opening blocked: "+str(door))
 			return
+	if not _verify_stair(stage):
+		return
 	print("PODIUM_LAYOUT PASS: ",rooms.size()," rooms, ",area," m2, ",stage.get("_wall_count")," physical wall segments")
 	quit()
 
@@ -101,3 +103,36 @@ func _reachable(graph: Dictionary,start: String) -> Dictionary:
 				seen[neighbor]=true
 				pending.append(neighbor)
 	return seen
+
+func _verify_stair(stage: Node3D) -> bool:
+	var stair := stage.get_node_or_null("StaffStairCore") as Node3D
+	var spec = preload("res://qa-candidates/synaxis-podium/stair_core.gd")
+	if stair==null or stair.get_child_count()!=22 or spec.RISE>.18 or spec.GOING<.28:
+		_fail("Staff stair dimensional contract")
+		return false
+	var previous := 0.0
+	for flight in ["Lower","Upper"]:
+		for i in range(10):
+			var body := stair.get_node(flight+"%02d"%i) as StaticBody3D
+			var shape := (body.get_child(0) as CollisionShape3D).shape as BoxShape3D
+			var top := body.position.y+shape.size.y*.5
+			if not is_equal_approx(top-previous,spec.RISE) or not is_equal_approx(shape.size.x,spec.CLEAR_WIDTH) or not is_equal_approx(shape.size.z,spec.GOING):
+				_fail("Nonuniform stair riser or tread")
+				return false
+			var center := body.global_position
+			if not _blocked(stage,center+Vector3.UP*.12,center+Vector3.DOWN*.12):
+				_fail("Missing stair tread collision")
+				return false
+			previous=top
+		var landing_name := "HalfLanding" if flight=="Lower" else "UpperLanding"
+		var landing := stair.get_node(landing_name) as StaticBody3D
+		var landing_shape := (landing.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		var top := landing.position.y+landing_shape.size.y*.5
+		if not is_equal_approx(top-previous,spec.RISE) or landing_shape.size.z<1.5:
+			_fail("Landing depth or riser discontinuity")
+			return false
+		previous=top
+	if not is_equal_approx(previous,spec.FLOOR_HEIGHT):
+		_fail("Stair does not reach actual upper floor datum")
+		return false
+	return true
