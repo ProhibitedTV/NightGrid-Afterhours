@@ -1,5 +1,6 @@
 extends SceneTree
 const Ledger = preload("res://scripts/ambient_civic_ledger.gd")
+const Civic = preload("res://scripts/civic_services.gd")
 
 func _initialize() -> void:
 	create_timer(35.0, true, false, true).timeout.connect(func() -> void: quit(1))
@@ -40,11 +41,40 @@ func _verify() -> void:
 	b.restore({"minute":"invalid", "fraction":4})
 	if not _check(b.catalog().is_empty(), "malformed optional save fallback"):
 		return
+	# Static catalog semantics must also hold before scene activation.
+	var probe := Civic.new()
+	for site in Civic.SITES:
+		var id: String = site["id"]
+		var expected := Vector3((float(site["ix"]) + .5) * Civic.CELL + (-10.5 if int(site["side"]) == 0 else 10.5), 1.15, (float(site["iz"]) + .5) * Civic.CELL - 19.3)
+		if not _check(probe.site_by_id(id) == site and probe.position_for(id) == expected and probe.nearest_site(expected)["id"] == id, "indexed catalog retains exact authored address and identity"):
+			return
+	if not _check(probe.site_by_id("missing").is_empty() and probe.position_for("missing") == Vector3.ZERO and not probe.is_open("missing"), "unknown site contract"):
+		return
+	if not _check(probe.is_open("seawall_pantry", 23.0) and not probe.is_open("seawall_pantry", 1.0) and probe.is_open("tide_clinic", 12.0), "midnight and 24-hour schedules"):
+		return
+	probe.free()
 	var scene: PackedScene = load("res://scenes/main.tscn")
 	var world: Node3D = scene.instantiate()
 	root.add_child(world)
 	await process_frame
 	world.set_physics_process(false)
+	var civic: Node3D = world.get_node("CivicServices")
+	var by_size := {}
+	var boxes := 0
+	var book_materials := {}
+	for node in civic.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		var box := mesh_node.mesh as BoxMesh
+		if box == null:
+			continue
+		boxes += 1
+		if by_size.has(box.size) and not _check(by_size[box.size] == box, "equal civic box dimensions must reuse immutable geometry"):
+			return
+		by_size[box.size] = box
+		if box.size.is_equal_approx(Vector3(.24, .47, .40)):
+			book_materials[mesh_node.material_override] = true
+	if not _check(boxes > by_size.size() and book_materials.size() == 2, "geometry shared without collapsing book color overrides"):
+		return
 	var live = world.get("ambient_civic")
 	var dispatch = world.get("dispatch")
 	var original_heat: float = world.get("heat")
