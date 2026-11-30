@@ -130,6 +130,7 @@ func _verify() -> void:
 	screen.call("_finish_if_needed")
 	if not check(screen.state=="select" and not screen.is_processing() and not screen.is_processing_input() and not screen.is_processing_unhandled_input() and closing_round.step==closing_step and emissions.size()==1 and screen.best["patch_day"]==250,"modal teardown discards unsettled round and disables input immediately"):
 		return
+	await create_timer(.25,true,false,true).timeout
 	var screen_ref:WeakRef=weakref(screen)
 	screen.queue_free()
 	rooms.leave()
@@ -139,5 +140,6 @@ func _verify() -> void:
 	await process_frame
 	if not check(screen_ref.get_ref()==null and not is_instance_valid(rooms) and not is_instance_valid(venues),"modal and world ownership released before exit"):
 		return
+	await create_timer(.25,true,false,true).timeout
 	print("ARCADE_WORLD_SMOKE: PASS")
 	quit(0)
