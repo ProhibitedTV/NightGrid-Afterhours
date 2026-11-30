@@ -3,10 +3,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen2_synaxis_architecture import build
+from gen2_synaxis_architecture import build, ROOT
+from synaxis_frontage_layout import front_wall_boxes, window_boxes
 
 
-def ground(kit):
+def ground(kit, glazed=False):
     slab = kit.slab
     slab("Floor", (0, -.15, 0), (17, .30, 20), "Stone", .003)
     slab("Ceiling", (0, 3.50, 0), (17, .30, 20), "White", .003)
@@ -20,11 +21,9 @@ def ground(kit):
         ((0, 3.15, -7.65), (2.60, .70, .24)),
         ((0, 1.50, -3.175), (.18, 3.00, 5.55)),
     ]
+    walls.extend(front_wall_boxes(glazed))
     for x in (-4.90, 4.90):
-        walls.extend((
-            ((x, 1.75, -10), (7.20, 3.50, .25)),
-            ((x, 1.75, -7.65), (7.20, 3.50, .24)),
-        ))
+        walls.append(((x, 1.75, -7.65), (7.20, 3.50, .24)))
     for center, size in walls:
         slab("Walls", center, size, "White", .004)
     for z in (-7.50, -2.50, 2.50, 7.50):
@@ -41,4 +40,27 @@ def ground(kit):
 
 
 if __name__ == "__main__":
-    build("ground_envelope", ground)
+    import argparse
+    import json
+    import hashlib
+    argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--glazed-candidate-out",type=Path)
+    args = parser.parse_args(argv)
+    if args.glazed_candidate_out is None:
+        build("ground_envelope", ground)
+    else:
+        out = args.glazed_candidate_out.resolve()
+        root = ROOT.resolve()
+        if out.exists() or out == root or root in out.parents or out in root.parents:
+            raise ValueError("Use a new scratch output directory outside checkout")
+        # Retain receiver names; no pane in the opaque lightmapped shell.
+        # Actual transparent panes and their collisions are staged from
+        # the companion datum after import, before separate native review.
+        build("ground_envelope_glazed_candidate", lambda kit: ground(kit,glazed=True),output=out)
+        (out/"frontage_layout.json").write_text(json.dumps({
+            "mode":"candidate-not-production","coordinate_system":"HQ-local metres",
+            "opaque_front_wall_boxes":front_wall_boxes(True),"transparent_pane_boxes":window_boxes(),
+            "shell_sha256":hashlib.sha256((out/"ground_envelope_glazed_candidate.glb").read_bytes()).hexdigest(),
+            "requires_rebake":True
+        },indent=2)+"\n",encoding="utf-8")

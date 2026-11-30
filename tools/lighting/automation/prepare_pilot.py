@@ -55,7 +55,33 @@ def experimental_source(source, profile, experiment):
     return "".join(lines)
 
 
-def prepare(out, profile="reception", return_fixture=False, experiment="baseline"):
+def validate_glazed_candidate(candidate):
+    """Validate the generated geometry datum and content hash."""
+    candidate = candidate.resolve()
+    root = ROOT.resolve()
+    if candidate == root or root in candidate.parents or candidate in root.parents:
+        raise ValueError("Glazing candidate must be outside checkout")
+    manifest = candidate / "frontage_layout.json"
+    model = candidate / "ground_envelope_glazed_candidate.glb"
+    if not manifest.is_file() or not model.is_file() or model.is_symlink() or manifest.is_symlink():
+        raise ValueError("Missing generated glazing candidate")
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    if data.get("mode") != "candidate-not-production" or data.get("requires_rebake") is not True:
+        raise ValueError("Not a scratch glazing candidate")
+    import sys
+    sys.path.insert(0,str(ROOT/"tools/asset_refinement"))
+    from synaxis_frontage_layout import front_wall_boxes, window_boxes
+    expected = json.loads(json.dumps({"opaque_front_wall_boxes":front_wall_boxes(True),
+                                     "transparent_pane_boxes":window_boxes()}))
+    for key, value in expected.items():
+        if data.get(key) != value:
+            raise ValueError("Glazing datum mismatch: "+key)
+    digest = hashlib.sha256(model.read_bytes()).hexdigest()
+    if data.get("shell_sha256") != digest:
+        raise ValueError("Candidate shell hash mismatch")
+    return model, digest
+
+def prepare(out, profile="reception", return_fixture=False, experiment="baseline", glazed_candidate=None):
     # Retain the existing Python and command-line return-fixture interface.
     if return_fixture:
         if experiment not in ("baseline", "return-fixture"):
@@ -64,6 +90,12 @@ def prepare(out, profile="reception", return_fixture=False, experiment="baseline
     out=out.resolve()
     if out==ROOT or ROOT in out.parents or out in ROOT.parents or out.exists():
         raise ValueError("Use a new scratch directory outside checkout")
+    candidate_model = None
+    candidate_hash = None
+    if glazed_candidate is not None:
+        if profile != "synaxis-ground" or experiment != "baseline":
+            raise ValueError("Glazed shell must be a separate ground-floor baseline trial")
+        candidate_model, candidate_hash = validate_glazed_candidate(glazed_candidate)
     scene_path, node_path, receivers, probes = PROFILES[profile]
     source=(ROOT/scene_path).read_text(encoding="utf-8")
     paths=re.findall(r'path="res://([^"]+)"',source)
@@ -85,8 +117,31 @@ def prepare(out, profile="reception", return_fixture=False, experiment="baseline
                 rel=p.relative_to(ROOT)
                 dest=out/rel; dest.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copy2(p,dest); hashes[str(rel)]=hashlib.sha256(p.read_bytes()).hexdigest()
+    if candidate_model is not None:
+        # Use a distinct resource identity and regenerate lightmap UV imports.
+        original = "assets/models/nightgrid/synaxis_architecture/ground_envelope.glb"
+        candidate_relative = "assets/models/nightgrid/synaxis_architecture/ground_envelope_glazed_candidate.glb"
+        matches = [line for line in source.splitlines() if 'path="res://'+original+'"' in line]
+        if len(matches) != 1:
+            raise ValueError("Expected exactly one production shell dependency")
+        line = matches[0]
+        source = source.replace(line,re.sub(r' uid="[^"]+"','',line.replace(original,candidate_relative)))
+        dest = out/candidate_relative
+        shutil.copy2(candidate_model,dest)
+        import_text = (ROOT/(original+".import")).read_text(encoding="utf-8")
+        import_text = re.sub(r'^uid=.*\n','',import_text,flags=re.M)
+        import_text = re.sub(r'^path=.*\n','',import_text,flags=re.M)
+        import_text = re.sub(r'^source_file=.*\n','source_file="res://'+candidate_relative+'"\n',import_text,flags=re.M)
+        import_text = re.sub(r'^dest_files=.*\n','',import_text,flags=re.M)
+        (out/(candidate_relative+".import")).write_text(import_text,encoding="utf-8")
+        hashes[candidate_relative] = candidate_hash
     scene=out/scene_path; scene.parent.mkdir(parents=True,exist_ok=True)
     scene.write_text(source,encoding="utf-8")
+    if candidate_model is not None:
+        from synaxis_frontage_layout import preview_scene
+        preview = out/"scenes/synaxis/glazed_frontage_preview.tscn"
+        preview.write_text(preview_scene(),encoding="utf-8")
+        hashes[str(preview.relative_to(out))] = hashlib.sha256(preview.read_bytes()).hexdigest()
     plugin=out/"addons/nightgrid_bake"; plugin.mkdir(parents=True)
     shutil.copy2(Path(__file__).with_name("pilot_plugin.gd.txt"),plugin/"pilot_plugin.gd")
     (plugin/"plugin.cfg").write_text('[plugin]\nname="NightGrid Bake Pilot"\ndescription="Isolated editor lightmap automation"\nauthor="BitRiver"\nversion="1.0"\nscript="pilot_plugin.gd"\n',encoding="utf-8")
@@ -96,6 +151,7 @@ def prepare(out, profile="reception", return_fixture=False, experiment="baseline
         "profile": profile, "scene": scene_path, "gi_node": node_path,
         "experiment": experiment, "experiment_settings": EXPERIMENTS[experiment],
         "receivers": receivers, "probes": probes,
+        "glazed_candidate_shell_sha256": candidate_hash,
         "scene_sha256": hashlib.sha256((ROOT/scene_path).read_bytes()).hexdigest(),
         "dependencies": hashes,
         "unbaked_scene_sha256": hashlib.sha256(scene.read_bytes()).hexdigest(),
@@ -108,5 +164,6 @@ if __name__=="__main__":
     p.add_argument("--profile", choices=PROFILES, default="reception")
     p.add_argument("--return-fixture", action="store_true", help="Isolated second emissive fixture experiment")
     p.add_argument("--experiment", choices=EXPERIMENTS, default="baseline")
+    p.add_argument("--glazed-candidate",type=Path,help="Generated scratch glazing directory; opaque-shell bake trial only")
     args = p.parse_args()
-    prepare(args.out, args.profile, args.return_fixture, args.experiment)
+    prepare(args.out, args.profile, args.return_fixture, args.experiment,args.glazed_candidate)
