@@ -22,7 +22,54 @@ func _has_pad_axis(action: String, index: JoyAxis, value: float) -> bool:
 			return true
 	return false
 
+# Inspect authored transforms before flushing; the dummy renderer cannot
+# reliably return MultiMesh transforms. This checks every actual facade bay.
+func _verify_curtain_wall() -> bool:
+	var kit = preload("res://scripts/synaxis_office_finish.gd").new()
+	var floor_height: float = kit.Workfloor.FLOOR_HEIGHT
+	var crown: int = kit.Executive.FLOOR
+	kit.call("_facade")
+	var groups: Dictionary = kit.get("_groups")
+	var bays: Array[int] = []
+	var spandrels: Array[int] = []
+	bays.resize(crown+1)
+	bays.fill(0)
+	spandrels.resize(crown+1)
+	spandrels.fill(0)
+	var ok := true
+	for key in groups:
+		for pose: Transform3D in groups[key]:
+			var size := pose.basis.get_scale()
+			if str(key).begins_with("tower_glass"):
+				var level := roundi((pose.origin.y-kit.CURTAIN_BAY_CENTER)/floor_height)
+				if level<1 or level>crown:
+					ok=false
+					continue
+				bays[level]+=1
+				var base := level*floor_height
+				ok=ok and is_equal_approx(pose.origin.y,base+kit.CURTAIN_BAY_CENTER)
+				ok=ok and pose.origin.y-size.y*.5>base and pose.origin.y+size.y*.5<base+3.35
+				ok=ok and not (level==crown and is_equal_approx(pose.origin.x,8.65))
+			elif key=="tower_steel_box":
+				var level := roundi((pose.origin.y+.15)/floor_height)
+				if level<1 or level>crown:
+					ok=false
+					continue
+				spandrels[level]+=1
+				ok=ok and is_equal_approx(pose.origin.y,level*floor_height-.15)
+				ok=ok and is_equal_approx(size.y,kit.CURTAIN_SPANDREL_HEIGHT)
+			elif key=="tower_trim_box" and is_equal_approx(pose.origin.x,8.69):
+				ok=ok and pose.origin.y+size.y*.5<=kit.Executive.BASE
+	for level in range(1,crown+1):
+		ok=ok and bays[level]==(22 if level==crown else 30)
+		ok=ok and spandrels[level]==(3 if level==crown else 4)
+	kit.free()
+	return ok
+
 func _verify() -> void:
+	if not _verify_curtain_wall():
+		_fail("Synaxis curtain wall must align with each structural floor and preserve real terrace glazing")
+		return
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	if packed == null:
 		_fail("Cannot load game scene")

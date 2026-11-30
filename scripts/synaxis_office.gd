@@ -131,9 +131,7 @@ func _ready() -> void:
 	var parking:=FounderParking.new()
 	parking.name="FounderParking"
 	add_child(parking)
-	for floor in range(12):
-		var y := 5.4+float(floor)*3.65
-		_visual("FacadeSpandrel",Vector3(0,y,-10.13),Vector3(17,.36,.16),accent)
+	# The curtain-wall batch owns all exterior spandrels at the slab datum.
 	_visual("Crown",Vector3(0,50.8,0),Vector3(17.5,.75,20.5),desk)
 	Brand.wall_logo(self,"TowerBrandFront",Vector3(0,48.2,-10.24),PI,11.8)
 	Brand.wall_logo(self,"TowerBrandRear",Vector3(0,48.2,10.24),0.0,11.8)
