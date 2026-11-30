@@ -1,6 +1,7 @@
 extends Node3D
 ## Isolated collision-backed architectural blockout, never loaded by the game.
 const PLAN_PATH = "res://qa-candidates/synaxis-podium/ground-plan.json"
+const StairCore = preload("res://qa-candidates/synaxis-podium/stair_core.gd")
 var plan: Dictionary
 var _gate: StaticBody3D
 var _wall_count := 0
@@ -58,6 +59,10 @@ func _ready() -> void:
 			_wall(vertical,coordinate,cursor,interval.y,0.0,3.35)
 	# The only public-to-secure door is explicitly locked until authorized.
 	_gate = _box("BadgeGate",Vector3(8,1.25,6),Vector3(2.6,2.5,.18),_finish)
+	var stair := StairCore.new()
+	stair.name="StaffStairCore"
+	stair.position=StairCore.CORE_ORIGIN
+	add_child(stair)
 	# Egress from the secure zone is separate from the public entrance.
 	# These doors remain open in the layout review, not gameplay access policy.
 
