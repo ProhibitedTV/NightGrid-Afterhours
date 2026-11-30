@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'tools/asset_refinement/**'
+      - 'tools/lighting/**'
       - '.github/workflows/asset-refinement.yml'
   workflow_dispatch:
 jobs:
@@ -53,6 +54,8 @@ jobs:
           godot --headless --editor --path "$bake" --import 2>&1 | tee "$RUNNER_TEMP/campus-bake-import.log"
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/campus-bake-import.log"; then exit 1; fi
           godot --headless --path "$bake" --script res://tools/lighting/validate_synaxis_campus.gd 2>&1 | tee "$RUNNER_TEMP/campus-bake-input.log"
+          godot --headless --path "$bake" --check-only --script res://tools/lighting/capture_synaxis_campus.gd 2>&1 | tee "$RUNNER_TEMP/campus-capture-parse.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/campus-capture-parse.log"; then exit 1; fi
           grep -q "CAMPUS_BAKE_INPUT PASS" "$RUNNER_TEMP/campus-bake-input.log"
           if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/campus-bake-input.log"; then exit 1; fi
       - name: Retain candidate for native city review

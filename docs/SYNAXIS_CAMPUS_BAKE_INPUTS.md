@@ -21,3 +21,7 @@ powershell -NoProfile -File tools\lighting\automation\run_pilot.ps1 -Godot "%GOD
 ```
 
 All fourteen probes receive matched 1080p Vulkan views with the directional data on/off and an unshaded visibility control. Every lower witness must gain strictly more than 1/255 luminance; center samples are diagnostic only. Occlusion or inadequate gain retains diagnostics and exits 42. Fixed-shell acceptance is not production lighting, gameplay performance or human review. Native execution pending.
+
+### Resume after a capture-only failure
+
+If the native bake result exists but the capture failed, retain the atlas and original inputs. Copy the corrected capture script from the exact reviewed checkout into the isolated project, then use `run_pilot.ps1 -ResumeCapture` with the original Godot and project paths. This skips baking and import, rechecks script parsing and independent baked receiver assignments, and keeps any prior evidence directory. The capture records its own script and baked-scene hashes. Native image acceptance is still required.

@@ -38,7 +38,7 @@ func _run() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.025, 0.031, 0.037)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
-	env.reflected_light_source = Environment.REFLECTED_SOURCE_DISABLED
+	# Keep the same color-only background and disabled ambient source as the reception witness.
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world.environment = env
 	room.add_child(world)
@@ -92,7 +92,7 @@ func _run() -> void:
 			rejected.append(str(probe.name))
 		records[str(probe.name)] = {"world": [probe.global_position.x, probe.global_position.y, probe.global_position.z], "lower_pixel": [lower.x, lower.y], "center_pixel": [center.x, center.y], "views": views, "lower_gain": gain, "visibility_ok": visible}
 	gi.light_data = data
-	var report := {"scope": "fixed-shell indirect only", "godot": Engine.get_version_info().string, "adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name(), "receivers": data.get_user_count(), "probes": records, "minimum_lower_gain": MIN_GAIN, "rejected": rejected, "shell_sha256": inputs["campus_shell_sha256"], "staged_scene_sha256": inputs["unbaked_scene_sha256"]}
+	var report := {"scope": "fixed-shell indirect only", "godot": Engine.get_version_info().string, "adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name(), "receivers": data.get_user_count(), "probes": records, "minimum_lower_gain": MIN_GAIN, "rejected": rejected, "shell_sha256": inputs["campus_shell_sha256"], "staged_scene_sha256": inputs["unbaked_scene_sha256"], "capture_script_sha256": FileAccess.get_sha256(get_script().resource_path), "baked_scene_sha256": FileAccess.get_sha256("res://" + str(inputs["scene"]))}
 	if not _write(out.path_join("diagnostic.json"), report):
 		_fail("Cannot write diagnostic report")
 		return
