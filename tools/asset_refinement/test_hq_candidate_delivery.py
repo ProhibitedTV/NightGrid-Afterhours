@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"lighting/automation"))
 from deliver_hq_candidate import inventory, selection, relative_name, deliver
-from run_hq_campaign import sha
+from run_hq_campaign import sha, verify_furnished, PUBLIC_RECEPTION_PARTS, FURNISHED_INVENTORY, FURNISHED_SCENE
 
 class TestMatchedDelivery(unittest.TestCase):
     def fixture(self, root):
@@ -41,6 +41,40 @@ class TestMatchedDelivery(unittest.TestCase):
             self.assertNotIn("addons/nightgrid_bake/pilot_plugin.gd",files)
             self.assertEqual(mutable,[])
             self.assertEqual(inputs["receivers"],12)
+
+    def test_furnished_delivery_keeps_matched_nested_receiver_scene(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            def put(name, value):
+                path=root/name
+                path.parent.mkdir(parents=True,exist_ok=True)
+                path.write_bytes(value if isinstance(value,bytes) else json.dumps(value).encode())
+                return sha(path)
+            receivers={f"Desk{i}":{"source":f"Desk{i}"} for i in range(115)}
+            receivers.update({f"Public{i}":{"source":f"Reception_{part}_{i}"} for i,part in enumerate(PUBLIC_RECEPTION_PARTS)})
+            report={"status":"unbaked-candidate","receivers":receivers,"reception_count":19}
+            deps={FURNISHED_INVENTORY:put(FURNISHED_INVENTORY,report),
+                  FURNISHED_SCENE:put(FURNISHED_SCENE,b"nested receiver scene"),
+                  "assets/chair.jpg":put("assets/chair.jpg",b"texture"),
+                  "tools/lighting/validate_synaxis_campus.gd":put("tools/lighting/validate_synaxis_campus.gd",b"validator")}
+            outputs=[]
+            for name,value in [("ground_envelope.tscn",b"matched root"),("ground_envelope.exr",b"atlas"),("ground_envelope.lmbake",b"binding")]:
+                outputs.append({"file":name,"bytes":len(value),"sha256":put("scenes/synaxis/"+name,value)})
+            inputs={"profile":"synaxis-campus","experiment":"architectural-furnished","scene":"scenes/synaxis/ground_envelope.tscn","receivers":348,"probes":14,"furniture_inventory":receivers,"dependencies":deps}
+            put("inputs.json",inputs)
+            put("validated-bake.json",{"outputs":outputs})
+            put("bake-result.json",{})
+            self.assertEqual(verify_furnished(root,inputs),report)
+            files,_,_=inventory(root)
+            self.assertEqual(files[FURNISHED_SCENE],deps[FURNISHED_SCENE])
+            self.assertEqual(files[FURNISHED_INVENTORY],deps[FURNISHED_INVENTORY])
+            self.assertIn("scenes/synaxis/ground_envelope.lmbake",files)
+            self.assertIn("assets/chair.jpg",files)
+            (root/FURNISHED_SCENE).write_bytes(b"unmatched")
+            with self.assertRaises(ValueError):
+                inventory(root)
+            with self.assertRaises(ValueError):
+                verify_furnished(root,inputs)
 
     def test_tampered_atlas_or_mesh_fails(self):
         for target in ("scenes/synaxis/workfloor.exr","assets/desk.glb"):

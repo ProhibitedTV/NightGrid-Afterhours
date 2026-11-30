@@ -17,6 +17,28 @@ import zipfile
 ROOT=Path(__file__).resolve().parents[3]
 HERE=Path(__file__).resolve().parent
 JOBS=[("architectural-fitout",0),("architectural-lit",0)]+[(f"floor-{n}",n) for n in (-1,1,2,3,4,13)]
+FURNISHED_JOB=("architectural-furnished",0)
+FURNISHED_SCENE="scenes/synaxis/campus_furnishings.tscn"
+FURNISHED_INVENTORY="furnishings_inventory.json"
+# Reviewed runtime public-arrival builder order. Each opaque primitive has
+# one receiver. Preserve the 115 earlier annex/core receivers as well.
+PUBLIC_RECEPTION_PARTS=(
+    "PublicSecurityCounter","PublicSecurityWorktop","PublicSecurityKick",
+    "SecurityScreenHousing","SecurityScreenStand","SecurityKeyboard",
+    "SecurityMousePad","SecurityMouse","SecurityBadgeDock",
+    "SecurityBadgeDockFace","SecurityCableDuct","SecurityPanelJoint",
+    "SecurityPanelJoint","SecurityGuardAccess","SecurityAccessPull",
+    "PublicBenchSupport","PublicBenchSupport","PublicBenchSeat","PublicBenchBack",
+)
+PUBLIC_RECEPTION_SOURCES={f"Reception_{part}_{i}" for i,part in enumerate(PUBLIC_RECEPTION_PARTS)}
+FURNISHED_PRIOR_COUNT=115
+FURNISHED_TOTAL_COUNT=348
+FURNISHED_PROBES=14
+
+def campaign_jobs(include_furnished=False):
+    # Keep the existing eight-job contract intact; experimental job is last.
+    return JOBS+[FURNISHED_JOB] if include_furnished else list(JOBS)
+
 CAMPUS_HASH="194345a9499e351cadcdbbb36860118f979d28e90869f3a62579fdaeaf7221f8"
 LAYOUT_HASH="6e38fc434db3d8012cc21585928caa3b0417ac7c2d384e18634a54fd386e5bc9"
 TERMINAL={"validated-candidate","quality-rejected"}
@@ -47,6 +69,36 @@ def check_png(path):
         header=stream.read(24)
     if len(header)!=24 or header[:8]!=b'\x89PNG\r\n\x1a\n' or header[8:16]!=b'\x00\x00\x00\x0dIHDR' or struct.unpack('>II',header[16:24])!=(1920,1080):
         raise ValueError('Invalid native capture dimensions: '+str(path))
+
+def verify_furnished(project, inputs):
+    """Reject a partial or mismatched furniture inventory before native bake."""
+    if inputs.get("experiment")!="architectural-furnished" or inputs.get("profile")!="synaxis-campus":
+        raise ValueError("Expected furnished campus inputs")
+    dependencies=inputs["dependencies"]
+    report=load(checked(project,FURNISHED_INVENTORY,dependencies[FURNISHED_INVENTORY]))
+    checked(project,FURNISHED_SCENE,dependencies[FURNISHED_SCENE])
+    receivers=report["receivers"]
+    if report.get("status")!="unbaked-candidate" or receivers!=inputs.get("furniture_inventory"):
+        raise ValueError("Furnished receiver hierarchy differs from staged inputs")
+    public=[v["source"] for v in receivers.values() if v["source"].startswith("Reception_")]
+    nonpublic=len(receivers)-len(public)
+    if any(v.startswith("Reception_SecurityScreen_") for v in public):
+        raise ValueError("Dynamic reception display cannot be a static receiver")
+    if (nonpublic!=FURNISHED_PRIOR_COUNT or set(public)!=PUBLIC_RECEPTION_SOURCES
+        or len(public)!=len(PUBLIC_RECEPTION_SOURCES)
+        or report.get("reception_count")!=len(PUBLIC_RECEPTION_SOURCES)
+        or inputs.get("receivers")!=FURNISHED_TOTAL_COUNT or inputs.get("probes")!=FURNISHED_PROBES):
+        raise ValueError("Furnished inventory differs from reviewed 115 + 19 receivers / 348 total / 14 probes")
+    return report
+
+def import_furnished_checkout(godot, log):
+    # Export uses imported chair/office assets; never trust stale .godot
+    # contents from an earlier campaign. The post-import guard checks Git.
+    with log.open("x",encoding="utf-8") as stream:
+        subprocess.run([str(godot),"--headless","--editor","--path",str(ROOT),"--import"],
+                       stdout=stream,stderr=subprocess.STDOUT,check=True,timeout=900,cwd=ROOT)
+    if re.search(r"SCRIPT ERROR:|Parse Error:|ERROR:",log.read_text(encoding="utf-8",errors="replace")):
+        raise ValueError("Furnished checkout import failed; inspect "+str(log))
 
 def evidence(project, status):
     """Validate inventory, reported arithmetic and checksums, not pixel luminance."""
@@ -89,6 +141,9 @@ def evidence(project, status):
             raise ValueError("Campus provenance mismatch")
         checked(project,"campus_layout.json",inputs["dependencies"]["campus_layout.json"])
         script="tools/lighting/capture_synaxis_campus.gd"
+        if inputs.get("experiment")=="architectural-furnished":
+            verify_furnished(project,inputs)
+            files.update((FURNISHED_INVENTORY,FURNISHED_SCENE))
     else:
         raise ValueError("Unknown staged profile")
     if report.get("capture_script_sha256")!=inputs["dependencies"][script]:
@@ -210,6 +265,7 @@ def run(args):
     if args.out==ROOT or ROOT in args.out.parents or args.out in ROOT.parents or args.out==args.campus or args.campus in args.out.parents or args.out in args.campus.parents:
         raise ValueError("Use a separate new campaign directory")
     pins={"revision":args.revision,"godot_sha256":sha(args.godot),"campus_sha256":CAMPUS_HASH,"layout_sha256":LAYOUT_HASH}
+    jobs=campaign_jobs(args.include_furnished)
     # This host-local lease serializes only this entry point. No competing
     # art department GPU work may be running in Windows or WSL.
     import msvcrt
@@ -224,11 +280,11 @@ def run(args):
             path=args.out/"campaign.json"
             if args.resume:
                 ledger=load(path)
-                if ledger["schema"]!=2 or ledger["pins"]!=pins or [(j["id"],j["floor"]) for j in ledger["jobs"]]!=JOBS:
+                if ledger["schema"]!=2 or ledger["pins"]!=pins or [(j["id"],j["floor"]) for j in ledger["jobs"]]!=jobs:
                     raise ValueError("Pinned campaign contract changed")
             else:
                 args.out.mkdir(parents=True,exist_ok=False)
-                ledger={"schema":2,"pins":pins,"jobs":[{"id":name,"floor":floor,"status":"pending","attempts":[]} for name,floor in JOBS]}
+                ledger={"schema":2,"pins":pins,"jobs":[{"id":name,"floor":floor,"status":"pending","attempts":[]} for name,floor in jobs]}
                 save(path,ledger)
             for job in ledger["jobs"]:
                 guard(args,pins)
@@ -241,6 +297,8 @@ def run(args):
                     if sha(checked(project,"inputs.json"))!=job["inputs_sha256"]:
                         raise ValueError("Staged input manifest changed after acceptance")
                     evidence(project,job["status"])
+                    if job["id"]==FURNISHED_JOB[0]:
+                        checked(args.out,job["checkout_import_log"],job["checkout_import_sha256"])
                     if not archive.is_file():
                         raise ValueError("Archived review missing")
                     continue
@@ -252,9 +310,19 @@ def run(args):
                 try:
                     if job["floor"]==0:
                         command=[sys.executable,str(HERE/"prepare_campus.py"),"--campus",str(args.campus),"--out",str(project),"--experiment",job["id"]]
+                        if job["id"]==FURNISHED_JOB[0]:
+                            import_log=args.out/(attempt+"-checkout-import.log")
+                            import_furnished_checkout(args.godot,import_log)
+                            job["checkout_import_log"]=import_log.name
+                            job["checkout_import_sha256"]=sha(import_log)
+                            save(path,ledger)
+                            guard(args,pins)
+                            command.extend(["--godot",str(args.godot)])
                     else:
                         command=[sys.executable,str(HERE/"prepare_workfloor.py"),"--godot",str(args.godot),"--level",str(job["floor"]),"--out",str(project)]
                     subprocess.run(command,check=True,timeout=1200,cwd=ROOT)
+                    if job["id"]==FURNISHED_JOB[0]:
+                        verify_furnished(project,load(checked(project,"inputs.json")))
                     guard(args,pins)
                     job["inputs_sha256"]=sha(checked(project,"inputs.json"))
                     job["status"]="baking"
@@ -287,4 +355,5 @@ if __name__=="__main__":
     p.add_argument("--revision",required=True)
     p.add_argument("--approved",action="store_true")
     p.add_argument("--resume",action="store_true")
+    p.add_argument("--include-furnished",action="store_true",help="Only after reviewed furnished import/reload CI; requires a new ledger or matching resume scope")
     raise SystemExit(run(p.parse_args()))

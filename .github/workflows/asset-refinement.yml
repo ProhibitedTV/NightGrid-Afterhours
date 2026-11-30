@@ -120,6 +120,17 @@ jobs:
           print("FURNISHED_COVERAGE PASS", prior, len(public), inputs["receivers"], inputs["probes"])
           print(json.dumps(public, indent=2))
           PY
+      - name: Verify actual furnished candidate against nine-job dispatcher gate
+        run: |
+          PYTHONPATH=tools/lighting/automation python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from run_hq_campaign import campaign_jobs, load, verify_furnished
+          root=Path(os.environ["RUNNER_TEMP"])/"synaxis-campus-furnished"
+          assert len(campaign_jobs())==8 and len(campaign_jobs(True))==9
+          report=verify_furnished(root,load(root/"inputs.json"))
+          print("FURNISHED_DISPATCH_GATE PASS",len(report["receivers"]))
+          PY
       - name: Retain furnished staging inventory and independent reload log
         uses: actions/upload-artifact@v4
         with:
