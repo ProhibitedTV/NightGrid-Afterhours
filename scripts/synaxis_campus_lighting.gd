@@ -14,8 +14,18 @@ const CENTERS = [
 # Narrow circulation spine uses the same asset rotated along its length.
 const ROTATED = [10,11,12]
 var _lights: Array[SpotLight3D] = []
+var baked_visuals := false
 
 func _ready() -> void:
+	if not baked_visuals:
+		_build_visuals()
+	for at: Vector3 in CENTERS:
+		_add_direct(at)
+	_add_direct(Vector3(23.3,3.14,19.3))
+	_add_direct(Vector3(26.5,3.14,20.4))
+	set_occupied(false)
+
+func _build_visuals() -> void:
 	var original := Fixture.instantiate() as Node3D
 	var diffuser := original.get_node("Diffuser") as MeshInstance3D
 	var lens := diffuser.mesh.surface_get_material(0).duplicate() as StandardMaterial3D
@@ -41,13 +51,6 @@ func _ready() -> void:
 			view.material_override=lens
 		add_child(view)
 	original.free()
-	for at: Vector3 in CENTERS:
-		_add_direct(at)
-	# Existing breakroom GLB already has its own fixtures; do not duplicate
-	# the visible luminaire. Two small pools support its reused room.
-	_add_direct(Vector3(23.3,3.14,19.3))
-	_add_direct(Vector3(26.5,3.14,20.4))
-	set_occupied(false)
 
 func _add_direct(at: Vector3) -> void:
 	var light := SpotLight3D.new()

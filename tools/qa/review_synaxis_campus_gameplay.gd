@@ -44,7 +44,13 @@ func _verify() -> void:
 		return
 	var lights := office.get_node("RetainedCampusReview/CampusLighting")
 	var fixtures := lights.get_node("Diffuser") as MultiMeshInstance3D
-	if fixtures.multimesh.instance_count!=15:
+	var baked := "--synaxis-campus-baked" in OS.get_cmdline_user_args()
+	if baked:
+		var envelope := office.get_node_or_null("GroundEnvelope") as Node3D
+		if fixtures!=null or office.has_node("BreakroomArt/AuthoredRoom") or envelope==null or not office.has_meta("baked_campus_review_sha256") or not Review.Baked._valid_root(envelope):
+			_fail("Baked receiver hierarchy or duplicate visuals")
+			return
+	elif fixtures==null or fixtures.multimesh.instance_count!=15:
 		_fail("Annex fixture inventory")
 		return
 	var direct := lights.find_children("*","SpotLight3D",false,false)

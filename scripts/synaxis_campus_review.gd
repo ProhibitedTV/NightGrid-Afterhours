@@ -6,6 +6,7 @@ const RECOVERED_REVISION = "467c34ace01cfac0020f968dbd3753d7c872eb87"
 const Materials = preload("res://scripts/material_library.gd")
 const Furnishings = preload("res://scripts/synaxis_campus_furnishings.gd")
 const Lighting = preload("res://scripts/synaxis_campus_lighting.gd")
+const Baked = preload("res://scripts/synaxis_baked_preview.gd")
 const WALKS = [Rect2(8.5,-11.0,22.45,2.5), Rect2(28.5,-8.5,2.45,31.5), Rect2(8.5,23.0,22.45,2.44)]
 # Rigid half-turn from the existing authored room, not resized furniture.
 # Old rear finish backs onto the new north partition; old west casework
@@ -17,7 +18,7 @@ static func breakroom_point(old: Vector3) -> Vector3:
 
 const PARTS = ["Walls","CampusFloor","CampusCeiling","CampusWalls"]
 
-static func prepare(directory: String) -> PackedScene:
+static func prepare(directory: String, baked_path: String = "", baked_sha: String = "") -> PackedScene:
 	if directory.is_empty() or not directory.is_absolute_path():
 		return null
 	var source := directory.path_join(SHELL_FILE)
@@ -80,6 +81,13 @@ static func prepare(directory: String) -> PackedScene:
 			_append_wall_edge(edges,box[1],box[2])
 	candidate.set_meta("radar_wall_edges",edges)
 	candidate.set_meta("shell_sha256",plan["shell_sha256"])
+	if not baked_path.is_empty():
+		var baked := Baked.load_review(baked_path,baked_sha)
+		if baked == null or plan["shell_sha256"] != Baked.SHELL_SHA:
+			candidate.free()
+			return null
+		candidate.set_meta("baked_review_scene",baked)
+		candidate.set_meta("baked_review_sha256",baked_sha)
 	var packed := PackedScene.new()
 	var error := packed.pack(candidate)
 	candidate.free()
@@ -119,11 +127,34 @@ static func install(office: Node3D,packed: PackedScene) -> void:
 	envelope.get_node("Indirect").free()
 	office.get_node("EastWallCollision").free()
 	office.add_child(candidate)
+	if candidate.has_meta("baked_review_scene"):
+		var baked := candidate.get_meta("baked_review_scene") as PackedScene
+		# Replace the entire bound receiver hierarchy, not only the GI node.
+		# Preserve gameplay collisions, signage, encounter and lights.
+		envelope.free()
+		for id in PARTS:
+			candidate.get_node(id).free()
+		var baked_envelope := baked.instantiate() as Node3D
+		baked_envelope.name="GroundEnvelope"
+		office.add_child(baked_envelope)
+		# Match existing runtime visible lamp intensity without rebaking.
+		var practical := baked_envelope.get_node("Shell/Practicals") as MeshInstance3D
+		var lens := practical.material_override.duplicate() as StandardMaterial3D
+		lens.emission_energy_multiplier=.85
+		practical.material_override=lens
+		for i in range(20):
+			var fixture_name := "ReceptionLuminaire" if i==0 else "CampusLuminaire%02d"%(i-1)
+			var diffuser := baked_envelope.get_node(fixture_name+"/Diffuser") as MeshInstance3D
+			diffuser.material_override=lens
+		office.get_node("BreakroomArt/AuthoredRoom").free()
+		candidate.remove_meta("baked_review_scene")
+		office.set_meta("baked_campus_review_sha256",candidate.get_meta("baked_review_sha256"))
 	var furnishings := Furnishings.new()
 	furnishings.name="CampusFurnishings"
 	candidate.add_child(furnishings)
 	var lights := Lighting.new()
 	lights.name="CampusLighting"
+	lights.baked_visuals=office.has_meta("baked_campus_review_sha256")
 	candidate.add_child(lights)
 	var table := breakroom_point(Vector3(-4.2,0,8.12))
 	office.get("_radar").call("configure_campus",candidate.get_meta("radar_wall_edges"),Vector2(table.x,table.z))

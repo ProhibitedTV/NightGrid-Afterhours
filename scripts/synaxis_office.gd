@@ -503,6 +503,9 @@ func _select_floor(level: int) -> void:
 	var breakroom := get_node_or_null("BreakroomArt") as Node3D
 	if breakroom != null:
 		breakroom.visible = _active_floor == 0
+	var baked_fitout := get_node_or_null("GroundEnvelope/BreakroomFitout") as Node3D
+	if baked_fitout != null:
+		baked_fitout.visible = _active_floor == 0
 	for id in _staff:
 		var actor:Node3D=_staff[id]
 		var occupied:bool=_prologue_active and _active_floor==staff_floor(id)

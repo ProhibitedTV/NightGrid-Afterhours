@@ -323,13 +323,22 @@ func _ready() -> void:
 	session = get_node("/root/GameSession")
 	# Explicit opt-in only; require a digest-verified external candidate.
 	if "--synaxis-campus-preview" in OS.get_cmdline_user_args():
-		_campus_preview=CampusPreview.prepare(OS.get_environment("NIGHTGRID_CAMPUS_REVIEW_DIR"))
+		var baked_path := ""
+		var baked_sha := ""
+		if "--synaxis-campus-baked" in OS.get_cmdline_user_args():
+			baked_path=OS.get_environment("NIGHTGRID_CAMPUS_BAKED_SCENE")
+			baked_sha=OS.get_environment("NIGHTGRID_CAMPUS_BAKED_SHA256")
+			if baked_path.is_empty() or baked_sha.is_empty():
+				push_error("Baked review requires bundle path and exact SHA256")
+				get_tree().quit(1)
+				return
+		_campus_preview=CampusPreview.prepare(OS.get_environment("NIGHTGRID_CAMPUS_REVIEW_DIR"),baked_path,baked_sha)
 		if _campus_preview==null:
 			push_error("Campus preview requires a valid matching GLB/manifest directory")
 			get_tree().quit(1)
 			return
 		session.set("campus_preview_active",true)
-		print("SYNAXIS CAMPUS PREVIEW: unbaked geometry; normal saves disabled")
+		print("SYNAXIS CAMPUS PREVIEW: ", "baked fitout" if not baked_path.is_empty() else "unbaked geometry", "; normal saves disabled")
 	else:
 		session.set("campus_preview_active",false)
 	# Diagnostics stay local, capped and silent on headless CI. Capture startup
@@ -2837,7 +2846,7 @@ func _transit_sound(kind: String) -> String:
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
 	if _campus_preview!=null:
-		return {"allowed":false,"reason":"Unbaked Synaxis campus preview: saves disabled."}
+		return {"allowed":false,"reason":"Synaxis campus review: saves disabled."}
 	if is_instance_valid(_opening_office):
 		return {"allowed": false, "reason": "Finish the corporate prologue before saving."}
 	if not is_instance_valid(player) or current_car != null or current_transit != null:
