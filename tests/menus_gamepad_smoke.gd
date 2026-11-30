@@ -1456,7 +1456,7 @@ func _verify() -> void:
 	# Verify the lift display without moving the real mission or player.
 	var display_probe=preload("res://scripts/synaxis_lift_transition.gd").new()
 	root.add_child(display_probe)
-	display_probe.call("begin",0,-1,"B1 IT")
+	display_probe.call("begin",0,-1,"B1 IT","DROP OFF THE FOLDER")
 	var floor_label:Label=display_probe.get("_floor_display")
 	if floor_label.text!="↓  G":
 		_fail("Descending from ground must show G and down arrow")
@@ -1467,7 +1467,17 @@ func _verify() -> void:
 	if car_view == null or indicator == null or indicator.text != floor_label.text or car.modulate.a > .01:
 		_fail("Car view must prewarm behind the approaching doors with the physical indicator synchronized")
 		return
+	var ride_card: PanelContainer=display_probe.get_node("RideStatus")
+	var ride_goal: Label=display_probe.get("_ride_goal")
+	var ride_status: Label=display_probe.get("_ride_status")
+	var ride_progress: ProgressBar=display_probe.get("_ride_progress")
+	if car.get("_selected")!="B1" or not ride_goal.visible or not ride_goal.text.contains("DROP OFF THE FOLDER") or ride_card.get_index()<=car.get_index() or ride_status.text!="DOORS CLOSING" or ride_progress.value!=0.0:
+		_fail("Selected destination lights the physical cabin legend and quest remains above the ride")
+		return
 	display_probe.call("advance",.42)
+	if ride_status.text!="CAR IN TRANSIT":
+		_fail("Lift reports transit only after closing")
+		return
 	if car.modulate.a < .99 or not display_probe.call("transfer_ready"):
 		_fail("The authored car must mask the hidden floor transfer at full opacity")
 		return
@@ -1475,12 +1485,15 @@ func _verify() -> void:
 	if floor_label.text!="↓  B1" or indicator.text != floor_label.text or not display_probe.call("transfer_ready") or not display_probe.call("complete"):
 		_fail("Lift display must reach B1 without changing staged transfer timing")
 		return
+	if ride_status.text!="DOORS OPENING" or not is_equal_approx(ride_progress.value,1.0):
+		_fail("Arrival feedback reaches completed travel without altering transfer timing")
+		return
 	display_probe.call("reset")
 	if car.visible or car_view.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 		_fail("The inactive cabin must release viewport updates")
 		return
 	display_probe.call("begin",4,13,"14 / EXECUTIVE LEADERSHIP")
-	if floor_label.text!="↑  5":
+	if floor_label.text!="↑  5" or car.get("_selected")!="14" or ride_goal.visible:
 		_fail("Display must use public floor numbering rather than internal indices")
 		return
 	display_probe.call("advance",3.0)
