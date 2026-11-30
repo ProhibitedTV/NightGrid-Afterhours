@@ -188,6 +188,20 @@ jobs:
           timeout 120s godot --headless --path . --script res://tests/synaxis_uploaded_staff_smoke.gd 2>&1 | tee /tmp/nightgrid-uploaded-staff.log
           if grep -q 'SCRIPT ERROR:' /tmp/nightgrid-uploaded-staff.log; then exit 1; fi
           grep -q 'SYNAXIS_UPLOADED_STAFF PASS' /tmp/nightgrid-uploaded-staff.log
+      - name: Audit actual named and department character coverage
+        run: |
+          set -o pipefail
+          NIGHTGRID_CAST_AUDIT_OUT="$RUNNER_TEMP/synaxis-cast-coverage.json" timeout 120s godot --headless --path . --script res://tools/qa/audit_synaxis_character_coverage.gd 2>&1 | tee "$RUNNER_TEMP/synaxis-cast-coverage.log"
+          grep -q 'SYNAXIS_CAST_COVERAGE PASS' "$RUNNER_TEMP/synaxis-cast-coverage.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/synaxis-cast-coverage.log"; then exit 1; fi
+      - name: Retain actual character coverage inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-cast-coverage
+          path: |
+            ${{ runner.temp }}/synaxis-cast-coverage.json
+            ${{ runner.temp }}/synaxis-cast-coverage.log
+          if-no-files-found: error
       - name: Verify private creator payload inventory
         shell: bash
         run: |
