@@ -13,6 +13,7 @@ const PALETTE = {
 }
 const ChairAsset=preload("res://scripts/synaxis_chair_asset.gd")
 const Desktop=preload("res://scripts/synaxis_desktop_material.gd")
+const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 var _chair_poses:Array[Transform3D]=[]
 var _groups: Dictionary = {}
 var _materials: Dictionary = {}
@@ -165,6 +166,23 @@ func _desk(at: Vector3,width: float,depth: float,finish: String,executive: bool=
 	if executive:
 		_part("furniture","walnut",at+Vector3(0,.57,depth*.40),Vector3(width-.20,.80,.09))
 
+func _seated_desk(at:Vector3,dimensions:Vector3) -> void:
+	# Thin commercial laminate worktop, open knee space and a narrow
+	# storage pedestal. Keep screen/keyboard dimensions independent.
+	var w:=dimensions.x
+	var h:=dimensions.y
+	var d:=dimensions.z
+	_part("furniture","laminate",at+Vector3(0,h-.018,0),Vector3(w,.036,d))
+	_part("furniture","trim",at+Vector3(0,h-.018,d*.5),Vector3(w,.026,.012))
+	for side in [-1.0,1.0]:
+		_part("furniture","steel",at+Vector3(side*(w*.5-.065),(h-.036)*.5,0),Vector3(.05,h-.036,d-.10))
+		_part("furniture","rubber",at+Vector3(side*(w*.5-.065),.018,0),Vector3(.08,.036,d-.08))
+	_part("furniture","steel",at+Vector3(0,h-.12,-d*.32),Vector3(w-.13,.08,.045))
+	var x:=w*.5-.24
+	_part("furniture","laminate",at+Vector3(x,.31,0),Vector3(.32,.62,d-.17))
+	for y in [.17,.37,.56]:
+		_part("furniture","trim",at+Vector3(x,y,d*.5-.076),Vector3(.12,.018,.025))
+
 func _monitor(at: Vector3,face: float,key: String) -> void:
 	_part("furniture","black",at,Vector3(.71,.43,.065))
 	_part("furniture","desktop"+key,at+Vector3(0,0,face*.038),Vector3(.66,.38,1.0),0.0 if face>0 else PI,"quad")
@@ -193,20 +211,23 @@ func _paperwork(at: Vector3,yaw: float) -> void:
 	_part("furniture","blue",at+Vector3(.09,.029,0),Vector3(.13,.008,.012),yaw)
 
 func _workplaces() -> void:
-	_desk(Vector3(4.5,0,1.7),2.25,.85,"laminate")
-	_monitor(Vector3(4.85,1.39,1.62),1.0,"blue")
-	_keyboard(Vector3(4.85,1.10,1.96))
-	_chair(Vector3(4.5,0,2.65),-1.0)
-	_desk(Vector3(-5,0,2.55),2.6,.85,"laminate")
+	var desk04_drop := GroundLayout.desktop_offset(GroundLayout.DESK_04)
+	var records_drop := GroundLayout.desktop_offset(GroundLayout.RECORDS_DESK)
+	_seated_desk(GroundLayout.DESK_04_CENTER,GroundLayout.DESK_04)
+	_monitor(Vector3(4.55,1.39+desk04_drop,1.60),1.0,"blue")
+	_keyboard(Vector3(4.55,1.10+desk04_drop,1.88))
+	_chair_poses.append(ChairAsset.pose(Vector3(4.5,0,2.55),-1.0,1.0))
+	_part_count+=1
+	_seated_desk(GroundLayout.RECORDS_CENTER,GroundLayout.RECORDS_DESK)
 	_desk(Vector3(5,0,-5.4),3.8,1.0,"walnut",true)
 	_desk(Vector3(-5,0,-5.4),2.7,1.0,"laminate")
 	_desk(Vector3(5,0,6.5),3.0,.9,"laminate")
-	_monitor(Vector3(-5.55,1.39,2.49),1.0,"signal")
-	_monitor(Vector3(-4.77,1.39,2.49),1.0,"amber")
+	_monitor(Vector3(-5.40,1.39+records_drop,2.40),1.0,"signal")
+	_monitor(Vector3(-4.65,1.39+records_drop,2.40),1.0,"amber")
 	_monitor(Vector3(5.85,1.39,-5.46),-1.0,"signal")
 	_monitor(Vector3(-5.55,1.39,-5.46),-1.0,"blue")
 	_monitor(Vector3(4.35,1.39,6.5),1.0,"signal")
-	_keyboard(Vector3(-5.08,1.10,2.81))
+	_keyboard(Vector3(-5.08,1.10+records_drop,2.78))
 	_keyboard(Vector3(5.8,1.10,-5.72))
 	_keyboard(Vector3(-5.55,1.10,-5.72))
 	_keyboard(Vector3(4.4,1.10,6.76))

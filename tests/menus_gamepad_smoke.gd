@@ -772,6 +772,16 @@ func _verify() -> void:
 	if downlights!=8 or shadows!=4:
 		_fail("Office light pools must preserve the bounded eight-fixture/four-shadow budget")
 		return
+	var scale_layout = preload("res://scripts/synaxis_ground_layout.gd")
+	for entry in [["EmployeeCubicleCollision",scale_layout.DESK_04,scale_layout.DESK_04_CENTER],["WorkstationCollision",scale_layout.RECORDS_DESK,scale_layout.RECORDS_CENTER]]:
+		var body := office.get_node_or_null(entry[0]) as StaticBody3D
+		if body==null or not (body.get_child(0).shape as BoxShape3D).size.is_equal_approx(entry[1]) or not body.position.is_equal_approx(entry[2]+Vector3.UP*entry[1].y*.5):
+			_fail("Human-scale workstation collision and datum must agree: "+str(entry[0]))
+			return
+	var folder := office.get("_folder_desk") as Node3D
+	if folder==null or absf(folder.position.y-scale_layout.DESK_04.y-.006)>.001:
+		_fail("Audit folder must rest on the resized desktop")
+		return
 	var detail_stats: Dictionary = finish.call("get_detail_stats")
 	if int(detail_stats["parts"]) < 500 or int(detail_stats["batches"]) > 75:
 		_fail("Office detail must use bounded static material batches")
