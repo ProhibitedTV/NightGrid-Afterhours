@@ -809,6 +809,10 @@ func _verify() -> void:
 	if stone_mat.albedo_texture==null or not stone_mat.normal_enabled or stone_mat.normal_texture==null or not stone_mat.uv1_triplanar:
 		_fail("Ground floor must retain mapped stone finish at world scale")
 		return
+	var stone_source = preload("res://scripts/synaxis_architecture.gd")
+	if stone_mat.albedo_texture!=stone_source.STONE_MAPS[0] or stone_mat.normal_scale>.076 or stone_mat==stone_source.surface("Stone"):
+		_fail("Ground finish must reuse mapped architectural stone without mutating the shared material")
+		return
 	var downlights:=0
 	var shadows:=0
 	for child in office.get_children():
