@@ -1,0 +1,47 @@
+{
+	"adapter": "NVIDIA GeForce RTX 3060",
+	"capture_only_low_radiance": false,
+	"driver": "vulkan",
+	"engine": "4.7.2-stable (official)",
+	"renderer": "forward_plus",
+	"shots": [
+		{
+			"bytes": 2509348,
+			"fault_phase": 0.0,
+			"file": "01-title-night.png",
+			"height": 1080,
+			"hour": 22.1,
+			"sha256": "9254bec8a6aa87b76091fb9c422306ccc077fd647afe5e07ec1ce80a27106365",
+			"width": 1920
+		},
+		{
+			"bytes": 2613057,
+			"fault_phase": 0.0,
+			"file": "02-title-dawn.png",
+			"height": 1080,
+			"hour": 6.5,
+			"sha256": "b1cf2d610237c3198f2a4d499522cb42812fb4e42aa57969930a6a1dfba7fc11",
+			"width": 1920
+		},
+		{
+			"bytes": 2649147,
+			"fault_phase": 0.0,
+			"file": "03-title-day.png",
+			"height": 1080,
+			"hour": 12.5,
+			"sha256": "68be23da7971c6aa084356b49b67d692fde93ca6cd370e79a6007d04d50cfc9f",
+			"width": 1920
+		},
+		{
+			"bytes": 2546698,
+			"fault_phase": 9.825,
+			"file": "04-title-neon-dip.png",
+			"height": 1080,
+			"hour": 22.1,
+			"sha256": "2875c3a2f42330a0ca54d60fc7ecd17dfe7e1f2b5424c8d753f4dee7910ecd8e",
+			"width": 1920
+		}
+	],
+	"source_revision": "eb57ed5f72b997d4079744611727cdc6cf4bb7de",
+	"volumetric_fog": true
+}

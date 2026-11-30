@@ -1,5 +1,15 @@
 # NIGHTGRID: AFTERHOURS
 
+<!-- live-title-gallery:start -->
+![NightGrid: Afterhours — live title screen in Brickwater at night](docs/screenshots/title/01-title-night.png)
+
+*Actual in-engine title screen, captured at 1920×1080 on an NVIDIA RTX 3060 using Godot Forward+/Vulkan. Development revision `eb57ed5f72b9`.*
+
+[Dawn](docs/screenshots/title/02-title-dawn.png) · [Daylight](docs/screenshots/title/03-title-day.png) · [Neon fault](docs/screenshots/title/04-title-neon-dip.png) · [Capture provenance](docs/screenshots/title/capture.json)
+<!-- live-title-gallery:end -->
+
+*Native development preview from the review branch, not the current public release. Vehicle reflection refinement and mist performance validation are still in progress.*
+
 **A neon-noir open-world game about starting over in Morrow Bay, a coastal city in 2036.**
 
 Lose the corporate badge. Find a place to live. Make a living on your own terms.
@@ -9,12 +19,6 @@ Lose the corporate badge. Find a place to live. Make a living on your own terms.
 ## Your night. Your city.
 
 The title screen is a window into the actual game world: a late-night street in Brickwater, a Cinder R9 parked under the neon, and a city that changes from dusk to dawn. No pre-rendered menu backdrop. Explore the same alley when you start playing.
-
-<!-- live-title-gallery:start -->
-![The playable Brickwater alley at night — native environment capture](docs/screenshots/development/brickwater/01-alley-night-north.png)
-
-*The playable location behind the live title screen, shown in an earlier native Forward+/Vulkan environment capture. [Live-title development preview (earlier menu, software render)](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/runs/46299524019/artifacts/15326903629). A new capture of the redesigned navigation is pending.*
-<!-- live-title-gallery:end -->
 
 ## Life in Morrow Bay
 
@@ -46,7 +50,7 @@ Weather captures: [dawn](docs/screenshots/skyboxes/01-dawn-clear.png) · [aftern
 - **More detailed Morrow Bay:** continued integration of authored city art, vegetation, interiors and rigged characters; experimental and creator-only assets remain isolated from public builds.
 - **Rendering efficiency:** vehicle ground-contact shadows, neon materials, day/night lighting and the pooled street/storefront lights now avoid redundant renderer updates. These changes preserve the existing visual settings and light budget; native frame-time gains have not yet been measured.
 
-The latest title-specific optical refinement, grounded alley props and shared drifting volumetric mist are CI-tested candidates, not merged features. Native visual and performance review remains pending. [RC9 development notes](docs/BETA8_RC9.md) · [Open development PRs](https://github.com/ProhibitedTV/NightGrid-Afterhours/pulls)
+The latest title-specific optical refinement, grounded alley props and shared drifting volumetric mist are CI-tested candidates, not merged features. The first native preview is shown above; revised optics and mist performance review remain pending. [RC9 development notes](docs/BETA8_RC9.md) · [Open development PRs](https://github.com/ProhibitedTV/NightGrid-Afterhours/pulls)
 
 ## Play the game
 
