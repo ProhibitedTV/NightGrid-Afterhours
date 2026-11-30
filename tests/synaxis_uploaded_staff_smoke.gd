@@ -64,12 +64,12 @@ func _verify() -> void:
 	var guard := actors["security"] as Node3D
 	var reader: StandardMaterial3D = office.get("_badge_reader_material")
 	var cue: AudioStreamPlayer3D = office.get("_gate_audio")
-	if reader == null or cue == null or reader.albedo_color != Office.BADGE_LOCKED or not office.get_node("SecurityGate").visible:
+	if reader == null or cue == null or reader.albedo_color != Office.BADGE_LOCKED or not is_zero_approx(float(office.get("_gate_fraction"))):
 		_fail("Lobby readers and committed door sound must be present in the locked state")
 		return
 	office.call("_set_gate_open",true)
 	office.call("_update_arrival_security",true,office.to_global(Vector3(0,1.15,-8.0)))
-	if reader.albedo_color != Office.BADGE_GRANTED or reader.emission != Office.BADGE_GRANTED or office.get_node("SecurityGate").visible or not guard.call("get_staff_state")["attention"] or not cue.playing:
+	if reader.albedo_color != Office.BADGE_GRANTED or reader.emission != Office.BADGE_GRANTED or not is_equal_approx(float(office.get("_gate_fraction")),1.0) or not guard.call("get_staff_state")["attention"] or not cue.playing:
 		_fail("Granted access must change the physical reader and imported guard attention")
 		return
 	office.call("_set_gate_open",false)

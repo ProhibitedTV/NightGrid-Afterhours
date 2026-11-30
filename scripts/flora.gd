@@ -3,6 +3,7 @@ extends Node3D
 ## Street trees, protected plazas and courtyards are authored placements; only
 ## species, canopy variation, small shrubs and flower groups use fixed authored placement rules.
 const WorldPlan = preload("res://scripts/world_plan.gd")
+const SynaxisForecourt = preload("res://scripts/synaxis_forecourt.gd")
 const HorizonFern = preload("res://scripts/horizon_fern_hero.gd")
 const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
 const Botanical = preload("res://scripts/botanical_bank.gd")
@@ -55,7 +56,8 @@ func generate() -> void:
 				var tree_point := center + Vector3(side * 19.65, 0.15, 12.50)
 				_tree(tree_point, _street_species(district), 0.76 + _rng.randf_range(0.0, 0.27), true)
 			if district == "GLASSLINE" or district == "HORIZON GARDENS":
-				_potted_group(center + Vector3(-14.1, 0.17, -18.5), "AQUA")
+				var west_pots := SynaxisForecourt.NEIGHBOR_POTS_OFFSET if Vector2i(ix,iz) == SynaxisForecourt.BLOCK else Vector3(-14.1, 0.17, -18.5)
+				_potted_group(center + west_pots, "AQUA")
 				_potted_group(center + Vector3(14.1, 0.17, -18.5), "AQUA")
 			elif district == "BRICKWATER" or district == "WEST DOCKS" or district == "SOUTHWORKS":
 				_wildflower_patch(center + Vector3(-19.35, 0.15, -14.6), 5)

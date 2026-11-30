@@ -44,6 +44,7 @@ func _frame(output: String, filename: String, time: float, office: Node3D, camer
 		"sha256":FileAccess.get_sha256(path),"bytes":FileAccess.get_file_as_bytes(path).size(),
 		"camera_local":[camera_at.x,camera_at.y,camera_at.z],"camera_fov":camera.fov,
 		"actor_local":[actor_at.x,actor_at.y,actor_at.z],"gate_open":office.get("_gate_open"),
+		"gate_fraction":office.get("_gate_fraction"),"walk_speed_mps":office.call("arrival_walk_speed"),
 		"arrival_active":office.call("arrival_active"),"input_blocked":player.get("input_blocked")})
 	print("OPENING_CAPTURE FRAME: ", filename)
 	return true
