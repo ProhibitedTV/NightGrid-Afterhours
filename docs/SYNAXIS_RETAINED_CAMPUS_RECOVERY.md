@@ -21,3 +21,9 @@ set "NIGHTGRID_CAMPUS_REVIEW_DIR=Z:\NightGrid-Afterhours\Models\SynaxisRetainedC
 "%GODOT%" --headless --path . --script res://tools/qa/review_synaxis_streamed_campus.gd
 ```
 The CI candidate artifact contains the same manifest and GLB. The standalone witness checks the actual streamed HQ's old wall and neighbor removal, parking and forecourt ownership, capsule clearance and reload behavior. It does not test full gameplay, external sidewalk collision, native lighting, flora, mission relocation or finished art. Those remain activation gates.
+
+## Authored breakroom migration
+
+The streamed review now rigidly rotates the original `breakroom.glb` 180 degrees and translates by (20.015,0,27.45) metres. No rescaling or regenerated art. This aligns the original rear wall finish with the north partition and the original casework/backslash with the east wall. The dining table, chairs, sink, coffee machine, microwave, terrazzo floor, ceiling fixtures, talent appreciation plaque, Dev and Rina positions/facing, optional encounter and dialogue camera all follow the same transform. The prior historical party_offset in the DCC manifest is provenance for the earlier furniture proposal, not the current authored room transform. The new interior bounds admit the encounter, but exiting the rear aperture remains disallowed by the existing chapter recovery contract until a real controlled egress policy is implemented.
+
+CI tests actual imported bounds, table/counter contact, relocated trigger, cast and camera, plus chapter containment. Native visual fit and a full mission/radar review remain required. The old room is labeled records storage but still needs furnishings. No live chapter or save change.
