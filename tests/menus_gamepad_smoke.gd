@@ -814,10 +814,17 @@ func _verify() -> void:
 	for child in office.get_children():
 		if child is SpotLight3D:
 			downlights+=1
+			if child.light_specular>.301 or child.spot_angle>58.01:
+				_fail("Ground-floor glare correction must keep directional highlights bounded")
+				return
 			if child.shadow_enabled:
 				shadows+=1
 	if downlights!=8 or shadows!=4:
 		_fail("Office light pools must preserve the bounded eight-fixture/four-shadow budget")
+		return
+	var lens := office.get_node("GroundEnvelope/Shell/Practicals") as MeshInstance3D
+	if (lens.material_override as StandardMaterial3D).emission_energy_multiplier>.851:
+		_fail("Native ceiling diffuser glare bound")
 		return
 	var canopy := office.get_node_or_null("EntranceCanopyCollision") as StaticBody3D
 	var entry_canopy := finish.get_node_or_null("EntryCanopy") as MultiMeshInstance3D
@@ -1451,6 +1458,23 @@ func _verify() -> void:
 	var washrooms=office.get_node_or_null("Restrooms")
 	if not is_instance_valid(washrooms) or washrooms.find_children("*","CollisionShape3D",true,false).size()<10:
 		_fail("Both washrooms must have physical walls and closed stalls")
+		return
+	var architecture = preload("res://scripts/synaxis_architecture.gd")
+	var tiles := 0
+	var plaster := 0
+	for child in washrooms.get_children():
+		if child is not MeshInstance3D:
+			continue
+		var view := child as MeshInstance3D
+		if view.material_override==architecture.surface("Tile"):
+			tiles+=1
+			if absf(view.position.x)>2.30 or view.position.z<6.30 or view.position.z>9.71 or not is_equal_approx(view.position.y,.825):
+				_fail("Washroom tile must stay on the interior face at wainscot height")
+				return
+		elif view.material_override==architecture.surface("Drywall"):
+			plaster+=1
+	if tiles!=9 or plaster!=8:
+		_fail("Eight structural partitions and nine interior-only tile faces required")
 		return
 	if not str(office.call("restroom_encounter",office.to_global(Vector3(0,1.15,5.0)))).is_empty():
 		_fail("Restroom encounters require crossing the entrance")
