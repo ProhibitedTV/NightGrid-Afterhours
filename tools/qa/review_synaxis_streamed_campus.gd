@@ -45,7 +45,7 @@ func _verify() -> void:
 	capsule.height=1.8
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape=capsule
-	for leg in [[Vector3(7.1,.95,4.5),Vector3(15.5,.95,4.5)],[Vector3(15.5,.95,4.5),Vector3(15.5,.95,20.5)],[Vector3(15.5,.95,20.5),Vector3(23,.95,20.5)],[Vector3(15.5,.95,20.5),Vector3(15.5,.95,24)]]:
+	for leg in [[Vector3(7.1,.95,4.5),Vector3(15.5,.95,4.5)],[Vector3(15.5,.95,4.5),Vector3(15.5,.95,20.5)],[Vector3(15.5,.95,20.5),Vector3(21.0,.95,20.5)],[Vector3(15.5,.95,20.5),Vector3(15.5,.95,24)]]:
 		var a := office.to_global(leg[0])
 		var b := office.to_global(leg[1])
 		var steps := maxi(1,ceili(a.distance_to(b)/.15))
@@ -61,6 +61,51 @@ func _verify() -> void:
 		if sweep.size()!=2 or sweep[0]<.999:
 			_fail("Actual streamed capsule sweep blocked "+str(a)+" -> "+str(b))
 			return
+	# The original authored room must fit without rescaling any furniture.
+	var art := office.get_node("BreakroomArt") as Node3D
+	var kit := art.get_node("AuthoredRoom")
+	for id in ["Floor","Table","DiningChair1","DiningChair2","Casework","Sink","Microwave","Espresso","RearWall","Luminaires"]:
+		var view := kit.find_child(id,true,false) as MeshInstance3D
+		if view==null:
+			_fail("Missing relocated authored component "+id)
+			return
+		var bounds := office.global_transform.affine_inverse()*view.global_transform*view.mesh.get_aabb()
+		var footprint := Rect2(Vector2(bounds.position.x,bounds.position.z),Vector2(bounds.size.x,bounds.size.z))
+		if not Review.BREAKROOM_BOUNDS.grow(.06).encloses(footprint):
+			_fail("Authored component crosses new room boundary "+id+" "+str(footprint))
+			return
+	var table := Review.breakroom_point(Vector3(-4.2,.76,8.12))
+	var counter := Review.breakroom_point(Vector3(-7.94,.936,8.9))
+	for at: Vector3 in [table,counter]:
+		var world_at := office.to_global(at)
+		var ray := PhysicsRayQueryParameters3D.create(world_at+Vector3.UP*.6,world_at-Vector3.UP*.05)
+		var hit := space.intersect_ray(ray)
+		if hit.is_empty() or absf(float(hit["position"].y)-world_at.y)>.015:
+			_fail("Relocated furnishing collision contact "+str(at))
+			return
+	office.begin_prologue()
+	var trigger := Review.breakroom_point(HQ.BREAKROOM_POINT)
+	if not office.breakroom_reachable(office.to_global(trigger)) or office.breakroom_reachable(office.to_global(HQ.BREAKROOM_POINT)) or office.needs_recovery(office.to_global(trigger)):
+		_fail("Breakroom trigger or chapter bounds did not follow the new room")
+		return
+	var cast: Dictionary = office.get("_staff")
+	var specs = preload("res://scripts/synaxis_cast.gd").STAFF
+	for spec in specs:
+		if spec["id"] in ["dev","rina"]:
+			var actor := cast[spec["id"]] as Node3D
+			if not actor.position.is_equal_approx(Review.breakroom_point(spec["position"])) or not is_equal_approx(cos(actor.rotation.y-float(spec["yaw"])), -1.0):
+				_fail("Breakroom cast placement or facing drift")
+				return
+	var camera := Camera3D.new()
+	root.add_child(camera)
+	office.breakroom_camera(camera)
+	if not camera.global_position.is_equal_approx(office.to_global(Review.breakroom_point(Vector3(-7.25,2.15,6.65)))):
+		_fail("Breakroom dialogue camera did not rotate with room")
+		return
+	camera.free()
+	if not office.needs_recovery(office.to_global(Vector3(15.5,1.15,24.0))):
+		_fail("Rear aperture cannot bypass offboarding")
+		return
 	# Require grounded support along all three exterior pedestrian bands,
 	# not a successful horizontal sweep through empty space.
 	for leg in [[Vector3(9,0,-9.75),Vector3(29.7,0,-9.75)],[Vector3(29.7,0,-9.75),Vector3(29.7,0,24.2)],[Vector3(29.7,0,24.2),Vector3(15.5,0,24.2)]]:
