@@ -19,12 +19,18 @@ const WALL_EDGES=[
 	[Vector2(-3.1,-9.85),Vector2(-3.1,-3.5)],
 	[Vector2(2.0,-9.85),Vector2(2.0,-3.5)]
 ]
+# Seated furniture uses human-scale worktop height even in the luxury suite.
+const DESK_HEIGHT=.76
+const PRIVATE_DESK_SIZE=Vector3(2.10,DESK_HEIGHT,.90)
+const FOUNDER_DESK_SIZE=Vector3(2.80,DESK_HEIGHT,1.10)
+const BOARDROOM_SIZE=Vector3(1.52,DESK_HEIGHT,4.70)
+const PEOPLE_DESK_SIZE=Vector3(1.90,DESK_HEIGHT,.90)
 const FURNITURE_EDGES=[
-	[Vector2(-7.25,-5.55),Vector2(-4.05,-5.55)],
-	[Vector2(3.1,-5.55),Vector2(7.3,-5.55)],
+	[Vector2(-5.65-PRIVATE_DESK_SIZE.x*.5,-5.55),Vector2(-5.65+PRIVATE_DESK_SIZE.x*.5,-5.55)],
+	[Vector2(5.2-FOUNDER_DESK_SIZE.x*.5,-5.55),Vector2(5.2+FOUNDER_DESK_SIZE.x*.5,-5.55)],
 	[Vector2(0,-8.4),Vector2(0,-3.7)],
-	[Vector2(-7.1,2.5),Vector2(-4.1,2.5)],
-	[Vector2(4.0,2.2),Vector2(7.2,2.2)]
+	[Vector2(-5.6-PEOPLE_DESK_SIZE.x*.5,2.35),Vector2(-5.6+PEOPLE_DESK_SIZE.x*.5,2.35)],
+	[Vector2(5.6-PEOPLE_DESK_SIZE.x*.5,2.35),Vector2(5.6+PEOPLE_DESK_SIZE.x*.5,2.35)]
 ]
 const LUXURY={
 	"walnut":Color("4e352b"),"brass":Color("b49a62"),"marble":Color("e2ddd1"),
@@ -138,13 +144,13 @@ func _ready() -> void:
 
 func _private_office(side: float) -> void:
 	var x:float=side*5.65
-	_part("walnut",Vector3(x,.84,-5.55),Vector3(3.2,.13,1.0))
-	_part("brass",Vector3(x,.79,-5.05),Vector3(3.2,.025,.025))
-	for dx in [-1.34,1.34]:
-		_part("walnut",Vector3(x+dx,.40,-5.55),Vector3(.44,.8,.86))
-	_solid(Vector3(x,.46,-5.55),Vector3(3.2,.91,1.0))
-	_monitor(Vector3(x+.75,1.18,-5.65),-1.0)
-	_part("cream",Vector3(x-.65,.93,-5.46),Vector3(.37,.045,.28))
+	_part("walnut",Vector3(x,DESK_HEIGHT-.025,-5.55),Vector3(PRIVATE_DESK_SIZE.x,.05,PRIVATE_DESK_SIZE.z))
+	_part("brass",Vector3(x,DESK_HEIGHT-.025,-5.10),Vector3(PRIVATE_DESK_SIZE.x,.018,.025))
+	for dx in [-.84,.84]:
+		_part("walnut",Vector3(x+dx,.355,-5.55),Vector3(.34,.71,.78))
+	_solid(Vector3(x,DESK_HEIGHT*.5,-5.55),PRIVATE_DESK_SIZE)
+	_monitor(Vector3(x+.48,DESK_HEIGHT+.29,-5.67),-1.0)
+	_part("cream",Vector3(x-.54,DESK_HEIGHT+.0225,-5.46),Vector3(.37,.045,.28))
 	_chair(Vector3(x,0,-6.80),1.0)
 	_chair(Vector3(x-.70,0,-4.45),-1.0)
 	_chair(Vector3(x+.70,0,-4.45),-1.0)
@@ -156,24 +162,24 @@ func _founder_suite() -> void:
 	# 6.35 x 9.15 m private corner suite, plus an exterior 2.7 x 7.4 m terrace.
 	_part("navy",Vector3(5.18,.022,-5.45),Vector3(5.95,.024,7.5))
 	InteriorFinish.strip(self,"FounderWalnut",Vector3(5.18,0,-9.875),0.0,6.15,InteriorFinish.WALNUT)
-	_part("marble",Vector3(5.2,.95,-5.55),Vector3(4.2,.14,1.22))
-	_part("walnut",Vector3(5.2,.53,-5.04),Vector3(4.02,.78,.12))
-	_part("brass",Vector3(5.2,.89,-4.92),Vector3(4.2,.035,.035))
-	for dx in [-1.78,1.78]:
-		_part("walnut",Vector3(5.2+dx,.47,-5.55),Vector3(.42,.94,1.04))
-	_solid(Vector3(5.2,.54,-5.55),Vector3(4.2,1.02,1.22))
+	_part("marble",Vector3(5.2,DESK_HEIGHT-.04,-5.55),Vector3(FOUNDER_DESK_SIZE.x,.08,FOUNDER_DESK_SIZE.z))
+	_part("walnut",Vector3(5.2,.37,-5.08),Vector3(2.62,.60,.12))
+	_part("brass",Vector3(5.2,DESK_HEIGHT-.04,-5.00),Vector3(FOUNDER_DESK_SIZE.x,.025,.025))
+	for dx in [-1.16,1.16]:
+		_part("walnut",Vector3(5.2+dx,.34,-5.55),Vector3(.42,.68,.94))
+	_solid(Vector3(5.2,DESK_HEIGHT*.5,-5.55),FOUNDER_DESK_SIZE)
 	_chair(CEO_ANCHOR,1.0)
 	_chair(Vector3(4.35,0,-4.15),-1.0)
 	_chair(Vector3(6.05,0,-4.15),-1.0)
 	# Founder command console: panoramic display and prototype silicon on a plinth.
-	_part("black",Vector3(5.65,1.35,-5.72),Vector3(1.38,.53,.08))
-	_part("screen",Vector3(5.65,1.35,-5.775),Vector3(1.32,.47,.012))
-	_part("ui",Vector3(5.65,1.47,-5.785),Vector3(1.24,.025,.006))
-	_part("steel",Vector3(5.65,1.07,-5.72),Vector3(.12,.18,.12))
-	_part("black",Vector3(5.65,1.04,-5.98),Vector3(.52,.025,.16))
-	_part("black",Vector3(3.85,1.06,-5.75),Vector3(.40,.08,.35))
-	_part("brass",Vector3(3.85,1.115,-5.75),Vector3(.32,.027,.27))
-	_part("steel",Vector3(3.85,1.14,-5.75),Vector3(.21,.035,.19))
+	_part("black",Vector3(5.55,DESK_HEIGHT+.33,-5.72),Vector3(1.38,.53,.08))
+	_part("screen",Vector3(5.55,DESK_HEIGHT+.33,-5.775),Vector3(1.32,.47,.012))
+	_part("ui",Vector3(5.55,DESK_HEIGHT+.45,-5.785),Vector3(1.24,.025,.006))
+	_part("steel",Vector3(5.55,DESK_HEIGHT+.035,-5.72),Vector3(.12,.07,.12))
+	_part("black",Vector3(5.55,DESK_HEIGHT+.013,-5.98),Vector3(.52,.025,.16))
+	_part("black",Vector3(4.20,DESK_HEIGHT+.04,-5.75),Vector3(.40,.08,.35))
+	_part("brass",Vector3(4.20,DESK_HEIGHT+.0935,-5.75),Vector3(.32,.027,.27))
+	_part("steel",Vector3(4.20,DESK_HEIGHT+.1245,-5.75),Vector3(.21,.035,.19))
 	# Private founder gallery and awards, with original Synaxis branding.
 	_part("walnut",Vector3(5.2,.56,-9.28),Vector3(5.1,1.12,.65))
 	_solid(Vector3(5.2,.56,-9.28),Vector3(5.1,1.12,.65))
@@ -206,15 +212,15 @@ func _founder_suite() -> void:
 	_plant(Vector3(9.75,0,-2.05),.55)
 
 func _boardroom() -> void:
-	_part("boardroom_walnut",Vector3(0,.84,-6.05),Vector3(1.52,.13,4.7))
-	_part("brass",Vector3(0,.79,-6.05),Vector3(.10,.025,4.66))
-	_part("marble",Vector3(0,.40,-6.05),Vector3(.66,.80,3.35))
-	_solid(Vector3(0,.46,-6.05),Vector3(1.52,.91,4.7))
+	_part("boardroom_walnut",Vector3(0,DESK_HEIGHT-.025,-6.05),Vector3(BOARDROOM_SIZE.x,.05,BOARDROOM_SIZE.z))
+	_part("brass",Vector3(0,DESK_HEIGHT-.025,-6.05),Vector3(.10,.018,4.66))
+	_part("marble",Vector3(0,.355,-6.05),Vector3(.66,.71,3.35))
+	_solid(Vector3(0,DESK_HEIGHT*.5,-6.05),BOARDROOM_SIZE)
 	for side in [-1.0,1.0]:
 		for z in [-7.7,-6.3,-5.5,-4.35]:
 			_chair(Vector3(side*1.15,0,z),1.0,-side*PI/2)
-			_part("paper",Vector3(side*.46,.924,z),Vector3(.27,.028,.24))
-			_part("glass",Vector3(side*.48,1.0,z+.22),Vector3(.075,.14,.075),0.0,"cyl")
+			_part("paper",Vector3(side*.46,DESK_HEIGHT+.014,z),Vector3(.27,.028,.24))
+			_part("glass",Vector3(side*.48,DESK_HEIGHT+.07,z+.22),Vector3(.075,.14,.075),0.0,"cyl")
 	_part("black",Vector3(0,2.0,-9.73),Vector3(3.8,1.53,.09))
 	_part("screen",Vector3(0,2.0,-9.67),Vector3(3.65,1.38,.02))
 	_label("Q4  /  SHAREHOLDER VALUE",Vector3(0,2.35,-9.64),.004)
@@ -223,12 +229,12 @@ func _boardroom() -> void:
 func _people_suite() -> void:
 	for side in [-1.0,1.0]:
 		var x:float=side*5.6
-		_part("walnut",Vector3(x,.84,2.35),Vector3(3.0,.13,1.1))
-		_solid(Vector3(x,.46,2.35),Vector3(3.0,.91,1.1))
-		_part("brass",Vector3(x,.42,2.35),Vector3(.45,.84,.82))
-		_monitor(Vector3(x+.55,1.18,2.25),1.0)
+		_part("walnut",Vector3(x,DESK_HEIGHT-.025,2.35),Vector3(PEOPLE_DESK_SIZE.x,.05,PEOPLE_DESK_SIZE.z))
+		_solid(Vector3(x,DESK_HEIGHT*.5,2.35),PEOPLE_DESK_SIZE)
+		_part("brass",Vector3(x+.68,.355,2.35),Vector3(.34,.71,.72))
+		_monitor(Vector3(x+.38,DESK_HEIGHT+.29,2.25),1.0)
 		_chair(Vector3(x,0,1.18),1.0)
-		_plant(Vector3(x-.95,.91,2.35),.23)
+		_plant(Vector3(x-.68,DESK_HEIGHT,2.35),.23)
 
 func _lounge() -> void:
 	for side in [-1.0,1.0]:

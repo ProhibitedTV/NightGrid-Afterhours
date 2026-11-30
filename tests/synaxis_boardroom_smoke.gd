@@ -16,6 +16,23 @@ func _initialize() -> void:
 	quit()
 
 func _verify_boardroom(floor: Node3D) -> String:
+	# Audit the actual authored surface transform and physical table shape,
+	# without relying on a headless MultiMesh renderer readback.
+	var groups: Dictionary = floor.get("_groups")
+	var tabletop: Array = groups.get("boardroom_walnut|box",[])
+	if tabletop.size()!=1:
+		return "Expected one conference tabletop"
+	var table_pose: Transform3D = tabletop[0]
+	if not is_equal_approx(table_pose.origin.y+table_pose.basis.get_scale().y*.5,ExecutiveFloor.DESK_HEIGHT):
+		return "Table surface must be at seated worktop height"
+	var found := false
+	for child in floor.get_children():
+		if child is StaticBody3D:
+			var shape := (child.get_child(0) as CollisionShape3D).shape as BoxShape3D
+			if shape!=null and shape.size.is_equal_approx(ExecutiveFloor.BOARDROOM_SIZE) and child.position.is_equal_approx(Vector3(0,ExecutiveFloor.DESK_HEIGHT*.5,-6.05)):
+				found=true
+	if not found:
+		return "Boardroom collision must agree with seated worktop dimensions"
 	var poses: Array[Transform3D] = floor.get("_chair_poses")
 	var chair_count := poses.size()
 	if chair_count != 8:
