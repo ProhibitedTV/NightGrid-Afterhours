@@ -163,6 +163,20 @@ jobs:
           NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 150s godot --headless --path . --script res://tools/qa/review_synaxis_campus_gameplay.gd -- --synaxis-campus-preview 2>&1 | tee "$RUNNER_TEMP/campus-gameplay.log"
           grep -q "CAMPUS_GAMEPLAY PASS" "$RUNNER_TEMP/campus-gameplay.log"
           if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/campus-gameplay.log"; then exit 1; fi
+      - name: Survey actual imported role accessory sockets through animation
+        run: |
+          set -o pipefail
+          NIGHTGRID_ROLE_SOCKET_OUT="$RUNNER_TEMP/synaxis-role-sockets.json" timeout 120s godot --headless --path . --script res://tools/qa/survey_synaxis_role_socket_motion.gd 2>&1 | tee "$RUNNER_TEMP/synaxis-role-sockets.log"
+          grep -q 'SYNAXIS_ROLE_SOCKET PASS' "$RUNNER_TEMP/synaxis-role-sockets.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/synaxis-role-sockets.log"; then exit 1; fi
+      - name: Retain actual imported accessory socket motion
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-role-socket-motion
+          path: |
+            ${{ runner.temp }}/synaxis-role-sockets.json
+            ${{ runner.temp }}/synaxis-role-sockets.log
+          if-no-files-found: error
       - name: Verify experimental east staff core in actual streamed HQ
         run: |
           set -o pipefail

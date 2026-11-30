@@ -13,6 +13,11 @@ func _initialize() -> void:
 	call_deferred("_test")
 
 func _test() -> void:
+	var raw := "abc".to_utf8_buffer()
+	var digest := "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+	if Cast.verified_payload(raw, digest) != raw or not Cast.verified_payload("abd".to_utf8_buffer(), digest).is_empty() or not Cast.verified_payload(PackedByteArray(), digest).is_empty():
+		_fail("Exact imported buffer verification failed")
+		return
 	var expected: Dictionary = Cast.SOCIAL_CANDIDATES.duplicate()
 	expected.merge(Cast.SEATED_CANDIDATES)
 	if not Cast.unexpected_candidate_files(Cast.ROOT,Cast.allowed_candidate_files()).is_empty():
