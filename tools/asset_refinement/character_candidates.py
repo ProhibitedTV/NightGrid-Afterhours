@@ -161,9 +161,12 @@ def reuse_candidate(out, actor, profile_bytes):
         except (OSError, ValueError, KeyError, TypeError, struct.error):
             continue
         matches.setdefault(record["structural"]["sha256"], (candidate, record, model))
-    if len(matches) != 1:
-        if matches:
-            print("Multiple exact-profile candidates; retaining all and generating fresh:", actor, flush=True)
+    if len(matches) > 1:
+        # Do not spend generation time or produce a third unreviewed identity
+        # when multiple verified alternatives already exist.
+        raise ValueError("Multiple exact-profile candidates; review and select an existing hash before exporting: "
+                         + actor + " [" + ", ".join(sorted(matches)) + "]")
+    if not matches:
         return False
     source, record, model = next(iter(matches.values()))
     stage = Path(tempfile.mkdtemp(prefix="."+actor+".reuse-",dir=out))
