@@ -1,4 +1,6 @@
 extends SceneTree
+const Forecourt = preload("res://scripts/synaxis_forecourt.gd")
+const HQ = preload("res://scripts/synaxis_office.gd")
 ## Headless composition test for the generated city. Also exercises world startup.
 func _initialize() -> void:
 	call_deferred("_check")
@@ -23,8 +25,6 @@ func _check_static_primitives() -> bool:
 	return same and distinct and bounded and shape.size == size and mesh.size == size
 
 func _check_forecourt() -> bool:
-	var Forecourt = preload("res://scripts/synaxis_forecourt.gd")
-	var HQ = preload("res://scripts/synaxis_office.gd")
 	var site := Forecourt.new()
 	root.add_child(site)
 	var ok := Forecourt.BLOCK == HQ.BLOCK and Forecourt.ORIGIN.is_equal_approx(HQ.ORIGIN)
@@ -34,12 +34,13 @@ func _check_forecourt() -> bool:
 	for child in site.get_children():
 		if child is not StaticBody3D:
 			continue
-		var shape := child.get_child(0) as CollisionShape3D
+		var body := child as StaticBody3D
+		var shape := body.get_child(0) as CollisionShape3D
 		var extent := (shape.shape as BoxShape3D).size
-		var footprint := Rect2(Vector2(child.position.x-extent.x*.5,child.position.z-extent.z*.5),Vector2(extent.x,extent.z))
+		var footprint := Rect2(Vector2(body.position.x-extent.x*.5,body.position.z-extent.z*.5),Vector2(extent.x,extent.z))
 		ok = ok and Forecourt.FRONTAGE.encloses(footprint)
 		ok = ok and not footprint.intersects(Rect2(-Forecourt.CLEAR_HALF_WIDTH,Forecourt.FRONTAGE.position.y,Forecourt.CLEAR_HALF_WIDTH*2.0,Forecourt.FRONTAGE.size.y))
-		ok = ok and absf(child.position.y-extent.y*.5-Forecourt.GROUND)<.005
+		ok = ok and absf(body.position.y-extent.y*.5-Forecourt.GROUND)<.005
 		count += 1
 	ok = ok and count == Forecourt.PLANTERS.size()+Forecourt.BOLLARDS.size()
 	site.free()
