@@ -32,7 +32,8 @@ func _ready() -> void:
 		var b: Vector2=edge[1]
 		var center: Vector2=(a+b)*.5
 		var length: Vector2=(b-a).abs()
-		_box("Partition",Vector3(center.x,1.675,center.y),Vector3(maxf(length.x,.10),3.35,maxf(length.y,.10)),"tile",true)
+		_box("Partition",Vector3(center.x,1.675,center.y),Vector3(maxf(length.x,.10),3.35,maxf(length.y,.10)),"plaster",true)
+		_install_washroom_tile(center,length)
 	for id in [MEN,WOMEN]:
 		var x: float=CENTERS[id].x
 		_box("DoorHeader",Vector3(x,2.90,6.25),Vector3(1.34,.90,.12),"metal",true)
@@ -51,6 +52,28 @@ func _ready() -> void:
 		for slat in range(6):
 			_box("GrilleSlot",Vector3(x-.18+slat*.072,3.309,8.88),Vector3(.025,.008,.28),"floor")
 	_build_haze()
+
+# Tile belongs on the wet-room side only. The office-facing enclosure
+# is painted drywall, not a high-frequency tile grid extending into the hall.
+func _install_washroom_tile(center: Vector2,length: Vector2) -> void:
+	var sides: Array[float] = []
+	var vertical := length.y>length.x
+	if vertical:
+		if is_zero_approx(center.x):
+			sides=[-1.0,1.0]
+		else:
+			sides=[-signf(center.x)]
+	else:
+		sides=[1.0 if center.y<8.0 else -1.0]
+	for side in sides:
+		var at := Vector3(center.x,.825,center.y)
+		var size := Vector3(maxf(length.x-.02,.008),1.65,.008)
+		if vertical:
+			at.x+=side*.054
+			size=Vector3(.008,1.65,maxf(length.y-.02,.008))
+		else:
+			at.z+=side*.054
+		_box("WetRoomTile",at,size,"tile")
 
 func _build_washstation(id: String) -> void:
 	var side: float = -1.0 if id==MEN else 1.0
@@ -108,7 +131,10 @@ func _box(id: String,at: Vector3,size: Vector3,key: String,solid: bool=false) ->
 	var mesh := BoxMesh.new()
 	mesh.size=size
 	node.mesh=mesh
-	node.material_override=Finishes.surface("Tile") if key == "tile" else _mat(key)
+	if key=="tile" or key=="plaster":
+		node.material_override=Finishes.surface("Tile" if key=="tile" else "Drywall")
+	else:
+		node.material_override=_mat(key)
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	if solid:
