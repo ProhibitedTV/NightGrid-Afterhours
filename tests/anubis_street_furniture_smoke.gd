@@ -86,7 +86,7 @@ func _verify() -> void:
 				_fail("mesh not shared across streamed parcels")
 				return
 			meshes[id] = view.mesh
-		if not await _verify_benches(city):
+	if not (await _verify_benches(city)):
 		return
 	await process_frame
 	print("ANUBIS_STREET_FURNITURE PASS: district counts, streamed mesh identity and Southworks isolation")
