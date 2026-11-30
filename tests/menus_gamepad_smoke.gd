@@ -864,7 +864,7 @@ func _verify() -> void:
 			_fail("Office finish requires populated shared geometry")
 			return
 		if batch.name=="AuthoredTaskChairs":
-			if batch.multimesh.mesh.get_surface_count()!=4 or batch.multimesh.instance_count!=3 or batch.material_override!=null:
+			if batch.multimesh.mesh.get_surface_count()!=4 or batch.multimesh.instance_count!=5 or batch.material_override!=null:
 				_fail("Ground floor must use the original multi-material chair mesh")
 				return
 			for surface in range(batch.multimesh.mesh.get_surface_count()):
