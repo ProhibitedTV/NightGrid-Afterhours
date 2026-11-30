@@ -90,8 +90,8 @@ func _verify() -> void:
 	if not restored.get("_loading").has(pending_id):
 		_fail("Expected an owned pending load for teardown")
 		return
-	var restored_ref:=weakref(restored)
-	var radio_ref:=weakref(radio)
+	var restored_ref:WeakRef=weakref(restored)
+	var radio_ref:WeakRef=weakref(radio)
 	restored.queue_free()
 	radio.queue_free()
 	await process_frame
