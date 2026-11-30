@@ -29,6 +29,27 @@ func _ready() -> void:
 	_workplaces()
 	_lobby()
 	_flush()
+	_install_canopy()
+
+func _install_canopy() -> void:
+	# One dedicated dimensioned mesh makes the physical surface datum
+	# renderer-independent (headless dummy rendering may not round-trip
+	# MultiMesh instance transforms). No other entry detail casts shadows.
+	var mesh := BoxMesh.new()
+	mesh.size = ENTRY_CANOPY_SIZE
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = 1
+	batch.set_instance_transform(0,Transform3D.IDENTITY)
+	var view := MultiMeshInstance3D.new()
+	view.name = "EntryCanopy"
+	view.position = ENTRY_CANOPY_CENTER
+	view.multimesh = batch
+	view.material_override = _material("steel")
+	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(view)
+	_part_count += 1
 
 func get_detail_stats() -> Dictionary:
 	return {"parts": _part_count, "batches": get_child_count()}
@@ -89,9 +110,7 @@ func _flush() -> void:
 		if (str(id).begins_with("tower_glass_") or str(id).begins_with("entry_glass_")) and str(id).get_slice_count("_") == 4:
 			key += "_"+str(id).get_slice("_",2)
 		node.material_override = _material(key)
-		# The exterior canopy/portal is genuine overhead mass, not a
-		# hovering decoration; let only its structural batch cast shadows.
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if id=="entry_steel_box" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 	_groups.clear()
 	ChairAsset.install(self,_chair_poses)
@@ -174,7 +193,6 @@ func _entrance() -> void:
 		_part("entry","trim",Vector3(side*1.37,1.43,-10.47),Vector3(.045,2.78,.055))
 		_part("entry","black",Vector3(side*1.52,.055,-10.49),Vector3(.27,.11,.39))
 	# Continuous plinth cap and head tie the portal into the facade.
-	_part("entry","steel",ENTRY_CANOPY_CENTER,ENTRY_CANOPY_SIZE)
 	_part("entry","trim",Vector3(0,3.44,-11.96),Vector3(5.8,.16,.035))
 	_part("entry","black",Vector3(0,3.286,-10.98),Vector3(5.56,.024,1.72))
 	for x in [-1.88,1.88]:

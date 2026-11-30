@@ -773,22 +773,18 @@ func _verify() -> void:
 		_fail("Office light pools must preserve the bounded eight-fixture/four-shadow budget")
 		return
 	var canopy := office.get_node_or_null("EntranceCanopyCollision") as StaticBody3D
-	var entry_steel := finish.get_node_or_null("entry_steel_box") as MultiMeshInstance3D
+	var entry_canopy := finish.get_node_or_null("EntryCanopy") as MultiMeshInstance3D
 	var entry_glass := finish.get_node_or_null("entry_glass_dark_box") as MultiMeshInstance3D
 	var finish_script = preload("res://scripts/synaxis_office_finish.gd")
-	if canopy==null or entry_steel==null or entry_glass==null or entry_glass.multimesh.instance_count!=6:
+	if canopy==null or entry_canopy==null or entry_glass==null or entry_glass.multimesh.instance_count!=6:
 		_fail("Entrance must have an actual canopy and six grounded facade bays")
 		return
 	var canopy_shape := canopy.get_child(0) as CollisionShape3D
 	if canopy.position!=finish_script.ENTRY_CANOPY_CENTER or (canopy_shape.shape as BoxShape3D).size!=finish_script.ENTRY_CANOPY_SIZE or canopy.position.y-finish_script.ENTRY_CANOPY_SIZE.y*.5<3.2:
 		_fail("Canopy geometry and physical head clearance must agree")
 		return
-	var canopy_found := false
-	for i in entry_steel.multimesh.instance_count:
-		var pose := entry_steel.multimesh.get_instance_transform(i)
-		if pose.origin.is_equal_approx(canopy.position) and pose.basis.get_scale().is_equal_approx(finish_script.ENTRY_CANOPY_SIZE):
-			canopy_found=true
-	if not canopy_found or entry_steel.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+	var canopy_mesh := entry_canopy.multimesh.mesh as BoxMesh
+	if canopy_mesh==null or entry_canopy.multimesh.instance_count!=1 or entry_canopy.position!=canopy.position or canopy_mesh.size!=(canopy_shape.shape as BoxShape3D).size or entry_canopy.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
 		_fail("Physical canopy must match the authored shadow-casting surface")
 		return
 	var detail_stats: Dictionary = finish.call("get_detail_stats")
@@ -892,6 +888,22 @@ func _verify() -> void:
 	world.call("_unhandled_input", escape)
 	if paused or office.call("arrival_active") or player.get("input_blocked") or int(office.call("objective_stage",0))!=-2 or surveillance.visible or float(office.call("arrival_walk_speed")) != 0.0:
 		_fail("Skipping arrival restores player movement at the cubicle")
+		return
+	var arrival_fade: ColorRect = office.get("_arrival_fade")
+	var gameplay_reveal: ColorRect = office.get("_handoff_fade")
+	if arrival_fade.visible or gameplay_reveal.visible:
+		_fail("Skip must restore agency immediately, without a black overlay")
+		return
+	# Complete a second montage through the natural finish path. Large frame
+	# deltas must still reveal gameplay and restore the exact same objective.
+	office.call("start_arrival", player, world.get("camera"))
+	if office.call("tick_arrival", 30.0, player, world.get("camera")) or player.get("input_blocked") or not gameplay_reveal.visible or gameplay_reveal.color.a != 1.0 or arrival_fade.visible:
+		_fail("Natural arrival must cover the camera cut and restore control")
+		return
+	world.call("_snap_camera")
+	office.call("_clear_arrival_handoff")
+	if gameplay_reveal.visible or gameplay_reveal.color.a != 0.0:
+		_fail("Handoff cleanup must release the transient overlay")
 		return
 	var bounds=preload("res://scripts/synaxis_office.gd")
 	world.call("_unhandled_input", escape)
