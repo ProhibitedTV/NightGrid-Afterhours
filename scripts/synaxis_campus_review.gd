@@ -3,6 +3,8 @@ extends RefCounted
 const SHELL_FILE = "ground_envelope_campus_candidate.glb"
 const PLAN_FILE = "campus_layout.json"
 const RECOVERED_REVISION = "467c34ace01cfac0020f968dbd3753d7c872eb87"
+const Materials = preload("res://scripts/material_library.gd")
+const WALKS = [Rect2(8.5,-11.0,22.45,2.5), Rect2(28.5,-8.5,2.45,31.5), Rect2(8.5,23.0,22.45,2.44)]
 const PARTS = ["Walls","CampusFloor","CampusCeiling","CampusWalls"]
 
 static func prepare(directory: String) -> PackedScene:
@@ -92,3 +94,30 @@ static func install(office: Node3D,packed: PackedScene) -> void:
 	envelope.get_node("Indirect").free()
 	office.get_node("EastWallCollision").free()
 	office.add_child(candidate)
+	# The old east-side notices were authored against a continuous wall.
+	# Keep their printed artwork, relocate/resize it to intact substrates.
+	var propaganda := office.get_node("CorporatePropaganda")
+	for id in ["QuarterlyRecord","AIPledge"]:
+		var board := propaganda.get_node(id) as Node3D
+		board.position.z=1.4 if id=="QuarterlyRecord" else 7.9
+		board.scale.x=minf(board.scale.x,.50)
+		board.scale.y=minf(board.scale.y,.50)
+	# Keep the route physically supported beyond the rear aperture.
+	# Paved review surface uses the existing photographic sidewalk material.
+	var walk := Node3D.new()
+	walk.name="CampusPedestrianWalks"
+	candidate.add_child(walk)
+	var material := Materials.surface("PHOTO_SIDEWALK",Color("a4a6a4"))
+	for i in WALKS.size():
+		var rect: Rect2 = WALKS[i]
+		var at := Vector3(rect.get_center().x,0,rect.get_center().y)
+		var view := MeshInstance3D.new()
+		view.name="Walk%d"%i
+		var plane := PlaneMesh.new()
+		plane.size=rect.size
+		view.mesh=plane
+		view.material_override=material
+		view.position=at
+		view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		walk.add_child(view)
+		_add_box(walk,[at.x,-.08,at.z],[rect.size.x,.16,rect.size.y])
