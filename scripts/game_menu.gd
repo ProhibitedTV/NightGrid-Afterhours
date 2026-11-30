@@ -75,6 +75,9 @@ var _phone_data: Dictionary = {}
 var _phone_app := ""
 var _phone_from_pause := false
 var _opening_stage := 0
+var _lift_rows: Array[Dictionary]=[]
+var _lift_current := ""
+var _lift_goal := ""
 var _opening_report := ""
 var _opening_exit := ""
 var _physical_opening := false
@@ -219,6 +222,14 @@ func open_parking_guard(former:bool,contact:int=0) -> void:
 	_guard_topic=""
 	_open("parking_guard")
 
+func open_lift_selector(current: String, goal: String, rows: Array[Dictionary]) -> void:
+	if rows.is_empty():
+		return
+	_lift_current=current
+	_lift_goal=goal
+	_lift_rows=rows.duplicate(true)
+	_open("lift_selector")
+
 func open_breakroom() -> void:
 	_breakroom_choice=""
 	_open("breakroom")
@@ -359,6 +370,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_choice("notes_back")
 			"workstation":
 				_choice("terminal_leave")
+			"lift_selector":
+				_choice("lift_cancel")
 			"street_contact":
 				_choice("street_leave")
 			"blue_hour_set":
@@ -578,6 +591,19 @@ func _render() -> void:
 				2: _button(col,"cal_complete","HAND OVER THE HEAT SINK","cal_complete")
 				3: _label(col,"Compatibility Patch / Completed",15,Ui.MUTED)
 			_button(col,"street_leave","SEE YOU AROUND","street_leave")
+		"lift_selector":
+			SynaxisBrand.ui_lockup(col)
+			_title(col,"CAR 02 / SELECT DESTINATION",24,Ui.TEXT)
+			_label(col,"CURRENT FLOOR  /  "+_lift_current,15,Ui.MUTED)
+			_label(col,"CURRENT GOAL  /  "+_lift_goal,16,Ui.ACCENT)
+			# Recommend the current objective without auto-selecting or advancing it.
+			for recommended in [true,false]:
+				for row in _lift_rows:
+					if bool(row["recommended"])!=recommended:
+						continue
+					var key := "lift_floor_%d"%int(row["floor"])
+					_button(col,key,str(row["title"])+("  •  QUEST DESTINATION" if recommended else ""),key)
+			_button(col,"lift_cancel","CANCEL / STAY ON THIS FLOOR","lift_cancel")
 		"workstation":
 			SynaxisBrand.ui_lockup(col)
 			_title(col,"SYNAXIS WORKSPACE / INTERNAL",25,Ui.TEXT)
@@ -1418,6 +1444,18 @@ func _check(parent: VBoxContainer, caption: String, key: String) -> void:
 		_first_focus = toggle
 
 func _choice(action: String) -> void:
+	if screen=="lift_selector":
+		if action=="lift_cancel":
+			_lift_rows.clear()
+			hide_for_game()
+			return
+		for row in _lift_rows:
+			if action=="lift_floor_%d"%int(row["floor"]):
+				_lift_rows.clear()
+				hide_for_game()
+				action_requested.emit(action)
+				return
+		return
 	if action in ["stanky_show","stanky_fight","stanky_family","stanky_trio","stanky_story"]:
 		if screen=="street_contact" and _street_contact.get("character","")=="daddy_stanky":
 			_street_contact={}
