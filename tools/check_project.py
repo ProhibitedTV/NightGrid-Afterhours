@@ -18,6 +18,10 @@ for path in root.rglob("*.gd"):
         # Only the directory constant is exempt; every static asset ref still fails.
         if path.relative_to(root).as_posix() == "scripts/character_bank.gd" and ref == "assets/creator_character_bank/":
             continue
+        # The campus validator consumes a generated manifest in an isolated bake project.
+        # The actual import/validator workflow verifies its existence and contents.
+        if path.relative_to(root).as_posix() == "tools/lighting/validate_synaxis_campus.gd" and ref == "inputs.json":
+            continue
         if not (root / ref).exists():
             errors.append(f"Broken resource in {path.relative_to(root)}: {ref}")
     if re.search(r"^const\s+\w+\s*:=", data, flags=re.M):
