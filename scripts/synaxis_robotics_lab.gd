@@ -1,6 +1,8 @@
 extends Node3D
 ## Fictional demonstration hardware only. Articulated display props, not combat AI.
 const Staff=preload("res://scripts/synaxis_staff.gd")
+const Humanoid=preload("res://scripts/synaxis_humanoid_prototype.gd")
+const Architecture=preload("res://scripts/synaxis_architecture.gd")
 const GeneratedAudio=preload("res://scripts/synaxis_generated_audio.gd")
 const BAY=Vector3(4.9,0,7.65)
 const LINES=[
@@ -12,6 +14,10 @@ var _materials:Dictionary={}
 var _units:Array[Node3D]=[]
 var _heads:Array[Node3D]=[]
 var _arms:Array[Node3D]=[]
+var _elbows:Array[Node3D]=[]
+var survey_static_only:=false
+var _static_architecture: Node3D
+var _glass: Node3D
 var _status:Array[MeshInstance3D]=[]
 var _engineer:Node3D
 var _active:=false
@@ -67,7 +73,7 @@ func _joint(parent:Node3D,id:String,at:Vector3) -> Node3D:
 	return pivot
 
 func _barrier(at:Vector3,size:Vector3) -> void:
-	_box(self,"ContainmentGlass",at,size,"glass")
+	_box(_glass,"ContainmentGlass",at,size,"glass")
 	var body:=StaticBody3D.new()
 	body.position=at
 	var collider:=CollisionShape3D.new()
@@ -90,25 +96,19 @@ func _sign(id:String,value:String,at:Vector3,pixel:float,yaw:float=PI) -> void:
 	add_child(label)
 
 func _ready() -> void:
-	_box(self,"LabDeck",BAY+Vector3(0,.025,0),Vector3(5.6,.05,4.0),"dark")
-	# Closed transparent demonstration bay, no access to the prototypes.
-	for x in [-2.8,2.8]:
-		_barrier(BAY+Vector3(x,1.23,0),Vector3(.09,2.45,4.0))
-		for z in [-2.0,2.0]:
-			_box(self,"SafetyPost",BAY+Vector3(x,1.25,z),Vector3(.13,2.5,.13),"steel")
-	for z in [-2.0,2.0]:
-		_barrier(BAY+Vector3(0,1.23,z),Vector3(5.6,2.45,.09))
-		_box(self,"Header",BAY+Vector3(0,2.45,z),Vector3(5.6,.12,.13),"steel")
-	for i in range(14):
-		_box(self,"WarningStripe",BAY+Vector3(-2.6+i*.40,.105,-2.04),Vector3(.21,.10,.12),"amber")
+	_static_architecture=_joint(self,"StaticLabArchitecture",Vector3.ZERO)
+	_glass=_joint(self,"TransparentLabGlazing",Vector3.ZERO)
+	_build_architecture()
+	if survey_static_only:
+		set_process(false)
+		return
 	_build_unit("CARETAKER_03",BAY+Vector3(-1.25,.05,.12),false)
 	_build_unit("HARMONY_08",BAY+Vector3(1.25,.05,.12),true)
-	_box(self,"Dock",BAY+Vector3(0,.18,1.55),Vector3(4.6,.36,.65),"steel")
 	_box(self,"TelemetryDisplay",BAY+Vector3(0,1.55,1.89),Vector3(3.9,1.18,.08),"dark")
 	_sign("Telemetry","HUMAN COMPLEMENTARITY TEST\nPROJECTED HUMAN STAFF: 0\nPUBLIC RELATIONS STATUS: GREEN",BAY+Vector3(0,1.55,1.82),.0036)
-	_sign("SafetyNotice","PROTOTYPE DEMONSTRATION / DO NOT ENTER",BAY+Vector3(0,2.66,-2.07),.0038)
-	_sign("MissionStatement","A SAFER TOMORROW.\nHUMANITY IS OUR TOP PRIORITY*",BAY+Vector3(0,2.03,-2.07),.0034)
-	_sign("Disclaimer","*SUBJECT TO QUARTERLY REVIEW",BAY+Vector3(0,1.67,-2.08),.0023)
+	_sign("SafetyNotice","PROTOTYPE DEMONSTRATION / DO NOT ENTER",BAY+Vector3(0,2.53,-2.090),.0030)
+	_sign("MissionStatement","A SAFER TOMORROW.\nHUMANITY IS OUR TOP PRIORITY*",BAY+Vector3(0,2.03,-2.071),.0027)
+	_sign("Disclaimer","*SUBJECT TO QUARTERLY REVIEW",BAY+Vector3(0,1.67,-2.071),.0019)
 	_engineer=Staff.new()
 	_engineer.configure_staff({"id":"imani","name":"Imani Reed","role":"Robotics validation engineer","activity":"SCROLL","seated":false,"palette":1,"outfit":"technician","hair":"bun","glasses":true,"coat":"576b74","height":.91,"width":.78,"phase":1.4})
 	_engineer.position=Vector3(3.8,0,4.45)
@@ -117,33 +117,48 @@ func _ready() -> void:
 	_servo_audio=GeneratedAudio.emitter(self,"robotics_servos",BAY+Vector3.UP,-19.0,9.0,true)
 	set_active(false)
 
+func _build_architecture() -> void:
+	var static_root:=_static_architecture
+	var deck:=_box(static_root,"LabDeck",BAY+Vector3(0,.025,0),Vector3(5.6,.05,4.0),"dark")
+	deck.material_override=Architecture.surface("Concrete")
+	for x in [-2.8,2.8]:
+		_barrier(BAY+Vector3(x,1.23,0),Vector3(.09,2.45,4.0))
+		for z in [-2.0,2.0]:
+			_box(static_root,"SafetyPost",BAY+Vector3(x,1.25,z),Vector3(.13,2.5,.13),"steel")
+		for y in [.065,2.45]:
+			_box(static_root,"SideChannel",BAY+Vector3(x,y,0),Vector3(.13,.09,4.0),"steel")
+	for z in [-2.0,2.0]:
+		_barrier(BAY+Vector3(0,1.23,z),Vector3(5.6,2.45,.09))
+		_box(static_root,"Header",BAY+Vector3(0,2.45,z),Vector3(5.6,.12,.13),"steel")
+		_box(static_root,"BaseChannel",BAY+Vector3(0,.065,z),Vector3(5.6,.09,.13),"steel")
+		for x in [-1.4,0,1.4]:
+			_box(static_root,"Mullion",BAY+Vector3(x,1.25,z),Vector3(.055,2.38,.105),"steel")
+	_box(static_root,"SafetySignBack",BAY+Vector3(0,2.53,-2.075),Vector3(2.85,.15,.024),"dark")
+	_box(static_root,"NoticeBack",BAY+Vector3(0,1.94,-2.058),Vector3(2.05,.74,.018),"dark")
+	for i in range(14):
+		_box(static_root,"WarningStripe",BAY+Vector3(-2.6+i*.40,.056,-1.86),Vector3(.21,.012,.12),"amber")
+	_box(static_root,"DockRaceway",BAY+Vector3(0,.15,1.55),Vector3(4.6,.30,.65),"steel")
+	for x in [-1.25,1.25]:
+		_box(static_root,"DockPad",BAY+Vector3(x,.033,.12),Vector3(.80,.025,.76),"dark")
+		_box(static_root,"ChargerBase",BAY+Vector3(x,.19,1.05),Vector3(.62,.38,.55),"dark")
+		_box(static_root,"ChargerSpine",BAY+Vector3(x,.58,1.25),Vector3(.24,.80,.22),"steel")
+		_box(static_root,"ContactPlate",BAY+Vector3(x,.82,1.12),Vector3(.18,.22,.045),"steel")
+		_box(static_root,"CableChannel",BAY+Vector3(x,.09,.72),Vector3(.14,.10,.68),"dark")
+		_box(static_root,"ChargingStatus",BAY+Vector3(x,.36,.765),Vector3(.16,.025,.015),"cyan")
+	_box(static_root,"TelemetryBacking",BAY+Vector3(0,1.55,1.95),Vector3(4.02,1.30,.065),"steel")
+
+func static_bake_root() -> Node3D:
+	# Explicit allowlist root; dynamic prototypes, engineer, glass and
+	# telemetry are siblings and never enter the static export.
+	return _static_architecture
+
 func _build_unit(id:String,at:Vector3,heavy:bool) -> void:
-	var root:=_joint(self,id,at)
-	_units.append(root)
-	var width:=.68 if heavy else .48
-	var torso:=_joint(root,"Torso",Vector3(0,1.22,0))
-	_box(torso,"ArmoredChest",Vector3.ZERO,Vector3(width,.54,.31),"shell")
-	_box(torso,"ChestInset",Vector3(0,.05,-.165),Vector3(width*.72,.19,.035),"dark")
-	_status.append(_box(torso,"StatusStrip",Vector3(0,.05,-.19),Vector3(width*.56,.035,.015),"red" if heavy else "cyan"))
-	_box(root,"Pelvis",Vector3(0,.87,0),Vector3(.38,.23,.28),"dark")
-	for side in [-1.0,1.0]:
-		var x:float=side*.18
-		_box(root,"UpperLeg",Vector3(x,.66,0),Vector3(.18,.32,.24),"shell")
-		_box(root,"KneeHousing",Vector3(x,.46,0),Vector3(.20,.13,.23),"steel")
-		_box(root,"LowerLeg",Vector3(x,.28,0),Vector3(.16,.34,.21),"shell")
-		_box(root,"Foot",Vector3(x,.07,-.05),Vector3(.22,.14,.36),"dark")
-		var shoulder:=_joint(torso,"Shoulder",Vector3(side*(width*.5+.10),.16,0))
-		_arms.append(shoulder)
-		_box(shoulder,"ShoulderGuard",Vector3.ZERO,Vector3(.22,.21,.26),"steel")
-		_box(shoulder,"UpperArm",Vector3(0,-.20,0),Vector3(.16,.32,.20),"shell")
-		_box(shoulder,"Elbow",Vector3(0,-.38,0),Vector3(.14,.13,.17),"dark")
-		_box(shoulder,"Forearm",Vector3(0,-.55,0),Vector3(.18,.25,.20),"shell")
-		_box(shoulder,"Hand",Vector3(0,-.73,0),Vector3(.13,.14,.13),"steel")
-	var head:=_joint(torso,"HeadGimbal",Vector3(0,.40,0))
-	_heads.append(head)
-	_box(head,"SensorHousing",Vector3.ZERO,Vector3(.32,.27,.29),"shell")
-	_box(head,"Visor",Vector3(0,.025,-.15),Vector3(.27,.11,.025),"dark")
-	_box(head,"OpticalStrip",Vector3(0,.025,-.17),Vector3(.20,.035,.014),"red" if heavy else "cyan")
+	var assembly:=Humanoid.build(self,id,at,heavy)
+	_units.append(assembly["root"])
+	_heads.append(assembly["head"])
+	_arms.append_array(assembly["arms"])
+	_elbows.append_array(assembly["elbows"])
+	_status.append(assembly["beacon"])
 
 func set_active(active:bool) -> void:
 	GeneratedAudio.activate(_servo_audio,active)
@@ -174,10 +189,12 @@ func _process(delta:float) -> void:
 	for i in _heads.size():
 		_heads[i].rotation.y=sin(_clock*.8+i*1.4)*.32
 	for i in _arms.size():
-		_arms[i].rotation.x=sin(_clock*.9+i*.75)*.12
+		_arms[i].rotation.x=sin(_clock*.72+i*.75)*.065
+	for i in _elbows.size():
+		_elbows[i].rotation.x=-.08+sin(_clock*.58+i*.9)*.035
 	# Slow status pulses, only on the occupied floor.
 	for i in _status.size():
 		_status[i].visible=sin(_clock*1.5+i)>-.7
 
 func lab_stats() -> Dictionary:
-	return {"prototypes":_units.size(),"barriers":_barriers,"engineers":1,"active":_active,"clock":_clock}
+	return {"prototypes":_units.size(),"barriers":_barriers,"engineers":1 if is_instance_valid(_engineer) else 0,"active":_active,"clock":_clock,"static_receivers":_static_architecture.get_child_count(),"articulated_elbows":_elbows.size()}
