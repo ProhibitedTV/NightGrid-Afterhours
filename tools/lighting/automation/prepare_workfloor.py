@@ -26,12 +26,22 @@ def stage(out, godot, level):
     if not re.match(r"^4\.7\.2(?:[.\-+]|$)", version):
         raise ValueError("Require Godot 4.7.2")
     out.mkdir(parents=True)
-    with (out/"stage.stdout.log").open("w", encoding="utf-8") as log:
-        subprocess.run([str(godot),"--headless","--path",str(ROOT),"--script","res://"+EXPORT,
-                        "--",str(level),str(out)],stdout=log,stderr=subprocess.STDOUT,
-                       check=True,timeout=900)
-    if "WORKFLOOR_STAGE PASS" not in (out/"stage.stdout.log").read_text(encoding="utf-8", errors="replace"):
-        raise ValueError("Missing stage acceptance marker")
+    log_path=out/"stage.stdout.log"
+    with log_path.open("w", encoding="utf-8") as log:
+        try:
+            subprocess.run([str(godot),"--headless","--path",str(ROOT),"--check-only","--script","res://"+EXPORT],
+                           stdout=log,stderr=subprocess.STDOUT,check=True,timeout=90)
+            subprocess.run([str(godot),"--headless","--path",str(ROOT),"--script","res://"+EXPORT,
+                            "--",str(level),str(out)],stdout=log,stderr=subprocess.STDOUT,
+                           check=True,timeout=900)
+        except (subprocess.TimeoutExpired,subprocess.CalledProcessError):
+            log.flush()
+            print(log_path.read_text(encoding="utf-8",errors="replace")[-16000:],flush=True)
+            raise
+    body=log_path.read_text(encoding="utf-8",errors="replace")
+    if "WORKFLOOR_STAGE PASS" not in body or re.search(r"SCRIPT ERROR:|Parse Error:|ERROR:",body):
+        print(body[-16000:],flush=True)
+        raise ValueError("Missing clean stage acceptance marker")
     inv = json.loads((out/"receiver_inventory.json").read_text(encoding="utf-8"))
     if inv["level"] != level or not inv["receivers"] or len(inv["probes"]) != 4:
         raise ValueError("Unexpected floor inventory")

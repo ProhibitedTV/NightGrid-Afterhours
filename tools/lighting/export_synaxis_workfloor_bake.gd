@@ -34,11 +34,14 @@ func _run() -> void:
 		_fail("Do not overwrite source or staged output")
 		return
 	var level:=int(args[0])
+	print("WORKFLOOR_STAGE BEGIN: ",level)
+	create_timer(840.0,true,false,true).timeout.connect(func()->void: _fail("Exporter watchdog expired"))
 	var deck: Deck=Basement.new() if level==-1 else (Executive.new() if level==13 else Deck.new())
 	deck.level=level
 	deck.survey_static_datums=true
 	root.add_child(deck)
 	var survey:=deck.static_survey
+	print("WORKFLOOR_STAGE SURVEY: ",level)
 	if survey.is_empty() or (level in [1,2,3,4] and (survey.get("desks",0)!=28 or survey.get("chair_poses",[]).size()<28)) or (level==-1 and survey.get("rack_poses",[]).size()!=20) or (level==13 and survey.get("chair_poses",[]).size()<8):
 		_fail("Actual workfloor survey incomplete")
 		return
@@ -82,6 +85,7 @@ func _run() -> void:
 	for id: String in survey["fitted_fixture_poses"]:
 		if not _chunks("Fixture_"+id.replace("-","_"),fixtures[id],survey["fitted_fixture_poses"][id],null,8):
 			return
+	print("WORKFLOOR_STAGE FURNITURE: ",level," / ",_inventory.size())
 	var lab_inventory: Array=[]
 	if level==1:
 		var lab:=Robotics.new()
@@ -94,12 +98,14 @@ func _run() -> void:
 			return
 		# All lab parts are actual runtime meshes. Do not traverse siblings,
 		# transparent glazing, telemetry, engineer or animated units.
+		print("WORKFLOOR_STAGE LAB: ",static_root.get_child_count()," sources")
 		for child in static_root.get_children():
 			var view:=child as MeshInstance3D
 			if view==null or view.mesh==null or not view.material_override is BaseMaterial3D or view.material_override.transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED:
 				_fail("Unexpected lab receiver")
 				return
 			var id: String="Lab_%03d"%lab_inventory.size()
+			print("WORKFLOOR_STAGE LAB SOURCE: ",id," / ",view.name)
 			var at: Transform3D=deck.global_transform.affine_inverse()*view.global_transform
 			if not _chunks(id,view.mesh,[Deck._survey_pose(at)],view.material_override,1):
 				return
@@ -167,7 +173,7 @@ func _run() -> void:
 		"source_hashes":{"workfloor":FileAccess.get_sha256("res://scripts/synaxis_workfloor.gd"),
 		"ceiling":FileAccess.get_sha256("res://scripts/synaxis_workfloor_ceiling.gd"),
 		"glazing":FileAccess.get_sha256("res://scripts/synaxis_meeting_glazing.gd"),
-		"basement":FileAccess.get_sha256("res://scripts/synaxis_basement.gd"),"executive":FileAccess.get_sha256("res://scripts/synaxis_executive_floor.gd"),"robotics_lab":FileAccess.get_sha256("res://scripts/synaxis_robotics_lab.gd"),"exporter":FileAccess.get_sha256(get_script().resource_path)}}
+		"basement":FileAccess.get_sha256("res://scripts/synaxis_basement.gd"),"executive":FileAccess.get_sha256("res://scripts/synaxis_executive_floor.gd"),"robotics_lab":FileAccess.get_sha256("res://scripts/synaxis_robotics_lab.gd"),"office_structure":FileAccess.get_sha256("res://scripts/synaxis_office.gd"),"staff_stair":FileAccess.get_sha256("res://scripts/synaxis_staff_stair.gd"),"connected_staff_core":FileAccess.get_sha256("res://scripts/synaxis_connected_staff_core.gd"),"exporter":FileAccess.get_sha256(get_script().resource_path)}}
 	for id: String in probes:
 		var at: Vector3=probes[id]
 		report["probes"][id]=[at.x,at.y,at.z]
