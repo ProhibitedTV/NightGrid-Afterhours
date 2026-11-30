@@ -90,6 +90,56 @@ jobs:
           godot --headless --path "$bake" --check-only --script res://tools/lighting/capture_synaxis_campus.gd 2>&1 | tee "$RUNNER_TEMP/campus-architecture-capture-parse.log"
           grep -q 'CAMPUS_BAKE_INPUT PASS' "$RUNNER_TEMP/campus-architecture-validation.log"
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/campus-architecture-"*.log; then exit 1; fi
+      - name: Stage furnished annex lighting candidate from actual runtime geometry
+        run: |
+          set -o pipefail
+          bake="$RUNNER_TEMP/synaxis-campus-furnished"
+          godot --headless --editor --path . --import 2>&1 | tee "$RUNNER_TEMP/furnishings-checkout-import.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/furnishings-checkout-import.log"; then exit 1; fi
+          python3 tools/lighting/automation/prepare_campus.py --campus "$RUNNER_TEMP/synaxis-retained-campus" --out "$bake" --experiment architectural-furnished --godot "$(command -v godot)"
+          sed -i 's@enabled=PackedStringArray("res://addons/nightgrid_bake/plugin.cfg")@enabled=PackedStringArray()@' "$bake/project.godot"
+          godot --headless --editor --path "$bake" --import 2>&1 | tee "$bake/import.log"
+          godot --headless --path "$bake" --script res://tools/lighting/validate_synaxis_campus.gd 2>&1 | tee "$bake/validation.log"
+          grep -q 'CAMPUS_BAKE_INPUT PASS' "$bake/validation.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$bake/import.log" "$bake/validation.log"; then exit 1; fi
+      - name: Record exact furnished candidate coverage
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"synaxis-campus-furnished"
+          inv=json.loads((root/"furnishings_inventory.json").read_text())
+          inputs=json.loads((root/"inputs.json").read_text())
+          names=inv["receivers"]
+          public=sorted(v["source"] for v in names.values() if v["source"].startswith("Reception_"))
+          prior=len(names)-len(public)
+          assert prior==115 and len(public)==len(set(public))==inv["reception_count"]==19
+          assert inputs["receivers"]==348 and inputs["probes"]==14
+          assert not any(n.startswith("Reception_SecurityScreen_") for n in public)
+          assert inputs["furniture_inventory"]==names
+          print("FURNISHED_COVERAGE PASS", prior, len(public), inputs["receivers"], inputs["probes"])
+          print(json.dumps(public, indent=2))
+          PY
+      - name: Verify actual furnished candidate against nine-job dispatcher gate
+        run: |
+          PYTHONPATH=tools/lighting/automation python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from run_hq_campaign import campaign_jobs, load, verify_furnished
+          root=Path(os.environ["RUNNER_TEMP"])/"synaxis-campus-furnished"
+          assert len(campaign_jobs())==8 and len(campaign_jobs(True))==9
+          report=verify_furnished(root,load(root/"inputs.json"))
+          print("FURNISHED_DISPATCH_GATE PASS",len(report["receivers"]))
+          PY
+      - name: Retain furnished staging inventory and independent reload log
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-campus-furnished-validation
+          path: |
+            ${{ runner.temp }}/synaxis-campus-furnished/furnishings_inventory.json
+            ${{ runner.temp }}/synaxis-campus-furnished/inputs.json
+            ${{ runner.temp }}/synaxis-campus-furnished/validation.log
+          if-no-files-found: error
       - name: Retain candidate for native city review
         uses: actions/upload-artifact@v4
         with:
