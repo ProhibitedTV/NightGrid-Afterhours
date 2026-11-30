@@ -3,24 +3,18 @@ extends RefCounted
 ## bidirectional street edges; no scene nodes or player wanted interactions.
 const Route = preload("res://scripts/street_route.gd")
 const Plan = preload("res://scripts/world_plan.gd")
+const Graph = preload("res://scripts/morrow_street_graph.gd")
 const RADIUS = Plan.GRID_RADIUS
 const MAX_RESTRICTIONS = 4
 const MAX_DURATION = 180.0
-const DIRECTIONS = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 var _closed: Dictionary = {}
 var revision := 0
 
 static func _valid_node(p: Vector2i) -> bool:
-	return absi(p.x) <= RADIUS and absi(p.y) <= RADIUS
+	return Graph.legacy_valid(p)
 
 static func edge_key(a: Vector2i, b: Vector2i) -> String:
-	if not _valid_node(a) or not _valid_node(b) or absi(a.x-b.x) + absi(a.y-b.y) != 1:
-		return ""
-	if a.x > b.x or (a.x == b.x and a.y > b.y):
-		var tmp := a
-		a = b
-		b = tmp
-	return "%d,%d:%d,%d" % [a.x, a.y, b.x, b.y]
+	return Graph.legacy_edge_id(a,b)
 
 func add(a: Vector2i, b: Vector2i, owner: String, reason: String, duration: float) -> bool:
 	var key := edge_key(a,b)
@@ -60,9 +54,8 @@ func _traverse(start: Vector2i) -> Dictionary:
 	while cursor < queue.size():
 		var at := queue[cursor]
 		cursor += 1
-		for direction in DIRECTIONS:
-			var next: Vector2i = at + direction
-			if not _valid_node(next) or parent.has(next) or is_closed(at,next):
+		for next in Graph.legacy_neighbors(at):
+			if parent.has(next) or is_closed(at,next):
 				continue
 			parent[next] = at
 			queue.append(next)
@@ -72,7 +65,7 @@ static func _index(p: Vector2) -> Vector2i:
 	return Vector2i(roundi(p.x / Route.STEP), roundi(p.y / Route.STEP))
 
 static func _world(p: Vector2i) -> Vector2:
-	return Vector2(p) * Route.STEP
+	return Graph.legacy_position(p)
 
 func _accessible(p: Vector2) -> Array[Vector2]:
 	var ends: Array[Vector2] = Route._endpoints(p)
