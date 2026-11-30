@@ -583,9 +583,18 @@ func _build_lobby(accent: Material) -> void:
 	# Both readers represent the same physical gate. A dedicated shared
 	# material keeps their status synchronized without touching other panels.
 	_badge_reader_material = _material("lobby_badge_status",BADGE_LOCKED,true)
+	var reader_shell := Architecture.surface("LiftSteel")
+	var reader_face := _material("badge_reader_face",Color("182125"))
+	var reader_pad := _material("badge_reader_pad",Color("353d40"))
 	for x in [-1.55,1.55]:
 		_solid("CardReaderPedestal",Vector3(x,.55,-8.1),Vector3(.19,1.1,.19),accent)
-		_visual("BadgeReader",Vector3(x,1.14,-8.1),Vector3(.23,.10,.25),_badge_reader_material)
+		_visual("BadgeReaderBase",Vector3(x,.018,-8.1),Vector3(.25,.036,.25),reader_shell)
+		_visual("BadgeReaderHousing",Vector3(x,1.14,-8.1),Vector3(.23,.10,.25),reader_shell)
+		# Dark, recessed contactless antenna face. Only the small status
+		# window emits light; the entire terminal no longer glows red/green.
+		_visual("BadgeReaderFace",Vector3(x,1.192,-8.1),Vector3(.202,.008,.222),reader_face)
+		_visual("BadgeReaderPad",Vector3(x,1.197,-8.123),Vector3(.11,.004,.106),reader_pad)
+		_visual("BadgeReader",Vector3(x,1.198,-8.027),Vector3(.115,.004,.012),_badge_reader_material)
 	_gate_audio = GeneratedAudio.emitter(self,"event_door",Vector3(0,1.1,-7.65),-18.0,7.5)
 	_visual("LobbyRunner",Vector3(0,.012,-8.8),Vector3(2.4,.015,2.2),_material("runner",Color("20343e")))
 	_lobby_light=OmniLight3D.new()
