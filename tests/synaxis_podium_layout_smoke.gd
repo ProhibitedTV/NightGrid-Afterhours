@@ -56,7 +56,7 @@ func _verify() -> void:
 		var tangent := Vector3.BACK if vertical else Vector3.RIGHT
 		var is_gate: bool = door[0]=="public_lobby" and door[1]=="secure_spine"
 		for offset in [-width*.5+.16,0.0,width*.5-.16]:
-			var point := p+tangent*offset
+			var point: Vector3 = p+tangent*float(offset)
 			if _blocked(stage,point-normal*.25,point+normal*.25)!=is_gate:
 				_fail("Physical aperture or badge gate blocked incorrectly: "+str(door))
 				return
