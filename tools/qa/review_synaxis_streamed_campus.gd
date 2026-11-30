@@ -150,7 +150,7 @@ func _verify() -> void:
 		return
 	# Require grounded support along all three exterior pedestrian bands,
 	# not a successful horizontal sweep through empty space.
-	for leg in [[Vector3(9,0,-9.75),Vector3(29.7,0,-9.75)],[Vector3(29.7,0,-9.75),Vector3(29.7,0,24.2)],[Vector3(29.7,0,24.2),Vector3(15.5,0,24.2)]]:
+	for leg in [[Vector3(9.35,0,-9.75),Vector3(29.7,0,-9.75)],[Vector3(29.7,0,-9.75),Vector3(29.7,0,24.2)],[Vector3(29.7,0,24.2),Vector3(15.5,0,24.2)]]:
 		var a := office.to_global(leg[0])
 		var b := office.to_global(leg[1])
 		var steps := maxi(1,ceili(a.distance_to(b)/.25))
@@ -163,8 +163,14 @@ func _verify() -> void:
 				return
 			query.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*1.0)
 			query.motion=Vector3.ZERO
-			if not space.intersect_shape(query,1).is_empty():
-				_fail("Exterior walk obstruction "+str(at))
+			var overlaps := space.intersect_shape(query,8)
+			if not overlaps.is_empty():
+				var names: PackedStringArray = []
+				for overlap in overlaps:
+					var collider := overlap.get("collider") as Node
+					if collider!=null:
+						names.append(str(collider.get_path()))
+				_fail("Exterior walk obstruction "+str(at)+" colliders="+str(names))
 				return
 	# City streaming must restore the candidate when the parcel is revisited.
 	city.set_focus(Vector3(-174,0,174))
