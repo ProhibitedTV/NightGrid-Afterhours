@@ -3,6 +3,7 @@ const BakedFixtures = preload("res://scripts/anubis_office_fixtures.gd")
 var _baked_fixtures: Node3D
 const InteriorFinish = preload("res://scripts/synaxis_architecture.gd")
 const Ceiling = preload("res://scripts/synaxis_workfloor_ceiling.gd")
+const MeetingGlazing = preload("res://scripts/synaxis_meeting_glazing.gd")
 # Offline survey mode only; never enabled by the gameplay builder.
 var survey_static_datums := false
 var static_survey: Dictionary = {}
@@ -90,6 +91,7 @@ func _ready() -> void:
 				_part("oak_edge",Vector3(x,1.39,mid),Vector3(.075,.025,1.72))
 				_solid(Vector3(x,.95,mid),Vector3(.06,.86,1.72))
 	_shared_area(accent)
+	_meeting_glazing()
 	_architecture(accent)
 	_noticeboard(accent)
 	if survey_static_datums:
@@ -154,6 +156,8 @@ func set_occupied(active: bool) -> void:
 		_people.call("set_active",active)
 
 func _material(key: String) -> StandardMaterial3D:
+	if key=="meeting_glass" or key=="meeting_band":
+		return InteriorFinish.surface("PartitionGlass" if key=="meeting_glass" else "EtchedBand")
 	if key.begins_with("desktop"):
 		return Desktop.material(key)
 	if not _materials.has(key):
@@ -205,7 +209,7 @@ func _survey_datums() -> Dictionary:
 	var excluded: Array[String] = []
 	for key in _groups:
 		# Dynamic/interactive display faces never become static emitters.
-		if str(key).begins_with("desktop") or str(key).begins_with("ui|"):
+		if str(key).begins_with("desktop") or str(key).begins_with("ui|") or str(key).begins_with("meeting_"):
 			excluded.append(str(key))
 			continue
 		var poses: Array = []
@@ -225,6 +229,7 @@ func _survey_datums() -> Dictionary:
 	return {"level":level,"public_floor":level+1,"department":DEPARTMENTS[level-1],
 		"floor_elevation_m":level*FLOOR_HEIGHT,"groups":groups,"chair_poses":chairs,
 		"fitted_fixture_poses":fixture_poses,"excluded_display_groups":excluded,
+		"meeting_glazing_scope":"opaque frame batched; transparent panes and manifestation excluded from static bake",
 		"scope":"primitive batches, authored chair and fixture transforms only; exclude actors, services, dynamic props and separate tower shell",
 		"desks":_desks,"raceways":_raceways,"ceiling_schedule_count":Ceiling.schedule().size()}
 
@@ -348,6 +353,12 @@ func _plant(at: Vector3,size: float) -> void:
 	for i in range(7):
 		var angle:=i*TAU/7.0
 		_part("leaf" if i%2==0 else "green",at+Vector3(sin(angle)*size*.29,size*(1.0+i%3*.13),cos(angle)*size*.29),Vector3(size*.28,size*.85,size*.15),angle,"leaf",.60)
+
+func _meeting_glazing() -> void:
+	for row in MeetingGlazing.schedule(level):
+		_part(row["material"],row["at"],row["size"])
+	for row in MeetingGlazing.collision_schedule(level):
+		_solid(row["at"],row["size"])
 
 func _shared_area(accent: String) -> void:
 	# Leave the lift landing and central cross-aisle empty.

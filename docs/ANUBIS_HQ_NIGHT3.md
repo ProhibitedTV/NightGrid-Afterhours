@@ -41,3 +41,7 @@ Four authored employee floors (public 2–5) share a metric 600 × 1200 mm suspe
     Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/lighting/export_synaxis_workfloor_survey.gd -- Z:/NightGrid-Afterhours/Models/workfloor-survey-unique.json
 
 Use a new external JSON path. The output is a measured source-layout survey, not a baked scene. Build the isolated static receiver recipe from that exact source before dispatching upper-floor bakes.
+
+## Collaboration suite fitout
+
+Employee floors internal 2–4 (public levels 3–5) use a new east-side glazed collaboration enclosure around the existing table and chairs. The engineering robotics room, western staff route, lift and all desk anchors remain unchanged. The open doorway is 1.50 m clear × 2.35 m high; glass carries collision and manifestation bands, with opaque metal frames using the existing floor batch. It is a physically open portal, not an animated door. Existing rear and exterior walls close the suite. The static survey includes opaque frame/threshold transforms but excludes transparent pane and band batches. Do not bake transparent surfaces as opaque receivers. Native visual/collision review and real-floor static bake staging are still required.
