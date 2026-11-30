@@ -5,6 +5,14 @@ const PLAN_FILE = "campus_layout.json"
 const RECOVERED_REVISION = "467c34ace01cfac0020f968dbd3753d7c872eb87"
 const Materials = preload("res://scripts/material_library.gd")
 const WALKS = [Rect2(8.5,-11.0,22.45,2.5), Rect2(28.5,-8.5,2.45,31.5), Rect2(8.5,23.0,22.45,2.44)]
+# Rigid half-turn from the existing authored room, not resized furniture.
+# Old rear finish backs onto the new north partition; old west casework
+# backs onto the east facade. Leave the west doorway and approach open.
+const BREAKROOM_ART_ORIGIN = Vector3(20.015,0,27.45)
+const BREAKROOM_BOUNDS = Rect2(17.08,17.58,11.34,5.34)
+static func breakroom_point(old: Vector3) -> Vector3:
+	return BREAKROOM_ART_ORIGIN+Vector3(-old.x,old.y,-old.z)
+
 const PARTS = ["Walls","CampusFloor","CampusCeiling","CampusWalls"]
 
 static func prepare(directory: String) -> PackedScene:
