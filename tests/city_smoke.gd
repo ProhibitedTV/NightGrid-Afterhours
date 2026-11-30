@@ -149,6 +149,22 @@ func _check() -> void:
 		push_error("Synaxis campus survey drift: "+str(survey))
 		quit(1)
 		return
+	var parking := office.get_node("FounderParking")
+	var paving := parking.get_node("ParkingSurface") as MeshInstance3D
+	var rear := paving.position.z+(paving.mesh as BoxMesh).size.z*.5
+	for child in parking.get_children():
+		if child is not MeshInstance3D:
+			continue
+		var mesh := child as MeshInstance3D
+		if not mesh.mesh is BoxMesh:
+			continue
+		var id := str(mesh.name)
+		if not id.begins_with("EmployeeLine") and not id.begins_with("EmployeeStop"):
+			continue
+		if mesh.position.z+(mesh.mesh as BoxMesh).size.z*.5>rear+.001:
+			push_error("Parking marking or stop extends beyond curb-aligned surface")
+			quit(1)
+			return
 	print("SYNAXIS_CAMPUS_SURVEY: ",survey)
 	print("CITY_SMOKE PASS: ", stats)
 	quit(0)
@@ -167,4 +183,4 @@ func _check_campus_survey(s: Dictionary) -> bool:
 		and float(s["parking_overlap_m2"])>140.0
 		and float(s["alley_overlap_m2"])>90.0
 		and is_zero_approx(float(s["forecourt_overlap_m2"]))
-		and absf(float(s["parking_over_curb_m"])-.36)<.01)
+		and float(s["parking_over_curb_m"])<.001)
