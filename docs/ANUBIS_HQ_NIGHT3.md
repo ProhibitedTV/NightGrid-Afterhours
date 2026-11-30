@@ -29,3 +29,11 @@ python tools/asset_refinement/audit_hq_night3.py
 ```
 
 The audit validates dependency order and real tracked source paths and reports planned work, not an executable production queue. Before tonight, replace pending jobs with reviewed executable recipes, test them under CI/import checks, and approve the exact final dispatch manifest. No assumed overnight completion time.
+
+## Employee-floor architecture and exact source survey
+
+Four authored employee floors (public 2–5) share a metric 600 × 1200 mm suspended-ceiling schedule: 432 module bays including twenty recessed panels, cross tees, main rails and symmetric perimeter infill. Existing static material batches and three occupied-floor direct lamps are retained; no new per-frame scripts or collision. The visible ceiling geometry is an authored design candidate, not certified building compliance. Native visual/performance review required. The source survey tool captures the actual primitive transforms, chair poses and fitted fixture poses before MultiMesh upload, not dummy-renderer readback. It excludes dynamic display groups and does not claim all static assets; architecture attached outside batches, services, actors, robotics and the structural shell still need explicit receiver classification. Run in an existing imported checkout only when Anubis is available:
+
+    Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/lighting/export_synaxis_workfloor_survey.gd -- Z:/NightGrid-Afterhours/Models/workfloor-survey-unique.json
+
+Use a new external JSON path. The output is a measured source-layout survey, not a baked scene. Build the isolated static receiver recipe from that exact source before dispatching upper-floor bakes.

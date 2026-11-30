@@ -1084,6 +1084,23 @@ func _verify() -> void:
 			_fail("Upper office monitor bank incomplete")
 			return
 	var workfloor_script = preload("res://scripts/synaxis_workfloor.gd")
+	var ceiling_script=preload("res://scripts/synaxis_workfloor_ceiling.gd")
+	var ceiling_rows: Array=ceiling_script.schedule()
+	var panels:=0
+	var tiles:=0
+	for piece: Dictionary in ceiling_rows:
+		var at: Vector3=piece["at"]
+		var dims: Vector3=piece["size"]
+		if minf(dims.x,minf(dims.y,dims.z))<=0.0 or at.y-dims.y*.5<3.25 or at.y+dims.y*.5>3.35 or absf(at.x)+dims.x*.5>8.276 or absf(at.z)+dims.z*.5>9.826:
+			_fail("Suspended ceiling remains inside the actual structural bay")
+			return
+		if piece["kind"]=="diffuser":
+			panels+=1
+		elif piece["kind"]=="tile":
+			tiles+=1
+	if panels!=20 or tiles!=412:
+		_fail("Each authored workfloor needs twenty modular recessed panels and 412 acoustic tiles")
+		return
 	for deck in office.get("_workfloors"):
 		var row_count := 0
 		for child in deck.get_children():

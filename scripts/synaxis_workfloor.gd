@@ -2,6 +2,10 @@ extends Node3D
 const BakedFixtures = preload("res://scripts/anubis_office_fixtures.gd")
 var _baked_fixtures: Node3D
 const InteriorFinish = preload("res://scripts/synaxis_architecture.gd")
+const Ceiling = preload("res://scripts/synaxis_workfloor_ceiling.gd")
+# Offline survey mode only; never enabled by the gameplay builder.
+var survey_static_datums := false
+var static_survey: Dictionary = {}
 ## Four authored workfloor layouts, using static material/primitive batches.
 ## Real desk and partition collision; no per-desk process or lights.
 const Rage=preload("res://scripts/synaxis_keyboard_rage.gd")
@@ -88,6 +92,9 @@ func _ready() -> void:
 	_shared_area(accent)
 	_architecture(accent)
 	_noticeboard(accent)
+	if survey_static_datums:
+		static_survey=_survey_datums()
+		return
 	_flush()
 	_baked_fixtures.call("finish")
 	_office_ambience=GeneratedAudio.emitter(self,"office_air",Vector3(0,1,-1),-22.0,18.0,true)
@@ -189,6 +196,43 @@ func _solid(at: Vector3,size: Vector3) -> void:
 	body.add_child(collider)
 	add_child(body)
 	_colliders+=1
+
+## The same authored transforms that normally feed MultiMesh, captured
+## before GPU upload. Headless dummy rendering cannot reliably read back
+## MultiMesh transforms. This is a survey, not yet a receiver scene.
+func _survey_datums() -> Dictionary:
+	var groups := {}
+	var excluded: Array[String] = []
+	for key in _groups:
+		# Dynamic/interactive display faces never become static emitters.
+		if str(key).begins_with("desktop") or str(key).begins_with("ui|"):
+			excluded.append(str(key))
+			continue
+		var poses: Array = []
+		for pose: Transform3D in _groups[key]:
+			poses.append(_survey_pose(pose))
+		groups[key]=poses
+	var chairs: Array = []
+	for pose in _chair_poses:
+		chairs.append(_survey_pose(pose))
+	var fixtures: Dictionary = _baked_fixtures.get("_poses")
+	var fixture_poses := {}
+	for id in fixtures:
+		var poses: Array = []
+		for pose: Transform3D in fixtures[id]:
+			poses.append(_survey_pose(pose))
+		fixture_poses[id]=poses
+	return {"level":level,"public_floor":level+1,"department":DEPARTMENTS[level-1],
+		"floor_elevation_m":level*FLOOR_HEIGHT,"groups":groups,"chair_poses":chairs,
+		"fitted_fixture_poses":fixture_poses,"excluded_display_groups":excluded,
+		"scope":"primitive batches, authored chair and fixture transforms only; exclude actors, services, dynamic props and separate tower shell",
+		"desks":_desks,"raceways":_raceways,"ceiling_schedule_count":Ceiling.schedule().size()}
+
+static func _survey_pose(pose: Transform3D) -> Array:
+	return [pose.basis.x.x,pose.basis.x.y,pose.basis.x.z,
+		pose.basis.y.x,pose.basis.y.y,pose.basis.y.z,
+		pose.basis.z.x,pose.basis.z.y,pose.basis.z.z,
+		pose.origin.x,pose.origin.y,pose.origin.z]
 
 func _flush() -> void:
 	var box:=BoxMesh.new()
@@ -403,10 +447,8 @@ func _architecture(accent: String) -> void:
 	InteriorFinish.nameplate(self,"DepartmentEntry",DEPARTMENTS[level-1]+" / LEVEL "+str(level+1),Vector3(0,2.73,-9.755),0.0,Vector2(3.5,.36))
 	InteriorFinish.strip(self,"DepartmentAcousticWall",Vector3(4.90,0,9.875),PI,5.8,InteriorFinish.FABRIC)
 	InteriorFinish.nameplate(self,"DepartmentIdentity","SYNAXIS / "+DEPARTMENTS[level-1],Vector3(4.90,2.93,9.81),PI,Vector2(3.5,.32))
-	for x in [-6,-3,0,3,6]:
-		for z in [-7.5,-2.5,2.5,7.5]:
-			_part("white",Vector3(x,3.31,z),Vector3(2.85,.045,4.85))
-			_part("light",Vector3(x,3.27,z),Vector3(1.25,.04,.18))
+	for row in Ceiling.schedule():
+		_part(row["material"],row["at"],row["size"])
 	for z in [-5.0,1.0,7.0]:
 		var lamp:=OmniLight3D.new()
 		lamp.position=Vector3(0,2.95,z)
