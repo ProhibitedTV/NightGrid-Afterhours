@@ -58,6 +58,25 @@ func _verify() -> void:
 		if actor.get_node_or_null("ImportedStaffVisual") != rig or not rig.is_visible_in_tree():
 			_fail("Returning floor lost rig: "+id)
 			return
+	# Verify the actual imported guard and reader state respond together
+	# to the cinematic insert, with a single preallocated positional cue.
+	office.call("_select_floor",0)
+	var guard := actors["security"] as Node3D
+	var reader: StandardMaterial3D = office.get("_badge_reader_material")
+	var cue: AudioStreamPlayer3D = office.get("_gate_audio")
+	if reader == null or cue == null or reader.albedo_color != Office.BADGE_LOCKED or not office.get_node("SecurityGate").visible:
+		_fail("Lobby readers and committed door sound must be present in the locked state")
+		return
+	office.call("_set_gate_open",true)
+	office.call("_update_arrival_security",true,office.to_global(Vector3(0,1.15,-8.0)))
+	if reader.albedo_color != Office.BADGE_GRANTED or reader.emission != Office.BADGE_GRANTED or office.get_node("SecurityGate").visible or not guard.call("get_staff_state")["attention"] or not cue.playing:
+		_fail("Granted access must change the physical reader and imported guard attention")
+		return
+	office.call("_set_gate_open",false)
+	office.call("_update_arrival_security",false,Vector3.ZERO)
+	if reader.albedo_color != Office.BADGE_LOCKED or reader.emission != Office.BADGE_LOCKED or not office.get_node("SecurityGate").visible or guard.call("get_staff_state")["attention"] or cue.playing:
+		_fail("Ingress cleanup must restore locked readers, guard and sound")
+		return
 	# Keep fallback badge validation explicit; seated named fixtures must
 	# decline standing-only rigs and construct their original printed badges.
 	var badge_textures: Array[Texture2D] = []
