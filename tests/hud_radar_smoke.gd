@@ -41,6 +41,18 @@ func _verify() -> void:
 		office_radar.set_office_heading(invalid)
 		if not check(office_radar.get("_office_heading")==Vector2.UP,"office radar rejects invalid headings"):
 			return
+	# Physical gate and staff exit state must match radar geometry; the
+	# two permanent flanks remain even when the center gate opens.
+	var locked := Radar.ground_access_edges(false,false)
+	var granted := Radar.ground_access_edges(true,true)
+	if not check(locked.size()==4 and granted.size()==2 and locked.slice(0,2)==granted and locked[2]==[Vector2(-1.3,-7.65),Vector2(1.3,-7.65)] and locked[3]==[Vector2(-8.5,3.5),Vector2(-8.5,5.5)],"gate and staff exit openings"):
+		return
+	office_radar.set_office_state(Vector2(4.5,2.95),Vector2(4.5,2.95),0,false,true,true)
+	if not check(office_radar.get("_office_target_reachable") and not office_radar.get("_office_gate_open") and office_radar.get("_office_staff_exit_open"),"reachable desk objective and actual access state"):
+		return
+	office_radar.set_office_state(Vector2(4.5,2.95),Vector2(.9,5),0,true,true,false)
+	if not check(not office_radar.get("_office_target_reachable") and office_radar.get("_office_gate_open"),"next floor objective remains a destination marker"):
+		return
 	office_radar.free()
 	var world: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(world)

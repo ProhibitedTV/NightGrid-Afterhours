@@ -1,0 +1,5 @@
+# Employee workstations: consistent metric scale
+
+The four occupied employee floors each contain 28 workstations. Preserve the existing 1.72 × .78 m desk footprint and aisle arrangement; lower the original .8475 m desktop to .76 m with a .036 m top, resize supports and pedestal, and offset the monitor, keyboard, equipment tray, wiring and tabletop clutter by the same .0875 m delta. Chairs and staff anchors remain on the original floor datum. Four existing continuous collision rows per floor use the same height constant. Upper-floor meeting tables, printer cabinets, and laboratory fixtures are separate use cases, not globally scaled.
+
+This pass retains 112 desks, existing imported chair/raceway assets, material batches, and story interactions. Native actor hand contact and posture remain acceptance gates, especially Cal Mercer and department staff; do not claim verified poses from static geometry. Inspect physical cable-tray clearance, screen support contact, any separately attached story props, and desk approach camera framing. The existing 1.9 m player capsule is not a human mesh-height measurement.

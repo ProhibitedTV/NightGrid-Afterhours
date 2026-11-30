@@ -15,6 +15,10 @@ const GeneratedAudio=preload("res://scripts/synaxis_generated_audio.gd")
 const LiftFrontage=preload("res://scripts/synaxis_lift_frontage.gd")
 const FLOOR_COUNT=4
 const FLOOR_HEIGHT=3.65
+const STATION_HEIGHT=.76
+const STATION_TOP_THICKNESS=.036
+const OLD_STATION_TOP=.8475
+const STATION_DROP=OLD_STATION_TOP-STATION_HEIGHT
 const LIFT=Vector2(0,5.0)
 const DEPARTMENTS=["AI & ROBOTICS ENGINEERING","PRODUCT & DESIGN","QUALITY & VALIDATION","BUSINESS OPERATIONS"]
 const COLORS={
@@ -68,7 +72,7 @@ func _ready() -> void:
 		for col in range(7):
 			_station(Vector3(-6.0+col*2.0,0,z),face,row,col,accent)
 		# Continuous desk-row collision; open aisle at both ends of each bench.
-		_solid(Vector3(0,.43,z),Vector3(13.65,.86,.78))
+		_solid(Vector3(0,STATION_HEIGHT*.5,z),Vector3(13.65,STATION_HEIGHT,.78))
 	for pair in [0,2]:
 		var mid: float=(float(ROWS[pair])+float(ROWS[pair+1]))*.5
 		# Cubicles on floors 1/3, low shared bench dividers on 2/4.
@@ -221,60 +225,61 @@ func _flush() -> void:
 
 func _station(at: Vector3,face: float,row: int,col: int,accent: String) -> void:
 	_desks+=1
-	_part("oak",at+Vector3(0,.82,0),Vector3(1.72,.055,.78))
-	_part("oak_edge",at+Vector3(0,.81,face*.39),Vector3(1.72,.055,.018))
+	var desktop_at := at-Vector3.UP*STATION_DROP
+	_part("oak",at+Vector3(0,STATION_HEIGHT-STATION_TOP_THICKNESS*.5,0),Vector3(1.72,STATION_TOP_THICKNESS,.78))
+	_part("oak_edge",at+Vector3(0,STATION_HEIGHT-STATION_TOP_THICKNESS*.5,face*.39),Vector3(1.72,STATION_TOP_THICKNESS,.018))
 	# Under-desk power raceway inside the existing desk collision envelope.
 	_raceways+=1
 	var tray_id: String = "tray-a" if (row+col+level)%2==0 else "tray-b"
-	if not _baked_fixtures.call("add_fixture",tray_id,Vector3(1.05,.085,.11),at+Vector3(-.18,.685,-face*.26)):
-		_part("steel",at+Vector3(-.18,.73,-face*.26),Vector3(1.05,.07,.11))
-		_part("black",at+Vector3(-.18,.695,-face*.26),Vector3(.88,.02,.07))
+	if not _baked_fixtures.call("add_fixture",tray_id,Vector3(1.05,.085,.11),desktop_at+Vector3(-.18,.685,-face*.26)):
+		_part("steel",desktop_at+Vector3(-.18,.73,-face*.26),Vector3(1.05,.07,.11))
+		_part("black",desktop_at+Vector3(-.18,.695,-face*.26),Vector3(.88,.02,.07))
 	else:
 		_parts += 1
 	if (row+col+level)%3==0:
-		_part("black",at+Vector3(-.66,.53,-face*.24),Vector3(.022,.29,.025))
+		_part("black",desktop_at+Vector3(-.66,.53,-face*.24),Vector3(.022,.29,.025))
 	for side in [-1.0,1.0]:
-		_part("steel",at+Vector3(side*.78,.40,0),Vector3(.055,.80,.64))
-	_part("white",at+Vector3(.61,.39,0),Vector3(.36,.72,.62))
-	for y in [.24,.47,.66]:
+		_part("steel",at+Vector3(side*.78,(STATION_HEIGHT-STATION_TOP_THICKNESS)*.5,0),Vector3(.055,STATION_HEIGHT-STATION_TOP_THICKNESS,.64))
+	_part("white",at+Vector3(.61,.34,0),Vector3(.36,.68,.62))
+	for y in [.22,.43,.61]:
 		_part("steel",at+Vector3(.61,y,face*.32),Vector3(.16,.018,.027))
-	var screen_at:=at+Vector3(-.22,1.12,-face*.19)
+	var screen_at:=desktop_at+Vector3(-.22,1.12,-face*.19)
 	if not (level==2 and row==3 and col==5):
 		_monitor(screen_at,face)
 		if (row+col+level)%3==0:
 			_monitor(screen_at+Vector3(.61,0,0),face)
-		_part("black",at+Vector3(-.22,.861,face*.19),Vector3(.45,.025,.15))
-		_part("steel",at+Vector3(-.22,.876,face*.19),Vector3(.41,.008,.12))
-	_part("black",at+Vector3(.12,.87,face*.19),Vector3(.07,.041,.11))
+		_part("black",desktop_at+Vector3(-.22,.861,face*.19),Vector3(.45,.025,.15))
+		_part("steel",desktop_at+Vector3(-.22,.876,face*.19),Vector3(.41,.008,.12))
+	_part("black",desktop_at+Vector3(.12,.87,face*.19),Vector3(.07,.041,.11))
 	if not (level==4 and row==3 and col==1):
-		_part("paper",at+Vector3(-.66,.86,face*.15),Vector3(.22,.022,.29))
+		_part("paper",desktop_at+Vector3(-.66,.86,face*.15),Vector3(.22,.022,.29))
 	if (row+col)%2==0:
-		_part("white",at+Vector3(.55,.91,face*.14),Vector3(.085,.13,.085),0.0,"cyl")
+		_part("white",desktop_at+Vector3(.55,.91,face*.14),Vector3(.085,.13,.085),0.0,"cyl")
 	if (row*7+col+level)%5==0:
-		_plant(at+Vector3(-.71,.85,-face*.23),.18)
+		_plant(desktop_at+Vector3(-.71,.85,-face*.23),.18)
 	_chair(at+Vector3(0,0,face*.85),-face)
 	# Varied desk clutter, kept within the existing desktop.
 	var variant: int=(level*7+row*11+col*3)%6
 	if variant==0:
-		_part("black",at+Vector3(.42,.89,-face*.22),Vector3(.14,.09,.20))
-		_part("steel",at+Vector3(.42,.94,-face*.22),Vector3(.12,.012,.17))
+		_part("black",desktop_at+Vector3(.42,.89,-face*.22),Vector3(.14,.09,.20))
+		_part("steel",desktop_at+Vector3(.42,.94,-face*.22),Vector3(.12,.012,.17))
 	elif variant==1:
 		for book in range(3):
-			_part(accent if book==1 else "paper",at+Vector3(-.64,.87+book*.026,-face*.18),Vector3(.21,.023,.22))
+			_part(accent if book==1 else "paper",desktop_at+Vector3(-.64,.87+book*.026,-face*.18),Vector3(.21,.023,.22))
 	elif variant==2:
-		_part(accent,at+Vector3(.53,.96,-face*.22),Vector3(.10,.22,.10),0.0,"cyl")
-		_part("black",at+Vector3(.53,1.075,-face*.22),Vector3(.105,.02,.105),0.0,"cyl")
+		_part(accent,desktop_at+Vector3(.53,.96,-face*.22),Vector3(.10,.22,.10),0.0,"cyl")
+		_part("black",desktop_at+Vector3(.53,1.075,-face*.22),Vector3(.105,.02,.105),0.0,"cyl")
 	elif variant==3:
-		_part("white",at+Vector3(.42,.875,face*.20),Vector3(.16,.045,.09))
-		_part("black",at+Vector3(.42,.90,face*.20),Vector3(.13,.009,.065))
+		_part("white",desktop_at+Vector3(.42,.875,face*.20),Vector3(.16,.045,.09))
+		_part("black",desktop_at+Vector3(.42,.90,face*.20),Vector3(.13,.009,.065))
 	elif variant==4:
-		_part("black",at+Vector3(-.68,.94,-face*.18),Vector3(.09,.16,.09),0.0,"cyl")
+		_part("black",desktop_at+Vector3(-.68,.94,-face*.18),Vector3(.09,.16,.09),0.0,"cyl")
 		for pen in range(3):
-			_part("steel",at+Vector3(-.70+pen*.022,1.045,-face*.18),Vector3(.009,.13,.009))
+			_part("steel",desktop_at+Vector3(-.70+pen*.022,1.045,-face*.18),Vector3(.009,.13,.009))
 	# Small personal items make desk banks less uniform.
 	if (row+col)%4==0:
-		_part(accent,at+Vector3(.40,.91,-face*.21),Vector3(.15,.13,.045))
-		_part("paper",at+Vector3(.40,.92,-face*.185),Vector3(.11,.08,.005))
+		_part(accent,desktop_at+Vector3(.40,.91,-face*.21),Vector3(.15,.13,.045))
+		_part("paper",desktop_at+Vector3(.40,.92,-face*.185),Vector3(.11,.08,.005))
 
 func _monitor(at: Vector3,face: float) -> void:
 	_part("black",at,Vector3(.56,.34,.042))

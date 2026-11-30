@@ -11,8 +11,13 @@ const PALETTE = {
 	"glass_dark": Color("304656"), "glass_lit": Color("6a797e"), "rubber": Color("343a3d"),
 	"food": Color("d9a951")
 }
+# Front door at z=-10; shell and authored arrival route are the datum.
+const ENTRY_CANOPY_CENTER = Vector3(0,3.44,-10.98)
+const ENTRY_CANOPY_SIZE = Vector3(5.8,.28,1.94)
+const ENTRY_CLEAR_HALF_WIDTH = 1.30
 const ChairAsset=preload("res://scripts/synaxis_chair_asset.gd")
 const Desktop=preload("res://scripts/synaxis_desktop_material.gd")
+const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 var _chair_poses:Array[Transform3D]=[]
 var _groups: Dictionary = {}
 var _materials: Dictionary = {}
@@ -21,9 +26,31 @@ var _part_count := 0
 func _ready() -> void:
 	_architecture()
 	_facade()
+	_entrance()
 	_workplaces()
 	_lobby()
 	_flush()
+	_install_canopy()
+
+func _install_canopy() -> void:
+	# One dedicated dimensioned mesh makes the physical surface datum
+	# renderer-independent (headless dummy rendering may not round-trip
+	# MultiMesh instance transforms). No other entry detail casts shadows.
+	var mesh := BoxMesh.new()
+	mesh.size = ENTRY_CANOPY_SIZE
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = mesh
+	batch.instance_count = 1
+	batch.set_instance_transform(0,Transform3D.IDENTITY)
+	var view := MultiMeshInstance3D.new()
+	view.name = "EntryCanopy"
+	view.position = ENTRY_CANOPY_CENTER
+	view.multimesh = batch
+	view.material_override = _material("steel")
+	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	add_child(view)
+	_part_count += 1
 
 func get_detail_stats() -> Dictionary:
 	return {"parts": _part_count, "batches": get_child_count()}
@@ -81,7 +108,7 @@ func _flush() -> void:
 		node.name = id
 		node.multimesh = mm
 		var key: String = str(id).get_slice("_",1)
-		if str(id).begins_with("tower_glass_") and str(id).get_slice_count("_") == 4:
+		if (str(id).begins_with("tower_glass_") or str(id).begins_with("entry_glass_")) and str(id).get_slice_count("_") == 4:
 			key += "_"+str(id).get_slice("_",2)
 		node.material_override = _material(key)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -149,6 +176,35 @@ func _facade() -> void:
 		for bay in range(9):
 			_part("tower","trim",Vector3(side*8.63,26.45,-10+bay*2.5),Vector3(.12,41.9,.065))
 
+func _entrance() -> void:
+	# Ground-floor curtain-wall base: opaque reflective spandrel finish
+	# against the existing baked walls, never pretend these are see-through
+	# rooms. All vertical finish is mounted outside the wall face.
+	for side in [-1.0,1.0]:
+		for bay in range(3):
+			var x: float = side*(2.48+bay*2.27)
+			_part("entry","glass_dark",Vector3(x,1.74,-10.153),Vector3(2.17,2.44,.045))
+			_part("entry","stone",Vector3(x,.27,-10.17),Vector3(2.17,.48,.10))
+			_part("entry","steel",Vector3(x,3.12,-10.18),Vector3(2.17,.24,.13))
+		for x in [1.34,3.61,5.88,8.15]:
+			_part("entry","trim",Vector3(side*x,1.70,-10.18),Vector3(.075,3.32,.11))
+		# Load-bearing-looking portal cheeks sit against the existing front
+		# wall, wholly beyond the clear employee doorway.
+		_part("entry","steel",Vector3(side*1.62,1.70,-10.29),Vector3(.54,3.40,.34))
+		_part("entry","trim",Vector3(side*1.37,1.43,-10.47),Vector3(.045,2.78,.055))
+		_part("entry","black",Vector3(side*1.52,.055,-10.49),Vector3(.27,.11,.39))
+	# Continuous plinth cap and head tie the portal into the facade.
+	_part("entry","trim",Vector3(0,3.44,-11.96),Vector3(5.8,.16,.035))
+	_part("entry","black",Vector3(0,3.286,-10.98),Vector3(5.56,.024,1.72))
+	for x in [-1.88,1.88]:
+		_part("entry","signal",Vector3(x,3.266,-10.98),Vector3(.92,.018,.052))
+	# Door tracks and threshold read as an open, sheltered portal. No
+	# raised step or props within the employee lane or camera path.
+	_part("entry","trim",Vector3(0,2.79,-10.32),Vector3(2.60,.045,.08))
+	_part("entry","rubber",Vector3(0,.008,-9.55),Vector3(2.38,.012,.72))
+	for x in [-1.22,1.22]:
+		_part("entry","trim",Vector3(x,.013,-9.55),Vector3(.035,.012,.72))
+
 func _desk(at: Vector3,width: float,depth: float,finish: String,executive: bool=false) -> void:
 	_part("furniture",finish,at+Vector3(0,1.025,0),Vector3(width,.11,depth))
 	_part("furniture","trim",at+Vector3(0,1.05,depth*.5+.008),Vector3(width,.035,.025))
@@ -164,6 +220,23 @@ func _desk(at: Vector3,width: float,depth: float,finish: String,executive: bool=
 		_part("furniture","trim",Vector3(drawer.x,y+.10,at.z+depth*.5-.045),Vector3(.16,.026,.04))
 	if executive:
 		_part("furniture","walnut",at+Vector3(0,.57,depth*.40),Vector3(width-.20,.80,.09))
+
+func _seated_desk(at:Vector3,dimensions:Vector3) -> void:
+	# Thin commercial laminate worktop, open knee space and a narrow
+	# storage pedestal. Keep screen/keyboard dimensions independent.
+	var w:=dimensions.x
+	var h:=dimensions.y
+	var d:=dimensions.z
+	_part("furniture","laminate",at+Vector3(0,h-.018,0),Vector3(w,.036,d))
+	_part("furniture","trim",at+Vector3(0,h-.018,d*.5),Vector3(w,.026,.012))
+	for side in [-1.0,1.0]:
+		_part("furniture","steel",at+Vector3(side*(w*.5-.065),(h-.036)*.5,0),Vector3(.05,h-.036,d-.10))
+		_part("furniture","rubber",at+Vector3(side*(w*.5-.065),.018,0),Vector3(.08,.036,d-.08))
+	_part("furniture","steel",at+Vector3(0,h-.12,-d*.32),Vector3(w-.13,.08,.045))
+	var x:=w*.5-.24
+	_part("furniture","laminate",at+Vector3(x,.31,0),Vector3(.32,.62,d-.17))
+	for y in [.17,.37,.56]:
+		_part("furniture","trim",at+Vector3(x,y,d*.5-.076),Vector3(.12,.018,.025))
 
 func _monitor(at: Vector3,face: float,key: String) -> void:
 	_part("furniture","black",at,Vector3(.71,.43,.065))
@@ -193,20 +266,23 @@ func _paperwork(at: Vector3,yaw: float) -> void:
 	_part("furniture","blue",at+Vector3(.09,.029,0),Vector3(.13,.008,.012),yaw)
 
 func _workplaces() -> void:
-	_desk(Vector3(4.5,0,1.7),2.25,.85,"laminate")
-	_monitor(Vector3(4.85,1.39,1.62),1.0,"blue")
-	_keyboard(Vector3(4.85,1.10,1.96))
-	_chair(Vector3(4.5,0,2.65),-1.0)
-	_desk(Vector3(-5,0,2.55),2.6,.85,"laminate")
+	var desk04_drop := GroundLayout.desktop_offset(GroundLayout.DESK_04)
+	var records_drop := GroundLayout.desktop_offset(GroundLayout.RECORDS_DESK)
+	_seated_desk(GroundLayout.DESK_04_CENTER,GroundLayout.DESK_04)
+	_monitor(Vector3(4.55,1.39+desk04_drop,1.60),1.0,"blue")
+	_keyboard(Vector3(4.55,1.10+desk04_drop,1.88))
+	_chair_poses.append(ChairAsset.pose(Vector3(4.5,0,2.55),-1.0,1.0))
+	_part_count+=1
+	_seated_desk(GroundLayout.RECORDS_CENTER,GroundLayout.RECORDS_DESK)
 	_desk(Vector3(5,0,-5.4),3.8,1.0,"walnut",true)
 	_desk(Vector3(-5,0,-5.4),2.7,1.0,"laminate")
 	_desk(Vector3(5,0,6.5),3.0,.9,"laminate")
-	_monitor(Vector3(-5.55,1.39,2.49),1.0,"signal")
-	_monitor(Vector3(-4.77,1.39,2.49),1.0,"amber")
+	_monitor(Vector3(-5.40,1.39+records_drop,2.40),1.0,"signal")
+	_monitor(Vector3(-4.65,1.39+records_drop,2.40),1.0,"amber")
 	_monitor(Vector3(5.85,1.39,-5.46),-1.0,"signal")
 	_monitor(Vector3(-5.55,1.39,-5.46),-1.0,"blue")
 	_monitor(Vector3(4.35,1.39,6.5),1.0,"signal")
-	_keyboard(Vector3(-5.08,1.10,2.81))
+	_keyboard(Vector3(-5.08,1.10+records_drop,2.78))
 	_keyboard(Vector3(5.8,1.10,-5.72))
 	_keyboard(Vector3(-5.55,1.10,-5.72))
 	_keyboard(Vector3(4.4,1.10,6.76))
@@ -225,8 +301,9 @@ func _lobby() -> void:
 		_part("gate","black",Vector3(side*.65,1.65,-7.835),Vector3(.90,.72,.025))
 		_part("gate","glass",Vector3(side*.65,1.65,-7.854),Vector3(.84,.66,.015))
 		_part("interior","trim",Vector3(side*1.55,1.10,-8.1),Vector3(.26,.045,.28))
-		_part("interior","red",Vector3(side*1.55,1.197,-8.1),Vector3(.11,.012,.13))
-	_part("interior","red",Vector3(0,2.92,-7.80),Vector3(.37,.04,.035))
+		# The badge reader itself owns the access indicator; do not cover
+		# its dynamic face with a permanently red decorative overlay.
+	_part("interior","trim",Vector3(0,2.92,-7.80),Vector3(.37,.04,.035))
 	# Public entry threshold and tactile mat edge: flat and non-obstructive.
 	_part("interior","trim",Vector3(0,.008,-9.96),Vector3(2.54,.012,.22))
 	# Flush CCTV mounting plate and cylindrical lens, no surveillance simulation.

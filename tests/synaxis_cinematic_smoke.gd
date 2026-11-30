@@ -45,6 +45,23 @@ func _test() -> void:
 	office.position = Office.ORIGIN
 	root.add_child(office)
 	office.begin_prologue()
+	# Public-side visitor program is spatially distinct from offboarding.
+	var counter := office.get_node_or_null("PublicSecurityCounterCollision") as StaticBody3D
+	var bench := office.get_node_or_null("PublicVisitorBenchCollision") as StaticBody3D
+	if counter==null or bench==null:
+		_fail("Public reception and waiting furniture must be collision-backed")
+		return
+	for fixture in [counter,bench]:
+		var box := fixture.get_child(0) as CollisionShape3D
+		var dimensions := (box.shape as BoxShape3D).size
+		if absf(fixture.position.x)-dimensions.x*.5 < 1.3 or fixture.position.z-dimensions.z*.5 < -10.0 or fixture.position.z+dimensions.z*.5 > -7.65:
+			_fail("Public furniture must stay out of employee lane and within vestibule")
+			return
+	for id in ["PublicSecuritySign","PublicVisitorDirectory","PublicVisitorWaiting","PublicEmployeeDirectory","PublicFloorDirectory","SecureCirculationDirectory"]:
+		var sign := office.get_node_or_null(id) as Node3D
+		if sign==null or sign.get_node_or_null("Inscription")==null:
+			_fail("Missing physically mounted directory: "+id)
+			return
 	office.call("_select_floor",Exec.FLOOR)
 	if not Exec.blocks_staff_sight(Vector2(4,-1.5),Vector2(4,.5)) or Exec.blocks_staff_sight(Vector2(0,-1.5),Vector2(0,.5)):
 		_fail("Executive wall blocks attention while doorway stays open")

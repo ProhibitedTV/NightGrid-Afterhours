@@ -6,6 +6,7 @@ const FLOOR=-1
 const TITLE="B1 / INFORMATION TECHNOLOGY & INFRASTRUCTURE"
 const GOAL=Vector3(-5,1.15,4)
 const DESK=Vector3(-5,0,2.55)
+const GroundDimensions=preload("res://scripts/synaxis_ground_layout.gd")
 const RACK_X=[-6.6,-2.8,2.8,6.6]
 const RACK_Z=[-7.7,-6.3,-4.9,-3.5,-2.1]
 var _racks:=0
@@ -43,14 +44,16 @@ func _ready() -> void:
 		_part("rust",Vector3(x,.017,-3.5),Vector3(.07,.009,10.8))
 	_part("rust",Vector3(0,.017,1.2),Vector3(15.5,.009,.07))
 	# Service desk and the physical folder drop-off.
-	_part("oak",DESK+Vector3(0,1.025,0),Vector3(2.6,.11,.85))
-	_part("steel",DESK+Vector3(-1.18,.49,0),Vector3(.08,.98,.72))
-	_part("steel",DESK+Vector3(1.18,.49,0),Vector3(.08,.98,.72))
-	_solid(DESK+Vector3(0,.54,0),Vector3(2.6,1.08,.85))
-	_monitor(DESK+Vector3(-.48,1.36,0),1.0)
-	_monitor(DESK+Vector3(.20,1.36,0),1.0)
-	_part("black",DESK+Vector3(-.1,1.10,.26),Vector3(.43,.025,.15))
-	_chair(DESK+Vector3(0,0,1.06),-1.0)
+	var dimensions := GroundDimensions.IT_DESK
+	var drop := GroundDimensions.desktop_offset(dimensions)
+	_part("oak",DESK+Vector3(0,dimensions.y-.018,0),Vector3(dimensions.x,.036,dimensions.z))
+	for side in [-1.0,1.0]:
+		_part("steel",DESK+Vector3(side*.82,(dimensions.y-.036)*.5,0),Vector3(.05,dimensions.y-.036,.70))
+	_solid(DESK+Vector3.UP*dimensions.y*.5,dimensions)
+	_monitor(DESK+Vector3(-.40,1.36+drop,-.08),1.0)
+	_monitor(DESK+Vector3(.24,1.36+drop,-.08),1.0)
+	_part("black",DESK+Vector3(-.1,1.10+drop,.22),Vector3(.43,.025,.15))
+	_chair(DESK+Vector3(0,0,.90),-1.0)
 	# Workbench, antistatic mat, stacked equipment boxes.
 	_part("steel",Vector3(5,.89,2.7),Vector3(2.8,.13,.9))
 	_solid(Vector3(5,.46,2.7),Vector3(2.8,.92,.9))
