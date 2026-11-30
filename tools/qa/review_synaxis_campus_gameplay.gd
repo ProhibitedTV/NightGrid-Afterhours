@@ -70,7 +70,10 @@ func _verify() -> void:
 	query.shape=capsule
 	query.exclude=[actor.get_rid()]
 	var space := office.get_world_3d().direct_space_state
-	for leg in [[Vector3(9.35,1,-9.75),Vector3(29.7,1,-9.75)],[Vector3(29.7,1,-9.75),Vector3(29.7,1,24.2)],[Vector3(29.7,1,24.2),Vector3(15.5,1,24.2)]]:
+	# Keep the established signal mast at HQ-local (30,24.38). The east
+	# sidewalk is 2.45 m wide; the inside lane at x=29.25 clears both
+	# the annex wall and the 0.44 m signal footing at full capsule size.
+	for leg in [[Vector3(9.35,1,-9.75),Vector3(29.25,1,-9.75)],[Vector3(29.25,1,-9.75),Vector3(29.25,1,24.2)],[Vector3(29.25,1,24.2),Vector3(15.5,1,24.2)]]:
 		var a := office.to_global(leg[0])
 		var b := office.to_global(leg[1])
 		var steps := maxi(1,ceili(a.distance_to(b)/.25))
