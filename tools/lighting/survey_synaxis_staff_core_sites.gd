@@ -30,6 +30,9 @@ func _run() -> void:
 		return
 	var office:=Office.new()
 	root.add_child(office)
+	# Production creates occupied department content lazily at prologue start.
+	# Use the same builder without altering mission progression in this survey.
+	office.call("_ensure_workfloors")
 	var floors: Array=office.get("_workfloors")
 	if floors.size()!=Deck.FLOOR_COUNT:
 		_fail("Actual authored workfloor inventory changed")
