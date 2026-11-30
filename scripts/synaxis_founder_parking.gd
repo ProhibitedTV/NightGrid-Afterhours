@@ -147,10 +147,14 @@ func _build_leadership_cover() -> void:
 
 func _build_employee_row() -> void:
 	var faded:=Color("8f9592")
+	var line_index := 0
 	for x in [-7.2,-3.6,0.0,3.6,7.2]:
-		_box("EmployeeLine",Vector3(x,.031,(EMPLOYEE_Z-2.5+PAVING_REAR)*.5),Vector3(.075,.012,PAVING_REAR-(EMPLOYEE_Z-2.5)),faded)
+		_box("EmployeeLine" if line_index==0 else "EmployeeLine%d"%line_index,Vector3(x,.031,(EMPLOYEE_Z-2.5+PAVING_REAR)*.5),Vector3(.075,.012,PAVING_REAR-(EMPLOYEE_Z-2.5)),faded)
+		line_index+=1
+	var stop_index := 0
 	for x in EMPLOYEE_X:
-		_box("EmployeeStop",Vector3(x,.09,EMPLOYEE_Z+2.20),Vector3(1.75,.18,.16),Color("737977"),true)
+		_box("EmployeeStop" if stop_index==0 else "EmployeeStop%d"%stop_index,Vector3(x,.09,EMPLOYEE_Z+2.20),Vector3(1.75,.18,.16),Color("737977"),true)
+		stop_index+=1
 		_label("EmployeeSlot","STAFF",Vector3(x,.044,EMPLOYEE_Z-2.25),.0021).rotation.x=-PI/2
 	_park_kestrel("EmployeeSilver",Vector3(-5.4,0,EMPLOYEE_Z),Color("8d9297"),PI)
 	_park_kestrel("EmployeeBlue",Vector3(-1.8,0,EMPLOYEE_Z),Color("4d6879"),PI)
