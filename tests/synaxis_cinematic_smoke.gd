@@ -32,6 +32,9 @@ func _test() -> void:
 	var first_quarter := easing.sample()
 	var start: Vector3 = Arrival.SHOTS[0]["camera"]
 	var end: Vector3 = Arrival.SHOTS[0]["camera_end"]
+	if start.z>-17.0 or end.z>-16.0 or start.y<3.2 or end.y<3.0:
+		_fail("Establish the headquarters frontage rather than starting inside the entrance portal")
+		return
 	if not (first_quarter["camera"] as Vector3).is_equal_approx(start.lerp(end, .15625)) or first_quarter["handoff"] != 0.0:
 		_fail("Establishing dolly easing or premature fade")
 		return
@@ -57,6 +60,15 @@ func _test() -> void:
 		var body := pivot.get_node("LeafBody") as MeshInstance3D
 		if not pivot.visible or not is_equal_approx((body.mesh as BoxMesh).size.x,1.29) or not is_equal_approx(absf(body.position.x),.65):
 			_fail("Gate leaf body must preserve split doorway width")
+			return
+		var glass := body.material_override as StandardMaterial3D
+		var prefix := "gateleft" if pivot==left else "gateright"
+		var frame := pivot.get_node_or_null(prefix+"_steel_box") as MultiMeshInstance3D
+		if glass==null or glass.transparency!=BaseMaterial3D.TRANSPARENCY_ALPHA or glass.albedo_color.a>.35 or (body.mesh as BoxMesh).size.z>.04 or frame==null or frame.multimesh.instance_count!=5:
+			_fail("Gate must use a real transparent pane with five structural frame members")
+			return
+		if pivot.get_node_or_null(prefix+"_glass_box")!=null or pivot.get_node_or_null(prefix+"_black_box")!=null:
+			_fail("Opaque faux window overlays must not obscure gate glazing")
 			return
 	var readers := office.get_children()
 	var indicators: Array[MeshInstance3D] = []

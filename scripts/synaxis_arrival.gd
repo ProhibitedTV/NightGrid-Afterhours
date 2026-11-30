@@ -8,7 +8,7 @@ const HANDOFF_FADE_SECONDS = 0.36
 const GAIT_RAMP = 0.20
 const GATE_TRAVEL_SECONDS = .42
 const SHOTS = [
-	{"duration":2.7,"from":Vector3(0,1.15,-12.32),"to":Vector3(0,1.15,-8.95),"camera":Vector3(-2.2,2.65,-12.8),"camera_end":Vector3(-1.8,2.55,-12.35),"look":Vector3(0,1.65,-9.8),"caption":"MORROW BAY / GLASSLINE / SHIFT CHANGE"},
+	{"duration":2.7,"from":Vector3(0,1.15,-12.32),"to":Vector3(0,1.15,-8.95),"camera":Vector3(-4.6,3.7,-17.8),"camera_end":Vector3(-3.8,3.3,-16.5),"look":Vector3(0,2.35,-10.0),"caption":"MORROW BAY / GLASSLINE / SHIFT CHANGE"},
 	{"duration":2.0,"from":Vector3(0,1.15,-8.95),"to":Vector3(0,1.15,-8.95),"camera":Vector3(-1.12,2.35,-9.60),"look":Vector3(0,1.45,-8.2),"caption":"SYNAXIS OMNISYSTEMS / EMPLOYEE ACCESS"},
 	{"duration":2.2,"from":Vector3(0,1.15,-8.95),"to":Vector3(0,1.15,-6.85),"camera":Vector3(1.0,2.7,-9.35),"look":Vector3(0,1.7,-7.7),"caption":"CAM 004 / EMPLOYEE INGRESS","surveillance":true,"fov":76.0},
 	{"duration":1.7,"from":Vector3(0,1.15,-6.85),"to":Vector3(2.15,1.15,-6.85),"camera":Vector3(2.9,2.55,-6.55),"look":Vector3(1.0,1.5,-6.85),"caption":""},

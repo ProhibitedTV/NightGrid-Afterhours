@@ -113,9 +113,19 @@ func _ready() -> void:
 	# Keep the visible lamp face within the existing bloom range. The editor's
 	# higher source radiance has already been integrated into the indirect atlas.
 	var lens := practicals.material_override.duplicate() as StandardMaterial3D
-	lens.emission_energy_multiplier = 1.6
+	lens.emission_energy_multiplier = .85
 	practicals.material_override = lens
 	diffuser.material_override = lens
+	# Native storyboard showed the outdoor aggregate repeating across
+	# the office. Reuse the existing photo-sourced architectural stone.
+	# Keep receiver mesh, UV2, atlas, and baked source scene unchanged.
+	var ground_floor := envelope.get_node("Shell/Floor") as MeshInstance3D
+	var stone_finish := Architecture.surface("Stone").duplicate() as StandardMaterial3D
+	stone_finish.albedo_color = Color("bfc2bd")
+	stone_finish.normal_scale = .075
+	stone_finish.uv1_triplanar = true
+	stone_finish.uv1_scale = Vector3(.65,.65,.65)
+	ground_floor.material_override = stone_finish
 	add_child(envelope)
 	_collision("Floor",Vector3(0,-.15,0),Vector3(17,.3,20))
 	_collision("Ceiling",Vector3(0,3.5,0),Vector3(17,.3,20))
@@ -176,6 +186,12 @@ func _ready() -> void:
 	add_child(finish)
 	_build_gate_leaves(finish)
 	_collision("EmployeeCubicle",GroundLayout.DESK_04_CENTER+Vector3.UP*GroundLayout.DESK_04.y*.5,GroundLayout.DESK_04)
+	for i in GroundLayout.ANALYST_CENTERS.size():
+		var at: Vector3 = GroundLayout.ANALYST_CENTERS[i]
+		_collision("AnalystDesk%d"%i,at+Vector3.UP*GroundLayout.ANALYST_DESK.y*.5,GroundLayout.ANALYST_DESK)
+		_collision("AnalystChair%d"%i,at+GroundLayout.ANALYST_CHAIR_OFFSET+Vector3.UP*.47,Vector3(.60,.94,.60))
+	_solid("AnalystDivider",GroundLayout.ANALYST_DIVIDER_CENTER,GroundLayout.ANALYST_DIVIDER_SIZE,Architecture.surface("Fabric"))
+
 	_solid("CubicleDivider",Vector3(5.33,.65,1.7),Vector3(.065,1.30,.90),_material("cubicle_fabric",Color("606d71")))
 	_plaque("IP SECURITY / 04",Vector3(5.285,1.12,1.7),-.5*PI,Vector2(.78,.18))
 	_folder_desk = _make_folder()
@@ -195,10 +211,11 @@ func _ready() -> void:
 			light.position=Vector3(x,3.14,z)
 			light.rotation.x=-PI/2
 			light.spot_range=7.0
-			light.spot_angle=65.0
+			light.spot_angle=58.0
 			light.spot_attenuation=1.1
 			light.light_color=Color("fff0da")
 			light.light_energy=.85
+			light.light_specular=.30
 			light.light_bake_mode=Light3D.BAKE_DISABLED
 			# Bound shadow passes to four, irrespective of decorative fixtures.
 			light.shadow_enabled=(x<0.0)==(z<0.0)
@@ -697,6 +714,7 @@ func _build_reception_light(at: Vector3) -> void:
 		light.position.x += 1.04
 		light.basis = Basis.looking_at(Vector3(6.15, 1.25, 8.30) - light.position)
 	light.light_color = Color("fff0da")
+	light.light_specular = .30
 	light.light_bake_mode = Light3D.BAKE_DISABLED
 	light.shadow_enabled = true
 	add_child(light)
@@ -1183,13 +1201,14 @@ func _build_gate_leaves(finish: Node3D) -> void:
 	_gate_right.name = "RightLeaf"
 	assembly.add_child(_gate_right)
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(1.29,2.78,.10)
+	mesh.size = Vector3(1.29,2.78,.035)
 	for pivot in [_gate_left,_gate_right]:
 		var side := -1.0 if pivot == _gate_left else 1.0
 		var leaf := MeshInstance3D.new()
 		leaf.name = "LeafBody"
 		leaf.mesh = mesh
-		leaf.material_override = Architecture.surface("LiftSteel")
+		leaf.material_override = Architecture.surface("PartitionGlass")
+		leaf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		leaf.position = Vector3(side*.65,1.40,-7.65)
 		pivot.add_child(leaf)
 	for child in finish.get_children():
