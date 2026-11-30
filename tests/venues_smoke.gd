@@ -26,6 +26,47 @@ func _verify() -> void:
 	if int(venues.call("get_venue_count")) != 13 or catalog.SIDE_JOBS.size() != 5:
 		_fail("Expected 13 social hubs and five story contracts")
 		return
+	# Inspect the installed venue facade pads, not just synthetic fixtures.
+	var pad_mesh: BoxMesh
+	var pads := 0
+	var sign_materials: Dictionary = venues.get("_sign_materials")
+	var unique_signs := {}
+	for spec in catalog.VENUES:
+		var facade: Node3D = venues.get_node(str(spec["id"]))
+		var pad: MeshInstance3D
+		for child in facade.get_children():
+			if child is MeshInstance3D and child.mesh is BoxMesh and child.mesh.size == Vector3(8.4, 0.09, 5.3) and child.position == Vector3(0.0, 0.19, -0.5):
+				pad = child
+				break
+		if pad == null or (pad_mesh != null and pad.mesh != pad_mesh):
+			_fail("Every authored venue pad must share exact fixture geometry")
+			return
+		pad_mesh = pad.mesh as BoxMesh
+		pads += 1
+		unique_signs[sign_materials[spec["id"]]] = true
+	if pads != 13 or unique_signs.size() != 13:
+		_fail("Shared geometry must not merge independent venue sign materials")
+		return
+	# Exercise the helper with distinct colors, repeated dimensions and an
+	# explicit caller-owned dynamic material; no change to the actual world.
+	var fixture := Node3D.new()
+	root.add_child(fixture)
+	var dimensions := Vector3(.31, .27, .49)
+	var tint := Color(.11, .22, .33)
+	var other_tint := Color(.11, .22, .331)
+	var custom := StandardMaterial3D.new()
+	venues.call("_box", fixture, Vector3.ZERO, dimensions, tint)
+	venues.call("_box", fixture, Vector3.ONE, dimensions, tint)
+	venues.call("_box", fixture, Vector3.UP, dimensions, other_tint)
+	venues.call("_box", fixture, Vector3.DOWN, dimensions, tint, "", custom)
+	var first := fixture.get_child(0) as MeshInstance3D
+	var repeat := fixture.get_child(1) as MeshInstance3D
+	var different := fixture.get_child(2) as MeshInstance3D
+	var explicit := fixture.get_child(3) as MeshInstance3D
+	if first.mesh != repeat.mesh or first.mesh != different.mesh or first.mesh != explicit.mesh or first.material_override != repeat.material_override or first.material_override == different.material_override or explicit.material_override != custom or repeat.position != Vector3.ONE:
+		_fail("Fixture sharing must preserve exact tint, custom material and instance placement")
+		return
+	fixture.free()
 	var seen := {}
 	var kind_counts := {}
 	if not (venues.call("venue_by_id", "__missing_venue__") as Dictionary).is_empty() or venues.call("venue_position", "__missing_venue__") != Vector3.ZERO:

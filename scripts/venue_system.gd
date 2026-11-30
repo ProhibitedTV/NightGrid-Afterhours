@@ -67,6 +67,8 @@ const KIND_COLOR = {
 
 var _venue_index: Dictionary = {}
 var _venue_positions: Dictionary = {}
+static var _fixture_boxes: Dictionary = {}
+static var _fixture_materials: Dictionary = {}
 var _nodes: Dictionary = {}
 var _sign_materials: Dictionary = {}
 var _open_labels: Dictionary = {}
@@ -458,19 +460,27 @@ func _label(parent: Node3D, contents: String, at: Vector3, color: Color, point_s
 func _box(parent: Node3D, at: Vector3, size: Vector3, tint: Color, surface_kind: String = "",
 	shared_material: Material = null) -> void:
 	var visual := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	visual.mesh = mesh
+	# Only immutable fixture geometry is shared; preserve exact dimensions,
+	# UVs, positions and per-instance overrides.
+	if not _fixture_boxes.has(size):
+		var mesh := BoxMesh.new()
+		mesh.size = size
+		_fixture_boxes[size] = mesh
+	visual.mesh = _fixture_boxes[size]
 	visual.position = at
 	if shared_material != null:
 		visual.material_override = shared_material
 	elif not surface_kind.is_empty():
 		visual.material_override = Materials.surface(surface_kind, tint)
 	else:
-		var material := StandardMaterial3D.new()
-		material.albedo_color = tint
-		material.roughness = 0.72
-		visual.material_override = material
+		# Exact Color keys avoid quantizing authored tints. Dynamic signage
+		# enters the shared_material branch and remains venue-owned.
+		if not _fixture_materials.has(tint):
+			var material := StandardMaterial3D.new()
+			material.albedo_color = tint
+			material.roughness = 0.72
+			_fixture_materials[tint] = material
+		visual.material_override = _fixture_materials[tint]
 	parent.add_child(visual)
 
 func _night_factor() -> float:
