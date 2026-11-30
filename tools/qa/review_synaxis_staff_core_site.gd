@@ -3,6 +3,7 @@ extends SceneTree
 const Site=preload("res://scripts/synaxis_staff_core_site.gd")
 const Stair=preload("res://scripts/synaxis_staff_stair.gd")
 const ReceiverSurvey=preload("res://tools/lighting/survey_synaxis_staff_preview_receivers.gd")
+const Candidate=preload("res://tools/lighting/export_synaxis_staff_core_candidate.gd")
 func _initialize() -> void:
 	call_deferred("_run")
 func _fail(reason:String) -> void:
@@ -111,6 +112,10 @@ func _run() -> void:
 	var survey_out:=OS.get_environment("NIGHTGRID_STAFF_RECEIVER_OUT")
 	if survey_out.is_empty() or not ReceiverSurvey.write(office,survey_out):
 		_fail("Missing updated staff-core receiver source survey")
+		return
+	var candidate_out:=OS.get_environment("NIGHTGRID_STAFF_CANDIDATE_OUT")
+	if candidate_out.is_empty() or not Candidate.write(office,candidate_out,survey_out):
+		_fail("Cannot stage actual fixed staircase candidate")
 		return
 	actor.free()
 	print("STAFF_CORE_LIVE PASS: actual upper envelope, bidirectional four-floor capsule, activation, recovery and bounded landing lighting")
