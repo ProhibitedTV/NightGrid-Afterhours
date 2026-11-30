@@ -45,6 +45,28 @@ func _test() -> void:
 	office.position = Office.ORIGIN
 	root.add_child(office)
 	office.begin_prologue()
+	# The closed gate is two actual leaves, not a mesh visibility toggle.
+	var left := office.get_node("SecurityGate/LeftLeaf") as Node3D
+	var right := office.get_node("SecurityGate/RightLeaf") as Node3D
+	var gate_collider := office.get_node("SecurityGateCollision").get_child(0) as CollisionShape3D
+	for pivot in [left,right]:
+		var body := pivot.get_node("LeafBody") as MeshInstance3D
+		if not pivot.visible or not is_equal_approx((body.mesh as BoxMesh).size.x,1.29) or not is_equal_approx(absf(body.position.x),.65):
+			_fail("Gate leaf body must preserve split doorway width")
+			return
+	office.call("_set_gate_open",true,true)
+	await create_timer(Office.GATE_TRAVEL_SECONDS + .12).timeout
+	if not is_equal_approx(left.position.x,-Office.GATE_TRAVEL) or not is_equal_approx(right.position.x,Office.GATE_TRAVEL) or not gate_collider.disabled:
+		_fail("Gate must retract into both pockets and release collision")
+		return
+	office.call("_set_gate_open",false,true)
+	# Simulate an interrupted arrival/skip while closing.
+	office.call("_set_gate_open",false)
+	await physics_frame
+	await process_frame
+	if not is_zero_approx(left.position.x) or not is_zero_approx(right.position.x) or gate_collider.disabled:
+		_fail("Gate interruption must restore closed position and collision")
+		return
 	# Public-side visitor program is spatially distinct from offboarding.
 	var counter := office.get_node_or_null("PublicSecurityCounterCollision") as StaticBody3D
 	var bench := office.get_node_or_null("PublicVisitorBenchCollision") as StaticBody3D
