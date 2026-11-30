@@ -70,7 +70,8 @@ func _ready() -> void:
 		for i in fixture_poses[key].size():
 			_record("MeetingFixture_"+str(key).replace("-","_")+str(i),fixture_meshes[key],fixture_poses[key][i])
 	if not survey_static_only:
-		Chair.install(self,chairs)
+		# Every annex chair already owns a fitted named body above.
+		Chair.install(self,chairs,chairs.size())
 		fixtures.finish()
 	# The former breakroom becomes a records/copy room. Reuse the same
 	# imported copier with the existing near/far mesh pair.
