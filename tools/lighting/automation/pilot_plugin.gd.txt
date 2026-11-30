@@ -27,7 +27,7 @@ func _run() -> void:
 		_stop("Missing stage metadata", 1)
 		return
 	var relative_scene := str(inputs.get("scene"))
-	if relative_scene != "tools/lighting/synaxis_reception_bake.tscn" and relative_scene != "scenes/synaxis/ground_envelope.tscn":
+	if relative_scene not in ["tools/lighting/synaxis_reception_bake.tscn","scenes/synaxis/ground_envelope.tscn","scenes/synaxis/workfloor.tscn"]:
 		_stop("Unknown bake scene", 1)
 		return
 	var scene_path := "res://" + relative_scene

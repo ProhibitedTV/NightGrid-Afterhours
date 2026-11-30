@@ -41,3 +41,14 @@ Use a new external JSON path. The output is a measured source-layout survey, not
 ## Collaboration suite fitout
 
 Employee floors internal 2–4 (public levels 3–5) use a new east-side glazed collaboration enclosure around the existing table and chairs. The engineering robotics room, western staff route, lift and all desk anchors remain unchanged. The open doorway is 1.50 m clear × 2.35 m high; glass carries collision and manifestation bands, with opaque metal frames using the existing floor batch. It is a physically open portal, not an animated door. Existing rear and exterior walls close the suite. The static survey includes opaque frame/threshold transforms but excludes transparent pane and band batches. Do not bake transparent surfaces as opaque receivers. Native visual/collision review and real-floor static bake staging are still required.
+
+## Workfloor static bake pilot
+
+The workfloor candidate stages the exact pre-batch primitive, chair and fitted fixture transforms for one internal floor (1–4) into bounded opaque ArrayMesh chunks, runs Godot's UV2 unwrap at 5 cm, and includes an isolated structural bay at the retained dimensions. Runtime MultiMesh stays untouched. Real existing material recipes and imported chair/fixture surfaces are used; a separate bake-only diffuser energy of 6 is experimental, not a runtime brightness change. This is **not** a full floor: separate lift, services, attached architectural artwork, robotics and animated assets remain outside the recipe; transparent glass and changing screens are intentionally excluded. Shell floor substrate is a stone proxy under the actual carpet. Four fixed witnesses require native visibility and gain >1/255. Headless fresh-process stage/import/UV2 validation is a prerequisite, not native acceptance. Do not bind its atlas to the original batches.
+
+From existing imported checkout, when approved tonight: 
+
+    python tools/lighting/automation/prepare_workfloor.py --godot "%GODOT%" --level 2 --out "Z:/NightGrid-Afterhours/Models/workfloor-2-unique"
+    powershell -NoProfile -File tools/lighting/automation/run_pilot.ps1 -Godot "%GODOT%" -Project "Z:/NightGrid-Afterhours/Models/workfloor-2-unique"
+
+Use new attempt paths; retain validated-bake.json and native evidence or quality rejection. No production promotion. Run serially; the existing pilot thermal/storage/timeout guards apply to native stages. Stage from a fully imported checkout, do not run today. Godot APIs: https://docs.godotengine.org/en/stable/classes/class_arraymesh.html and https://docs.godotengine.org/en/4.7/classes/class_surfacetool.html .
