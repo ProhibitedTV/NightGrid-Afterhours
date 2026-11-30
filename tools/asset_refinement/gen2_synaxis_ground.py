@@ -5,9 +5,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen2_synaxis_architecture import build, ROOT
 from synaxis_frontage_layout import front_wall_boxes, window_boxes
+from synaxis_retained_campus import (east_wall_boxes, annex_boxes, PODIUM, BREAKROOM,
+                                     ROUTE, EGRESS_ROUTE, PARTY_OFFSET)
 
 
-def ground(kit, glazed=False):
+def ground(kit, glazed=False, campus=False):
     slab = kit.slab
     slab("Floor", (0, -.15, 0), (17, .30, 20), "Stone", .003)
     slab("Ceiling", (0, 3.50, 0), (17, .30, 20), "White", .003)
@@ -16,7 +18,7 @@ def ground(kit, glazed=False):
         ((-8.50, 1.75, -3.25), (.25, 3.50, 13.50)),
         ((-8.50, 1.75, 7.75), (.25, 3.50, 4.50)),
         ((-8.50, 3.05, 4.50), (.25, .90, 2.00)),
-        ((8.50, 1.75, 0), (.25, 3.50, 20.00)),
+        *east_wall_boxes(campus),
         ((0, 3.15, -10), (2.60, .70, .25)),
         ((0, 3.15, -7.65), (2.60, .70, .24)),
         ((0, 1.50, -3.175), (.18, 3.00, 5.55)),
@@ -45,9 +47,30 @@ if __name__ == "__main__":
     import hashlib
     argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--glazed-candidate-out",type=Path)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--glazed-candidate-out",type=Path)
+    group.add_argument("--campus-candidate-out",type=Path)
     args = parser.parse_args(argv)
-    if args.glazed_candidate_out is None:
+    if args.campus_candidate_out is not None:
+        out = args.campus_candidate_out.resolve()
+        root = ROOT.resolve()
+        if out.exists() or out == root or root in out.parents or out in root.parents:
+            raise ValueError("Use a new scratch output directory outside checkout")
+        def retained_campus(kit):
+            ground(kit, campus=True)
+            for name, center, size, material in annex_boxes():
+                kit.slab(name, center, size, material, .004)
+        build("ground_envelope_campus_candidate", retained_campus, output=out)
+        (out/"campus_layout.json").write_text(json.dumps({
+            "mode":"candidate-not-production", "coordinate_system":"HQ-local metres",
+            "recovered_from":"467c34ace01cfac0020f968dbd3753d7c872eb87",
+            "east_wall_boxes":east_wall_boxes(True), "annex_boxes":annex_boxes(),
+            "podium":PODIUM, "breakroom":BREAKROOM, "route":ROUTE,
+            "egress_route":EGRESS_ROUTE, "party_offset":PARTY_OFFSET,
+            "shell_sha256":hashlib.sha256((out/"ground_envelope_campus_candidate.glb").read_bytes()).hexdigest(),
+            "requires_rebake":True
+        },indent=2)+"\n",encoding="utf-8")
+    elif args.glazed_candidate_out is None:
         build("ground_envelope", ground)
     else:
         out = args.glazed_candidate_out.resolve()
