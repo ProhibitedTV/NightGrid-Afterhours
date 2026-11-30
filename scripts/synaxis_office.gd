@@ -1161,13 +1161,14 @@ func _build_gate_leaves(finish: Node3D) -> void:
 	_gate_right.name = "RightLeaf"
 	assembly.add_child(_gate_right)
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(1.29,2.78,.10)
+	mesh.size = Vector3(1.29,2.78,.035)
 	for pivot in [_gate_left,_gate_right]:
 		var side := -1.0 if pivot == _gate_left else 1.0
 		var leaf := MeshInstance3D.new()
 		leaf.name = "LeafBody"
 		leaf.mesh = mesh
-		leaf.material_override = Architecture.surface("LiftSteel")
+		leaf.material_override = Architecture.surface("PartitionGlass")
+		leaf.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		leaf.position = Vector3(side*.65,1.40,-7.65)
 		pivot.add_child(leaf)
 	for child in finish.get_children():
