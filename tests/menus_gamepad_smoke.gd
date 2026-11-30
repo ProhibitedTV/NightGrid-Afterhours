@@ -1097,8 +1097,8 @@ func _verify() -> void:
 		# 0.45 m player capsule at eye/centre height through the portal.
 		var capsule_clear:=AABB(Vector3(6.50,.05,5.20),Vector3(.90,1.90,1.10))
 		for wall_piece: Dictionary in walls_glass:
-			var bounds:=AABB(wall_piece["at"]-wall_piece["size"]*.5,wall_piece["size"])
-			if bounds.intersects(capsule_clear):
+			var meeting_wall_bounds:=AABB(wall_piece["at"]-wall_piece["size"]*.5,wall_piece["size"])
+			if meeting_wall_bounds.intersects(capsule_clear):
 				_fail("Meeting portal obstructs human-scale access")
 				return
 		var actual_deck: Node3D=office.get("_workfloors")[level-1]
