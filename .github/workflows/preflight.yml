@@ -392,6 +392,19 @@ jobs:
           godot --headless --path "$out" --check-only --script res://tools/lighting/capture_synaxis_workfloor.gd
           grep -q 'WORKFLOOR_INPUT PASS' "$RUNNER_TEMP/workfloor-validate.log"
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$out/stage.stdout.log" "$RUNNER_TEMP/workfloor-import.log" "$RUNNER_TEMP/workfloor-validate.log"; then exit 1; fi
+      - name: Stage basement and executive static candidates
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          for level in -1 13; do
+            out="$RUNNER_TEMP/special-floor-$level"
+            python3 tools/lighting/automation/prepare_workfloor.py --godot "$(command -v godot)" --level "$level" --out "$out"
+            sed -i 's@enabled=PackedStringArray("res://addons/nightgrid_bake/plugin.cfg")@enabled=PackedStringArray()@' "$out/project.godot"
+            godot --headless --editor --path "$out" --import 2>&1 | tee "$out/import.log"
+            godot --headless --path "$out" --script res://tools/lighting/validate_synaxis_workfloor.gd 2>&1 | tee "$out/validate.log"
+            grep -q 'WORKFLOOR_INPUT PASS' "$out/validate.log"
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$out/stage.stdout.log" "$out/import.log" "$out/validate.log"; then exit 1; fi
+          done
       - name: Validate main menus, saved settings and controller action contexts
         timeout-minutes: 2
         run: |

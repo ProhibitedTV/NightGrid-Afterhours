@@ -32,11 +32,11 @@ try {
     if ($Resume) {
         if (!(Test-Path $ledgerPath)) { throw 'No prior campaign ledger' }
         $ledger = Get-Content -Raw $ledgerPath | ConvertFrom-Json
-        if ($ledger.revision -ne $Revision -or $ledger.schema -ne 1 -or $ledger.godot_sha256 -ne (Hash $Godot)) { throw 'Campaign revision or engine changed' }
+        if ($ledger.revision -ne $Revision -or $ledger.schema -ne 2 -or $ledger.godot_sha256 -ne (Hash $Godot)) { throw 'Campaign revision or engine changed' }
     } else {
         if (Test-Path $Campaign) { throw 'Use fresh campaign directory or explicit Resume' }
         New-Item -ItemType Directory -Path $Campaign | Out-Null
-        $ledger = [ordered]@{schema=1;revision=$Revision;godot_sha256=(Hash $Godot);jobs=@(1..4 | ForEach-Object { [ordered]@{floor=$_;status='pending';attempts=@();validated_sha256='';validated_path=''} })}
+        $ledger = [ordered]@{schema=2;revision=$Revision;godot_sha256=(Hash $Godot);jobs=@(@(-1,1,2,3,4,13) | ForEach-Object { [ordered]@{floor=$_;status='pending';attempts=@();validated_sha256='';validated_path=''} })}
         Save-Ledger
         $ledger = Get-Content -Raw $ledgerPath | ConvertFrom-Json
     }
@@ -76,7 +76,7 @@ try {
     }
     $ledger.jobs | Select-Object floor,status,validated_path | Format-Table -AutoSize
     if (@($ledger.jobs | Where-Object status -ne 'validated-candidate').Count -gt 0) { exit 42 }
-    Write-Host 'All four workfloor candidates validated; visual and runtime approval pending'
+    Write-Host 'All six authored floor candidates validated; visual and runtime approval pending'
 } finally {
     if ($locked) { $mutex.ReleaseMutex() }
     $mutex.Dispose()

@@ -20,8 +20,8 @@ def stage(out, godot, level):
     out = out.resolve()
     if out.exists() or out == ROOT or ROOT in out.parents or out in ROOT.parents:
         raise ValueError("Use a fresh isolated directory outside checkout")
-    if level not in range(1,5):
-        raise ValueError("Only authored employee floors 1–4")
+    if level not in (-1,1,2,3,4,13):
+        raise ValueError("Only authored HQ floors -1, 1–4 and 13")
     version = subprocess.check_output([str(godot), "--version"], text=True)
     if not re.match(r"^4\.7\.2(?:[.\-+]|$)", version):
         raise ValueError("Require Godot 4.7.2")
