@@ -316,9 +316,15 @@ func _lobby() -> void:
 	# Keep every surface inside the 240 mm wall depth when pocketed.
 	for side in [-1.0,1.0]:
 		var zone := "gateleft" if side < 0.0 else "gateright"
-		_part(zone,"steel",Vector3(side*.65,1.36,-7.717),Vector3(1.24,2.62,.025))
-		_part(zone,"black",Vector3(side*.65,1.65,-7.735),Vector3(.90,.72,.016))
-		_part(zone,"glass",Vector3(side*.65,1.65,-7.748),Vector3(.84,.66,.010))
+		# The actual moving pane is transparent; only these perimeter
+		# extrusions and kick plate are opaque. Both faces share a frame.
+		for dx in [-.606,.606]:
+			_part(zone,"steel",Vector3(side*.65+dx,1.40,-7.65),Vector3(.078,2.78,.10))
+		for y in [.055,2.745]:
+			_part(zone,"steel",Vector3(side*.65,y,-7.65),Vector3(1.29,.09,.10))
+		_part(zone,"steel",Vector3(side*.65,.23,-7.65),Vector3(1.134,.26,.095))
+		# A slim etched manifestation band is part of the glazing assembly.
+		_part(zone,"trim",Vector3(side*.65,1.23,-7.65),Vector3(1.134,.045,.041))
 		_part("interior","trim",Vector3(side*1.55,1.10,-8.1),Vector3(.26,.045,.28))
 		# The badge reader itself owns the access indicator; do not cover
 		# its dynamic face with a permanently red decorative overlay.
