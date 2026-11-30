@@ -16,6 +16,9 @@ const ENTRY_CANOPY_CENTER = Vector3(0,3.44,-10.98)
 const ENTRY_CANOPY_SIZE = Vector3(5.8,.28,1.94)
 const ENTRY_CLEAR_HALF_WIDTH = 1.30
 const ChairAsset=preload("res://scripts/synaxis_chair_asset.gd")
+const Architecture=preload("res://scripts/synaxis_architecture.gd")
+var survey_workplaces_only:=false
+var static_workplace_sources:Array[Dictionary]=[]
 const Desktop=preload("res://scripts/synaxis_desktop_material.gd")
 const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 const Workfloor = preload("res://scripts/synaxis_workfloor.gd")
@@ -29,6 +32,10 @@ var _materials: Dictionary = {}
 var _part_count := 0
 
 func _ready() -> void:
+	if survey_workplaces_only:
+		_workplaces()
+		_survey_workplaces()
+		return
 	_architecture()
 	_facade()
 	_entrance()
@@ -65,6 +72,11 @@ func _material(key: String) -> StandardMaterial3D:
 		return Desktop.material(key)
 	if not _materials.has(key):
 		var mat := StandardMaterial3D.new()
+		if key in ["laminate","walnut"]:
+			mat=Architecture.surface("Walnut").duplicate() as StandardMaterial3D
+			mat.uv1_triplanar=true
+			mat.uv1_world_triplanar=true
+			mat.uv1_scale=Vector3(1.7,1.7,1.7)
 		mat.albedo_color = PALETTE[key]
 		mat.roughness = .84
 		match key:
@@ -254,16 +266,29 @@ func _seated_desk(at:Vector3,dimensions:Vector3) -> void:
 		_part("furniture","steel",at+Vector3(side*(w*.5-.065),(h-.036)*.5,0),Vector3(.05,h-.036,d-.10))
 		_part("furniture","rubber",at+Vector3(side*(w*.5-.065),.018,0),Vector3(.08,.036,d-.08))
 	_part("furniture","steel",at+Vector3(0,h-.12,-d*.32),Vector3(w-.13,.08,.045))
+	# Suspended cable basket and short riser are within the desk envelope.
+	_part("furniture","steel",at+Vector3(0,h-.14,-d*.26),Vector3(w-.22,.028,.13))
+	for side in [-1.0,1.0]:
+		_part("furniture","steel",at+Vector3(0,h-.106,-d*.26+side*.062),Vector3(w-.22,.065,.014))
+	_part("furniture","black",at+Vector3(-w*.5+.14,h*.40,-d*.32),Vector3(.035,h*.70,.036))
+	_part("furniture","black",at+Vector3(-w*.5+.23,h-.10,-d*.26),Vector3(.28,.045,.055))
+	_part("furniture","trim",at+Vector3(-w*.5+.23,h-.075,-d*.26),Vector3(.20,.012,.038))
 	var x:=w*.5-.24
 	_part("furniture","laminate",at+Vector3(x,.31,0),Vector3(.32,.62,d-.17))
 	for y in [.17,.37,.56]:
 		_part("furniture","trim",at+Vector3(x,y,d*.5-.076),Vector3(.12,.018,.025))
 
 func _monitor(at: Vector3,face: float,key: String) -> void:
-	_part("furniture","black",at,Vector3(.71,.43,.065))
+	_part("furniture","black",at,Vector3(.71,.43,.048))
+	_part("furniture","steel",at+Vector3(0,0,-face*.027),Vector3(.61,.34,.014))
+	# Rear ventilation and actual mount housing, inside the monitor depth.
+	_part("furniture","black",at+Vector3(0,-.055,-face*.038),Vector3(.16,.14,.028))
+	for i in 6:
+		_part("furniture","black",at+Vector3(-.19+i*.076,.15,-face*.036),Vector3(.045,.012,.012))
 	_part("furniture","desktop"+key,at+Vector3(0,0,face*.038),Vector3(.66,.38,1.0),0.0 if face>0 else PI,"quad")
-	_part("furniture","steel",at-Vector3.UP*.27,Vector3(.07,.19,.08))
-	_part("furniture","steel",at-Vector3.UP*.315,Vector3(.37,.04,.23))
+	_part("furniture","steel",at-Vector3.UP*.24,Vector3(.07,.18,.08))
+	_part("furniture","steel",at-Vector3.UP*.29,Vector3(.37,.04,.23))
+	_part("furniture","black",at+Vector3(0,-.23,-face*.055),Vector3(.018,.15,.018))
 	_part("furniture","signal",at+Vector3(.30,-.195,face*.037),Vector3(.025,.013,.008))
 
 
@@ -349,3 +374,20 @@ func _lobby() -> void:
 		_part("interior","steel",Vector3(x,3.24,-8.0),Vector3(.26,.09,.23))
 		_part("interior","porcelain",Vector3(x,3.09,-8.0),Vector3(.20,.22,.20),0.0,"cyl")
 		_part("interior","black",Vector3(x,2.965,-8.0),Vector3(.11,.045,.11),0.0,"cyl")
+
+## Pre-batch source transforms from the exact live furniture recipe.
+func _survey_workplaces() -> void:
+	var box:=BoxMesh.new()
+	box.size=Vector3.ONE
+	var cylinder:=CylinderMesh.new()
+	cylinder.top_radius=.5
+	cylinder.bottom_radius=.5
+	cylinder.height=1.0
+	cylinder.radial_segments=16
+	for id: String in _groups:
+		if not id.begins_with("furniture_") or id.begins_with("furniture_desktop") or id.begins_with("furniture_signal_") or id.ends_with("_quad"):
+			continue
+		var key:String=id.get_slice("_",1)
+		var mesh:Mesh=cylinder if id.ends_with("_cyl") else box
+		static_workplace_sources.append({"id":"Core_"+id,"mesh":mesh,"poses":_groups[id],"override":_material(key)})
+	static_workplace_sources.append({"id":"CoreTaskChairs","mesh":ChairAsset.mesh_resource(),"poses":_chair_poses,"override":null})
