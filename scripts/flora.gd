@@ -7,6 +7,8 @@ const HorizonFern = preload("res://scripts/horizon_fern_hero.gd")
 const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
 const Botanical = preload("res://scripts/botanical_bank.gd")
 var imported_botanicals := false
+# Opt-in district trial, separate from the full-city botanical bank.
+var glassline_landscape := false
 var _botanical_meshes: Dictionary = {}
 var _botanical_batches: Dictionary = {}
 const SEED = 4201337
@@ -41,6 +43,7 @@ func generate() -> void:
 	_initialized = true
 	spatial_batches = spatial_batches or "--flora-spatial-batches" in OS.get_cmdline_user_args()
 	imported_botanicals = imported_botanicals or "--botanical-bank" in OS.get_cmdline_user_args()
+	glassline_landscape = glassline_landscape or "--glassline-landscape" in OS.get_cmdline_user_args()
 	_rng.seed = int(SEED) ^ world_seed
 	_prepare_resources()
 	for ix in range(-GRID_RADIUS, GRID_RADIUS):
@@ -85,8 +88,10 @@ func _street_species(district: String) -> String:
 			return PLUM
 
 func _prepare_resources() -> void:
-	if imported_botanicals:
+	if imported_botanicals or glassline_landscape:
 		for species in Botanical.SPECIES:
+			if not imported_botanicals and species not in ["date_palm","coast_oak","shrub","agave","grass"]:
+				continue
 			var near := Botanical.mesh_for(species, 0)
 			var far := Botanical.mesh_for(species, 1)
 			if near != null and far != null:
@@ -150,6 +155,8 @@ func _push(mesh_kind: String, tint: String, at: Vector3, scale: Vector3, yaw: fl
 
 func _queue_botanical(species: String, at: Vector3, size: float) -> bool:
 	if not _botanical_meshes.has(species):
+		return false
+	if not imported_botanicals and (not glassline_landscape or WorldPlan.district_at(at) != "GLASSLINE"):
 		return false
 	var key := "%s:%d:%d" % [species, floori(at.x / FLORA_BATCH_CELL), floori(at.z / FLORA_BATCH_CELL)]
 	if not _botanical_batches.has(key):
