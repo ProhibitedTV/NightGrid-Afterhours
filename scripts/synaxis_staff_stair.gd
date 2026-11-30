@@ -15,6 +15,9 @@ const START_Z = 1.5
 const TURN_Z = START_Z + (RISERS_PER_FLIGHT-1)*GOING
 const RAIL_HEIGHT = 1.05
 const POST_THICKNESS = .055
+## A connected caller owns the floor slab, landing and its aperture guards.
+## Default preserves the independently verified standalone stair study.
+var connected_landing := false
 var _material: StandardMaterial3D
 var _rail_material: StandardMaterial3D
 var _rails: Node3D
@@ -31,7 +34,8 @@ func _ready() -> void:
 		_step("Lower%02d"%i,LOW_X,START_Z+(float(i)+.5)*GOING,low_y)
 		_step("Upper%02d"%i,HIGH_X,TURN_Z-(float(i)+.5)*GOING,high_y)
 	_deck("HalfLanding",Vector3((LOW_X+HIGH_X)*.5,FLOOR_HEIGHT*.5,TURN_Z+LANDING_DEPTH*.5),Vector2(HIGH_X-LOW_X+CLEAR_WIDTH,LANDING_DEPTH))
-	_deck("UpperLanding",Vector3(HIGH_X,FLOOR_HEIGHT,START_Z-LANDING_DEPTH*.5),Vector2(CLEAR_WIDTH,LANDING_DEPTH))
+	if not connected_landing:
+		_deck("UpperLanding",Vector3(HIGH_X,FLOOR_HEIGHT,START_Z-LANDING_DEPTH*.5),Vector2(CLEAR_WIDTH,LANDING_DEPTH))
 	_walkable_flight("LowerWalkSurface",LOW_X,START_Z,TURN_Z,0.0,FLOOR_HEIGHT*.5)
 	_walkable_flight("UpperWalkSurface",HIGH_X,TURN_Z,START_Z,FLOOR_HEIGHT*.5,FLOOR_HEIGHT)
 	_build_guards()
@@ -120,6 +124,8 @@ func _build_guards() -> void:
 			var z := lerpf(TURN_Z,rear,float(i)/10.0)
 			_guard_beam(Vector3(x,y,z),Vector3(x,y+RAIL_HEIGHT,z))
 
+	if connected_landing:
+		return
 	# Until a real upper-floor opening is installed, protect the isolated
 	# upper landing on all three exposed edges. No implied floor exit.
 	var upper_left := HIGH_X-CLEAR_WIDTH*.5+POST_THICKNESS*.5

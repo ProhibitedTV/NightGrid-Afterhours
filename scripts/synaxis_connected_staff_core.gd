@@ -1,0 +1,97 @@
+extends Node3D
+## Connected two-storey staff core candidate. Local datum only; not installed
+## in the live tower. Slab and aperture must be authored as one contract.
+const Stair=preload("res://scripts/synaxis_staff_stair.gd")
+const Finish=preload("res://scripts/synaxis_architecture.gd")
+const LEVELS=2
+const FOOTPRINT=Rect2(-.25,-1.5,4.4,7.6)
+const APERTURE=Rect2(.25,1.5,3.4,4.4)
+const THICKNESS=.30
+const DESIGN_REVISION="connected-staff-core-v1"
+
+## Difference of axis-aligned rectangles, non-overlapping full-height slab
+## pieces. Shared by visual and collision geometry, suitable for an offline
+## exporter. A future tower caller must reserve a surveyed compatible bay.
+static func slab_pieces(outer:Rect2,hole:Rect2) -> Array[Rect2]:
+	var pieces:Array[Rect2]=[]
+	if not outer.encloses(hole) or hole.size.x<=0 or hole.size.y<=0:
+		return pieces
+	for piece in [
+		Rect2(outer.position,Vector2(outer.size.x,hole.position.y-outer.position.y)),
+		Rect2(Vector2(outer.position.x,hole.end.y),Vector2(outer.size.x,outer.end.y-hole.end.y)),
+		Rect2(Vector2(outer.position.x,hole.position.y),Vector2(hole.position.x-outer.position.x,hole.size.y)),
+		Rect2(Vector2(hole.end.x,hole.position.y),Vector2(outer.end.x-hole.end.x,hole.size.y))]:
+		if piece.size.x>0 and piece.size.y>0:
+			pieces.append(piece)
+	return pieces
+
+func _box(parent:Node3D,id:String,at:Vector3,size:Vector3,material:Material) -> void:
+	var body:=StaticBody3D.new()
+	body.name=id
+	body.position=at
+	var hit:=CollisionShape3D.new()
+	var shape:=BoxShape3D.new()
+	shape.size=size
+	hit.shape=shape
+	body.add_child(hit)
+	var view:=MeshInstance3D.new()
+	var mesh:=BoxMesh.new()
+	mesh.size=size
+	mesh.add_uv2=true
+	view.mesh=mesh
+	view.material_override=material
+	view.gi_mode=GeometryInstance3D.GI_MODE_STATIC
+	body.add_child(view)
+	parent.add_child(body)
+
+func _ready() -> void:
+	var structure:=Node3D.new()
+	structure.name="CoreStructure"
+	add_child(structure)
+	var concrete:=Finish.surface("Concrete")
+	var steel:=Finish.surface("LiftSteel")
+	# Base is continuous; both upper floors have matching apertures.
+	for level in range(LEVELS+1):
+		var y:=level*Stair.FLOOR_HEIGHT
+		var pieces:Array[Rect2]=[]
+		if level==0:
+			pieces.append(FOOTPRINT)
+		else:
+			pieces.assign(slab_pieces(FOOTPRINT,APERTURE))
+		for i in pieces.size():
+			var part:=pieces[i]
+			var center:=part.get_center()
+			_box(structure,"Slab%d_%d"%[level,i],Vector3(center.x,y-THICKNESS*.5,center.y),Vector3(part.size.x,THICKNESS,part.size.y),concrete)
+		if level==0:
+			continue
+		# Edge protection belongs to the slab rather than to an imaginary
+		# isolated landing. Front has the two clear stair mouths.
+		for x:float in [APERTURE.position.x,APERTURE.end.x]:
+			_box(structure,"SideGuard%d"%level,Vector3(x,y+.525,APERTURE.get_center().y),Vector3(.06,1.05,APERTURE.size.y),steel)
+		_box(structure,"RearGuard%d"%level,Vector3(APERTURE.get_center().x,y+.525,APERTURE.end.y),Vector3(APERTURE.size.x,1.05,.06),steel)
+		# Uppermost level has no continuing lower-flight stair; protect it.
+		if level==LEVELS:
+			_box(structure,"TopUnusedMouth",Vector3(Stair.LOW_X,y+.525,Stair.START_Z),Vector3(Stair.CLEAR_WIDTH,1.05,.06),steel)
+	# Non-combustible-looking enclosure with a generous front opening at
+	# each floor. These are architectural candidates, not certified ratings.
+	var height:=LEVELS*Stair.FLOOR_HEIGHT+3.35
+	for x:float in [FOOTPRINT.position.x-.10,FOOTPRINT.end.x+.10]:
+		_box(structure,"SideWall",Vector3(x,height*.5,FOOTPRINT.get_center().y),Vector3(.20,height,FOOTPRINT.size.y),concrete)
+	_box(structure,"RearWall",Vector3(FOOTPRINT.get_center().x,height*.5,FOOTPRINT.end.y+.10),Vector3(FOOTPRINT.size.x+.40,height,.20),concrete)
+	for level in range(LEVELS+1):
+		var base:=level*Stair.FLOOR_HEIGHT
+		# Open connection to future floor corridor: 2 m wide by 2.35 m tall.
+		for interval:Vector2 in [Vector2(FOOTPRINT.position.x,.95),Vector2(2.95,FOOTPRINT.end.x)]:
+			_box(structure,"FrontJamb%d"%level,Vector3((interval.x+interval.y)*.5,base+1.675,FOOTPRINT.position.y-.10),Vector3(interval.y-interval.x,3.35,.20),concrete)
+		_box(structure,"FrontHeader%d"%level,Vector3(1.95,base+2.85,FOOTPRINT.position.y-.10),Vector3(2.0,1.0,.20),concrete)
+	for level in LEVELS:
+		var stair:=Stair.new()
+		stair.name="FlightPair%d"%level
+		stair.connected_landing=true
+		stair.position.y=level*Stair.FLOOR_HEIGHT
+		add_child(stair)
+
+func static_bake_root() -> Node3D:
+	# No dynamic doors or signage in this candidate. A future connected
+	# floor recipe must include these meshes, not reuse the prior slab atlas.
+	return self
