@@ -1,6 +1,7 @@
 extends Node3D
 ## Isolated architectural stair study for the 6 x 6 m staff core.
-## Geometry and collision share dimensions; never part of production exports.
+## Visible risers retain metric dimensions; continuous flight collision is a
+## locomotion proxy for the existing capsule controller. Review only.
 const FLOOR_HEIGHT = 3.65
 const RISERS_PER_FLIGHT = 11
 const RISE = FLOOR_HEIGHT / (2.0*RISERS_PER_FLIGHT)
@@ -31,6 +32,8 @@ func _ready() -> void:
 		_step("Upper%02d"%i,HIGH_X,TURN_Z-(float(i)+.5)*GOING,high_y)
 	_deck("HalfLanding",Vector3((LOW_X+HIGH_X)*.5,FLOOR_HEIGHT*.5,TURN_Z+LANDING_DEPTH*.5),Vector2(HIGH_X-LOW_X+CLEAR_WIDTH,LANDING_DEPTH))
 	_deck("UpperLanding",Vector3(HIGH_X,FLOOR_HEIGHT,START_Z-LANDING_DEPTH*.5),Vector2(CLEAR_WIDTH,LANDING_DEPTH))
+	_walkable_flight("LowerWalkSurface",LOW_X,START_Z,TURN_Z,0.0,FLOOR_HEIGHT*.5)
+	_walkable_flight("UpperWalkSurface",HIGH_X,TURN_Z,START_Z,FLOOR_HEIGHT*.5,FLOOR_HEIGHT)
 	_build_guards()
 	# Existing ground slab belongs to podium. No ceiling or upper floor
 	# outside the upper landing until the next level is authored.
@@ -38,6 +41,25 @@ func _ready() -> void:
 func _step(id: String,x: float,z: float,top: float) -> void:
 	# 180 mm structural tread thickness; riser faces join the next tread.
 	_deck(id,Vector3(x,top,z),Vector2(CLEAR_WIDTH,GOING))
+	# Discrete risers block move_and_slide without a step solver. The visible
+	# authored dimensions remain, but the continuous flight owns physics.
+	(get_node(id) as StaticBody3D).collision_layer=0
+	(get_node(id) as StaticBody3D).collision_mask=0
+
+func _walkable_flight(id: String,x: float,z0: float,z1: float,y0: float,y1: float) -> void:
+	var points := PackedVector3Array()
+	for side in [-1.0,1.0]:
+		for depth in [0.0,-.18]:
+			points.append(Vector3(x+float(side)*CLEAR_WIDTH*.5,y0+float(depth),z0))
+			points.append(Vector3(x+float(side)*CLEAR_WIDTH*.5,y1+float(depth),z1))
+	var shape := ConvexPolygonShape3D.new()
+	shape.points=points
+	var body := StaticBody3D.new()
+	body.name=id
+	var hit := CollisionShape3D.new()
+	hit.shape=shape
+	body.add_child(hit)
+	add_child(body)
 
 func _deck(id: String,top: Vector3,extent: Vector2) -> void:
 	var body := StaticBody3D.new()
@@ -74,13 +96,15 @@ func _build_guards() -> void:
 		var base := 0.0 if flight==0 else FLOOR_HEIGHT*.5
 		for side in [-1.0,1.0]:
 			var edge_x: float = x+float(side)*(CLEAR_WIDTH*.5-POST_THICKNESS*.5)
-			var a := Vector3(edge_x,base+RISE+RAIL_HEIGHT,start+signf(end-start)*GOING*.5)
-			var b := Vector3(edge_x,base+RISE*10.0+RAIL_HEIGHT,end-signf(end-start)*GOING*.5)
+			var a := Vector3(edge_x,base+RAIL_HEIGHT,start)
+			var b := Vector3(edge_x,base+FLOOR_HEIGHT*.5+RAIL_HEIGHT,end)
 			_guard_beam(a,b)
-			for i in range(10):
-				var z := lerpf(start,end,(float(i)+.5)/10.0)
-				var y := base+float(i+1)*RISE
-				_guard_beam(Vector3(edge_x,y,z),Vector3(edge_x,y+RAIL_HEIGHT,z))
+			for i in range(20):
+				var fraction := (float(i)+.5)/20.0
+				var z := lerpf(start,end,fraction)
+				var y := base+floorf(fraction*10.0+1.0)*RISE
+				var rail_y := base+fraction*FLOOR_HEIGHT*.5+RAIL_HEIGHT
+				_guard_beam(Vector3(edge_x,y,z),Vector3(edge_x,rail_y,z))
 	# Closed outer edge at the half landing. Leave both stair approaches open.
 	var y := FLOOR_HEIGHT*.5
 	var left := LOW_X-CLEAR_WIDTH*.5+POST_THICKNESS*.5
@@ -95,6 +119,21 @@ func _build_guards() -> void:
 		for i in range(11):
 			var z := lerpf(TURN_Z,rear,float(i)/10.0)
 			_guard_beam(Vector3(x,y,z),Vector3(x,y+RAIL_HEIGHT,z))
+
+	# Until a real upper-floor opening is installed, protect the isolated
+	# upper landing on all three exposed edges. No implied floor exit.
+	var upper_left := HIGH_X-CLEAR_WIDTH*.5+POST_THICKNESS*.5
+	var upper_right := HIGH_X+CLEAR_WIDTH*.5-POST_THICKNESS*.5
+	var upper_front := START_Z-LANDING_DEPTH+POST_THICKNESS*.5
+	_guard_beam(Vector3(upper_left,FLOOR_HEIGHT+RAIL_HEIGHT,upper_front),Vector3(upper_right,FLOOR_HEIGHT+RAIL_HEIGHT,upper_front))
+	for i in range(12):
+		var px := lerpf(upper_left,upper_right,float(i)/11.0)
+		_guard_beam(Vector3(px,FLOOR_HEIGHT,upper_front),Vector3(px,FLOOR_HEIGHT+RAIL_HEIGHT,upper_front))
+	for px in [upper_left,upper_right]:
+		_guard_beam(Vector3(px,FLOOR_HEIGHT+RAIL_HEIGHT,upper_front),Vector3(px,FLOOR_HEIGHT+RAIL_HEIGHT,START_Z))
+		for i in range(11):
+			var pz := lerpf(upper_front,START_Z,float(i)/10.0)
+			_guard_beam(Vector3(px,FLOOR_HEIGHT,pz),Vector3(px,FLOOR_HEIGHT+RAIL_HEIGHT,pz))
 
 func _guard_beam(a: Vector3,b: Vector3) -> void:
 	var direction := b-a
