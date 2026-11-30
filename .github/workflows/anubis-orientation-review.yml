@@ -1,7 +1,7 @@
 name: Anubis source orientation review
 on:
   push:
-    branches: [qa/anubis-orientation-review-20261129, qa/anubis-catalog-reuse-20261129]
+    branches: [qa/anubis-orientation-review-20261129, qa/anubis-catalog-reuse-20261129, remaster/glassline-botanical-pilot]
     paths:
       - 'tools/qa/anubis_orientation*'
       - 'docs/qa/anubis_orientation_contract.json'
