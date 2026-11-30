@@ -206,7 +206,10 @@ func _ready() -> void:
 	_plaque("PEOPLE EXPERIENCE",Vector3(-8.31,2.94,-5.0),PI/2,Vector2(1.7,.24))
 	_plaque("EXECUTIVE AFFAIRS",Vector3(8.31,2.94,-4.9),-PI/2,Vector2(1.7,.24))
 	_plaque("RECEPTION / EXIT PROCESSING",Vector3(5.2,2.05,9.81),PI,Vector2(2.40,.26))
-	_plaque("ELEVATORS / B1 IT + OFFICES",Vector3(8.31,2.64,4.25),-PI/2,Vector2(2.3,.30))
+	if has_meta("retained_campus_review"):
+		_plaque("EMPLOYEE SERVICES",Vector3(8.31,2.98,4.50),-PI/2,Vector2(2.18,.24))
+	else:
+		_plaque("ELEVATORS / B1 IT + OFFICES",Vector3(8.31,2.64,4.25),-PI/2,Vector2(2.3,.30))
 	var overhead := Architecture.assembly(self,"LobbyLiftDirection",LIFT_DIRECTION_SIGN,Vector3(2.15,2.86,3.66),PI)
 	Architecture.inscription(overhead,"←  RECEPTION      LIFTS  →",Vector3(0,0,.068),Vector2(2.22,.155))
 	Architecture.inscription(overhead,"←  STAFF EXIT      SECURITY  ↑",Vector3(0,0,-.068),Vector2(2.22,.155)).rotation.y=PI
