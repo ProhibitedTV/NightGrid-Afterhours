@@ -22,6 +22,8 @@ var connected_landing := false
 var _material: StandardMaterial3D
 var _rail_material: StandardMaterial3D
 var _rails: Node3D
+var _box_meshes:Dictionary={}
+var _guard_index:=0
 
 func _ready() -> void:
 	_material = StandardMaterial3D.new()
@@ -68,6 +70,16 @@ func _walkable_flight(id: String,x: float,z0: float,z1: float,y0: float,y1: floa
 	body.add_child(hit)
 	add_child(body)
 
+func _shared_box(size:Vector3) -> BoxMesh:
+	# Same dimensions/UV2 settings share immutable mesh resources.
+	# Physics remains separate; no approximation of flight or rail geometry.
+	if not _box_meshes.has(size):
+		var mesh:=BoxMesh.new()
+		mesh.size=size
+		mesh.add_uv2=connected_landing
+		_box_meshes[size]=mesh
+	return _box_meshes[size] as BoxMesh
+
 func _deck(id: String,top: Vector3,extent: Vector2) -> void:
 	var body := StaticBody3D.new()
 	body.name=id
@@ -79,10 +91,8 @@ func _deck(id: String,top: Vector3,extent: Vector2) -> void:
 	hit.shape=shape
 	body.add_child(hit)
 	var view := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size=size
-	mesh.add_uv2=connected_landing
-	view.mesh=mesh
+	view.name="Surface"
+	view.mesh=_shared_box(size)
 	view.material_override=_material
 	body.add_child(view)
 	add_child(body)
@@ -150,6 +160,8 @@ func _build_guards() -> void:
 func _guard_beam(a: Vector3,b: Vector3) -> void:
 	var direction := b-a
 	var body := StaticBody3D.new()
+	body.name="Guard%03d"%_guard_index
+	_guard_index+=1
 	body.position=(a+b)*.5
 	# Align a box's local Y with the beam. Avoid a collinear up vector.
 	var axis := direction.normalized()
@@ -163,10 +175,8 @@ func _guard_beam(a: Vector3,b: Vector3) -> void:
 	hit.shape=shape
 	body.add_child(hit)
 	var view := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size=size
-	mesh.add_uv2=connected_landing
-	view.mesh=mesh
+	view.name="Surface"
+	view.mesh=_shared_box(size)
 	view.material_override=_rail_material
 	body.add_child(view)
 	_rails.add_child(body)

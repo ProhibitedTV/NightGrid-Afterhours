@@ -28,6 +28,8 @@ def stage(source, out, survey):
     expected={}
     for row in rows:
         name=row["path"]
+        if "@" in name:
+            raise ValueError("Unstable generated receiver path "+name)
         if name.split("/")[-1].startswith(("ParkedDoorLeaf","DoorPushPlate")):
             continue
         if name in expected:
