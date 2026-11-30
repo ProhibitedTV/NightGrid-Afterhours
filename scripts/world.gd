@@ -533,7 +533,8 @@ func _on_menu_action(action: String) -> void:
 	if action.begins_with("lift_floor_"):
 		var suffix := action.trim_prefix("lift_floor_")
 		if suffix.is_valid_int() and is_instance_valid(_opening_office) and not game_menu.call("is_open"):
-			_opening_office.call("try_lift_to",player,int(suffix))
+			var stage: int=_opening_office.call("objective_stage",int(game_menu.get("_opening_stage")))
+			_opening_office.call("try_lift_to",player,int(suffix),stage)
 		return
 	if action=="stanky_story":
 		if _street_contact_id==StreetSatire.STANKY_ID:
