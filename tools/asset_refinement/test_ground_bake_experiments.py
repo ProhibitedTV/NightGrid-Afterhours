@@ -7,7 +7,7 @@ import tempfile
 import hashlib
 import json
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from synaxis_frontage_layout import front_wall_boxes, window_boxes
+from synaxis_frontage_layout import front_wall_boxes, window_boxes, preview_scene
 
 class GroundExperiments(unittest.TestCase):
     def test_one_factor_and_unchanged_witnesses(self):
@@ -58,3 +58,14 @@ class GroundExperiments(unittest.TestCase):
             manifest.write_text(json.dumps(data))
             with self.assertRaises(ValueError):
                 validate_glazed_candidate(directory)
+
+    def test_glazed_preview_is_separate_and_collision_backed(self):
+        scene=preview_scene()
+        self.assertIn('path="res://scenes/synaxis/ground_envelope.tscn"',scene)
+        self.assertEqual(scene.count('type="StaticBody3D"'),10)
+        self.assertEqual(scene.count('type="CollisionShape3D"'),10)
+        self.assertEqual(scene.count('shape = SubResource("PaneCollision")'),2)
+        self.assertEqual(scene.count('mesh = SubResource("PaneMesh")'),2)
+        self.assertEqual(scene.count('mesh = SubResource("FrameMesh")'),10)
+        self.assertIn('transparency = 1',scene)
+        self.assertNotIn("LightmapGIData",scene)

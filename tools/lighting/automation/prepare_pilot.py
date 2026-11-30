@@ -137,6 +137,11 @@ def prepare(out, profile="reception", return_fixture=False, experiment="baseline
         hashes[candidate_relative] = candidate_hash
     scene=out/scene_path; scene.parent.mkdir(parents=True,exist_ok=True)
     scene.write_text(source,encoding="utf-8")
+    if candidate_model is not None:
+        from synaxis_frontage_layout import preview_scene
+        preview = out/"scenes/synaxis/glazed_frontage_preview.tscn"
+        preview.write_text(preview_scene(),encoding="utf-8")
+        hashes[str(preview.relative_to(out))] = hashlib.sha256(preview.read_bytes()).hexdigest()
     plugin=out/"addons/nightgrid_bake"; plugin.mkdir(parents=True)
     shutil.copy2(Path(__file__).with_name("pilot_plugin.gd.txt"),plugin/"pilot_plugin.gd")
     (plugin/"plugin.cfg").write_text('[plugin]\nname="NightGrid Bake Pilot"\ndescription="Isolated editor lightmap automation"\nauthor="BitRiver"\nversion="1.0"\nscript="pilot_plugin.gd"\n',encoding="utf-8")
