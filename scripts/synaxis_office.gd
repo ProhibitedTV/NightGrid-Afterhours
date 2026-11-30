@@ -115,6 +115,16 @@ func _ready() -> void:
 	lens.emission_energy_multiplier = .85
 	practicals.material_override = lens
 	diffuser.material_override = lens
+	# Native storyboard showed the outdoor aggregate repeating across
+	# the office. Reuse the existing photo-sourced architectural stone.
+	# Keep receiver mesh, UV2, atlas, and baked source scene unchanged.
+	var ground_floor := envelope.get_node("Shell/Floor") as MeshInstance3D
+	var stone_finish := Architecture.surface("Stone").duplicate() as StandardMaterial3D
+	stone_finish.albedo_color = Color("bfc2bd")
+	stone_finish.normal_scale = .075
+	stone_finish.uv1_triplanar = true
+	stone_finish.uv1_scale = Vector3(.65,.65,.65)
+	ground_floor.material_override = stone_finish
 	add_child(envelope)
 	_collision("Floor",Vector3(0,-.15,0),Vector3(17,.3,20))
 	_collision("Ceiling",Vector3(0,3.5,0),Vector3(17,.3,20))
