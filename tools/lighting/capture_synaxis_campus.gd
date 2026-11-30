@@ -92,7 +92,32 @@ func _run() -> void:
 			rejected.append(str(probe.name))
 		records[str(probe.name)] = {"world": [probe.global_position.x, probe.global_position.y, probe.global_position.z], "lower_pixel": [lower.x, lower.y], "center_pixel": [center.x, center.y], "views": views, "lower_gain": gain, "visibility_ok": visible}
 	gi.light_data = data
-	var report := {"scope": "shell and breakroom fitout indirect only" if inputs.get("experiment") == "breakroom-fitout" else "fixed-shell indirect only", "godot": Engine.get_version_info().string, "adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name(), "receivers": data.get_user_count(), "experiment": inputs.get("experiment", "baseline"), "probes": records, "minimum_lower_gain": MIN_GAIN, "rejected": rejected, "shell_sha256": inputs["campus_shell_sha256"], "staged_scene_sha256": inputs["unbaked_scene_sha256"], "capture_script_sha256": FileAccess.get_sha256(get_script().resource_path), "baked_scene_sha256": FileAccess.get_sha256("res://" + str(inputs["scene"]))}
+	var gallery := {}
+	if str(inputs.get("experiment","")).begins_with("architectural-"):
+		marker.hide()
+		# Eye-height context views are artistic evidence, not extra numerical
+		# acceptance witnesses. Never reposition the fourteen original probes.
+		var views := {
+			"Conference":[Vector3(12.0,1.65,2.2),Vector3(13.75,1.3,-2.6)],
+			"Training":[Vector3(23.0,1.65,2.3),Vector3(23.75,1.3,-2.6)],
+			"CrossAisle":[Vector3(9.5,1.65,4.5),Vector3(23.0,1.65,4.5)],
+			"EastServices":[Vector3(22.0,1.65,8.0),Vector3(23.0,1.3,14.3)],
+			"RearExit":[Vector3(15.5,1.65,19.0),Vector3(15.5,1.65,23.0)],
+			"BreakroomEntry":[Vector3(15.6,1.65,20.5),Vector3(23.0,1.3,20.5)]
+		}
+		for key: String in views:
+			camera.global_position=views[key][0]
+			camera.look_at(views[key][1])
+			for frame in 60:
+				await RenderingServer.frame_post_draw
+			var image := root.get_texture().get_image()
+			var filename := "context_"+key+".png"
+			var file := out.path_join(filename)
+			if image.get_size()!=SIZE or image.save_png(file)!=OK:
+				_fail("Cannot save architectural context view")
+				return
+			gallery[key]={"file":filename,"sha256":FileAccess.get_sha256(file),"camera":str(views[key][0]),"target":str(views[key][1])}
+	var report := {"scope": "shell, breakroom and architectural finish indirect only" if not gallery.is_empty() else ("shell and breakroom fitout indirect only" if inputs.get("experiment") == "breakroom-fitout" else "fixed-shell indirect only"), "context_gallery": gallery, "godot": Engine.get_version_info().string, "adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name(), "receivers": data.get_user_count(), "experiment": inputs.get("experiment", "baseline"), "probes": records, "minimum_lower_gain": MIN_GAIN, "rejected": rejected, "shell_sha256": inputs["campus_shell_sha256"], "staged_scene_sha256": inputs["unbaked_scene_sha256"], "capture_script_sha256": FileAccess.get_sha256(get_script().resource_path), "baked_scene_sha256": FileAccess.get_sha256("res://" + str(inputs["scene"]))}
 	if not _write(out.path_join("diagnostic.json"), report):
 		_fail("Cannot write diagnostic report")
 		return

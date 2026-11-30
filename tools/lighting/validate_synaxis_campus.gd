@@ -54,7 +54,10 @@ func _verify() -> void:
 			return
 	var count := int(inputs.get("campus_fixture_count", 15))
 	var fitout: Dictionary = inputs.get("fitout_inventory", {})
-	if count not in [15, 19, 20] or (count == 19) != (not fitout.is_empty()) or int(inputs["receivers"]) != 9 + 5 * (count + 1) + fitout.size():
+	var finish: Array = inputs.get("finish_inventory", [])
+	var experiment: String = inputs.get("experiment","baseline")
+	var is_architectural := experiment.begins_with("architectural-")
+	if count not in [15, 19, 20, 21] or (count in [19,21]) != (not fitout.is_empty()) or is_architectural != (not finish.is_empty()) or int(inputs["receivers"]) != 9 + 5 * (count + 1) + fitout.size() + finish.size():
 		_fail("Unexpected fixture count")
 		return
 	for i in range(count):
@@ -84,6 +87,21 @@ func _verify() -> void:
 				if original == null or original.resource_name != expected or material == null or material.resource_name != expected or (expected == "Diffuser" and not material.emission_enabled):
 					_fail("Incorrect room material "+label+"/"+slot)
 					return
+	if not finish.is_empty():
+		var trim := room.get_node_or_null("CampusArchitecturalFinish") as Node3D
+		if trim==null or trim.get_child_count()!=finish.size():
+			_fail("Missing architectural finish inventory")
+			return
+		for row: Dictionary in finish:
+			var view := trim.get_node_or_null(str(row["name"])) as MeshInstance3D
+			if view==null or not view.mesh is BoxMesh or not view.material_override is StandardMaterial3D:
+				_fail("Missing physical finish "+str(row["name"]))
+				return
+			var at: Array=row["center"]
+			var size: Array=row["size"]
+			if not view.position.is_equal_approx(Vector3(at[0],at[1],at[2])) or not view.mesh.size.is_equal_approx(Vector3(size[0],size[1],size[2])) or not view.mesh.add_uv2:
+				_fail("Finish datum or UV2 mismatch "+str(row["name"]))
+				return
 	var data := gi.light_data
 	if baked:
 		if data==null or data.get_user_count()!=meshes.size() or data.lightmap_textures.is_empty() or not data.is_using_spherical_harmonics():
