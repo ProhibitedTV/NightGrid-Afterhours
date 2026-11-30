@@ -29,3 +29,7 @@ python tools/asset_refinement/audit_hq_night3.py
 ```
 
 The audit validates dependency order and real tracked source paths and reports planned work, not an executable production queue. Before tonight, replace pending jobs with reviewed executable recipes, test them under CI/import checks, and approve the exact final dispatch manifest. No assumed overnight completion time.
+
+## Ground-floor architectural finish trial
+
+Two additional isolated experiments extend fitout-13172 without changing its shell or original witness positions. architectural-fitout adds dimensioned wall-face door surrounds, thresholds, skirting and service rails derived from the exact accepted opening/wall datum. architectural-lit adds only two more authored recessed luminaires in Training and East Services, previously the weakest areas. Each uses the unchanged authored breakroom. These are static opaque finish candidates; no new collision, glass, door leaves or production ownership change. The primitive BoxMesh UV2 option is documented at https://docs.godotengine.org/en/4.6/tutorials/3d/global_illumination/using_lightmap_gi.html ; actual imported UV2 and atlas assignments remain gates. The additional six eye-height context screenshots are indirect-only visual evidence, not proof of complete gameplay lighting. Compare with the accepted fitout and each other before integrating. This advances the ground-static-fitout lane, but does not include all desks, meeting furniture, doors, or upper floors yet.
