@@ -1380,15 +1380,16 @@ func _update_opening_audio() -> void:
 	if is_instance_valid(nightgrid_fm):
 		nightgrid_fm.call("set_chapter_context", true, bool(_opening_office.call("arrival_active")), bool(_opening_office.call("exit_active")), room)
 		nightgrid_fm.set("dialogue_active", false)
-	var cinematic:bool=_opening_office.call("arrival_active") or _opening_office.call("lift_active")
-	if cinematic:
+	var arrival: bool = _opening_office.call("arrival_active")
+	var lift: bool = _opening_office.call("lift_active")
+	if lift:
 		world_audio.call("reset_foot_tracking")
 	world_audio.call("set_room_kind",room)
 	world_audio.call("set_doorway_leak",0.0)
 	world_audio.call("set_transport","",0.0,false)
 	var district:=str(city_details.call("get_district_at",at))
-	var speed:=0.0 if cinematic else Vector2(player.velocity.x,player.velocity.z).length()
-	world_audio.call("update_context",at,at,true,player.is_on_floor() and not cinematic,enclosed,district,float(day_night.get("hour")),speed,0.0 if cinematic else player.velocity.y)
+	var speed := float(_opening_office.call("arrival_walk_speed")) if arrival else (0.0 if lift else Vector2(player.velocity.x,player.velocity.z).length())
+	world_audio.call("update_context",at,at,true,arrival or (player.is_on_floor() and not lift),enclosed,district,float(day_night.get("hour")),speed,0.0 if arrival or lift else player.velocity.y,arrival)
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(player):

@@ -77,6 +77,24 @@ func _verify() -> void:
 	if int((director.call("get_audio_stats") as Dictionary)["steps"]) != 1:
 		_fail("Teleport must not emit a burst of phantom footsteps")
 		return
+	# Scripted grounded motion uses the existing approved samples and
+	# distance cadence, without landing cues or carrying stride across skip.
+	var steps_before := int(director.get("_step_index"))
+	var events_before := int(director.get("_event_count"))
+	director.call("set_room_kind", "SYNAXIS_LOBBY")
+	for index in range(5):
+		var point := Vector3(float(index) * .4, 1.15, 0)
+		director.call("update_context", point, point, true, true, true, "GLASSLINE", 8.0, 1.3, 0.0, true)
+	if int(director.get("_step_index")) <= steps_before or director.get("_step_surface") != "TILE" or int(director.get("_event_count")) != events_before:
+		_fail("Arrival walking must use tile foley without synthetic landings")
+		return
+	var before_skip := int(director.get("_step_index"))
+	var skip_point := Vector3(40, 1.15, 0)
+	director.call("update_context", skip_point, skip_point, true, false, true, "GLASSLINE", 8.0, 0.0)
+	director.call("update_context", skip_point, skip_point, true, true, true, "GLASSLINE", 8.0, 0.0)
+	if int(director.get("_step_index")) != before_skip or int(director.get("_event_count")) != events_before:
+		_fail("Skipping arrival must not emit a phantom step or landing")
+		return
 	# Direct, deterministic update steps: preserve transition rates and settled
 	# values independently of the real audio backend or device.
 	var beds: Dictionary = director.get("_beds")

@@ -57,6 +57,8 @@ var _arrival: RefCounted
 var _arrival_canvas: CanvasLayer
 var _arrival_caption: Label
 var _arrival_skip: Label
+var _arrival_surveillance: Control
+var _arrival_walk_speed := 0.0
 var _radar: Control
 var _folder: Node3D
 var _folder_hand: BoneAttachment3D
@@ -759,6 +761,8 @@ func finish_prologue() -> void:
 	_select_floor(0)
 	_restrooms.call("end_visit")
 	_arrival=null
+	_arrival_walk_speed = 0.0
+	_arrival_surveillance.hide()
 	_arrival_canvas.hide()
 	_set_gate_open(false)
 	_clear_folder()
@@ -990,6 +994,39 @@ func _build_arrival_canvas() -> void:
 	_arrival_skip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arrival_canvas.add_child(_arrival_skip)
 	_update_arrival_skip(false)
+	# An actual fixed in-engine camera insert, not a second viewport or a
+	# fake recorded video. Sparse framing leaves the imported environment visible.
+	_arrival_surveillance = Control.new()
+	_arrival_surveillance.name = "ArrivalSurveillance"
+	_arrival_surveillance.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_arrival_surveillance.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arrival_canvas.add_child(_arrival_surveillance)
+	var wash := ColorRect.new()
+	wash.color = Color(.13, .29, .32, .07)
+	wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arrival_surveillance.add_child(wash)
+	wash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wash.offset_top = 74
+	wash.offset_bottom = -74
+	for corner in [Vector2.ZERO, Vector2.RIGHT, Vector2.DOWN, Vector2.ONE]:
+		for horizontal in [true, false]:
+			var line := ColorRect.new()
+			line.color = Color(.61, .85, .83, .65)
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			line.anchor_left = corner.x
+			line.anchor_right = corner.x
+			line.anchor_top = corner.y
+			line.anchor_bottom = corner.y
+			var x := 28.0 if corner.x == 0.0 else -28.0
+			var y := 98.0 if corner.y == 0.0 else -98.0
+			var width := 34.0 if horizontal else 2.0
+			var height := 2.0 if horizontal else 34.0
+			line.offset_left = x if corner.x == 0.0 else x - width
+			line.offset_right = line.offset_left + width
+			line.offset_top = y if corner.y == 0.0 else y - height
+			line.offset_bottom = line.offset_top + height
+			_arrival_surveillance.add_child(line)
+	_arrival_surveillance.hide()
 	_arrival_canvas.hide()
 
 func _set_gate_open(value: bool) -> void:
@@ -1019,6 +1056,9 @@ func start_arrival(player: Node3D,camera: Camera3D,gamepad: bool = false) -> voi
 func arrival_active() -> bool:
 	return _arrival!=null
 
+func arrival_walk_speed() -> float:
+	return _arrival_walk_speed if arrival_active() else 0.0
+
 func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = false) -> bool:
 	if _arrival==null:
 		return false
@@ -1030,6 +1070,10 @@ func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = f
 	player.global_position=to_global(shot["position"])
 	player.set("velocity",Vector3.ZERO)
 	var motion: Vector3=shot["motion"]
+	_arrival_walk_speed = Vector2(motion.x, motion.z).length()
+	var surveillance: bool = shot["surveillance"]
+	if _arrival_surveillance.visible != surveillance:
+		_arrival_surveillance.visible = surveillance
 	var visual: Node3D=player.get("visual")
 	if is_instance_valid(visual):
 		if motion.length_squared()>.01:
@@ -1052,6 +1096,8 @@ func finish_arrival(player: Node3D,camera: Camera3D) -> void:
 	if _arrival==null:
 		return
 	_arrival=null
+	_arrival_walk_speed = 0.0
+	_arrival_surveillance.hide()
 	_set_gate_open(false)
 	camera.fov=_arrival_fov
 	player.global_position=to_global(CUBICLE_POINT)

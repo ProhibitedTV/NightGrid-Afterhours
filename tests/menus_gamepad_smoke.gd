@@ -859,11 +859,19 @@ func _verify() -> void:
 	if skip_hint.text != "X / Start  ·  Skip arrival" or not office.call("arrival_active"):
 		_fail("Arrival must update its controller hint without advancing the shot")
 		return
+	var surveillance: Control = office.get("_arrival_surveillance")
+	if surveillance.visible or float(office.call("arrival_walk_speed")) <= 0.0:
+		_fail("Conventional first shot must walk without surveillance treatment")
+		return
+	office.call("tick_arrival", 4.8, player, world.get("camera"), true)
+	if not surveillance.visible or float(office.call("arrival_walk_speed")) <= 0.0:
+		_fail("Fixed ingress insert must enable the dedicated framing and retain motion")
+		return
 	var escape := InputEventKey.new()
 	escape.pressed = true
 	escape.physical_keycode = KEY_ESCAPE
 	world.call("_unhandled_input", escape)
-	if paused or office.call("arrival_active") or player.get("input_blocked") or int(office.call("objective_stage",0))!=-2:
+	if paused or office.call("arrival_active") or player.get("input_blocked") or int(office.call("objective_stage",0))!=-2 or surveillance.visible or float(office.call("arrival_walk_speed")) != 0.0:
 		_fail("Skipping arrival restores player movement at the cubicle")
 		return
 	var bounds=preload("res://scripts/synaxis_office.gd")
