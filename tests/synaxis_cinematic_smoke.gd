@@ -7,6 +7,8 @@ func _initialize() -> void:
 	call_deferred("_test")
 
 func _test() -> void:
+	if not _verify_gait():
+		return
 	var arrival := Arrival.new()
 	var surveillance_count := 0
 	for shot in Arrival.SHOTS:
@@ -23,8 +25,8 @@ func _test() -> void:
 	if surveillance_count != 1 or not arrival.sample().is_empty():
 		_fail("Arrival must have one surveillance insert and terminate normally")
 		return
-	# The moving establishing lens eases but the player's authored route
-	# and walk velocity stay linear; only the final desk shot fades.
+	# The establishing lens retains independent easing; only the final
+	# desk shot fades.
 	var easing := Arrival.new()
 	easing.advance(float(Arrival.SHOTS[0]["duration"]) * .25)
 	var first_quarter := easing.sample()
@@ -166,6 +168,41 @@ func _test() -> void:
 	await process_frame
 	print("SYNAXIS_CINEMATIC PASS: distinct coverage, paused lens, reactions and cleanup")
 	quit(0)
+
+func _verify_gait() -> bool:
+	var previous_speed := 0.0
+	var previous_direction := Vector3.ZERO
+	for i in Arrival.SHOTS.size():
+		var shot: Dictionary = Arrival.SHOTS[i]
+		var displacement: Vector3 = shot["to"] - shot["from"]
+		var duration := float(shot["duration"])
+		var distance := displacement.length()
+		var begin := Arrival.walk_sample(i, 0.0)
+		var end := Arrival.walk_sample(i, 1.0)
+		var direction := displacement.normalized()
+		if not (previous_direction * previous_speed).is_equal_approx(direction * begin.y):
+			_fail("Velocity discontinuity at arrival cut %d" % i)
+			return false
+		if absf(begin.x) > .0001 or absf(end.x - (1.0 if distance > 0.0 else 0.0)) > .0001:
+			_fail("Arrival must preserve exact segment endpoints")
+			return false
+		var last := begin.x
+		for j in range(1, 100):
+			var t := float(j) / 100.0
+			var gait := Arrival.walk_sample(i, t)
+			var a := Arrival.walk_sample(i, t - .001)
+			var b := Arrival.walk_sample(i, t + .001)
+			var derivative := (b.x - a.x) * distance / (.002 * duration)
+			if gait.x < last or gait.y < 0.0 or gait.y > 1.9 or absf(derivative - gait.y) > .01:
+				_fail("Arrival gait reverses, exceeds walking speed, or disagrees with animation")
+				return false
+			last = gait.x
+		previous_speed = end.y
+		previous_direction = direction
+	if previous_speed != 0.0:
+		_fail("Arrival must come to rest before gameplay")
+		return false
+	return true
 
 func _fail(reason: String) -> void:
 	push_error("SYNAXIS_CINEMATIC "+reason)
