@@ -133,6 +133,18 @@ static func _pose_avatar(visual: Node3D, actor: Node3D, id: String) -> String:
 	return "Cup hold / RightHand"
 
 
+# Verify the exact bytes passed into GLTFDocument. Reading and hashing the
+# file separately would leave a second I/O pass and a changed-file window.
+static func verified_payload(raw: PackedByteArray, digest: String) -> PackedByteArray:
+	if raw.is_empty():
+		return PackedByteArray()
+	var context := HashingContext.new()
+	if context.start(HashingContext.HASH_SHA256) != OK or context.update(raw) != OK:
+		return PackedByteArray()
+	if context.finish().hex_encode() != digest:
+		return PackedByteArray()
+	return raw
+
 static func install(actor: Node3D, id: String) -> bool:
 	var candidate: Array = SOCIAL_CANDIDATES.get(id, SEATED_CANDIDATES.get(id, []))
 	if candidate.is_empty():
@@ -140,12 +152,13 @@ static func install(actor: Node3D, id: String) -> bool:
 	var path := ROOT.path_join(candidate[0] + ".bin")
 	if not FileAccess.file_exists(path):
 		return false
-	if FileAccess.get_sha256(path) != candidate[1]:
+	var raw := verified_payload(FileAccess.get_file_as_bytes(path), str(candidate[1]))
+	if raw.is_empty():
 		push_warning("Creator cast candidate checksum mismatch: " + id)
 		return false
 	var gltf := GLTFDocument.new()
 	var state := GLTFState.new()
-	if gltf.append_from_buffer(FileAccess.get_file_as_bytes(path), "", state) != OK:
+	if gltf.append_from_buffer(raw, "", state) != OK:
 		return false
 	var model := gltf.generate_scene(state)
 	if model == null:
@@ -164,7 +177,9 @@ static func install(actor: Node3D, id: String) -> bool:
 	rig.scale = Vector3.ONE / actor.scale
 	actor.add_child(rig)
 	if not rig.is_pedestrian_visual_ready() or _pose_avatar(rig, actor, id).is_empty():
-		rig.queue_free()
+		# Failed candidates never coexist with the fallback for a frame.
+		actor.remove_child(rig)
+		rig.free()
 		return false
 	rig.enable_authored_office_pose()
 	for child in original_nodes:
