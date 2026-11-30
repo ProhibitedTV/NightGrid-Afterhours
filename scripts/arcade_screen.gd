@@ -480,6 +480,9 @@ func abort_session() -> void:
 
 func _exit_tree() -> void:
 	_reset_deluxe_controls()
+	if is_instance_valid(_cue):
+		_cue.stop()
+		_cue.stream = null
 
 func _draw_title_art(id: String, frame: Rect2) -> void:
 	var image := KeyArt.texture(id)

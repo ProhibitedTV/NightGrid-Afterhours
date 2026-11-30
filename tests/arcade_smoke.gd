@@ -438,6 +438,12 @@ func _verify() -> void:
 		screen._start_round()
 		if not check(screen.state == "play" and screen.round.game_id == id, "catalog launches " + id):
 			return
+	screen.abort_session()
+	var screen_ref:=weakref(screen)
 	screen.queue_free()
+	await process_frame
+	await process_frame
+	if not check(screen_ref.get_ref()==null,"queued cabinet teardown completed before exit"):
+		return
 	print("ARCADE_SMOKE: PASS")
 	quit(0)

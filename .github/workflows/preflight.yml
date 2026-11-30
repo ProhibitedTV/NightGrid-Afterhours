@@ -637,13 +637,25 @@ jobs:
       - name: Validate permanent venues, opening hours and side quests
         run: godot --headless --path . --script res://tests/venues_smoke.gd
       - name: Arcade cabinet pilot smoke
-        run: timeout 30s godot --headless --path . --script res://tests/arcade_smoke.gd
+        run: |
+          set -o pipefail
+          timeout 30s godot --headless --verbose --path . --script res://tests/arcade_smoke.gd > "$RUNNER_TEMP/arcade_smoke.log" 2>&1 || { tail -n 100 "$RUNNER_TEMP/arcade_smoke.log"; exit 1; }
+          grep -F 'ARCADE_SMOKE: PASS' "$RUNNER_TEMP/arcade_smoke.log"
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|Parse Error:' "$RUNNER_TEMP/arcade_smoke.log"; then tail -n 100 "$RUNNER_TEMP/arcade_smoke.log"; exit 1; fi
       - name: Arcade room kit smoke
         run: timeout 30s godot --headless --path . --script res://tests/arcade_room_smoke.gd
       - name: Arcade venue integration smoke
-        run: timeout 60s godot --headless --path . --script res://tests/arcade_world_smoke.gd
+        run: |
+          set -o pipefail
+          timeout 60s godot --headless --verbose --path . --script res://tests/arcade_world_smoke.gd > "$RUNNER_TEMP/arcade_world_smoke.log" 2>&1 || { tail -n 100 "$RUNNER_TEMP/arcade_world_smoke.log"; exit 1; }
+          grep -F 'ARCADE_WORLD_SMOKE: PASS' "$RUNNER_TEMP/arcade_world_smoke.log"
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|Parse Error:' "$RUNNER_TEMP/arcade_world_smoke.log"; then tail -n 100 "$RUNNER_TEMP/arcade_world_smoke.log"; exit 1; fi
       - name: Validate NightGrid FM soundtrack catalog, radio and packaged tracks
-        run: godot --headless --path . --script res://tests/nightgrid_fm_smoke.gd
+        run: |
+          set -o pipefail
+          timeout 60s godot --headless --verbose --path . --script res://tests/nightgrid_fm_smoke.gd > "$RUNNER_TEMP/nightgrid_fm_smoke.log" 2>&1 || { tail -n 100 "$RUNNER_TEMP/nightgrid_fm_smoke.log"; exit 1; }
+          grep -F 'NIGHTGRID_FM_SHUTDOWN PASS' "$RUNNER_TEMP/nightgrid_fm_smoke.log"
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|Parse Error:' "$RUNNER_TEMP/nightgrid_fm_smoke.log"; then tail -n 100 "$RUNNER_TEMP/nightgrid_fm_smoke.log"; exit 1; fi
       - name: Chapter score policy smoke
         run: timeout 30s godot --headless --path . --script res://tests/chapter_score_smoke.gd
       - name: Validate original city soundscapes, footfalls and volume settings
