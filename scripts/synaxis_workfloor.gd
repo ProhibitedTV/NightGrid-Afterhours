@@ -204,12 +204,12 @@ func _solid(at: Vector3,size: Vector3) -> void:
 ## The same authored transforms that normally feed MultiMesh, captured
 ## before GPU upload. Headless dummy rendering cannot reliably read back
 ## MultiMesh transforms. This is a survey, not yet a receiver scene.
-func _survey_datums() -> Dictionary:
+func _survey_datums(department: String = "") -> Dictionary:
 	var groups := {}
 	var excluded: Array[String] = []
 	for key in _groups:
 		# Dynamic/interactive display faces never become static emitters.
-		if str(key).begins_with("desktop") or str(key).begins_with("ui|") or str(key).begins_with("meeting_"):
+		if str(key).begins_with("desktop") or str(key).begins_with("ui|") or str(key).begins_with("meeting_") or str(key).begins_with("glass_tint|") or str(key).begins_with("screen|"):
 			excluded.append(str(key))
 			continue
 		var poses: Array = []
@@ -219,19 +219,19 @@ func _survey_datums() -> Dictionary:
 	var chairs: Array = []
 	for pose in _chair_poses:
 		chairs.append(_survey_pose(pose))
-	var fixtures: Dictionary = _baked_fixtures.get("_poses")
+	var fixtures: Dictionary = _baked_fixtures.get("_poses") if is_instance_valid(_baked_fixtures) else {}
 	var fixture_poses := {}
 	for id in fixtures:
 		var poses: Array = []
 		for pose: Transform3D in fixtures[id]:
 			poses.append(_survey_pose(pose))
 		fixture_poses[id]=poses
-	return {"level":level,"public_floor":level+1,"department":DEPARTMENTS[level-1],
+	return {"level":level,"public_floor":level+1,"department":DEPARTMENTS[level-1] if department.is_empty() else department,
 		"floor_elevation_m":level*FLOOR_HEIGHT,"groups":groups,"chair_poses":chairs,
 		"fitted_fixture_poses":fixture_poses,"excluded_display_groups":excluded,
 		"meeting_glazing_scope":"opaque frame batched; transparent panes and manifestation excluded from static bake",
 		"scope":"primitive batches, authored chair and fixture transforms only; exclude actors, services, dynamic props and separate tower shell",
-		"desks":_desks,"raceways":_raceways,"ceiling_schedule_count":Ceiling.schedule().size()}
+		"desks":_desks,"raceways":_raceways,"ceiling_schedule_count":Ceiling.schedule().size() if department.is_empty() else 0}
 
 static func _survey_pose(pose: Transform3D) -> Array:
 	return [pose.basis.x.x,pose.basis.x.y,pose.basis.x.z,
