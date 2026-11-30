@@ -136,8 +136,12 @@ func _architecture() -> void:
 				_part("interior","steel",Vector3(-8.32,.09,(bounds.x+bounds.y)*.5),Vector3(.055,.18,bounds.y-bounds.x))
 				_part("interior","trim",Vector3(-8.30,.19,(bounds.x+bounds.y)*.5),Vector3(.06,.025,bounds.y-bounds.x))
 		else:
-			_part("interior","steel",Vector3(side*8.32,.09,0),Vector3(.055,.18,19.7))
-			_part("interior","trim",Vector3(side*8.30,.19,0),Vector3(.06,.025,19.7))
+			var spans := [Vector2(-9.85,9.85)]
+			if get_parent().has_meta("retained_campus_review"):
+				spans=[Vector2(-9.85,3.35),Vector2(5.65,9.85)]
+			for span: Vector2 in spans:
+				_part("interior","steel",Vector3(8.32,.09,(span.x+span.y)*.5),Vector3(.055,.18,span.y-span.x))
+				_part("interior","trim",Vector3(8.30,.19,(span.x+span.y)*.5),Vector3(.06,.025,span.y-span.x))
 	_part("interior","steel",Vector3(0,.09,9.82),Vector3(16.7,.18,.05))
 	_part("interior","steel",Vector3(4.9,.09,-9.82),Vector3(7,.18,.05))
 	_part("interior","steel",Vector3(-4.9,.09,-9.82),Vector3(7,.18,.05))

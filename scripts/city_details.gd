@@ -80,6 +80,15 @@ var world_seed: int:
 var world_manifest: Dictionary = {}
 # City-local immutable lot descriptors, independent of streamed node lifetime.
 var _lot_profile_cache: Dictionary = {}
+# Only a standalone review harness may supply a validated candidate.
+var _campus_review: PackedScene
+
+func configure_campus_review(candidate: PackedScene) -> void:
+	assert(not _initialized and candidate!=null)
+	_campus_review=candidate
+
+func _campus_review_block(block: Vector2i) -> bool:
+	return _campus_review!=null and block==SynaxisHQ.BLOCK
 const STREAM_RADIUS = 2
 const UNLOAD_RADIUS = 3
 # Preload the approach before a car crosses the next block boundary. A single
@@ -146,6 +155,8 @@ func get_city_stats() -> Dictionary:
 	# The atlas counts all authored lots; streaming metrics count only live nodes.
 	var result := _statistics.duplicate()
 	result["buildings"] = GRID_RADIUS * GRID_RADIUS * 8 - WorldPlan.LANDMARK_BLOCKS.size() * 2
+	if _campus_review!=null:
+		result["buildings"]-=1
 	result["authored_lots"] = result["buildings"]
 	result["storefronts"] = result["buildings"]
 	result["landmarks"] = WorldPlan.LANDMARK_BLOCKS.size()
@@ -284,7 +295,7 @@ func _count_loaded_buildings() -> int:
 	for key in _loaded:
 		var grid: Vector2i = key
 		if WorldPlan.landmark_for_block(grid.x, grid.y).is_empty():
-			count += 2
+			count += 1 if _campus_review_block(grid) else 2
 	return count
 
 func set_streaming_enabled(value: bool) -> void:
@@ -478,7 +489,7 @@ func _run_build_stage(block: Vector2i) -> bool:
 				_build_block_shells(block.x, block.y)
 				if block == BrickwaterAlley.PILOT_BLOCK:
 					_build_brickwater_alley(block.x, block.y)
-				else:
+				elif not _campus_review_block(block):
 					var left_lot := _block_lot_profile(block.x, block.y, 0)
 					# Dock the dumpster alongside the lot, leaving a single
 					# continuous pedestrian lane through even the narrow parcels.
@@ -772,6 +783,8 @@ func _build_block_shells(ix: int, iz: int) -> void:
 		_build_building(Vector3(x, 0.0, z), profile, district, ix, iz, which, true)
 
 func _build_block_lot(ix: int, iz: int, which: int) -> void:
+	if _campus_review_block(Vector2i(ix,iz)) and which!=SynaxisHQ.LOT:
+		return
 	var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
 	var profile := _block_lot_profile(ix, iz, which)
 	if (not WorldPlan.is_core_block(ix, iz)) or WorldPlan.lot_variant_index(ix, iz, world_seed) > 0:
@@ -867,7 +880,7 @@ func _build_block_street(ix: int, iz: int) -> void:
 	var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
 	var district := get_district_at(center)
 	# The pilot replaces the old raised decorative slab and ghost dumpster.
-	if Vector2i(ix,iz) != BrickwaterAlley.PILOT_BLOCK:
+	if Vector2i(ix,iz) != BrickwaterAlley.PILOT_BLOCK and not _campus_review_block(Vector2i(ix,iz)):
 		_detail(center + Vector3(0.0, 0.155, 3.0), Vector3(3.8, 0.035, 25.0), Color("353e48"))
 		for mark in range(4):
 			_detail(center + Vector3(0.0, 0.175, -6.0 + float(mark) * 6.0), Vector3(3.4, 0.02, 0.10), Color("62686e"))
@@ -1004,12 +1017,18 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	var wall := Color(str(profile["wall"]))
 	var surface_kind: String = profile["material"]
 	var front := center.z - depth / 2.0
+	if _campus_review_block(Vector2i(ix,iz)) and which!=SynaxisHQ.LOT:
+		return
 	if Vector2i(ix,iz) == SynaxisHQ.BLOCK and which == SynaxisHQ.LOT:
 		if not shell_prebuilt:
 			var headquarters := SynaxisHQ.new()
 			headquarters.name = "SynaxisHeadquarters"
 			headquarters.position = SynaxisHQ.ORIGIN
+			if _campus_review_block(Vector2i(ix,iz)):
+				headquarters.set_meta("retained_campus_review",true)
 			_active_chunk.add_child(headquarters)
+			if _campus_review_block(Vector2i(ix,iz)):
+				preload("res://scripts/synaxis_campus_review.gd").install(headquarters,_campus_review)
 			var forecourt := SynaxisForecourt.new()
 			forecourt.name = "SynaxisForecourt"
 			forecourt.position = SynaxisForecourt.ORIGIN
