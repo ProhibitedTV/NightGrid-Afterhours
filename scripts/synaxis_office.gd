@@ -103,7 +103,15 @@ var _quest_route: Label
 const QuestUi = preload("res://scripts/ui_style.gd")
 var _mat: Dictionary = {}
 
+# Offline receiver collection uses exactly the public reception builder,
+# without constructing the tower or loading active mission state.
+var survey_public_reception_only:=false
+var public_reception_sources:Array[Dictionary]=[]
+
 func _ready() -> void:
+	if survey_public_reception_only:
+		_build_public_arrival()
+		return
 	var floor_mat := _material("floor",Color("b4ada1"))
 	_configure_stone(floor_mat)
 	var wall := Architecture.surface("Drywall")
@@ -761,6 +769,12 @@ func _build_public_arrival() -> void:
 	_visual("SecurityBadgeDock",Vector3(2.61,1.19,-9.23),Vector3(.22,.09,.21),metal)
 	_visual("SecurityBadgeDockFace",Vector3(2.61,1.24,-9.23),Vector3(.14,.012,.14),equipment_dark)
 	_visual("SecurityCableDuct",Vector3(2.62,1.154,-8.73),Vector3(.035,.018,.48),equipment_dark)
+	# Counter front seams and guard-side recessed access panel. No
+	# enlargement of the existing counter collision or badge lane.
+	for z in [-9.10,-8.46]:
+		_visual("SecurityPanelJoint",Vector3(2.278,.55,z),Vector3(.008,.83,.008),metal)
+	_visual("SecurityGuardAccess",Vector3(2.947,.51,-8.78),Vector3(.008,.72,.91),equipment_dark)
+	_visual("SecurityAccessPull",Vector3(2.96,.76,-8.49),Vector3(.018,.018,.115),metal)
 	# Short, grounded wall-side waiting bench before access control.
 	# Kiosk at x=-2.8 remains accessible; no seating in the through lane.
 	_collision("PublicVisitorBench",Vector3(-5.15,.44,-9.47),Vector3(2.10,.88,.64))
@@ -1140,6 +1154,8 @@ func _visual(id: String,at: Vector3,size: Vector3,mat: Material) -> void:
 	instance.material_override = mat
 	instance.position = at
 	add_child(instance)
+	if survey_public_reception_only and id!="SecurityScreen":
+		public_reception_sources.append({"id":"Reception_"+id+"_"+str(public_reception_sources.size()),"mesh":mesh,"pose":instance.transform,"override":mat})
 
 func _solid(id: String,at: Vector3,size: Vector3,mat: Material) -> void:
 	_visual(id,at,size,mat)

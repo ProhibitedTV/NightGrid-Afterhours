@@ -212,7 +212,7 @@ def stage(out, candidate, experiment="baseline", godot=None):
                   campus_shell_sha256=digest(model),
                   fixture_layout_sha256=digest(layout),
                   unbaked_scene_sha256=digest(source_path),
-                  scope="shell, breakroom and architectural finish; native acceptance pending" if finish else ("shell and authored breakroom fitout; native acceptance pending" if fitout else "fixed shell and recessed fixtures only; native acceptance pending"))
+                  scope="shell, breakroom, architectural finish, annex and core furnishings, public security counter; native acceptance pending" if furniture else ("shell, breakroom and architectural finish; native acceptance pending" if finish else ("shell and authored breakroom fitout; native acceptance pending" if fitout else "fixed shell and recessed fixtures only; native acceptance pending")))
     inputs["dependencies"][validator]=digest(out/validator)
     inputs["dependencies"][capture]=digest(out/capture)
     inputs["dependencies"][CANDIDATE+".import"]=digest(out/(CANDIDATE+".import"))

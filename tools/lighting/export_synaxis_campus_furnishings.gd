@@ -3,6 +3,7 @@ extends SceneTree
 ## Export a detached candidate with real PBR materials and UV2; no atlas.
 const Furnishings=preload("res://scripts/synaxis_campus_furnishings.gd")
 const GroundFinish=preload("res://scripts/synaxis_office_finish.gd")
+const Office=preload("res://scripts/synaxis_office.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -29,6 +30,13 @@ func _run() -> void:
 	core.survey_workplaces_only=true
 	root.add_child(core)
 	sources.append_array(core.static_workplace_sources)
+	var reception:=Office.new()
+	reception.survey_public_reception_only=true
+	root.add_child(reception)
+	if reception.public_reception_sources.size()<18:
+		_fail("Incomplete public security counter and waiting bench inventory")
+		return
+	sources.append_array(reception.public_reception_sources)
 	var result:=Node3D.new()
 	result.name="CampusFurnitureFitout"
 	var inventory:Dictionary={}
@@ -40,6 +48,9 @@ func _run() -> void:
 			_fail("Duplicate source "+id)
 			return
 		source_names[id]=true
+		if id.begins_with("Reception_SecurityScreen_"):
+			_fail("Changing security display leaked into receivers")
+			return
 		var mesh:Mesh=source["mesh"]
 		var poses:Array=source["poses"] if source.has("poses") else [source["pose"]]
 		if mesh==null or poses.is_empty():
@@ -85,10 +96,11 @@ func _run() -> void:
 	if report==null:
 		_fail("Cannot write inventory")
 		return
-	report.store_string(JSON.stringify({"status":"unbaked-candidate","receivers":inventory,"source_count":sources.size(),"excluded_transparent_surfaces":excluded,"excluded":["dynamic display faces","far copier LOD","core dynamic desktop and status faces","attached architecture and public security equipment"],"core_source_sha256":FileAccess.get_sha256("res://scripts/synaxis_office_finish.gd"),"source_sha256":FileAccess.get_sha256("res://scripts/synaxis_campus_furnishings.gd")}, "\t"))
+	report.store_string(JSON.stringify({"status":"unbaked-candidate","receivers":inventory,"source_count":sources.size(),"excluded_transparent_surfaces":excluded,"excluded":["dynamic display faces","far copier LOD","core dynamic desktop and status faces","attached architecture, signage, active badge readers and security screen face"],"reception_count":reception.public_reception_sources.size(),"reception_source_sha256":FileAccess.get_sha256("res://scripts/synaxis_office.gd"),"core_source_sha256":FileAccess.get_sha256("res://scripts/synaxis_office_finish.gd"),"source_sha256":FileAccess.get_sha256("res://scripts/synaxis_campus_furnishings.gd")}, "\t"))
 	report.close()
 	print("CAMPUS_FURNISHINGS PASS: ",inventory.size()," actual opaque receivers")
 	authored.free()
 	core.free()
+	reception.free()
 	result.free()
 	quit(0)

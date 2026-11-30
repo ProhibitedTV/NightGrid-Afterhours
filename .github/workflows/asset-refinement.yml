@@ -94,6 +94,8 @@ jobs:
         run: |
           set -o pipefail
           bake="$RUNNER_TEMP/synaxis-campus-furnished"
+          godot --headless --editor --path . --import 2>&1 | tee "$RUNNER_TEMP/furnishings-checkout-import.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/furnishings-checkout-import.log"; then exit 1; fi
           python3 tools/lighting/automation/prepare_campus.py --campus "$RUNNER_TEMP/synaxis-retained-campus" --out "$bake" --experiment architectural-furnished --godot "$(command -v godot)"
           sed -i 's@enabled=PackedStringArray("res://addons/nightgrid_bake/plugin.cfg")@enabled=PackedStringArray()@' "$bake/project.godot"
           godot --headless --editor --path "$bake" --import 2>&1 | tee "$bake/import.log"
