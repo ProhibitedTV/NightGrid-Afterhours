@@ -13,9 +13,13 @@ if (!$ResumeCapture -and $hasBake) { throw 'Use a fresh pilot directory' }
 if ($ResumeCapture -and !$hasBake) { throw 'No existing bake result to resume' }
 if ($ResumeCapture -and (Test-Path (Join-Path $Project 'validated-bake.json'))) { throw 'Already validated; preserve existing evidence' }
 $inputs = Get-Content -Raw (Join-Path $Project 'inputs.json') | ConvertFrom-Json
-$scenes = @{reception='tools/lighting/synaxis_reception_bake.tscn'; 'synaxis-ground'='scenes/synaxis/ground_envelope.tscn'; 'synaxis-campus'='scenes/synaxis/ground_envelope.tscn'}
+$scenes = @{reception='tools/lighting/synaxis_reception_bake.tscn'; 'synaxis-ground'='scenes/synaxis/ground_envelope.tscn'; 'synaxis-campus'='scenes/synaxis/ground_envelope.tscn'; 'synaxis-workfloor'='scenes/synaxis/workfloor.tscn'}
 if (!$scenes.ContainsKey($inputs.profile) -or $scenes[$inputs.profile] -ne $inputs.scene) { throw 'Unknown lighting profile' }
-if ($ResumeCapture -and $inputs.profile -ne 'synaxis-campus') { throw 'ResumeCapture currently supports only campus' }
+if ($ResumeCapture -and $inputs.profile -notin @('synaxis-campus','synaxis-workfloor')) { throw 'ResumeCapture supports campus and workfloor' }
+$workfloor = $inputs.profile -eq 'synaxis-workfloor'
+$validator = if ($workfloor) { 'validate_synaxis_workfloor.gd' } else { 'validate_synaxis_campus.gd' }
+$capture = if ($workfloor) { 'capture_synaxis_workfloor.gd' } else { 'capture_synaxis_campus.gd' }
+$passMarker = if ($workfloor) { 'WORKFLOOR_INPUT PASS' } else { 'CAMPUS_BAKE_INPUT PASS' }
 $source = Join-Path $Project $inputs.scene
 function Measure-Sha256([string]$Path) {
     $file = [IO.File]::OpenRead($Path)
@@ -74,10 +78,10 @@ $enabled = Get-Content -Raw $cfg
 $disabled = $enabled.Replace('enabled=PackedStringArray("res://addons/nightgrid_bake/plugin.cfg")','enabled=PackedStringArray()')
 $disabled | Set-Content -Encoding ASCII $cfg
 Run-Guarded 'initial-import' "--headless --editor --path `"$Project`" --import"
-if ($inputs.profile -eq 'synaxis-campus') {
-    Run-Guarded 'capture-parse' "--headless --path `"$Project`" --check-only --script res://tools/lighting/capture_synaxis_campus.gd"
-    Run-Guarded 'validate-input' "--headless --path `"$Project`" --script res://tools/lighting/validate_synaxis_campus.gd"
-    if (!(Select-String -Quiet -SimpleMatch 'CAMPUS_BAKE_INPUT PASS' (Join-Path $Project 'validate-input.stdout.log'))) { throw 'Missing independent campus input marker' }
+if ($inputs.profile -in @('synaxis-campus','synaxis-workfloor')) {
+    Run-Guarded 'capture-parse' "--headless --path `"$Project`" --check-only --script res://tools/lighting/$capture"
+    Run-Guarded 'validate-input' "--headless --path `"$Project`" --script res://tools/lighting/$validator"
+    if (!(Select-String -Quiet -SimpleMatch $passMarker (Join-Path $Project 'validate-input.stdout.log'))) { throw 'Missing independent campus input marker' }
 }
 $enabled | Set-Content -Encoding ASCII $cfg
 # Native editor, not headless bake. The pilot plugin saves and exits.
@@ -92,12 +96,12 @@ if (!$ResumeCapture) { Run-Guarded 'import' "--headless --editor --path `"$Proje
 $evidence = Join-Path $Project 'evidence'
 if ($ResumeCapture) {
     if (Test-Path $evidence) { $evidence = Join-Path $Project ('evidence-retry-' + [Guid]::NewGuid().ToString('N')) }
-    Run-Guarded 'capture-parse' "--headless --path `"$Project`" --check-only --script res://tools/lighting/capture_synaxis_campus.gd"
+    Run-Guarded 'capture-parse' "--headless --path `"$Project`" --check-only --script res://tools/lighting/$capture"
 }
-if ($inputs.profile -eq 'synaxis-campus') {
-    Run-Guarded 'validate' "--headless --path `"$Project`" --script res://tools/lighting/validate_synaxis_campus.gd -- --baked"
-    if (!(Select-String -Quiet -SimpleMatch 'CAMPUS_BAKE_INPUT PASS' (Join-Path $Project 'validate.stdout.log'))) { throw 'Missing independent campus baked marker' }
-    Run-Guarded 'capture' "--path `"$Project`" --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan --script res://tools/lighting/capture_synaxis_campus.gd -- `"$evidence`""
+if ($inputs.profile -in @('synaxis-campus','synaxis-workfloor')) {
+    Run-Guarded 'validate' "--headless --path `"$Project`" --script res://tools/lighting/$validator -- --baked"
+    if (!(Select-String -Quiet -SimpleMatch $passMarker (Join-Path $Project 'validate.stdout.log'))) { throw 'Missing independent campus baked marker' }
+    Run-Guarded 'capture' "--path `"$Project`" --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan --script res://tools/lighting/$capture -- `"$evidence`""
 } else {
     Run-Guarded 'validate' "--headless --path `"$Project`" --script res://tools/lighting/validate_synaxis_reception.gd -- $($inputs.profile)"
     if (!(Select-String -Quiet -SimpleMatch 'SYNAXIS_RECEPTION_LIGHTMAP_INPUT PASS' (Join-Path $Project 'validate.stdout.log'))) { throw 'Missing independent validation marker' }
