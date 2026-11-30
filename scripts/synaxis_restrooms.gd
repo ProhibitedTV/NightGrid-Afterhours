@@ -5,6 +5,9 @@ const Finishes = preload("res://scripts/synaxis_architecture.gd")
 const OFFSET=Vector3(-5.8,0,-9.5)
 const MEN = "men"
 const WOMEN = "women"
+const BASIN_RIM_HEIGHT = .86
+const BASIN_SIZE = Vector3(.46,.18,.54)
+const WALL_INSIDE_X = 2.30
 const CENTERS = {MEN:Vector3(-1.15,1.15,7.35),WOMEN:Vector3(1.15,1.15,7.35)}
 const WALL_EDGES = [
 	[Vector2(-2.35,6.25),Vector2(-2.35,9.76)],
@@ -42,15 +45,51 @@ func _ready() -> void:
 			_box("OccupiedIndicator",Vector3(x+dx-.27,1.03,8.475),Vector3(.07,.05,.02),"red")
 			_box("StallFoot",Vector3(x+dx,.14,8.52),Vector3(.07,.28,.07),"metal")
 		_box("StallDivider",Vector3(x,1.17,9.14),Vector3(.065,1.94,1.2),"stall",true)
-		# Compact basin against the side wall, taps and mirror, no collision in aisle.
-		var basin_x: float=x+(-.77 if id==MEN else .77)
-		_box("Basin",Vector3(basin_x,.93,7.46),Vector3(.38,.19,.49),"porcelain",true)
-		_box("BasinInset",Vector3(basin_x,1.032,7.46),Vector3(.27,.012,.33),"floor")
-		_box("Tap",Vector3(basin_x,1.15,7.28),Vector3(.06,.20,.06),"metal")
-		_box("TapSpout",Vector3(basin_x,1.23,7.36),Vector3(.06,.05,.17),"metal")
-		_box("Mirror",Vector3(basin_x+(-.20 if id==MEN else .20),1.65,7.46),Vector3(.025,.77,.65),"mirror")
-		_box("SoapDispenser",Vector3(basin_x,1.23,7.72),Vector3(.12,.20,.10),"porcelain")
+		_build_washstation(id)
+		# Door hardware and functional ventilation rather than floating props.
+		_box("ExtractorGrille",Vector3(x,3.325,8.88),Vector3(.48,.025,.34),"metal")
+		for slat in range(6):
+			_box("GrilleSlot",Vector3(x-.18+slat*.072,3.309,8.88),Vector3(.025,.008,.28),"floor")
 	_build_haze()
+
+func _build_washstation(id: String) -> void:
+	var side: float = -1.0 if id==MEN else 1.0
+	var prefix := id.capitalize()
+	var x := side*(WALL_INSIDE_X-BASIN_SIZE.x*.5)
+	var z := 7.46
+	var rim := BASIN_RIM_HEIGHT
+	# Recessed bowl: a base below the rim and four ceramic rim members,
+	# not a dark rectangle painted onto a solid block.
+	_box(prefix+"BasinBase",Vector3(x,rim-.16,z),Vector3(.46,.04,.54),"porcelain")
+	for dx in [-.205,.205]:
+		_box(prefix+"BasinSide",Vector3(x+dx,rim-.07,z),Vector3(.05,.14,.54),"porcelain")
+	for dz in [-.245,.245]:
+		_box(prefix+"BasinEnd",Vector3(x,rim-.07,z+dz),Vector3(.36,.14,.05),"porcelain")
+	_box(prefix+"Drain",Vector3(x,rim-.137,z),Vector3(.055,.006,.055),"metal")
+	# One conservative physical envelope; no additional aisle obstacle.
+	var body := StaticBody3D.new()
+	body.name = prefix+"BasinCollision"
+	body.position = Vector3(x,rim-BASIN_SIZE.y*.5,z)
+	var collider := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = BASIN_SIZE
+	collider.shape = shape
+	body.add_child(collider)
+	add_child(body)
+	# Wall bracket and trap physically connect the bowl to the substrate.
+	_box(prefix+"BasinBracket",Vector3(side*2.20,.64,z),Vector3(.20,.12,.34),"metal")
+	_box(prefix+"WastePipe",Vector3(x,.59,z),Vector3(.045,.22,.045),"metal")
+	_box(prefix+"WasteReturn",Vector3(side*2.18,.49,z),Vector3(.23,.045,.045),"metal")
+	# Faucet projects from the wall-side rim toward the bowl, mirrored.
+	_box(prefix+"Tap",Vector3(side*2.267,rim+.08,z),Vector3(.06,.16,.06),"metal")
+	_box(prefix+"TapSpout",Vector3(side*2.16,rim+.15,z),Vector3(.22,.04,.055),"metal")
+	_box(prefix+"TapSensor",Vector3(side*2.065,rim+.123,z),Vector3(.022,.012,.025),"floor")
+	# The back of the framed mirror touches the actual inner wall at x=±2.30.
+	_box(prefix+"MirrorFrame",Vector3(side*2.282,1.49,z),Vector3(.036,.84,.68),"metal")
+	_box(prefix+"Mirror",Vector3(side*2.259,1.49,z),Vector3(.010,.78,.62),"mirror")
+	_box(prefix+"SoapDispenser",Vector3(side*2.235,1.07,z+.41),Vector3(.13,.20,.14),"porcelain")
+	_box(prefix+"TowelDispenser",Vector3(side*2.235,1.27,z-.53),Vector3(.13,.32,.28),"metal")
+	_box(prefix+"TowelSlot",Vector3(side*2.163,1.15,z-.53),Vector3(.012,.035,.20),"floor")
 
 func _mat(key: String) -> StandardMaterial3D:
 	if not _materials.has(key):

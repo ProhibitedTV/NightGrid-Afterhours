@@ -1395,6 +1395,21 @@ func _verify() -> void:
 	if not str(office.call("restroom_encounter",office.to_global(Vector3(0,1.15,5.0)))).is_empty():
 		_fail("Restroom encounters require crossing the entrance")
 		return
+	for id in [rooms.MEN,rooms.WOMEN]:
+		var prefix: String = str(id).capitalize()
+		var basin := washrooms.get_node_or_null(prefix+"BasinCollision") as StaticBody3D
+		var mirror := washrooms.get_node_or_null(prefix+"MirrorFrame") as MeshInstance3D
+		var drain := washrooms.get_node_or_null(prefix+"Drain") as MeshInstance3D
+		if basin==null or mirror==null or drain==null:
+			_fail("Both wash stations need a physical basin, mounted mirror and drain")
+			return
+		var basin_shape := (basin.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		if not basin_shape.size.is_equal_approx(rooms.BASIN_SIZE) or not is_equal_approx(basin.position.y+basin_shape.size.y*.5,rooms.BASIN_RIM_HEIGHT) or not is_equal_approx(absf(basin.position.x)+basin_shape.size.x*.5,rooms.WALL_INSIDE_X) or drain.position.y>=rooms.BASIN_RIM_HEIGHT:
+			_fail("Basin must have a real recess, human-scale rim and wall attachment")
+			return
+		if not is_equal_approx(absf(mirror.position.x)+(mirror.mesh as BoxMesh).size.x*.5,rooms.WALL_INSIDE_X):
+			_fail("Mirror frame must reach the physical wall")
+			return
 	if washrooms.position!=rooms.OFFSET or washrooms.get_node("ExtractorHaze").emitting:
 		_fail("Restrooms must be perimeter rooms and haze must not leak into lift corridor")
 		return
