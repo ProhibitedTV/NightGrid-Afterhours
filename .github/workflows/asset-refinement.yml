@@ -44,3 +44,11 @@ jobs:
           cp tools/asset_refinement/check_synaxis_campus_route.gd "$out/check_synaxis_campus_route.gd"
           godot --headless --path "$out" --import --quit
           timeout 45s godot --headless --path "$out" --script res://check_synaxis_campus_route.gd
+      - name: Retain candidate for native city review
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-retained-campus-candidate
+          path: |
+            ${{ runner.temp }}/synaxis-retained-campus/ground_envelope_campus_candidate.glb
+            ${{ runner.temp }}/synaxis-retained-campus/campus_layout.json
+          if-no-files-found: error
