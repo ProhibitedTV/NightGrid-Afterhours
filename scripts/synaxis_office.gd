@@ -111,6 +111,7 @@ func _ready() -> void:
 	for side in [-1.0,1.0]:
 		_collision("FrontWall",Vector3(side*4.9,1.75,-10),Vector3(7.2,3.5,.25))
 	_collision("EntranceHeader",Vector3(0,3.15,-10),Vector3(2.6,.7,.25))
+	_collision("EntranceCanopy",Finish.ENTRY_CANOPY_CENTER,Finish.ENTRY_CANOPY_SIZE)
 	# Street vestibule is public; a full-width security barrier separates it from the offices.
 	for side in [-1.0,1.0]:
 		_collision("SecurityFlank",Vector3(side*4.9,1.75,-7.65),Vector3(7.2,3.5,.24))
