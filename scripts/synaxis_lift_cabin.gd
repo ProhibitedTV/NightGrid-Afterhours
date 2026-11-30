@@ -5,6 +5,8 @@ const CABIN = preload("res://assets/models/nightgrid/synaxis_architecture/lift_c
 const INDICATOR_COLOUR = Color("a8f4dc")
 var _view: SubViewport
 var _indicator: Label3D
+var _legends: Dictionary = {}
+var _selected := ""
 
 func _ready() -> void:
 	name = "CabinPresentation"
@@ -28,7 +30,8 @@ func _ready() -> void:
 	for i in legends.size():
 		var x := .923 if i % 2 == 0 else .998
 		var y := 1.40 - floorf(i / 2.0) * .12
-		Architecture.inscription(model, legends[i], Vector3(x,y,-1.010), Vector2(.036,.030))
+		var legend := Architecture.inscription(model, legends[i], Vector3(x,y,-1.010), Vector2(.036,.030))
+		_legends[legends[i]]=legend
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color("171e23")
@@ -53,11 +56,15 @@ func _ready() -> void:
 	texture = _view.get_texture()
 	hide()
 
-func start(floor_label: String) -> void:
+func start(floor_label: String, destination: String = "") -> void:
 	var area := get_viewport_rect().size
 	var ratio := minf(1.0, 1280.0 / maxf(area.x, area.y))
 	_view.size = Vector2i(area * ratio)
 	_indicator.text = floor_label
+	_selected=destination if _legends.has(destination) else ""
+	for label in _legends:
+		var legend: Label3D = _legends[label]
+		legend.modulate=INDICATOR_COLOUR if label==_selected else Color("d0d8d7")
 	modulate.a = 0
 	show()
 	_view.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -69,5 +76,6 @@ func update_presentation(floor_label: String, opacity: float) -> void:
 	modulate.a = opacity
 
 func finish() -> void:
+	_selected=""
 	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	hide()

@@ -63,7 +63,16 @@ var _remark:=""
 var _lux_materials: Dictionary={}
 
 func _material(key: String) -> StandardMaterial3D:
-	if key=="boardroom_walnut":
+	if key=="marble":
+		if not _lux_materials.has(key):
+			var stone:=InteriorFinish.surface("Stone").duplicate() as StandardMaterial3D
+			stone.albedo_color=Color("e2ddd1")
+			stone.uv1_triplanar=true
+			stone.uv1_world_triplanar=true
+			stone.roughness=.38
+			_lux_materials[key]=stone
+		return _lux_materials[key]
+	if key in ["boardroom_walnut","walnut"]:
 		if not _lux_materials.has(key):
 			var veneer:=PhotoMaterials.material_for("Walnut").duplicate() as StandardMaterial3D
 			veneer.uv1_triplanar=true
@@ -138,6 +147,9 @@ func _ready() -> void:
 		lamp.shadow_enabled=false
 		add_child(lamp)
 		_lights.append(lamp)
+	if survey_static_datums:
+		static_survey=_survey_datums(TITLE)
+		return
 	_flush()
 	_build_executives()
 	set_occupied(false)
