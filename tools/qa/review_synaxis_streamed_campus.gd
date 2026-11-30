@@ -45,7 +45,7 @@ func _verify() -> void:
 	capsule.height=1.8
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape=capsule
-	for leg in [[Vector3(7.1,.95,4.5),Vector3(15.5,.95,4.5)],[Vector3(15.5,.95,4.5),Vector3(15.5,.95,20.5)],[Vector3(15.5,.95,20.5),Vector3(21.0,.95,20.5)],[Vector3(15.5,.95,20.5),Vector3(15.5,.95,24)]]:
+	for leg in [[Vector3(7.1,.95,4.5),Vector3(15.5,.95,4.5)],[Vector3(15.5,.95,4.5),Vector3(15.5,.95,20.5)],[Vector3(15.5,.95,20.5),Vector3(21.0,.95,20.5)],[Vector3(21.0,.95,20.5),Vector3(21.0,.95,21.25)],[Vector3(21.0,.95,21.25),Vector3(24.215,.95,21.25)],[Vector3(24.215,.95,21.25),Vector3(24.215,.95,20.60)],[Vector3(15.5,.95,20.5),Vector3(15.5,.95,24)]]:
 		var a := office.to_global(leg[0])
 		var b := office.to_global(leg[1])
 		var steps := maxi(1,ceili(a.distance_to(b)/.15))
@@ -61,6 +61,21 @@ func _verify() -> void:
 		if sweep.size()!=2 or sweep[0]<.999:
 			_fail("Actual streamed capsule sweep blocked "+str(a)+" -> "+str(b))
 			return
+	# Check the actual radar instance, not a parallel static drawing.
+	var radar: Control = office.get("_radar")
+	var edges: Array = radar.get("_campus_wall_edges")
+	var candidate_edges: Array = office.get_node("RetainedCampusReview").get_meta("radar_wall_edges")
+	if edges.size()!=19 or edges!=candidate_edges:
+		_fail("Radar walls are not synchronized with candidate physics")
+		return
+	for edge in edges:
+		if is_equal_approx(edge[0].x,8.5) and is_equal_approx(edge[1].x,8.5) and minf(edge[0].y,edge[1].y)<4.5 and maxf(edge[0].y,edge[1].y)>4.5:
+			_fail("Radar incorrectly closes the east entrance")
+			return
+	var table_datum := Review.breakroom_point(Vector3(-4.2,0,8.12))
+	if not (radar.get("_campus_table") as Vector2).is_equal_approx(Vector2(table_datum.x,table_datum.z)):
+		_fail("Radar furniture does not match moved room")
+		return
 	# The original authored room must fit without rescaling any furniture.
 	var art := office.get_node("BreakroomArt") as Node3D
 	var kit := art.get_node("AuthoredRoom")
