@@ -46,6 +46,8 @@ func _test() -> void:
 	var office := Office.new()
 	office.position = Office.ORIGIN
 	root.add_child(office)
+	if not _verify_roof(office):
+		return
 	office.begin_prologue()
 	# The closed gate is two actual leaves, not a mesh visibility toggle.
 	var left := office.get_node("SecurityGate/LeftLeaf") as Node3D
@@ -225,5 +227,40 @@ func _verify_gate_clock() -> bool:
 	var to: Vector3 = Arrival.SHOTS[2]["to"]
 	if from.lerp(to,approach.x).z > -8.20:
 		_fail("Gate opening must precede the actor reaching the barrier")
+		return false
+	return true
+
+func _verify_roof(office: Node3D) -> bool:
+	var ceiling := office.get_node("CrownSuiteCeiling") as MeshInstance3D
+	var membrane := office.get_node_or_null("RoofMembrane") as MeshInstance3D
+	var top := ceiling.position.y+(ceiling.mesh as BoxMesh).size.y*.5
+	if membrane==null or not is_equal_approx(top,Office.ROOF_DATUM) or not is_equal_approx(membrane.position.y-(membrane.mesh as BoxMesh).size.y*.5,top):
+		_fail("Roof weathering layer must sit above the actual crown ceiling")
+		return false
+	if office.get_node_or_null("Crown")!=null:
+		_fail("Obsolete intersecting solid crown remains")
+		return false
+	var parapets := 0
+	var coping := 0
+	for child in office.get_children():
+		var name := str(child.name)
+		if not name.begins_with("RoofParapet") and not name.begins_with("RoofCoping"):
+			continue
+		var mesh := child as MeshInstance3D
+		if mesh==null or mesh.position.y-(mesh.mesh as BoxMesh).size.y*.5 < top-.001:
+			_fail("Roof assembly crosses occupied ceiling")
+			return false
+		if name.begins_with("RoofParapet"):
+			parapets+=1
+			if not is_equal_approx(mesh.position.y-(mesh.mesh as BoxMesh).size.y*.5,top+Office.ROOF_MEMBRANE_THICKNESS):
+				_fail("Parapet must contact roof membrane")
+				return false
+		else:
+			coping+=1
+			if not is_equal_approx(mesh.position.y-(mesh.mesh as BoxMesh).size.y*.5,top+Office.ROOF_MEMBRANE_THICKNESS+Office.ROOF_PARAPET_HEIGHT):
+				_fail("Roof coping must contact parapet")
+				return false
+	if parapets!=4 or coping!=4:
+		_fail("Complete roof perimeter and coping required")
 		return false
 	return true
