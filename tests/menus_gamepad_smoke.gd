@@ -772,6 +772,25 @@ func _verify() -> void:
 	if downlights!=8 or shadows!=4:
 		_fail("Office light pools must preserve the bounded eight-fixture/four-shadow budget")
 		return
+	var canopy := office.get_node_or_null("EntranceCanopyCollision") as StaticBody3D
+	var entry_steel := finish.get_node_or_null("entry_steel_box") as MultiMeshInstance3D
+	var entry_glass := finish.get_node_or_null("entry_glass_dark_box") as MultiMeshInstance3D
+	var finish_script = preload("res://scripts/synaxis_office_finish.gd")
+	if canopy==null or entry_steel==null or entry_glass==null or entry_glass.multimesh.instance_count!=6:
+		_fail("Entrance must have an actual canopy and six grounded facade bays")
+		return
+	var canopy_shape := canopy.get_child(0) as CollisionShape3D
+	if canopy.position!=finish_script.ENTRY_CANOPY_CENTER or (canopy_shape.shape as BoxShape3D).size!=finish_script.ENTRY_CANOPY_SIZE or canopy.position.y-finish_script.ENTRY_CANOPY_SIZE.y*.5<3.2:
+		_fail("Canopy geometry and physical head clearance must agree")
+		return
+	var canopy_found := false
+	for i in entry_steel.multimesh.instance_count:
+		var pose := entry_steel.multimesh.get_instance_transform(i)
+		if pose.origin.is_equal_approx(canopy.position) and pose.basis.get_scale().is_equal_approx(finish_script.ENTRY_CANOPY_SIZE):
+			canopy_found=true
+	if not canopy_found or entry_steel.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+		_fail("Physical canopy must match the authored shadow-casting surface")
+		return
 	var detail_stats: Dictionary = finish.call("get_detail_stats")
 	if int(detail_stats["parts"]) < 500 or int(detail_stats["batches"]) > 75:
 		_fail("Office detail must use bounded static material batches")
