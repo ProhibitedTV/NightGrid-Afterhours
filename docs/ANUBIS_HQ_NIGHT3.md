@@ -56,3 +56,7 @@ From existing imported checkout, when approved tonight:
     powershell -NoProfile -File tools/lighting/automation/run_pilot.ps1 -Godot "%GODOT%" -Project "Z:/NightGrid-Afterhours/Models/workfloor-2-unique"
 
 Use new attempt paths; retain validated-bake.json and native evidence or quality rejection. No production promotion. Run serially; the existing pilot thermal/storage/timeout guards apply to native stages. Stage from a fully imported checkout, do not run today. Godot APIs: https://docs.godotengine.org/en/stable/classes/class_arraymesh.html and https://docs.godotengine.org/en/4.7/classes/class_surfacetool.html .
+
+## B1 and executive candidates
+
+Extend the isolated floor stage to internal -1 and 13. B1 uses twenty actual server-rack transforms, technical floor, cable trays, workbench and IT desk. Executive uses the existing furniture and layout, photo-sourced walnut and stone surface recipes, and preserves the eastern utility wall/header/mullion datums without filling crown glazing or terrace doorway. Four new fixed witnesses per floor; transparent art, animated staff, changing displays and separate attached architecture remain excluded. Six-floor campaign ledger schema 2 deliberately does not resume earlier four-floor ledgers. Native evidence and fresh process import remain mandatory. Partial fitout only, not full HQ acceptance or runtime atlas binding.
