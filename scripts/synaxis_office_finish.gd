@@ -1,4 +1,5 @@
 extends Node3D
+const FitoutPrimitives=preload("res://scripts/synaxis_fitout_primitives.gd")
 ## Authored static ground-floor finish and tower curtain wall. Shared primitive
 ## meshes are batched by material, primitive and zone; no process or extra lights.
 const PALETTE = {
@@ -105,20 +106,12 @@ func _part(zone: String,key: String,at: Vector3,size: Vector3,yaw: float=0.0,pri
 	_part_count += 1
 
 func _flush() -> void:
-	var box := BoxMesh.new()
-	box.size = Vector3.ONE
-	var quad:=QuadMesh.new()
-	quad.size=Vector2.ONE
-	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = .5
-	cylinder.bottom_radius = .5
-	cylinder.height = 1.0
-	cylinder.radial_segments = 16
 	for id in _groups:
 		var parts: Array = _groups[id]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = quad if str(id).ends_with("_quad") else (cylinder if str(id).ends_with("_cyl") else box)
+		var kind:="quad" if str(id).ends_with("_quad") else ("cyl16" if str(id).ends_with("_cyl") else "box")
+		mm.mesh=FitoutPrimitives.mesh(kind)
 		mm.instance_count = parts.size()
 		for i in range(parts.size()):
 			mm.set_instance_transform(i,parts[i])
