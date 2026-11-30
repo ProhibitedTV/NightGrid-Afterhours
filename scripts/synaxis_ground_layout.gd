@@ -23,3 +23,11 @@ const DESK_04_CENTER = Vector3(4.5,0,1.7)
 const RECORDS_CENTER = Vector3(-5,0,2.55)
 static func desktop_offset(dimensions:Vector3) -> float:
 	return dimensions.y-LEGACY_DESK_HEIGHT
+
+# Two analyst seats in the underused east-side office bay, outside the
+# arrival lane, existing executive desk and employee folder interaction.
+const ANALYST_DESK = Vector3(1.60,.75,.80)
+const ANALYST_CENTERS = [Vector3(4.40,0,-2.70),Vector3(6.40,0,-2.70)]
+const ANALYST_CHAIR_OFFSET = Vector3(0,0,.85)
+const ANALYST_DIVIDER_CENTER = Vector3(5.40,.60,-2.70)
+const ANALYST_DIVIDER_SIZE = Vector3(.065,1.20,.85)
