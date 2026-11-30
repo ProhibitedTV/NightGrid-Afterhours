@@ -164,7 +164,7 @@ func _ready() -> void:
 	var propaganda := Propaganda.new()
 	propaganda.name="CorporatePropaganda"
 	add_child(propaganda)
-	_collision("Workstation",Vector3(-5,.54,2.55),Vector3(2.6,1.08,.85))
+	_collision("Workstation",GroundLayout.RECORDS_CENTER+Vector3.UP*GroundLayout.RECORDS_DESK.y*.5,GroundLayout.RECORDS_DESK)
 	_collision("ExecutiveDesk",Vector3(5,.54,-5.4),Vector3(3.8,1.08,1.0))
 	_collision("HRDesk",Vector3(-5,.54,-5.4),Vector3(2.7,1.08,1.0))
 	_collision("ReceptionDesk",Vector3(5,.54,6.5),Vector3(3,1.08,.9))
@@ -172,11 +172,11 @@ func _ready() -> void:
 	finish.name = "ArchitecturalFinish"
 	add_child(finish)
 	_build_gate_leaves(finish)
-	_collision("EmployeeCubicle",Vector3(4.5,.54,1.7),Vector3(2.25,1.08,.85))
-	_solid("CubicleDivider",Vector3(5.65,.82,1.7),Vector3(.075,1.64,1.0),_material("cubicle_fabric",Color("606d71")))
-	_plaque("IP SECURITY / 04",Vector3(5.60,1.39,1.7),-.5*PI,Vector2(.86,.20))
+	_collision("EmployeeCubicle",GroundLayout.DESK_04_CENTER+Vector3.UP*GroundLayout.DESK_04.y*.5,GroundLayout.DESK_04)
+	_solid("CubicleDivider",Vector3(5.33,.65,1.7),Vector3(.065,1.30,.90),_material("cubicle_fabric",Color("606d71")))
+	_plaque("IP SECURITY / 04",Vector3(5.285,1.12,1.7),-.5*PI,Vector2(.78,.18))
 	_folder_desk = _make_folder()
-	_folder_desk.position = Vector3(4.05,1.10,1.93)
+	_folder_desk.position = Vector3(4.05,GroundLayout.DESK_04.y+.006,1.93)
 	add_child(_folder_desk)
 	_folder_desk.hide()
 	_build_exit_props(desk,accent,screen)
@@ -261,7 +261,7 @@ func _build_exit_props(desk:Material,accent:Material,screen:Material) -> void:
 	_returned_kit.hide()
 	_personal_bag=Node3D.new()
 	_personal_bag.name="PersonalBelongings"
-	_personal_bag.position=Vector3(4.84,1.12,1.84)
+	_personal_bag.position=Vector3(4.84,GroundLayout.DESK_04.y+.07,1.84)
 	add_child(_personal_bag)
 	var cloth:=_material("personal_bag",Color("5b5d60"))
 	_exit_prop(_personal_bag,"FoldedClothing",Vector3.ZERO,Vector3(.32,.14,.25),cloth)
@@ -739,13 +739,14 @@ func _build_breakroom() -> void:
 func _build_corporate_relics(desk: Material,accent: Material,screen: Material) -> void:
 	# Actual desk objects, not floating tutorial text. Keep the circulation aisle clear.
 	var trophy_gold := _material("recognition_gold",Brand.GOLD)
-	_visual("RecognitionPlinth",Vector3(-6.0,1.125,2.59),Vector3(.30,.09,.22),desk)
-	_visual("RecognitionStem",Vector3(-6.0,1.30,2.59),Vector3(.075,.27,.075),trophy_gold)
-	_visual("RecognitionAward",Vector3(-6.0,1.46,2.59),Vector3(.24,.13,.065),trophy_gold)
-	_sign("ABOVE & BEYOND\n$0 CASH VALUE",Vector3(-6.0,1.46,2.627),.00034)
-	_visual("DeskTimeTracker",Vector3(-4.0,1.15,2.81),Vector3(.24,.12,.12),desk)
-	_visual("TimeTrackerDisplay",Vector3(-4.0,1.15,2.878),Vector3(.20,.07,.007),screen)
-	_sign("IDLE: 00:01",Vector3(-4.0,1.15,2.886),.00065)
+	var drop := GroundLayout.desktop_offset(GroundLayout.RECORDS_DESK)
+	_visual("RecognitionPlinth",Vector3(-5.68,1.125+drop,2.78),Vector3(.30,.09,.22),desk)
+	_visual("RecognitionStem",Vector3(-5.68,1.30+drop,2.78),Vector3(.075,.27,.075),trophy_gold)
+	_visual("RecognitionAward",Vector3(-5.68,1.46+drop,2.78),Vector3(.24,.13,.065),trophy_gold)
+	_sign("ABOVE & BEYOND\n$0 CASH VALUE",Vector3(-5.68,1.46+drop,2.817),.00034)
+	_visual("DeskTimeTracker",Vector3(-4.30,1.15+drop,2.78),Vector3(.24,.12,.12),desk)
+	_visual("TimeTrackerDisplay",Vector3(-4.30,1.15+drop,2.848),Vector3(.20,.07,.007),screen)
+	_sign("IDLE: 00:01",Vector3(-4.30,1.15+drop,2.856),.00065)
 	# A real executive-only amenity contrasts with the employee catering table.
 	_solid("ExecutiveRefreshmentCabinet",Vector3(7.62,.49,-.25),Vector3(.85,.98,1.5),desk)
 	_visual("ExecutiveCoffeeMachine",Vector3(7.62,1.18,-.52),Vector3(.42,.40,.41),accent)
@@ -804,7 +805,7 @@ func begin_prologue() -> void:
 	_set_staff_exit(true)
 	_restrooms.call("begin_visit")
 	_errand_phase=0
-	_folder_desk.position=Vector3(4.05,1.10,1.93)
+	_folder_desk.position=Vector3(4.05,GroundLayout.DESK_04.y+.006,1.93)
 	_folder_desk.show()
 	_breakroom_seen=false
 	if not is_instance_valid(_cast):
@@ -1329,7 +1330,7 @@ func try_errand(player: Node3D) -> bool:
 		_errand_phase=1
 	else:
 		_clear_folder()
-		_folder_desk.position=Vector3(-5.15,1.10-Workfloor.FLOOR_HEIGHT,2.88)
+		_folder_desk.position=Vector3(-5.57,GroundLayout.IT_DESK.y+.006-Workfloor.FLOOR_HEIGHT,2.77)
 		_folder_desk.show()
 		_errand_phase=2
 	player.call("play_visual_action",&"interact")

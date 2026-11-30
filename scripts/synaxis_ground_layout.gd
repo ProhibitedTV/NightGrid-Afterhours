@@ -12,3 +12,14 @@ const BREAKROOM_EDGES=[
 ]
 static func in_breakroom(local:Vector3) -> bool:
 	return local.is_finite() and local.x>BREAKROOM_WEST+.10 and local.x<BREAKROOM_EAST-.10 and local.z>BREAKROOM_FRONT+.12 and local.z<BREAKROOM_REAR and absf(local.y-1.15)<.8
+
+# Shared human-scale workstation dimensions (Godot units = metres).
+# Y is the finished desktop height, not its center or the actor origin.
+const DESK_04 = Vector3(1.60,.75,.80)
+const RECORDS_DESK = Vector3(1.80,.75,.80)
+const IT_DESK = Vector3(1.80,.75,.80)
+const LEGACY_DESK_HEIGHT = 1.08
+const DESK_04_CENTER = Vector3(4.5,0,1.7)
+const RECORDS_CENTER = Vector3(-5,0,2.55)
+static func desktop_offset(dimensions:Vector3) -> float:
+	return dimensions.y-LEGACY_DESK_HEIGHT

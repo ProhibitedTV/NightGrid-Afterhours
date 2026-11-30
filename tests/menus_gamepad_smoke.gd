@@ -787,6 +787,16 @@ func _verify() -> void:
 	if canopy_mesh==null or entry_canopy.multimesh.instance_count!=1 or entry_canopy.position!=canopy.position or canopy_mesh.size!=(canopy_shape.shape as BoxShape3D).size or entry_canopy.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
 		_fail("Physical canopy must match the authored shadow-casting surface")
 		return
+	var scale_layout = preload("res://scripts/synaxis_ground_layout.gd")
+	for entry in [["EmployeeCubicleCollision",scale_layout.DESK_04,scale_layout.DESK_04_CENTER],["WorkstationCollision",scale_layout.RECORDS_DESK,scale_layout.RECORDS_CENTER]]:
+		var body := office.get_node_or_null(entry[0]) as StaticBody3D
+		if body==null or not (body.get_child(0).shape as BoxShape3D).size.is_equal_approx(entry[1]) or not body.position.is_equal_approx(entry[2]+Vector3.UP*entry[1].y*.5):
+			_fail("Human-scale workstation collision and datum must agree: "+str(entry[0]))
+			return
+	var folder := office.get("_folder_desk") as Node3D
+	if folder==null or absf(folder.position.y-scale_layout.DESK_04.y-.006)>.001:
+		_fail("Audit folder must rest on the resized desktop")
+		return
 	var detail_stats: Dictionary = finish.call("get_detail_stats")
 	if int(detail_stats["parts"]) < 500 or int(detail_stats["batches"]) > 75:
 		_fail("Office detail must use bounded static material batches")
@@ -977,6 +987,21 @@ func _verify() -> void:
 				screen_count+=child.multimesh.instance_count
 		if screen_count<27:
 			_fail("Upper office monitor bank incomplete")
+			return
+	var workfloor_script = preload("res://scripts/synaxis_workfloor.gd")
+	for deck in office.get("_workfloors"):
+		var row_count := 0
+		for child in deck.get_children():
+			if child is StaticBody3D and child.get_child_count()==1 and child.get_child(0) is CollisionShape3D:
+				var hit := child.get_child(0) as CollisionShape3D
+				var shape := hit.shape as BoxShape3D
+				if shape!=null and is_equal_approx(shape.size.x,13.65) and is_equal_approx(shape.size.z,.78):
+					if not is_equal_approx(shape.size.y,workfloor_script.STATION_HEIGHT) or not is_equal_approx(child.position.y,workfloor_script.STATION_HEIGHT*.5):
+						_fail("Upper-floor desk row collision must match seated worktop height")
+						return
+					row_count+=1
+		if row_count!=4:
+			_fail("Expected four human-scale desk rows per employee floor")
 			return
 	var office_decks: Array=office.call("workfloor_stats")
 	var desk_total:=0
@@ -1370,6 +1395,21 @@ func _verify() -> void:
 	if not str(office.call("restroom_encounter",office.to_global(Vector3(0,1.15,5.0)))).is_empty():
 		_fail("Restroom encounters require crossing the entrance")
 		return
+	for id in [rooms.MEN,rooms.WOMEN]:
+		var prefix: String = str(id).capitalize()
+		var basin := washrooms.get_node_or_null(prefix+"BasinCollision") as StaticBody3D
+		var mirror := washrooms.get_node_or_null(prefix+"MirrorFrame") as MeshInstance3D
+		var drain := washrooms.get_node_or_null(prefix+"Drain") as MeshInstance3D
+		if basin==null or mirror==null or drain==null:
+			_fail("Both wash stations need a physical basin, mounted mirror and drain")
+			return
+		var basin_shape := (basin.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		if not basin_shape.size.is_equal_approx(rooms.BASIN_SIZE) or not is_equal_approx(basin.position.y+basin_shape.size.y*.5,rooms.BASIN_RIM_HEIGHT) or not is_equal_approx(absf(basin.position.x)+basin_shape.size.x*.5,rooms.WALL_INSIDE_X) or drain.position.y>=rooms.BASIN_RIM_HEIGHT:
+			_fail("Basin must have a real recess, human-scale rim and wall attachment")
+			return
+		if not is_equal_approx(absf(mirror.position.x)+(mirror.mesh as BoxMesh).size.x*.5,rooms.WALL_INSIDE_X):
+			_fail("Mirror frame must reach the physical wall")
+			return
 	if washrooms.position!=rooms.OFFSET or washrooms.get_node("ExtractorHaze").emitting:
 		_fail("Restrooms must be perimeter rooms and haze must not leak into lift corridor")
 		return
