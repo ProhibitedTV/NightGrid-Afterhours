@@ -12,7 +12,11 @@ const LOW_X = 1.05
 const HIGH_X = 2.85
 const START_Z = 1.5
 const TURN_Z = START_Z + (RISERS_PER_FLIGHT-1)*GOING
+const RAIL_HEIGHT = 1.05
+const POST_THICKNESS = .055
 var _material: StandardMaterial3D
+var _rail_material: StandardMaterial3D
+var _rails: Node3D
 
 func _ready() -> void:
 	_material = StandardMaterial3D.new()
@@ -27,6 +31,7 @@ func _ready() -> void:
 		_step("Upper%02d"%i,HIGH_X,TURN_Z-(float(i)+.5)*GOING,high_y)
 	_deck("HalfLanding",Vector3((LOW_X+HIGH_X)*.5,FLOOR_HEIGHT*.5,TURN_Z+LANDING_DEPTH*.5),Vector2(HIGH_X-LOW_X+CLEAR_WIDTH,LANDING_DEPTH))
 	_deck("UpperLanding",Vector3(HIGH_X,FLOOR_HEIGHT,START_Z-LANDING_DEPTH*.5),Vector2(CLEAR_WIDTH,LANDING_DEPTH))
+	_build_guards()
 	# Existing ground slab belongs to podium. No ceiling or upper floor
 	# outside the upper landing until the next level is authored.
 
@@ -51,3 +56,65 @@ func _deck(id: String,top: Vector3,extent: Vector2) -> void:
 	view.material_override=_material
 	body.add_child(view)
 	add_child(body)
+
+func _build_guards() -> void:
+	_rails=Node3D.new()
+	_rails.name="StairGuards"
+	add_child(_rails)
+	_rail_material=StandardMaterial3D.new()
+	_rail_material.albedo_color=Color("596164")
+	_rail_material.metallic=.65
+	_rail_material.roughness=.40
+	# Guard surfaces are inset at the flight edge; maintain a clear
+	# passage between the posts. Handrails follow the same stair pitch.
+	for flight in [0,1]:
+		var x := LOW_X if flight==0 else HIGH_X
+		var start := START_Z if flight==0 else TURN_Z
+		var end := TURN_Z if flight==0 else START_Z
+		var base := 0.0 if flight==0 else FLOOR_HEIGHT*.5
+		for side in [-1.0,1.0]:
+			var edge_x: float = x+float(side)*(CLEAR_WIDTH*.5-POST_THICKNESS*.5)
+			var a := Vector3(edge_x,base+RISE+RAIL_HEIGHT,start+signf(end-start)*GOING*.5)
+			var b := Vector3(edge_x,base+RISE*10.0+RAIL_HEIGHT,end-signf(end-start)*GOING*.5)
+			_guard_beam(a,b)
+			for i in range(10):
+				var z := lerpf(start,end,(float(i)+.5)/10.0)
+				var y := base+float(i+1)*RISE
+				_guard_beam(Vector3(edge_x,y,z),Vector3(edge_x,y+RAIL_HEIGHT,z))
+	# Closed outer edge at the half landing. Leave both stair approaches open.
+	var y := FLOOR_HEIGHT*.5
+	var left := LOW_X-CLEAR_WIDTH*.5+POST_THICKNESS*.5
+	var right := HIGH_X+CLEAR_WIDTH*.5-POST_THICKNESS*.5
+	var rear := TURN_Z+LANDING_DEPTH-POST_THICKNESS*.5
+	_guard_beam(Vector3(left,y+RAIL_HEIGHT,rear),Vector3(right,y+RAIL_HEIGHT,rear))
+	for i in range(24):
+		var x := lerpf(left,right,float(i)/23.0)
+		_guard_beam(Vector3(x,y,rear),Vector3(x,y+RAIL_HEIGHT,rear))
+	for x in [left,right]:
+		_guard_beam(Vector3(x,y+RAIL_HEIGHT,TURN_Z),Vector3(x,y+RAIL_HEIGHT,rear))
+		for i in range(11):
+			var z := lerpf(TURN_Z,rear,float(i)/10.0)
+			_guard_beam(Vector3(x,y,z),Vector3(x,y+RAIL_HEIGHT,z))
+
+func _guard_beam(a: Vector3,b: Vector3) -> void:
+	var direction := b-a
+	var body := StaticBody3D.new()
+	body.position=(a+b)*.5
+	# Align a box's local Y with the beam. Avoid a collinear up vector.
+	var axis := direction.normalized()
+	var cross := Vector3.RIGHT if absf(axis.dot(Vector3.RIGHT))<.98 else Vector3.BACK
+	var z := cross.cross(axis).normalized()
+	body.basis=Basis(axis.cross(z).normalized(),axis,z)
+	var size := Vector3(POST_THICKNESS,direction.length(),POST_THICKNESS)
+	var hit := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size=size
+	hit.shape=shape
+	body.add_child(hit)
+	var view := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size=size
+	view.mesh=mesh
+	view.material_override=_rail_material
+	body.add_child(view)
+	_rails.add_child(body)
