@@ -3,6 +3,7 @@ extends RefCounted
 ## never the player's route. HQ-local coordinates shared with its floor plan.
 const PARTITION_NEAR_Z = -5.95
 const PARTITION_FAR_Z = -.4
+const HANDOFF_FADE_SECONDS = 0.36
 const SHOTS = [
 	{"duration":2.7,"from":Vector3(0,1.15,-12.32),"to":Vector3(0,1.15,-8.95),"camera":Vector3(-2.2,2.65,-12.8),"camera_end":Vector3(-1.8,2.55,-12.35),"look":Vector3(0,1.65,-9.8),"caption":"MORROW BAY / GLASSLINE / SHIFT CHANGE"},
 	{"duration":2.0,"from":Vector3(0,1.15,-8.95),"to":Vector3(0,1.15,-8.95),"camera":Vector3(-1.12,2.35,-9.60),"look":Vector3(0,1.45,-8.2),"caption":"SYNAXIS OMNISYSTEMS / EMPLOYEE ACCESS"},
@@ -36,8 +37,12 @@ func sample() -> Dictionary:
 	var camera_end: Vector3=shot.get("camera_end",camera_start)
 	var look_start: Vector3=shot["look"]
 	var look_end: Vector3=shot.get("look_end",look_start)
+	# Ease the establishing and desk dolly only. The aisle tracking shot
+	# remains linear with the actor, and the fixed CCTV cut stays fixed.
+	var lens_progress := smoothstep(0.0, 1.0, progress) if index in [0, SHOTS.size()-1] else progress
+	var handoff := smoothstep(duration-HANDOFF_FADE_SECONDS, duration, elapsed) if index==SHOTS.size()-1 else 0.0
 	return {"position":start.lerp(end,progress),
-		"motion":(end-start)/duration,"camera":camera_start.lerp(camera_end,progress),
-		"look":look_start.lerp(look_end,progress),"caption":shot["caption"],
+		"motion":(end-start)/duration,"camera":camera_start.lerp(camera_end,lens_progress),
+		"look":look_start.lerp(look_end,lens_progress),"caption":shot["caption"],"handoff":handoff,
 		"gate_open":index==2,"desk":index==SHOTS.size()-1,
 		"surveillance":bool(shot.get("surveillance",false)), "fov":float(shot.get("fov",60.0))}
