@@ -162,6 +162,16 @@ func _material(key: String) -> StandardMaterial3D:
 		return Desktop.material(key)
 	if not _materials.has(key):
 		var mat:=StandardMaterial3D.new()
+		if key=="fabric":
+			mat=InteriorFinish.surface("Fabric").duplicate() as StandardMaterial3D
+			mat.uv1_triplanar=true
+			mat.uv1_world_triplanar=true
+			mat.uv1_scale=Vector3(2.0,2.0,2.0)
+		elif key in ["oak","oak_edge"]:
+			mat=InteriorFinish.surface("Walnut").duplicate() as StandardMaterial3D
+			mat.uv1_triplanar=true
+			mat.uv1_world_triplanar=true
+			mat.uv1_scale=Vector3(1.6,1.6,1.6)
 		mat.albedo_color=COLORS[key]
 		mat.roughness=.82
 		if key=="carpet":

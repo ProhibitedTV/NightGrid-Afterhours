@@ -39,6 +39,19 @@ func _run() -> void:
 				if not at.is_finite() or at.x<0 or at.y<0 or at.x>1 or at.y>1:
 					_fail("Non-normalized UV2")
 					return
+	var lab_rows: Array=inv.get("lab_inventory",[])
+	if int(inputs["level"])==1:
+		if lab_rows.size()<30:
+			_fail("Engineering lab opaque inventory missing")
+			return
+		for row: Dictionary in lab_rows:
+			var prefix: String=row["receiver_prefix"]
+			if not inv["receivers"].has(prefix+"_S0_C0") or not scene.has_node(prefix+"_S0_C0"):
+				_fail("Missing matching opaque lab receiver")
+				return
+	elif not lab_rows.is_empty():
+		_fail("Lab receivers on another floor")
+		return
 	for probe: LightmapProbe in gi.get_children():
 		var at: Array=inv["probes"].get(str(probe.name),[])
 		if at.size()!=3 or not probe.position.is_equal_approx(Vector3(at[0],at[1],at[2])):
