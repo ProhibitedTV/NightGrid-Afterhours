@@ -374,6 +374,19 @@ jobs:
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-stair.log; then exit 1; fi
           grep -q "STAIR_WALK PASS" /tmp/nightgrid-stair.log
           grep -q "STAFF_STAIR PASS" /tmp/nightgrid-stair.log
+      - name: Verify connected staff core slab apertures and two-storey traversal
+        run: |
+          set -o pipefail
+          timeout 90s godot --headless --path . --script res://tests/synaxis_connected_staff_core_smoke.gd 2>&1 | tee /tmp/nightgrid-connected-stair.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-connected-stair.log; then exit 1; fi
+          grep -q "CONNECTED_STAIR PASS" /tmp/nightgrid-connected-stair.log
+      - name: Survey real authored department stair connection candidates
+        run: |
+          set -o pipefail
+          timeout 90s godot --headless --path . --script res://tools/lighting/survey_synaxis_staff_core_sites.gd -- "$RUNNER_TEMP/synaxis-staff-core-sites.json" 2>&1 | tee /tmp/nightgrid-staff-sites.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-staff-sites.log; then exit 1; fi
+          grep -q "STAFF_SITE_SURVEY PASS" /tmp/nightgrid-staff-sites.log
+          cat "$RUNNER_TEMP/synaxis-staff-core-sites.json"
       - name: Stage and independently reload actual department static bake receivers
         timeout-minutes: 10
         run: |

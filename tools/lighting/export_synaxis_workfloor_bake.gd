@@ -167,7 +167,7 @@ func _run() -> void:
 		"source_hashes":{"workfloor":FileAccess.get_sha256("res://scripts/synaxis_workfloor.gd"),
 		"ceiling":FileAccess.get_sha256("res://scripts/synaxis_workfloor_ceiling.gd"),
 		"glazing":FileAccess.get_sha256("res://scripts/synaxis_meeting_glazing.gd"),
-		"basement":FileAccess.get_sha256("res://scripts/synaxis_basement.gd"),"executive":FileAccess.get_sha256("res://scripts/synaxis_executive_floor.gd"),"robotics_lab":FileAccess.get_sha256("res://scripts/synaxis_robotics_lab.gd"),"exporter":FileAccess.get_sha256(get_script().resource_path)}}
+		"basement":FileAccess.get_sha256("res://scripts/synaxis_basement.gd"),"executive":FileAccess.get_sha256("res://scripts/synaxis_executive_floor.gd"),"robotics_lab":FileAccess.get_sha256("res://scripts/synaxis_robotics_lab.gd"),"office_structure":FileAccess.get_sha256("res://scripts/synaxis_office.gd"),"staff_stair":FileAccess.get_sha256("res://scripts/synaxis_staff_stair.gd"),"connected_staff_core":FileAccess.get_sha256("res://scripts/synaxis_connected_staff_core.gd"),"exporter":FileAccess.get_sha256(get_script().resource_path)}}
 	for id: String in probes:
 		var at: Vector3=probes[id]
 		report["probes"][id]=[at.x,at.y,at.z]

@@ -5,10 +5,11 @@ import sys
 import tempfile
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"lighting/automation"))
-from run_hq_campaign import JOBS,checked,save,load,evidence,package,sha,campaign_jobs,verify_furnished,FURNISHED_INVENTORY,FURNISHED_SCENE
+from run_hq_campaign import JOBS,checked,save,load,evidence,package,sha,campaign_jobs,verify_furnished,FURNISHED_INVENTORY,FURNISHED_SCENE,PUBLIC_RECEPTION_PARTS,PUBLIC_RECEPTION_SOURCES,import_furnished_checkout
 import struct
 import zlib
 import zipfile
+from unittest.mock import patch
 
 class TestHQCampaign(unittest.TestCase):
     def test_scope(self):
@@ -28,21 +29,46 @@ class TestHQCampaign(unittest.TestCase):
             scene.write_text("matched receiver scene")
             inventory=root/FURNISHED_INVENTORY
             receivers={f"Desk{i}":{"source":f"Desk{i}"} for i in range(115)}
-            receivers.update({f"Public{i}":{"source":f"Reception_Counter_{i}"} for i in range(18)})
-            report={"status":"unbaked-candidate","receivers":receivers,"reception_count":18}
+            receivers.update({f"Public{i}":{"source":f"Reception_{part}_{i}"} for i,part in enumerate(PUBLIC_RECEPTION_PARTS)})
+            report={"status":"unbaked-candidate","receivers":receivers,"reception_count":19}
             save(inventory,report)
-            inputs={"experiment":"architectural-furnished","profile":"synaxis-campus","furniture_inventory":receivers.copy(),"dependencies":{FURNISHED_INVENTORY:sha(inventory),FURNISHED_SCENE:sha(scene)}}
+            inputs={"experiment":"architectural-furnished","profile":"synaxis-campus","receivers":348,"probes":14,"furniture_inventory":receivers.copy(),"dependencies":{FURNISHED_INVENTORY:sha(inventory),FURNISHED_SCENE:sha(scene)}}
             self.assertEqual(verify_furnished(root,inputs),report)
             scene.write_text("wrong scene")
             with self.assertRaises(ValueError):
                 verify_furnished(root,inputs)
             scene.write_text("matched receiver scene")
+            self.assertEqual(len(PUBLIC_RECEPTION_SOURCES),19)
+            original=receivers["Public0"].copy()
+            receivers["Public0"]={"source":"Reception_SecurityScreen_0"}
+            save(inventory,report)
+            inputs["furniture_inventory"]=receivers.copy()
+            inputs["dependencies"][FURNISHED_INVENTORY]=sha(inventory)
+            with self.assertRaises(ValueError):
+                verify_furnished(root,inputs)
+            receivers["Public0"]=original
             del receivers["Desk0"]
             save(inventory,report)
             inputs["furniture_inventory"]=receivers.copy()
             inputs["dependencies"][FURNISHED_INVENTORY]=sha(inventory)
             with self.assertRaises(ValueError):
                 verify_furnished(root,inputs)
+
+    def test_import_log_rejects_parse_errors(self):
+        with tempfile.TemporaryDirectory() as d:
+            log=Path(d)/"import.log"
+            def failed_import(*args,**kwargs):
+                kwargs["stdout"].write("SCRIPT ERROR: parse failed")
+            with patch("run_hq_campaign.subprocess.run",side_effect=failed_import):
+                with self.assertRaises(ValueError):
+                    import_furnished_checkout(Path("godot"),log)
+            self.assertIn("parse failed",log.read_text())
+            good=Path(d)/"good.log"
+            def ok(*args,**kwargs):
+                kwargs["stdout"].write("Import complete")
+            with patch("run_hq_campaign.subprocess.run",side_effect=ok):
+                import_furnished_checkout(Path("godot"),good)
+            self.assertTrue(good.is_file())
 
     def test_checkpoint_and_checksum(self):
         with tempfile.TemporaryDirectory() as d:

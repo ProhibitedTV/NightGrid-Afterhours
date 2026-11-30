@@ -20,6 +20,20 @@ JOBS=[("architectural-fitout",0),("architectural-lit",0)]+[(f"floor-{n}",n) for 
 FURNISHED_JOB=("architectural-furnished",0)
 FURNISHED_SCENE="scenes/synaxis/campus_furnishings.tscn"
 FURNISHED_INVENTORY="furnishings_inventory.json"
+# Reviewed runtime public-arrival builder order. Each opaque primitive has
+# one receiver. Preserve the 115 earlier annex/core receivers as well.
+PUBLIC_RECEPTION_PARTS=(
+    "PublicSecurityCounter","PublicSecurityWorktop","PublicSecurityKick",
+    "SecurityScreenHousing","SecurityScreenStand","SecurityKeyboard",
+    "SecurityMousePad","SecurityMouse","SecurityBadgeDock",
+    "SecurityBadgeDockFace","SecurityCableDuct","SecurityPanelJoint",
+    "SecurityPanelJoint","SecurityGuardAccess","SecurityAccessPull",
+    "PublicBenchSupport","PublicBenchSupport","PublicBenchSeat","PublicBenchBack",
+)
+PUBLIC_RECEPTION_SOURCES={f"Reception_{part}_{i}" for i,part in enumerate(PUBLIC_RECEPTION_PARTS)}
+FURNISHED_PRIOR_COUNT=115
+FURNISHED_TOTAL_COUNT=348
+FURNISHED_PROBES=14
 
 def campaign_jobs(include_furnished=False):
     # Keep the existing eight-job contract intact; experimental job is last.
@@ -66,13 +80,25 @@ def verify_furnished(project, inputs):
     receivers=report["receivers"]
     if report.get("status")!="unbaked-candidate" or receivers!=inputs.get("furniture_inventory"):
         raise ValueError("Furnished receiver hierarchy differs from staged inputs")
-    public={v["source"] for v in receivers.values() if v["source"].startswith("Reception_")}
-    nonpublic=sum(not v["source"].startswith("Reception_") for v in receivers.values())
-    if nonpublic<115 or len(public)<18 or report.get("reception_count",0)<18:
-        raise ValueError("Incomplete prior furniture or public security receiver coverage")
-    if any(v["source"].startswith("Reception_SecurityScreen_") for v in receivers.values()):
+    public=[v["source"] for v in receivers.values() if v["source"].startswith("Reception_")]
+    nonpublic=len(receivers)-len(public)
+    if any(v.startswith("Reception_SecurityScreen_") for v in public):
         raise ValueError("Dynamic reception display cannot be a static receiver")
+    if (nonpublic!=FURNISHED_PRIOR_COUNT or set(public)!=PUBLIC_RECEPTION_SOURCES
+        or len(public)!=len(PUBLIC_RECEPTION_SOURCES)
+        or report.get("reception_count")!=len(PUBLIC_RECEPTION_SOURCES)
+        or inputs.get("receivers")!=FURNISHED_TOTAL_COUNT or inputs.get("probes")!=FURNISHED_PROBES):
+        raise ValueError("Furnished inventory differs from reviewed 115 + 19 receivers / 348 total / 14 probes")
     return report
+
+def import_furnished_checkout(godot, log):
+    # Export uses imported chair/office assets; never trust stale .godot
+    # contents from an earlier campaign. The post-import guard checks Git.
+    with log.open("x",encoding="utf-8") as stream:
+        subprocess.run([str(godot),"--headless","--editor","--path",str(ROOT),"--import"],
+                       stdout=stream,stderr=subprocess.STDOUT,check=True,timeout=900,cwd=ROOT)
+    if re.search(r"SCRIPT ERROR:|Parse Error:|ERROR:",log.read_text(encoding="utf-8",errors="replace")):
+        raise ValueError("Furnished checkout import failed; inspect "+str(log))
 
 def evidence(project, status):
     """Validate inventory, reported arithmetic and checksums, not pixel luminance."""
@@ -271,6 +297,8 @@ def run(args):
                     if sha(checked(project,"inputs.json"))!=job["inputs_sha256"]:
                         raise ValueError("Staged input manifest changed after acceptance")
                     evidence(project,job["status"])
+                    if job["id"]==FURNISHED_JOB[0]:
+                        checked(args.out,job["checkout_import_log"],job["checkout_import_sha256"])
                     if not archive.is_file():
                         raise ValueError("Archived review missing")
                     continue
@@ -283,6 +311,12 @@ def run(args):
                     if job["floor"]==0:
                         command=[sys.executable,str(HERE/"prepare_campus.py"),"--campus",str(args.campus),"--out",str(project),"--experiment",job["id"]]
                         if job["id"]==FURNISHED_JOB[0]:
+                            import_log=args.out/(attempt+"-checkout-import.log")
+                            import_furnished_checkout(args.godot,import_log)
+                            job["checkout_import_log"]=import_log.name
+                            job["checkout_import_sha256"]=sha(import_log)
+                            save(path,ledger)
+                            guard(args,pins)
                             command.extend(["--godot",str(args.godot)])
                     else:
                         command=[sys.executable,str(HERE/"prepare_workfloor.py"),"--godot",str(args.godot),"--level",str(job["floor"]),"--out",str(project)]
