@@ -67,7 +67,7 @@ func _install_canopy() -> void:
 	_part_count += 1
 
 func get_detail_stats() -> Dictionary:
-	return {"parts": _part_count, "batches": get_child_count()}
+	return {"parts": _part_count, "batches": get_children().filter(func(n):return n is MultiMeshInstance3D).size()}
 
 func _material(key: String) -> StandardMaterial3D:
 	if key.begins_with("desktop"):
@@ -125,7 +125,7 @@ func _flush() -> void:
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 	_groups.clear()
-	ChairAsset.install(self,_chair_poses)
+	ChairAsset.install(self,_chair_poses,GroundLayout.ANALYST_CENTERS.size())
 	_chair_poses.clear()
 
 func _architecture() -> void:
