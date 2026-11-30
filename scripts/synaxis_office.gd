@@ -36,6 +36,10 @@ const LIFT_DIRECTION_SIGN = preload("res://assets/models/nightgrid/synaxis_archi
 const GROUND_ENVELOPE = preload("res://scenes/synaxis/ground_envelope.tscn")
 const Workfloor = preload("res://scripts/synaxis_workfloor.gd")
 const ExecutiveFloor = preload("res://scripts/synaxis_executive_floor.gd")
+const ROOF_DATUM = ExecutiveFloor.BASE+3.65
+const ROOF_MEMBRANE_THICKNESS = .075
+const ROOF_PARAPET_HEIGHT = .90
+const ROOF_PARAPET_THICKNESS = .24
 const Basement = preload("res://scripts/synaxis_basement.gd")
 var _basement:Node3D
 var _executive_floor: Node3D
@@ -132,7 +136,7 @@ func _ready() -> void:
 	parking.name="FounderParking"
 	add_child(parking)
 	# The curtain-wall batch owns all exterior spandrels at the slab datum.
-	_visual("Crown",Vector3(0,50.8,0),Vector3(17.5,.75,20.5),desk)
+	_build_roof_envelope()
 	Brand.wall_logo(self,"TowerBrandFront",Vector3(0,48.2,-10.24),PI,11.8)
 	Brand.wall_logo(self,"TowerBrandRear",Vector3(0,48.2,10.24),0.0,11.8)
 	_collision("SouthWall",Vector3(0,1.75,10),Vector3(17,3.5,.25))
@@ -311,6 +315,26 @@ func try_exit_step(player:CharacterBody3D) -> bool:
 		set_stage(8)
 		return true
 	return false
+
+# The roof sits above the executive ceiling slab, not through its room.
+# A closed parapet and coping give the future mechanical equipment a
+# credible mounting envelope. Roof access remains out of scope.
+func _build_roof_envelope() -> void:
+	var concrete := Architecture.surface("Concrete")
+	var metal := Architecture.surface("LiftSteel")
+	var membrane := _material("roof_membrane",Color("525759"))
+	var deck_top := ROOF_DATUM+ROOF_MEMBRANE_THICKNESS
+	_visual("RoofMembrane",Vector3(0,ROOF_DATUM+ROOF_MEMBRANE_THICKNESS*.5,0),Vector3(17,ROOF_MEMBRANE_THICKNESS,20),membrane)
+	for side in [-1.0,1.0]:
+		var suffix := "NorthWest" if side<0.0 else "SouthEast"
+		var y := deck_top+ROOF_PARAPET_HEIGHT*.5
+		_visual("RoofParapetEnd"+suffix,Vector3(0,y,side*9.88),Vector3(17,ROOF_PARAPET_HEIGHT,ROOF_PARAPET_THICKNESS),concrete)
+		_visual("RoofParapetSide"+suffix,Vector3(side*8.38,y,0),Vector3(ROOF_PARAPET_THICKNESS,ROOF_PARAPET_HEIGHT,19.52),concrete)
+		var coping_y := deck_top+ROOF_PARAPET_HEIGHT+.035
+		_visual("RoofCopingEnd"+suffix,Vector3(0,coping_y,side*9.88),Vector3(17.08,.07,.32),metal)
+		_visual("RoofCopingSide"+suffix,Vector3(side*8.38,coping_y,0),Vector3(.32,.07,19.44),metal)
+	# Retain the existing physical ceiling as the only roof collision.
+	# No roof access, rooftop interaction or unapproved mechanical assets.
 
 func _build_workfloor_shell(wall: Material,floor_mat: Material) -> void:
 	for level in range(1,Workfloor.FLOOR_COUNT+1):
