@@ -1,0 +1,31 @@
+# Anubis Night 3 — Chapter One production campaign
+
+Planning register, not an execution order. Start with the already accepted fitout-13172 candidate (#767) and runtime bridge (#768). Do not regenerate the validated shell or the 124-receiver atlas merely to fill an overnight queue. Work during the day to convert the pending work orders into individually validated recipes. Pin the final integrated revision before dispatch; the initial baseline in the register is historical, not a launch SHA.
+
+## Large bakeable target
+
+One production campaign, several independently recoverable atlases, not a single enormous lightmap. Ground: expanded 970 m² HQ, existing security/lobby/office and annex, actual desks and chairs, meeting tables, breakroom and services. B1: actual IT and rack aisle. Workfloors: four currently authored levels, each separately surveyed. Executive: actual floor 13. Do not invent finished floors 5–12. Stair and exterior egress require separate collision and architectural acceptance; changes to slab apertures invalidate the affected bake. Preserve lift, badge access, optional encounters, Executive Privilege and QuotaDrop.
+
+Use current runtime placement sources, not a second approximate room layout. Include only fixed opaque shell and fixed furniture/materials, static UV2 and intended emitters. Exclude NPCs, moving doors/lift/gates, screens with changing emission, far LOD duplicates, mobile props and camera-only assets; dynamic actors receive probes. Choose static vs dynamic by actual runtime behavior. Preserve the exact receiver hierarchy and record per-zone source geometry/material/transform hash. Separate atlases per occupied floor for residency and fault isolation; an identical atlas may be reused only if complete matching receiver and emitter signatures plus local-space binding are proven. 5 cm baseline, use coarser/alternate densities only after measured memory and visible quality comparison. Keep direct lights bounded; do not bake time-of-day sun, sky, or weather into an invariant exterior atlas.
+
+## Sequence
+
+1. Reuse the verified archive and prove runtime bundle reload on a fresh process before building more atlases. Native gameplay and frame-time checks are not equivalent to headless CI.
+2. Survey exact floor and fixture datums and lock receiver ownership. Implement ground fitout staging and independent validator first; parallel daytime authoring for basement, workfloors and executive, serial native GPU execution at night.
+3. Preserve fixed-shell and fitout controls: 14 original lower gains strictly above 1/255 with visibility control; add zone-specific camera witnesses after surveying furniture so probes are not obstructed. No moving witnesses solely to pass. Check imported UV2 and unique assigned paths, directional atlas, original and baked scene hashes and exact settings. Failed jobs quarantine, never overwrite earlier accepted files.
+4. Architecture/landscape lane: use existing stair module and actual traffic/collision/forecourt datums. Keep exterior light dynamic; consider geometric LODs/occlusion, PBR and AO where appropriate. No unapproved city-grid displacement. Review reused NAS stock before authoring missing assets. Optional reviewed Night 2 queue only after reuse audit and separate launch approval; no competing GPU jobs.
+5. Native matched opening and gameplay route, F8 frame traces, actual CPU/GPU and VRAM residency evidence, save isolation and complete Chapter One mission/exit. Use baseline and candidate with matched settings. Target 1080p/60 FPS, p95 16.67 ms, not an asserted result. Inspect Training/EastServices separately; previously positive probes alone are not visual approval.
+6. Return per-job state, exact revision, dependency/output hashes, actual logs, PNGs, UV2 inventory, atlas bytes and measured runtime budgets, and accepted derivative allowlist. Select runtime assets after visual/rights/native review; commit only accepted paths in separate PRs, not generated cache/import churn or private raw archives. No automatic release.
+
+## Guarded execution contract
+
+Existing Anubis checkout and NAS, no clone, setup or download. Use the existing resource guards and global dispatch lease; check Windows and WSL GPU jobs are quiescent and temperature/storage limits before launch and periodically. Pin source and input hashes; never edit a sealed job plan. Independent attempt folders on Z:; serial GPU jobs, checkpoint each verified output, retain rejected evidence, resume only unfinished work from an unchanged manifest. Stop on infrastructure or resource failure; record quality rejection explicitly, do not label it successful. Only independent, reviewed jobs may continue after a quality rejection. No unattended git push of unreviewed outputs. The register itself cannot launch anything.
+
+## Daytime planning audit
+
+From the existing checkout:
+```cmd
+python tools/asset_refinement/audit_hq_night3.py
+```
+
+The audit validates dependency order and real tracked source paths and reports planned work, not an executable production queue. Before tonight, replace pending jobs with reviewed executable recipes, test them under CI/import checks, and approve the exact final dispatch manifest. No assumed overnight completion time.
