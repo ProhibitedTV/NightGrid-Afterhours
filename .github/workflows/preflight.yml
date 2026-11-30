@@ -202,6 +202,8 @@ jobs:
             ${{ runner.temp }}/synaxis-cast-coverage.json
             ${{ runner.temp }}/synaxis-cast-coverage.log
           if-no-files-found: error
+      - name: Verify read-only character reuse audit
+        run: python -m unittest discover -s tools/asset_refinement -p test_audit_character_reuse.py -v
       - name: Verify private creator payload inventory
         shell: bash
         run: |

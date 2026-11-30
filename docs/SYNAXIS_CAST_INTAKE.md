@@ -11,3 +11,11 @@ The four tracked named models list Idle and Walk only. The private 24-character 
 5. Cal Mercer: seated typing, stand transition, two-handed keyboard grip, impact timing and reset. No standing-only substitution. Lin remains separately authored.
 
 The live audit inventories 41 identities (8 named, 32 department, Cal) from the actual office and writes a review-only JSON. Native screenshots, actual clips, source checksums and measured RTX 3060 performance are required before promotion. No private binaries published. Imported standing actors now deliver locomotion and activity state changes directly to their existing rig adapter, removing redundant idle callbacks. No measured GPU speedup claimed. No changes to frozen lighting campaign.
+
+## Read-only NAS reuse audit
+
+After the frozen campaign (or in a separate explicitly approved maintenance window), from the existing checkout:
+
+    python tools/asset_refinement/audit_character_reuse.py --library Z:/NightGrid-Afterhours/Characters
+
+This reads direct batch candidate records and flat cinematic deliveries, verifies exact profiles, structural animation evidence and current runtime pins, deduplicates identical payloads and reports alternatives without choosing among them. A compatible candidate is not an approved asset. No files are copied, written or generated; no Godot, Blender or Node process is started. The 24-slot bank is not evidence of compatible seated department models. Nested or differently arranged deliveries must be inspected separately.
