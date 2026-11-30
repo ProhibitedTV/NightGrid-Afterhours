@@ -1199,6 +1199,50 @@
       "source_front": null,
       "correction_quaternion_xyzw": null,
       "status": "source-orientation-unverified"
+    },
+    {
+      "id": "glassline-review/rooftop-cooling-tower.v1",
+      "path": "qa-candidates/anubis/glassline-rooftop-cooling-tower.v1.glb",
+      "git_blob": "42afbad4f722d3790dfa9a9f129137c84746c749",
+      "expected_sha256": "4fc1f05562d99a24ef69e74bfc9b2e6f3ffe86f6b4588fd670ad59beb7a8b90a",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.rooftop-cooling-tower.v1/d9fb356dce1f92dec56ee12ddc0c1e1b7bb914c66b695ebde1b783479a192557/lod2.glb",
+      "source_bytes": 427024,
+      "proposed_site": "Synaxis upper roof mechanical zone; away from executive terrace",
+      "placement_support": "roof plinth",
+      "required_up": "base down, fan deck up",
+      "required_front": "air intake and service panel readable",
+      "envelope_m": [
+        3.8,
+        2.8,
+        2.6
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "glassline-review/rooftop-cooling-tower.v2",
+      "path": "qa-candidates/anubis/glassline-rooftop-cooling-tower.v2.glb",
+      "git_blob": "3c00c4b3f7812aab81c9760bafa85297c7d4bfb5",
+      "expected_sha256": "c5f80b840b2be7e4d0dd72f2f04127b1d4cbc98db3846f7cfa369a07ec8ec8f2",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.rooftop-cooling-tower.v2/99a0a5ef55292cee88e5c1c5ca7d463ebf2a1744aafb4331159e47e71280b7a9/lod2.glb",
+      "source_bytes": 448984,
+      "proposed_site": "Synaxis upper roof mechanical zone; away from executive terrace",
+      "placement_support": "roof plinth",
+      "required_up": "base down, fan deck up",
+      "required_front": "air intake and service panel readable",
+      "envelope_m": [
+        3.8,
+        2.8,
+        2.6
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
     }
   ],
   "runtime_coverage_revision": "5167c514b499b7f010666c8325945ac7c7cb5891",
