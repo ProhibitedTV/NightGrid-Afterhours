@@ -27,6 +27,9 @@ const Assistant = preload("res://scripts/synaxis_assistant.gd")
 const Propaganda = preload("res://scripts/synaxis_propaganda.gd")
 const Brand = preload("res://scripts/synaxis_brand.gd")
 const Finish = preload("res://scripts/synaxis_office_finish.gd")
+const StaffSite=preload("res://scripts/synaxis_staff_core_site.gd")
+const ConnectedCore=preload("res://scripts/synaxis_connected_staff_core.gd")
+var _staff_core:Node3D
 const FounderParking=preload("res://scripts/synaxis_founder_parking.gd")
 const Radar = preload("res://scripts/hud_radar.gd")
 const Arrival = preload("res://scripts/synaxis_arrival.gd")
@@ -112,6 +115,9 @@ func _ready() -> void:
 	if survey_public_reception_only:
 		_build_public_arrival()
 		return
+	var flags:=OS.get_cmdline_user_args()
+	if has_meta("retained_campus_review") and "--synaxis-campus-preview" in flags and "--synaxis-staff-core" in flags and not "--synaxis-campus-baked" in flags:
+		set_meta("staff_core_preview",true)
 	var floor_mat := _material("floor",Color("b4ada1"))
 	_configure_stone(floor_mat)
 	var wall := Architecture.surface("Drywall")
@@ -154,6 +160,14 @@ func _ready() -> void:
 	# Fixed upper-floor shell, not a second generic building intersecting the office.
 	_solid("TowerCore",Vector3(0,32.85,0),Vector3(17,29.2,20),_material("glass",Color("354c60")))
 	_build_workfloor_shell(wall,floor_mat)
+	if has_meta("staff_core_preview"):
+		_staff_core=ConnectedCore.new()
+		_staff_core.name="EastStaffCore"
+		_staff_core.set("levels",StaffSite.LAST-StaffSite.FIRST)
+		_staff_core.set("enclose_roof",true)
+		_staff_core.position=StaffSite.ORIGIN
+		_staff_core.rotation.y=StaffSite.YAW
+		add_child(_staff_core)
 	var parking:=FounderParking.new()
 	parking.name="FounderParking"
 	add_child(parking)
@@ -405,7 +419,14 @@ func _build_workfloor_shell(wall: Material,floor_mat: Material) -> void:
 		if level>1:
 			_solid("UpperSlab",Vector3(0,base-.15,0),Vector3(17,.3,20),floor_mat)
 		for side in [-1.0,1.0]:
-			_solid("UpperSide",Vector3(side*8.5,base+1.675,0),Vector3(.25,3.35,20),wall)
+			if side>0 and has_meta("staff_core_preview"):
+				var segment:=0
+				for span:Vector2 in StaffSite.spans(0,20):
+					_solid("UpperSideJamb%d_%d"%[level,segment],Vector3(8.5,base+1.675,(span.x+span.y)*.5),Vector3(.25,3.35,span.y-span.x),wall)
+					segment+=1
+				_solid("UpperSideHeader%d"%level,Vector3(8.5,base+(3.35+StaffSite.PORTAL_HEIGHT)*.5,(StaffSite.PORTAL_MIN+StaffSite.PORTAL_MAX)*.5),Vector3(.25,3.35-StaffSite.PORTAL_HEIGHT,StaffSite.PORTAL_MAX-StaffSite.PORTAL_MIN),wall)
+			else:
+				_solid("UpperSide",Vector3(side*8.5,base+1.675,0),Vector3(.25,3.35,20),wall)
 			_solid("UpperEnd",Vector3(0,base+1.675,side*10),Vector3(17,3.35,.25),wall)
 	# Seal the gap between level four walls and the retained upper core.
 	_solid("WorkfloorCap",Vector3(0,(Workfloor.FLOOR_COUNT+1)*Workfloor.FLOOR_HEIGHT-.15,0),Vector3(17,.3,20),floor_mat)
@@ -455,6 +476,7 @@ func _ensure_workfloors() -> void:
 	for level in range(1,Workfloor.FLOOR_COUNT+1):
 		var deck:=Workfloor.new()
 		deck.level=level
+		deck.staff_core_preview=has_meta("staff_core_preview")
 		deck.name="Workfloor%d" % level
 		deck.position.y=level*Workfloor.FLOOR_HEIGHT
 		add_child(deck)
@@ -479,6 +501,8 @@ func workfloor_stats() -> Array[Dictionary]:
 
 func _select_floor(level: int) -> void:
 	_active_floor=clampi(level,Basement.FLOOR,ExecutiveFloor.FLOOR)
+	if is_instance_valid(_staff_core):
+		_staff_core.call("set_active_landing",_active_floor-StaffSite.FIRST if _prologue_active and _active_floor>=StaffSite.FIRST and _active_floor<=StaffSite.LAST else -1)
 	GeneratedAudio.activate(_ground_ambience,_prologue_active and _active_floor==0)
 	var campus_lights := get_node_or_null("RetainedCampusReview/CampusLighting")
 	if campus_lights!=null:
@@ -516,6 +540,13 @@ func _select_floor(level: int) -> void:
 	if is_instance_valid(_assistant):
 		_assistant.visible=_prologue_active and _active_floor==ExecutiveFloor.FLOOR
 		_assistant.process_mode=Node.PROCESS_MODE_ALWAYS if _assistant.visible else Node.PROCESS_MODE_DISABLED
+
+func tick_staff_core(at:Vector3) -> void:
+	if not is_instance_valid(_staff_core) or not _prologue_active or arrival_active() or lift_active() or exit_active():
+		return
+	var level:=StaffSite.landing_floor(to_local(at))
+	if level>=StaffSite.FIRST and absi(level-_active_floor)==1:
+		_select_floor(level)
 
 func lift_direction(at: Vector3) -> int:
 	if not _prologue_active or _arrival!=null or lift_active() or exit_active():
@@ -663,6 +694,8 @@ static func acoustic_zone(local:Vector3,level:int,parking_open:bool,in_lift:bool
 
 func acoustic_room(at:Vector3) -> String:
 	var local := to_local(at)
+	if is_instance_valid(_staff_core) and StaffSite.contains(local):
+		return "SYNAXIS_OFFICE"
 	if has_meta("retained_campus_review") and _active_floor==0 and not lift_active() and local.is_finite() and local.y>=-.3 and local.y<=3.35:
 		var point := Vector2(local.x,local.z)
 		if CampusReview.BREAKROOM_BOUNDS.has_point(point):
@@ -709,6 +742,8 @@ func needs_recovery(at:Vector3) -> bool:
 	if not at.is_finite():
 		return true
 	var local := to_local(at)
+	if is_instance_valid(_staff_core) and _active_floor>=StaffSite.FIRST and _active_floor<=StaffSite.LAST and StaffSite.contains(local):
+		return false
 	# Interior annex only; do not unlock the rear street route or permit
 	# escaping the chapter before the established offboarding sequence.
 	if has_meta("retained_campus_review") and _active_floor==0 and local.y>=-.1 and local.y<=3.5 and Rect2(8.4,-8.5,20.1,31.5).has_point(Vector2(local.x,local.z)):
