@@ -1024,6 +1024,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			var headquarters := SynaxisHQ.new()
 			headquarters.name = "SynaxisHeadquarters"
 			headquarters.position = SynaxisHQ.ORIGIN
+			if _campus_review_block(Vector2i(ix,iz)):
+				headquarters.set_meta("retained_campus_review",true)
 			_active_chunk.add_child(headquarters)
 			if _campus_review_block(Vector2i(ix,iz)):
 				preload("res://scripts/synaxis_campus_review.gd").install(headquarters,_campus_review)
