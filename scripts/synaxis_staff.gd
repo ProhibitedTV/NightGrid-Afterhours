@@ -103,7 +103,8 @@ func _ready() -> void:
 	# A validated standing rig owns the complete visual. Do not construct
 	# hidden primitive bodies, badges or outfit geometry for these actors.
 	if _install_imported_pilot():
-		set_process(true)
+		# The rig owns the animation clock; only send actor state changes.
+		set_process(false)
 		return
 	super._ready()
 	# Remove leisure headwear and generic union tags from office actors.
@@ -311,7 +312,12 @@ func _animate_routine(delta:float,t:float) -> void:
 		_right_hand.rotation.x=.08
 
 func set_walk_speed(speed:float) -> void:
-	_walk_speed=clampf(speed,0.0,1.1)
+	var next:=clampf(speed,0.0,1.1)
+	if next==_walk_speed:
+		return
+	_walk_speed=next
+	if imported_staff_ready():
+		_imported_visual.call("set_locomotion",_walk_speed)
 
 func _animate_walk(delta:float) -> void:
 	if _walk_rig.is_empty():
@@ -335,6 +341,8 @@ func attend(target: Vector3,active: bool) -> void:
 	var imported: Node3D = _imported_visual if imported_staff_ready() else get_node_or_null("CreatorCastVisual") as Node3D
 	if is_instance_valid(imported):
 		imported.call("set_attention_target",target,_attentive)
+		if imported==_imported_visual:
+			imported.call("set_activity","SOCIALIZE" if _attentive else "WALK")
 	if _attentive:
 		var local:=to_local(target)
 		_attention_yaw=clampf(atan2(local.x,maxf(.2,local.z)),-.63,.63)
@@ -347,8 +355,6 @@ func get_staff_state() -> Dictionary:
 
 func _process(delta: float) -> void:
 	if imported_staff_ready():
-		_imported_visual.call("set_locomotion",_walk_speed)
-		_imported_visual.call("set_activity","SOCIALIZE" if _attentive else "WALK")
 		return
 	super._process(delta)
 	if _head==null:

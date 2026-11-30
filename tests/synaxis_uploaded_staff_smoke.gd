@@ -27,7 +27,7 @@ func _verify() -> void:
 		office.call("_select_floor",floor_id)
 		await process_frame
 		var rig := actor.get_node_or_null("ImportedStaffVisual") as Node3D
-		if rig == null or not rig.is_visible_in_tree() or not rig.can_process():
+		if rig == null or not rig.is_visible_in_tree() or not rig.can_process() or actor.is_processing() or not rig.is_processing():
 			_fail("Active floor actor rig unavailable: "+id)
 			return
 		var skeletons := rig.find_children("*","Skeleton3D",true,false)
@@ -46,6 +46,16 @@ func _verify() -> void:
 		actor.call("enable_routine_props")
 		if actor.get_child_count() != 1:
 			_fail("Imported actor unexpectedly allocated routine geometry: "+id)
+			return
+		actor.call("set_walk_speed",.85)
+		actor.call("attend",actor.global_position+Vector3.FORWARD,true)
+		if not is_equal_approx(float(rig.get("_measured_speed")),.85) or rig.get("_activity")!="SOCIALIZE":
+			_fail("Event-driven actor state did not reach rig: "+id)
+			return
+		actor.call("set_walk_speed",0.0)
+		actor.call("attend",Vector3.ZERO,false)
+		if not is_zero_approx(float(rig.get("_measured_speed"))) or rig.get("_activity")!="WALK":
+			_fail("Imported actor state did not reset: "+id)
 			return
 		var at := player.current_animation_position
 		office.call("_select_floor",other)
