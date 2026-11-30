@@ -163,6 +163,12 @@ jobs:
           NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 150s godot --headless --path . --script res://tools/qa/review_synaxis_campus_gameplay.gd -- --synaxis-campus-preview 2>&1 | tee "$RUNNER_TEMP/campus-gameplay.log"
           grep -q "CAMPUS_GAMEPLAY PASS" "$RUNNER_TEMP/campus-gameplay.log"
           if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/campus-gameplay.log"; then exit 1; fi
+      - name: Verify authored task chairs block the player capsule
+        run: |
+          set -o pipefail
+          timeout 120s godot --headless --path . --script res://tests/synaxis_task_chair_collision_smoke.gd 2>&1 | tee "$RUNNER_TEMP/chair-collision.log"
+          grep -q 'SYNAXIS_CHAIR_COLLISION PASS' "$RUNNER_TEMP/chair-collision.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/chair-collision.log"; then exit 1; fi
       - name: Verify shared immutable fitout meshes in actual HQ
         run: |
           set -o pipefail

@@ -860,6 +860,15 @@ func _verify() -> void:
 		_fail("Office detail must use bounded static material batches")
 		return
 	for batch in finish.get_children():
+		if batch.name=="TaskChairCollision":
+			if not batch is StaticBody3D or batch.collision_layer!=1 or batch.get_child_count()!=3:
+				_fail("Ground task-chair collision must cover the three previously unowned chairs")
+				return
+			for collider in batch.get_children():
+				if not collider is CollisionShape3D or collider.disabled or not collider.shape is BoxShape3D:
+					_fail("Ground chair body needs enabled fitted collision shapes")
+					return
+			continue
 		if not batch is MultiMeshInstance3D or batch.multimesh.instance_count <= 0:
 			_fail("Office finish requires populated shared geometry")
 			return
@@ -874,7 +883,7 @@ func _verify() -> void:
 		elif batch.material_override==null:
 			_fail("Primitive finish batch needs its shared material")
 			return
-	if finish.get_node_or_null("AuthoredTaskChairs")==null:
+	if finish.get_node_or_null("AuthoredTaskChairs")==null or finish.get_node_or_null("TaskChairCollision")==null:
 		_fail("Missing authored task chairs")
 		return
 	for id in ["WorkstationCollision","ExecutiveDeskCollision","HRDeskCollision","ReceptionDeskCollision","BreakroomTableCollision"]:
