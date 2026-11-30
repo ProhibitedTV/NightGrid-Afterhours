@@ -70,11 +70,26 @@ static func prepare(directory: String) -> PackedScene:
 		_add_box(candidate,box[0],box[1])
 	for box in annex:
 		_add_box(candidate,box[1],box[2])
+	var edges: Array = []
+	for box in east:
+		_append_wall_edge(edges,box[0],box[1])
+	for box in annex:
+		if box[0]=="CampusWalls":
+			_append_wall_edge(edges,box[1],box[2])
+	candidate.set_meta("radar_wall_edges",edges)
 	candidate.set_meta("shell_sha256",plan["shell_sha256"])
 	var packed := PackedScene.new()
 	var error := packed.pack(candidate)
 	candidate.free()
 	return packed if error==OK else null
+
+static func _append_wall_edge(edges: Array,center: Array,dimensions: Array) -> void:
+	# Exclude lintels: their clearance is walkable at player height.
+	if float(center[1])-float(dimensions[1])*.5>.4:
+		return
+	var at := Vector2(float(center[0]),float(center[2]))
+	var half := Vector2(float(dimensions[0]),0)*.5 if float(dimensions[0])>float(dimensions[2]) else Vector2(0,float(dimensions[2]))*.5
+	edges.append([at-half,at+half])
 
 static func _add_box(root: Node3D,center: Array,dimensions: Array) -> void:
 	var body := StaticBody3D.new()
@@ -102,6 +117,8 @@ static func install(office: Node3D,packed: PackedScene) -> void:
 	envelope.get_node("Indirect").free()
 	office.get_node("EastWallCollision").free()
 	office.add_child(candidate)
+	var table := breakroom_point(Vector3(-4.2,0,8.12))
+	office.get("_radar").call("configure_campus",candidate.get_meta("radar_wall_edges"),Vector2(table.x,table.z))
 	# The old east-side notices were authored against a continuous wall.
 	# Keep their printed artwork, relocate/resize it to intact substrates.
 	var propaganda := office.get_node("CorporatePropaganda")
