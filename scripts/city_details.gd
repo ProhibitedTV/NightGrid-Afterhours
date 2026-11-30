@@ -22,6 +22,7 @@ const ClothingStore = preload("res://scripts/clothing_store.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
 const StarterGarage = preload("res://scripts/starter_garage.gd")
 const SynaxisHQ = preload("res://scripts/synaxis_office.gd")
+const SynaxisForecourt = preload("res://scripts/synaxis_forecourt.gd")
 ## Fixed city dressing. Static shell collisions + batched decorative geometry.
 ## The four neighborhoods deliberately share road geometry but not street character.
 
@@ -740,7 +741,12 @@ func _build_block_base(ix: int, iz: int) -> void:
 		for slab in range(-4, 5):
 			var offset := float(slab) * 4.2
 			_detail(center + Vector3(side * 19.3, 0.151, offset), Vector3(0.065, 0.018, 3.3), Color("747c81"))
-			_detail(center + Vector3(offset, 0.151, side * 19.3), Vector3(3.3, 0.018, 0.065), Color("747c81"))
+			# Dedicated HQ forecourt replaces generic joints within its paving.
+			var joint_at := center + Vector3(offset, 0.151, side * 19.3)
+			var local_x := joint_at.x - SynaxisForecourt.ORIGIN.x
+			var local_z := joint_at.z - SynaxisForecourt.ORIGIN.z
+			if Vector2i(ix,iz) != SynaxisForecourt.BLOCK or not SynaxisForecourt.FRONTAGE.grow(1.65).has_point(Vector2(local_x,local_z)):
+				_detail(joint_at, Vector3(3.3, 0.018, 0.065), Color("747c81"))
 
 func _block_lot_profile(ix: int, iz: int, which: int) -> Dictionary:
 	assert(WorldPlan.is_valid_block(ix, iz) and (which == 0 or which == 1))
@@ -1004,6 +1010,10 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			headquarters.name = "SynaxisHeadquarters"
 			headquarters.position = SynaxisHQ.ORIGIN
 			_active_chunk.add_child(headquarters)
+			var forecourt := SynaxisForecourt.new()
+			forecourt.name = "SynaxisForecourt"
+			forecourt.position = SynaxisForecourt.ORIGIN
+			_active_chunk.add_child(forecourt)
 		if not shell_only:
 			_statistics["buildings"] += 1
 			_statistics["storefronts"] += 1
@@ -1311,8 +1321,9 @@ func _furniture(center: Vector3, district: String) -> void:
 			for x in [-9.0, 9.0]:
 				_solid(center + Vector3(x, 1.20, -17.5), Vector3(0.30, 2.3, 0.30), Color("b5aa91"), "METAL")
 	elif district == "GLASSLINE" or district == "HORIZON GARDENS":
-		_planter(center + Vector3(-4.0, 0.0, -18.4))
-		_planter(center + Vector3(4.0, 0.0, -18.4))
+		if Vector2i(floori(center.x / CELL),floori(center.z / CELL)) != SynaxisForecourt.BLOCK:
+			_planter(center + Vector3(-4.0, 0.0, -18.4))
+			_planter(center + Vector3(4.0, 0.0, -18.4))
 		if district == "HORIZON GARDENS":
 			_bench(center + Vector3(0.0, 0.0, 13.6))
 			for flower in [-10.0, -6.0, 6.0, 10.0]:

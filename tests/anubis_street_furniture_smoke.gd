@@ -26,7 +26,7 @@ func _verify() -> void:
 	root.add_child(world)
 	await process_frame
 	var city: Node3D = world.get("city_details")
-	var cases := {Vector2i(-3,-4):5,Vector2i(3,1):4,Vector2i(1,-1):4,Vector2i(2,2):2,Vector2i(-3,1):2,Vector2i(1,3):0}
+	var cases := {Vector2i(-3,-4):5,Vector2i(3,1):4,Vector2i(1,-1):2,Vector2i(2,2):2,Vector2i(-3,1):2,Vector2i(1,3):0}
 	var meshes: Dictionary = {}
 	for block in cases:
 		var center := Vector3((float(block.x)+.5)*Plan.BLOCK_SIZE,0,(float(block.y)+.5)*Plan.BLOCK_SIZE)
@@ -44,6 +44,28 @@ func _verify() -> void:
 		if group == null or group.get_child_count() != cases[block]:
 			_fail("incorrect replacement count at "+str(block))
 			return
+		if block == Vector2i(1,-1):
+			# The dedicated forecourt replaces the generic pair of planters.
+			# Validate its six imported props separately from the two street bins.
+			var court := chunk.get_node_or_null("SynaxisForecourt") as Node3D
+			if court == null:
+				_fail("Missing parcel-owned Synaxis forecourt")
+				return
+			var fitted := 0
+			for child in court.get_children():
+				if child is MeshInstance3D and child.has_meta("anubis_dressing_asset"):
+					var asset := str(child.get_meta("anubis_dressing_asset"))
+					if asset not in ["planter-2","bollard-1"] or child.mesh == null:
+						_fail("Unexpected forecourt asset")
+						return
+					if meshes.has(asset) and meshes[asset] != child.mesh:
+						_fail("Forecourt must share imported street resources")
+						return
+					meshes[asset] = child.mesh
+					fitted += 1
+			if fitted != 6:
+				_fail("Dedicated forecourt must retain two planters and four bollards")
+				return
 		for node in group.get_children():
 			var view := node as MeshInstance3D
 			if view == null or view.mesh == null or not view.has_meta("anubis_dressing_asset"):

@@ -69,6 +69,12 @@ var _folder_desk: Node3D
 var _errand_phase := 0
 var _arrival_fov := 68.0
 var _gate_open := false
+const GATE_TRAVEL = 1.30
+const GATE_TRAVEL_SECONDS = Arrival.GATE_TRAVEL_SECONDS
+var _gate_fraction := 0.0
+var _gate_left: Node3D
+var _gate_right: Node3D
+var _gate_tween: Tween
 var _badge_reader_material: StandardMaterial3D
 var _gate_audio: AudioStreamPlayer3D
 var _arrival_guard_tracking := false
@@ -115,7 +121,7 @@ func _ready() -> void:
 	# Street vestibule is public; a full-width security barrier separates it from the offices.
 	for side in [-1.0,1.0]:
 		_collision("SecurityFlank",Vector3(side*4.9,1.75,-7.65),Vector3(7.2,3.5,.24))
-	_solid("SecurityGate",Vector3(0,1.4,-7.65),Vector3(2.6,2.8,.25),_material("security",Color("293842")))
+	_collision("SecurityGate",Vector3(0,1.4,-7.65),Vector3(2.6,2.8,.25))
 	_collision("SecurityHeader",Vector3(0,3.15,-7.65),Vector3(2.6,.7,.25))
 	_plaque("BADGE ACCESS",Vector3(0,3.02,-7.793),PI,Vector2(1.40,.25))
 	Architecture.brand_wall(self,"EntranceBrand",Vector3(0,2.94,-10.12),.62)
@@ -165,6 +171,7 @@ func _ready() -> void:
 	var finish := Finish.new()
 	finish.name = "ArchitecturalFinish"
 	add_child(finish)
+	_build_gate_leaves(finish)
 	_collision("EmployeeCubicle",GroundLayout.DESK_04_CENTER+Vector3.UP*GroundLayout.DESK_04.y*.5,GroundLayout.DESK_04)
 	_solid("CubicleDivider",Vector3(5.33,.65,1.7),Vector3(.065,1.30,.90),_material("cubicle_fabric",Color("606d71")))
 	_plaque("IP SECURITY / 04",Vector3(5.285,1.12,1.7),-.5*PI,Vector2(.78,.18))
@@ -299,7 +306,7 @@ func try_exit_step(player:CharacterBody3D) -> bool:
 		player.get("visual").call("set_corporate_attire",false)
 		player.call("play_visual_action",&"interact")
 		_exit_phase=3
-		_set_gate_open(true)
+		_set_gate_open(true,true)
 		set_stage(8)
 		return true
 	return false
@@ -576,9 +583,18 @@ func _build_lobby(accent: Material) -> void:
 	# Both readers represent the same physical gate. A dedicated shared
 	# material keeps their status synchronized without touching other panels.
 	_badge_reader_material = _material("lobby_badge_status",BADGE_LOCKED,true)
+	var reader_shell := Architecture.surface("LiftSteel")
+	var reader_face := _material("badge_reader_face",Color("182125"))
+	var reader_pad := _material("badge_reader_pad",Color("353d40"))
 	for x in [-1.55,1.55]:
 		_solid("CardReaderPedestal",Vector3(x,.55,-8.1),Vector3(.19,1.1,.19),accent)
-		_visual("BadgeReader",Vector3(x,1.14,-8.1),Vector3(.23,.10,.25),_badge_reader_material)
+		_visual("BadgeReaderBase",Vector3(x,.018,-8.1),Vector3(.25,.036,.25),reader_shell)
+		_visual("BadgeReaderHousing",Vector3(x,1.14,-8.1),Vector3(.23,.10,.25),reader_shell)
+		# Dark, recessed contactless antenna face. Only the small status
+		# window emits light; the entire terminal no longer glows red/green.
+		_visual("BadgeReaderFace",Vector3(x,1.192,-8.1),Vector3(.202,.008,.222),reader_face)
+		_visual("BadgeReaderPad",Vector3(x,1.197,-8.123),Vector3(.11,.004,.106),reader_pad)
+		_visual("BadgeReader",Vector3(x,1.198,-8.027),Vector3(.115,.004,.012),_badge_reader_material)
 	_gate_audio = GeneratedAudio.emitter(self,"event_door",Vector3(0,1.1,-7.65),-18.0,7.5)
 	_visual("LobbyRunner",Vector3(0,.012,-8.8),Vector3(2.4,.015,2.2),_material("runner",Color("20343e")))
 	_lobby_light=OmniLight3D.new()
@@ -1110,18 +1126,66 @@ func _reveal_gameplay() -> void:
 	_handoff_tween.tween_property(_handoff_fade, "color:a", 0.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_handoff_tween.tween_callback(_handoff_fade.hide)
 
-func _set_gate_open(value: bool) -> void:
-	if _gate_open==value:
+func _build_gate_leaves(finish: Node3D) -> void:
+	var assembly := Node3D.new()
+	assembly.name = "SecurityGate"
+	add_child(assembly)
+	_gate_left = Node3D.new()
+	_gate_left.name = "LeftLeaf"
+	assembly.add_child(_gate_left)
+	_gate_right = Node3D.new()
+	_gate_right.name = "RightLeaf"
+	assembly.add_child(_gate_right)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(1.29,2.78,.10)
+	for pivot in [_gate_left,_gate_right]:
+		var side := -1.0 if pivot == _gate_left else 1.0
+		var leaf := MeshInstance3D.new()
+		leaf.name = "LeafBody"
+		leaf.mesh = mesh
+		leaf.material_override = Architecture.surface("LiftSteel")
+		leaf.position = Vector3(side*.65,1.40,-7.65)
+		pivot.add_child(leaf)
+	for child in finish.get_children():
+		if str(child.name).begins_with("gateleft_"):
+			child.reparent(_gate_left)
+		elif str(child.name).begins_with("gateright_"):
+			child.reparent(_gate_right)
+
+func _apply_gate_fraction(fraction: float) -> void:
+	var next := clampf(fraction,0.0,1.0)
+	if next == _gate_fraction:
 		return
-	_gate_open=value
+	_gate_fraction = next
+	_gate_left.position.x = -GATE_TRAVEL * _gate_fraction
+	_gate_right.position.x = GATE_TRAVEL * _gate_fraction
+
+func _authorize_gate(value: bool) -> void:
+	if _gate_open == value:
+		return
+	_gate_open = value
 	var status := BADGE_GRANTED if value else BADGE_LOCKED
 	_badge_reader_material.albedo_color = status
 	_badge_reader_material.emission = status
-	get_node("SecurityGate").visible=not value
+	# Preserve the authoritative collision contract.
 	get_node("SecurityGateCollision").get_child(0).set_deferred("disabled",value)
-	for child in get_node("ArchitecturalFinish").get_children():
-		if str(child.name).begins_with("gate_"):
-			child.visible=not value
+
+func _cancel_gate_tween() -> void:
+	if is_instance_valid(_gate_tween):
+		_gate_tween.kill()
+		_gate_tween = null
+
+func _set_gate_open(value: bool, animate: bool = false) -> void:
+	var target := 1.0 if value else 0.0
+	if _gate_open == value and animate:
+		return
+	_cancel_gate_tween()
+	_authorize_gate(value)
+	if animate and not is_equal_approx(_gate_fraction,target):
+		_gate_tween = create_tween()
+		_gate_tween.tween_method(_apply_gate_fraction,_gate_fraction,target,GATE_TRAVEL_SECONDS * absf(target-_gate_fraction)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		_apply_gate_fraction(target)
 
 func _update_arrival_security(active: bool, at: Vector3) -> void:
 	var guard := _staff.get("security") as Node3D
@@ -1145,6 +1209,7 @@ func _update_arrival_skip(gamepad: bool) -> void:
 
 func start_arrival(player: Node3D,camera: Camera3D,gamepad: bool = false) -> void:
 	_clear_arrival_handoff()
+	_set_gate_open(false)
 	_arrival=Arrival.new()
 	_desk_beat_played=false
 	_arrival_fov=camera.fov
@@ -1189,7 +1254,8 @@ func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = f
 		if bool(shot["desk"]) and motion.length_squared()<.01 and not _desk_beat_played:
 			_desk_beat_played=true
 			player.call("play_visual_action",&"interact")
-	_set_gate_open(bool(shot["gate_open"]))
+	_authorize_gate(bool(shot["gate_open"]))
+	_apply_gate_fraction(float(shot["gate_fraction"]))
 	_update_arrival_security(surveillance,player.global_position)
 	camera.global_position=to_global(shot["camera"])
 	camera.look_at(to_global(shot["look"]),Vector3.UP)

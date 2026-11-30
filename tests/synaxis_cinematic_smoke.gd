@@ -7,7 +7,7 @@ func _initialize() -> void:
 	call_deferred("_test")
 
 func _test() -> void:
-	if not _verify_gait():
+	if not _verify_gait() or not _verify_gate_clock():
 		return
 	var arrival := Arrival.new()
 	var surveillance_count := 0
@@ -47,6 +47,47 @@ func _test() -> void:
 	office.position = Office.ORIGIN
 	root.add_child(office)
 	office.begin_prologue()
+	# The closed gate is two actual leaves, not a mesh visibility toggle.
+	var left := office.get_node("SecurityGate/LeftLeaf") as Node3D
+	var right := office.get_node("SecurityGate/RightLeaf") as Node3D
+	var gate_collider := office.get_node("SecurityGateCollision").get_child(0) as CollisionShape3D
+	for pivot in [left,right]:
+		var body := pivot.get_node("LeafBody") as MeshInstance3D
+		if not pivot.visible or not is_equal_approx((body.mesh as BoxMesh).size.x,1.29) or not is_equal_approx(absf(body.position.x),.65):
+			_fail("Gate leaf body must preserve split doorway width")
+			return
+	var readers := office.get_children()
+	var indicators: Array[MeshInstance3D] = []
+	for part in readers:
+		var view := part as MeshInstance3D
+		if view != null and view.material_override == office.get("_badge_reader_material"):
+			indicators.append(view)
+			var dimensions := (view.mesh as BoxMesh).size
+			if dimensions.z > .015 or dimensions.y > .005 or view.position.y < 1.19:
+				_fail("Badge status must be a small physical window on terminal face")
+				return
+	if indicators.size() != 2:
+		_fail("Exactly two reader indicator windows must share access state")
+		return
+	office.call("_set_gate_open",true,true)
+	if (indicators[0].material_override as StandardMaterial3D).emission != Office.BADGE_GRANTED:
+		_fail("Reader status must reflect authorization")
+		return
+	await create_timer(Office.GATE_TRAVEL_SECONDS + .12).timeout
+	if not is_equal_approx(left.position.x,-Office.GATE_TRAVEL) or not is_equal_approx(right.position.x,Office.GATE_TRAVEL) or not gate_collider.disabled:
+		_fail("Gate must retract into both pockets and release collision")
+		return
+	office.call("_set_gate_open",false,true)
+	if (indicators[0].material_override as StandardMaterial3D).emission != Office.BADGE_LOCKED:
+		_fail("Reader status must return to locked")
+		return
+	# Simulate an interrupted arrival/skip while closing.
+	office.call("_set_gate_open",false)
+	await physics_frame
+	await process_frame
+	if not is_zero_approx(left.position.x) or not is_zero_approx(right.position.x) or gate_collider.disabled:
+		_fail("Gate interruption must restore closed position and collision")
+		return
 	# Public-side visitor program is spatially distinct from offboarding.
 	var counter := office.get_node_or_null("PublicSecurityCounterCollision") as StaticBody3D
 	var bench := office.get_node_or_null("PublicVisitorBenchCollision") as StaticBody3D
@@ -166,3 +207,23 @@ func _verify_gait() -> bool:
 func _fail(reason: String) -> void:
 	push_error("SYNAXIS_CINEMATIC "+reason)
 	quit(1)
+
+func _verify_gate_clock() -> bool:
+	var timeline := Arrival.new()
+	var start := float(Arrival.SHOTS[0]["duration"]) + float(Arrival.SHOTS[1]["duration"])
+	var crossing := float(Arrival.SHOTS[2]["duration"])
+	var half := Arrival.GATE_TRAVEL_SECONDS * .5
+	for sample in [[start,0.0],[start+half,.5],[start+2.0*half,1.0],[start+crossing,1.0],[start+crossing+half,.5],[start+crossing+2.0*half,0.0]]:
+		timeline = Arrival.new()
+		timeline.advance(float(sample[0])+.000001)
+		if absf(float(timeline.sample()["gate_fraction"])-float(sample[1]))>.0001:
+			_fail("Gate fraction must follow absolute cinematic time after a direct seek")
+			return false
+	# Opening must finish before the actor capsule reaches the gate plane.
+	var approach := Arrival.walk_sample(2,Arrival.GATE_TRAVEL_SECONDS/crossing)
+	var from: Vector3 = Arrival.SHOTS[2]["from"]
+	var to: Vector3 = Arrival.SHOTS[2]["to"]
+	if from.lerp(to,approach.x).z > -8.20:
+		_fail("Gate opening must precede the actor reaching the barrier")
+		return false
+	return true

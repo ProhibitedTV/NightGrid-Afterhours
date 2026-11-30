@@ -6,6 +6,7 @@ const PARTITION_FAR_Z = -.4
 const HANDOFF_FADE_SECONDS = 0.36
 # Acceleration/deceleration occupy the outer fifths of each walking beat.
 const GAIT_RAMP = 0.20
+const GATE_TRAVEL_SECONDS = .42
 const SHOTS = [
 	{"duration":2.7,"from":Vector3(0,1.15,-12.32),"to":Vector3(0,1.15,-8.95),"camera":Vector3(-2.2,2.65,-12.8),"camera_end":Vector3(-1.8,2.55,-12.35),"look":Vector3(0,1.65,-9.8),"caption":"MORROW BAY / GLASSLINE / SHIFT CHANGE"},
 	{"duration":2.0,"from":Vector3(0,1.15,-8.95),"to":Vector3(0,1.15,-8.95),"camera":Vector3(-1.12,2.35,-9.60),"look":Vector3(0,1.45,-8.2),"caption":"SYNAXIS OMNISYSTEMS / EMPLOYEE ACCESS"},
@@ -75,6 +76,17 @@ static func walk_sample(shot_index: int, progress: float) -> Vector2:
 		speed = cruise
 	return Vector2(clampf(distance / mean_speed, 0.0, 1.0), speed)
 
+# Presentation follows the authored clock, even after a large delta or
+# during a fixed-step native capture. Offboarding has its own live tween.
+static func gate_fraction(shot_index: int, seconds: float) -> float:
+	var t := clampf(seconds / GATE_TRAVEL_SECONDS,0.0,1.0)
+	var eased := .5 - .5 * cos(PI * t)
+	if shot_index == 2:
+		return eased
+	if shot_index == 3:
+		return 1.0 - eased
+	return 0.0
+
 func sample() -> Dictionary:
 	if index >= SHOTS.size():
 		return {}
@@ -97,5 +109,5 @@ func sample() -> Dictionary:
 	return {"position":start.lerp(end,gait.x),
 		"motion":(end-start).normalized()*gait.y,"camera":camera_start.lerp(camera_end,lens_progress),
 		"look":look_start.lerp(look_end,lens_progress),"caption":shot["caption"],"handoff":handoff,
-		"gate_open":index==2,"desk":index==SHOTS.size()-1,
+		"gate_open":index==2,"gate_fraction":gate_fraction(index,elapsed),"desk":index==SHOTS.size()-1,
 		"surveillance":bool(shot.get("surveillance",false)), "fov":float(shot.get("fov",60.0))}

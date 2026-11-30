@@ -295,11 +295,13 @@ func _workplaces() -> void:
 	_part("interior","steel",Vector3(-8.30,.32,1.0),Vector3(.09,.15,4.0))
 
 func _lobby() -> void:
-	# Physical gate is unchanged; stainless skin and recessed reader details.
+	# Reuse the existing finish as independent moving leaf batches.
+	# Keep every surface inside the 240 mm wall depth when pocketed.
 	for side in [-1.0,1.0]:
-		_part("gate","steel",Vector3(side*.65,1.36,-7.81),Vector3(1.24,2.62,.035))
-		_part("gate","black",Vector3(side*.65,1.65,-7.835),Vector3(.90,.72,.025))
-		_part("gate","glass",Vector3(side*.65,1.65,-7.854),Vector3(.84,.66,.015))
+		var zone := "gateleft" if side < 0.0 else "gateright"
+		_part(zone,"steel",Vector3(side*.65,1.36,-7.717),Vector3(1.24,2.62,.025))
+		_part(zone,"black",Vector3(side*.65,1.65,-7.735),Vector3(.90,.72,.016))
+		_part(zone,"glass",Vector3(side*.65,1.65,-7.748),Vector3(.84,.66,.010))
 		_part("interior","trim",Vector3(side*1.55,1.10,-8.1),Vector3(.26,.045,.28))
 		# The badge reader itself owns the access indicator; do not cover
 		# its dynamic face with a permanently red decorative overlay.
