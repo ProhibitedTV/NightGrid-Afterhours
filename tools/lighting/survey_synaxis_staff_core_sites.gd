@@ -46,9 +46,18 @@ func _run() -> void:
 			var blocked:Array[String]=[]
 			var unclassified:Array[String]=[]
 			var count:=0
+			var direct_count:=0
+			var disabled_count:=0
+			var stats:Dictionary=floor.call("get_floor_stats")
+			var expected:int=int(stats.get("colliders",0))
 			for child in floor.find_children("*","CollisionShape3D",true,false):
 				var collider:=child as CollisionShape3D
-				if collider.disabled or not collider.get_parent() is StaticBody3D:
+				if not collider.get_parent() is StaticBody3D:
+					continue
+				if collider.get_parent().get_parent()==floor:
+					direct_count+=1
+				if collider.disabled:
+					disabled_count+=1
 					continue
 				count+=1
 				var id:=str(floor.get_path_to(collider))
@@ -60,14 +69,17 @@ func _run() -> void:
 				var local_bounds:=pose*AABB(-shape.size*.5,shape.size)
 				if local_bounds.intersects(site["approach"]):
 					blocked.append(id)
-			if count<28:
-				_fail("Incomplete collision survey")
+			# Each bench row has one continuous collider, not 28 individual desks.
+			# Match the real builder's direct-collider accounting and separately
+			# inventory the nested services, lift and lab bodies.
+			if int(stats.get("desks",0))!=28 or expected<6 or direct_count!=expected or count<expected or not floor.has_node("LiftFrontage"):
+				_fail("Incomplete collision survey floor %d: direct=%d authored=%d enabled=%d disabled=%d"%[int(floor.get("level")),direct_count,expected,count,disabled_count])
 				return
 			blocked.sort()
 			unclassified.sort()
 			if not blocked.is_empty() or not unclassified.is_empty():
 				clear=false
-			rows.append({"floor":int(floor.get("level")),"static_shapes":count,"blocking":blocked,"unclassified_shapes":unclassified})
+			rows.append({"floor":int(floor.get("level")),"static_shapes":count,"authored_direct_shapes":expected,"disabled_shapes":disabled_count,"blocking":blocked,"unclassified_shapes":unclassified})
 		var portal:Vector3=site["portal"]
 		var orientation:float=site["rotation"]
 		var offset:=Basis(Vector3.UP,orientation)*Vector3(1.95,0,Core.FOOTPRINT.position.y)
