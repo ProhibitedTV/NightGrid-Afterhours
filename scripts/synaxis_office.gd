@@ -69,6 +69,12 @@ var _folder_desk: Node3D
 var _errand_phase := 0
 var _arrival_fov := 68.0
 var _gate_open := false
+const GATE_TRAVEL := 1.30
+const GATE_TRAVEL_SECONDS := .42
+var _gate_fraction := 0.0
+var _gate_left: Node3D
+var _gate_right: Node3D
+var _gate_tween: Tween
 var _badge_reader_material: StandardMaterial3D
 var _gate_audio: AudioStreamPlayer3D
 var _arrival_guard_tracking := false
@@ -115,7 +121,7 @@ func _ready() -> void:
 	# Street vestibule is public; a full-width security barrier separates it from the offices.
 	for side in [-1.0,1.0]:
 		_collision("SecurityFlank",Vector3(side*4.9,1.75,-7.65),Vector3(7.2,3.5,.24))
-	_solid("SecurityGate",Vector3(0,1.4,-7.65),Vector3(2.6,2.8,.25),_material("security",Color("293842")))
+	_collision("SecurityGate",Vector3(0,1.4,-7.65),Vector3(2.6,2.8,.25))
 	_collision("SecurityHeader",Vector3(0,3.15,-7.65),Vector3(2.6,.7,.25))
 	_plaque("BADGE ACCESS",Vector3(0,3.02,-7.793),PI,Vector2(1.40,.25))
 	Architecture.brand_wall(self,"EntranceBrand",Vector3(0,2.94,-10.12),.62)
@@ -165,6 +171,7 @@ func _ready() -> void:
 	var finish := Finish.new()
 	finish.name = "ArchitecturalFinish"
 	add_child(finish)
+	_build_gate_leaves(finish)
 	_collision("EmployeeCubicle",Vector3(4.5,.54,1.7),Vector3(2.25,1.08,.85))
 	_solid("CubicleDivider",Vector3(5.65,.82,1.7),Vector3(.075,1.64,1.0),_material("cubicle_fabric",Color("606d71")))
 	_plaque("IP SECURITY / 04",Vector3(5.60,1.39,1.7),-.5*PI,Vector2(.86,.20))
@@ -299,7 +306,7 @@ func try_exit_step(player:CharacterBody3D) -> bool:
 		player.get("visual").call("set_corporate_attire",false)
 		player.call("play_visual_action",&"interact")
 		_exit_phase=3
-		_set_gate_open(true)
+		_set_gate_open(true,true)
 		set_stage(8)
 		return true
 	return false
@@ -1109,18 +1116,58 @@ func _reveal_gameplay() -> void:
 	_handoff_tween.tween_property(_handoff_fade, "color:a", 0.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_handoff_tween.tween_callback(_handoff_fade.hide)
 
-func _set_gate_open(value: bool) -> void:
-	if _gate_open==value:
+func _build_gate_leaves(finish: Node3D) -> void:
+	var assembly := Node3D.new()
+	assembly.name = "SecurityGate"
+	add_child(assembly)
+	_gate_left = Node3D.new()
+	_gate_left.name = "LeftLeaf"
+	assembly.add_child(_gate_left)
+	_gate_right = Node3D.new()
+	_gate_right.name = "RightLeaf"
+	assembly.add_child(_gate_right)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(1.29,2.78,.10)
+	for pivot in [_gate_left,_gate_right]:
+		var side := -1.0 if pivot == _gate_left else 1.0
+		var leaf := MeshInstance3D.new()
+		leaf.name = "LeafBody"
+		leaf.mesh = mesh
+		leaf.material_override = Architecture.surface("LiftSteel")
+		leaf.position = Vector3(side*.65,1.40,-7.65)
+		pivot.add_child(leaf)
+	for child in finish.get_children():
+		if str(child.name).begins_with("gateleft_"):
+			child.reparent(_gate_left)
+		elif str(child.name).begins_with("gateright_"):
+			child.reparent(_gate_right)
+
+func _apply_gate_fraction(fraction: float) -> void:
+	_gate_fraction = clampf(fraction,0.0,1.0)
+	_gate_left.position.x = -GATE_TRAVEL * _gate_fraction
+	_gate_right.position.x = GATE_TRAVEL * _gate_fraction
+
+func _set_gate_open(value: bool, animate: bool = false) -> void:
+	var target := 1.0 if value else 0.0
+	var changed := _gate_open != value
+	if not changed and animate:
 		return
-	_gate_open=value
-	var status := BADGE_GRANTED if value else BADGE_LOCKED
-	_badge_reader_material.albedo_color = status
-	_badge_reader_material.emission = status
-	get_node("SecurityGate").visible=not value
-	get_node("SecurityGateCollision").get_child(0).set_deferred("disabled",value)
-	for child in get_node("ArchitecturalFinish").get_children():
-		if str(child.name).begins_with("gate_"):
-			child.visible=not value
+	if is_instance_valid(_gate_tween):
+		_gate_tween.kill()
+		_gate_tween = null
+	if changed:
+		_gate_open = value
+		var status := BADGE_GRANTED if value else BADGE_LOCKED
+		_badge_reader_material.albedo_color = status
+		_badge_reader_material.emission = status
+		# Preserve the authoritative collision contract. The cinematic actor
+		# is still outside the doorway during opening and clear at closing.
+		get_node("SecurityGateCollision").get_child(0).set_deferred("disabled",value)
+	if animate and not is_equal_approx(_gate_fraction,target):
+		_gate_tween = create_tween()
+		_gate_tween.tween_method(_apply_gate_fraction,_gate_fraction,target,GATE_TRAVEL_SECONDS * absf(target-_gate_fraction)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	else:
+		_apply_gate_fraction(target)
 
 func _update_arrival_security(active: bool, at: Vector3) -> void:
 	var guard := _staff.get("security") as Node3D
@@ -1188,7 +1235,7 @@ func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = f
 		if bool(shot["desk"]) and motion.length_squared()<.01 and not _desk_beat_played:
 			_desk_beat_played=true
 			player.call("play_visual_action",&"interact")
-	_set_gate_open(bool(shot["gate_open"]))
+	_set_gate_open(bool(shot["gate_open"]),true)
 	_update_arrival_security(surveillance,player.global_position)
 	camera.global_position=to_global(shot["camera"])
 	camera.look_at(to_global(shot["look"]),Vector3.UP)
