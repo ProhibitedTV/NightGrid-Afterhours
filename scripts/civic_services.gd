@@ -40,6 +40,9 @@ const KIND_COLOR = {
 	"FIRE": Color("f1807d"), "UTILITY": Color("a0e3be")
 }
 
+static var _box_meshes: Dictionary = {}
+var _site_index: Dictionary = {}
+var _site_positions: Dictionary = {}
 var _entries: Dictionary = {}
 var _glow: Dictionary = {}
 var _labels: Dictionary = {}
@@ -50,6 +53,14 @@ var _last_lighting_writes := 0
 var _focus := Vector3.ZERO
 var _tick := 0.0
 var _light_pool: Array[OmniLight3D] = []
+
+func _init() -> void:
+	# Fixed catalog; initialize even for callers querying before _ready.
+	for site in SITES:
+		var id: String = site["id"]
+		_site_index[id] = site
+		_site_positions[id] = Vector3((float(site["ix"]) + 0.5) * CELL + (-10.5 if int(site["side"]) == 0 else 10.5),
+			1.15, (float(site["iz"]) + 0.5) * CELL - 19.3)
 
 func _ready() -> void:
 	for site in SITES:
@@ -104,10 +115,7 @@ func active_light_count() -> int:
 	return amount
 
 func site_by_id(site_id: String) -> Dictionary:
-	for site in SITES:
-		if str(site["id"]) == site_id:
-			return site
-	return {}
+	return _site_index.get(site_id, {})
 
 func order_by_id(order_id: String) -> Dictionary:
 	for order in WORK_ORDERS:
@@ -122,11 +130,7 @@ func order_from(site_id: String) -> Dictionary:
 	return {}
 
 func position_for(site_id: String) -> Vector3:
-	var site := site_by_id(site_id)
-	if site.is_empty():
-		return Vector3.ZERO
-	return Vector3((float(site["ix"]) + 0.5) * CELL + (-10.5 if int(site["side"]) == 0 else 10.5),
-		1.15, (float(site["iz"]) + 0.5) * CELL - 19.3)
+	return _site_positions.get(site_id, Vector3.ZERO)
 
 func nearest_site(at: Vector3, radius: float = VISIT_RADIUS) -> Dictionary:
 	var nearest := {}
@@ -327,9 +331,12 @@ func _label(parent: Node3D, message: String, at: Vector3, tint: Color, size: int
 func _box(parent: Node3D, at: Vector3, dimensions: Vector3, tint: Color,
 	surface_kind: String = "", custom_material: Material = null) -> void:
 	var node := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
-	node.mesh = mesh
+	# Identical immutable dimensions share geometry, not material or transform.
+	if not _box_meshes.has(dimensions):
+		var mesh := BoxMesh.new()
+		mesh.size = dimensions
+		_box_meshes[dimensions] = mesh
+	node.mesh = _box_meshes[dimensions]
 	node.position = at
 	if custom_material != null:
 		node.material_override = custom_material
