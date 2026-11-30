@@ -1,9 +1,9 @@
 extends RefCounted
 ## Review-only physical fit in a meter-scale upper-spine frame.
-const SIZE := Vector2(.054,.0765)
-const MIN_GAP := .002
-const MAX_GAP := .018
-const PHASE_COUNT := 8
+const SIZE = Vector2(.054,.0765)
+const MIN_GAP = .002
+const MAX_GAP = .018
+const PHASE_COUNT = 8
 static func candidates() -> Array[Vector2]:
 	var result:Array[Vector2]=[]
 	for x:float in [.09,.12,.15]:
