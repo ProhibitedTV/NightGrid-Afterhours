@@ -3,6 +3,7 @@ extends Node3D
 ## Visible risers retain metric dimensions; continuous flight collision is a
 ## locomotion proxy for the existing capsule controller. Reusable engineering;
 ## caller must supply a real upper floor aperture and connected landings.
+const Finish=preload("res://scripts/synaxis_architecture.gd")
 const FLOOR_HEIGHT = 3.65
 const RISERS_PER_FLIGHT = 11
 const RISE = FLOOR_HEIGHT / (2.0*RISERS_PER_FLIGHT)
@@ -26,6 +27,8 @@ func _ready() -> void:
 	_material = StandardMaterial3D.new()
 	_material.albedo_color = Color("92908b")
 	_material.roughness = .85
+	if connected_landing:
+		_material=Finish.surface("Concrete")
 	# The two flights rise in opposite directions. Each has ten treads
 	# followed by its landing, with 11 uniform risers per flight.
 	for i in range(RISERS_PER_FLIGHT-1):
@@ -78,6 +81,7 @@ func _deck(id: String,top: Vector3,extent: Vector2) -> void:
 	var view := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size=size
+	mesh.add_uv2=connected_landing
 	view.mesh=mesh
 	view.material_override=_material
 	body.add_child(view)
@@ -91,6 +95,8 @@ func _build_guards() -> void:
 	_rail_material.albedo_color=Color("596164")
 	_rail_material.metallic=.65
 	_rail_material.roughness=.40
+	if connected_landing:
+		_rail_material=Finish.surface("LiftSteel")
 	# Guard surfaces are inset at the flight edge; maintain a clear
 	# passage between the posts. Handrails follow the same stair pitch.
 	for flight in [0,1]:
@@ -159,6 +165,7 @@ func _guard_beam(a: Vector3,b: Vector3) -> void:
 	var view := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size=size
+	mesh.add_uv2=connected_landing
 	view.mesh=mesh
 	view.material_override=_rail_material
 	body.add_child(view)

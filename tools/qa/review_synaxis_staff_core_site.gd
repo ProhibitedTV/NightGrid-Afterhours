@@ -2,6 +2,7 @@ extends SceneTree
 ## Experimental actual streamed HQ only. No native bake or production approval.
 const Site=preload("res://scripts/synaxis_staff_core_site.gd")
 const Stair=preload("res://scripts/synaxis_staff_stair.gd")
+const ReceiverSurvey=preload("res://tools/lighting/survey_synaxis_staff_preview_receivers.gd")
 func _initialize() -> void:
 	call_deferred("_run")
 func _fail(reason:String) -> void:
@@ -106,6 +107,10 @@ func _run() -> void:
 				return
 	if not office.call("needs_recovery",office.to_global(Vector3(19,Site.PITCH+1,0))):
 		_fail("Escape permitted")
+		return
+	var survey_out:=OS.get_environment("NIGHTGRID_STAFF_RECEIVER_OUT")
+	if survey_out.is_empty() or not ReceiverSurvey.write(office,survey_out):
+		_fail("Missing updated staff-core receiver source survey")
 		return
 	actor.free()
 	print("STAFF_CORE_LIVE PASS: actual upper envelope, bidirectional four-floor capsule, activation, recovery and bounded landing lighting")

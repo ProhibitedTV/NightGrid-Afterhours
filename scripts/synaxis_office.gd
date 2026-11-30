@@ -412,9 +412,11 @@ func _build_workfloor_shell(wall: Material,floor_mat: Material) -> void:
 			_solid("UpperSlab",Vector3(0,base-.15,0),Vector3(17,.3,20),floor_mat)
 		for side in [-1.0,1.0]:
 			if side>0 and has_meta("staff_core_preview"):
+				var segment:=0
 				for span:Vector2 in StaffSite.spans(0,20):
-					_solid("UpperSideJamb",Vector3(8.5,base+1.675,(span.x+span.y)*.5),Vector3(.25,3.35,span.y-span.x),wall)
-				_solid("UpperSideHeader",Vector3(8.5,base+(3.35+StaffSite.PORTAL_HEIGHT)*.5,(StaffSite.PORTAL_MIN+StaffSite.PORTAL_MAX)*.5),Vector3(.25,3.35-StaffSite.PORTAL_HEIGHT,StaffSite.PORTAL_MAX-StaffSite.PORTAL_MIN),wall)
+					_solid("UpperSideJamb%d_%d"%[level,segment],Vector3(8.5,base+1.675,(span.x+span.y)*.5),Vector3(.25,3.35,span.y-span.x),wall)
+					segment+=1
+				_solid("UpperSideHeader%d"%level,Vector3(8.5,base+(3.35+StaffSite.PORTAL_HEIGHT)*.5,(StaffSite.PORTAL_MIN+StaffSite.PORTAL_MAX)*.5),Vector3(.25,3.35-StaffSite.PORTAL_HEIGHT,StaffSite.PORTAL_MAX-StaffSite.PORTAL_MIN),wall)
 			else:
 				_solid("UpperSide",Vector3(side*8.5,base+1.675,0),Vector3(.25,3.35,20),wall)
 			_solid("UpperEnd",Vector3(0,base+1.675,side*10),Vector3(17,3.35,.25),wall)

@@ -116,6 +116,14 @@ jobs:
       - name: Verify experimental east staff core in actual streamed HQ
         run: |
           set -o pipefail
-          NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 180s godot --headless --path . --script res://tools/qa/review_synaxis_staff_core_site.gd -- --synaxis-campus-preview --synaxis-staff-core 2>&1 | tee "$RUNNER_TEMP/staff-core-live.log"
+          NIGHTGRID_STAFF_RECEIVER_OUT="$RUNNER_TEMP/staff-preview-receivers.json" NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 180s godot --headless --path . --script res://tools/qa/review_synaxis_staff_core_site.gd -- --synaxis-campus-preview --synaxis-staff-core 2>&1 | tee "$RUNNER_TEMP/staff-core-live.log"
           grep -q "STAFF_CORE_LIVE PASS" "$RUNNER_TEMP/staff-core-live.log"
           if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/staff-core-live.log"; then exit 1; fi
+      - name: Retain refreshed staff-core and employee receiver source survey
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-staff-preview-receiver-survey
+          path: |
+            ${{ runner.temp }}/staff-preview-receivers.json
+            ${{ runner.temp }}/staff-core-live.log
+          if-no-files-found: error

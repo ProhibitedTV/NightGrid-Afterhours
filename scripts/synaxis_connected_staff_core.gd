@@ -1,6 +1,6 @@
 extends Node3D
-## Connected two-storey staff core candidate. Local datum only; not installed
-## in the live tower. Slab and aperture must be authored as one contract.
+## Connected staff core, standalone or explicit save-isolated tower preview.
+## Slab and aperture are authored as one contract; no fire rating claimed.
 const Stair=preload("res://scripts/synaxis_staff_stair.gd")
 const Finish=preload("res://scripts/synaxis_architecture.gd")
 const LEVELS=2
@@ -97,6 +97,7 @@ func _ready() -> void:
 	if enclose_roof:
 		var center:=FOOTPRINT.get_center()
 		_box(structure,"Roof",Vector3(center.x,height+THICKNESS*.5,center.y),Vector3(FOOTPRINT.size.x+.4,THICKNESS,FOOTPRINT.size.y+.4),concrete)
+		_build_architectural_detail(height,steel,concrete)
 		for level in range(levels+1):
 			var lamp:=OmniLight3D.new()
 			lamp.name="LandingLight%d"%level
@@ -108,6 +109,45 @@ func _ready() -> void:
 			lamp.visible=false
 			add_child(lamp)
 			_landing_lights.append(lamp)
+
+func _detail(parent:Node3D,id:String,at:Vector3,size:Vector3,material:Material) -> void:
+	var view:=MeshInstance3D.new()
+	view.name=id
+	var mesh:=BoxMesh.new()
+	mesh.size=size
+	mesh.add_uv2=true
+	view.mesh=mesh
+	view.position=at
+	view.material_override=material
+	view.gi_mode=GeometryInstance3D.GI_MODE_STATIC
+	view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(view)
+
+func _build_architectural_detail(height:float,steel:Material,concrete:Material) -> void:
+	var art:=Node3D.new()
+	art.name="ArchitecturalDetail"
+	add_child(art)
+	# Visible reinforcement and slab edge bands inside the surveyed envelope.
+	# Architectural support detail only; no load rating or ground-shell cut.
+	for side in range(2):
+		var x:float=-.445 if side==0 else 4.345
+		for i in range(3):
+			var z:float=[-1.15,2.25,5.8][i]
+			_detail(art,"Pilaster%d_%d"%[side,i],Vector3(x,height*.5,z),Vector3(.09,height,.28),concrete)
+		for level in range(levels+1):
+			_detail(art,"SlabEdgeBand%d_%d"%[side,level],Vector3(x,level*Stair.FLOOR_HEIGHT-.14,FOOTPRINT.get_center().y),Vector3(.095,.28,FOOTPRINT.size.y),steel)
+	# Parked-open door art, outside the tested portal. Not animated or rated.
+	var leaf:=Finish.surface("Drywall").duplicate() as StandardMaterial3D
+	leaf.albedo_color=Color("656c68")
+	for level in range(levels+1):
+		var y:=level*Stair.FLOOR_HEIGHT
+		for side in range(2):
+			var x:float=.89 if side==0 else 3.01
+			_detail(art,"DoorJamb%d_%d"%[level,side],Vector3(x,y+1.17,-1.48),Vector3(.10,2.34,.11),steel)
+			_detail(art,"ParkedDoorLeaf%d_%d"%[level,side],Vector3(x,y+1.12,-.99),Vector3(.045,2.24,.90),leaf)
+			_detail(art,"DoorPushPlate%d_%d"%[level,side],Vector3(x+(.026 if side==0 else -.026),y+1.04,-.98),Vector3(.009,.105,.56),steel)
+		_detail(art,"DoorHead%d"%level,Vector3(1.95,y+2.40,-1.48),Vector3(2.20,.10,.11),steel)
+		Finish.nameplate(self,"StairLandingSign%d"%level,"STAIR E / LEVEL %d"%[level+2],Vector3(1.95,y+2.76,-1.47),0.0,Vector2(1.55,.24))
 
 func set_active_landing(index:int) -> void:
 	for i in _landing_lights.size():
