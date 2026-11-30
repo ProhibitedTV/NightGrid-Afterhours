@@ -54,11 +54,11 @@ func _test() -> void:
 		if not pivot.visible or not is_equal_approx((body.mesh as BoxMesh).size.x,1.29) or not is_equal_approx(absf(body.position.x),.65):
 			_fail("Gate leaf body must preserve split doorway width")
 			return
-	var readers := office.find_children("BadgeReader*", "MeshInstance3D", false, false)
+	var readers := office.get_children()
 	var indicators: Array[MeshInstance3D] = []
 	for part in readers:
 		var view := part as MeshInstance3D
-		if view.material_override == office.get("_badge_reader_material"):
+		if view != null and view.material_override == office.get("_badge_reader_material"):
 			indicators.append(view)
 			var dimensions := (view.mesh as BoxMesh).size
 			if dimensions.z > .015 or dimensions.y > .005 or view.position.y < 1.19:
