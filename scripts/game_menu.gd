@@ -894,10 +894,13 @@ func _render() -> void:
 			_label(col, "Purple = waypoint / route. Dotted purple = off-street access. Orange dashed = closed street. Esc / B back.", 14, Ui.MUTED)
 			_button(col, "back", "BACK TO PAUSE", "back")
 		"confirm_new":
-			_title(col, "START A NEW GAME?", 24, Color("f0cdab"))
-			_label(col, "The current unsaved session will be discarded. Your last saved slot will remain intact until you save your new game. Morrow Bay’s layout remains unchanged.", 17, Color("cbd8e3"))
-			_button(col, "cancel", "KEEP CURRENT SESSION", "cancel_new")
-			_button(col, "confirm_new", "DISCARD SESSION / NEW GAME", "confirm_new")
+			var replacing_session := _confirmation_origin == "pause" or _title_resume_session
+			_title(col, "START A NEW GAME?" if replacing_session or _has_save else "CHAPTER ONE / EXECUTIVE PRIVILEGE", 24, Color("f0cdab"))
+			_label(col, "Your shift at Synaxis Omnisystems is about to begin." if not replacing_session else "The current unsaved session will be discarded.", 17, Color("cbd8e3"))
+			if _has_save:
+				_label(col, "Your existing save remains intact until you save your new game.", 16, Ui.MUTED)
+			_button(col, "cancel", "KEEP CURRENT SESSION" if replacing_session else "BACK TO TITLE", "cancel_new")
+			_button(col, "confirm_new", "DISCARD SESSION / NEW GAME" if replacing_session else "BEGIN CHAPTER ONE", "confirm_new")
 	if screen == "title":
 		_label(shell, "BITRIVER GAMING  /  RHYTHMICCARNAGE", 13, Ui.AMBER)
 		_label(shell, "Arrows / D-pad  ·  Enter / A", 14, Ui.MUTED)

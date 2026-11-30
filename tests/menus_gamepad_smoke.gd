@@ -373,10 +373,20 @@ func _verify() -> void:
 	if str(menu.get("screen")) != "confirm_new":
 		_fail("New Game must be a confirmed destructive transition")
 		return
-	if menu.get("_first_focus") != (menu.call("get_buttons") as Dictionary)["cancel"]:
-		_fail("Destructive new-game confirmation must default to Keep Current Session")
+	var fresh_confirmation: Dictionary = menu.call("get_buttons")
+	if menu.get("_first_focus") != fresh_confirmation["cancel"] or fresh_confirmation["cancel"].text != "BACK TO TITLE" or fresh_confirmation["confirm_new"].text != "BEGIN CHAPTER ONE":
+		_fail("Fresh title confirmation must introduce Chapter One and retain safe Back focus")
 		return
 	menu.call("_choice", "cancel_new")
+	menu.call("open_pause")
+	menu.call("confirm_new_game")
+	var session_confirmation: Dictionary = menu.call("get_buttons")
+	if menu.get("_first_focus") != session_confirmation["cancel"] or session_confirmation["cancel"].text != "KEEP CURRENT SESSION" or session_confirmation["confirm_new"].text != "DISCARD SESSION / NEW GAME":
+		_fail("Active session must retain explicit destructive confirmation and safe focus")
+		return
+	menu.call("_choice", "cancel_new")
+	menu.call("hide_for_game")
+	menu.call("open_title")
 	if str(menu.get("screen")) != "title":
 		_fail("Cancel did not return to original title screen")
 		return
@@ -839,6 +849,15 @@ func _verify() -> void:
 		return
 	if not office.call("arrival_active") or not player.get("input_blocked"):
 		_fail("New game begins with a controlled arrival cinematic")
+		return
+	var skip_hint: Label = office.get("_arrival_skip")
+	office.call("tick_arrival", 0.0, player, world.get("camera"), false)
+	if skip_hint.text != "G / Esc  ·  Skip arrival":
+		_fail("Arrival must show the actual keyboard skip actions")
+		return
+	office.call("tick_arrival", 0.0, player, world.get("camera"), true)
+	if skip_hint.text != "X / Start  ·  Skip arrival" or not office.call("arrival_active"):
+		_fail("Arrival must update its controller hint without advancing the shot")
 		return
 	var escape := InputEventKey.new()
 	escape.pressed = true

@@ -746,7 +746,7 @@ func _start_opening_office() -> void:
 	get_node("HUD").hide()
 	marker.hide()
 	game_menu.call("open_opening",true)
-	_opening_office.call("start_arrival",player,camera)
+	_opening_office.call("start_arrival",player,camera,gamepad_active)
 
 func _opening_interact() -> void:
 	if not is_instance_valid(_opening_office) or game_menu.call("is_open"):
@@ -1399,7 +1399,7 @@ func _process(delta: float) -> void:
 		playtest_logger.sample_frame(delta,opening_stream,player.global_position,"synaxis_opening")
 		_update_opening_audio()
 		if _opening_office.call("arrival_active"):
-			if not _opening_office.call("tick_arrival",delta,player,camera):
+			if not _opening_office.call("tick_arrival",delta,player,camera,gamepad_active):
 				_snap_camera()
 			return
 		if _opening_office.call("lift_active"):

@@ -56,6 +56,7 @@ const CUBICLE_POINT = Vector3(4.5,1.15,2.95)
 var _arrival: RefCounted
 var _arrival_canvas: CanvasLayer
 var _arrival_caption: Label
+var _arrival_skip: Label
 var _radar: Control
 var _folder: Node3D
 var _folder_hand: BoneAttachment3D
@@ -968,14 +969,27 @@ func _build_arrival_canvas() -> void:
 	_arrival_caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_arrival_caption.add_theme_font_size_override("font_size",22)
 	_arrival_canvas.add_child(_arrival_caption)
-	var skip := Label.new()
-	skip.text="INTERACT / SKIP"
-	skip.anchor_left=1.0
-	skip.anchor_right=1.0
-	skip.offset_left=-220
-	skip.offset_top=22
-	skip.add_theme_font_size_override("font_size",16)
-	_arrival_canvas.add_child(skip)
+	var chapter := Label.new()
+	chapter.name = "ArrivalChapter"
+	chapter.text = "CHAPTER ONE  /  EXECUTIVE PRIVILEGE"
+	chapter.offset_left = 24
+	chapter.offset_top = 22
+	chapter.add_theme_font_size_override("font_size", 16)
+	chapter.add_theme_color_override("font_color", Color("d4b4b7"))
+	chapter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arrival_canvas.add_child(chapter)
+	_arrival_skip = Label.new()
+	_arrival_skip.name = "ArrivalSkip"
+	_arrival_skip.anchor_left=1.0
+	_arrival_skip.anchor_right=1.0
+	_arrival_skip.offset_left=-260
+	_arrival_skip.offset_right=-24
+	_arrival_skip.offset_top=22
+	_arrival_skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_arrival_skip.add_theme_font_size_override("font_size",16)
+	_arrival_skip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_arrival_canvas.add_child(_arrival_skip)
+	_update_arrival_skip(false)
 	_arrival_canvas.hide()
 
 func _set_gate_open(value: bool) -> void:
@@ -988,21 +1002,27 @@ func _set_gate_open(value: bool) -> void:
 		if str(child.name).begins_with("gate_"):
 			child.visible=not value
 
-func start_arrival(player: Node3D,camera: Camera3D) -> void:
+func _update_arrival_skip(gamepad: bool) -> void:
+	var prompt := "X / Start  ·  Skip arrival" if gamepad else "G / Esc  ·  Skip arrival"
+	if _arrival_skip.text != prompt:
+		_arrival_skip.text = prompt
+
+func start_arrival(player: Node3D,camera: Camera3D,gamepad: bool = false) -> void:
 	_arrival=Arrival.new()
 	_desk_beat_played=false
 	_arrival_fov=camera.fov
 	player.set("input_blocked",true)
 	_intro_canvas.hide()
 	_arrival_canvas.show()
-	tick_arrival(0.0,player,camera)
+	tick_arrival(0.0,player,camera,gamepad)
 
 func arrival_active() -> bool:
 	return _arrival!=null
 
-func tick_arrival(delta: float,player: Node3D,camera: Camera3D) -> bool:
+func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = false) -> bool:
 	if _arrival==null:
 		return false
+	_update_arrival_skip(gamepad)
 	if not _arrival.call("advance",delta):
 		finish_arrival(player,camera)
 		return false
@@ -1024,7 +1044,8 @@ func tick_arrival(delta: float,player: Node3D,camera: Camera3D) -> bool:
 	camera.global_position=to_global(shot["camera"])
 	camera.look_at(to_global(shot["look"]),Vector3.UP)
 	camera.fov=float(shot["fov"])
-	_arrival_caption.text=shot["caption"]
+	if _arrival_caption.text != str(shot["caption"]):
+		_arrival_caption.text = str(shot["caption"])
 	return true
 
 func finish_arrival(player: Node3D,camera: Camera3D) -> void:
