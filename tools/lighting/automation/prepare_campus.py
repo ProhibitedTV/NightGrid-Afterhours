@@ -15,6 +15,7 @@ from prepare_pilot import ROOT, prepare
 from prepare_breakroom_fitout import stage_fitout
 sys.path.insert(0, str(ROOT / "tools/asset_refinement"))
 from synaxis_retained_campus import PODIUM, annex_boxes, east_wall_boxes
+from prepare_campus_finish import stage_finish
 
 SHELL = "assets/models/nightgrid/synaxis_architecture/ground_envelope.glb"
 SCENE = "scenes/synaxis/ground_envelope.tscn"
@@ -39,6 +40,8 @@ EXPERIMENTS = {
     "targeted-fixtures": TARGETED_FIXTURES,
     "offset-fixtures": OFFSET_FIXTURES,
     "breakroom-fitout": OFFSET_FIXTURES[:-1],
+    "architectural-fitout": OFFSET_FIXTURES[:-1],
+    "architectural-lit": OFFSET_FIXTURES[:-1] + [(23.75,3.294,-2.6),(22.5,3.294,16.0)],
 }
 PROBES = {
     "Conference": (13.75,1.48,-2.6),
@@ -191,17 +194,20 @@ def stage(out, candidate, experiment="baseline"):
     inputs_path=out/"inputs.json"
     inputs=json.loads(inputs_path.read_text(encoding="utf-8"))
     fitout = {}
-    if experiment == "breakroom-fitout":
+    finish = []
+    if experiment in ("breakroom-fitout","architectural-fitout","architectural-lit"):
         source, fitout = stage_fitout(ROOT, out, source, inputs["dependencies"])
-        source_path.write_text(source, encoding="utf-8")
-    inputs.update(profile="synaxis-campus", receivers=9+5*(len(poses)+1)+len(fitout), probes=14,
-                  fitout_inventory=fitout,
+    if experiment.startswith("architectural-"):
+        source, finish = stage_finish(out, source, inputs["dependencies"])
+    source_path.write_text(source, encoding="utf-8")
+    inputs.update(profile="synaxis-campus", receivers=9+5*(len(poses)+1)+len(fitout)+len(finish), probes=14,
+                  fitout_inventory=fitout, finish_inventory=finish,
                   experiment=experiment, campus_fixture_count=len(poses),
                   experiment_settings={"additional_fixture_centers_m": extra_poses},
                   campus_shell_sha256=digest(model),
                   fixture_layout_sha256=digest(layout),
                   unbaked_scene_sha256=digest(source_path),
-                  scope="shell and authored breakroom fitout; native acceptance pending" if fitout else "fixed shell and recessed fixtures only; native acceptance pending")
+                  scope="shell, breakroom and architectural finish; native acceptance pending" if finish else ("shell and authored breakroom fitout; native acceptance pending" if fitout else "fixed shell and recessed fixtures only; native acceptance pending"))
     inputs["dependencies"][validator]=digest(out/validator)
     inputs["dependencies"][capture]=digest(out/capture)
     inputs["dependencies"][CANDIDATE+".import"]=digest(out/(CANDIDATE+".import"))

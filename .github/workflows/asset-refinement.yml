@@ -79,6 +79,17 @@ jobs:
           godot --headless --path "$bake" --check-only --script res://tools/lighting/capture_synaxis_campus.gd
           grep -q 'CAMPUS_BAKE_INPUT PASS' "$RUNNER_TEMP/campus-fitout-validation.log"
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/campus-fitout-"*.log; then exit 1; fi
+      - name: Import architectural finish and targeted lighting trial
+        run: |
+          set -o pipefail
+          bake="$RUNNER_TEMP/synaxis-campus-architecture"
+          python3 tools/lighting/automation/prepare_campus.py --campus "$RUNNER_TEMP/synaxis-retained-campus" --out "$bake" --experiment architectural-lit
+          sed -i 's@enabled=PackedStringArray("res://addons/nightgrid_bake/plugin.cfg")@enabled=PackedStringArray()@' "$bake/project.godot"
+          godot --headless --editor --path "$bake" --import 2>&1 | tee "$RUNNER_TEMP/campus-architecture-import.log"
+          godot --headless --path "$bake" --script res://tools/lighting/validate_synaxis_campus.gd 2>&1 | tee "$RUNNER_TEMP/campus-architecture-validation.log"
+          godot --headless --path "$bake" --check-only --script res://tools/lighting/capture_synaxis_campus.gd 2>&1 | tee "$RUNNER_TEMP/campus-architecture-capture-parse.log"
+          grep -q 'CAMPUS_BAKE_INPUT PASS' "$RUNNER_TEMP/campus-architecture-validation.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/campus-architecture-"*.log; then exit 1; fi
       - name: Retain candidate for native city review
         uses: actions/upload-artifact@v4
         with:
