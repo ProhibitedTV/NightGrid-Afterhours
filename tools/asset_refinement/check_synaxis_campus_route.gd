@@ -12,8 +12,8 @@ func _point(v: Array) -> Vector3:
 	return Vector3(float(v[0]),.95,float(v[1]))
 
 func _verify() -> void:
-	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://campus_layout.json"))
-	var packed := load("res://ground_envelope_campus_candidate.glb") as PackedScene
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("campus_layout.json")))
+	var packed := load("res://" + "ground_envelope_campus_candidate.glb") as PackedScene
 	if packed==null:
 		_fail("No imported campus mesh")
 		return
