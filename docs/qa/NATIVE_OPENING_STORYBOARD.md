@@ -11,3 +11,12 @@ $env:NIGHTGRID_OPENING_CAPTURE_DIR = "Z:\NightGrid-Afterhours\Visual\OpeningRevi
 ```
 
 Set `$godot` to the existing 4.7.2 console executable. Use a new output directory; do not overwrite evidence. Expect ten PNGs and capture.json. Review the actor, skyline/entrance scale, gate and guard, imported equipment, visible wall/ceiling intersections, typography, exposure and final objective readability. Confirm the surveillance state is present only for shot 3, gate is closed at handoff, and input is restored. Check the captured frame hashes and source revision. These stills do not prove motion, sound, performance or native visual acceptance. A real-time playthrough and the existing lobby route profiler are separate acceptance gates. Do not publish private cast images or claim a review branch is the public release.
+
+Verify the evidence before distributing it:
+
+```powershell
+python tools/check_opening_capture.py $env:NIGHTGRID_OPENING_CAPTURE_DIR --revision $env:NIGHTGRID_SOURCE_REVISION --integrated
+python -m unittest discover -s tools -p test_check_opening_capture.py
+```
+
+Use `--integrated` only for the integrated checkpoint/gait build or later; legacy captures omit physical gate fraction and walk-speed fields. The verifier checks metadata consistency, frame headers, distinct hashes and the authored route; it does not authenticate a GPU screenshot or grade visual quality. Synthetic test fixtures are never native evidence.
