@@ -52,6 +52,7 @@ const LiftTransition=preload("res://scripts/synaxis_lift_transition.gd")
 const LiftFrontage=preload("res://scripts/synaxis_lift_frontage.gd")
 const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 const BreakroomArt = preload("res://scripts/synaxis_breakroom.gd")
+const CampusReview = preload("res://scripts/synaxis_campus_review.gd")
 const Equipment = preload("res://scripts/synaxis_equipment.gd")
 var _lift_transition:CanvasLayer
 var _lift_target:=0
@@ -597,7 +598,12 @@ func needs_recovery(at:Vector3) -> bool:
 		return false
 	if not at.is_finite():
 		return true
-	return not within_chapter_bounds(to_local(at),_active_floor,_staff_exit_open,_exit_phase==3)
+	var local := to_local(at)
+	# Interior annex only; do not unlock the rear street route or permit
+	# escaping the chapter before the established offboarding sequence.
+	if has_meta("retained_campus_review") and _active_floor==0 and local.y>=-.1 and local.y<=3.5 and Rect2(8.4,-8.5,20.1,31.5).has_point(Vector2(local.x,local.z)):
+		return false
+	return not within_chapter_bounds(local,_active_floor,_staff_exit_open,_exit_phase==3)
 
 func recovery_position() -> Vector3:
 	return to_global(CUBICLE_POINT if _active_floor==0 else Vector3(0,_active_floor*Workfloor.FLOOR_HEIGHT+1.15,Workfloor.LIFT.y))
@@ -723,7 +729,7 @@ func _build_ground_wayfinding(wall:Material,accent:Material) -> void:
 	for x in [GroundLayout.DOOR_LEFT,GroundLayout.DOOR_RIGHT]:
 		_visual("BreakroomJamb",Vector3(x,1.25,GroundLayout.BREAKROOM_FRONT),Vector3(.065,2.5,.24),accent)
 	_visual("BreakroomSill",Vector3(door_center,.012,GroundLayout.BREAKROOM_FRONT),Vector3(1.9,.015,.27),accent)
-	_plaque("EMPLOYEE BREAKROOM",Vector3(door_center,2.83,GroundLayout.BREAKROOM_FRONT-.105),PI,Vector2(1.76,.29))
+	_plaque("RECORDS STORAGE" if has_meta("retained_campus_review") else "EMPLOYEE BREAKROOM",Vector3(door_center,2.83,GroundLayout.BREAKROOM_FRONT-.105),PI,Vector2(1.76,.29))
 	_plaque("MAIN OFFICE",Vector3(door_center,2.83,GroundLayout.BREAKROOM_FRONT+.105),0,Vector2(1.76,.29))
 	_plaque("ELEVATORS / B1 IT",Vector3(-6.62,2.20,GroundLayout.BREAKROOM_FRONT-.105),PI,Vector2(2.30,.32))
 	# The approach from the arrival corridor and desk 04 uses flush,
@@ -749,16 +755,23 @@ func _floor_arrow(at:Vector3,yaw:float) -> void:
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node,true)
 
+func _breakroom_local(old: Vector3) -> Vector3:
+	return CampusReview.breakroom_point(old) if has_meta("retained_campus_review") else old
+
 func _build_breakroom() -> void:
 	var art := BreakroomArt.new()
 	art.name = "BreakroomArt"
+	var campus := has_meta("retained_campus_review")
+	if campus:
+		art.position=CampusReview.BREAKROOM_ART_ORIGIN
+		art.rotation.y=PI
 	add_child(art)
-	# Same table footprint and room routes. Colliders match the new furniture.
-	_collision("BreakroomTable", Vector3(-4.2,.38,8.12), Vector3(3.4,.76,1.02))
-	_collision("BreakroomCasework", Vector3(-7.992,.468,8.0), Vector3(.749,.936,3.20))
+	# The rigid half-turn preserves exact dimensions and all surface contact.
+	_collision("BreakroomTable", _breakroom_local(Vector3(-4.2,.38,8.12)), Vector3(3.4,.76,1.02))
+	_collision("BreakroomCasework", _breakroom_local(Vector3(-7.992,.468,8.0)), Vector3(.749,.936,3.20))
 	for x in [-5.36, -3.04]:
-		_collision("BreakroomDiningChair",Vector3(x,.39,7.25),Vector3(.48,.78,.49))
-	Architecture.nameplate(self,"AppreciationDayDisplay","PEOPLE EXPERIENCE  /  TALENT APPRECIATION DAY",Vector3(-4.2,3.025,9.84),PI,Vector2(4.32,.30))
+		_collision("BreakroomDiningChair",_breakroom_local(Vector3(x,.39,7.25)),Vector3(.48,.78,.49))
+	Architecture.nameplate(self,"AppreciationDayDisplay","PEOPLE EXPERIENCE  /  TALENT APPRECIATION DAY",_breakroom_local(Vector3(-4.2,3.025,9.84)),0.0 if campus else PI,Vector2(4.32,.30))
 
 
 func _build_corporate_relics(desk: Material,accent: Material,screen: Material) -> void:
@@ -791,7 +804,12 @@ func restroom_encounter(at: Vector3) -> String:
 	return str(_restrooms.call("encounter",local))
 
 func breakroom_reachable(at: Vector3) -> bool:
-	return _prologue_active and _active_floor==0 and at.is_finite() and GroundLayout.in_breakroom(to_local(at)) and at.distance_to(to_global(BREAKROOM_POINT))<1.35
+	if not _prologue_active or _active_floor!=0 or not at.is_finite():
+		return false
+	var local := to_local(at)
+	if has_meta("retained_campus_review"):
+		return CampusReview.BREAKROOM_BOUNDS.has_point(Vector2(local.x,local.z)) and local.distance_to(_breakroom_local(BREAKROOM_POINT))<1.35
+	return GroundLayout.in_breakroom(local) and at.distance_to(to_global(BREAKROOM_POINT))<1.35
 
 func mark_breakroom_seen() -> void:
 	_breakroom_seen=true
@@ -892,6 +910,9 @@ func _build_cast() -> void:
 		elif spec["id"]=="people_ops":
 			actor.position=ExecutiveFloor.HR_ANCHOR+Vector3.UP*ExecutiveFloor.BASE
 		actor.rotation.y=float(spec["yaw"])
+		if has_meta("retained_campus_review") and spec["id"] in ["dev","rina"]:
+			actor.position=_breakroom_local(actor.position)
+			actor.rotation.y+=PI
 		actor.process_mode=Node.PROCESS_MODE_ALWAYS
 		_cast.add_child(actor)
 		CreatorCast.install(actor, str(spec["id"]))
@@ -960,8 +981,8 @@ func dialogue_camera(camera: Camera3D,stage: int,beat: int) -> void:
 		_hr.call("attend",to_global(ExecutiveFloor.HR_GOAL+Vector3.UP*ExecutiveFloor.BASE),stage==4)
 
 func breakroom_camera(camera: Camera3D) -> void:
-	camera.global_position=to_global(Vector3(-7.25,2.15,6.65))
-	camera.look_at(to_global(Vector3(-3.7,1.5,8.7)),Vector3.UP)
+	camera.global_position=to_global(_breakroom_local(Vector3(-7.25,2.15,6.65)))
+	camera.look_at(to_global(_breakroom_local(Vector3(-3.7,1.5,8.7))),Vector3.UP)
 
 func end_dialogue() -> void:
 	if is_instance_valid(_dialogue_lens):
