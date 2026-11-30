@@ -92,7 +92,26 @@ func _run() -> void:
 			rejected.append(str(probe.name))
 		records[str(probe.name)] = {"world": [probe.global_position.x, probe.global_position.y, probe.global_position.z], "lower_pixel": [lower.x, lower.y], "center_pixel": [center.x, center.y], "views": views, "lower_gain": gain, "visibility_ok": visible}
 	gi.light_data = data
-	var report := {"scope": inputs["scope"], "level": inputs["level"], "godot": Engine.get_version_info().string, "adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name(), "receivers": data.get_user_count(), "experiment": inputs.get("experiment", "baseline"), "probes": records, "minimum_lower_gain": MIN_GAIN, "rejected": rejected, "inventory_sha256": inputs["dependencies"]["receiver_inventory.json"], "staged_scene_sha256": inputs["unbaked_scene_sha256"], "capture_script_sha256": FileAccess.get_sha256(get_script().resource_path), "baked_scene_sha256": FileAccess.get_sha256("res://" + str(inputs["scene"]))}
+	marker.hide()
+	var context: Dictionary={}
+	var views_by_level: Dictionary={
+		-1:{"RackAisle":[Vector3(0,1.65,-.5),Vector3(0,1.55,-7.7)],"ITDesk":[Vector3(-3,1.65,4.8),Vector3(-5,1.0,2.55)]},
+		1:{"LabArchitecture":[Vector3(4.9,1.65,4.45),Vector3(4.9,1.45,7.65)],"Workstations":[Vector3(-7.2,1.65,-.4),Vector3(0,1.2,-5.6)]},
+		13:{"Boardroom":[Vector3(0,1.65,-2.0),Vector3(0,1.2,-6.0)],"FounderOffice":[Vector3(5.2,1.65,-3.9),Vector3(5.2,1.2,-6.8)]}}
+	var context_views: Dictionary=views_by_level.get(int(inputs["level"]),{"Workstations":[Vector3(-7.2,1.65,-.4),Vector3(0,1.2,-5.6)],"Collaboration":[Vector3(6.95,1.65,4.65),Vector3(4.7,1.2,7.55)]})
+	for name: String in context_views:
+		camera.global_position=context_views[name][0]
+		camera.look_at(context_views[name][1])
+		for frame in 60:
+			await RenderingServer.frame_post_draw
+		var image:=root.get_texture().get_image()
+		var filename: String="context_"+name+".png"
+		var file:=out.path_join(filename)
+		if image.get_size()!=SIZE or image.save_png(file)!=OK:
+			_fail("Cannot write context view")
+			return
+		context[name]={"file":filename,"sha256":FileAccess.get_sha256(file),"camera":str(context_views[name][0]),"target":str(context_views[name][1])}
+	var report := {"scope": inputs["scope"], "level": inputs["level"], "context_gallery": context, "godot": Engine.get_version_info().string, "adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name(), "receivers": data.get_user_count(), "experiment": inputs.get("experiment", "baseline"), "probes": records, "minimum_lower_gain": MIN_GAIN, "rejected": rejected, "inventory_sha256": inputs["dependencies"]["receiver_inventory.json"], "staged_scene_sha256": inputs["unbaked_scene_sha256"], "capture_script_sha256": FileAccess.get_sha256(get_script().resource_path), "baked_scene_sha256": FileAccess.get_sha256("res://" + str(inputs["scene"]))}
 	if not _write(out.path_join("diagnostic.json"), report):
 		_fail("Cannot write diagnostic report")
 		return
