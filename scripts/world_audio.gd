@@ -45,6 +45,7 @@ var _travel := 0.0
 var _last_foot := Vector3.ZERO
 var _has_foot := false
 var _floor_observed := false
+var _scripted_walk := false
 var _step_index := 0
 var _step_speed := 0.0
 var _step_surface := "CONCRETE"
@@ -174,7 +175,12 @@ func reset_foot_tracking() -> void:
 
 func update_context(actor_position: Vector3, foot_position: Vector3,
 		on_foot: bool, on_ground: bool, indoors: bool,
-		district: String, hour: float, speed: float, vertical_speed: float = 0.0) -> void:
+		district: String, hour: float, speed: float, vertical_speed: float = 0.0, scripted_walk: bool = false) -> void:
+	# Cinematic locomotion is grounded by its authored route, not by the
+	# character body's collision response. Never synthesize a landing on entry/exit.
+	if _scripted_walk != scripted_walk:
+		reset_foot_tracking()
+		_scripted_walk = scripted_walk
 	_district = district
 	_listener = actor_position
 	_hour = fposmod(hour, 24.0)
@@ -188,7 +194,7 @@ func update_context(actor_position: Vector3, foot_position: Vector3,
 	if _footsteps.global_position != foot_audio_position:
 		_footsteps.global_position = foot_audio_position
 	var nearby := _has_foot and _last_foot.distance_squared_to(foot_position) < 9.0
-	if nearby and on_foot and _floor_observed:
+	if nearby and on_foot and _floor_observed and not scripted_walk:
 		if _was_grounded and not on_ground and vertical_speed > 1.0:
 			play_event("JUMP", foot_position)
 		elif not _was_grounded and on_ground:
