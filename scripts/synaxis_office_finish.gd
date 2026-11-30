@@ -308,6 +308,15 @@ func _workplaces() -> void:
 	_paperwork(Vector3(4.22,1.10,-5.26),.13)
 	_paperwork(Vector3(-4.1,1.10,-5.51),-.09)
 	_paperwork(Vector3(6.15,1.10,6.5),.05)
+	# Reuse existing desk/desktop batches and imported task-chair mesh.
+	for i in GroundLayout.ANALYST_CENTERS.size():
+		var at: Vector3 = GroundLayout.ANALYST_CENTERS[i]
+		_seated_desk(at,GroundLayout.ANALYST_DESK)
+		_monitor(at+Vector3(0,1.06,-.17),1.0,"blue" if i==0 else "signal")
+		_keyboard(at+Vector3(0,.77,.16))
+		_chair_poses.append(ChairAsset.pose(at+GroundLayout.ANALYST_CHAIR_OFFSET,-1.0,1.0))
+		_part_count+=1
+		_paperwork(at+Vector3(-.50,.762,.12),.08 if i==0 else -.07)
 	# Cable raceway along west wall, not across walking lanes.
 	_part("interior","steel",Vector3(-8.30,.32,1.0),Vector3(.09,.15,4.0))
 
