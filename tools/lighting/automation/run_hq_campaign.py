@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 import json
+import math
+import struct
 import os
 from pathlib import Path
 import re
@@ -30,6 +32,9 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 def checked(root, relative, expected=None):
+    relative=Path(relative)
+    if relative.is_absolute() or '..' in relative.parts:
+        raise ValueError('Unsafe relative evidence path: '+str(relative))
     path=root/relative
     if not path.is_file() or path.is_symlink() or root not in path.resolve().parents:
         raise ValueError("Unsafe or missing evidence: "+str(relative))
@@ -37,16 +42,26 @@ def checked(root, relative, expected=None):
         raise ValueError("Evidence checksum mismatch: "+str(relative))
     return path
 
+def check_png(path):
+    with path.open('rb') as stream:
+        header=stream.read(24)
+    if len(header)!=24 or header[:8]!=b'\x89PNG\r\n\x1a\n' or header[8:16]!=b'\x00\x00\x00\x0dIHDR' or struct.unpack('>II',header[16:24])!=(1920,1080):
+        raise ValueError('Invalid native capture dimensions: '+str(path))
+
 def evidence(project, status):
     """Validate inventory, reported arithmetic and checksums, not pixel luminance."""
     inputs=load(checked(project,"inputs.json"))
     result=load(checked(project,"bake-result.json"))
     if result["status"]!="candidate-only" or result["scene"]!=inputs["scene"] or result["users"]!=inputs["receivers"]:
         raise ValueError("Bake result differs from staged inventory")
+    if result.get("renderer")!="forward_plus" or result.get("quality")!="high":
+        raise ValueError("Unexpected native bake settings")
     files={"inputs.json","bake-result.json"}
     valid=None
     if status=="validated-candidate":
         valid=load(checked(project,"validated-bake.json"))
+        if valid.get("status")!="candidate-only" or valid.get("result")!=result:
+            raise ValueError("Validated manifest does not describe this bake")
         files.add("validated-bake.json")
     elif status!="quality-rejected":
         raise ValueError("Unknown review status")
@@ -58,8 +73,30 @@ def evidence(project, status):
     files.add(diag)
     if report["receivers"]!=inputs["receivers"] or len(report["probes"])!=inputs["probes"] or report["staged_scene_sha256"]!=inputs["unbaked_scene_sha256"]:
         raise ValueError("Diagnostic inventory mismatch")
+    if report.get("driver")!="vulkan" or "RTX 3060" not in report.get("adapter","") or not report.get("godot","").startswith("4.7.2"):
+        raise ValueError("Native capture adapter/driver/engine mismatch")
+    if report.get("experiment")!=inputs.get("experiment"):
+        raise ValueError("Experiment mismatch")
+    profile=inputs["profile"]
+    if profile=="synaxis-workfloor":
+        inv="receiver_inventory.json"
+        if report.get("level")!=inputs.get("level") or report.get("inventory_sha256")!=inputs["dependencies"][inv]:
+            raise ValueError("Workfloor provenance mismatch")
+        checked(project,inv,report["inventory_sha256"])
+        script="tools/lighting/capture_synaxis_workfloor.gd"
+    elif profile=="synaxis-campus":
+        if report.get("shell_sha256")!=inputs.get("campus_shell_sha256"):
+            raise ValueError("Campus provenance mismatch")
+        checked(project,"campus_layout.json",inputs["dependencies"]["campus_layout.json"])
+        script="tools/lighting/capture_synaxis_campus.gd"
+    else:
+        raise ValueError("Unknown staged profile")
+    if report.get("capture_script_sha256")!=inputs["dependencies"][script]:
+        raise ValueError("Capture script provenance mismatch")
+    checked(project,script,report["capture_script_sha256"])
+    files.add(script)
     minimum=1/255
-    if abs(report["minimum_lower_gain"]-minimum)>1e-10:
+    if not math.isfinite(report["minimum_lower_gain"]) or abs(report["minimum_lower_gain"]-minimum)>1e-10:
         raise ValueError("Acceptance threshold changed")
     rejected=[]
     for name,probe in report["probes"].items():
@@ -70,11 +107,13 @@ def evidence(project, status):
             raise ValueError("Incomplete witness set")
         for mode,view in views.items():
             relative=f"{directory}/{name}_{mode}.png"
-            checked(project,relative,view["sha256"])
+            check_png(checked(project,relative,view["sha256"]))
+            if any(not math.isfinite(view[k]) or not 0<=view[k]<=1 for k in ("lower","center")):
+                raise ValueError("Invalid luminance sample")
             files.add(relative)
         gain=views["baked"]["lower"]-views["realtime_only"]["lower"]
         visible=views["visibility_control"]["lower"]>.8 and views["visibility_control"]["center"]>.8
-        if abs(gain-probe["lower_gain"])>1e-8 or visible!=probe["visibility_ok"]:
+        if not math.isfinite(probe["lower_gain"]) or abs(gain-probe["lower_gain"])>1e-8 or visible!=probe["visibility_ok"]:
             raise ValueError("Witness arithmetic mismatch")
         if not visible or gain<=minimum or views["baked"]["sha256"]==views["realtime_only"]["sha256"]:
             rejected.append(name)
@@ -85,7 +124,7 @@ def evidence(project, status):
         if Path(name).name!=name:
             raise ValueError("Invalid context filename")
         relative=f"{directory}/{name}"
-        checked(project,relative,view["sha256"])
+        check_png(checked(project,relative,view["sha256"]))
         files.add(relative)
     if valid:
         passing=f"{directory}/pilot.json"
@@ -168,7 +207,7 @@ def run(args):
         raise ValueError("Pin full reviewed revision")
     for key in ("godot","campus","out"):
         setattr(args,key,getattr(args,key).resolve())
-    if args.out==ROOT or ROOT in args.out.parents or args.out in ROOT.parents or args.out==args.campus or args.campus in args.out.parents:
+    if args.out==ROOT or ROOT in args.out.parents or args.out in ROOT.parents or args.out==args.campus or args.campus in args.out.parents or args.out in args.campus.parents:
         raise ValueError("Use a separate new campaign directory")
     pins={"revision":args.revision,"godot_sha256":sha(args.godot),"campus_sha256":CAMPUS_HASH,"layout_sha256":LAYOUT_HASH}
     # This host-local lease serializes only this entry point. No competing
@@ -185,17 +224,22 @@ def run(args):
             path=args.out/"campaign.json"
             if args.resume:
                 ledger=load(path)
-                if ledger["schema"]!=1 or ledger["pins"]!=pins or [(j["id"],j["floor"]) for j in ledger["jobs"]]!=JOBS:
+                if ledger["schema"]!=2 or ledger["pins"]!=pins or [(j["id"],j["floor"]) for j in ledger["jobs"]]!=JOBS:
                     raise ValueError("Pinned campaign contract changed")
             else:
                 args.out.mkdir(parents=True,exist_ok=False)
-                ledger={"schema":1,"pins":pins,"jobs":[{"id":name,"floor":floor,"status":"pending","attempts":[]} for name,floor in JOBS]}
+                ledger={"schema":2,"pins":pins,"jobs":[{"id":name,"floor":floor,"status":"pending","attempts":[]} for name,floor in JOBS]}
                 save(path,ledger)
             for job in ledger["jobs"]:
                 guard(args,pins)
                 if job["status"] in TERMINAL:
                     archive=checked(args.out,job["archive"],job["archive_sha256"])
-                    project=args.out/job["attempts"][-1]
+                    attempt=job["attempts"][-1]
+                    if not re.fullmatch(re.escape(job["id"])+r"-[0-9a-f]{32}",attempt):
+                        raise ValueError("Invalid attempt identity")
+                    project=args.out/attempt
+                    if sha(checked(project,"inputs.json"))!=job["inputs_sha256"]:
+                        raise ValueError("Staged input manifest changed after acceptance")
                     evidence(project,job["status"])
                     if not archive.is_file():
                         raise ValueError("Archived review missing")
@@ -212,11 +256,14 @@ def run(args):
                         command=[sys.executable,str(HERE/"prepare_workfloor.py"),"--godot",str(args.godot),"--level",str(job["floor"]),"--out",str(project)]
                     subprocess.run(command,check=True,timeout=1200,cwd=ROOT)
                     guard(args,pins)
+                    job["inputs_sha256"]=sha(checked(project,"inputs.json"))
                     job["status"]="baking"
                     save(path,ledger)
                     code=subprocess.run(["powershell.exe","-NoProfile","-File",str(HERE/"run_pilot.ps1"),"-Godot",str(args.godot),"-Project",str(project)],cwd=ROOT).returncode
                     if code not in (0,42):
                         raise RuntimeError(f"Native pilot exit {code}")
+                    if sha(checked(project,"inputs.json"))!=job["inputs_sha256"]:
+                        raise ValueError("Input manifest changed during bake")
                     status="validated-candidate" if code==0 else "quality-rejected"
                     job["status"]="packaging"
                     save(path,ledger)
