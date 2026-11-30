@@ -91,7 +91,8 @@ func _verify() -> void:
 	quit()
 
 func _reachable(graph: Dictionary,start: String) -> Dictionary:
-	var seen := {start:true}
+	var seen := {}
+	seen[start]=true
 	var pending: Array = [start]
 	while not pending.is_empty():
 		var name: String = pending.pop_back()
