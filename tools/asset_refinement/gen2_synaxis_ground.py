@@ -5,7 +5,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen2_synaxis_architecture import build, ROOT
 from synaxis_frontage_layout import front_wall_boxes, window_boxes
-from synaxis_retained_campus import east_wall_boxes, annex_boxes
+from synaxis_retained_campus import (east_wall_boxes, annex_boxes, PODIUM, BREAKROOM,
+                                     ROUTE, EGRESS_ROUTE, PARTY_OFFSET)
 
 
 def ground(kit, glazed=False, campus=False):
@@ -64,6 +65,8 @@ if __name__ == "__main__":
             "mode":"candidate-not-production", "coordinate_system":"HQ-local metres",
             "recovered_from":"467c34ace01cfac0020f968dbd3753d7c872eb87",
             "east_wall_boxes":east_wall_boxes(True), "annex_boxes":annex_boxes(),
+            "podium":PODIUM, "breakroom":BREAKROOM, "route":ROUTE,
+            "egress_route":EGRESS_ROUTE, "party_offset":PARTY_OFFSET,
             "shell_sha256":hashlib.sha256((out/"ground_envelope_campus_candidate.glb").read_bytes()).hexdigest(),
             "requires_rebake":True
         },indent=2)+"\n",encoding="utf-8")
