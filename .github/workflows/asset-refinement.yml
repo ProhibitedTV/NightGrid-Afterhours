@@ -113,3 +113,9 @@ jobs:
           NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 150s godot --headless --path . --script res://tools/qa/review_synaxis_campus_gameplay.gd -- --synaxis-campus-preview 2>&1 | tee "$RUNNER_TEMP/campus-gameplay.log"
           grep -q "CAMPUS_GAMEPLAY PASS" "$RUNNER_TEMP/campus-gameplay.log"
           if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/campus-gameplay.log"; then exit 1; fi
+      - name: Verify experimental east staff core in actual streamed HQ
+        run: |
+          set -o pipefail
+          NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 180s godot --headless --path . --script res://tools/qa/review_synaxis_staff_core_site.gd -- --synaxis-campus-preview --synaxis-staff-core 2>&1 | tee "$RUNNER_TEMP/staff-core-live.log"
+          grep -q "STAFF_CORE_LIVE PASS" "$RUNNER_TEMP/staff-core-live.log"
+          if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/staff-core-live.log"; then exit 1; fi

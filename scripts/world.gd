@@ -1420,6 +1420,7 @@ func _process(delta: float) -> void:
 		var opening_stream:Dictionary=city_details.call("get_frame_streaming_stats")
 		frame_time_recorder.sample_frame(delta,opening_stream,player.global_position,false)
 		playtest_logger.sample_frame(delta,opening_stream,player.global_position,"synaxis_opening")
+		_opening_office.call("tick_staff_core",player.global_position)
 		_update_opening_audio()
 		if _opening_office.call("arrival_active"):
 			if not _opening_office.call("tick_arrival",delta,player,camera,gamepad_active):

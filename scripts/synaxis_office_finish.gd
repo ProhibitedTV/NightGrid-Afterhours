@@ -20,6 +20,7 @@ const Desktop=preload("res://scripts/synaxis_desktop_material.gd")
 const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 const Workfloor = preload("res://scripts/synaxis_workfloor.gd")
 const Executive = preload("res://scripts/synaxis_executive_floor.gd")
+const StaffSite=preload("res://scripts/synaxis_staff_core_site.gd")
 const CURTAIN_BAY_HEIGHT = 3.02
 const CURTAIN_BAY_CENTER = 1.675
 const CURTAIN_SPANDREL_HEIGHT = .36
@@ -165,6 +166,7 @@ func _architecture() -> void:
 # The building structure, facade and executive terrace share the same
 # vertical datum. All heights are metres above HQ ground-floor finish.
 func _facade() -> void:
+	var staff_preview:=get_parent().has_meta("staff_core_preview")
 	# One panel band per actual floor, with opaque reflective glazing
 	# backed by the shell. Spandrels conceal the structural slab edges.
 	# Level 13's east wall is a real glazed suite / terrace, not a decal.
@@ -184,7 +186,11 @@ func _facade() -> void:
 			for bay in range(8):
 				var z := -8.75+bay*2.5
 				var key := "glass_dark" if (bay+level)%5==0 else "glass"
-				_part("tower",key,Vector3(side*8.65,y,z),Vector3(.045,CURTAIN_BAY_HEIGHT,2.37))
+				if staff_preview and side>0 and level<=StaffSite.LAST:
+					for span:Vector2 in StaffSite.spans(z,2.37):
+						_part("tower",key,Vector3(side*8.65,y,(span.x+span.y)*.5),Vector3(.045,CURTAIN_BAY_HEIGHT,span.y-span.x))
+				else:
+					_part("tower",key,Vector3(side*8.65,y,z),Vector3(.045,CURTAIN_BAY_HEIGHT,2.37))
 			_part("tower","steel",Vector3(side*8.65,base-.15,0),Vector3(.065,CURTAIN_SPANDREL_HEIGHT,20.2))
 	# Tall continuous mullions terminate at the roof or the terrace slab,
 	# not halfway through the last glazing band.
@@ -195,7 +201,15 @@ func _facade() -> void:
 			_part("tower","trim",Vector3(-8.4+bay*2.4,(bottom+top)*.5,side*10.19),Vector3(.065,top-bottom,.12))
 		var side_top := Executive.BASE-.30 if side>0 else top
 		for bay in range(9):
-			_part("tower","trim",Vector3(side*8.69,(bottom+side_top)*.5,-10+bay*2.5),Vector3(.12,side_top-bottom,.065))
+			var z:float=-10+bay*2.5
+			if staff_preview and side>0 and z>StaffSite.PORTAL_MIN and z<StaffSite.PORTAL_MAX:
+				var start:=StaffSite.FIRST*StaffSite.PITCH
+				var end:=StaffSite.LAST*StaffSite.PITCH+3.35
+				for span:Vector2 in [Vector2(bottom,start),Vector2(end,side_top)]:
+					if span.y>span.x:
+						_part("tower","trim",Vector3(side*8.69,(span.x+span.y)*.5,z),Vector3(.12,span.y-span.x,.065))
+			else:
+				_part("tower","trim",Vector3(side*8.69,(bottom+side_top)*.5,z),Vector3(.12,side_top-bottom,.065))
 
 func _entrance() -> void:
 	# Ground-floor curtain-wall base: opaque reflective spandrel finish

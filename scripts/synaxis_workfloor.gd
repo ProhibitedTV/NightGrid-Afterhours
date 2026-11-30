@@ -39,6 +39,8 @@ const ACCENTS=["teal","blue","sage","rust"]
 const ROWS=[-5.6,-4.65,1.1,2.05]
 const SLOGANS=["INNOVATE WITH INTENT","YOUR IDEAS. OUR INTELLECTUAL PROPERTY.","QUALITY IS EVERYONE'S RESPONSIBILITY*","TOGETHER WE DO MORE WITH LESS."]
 const SUBLINES=["ALIGN. EXECUTE. REPEAT.","ALL SUBMISSIONS BECOME COMPANY PROPERTY.","*EXECUTIVE EXCEPTIONS MAY APPLY.","PLEASE DO NOT DISCUSS HEADCOUNT."]
+const StaffSite=preload("res://scripts/synaxis_staff_core_site.gd")
+var staff_core_preview:=false
 var level:=1
 const ChairAsset=preload("res://scripts/synaxis_chair_asset.gd")
 const Desktop=preload("res://scripts/synaxis_desktop_material.gd")
@@ -459,10 +461,18 @@ func _noticeboard(accent:String) -> void:
 func _architecture(accent: String) -> void:
 	# Light oak wall panels, accent bands, acoustic ceiling and corporate banners.
 	for x in [-8.32,8.32]:
-		_part("oak",Vector3(x,.52,0),Vector3(.06,1.04,19.7))
-		_part(accent,Vector3(x,1.75,0),Vector3(.065,.18,19.7))
-		for z in [-7.5,-4.5,-1.5,1.5,4.5,7.5]:
-			_part("glass",Vector3(x,2.34,z),Vector3(.045,1.02,2.62))
+		if x>0 and staff_core_preview:
+			for span:Vector2 in StaffSite.spans(0,19.7):
+				_part("oak",Vector3(x,.52,(span.x+span.y)*.5),Vector3(.06,1.04,span.y-span.x))
+				_part(accent,Vector3(x,1.75,(span.x+span.y)*.5),Vector3(.065,.18,span.y-span.x))
+			for z:float in [-7.5,-4.5,-1.5,1.5,4.5,7.5]:
+				for span:Vector2 in StaffSite.spans(z,2.62):
+					_part("glass",Vector3(x,2.34,(span.x+span.y)*.5),Vector3(.045,1.02,span.y-span.x))
+		else:
+			_part("oak",Vector3(x,.52,0),Vector3(.06,1.04,19.7))
+			_part(accent,Vector3(x,1.75,0),Vector3(.065,.18,19.7))
+			for z in [-7.5,-4.5,-1.5,1.5,4.5,7.5]:
+				_part("glass",Vector3(x,2.34,z),Vector3(.045,1.02,2.62))
 	_part(accent,Vector3(0,1.7,-9.81),Vector3(16.6,3.35,.08))
 	_part("oak",Vector3(0,.48,-9.73),Vector3(16.4,.95,.06))
 	InteriorFinish.nameplate(self,"DepartmentEntry",DEPARTMENTS[level-1]+" / LEVEL "+str(level+1),Vector3(0,2.73,-9.755),0.0,Vector2(3.5,.36))
