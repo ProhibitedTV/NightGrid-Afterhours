@@ -25,3 +25,7 @@ All fourteen probes receive matched 1080p Vulkan views with the directional data
 ### Resume after a capture-only failure
 
 If the native bake result exists but the capture failed, retain the atlas and original inputs. Copy the corrected capture script from the exact reviewed checkout into the isolated project, then use `run_pilot.ps1 -ResumeCapture` with the original Godot and project paths. This skips baking and import, rechecks script parsing and independent baked receiver assignments, and keeps any prior evidence directory. The capture records its own script and baked-scene hashes. Native image acceptance is still required.
+
+### Native baseline and targeted fixture experiment (2026-11-29 MT)
+
+Native RTX 3060 / Forward+ bake 6614451-22089: 89 static assignments, 14 probes, all visibility controls passed, 10 lower-surface gains exceeded 1/255. Rejected Security, LiftLanding, ReceptionReturn and Breakroom (all zero lower gain). Shell SHA256 194345a9499e351cadcdbbb36860118f979d28e90869f3a62579fdaeaf7221f8. Preserve this evidence. `--experiment targeted-fixtures` stages five additional authored fixtures (security, lift, return and two breakroom), 114 receivers, the same 14 probes, same emission settings and shell. This is an isolated hypothesis only; the breakroom fit-out and runtime fixture reconciliation are separate production work. Do not promote based on structural or headless validation alone.

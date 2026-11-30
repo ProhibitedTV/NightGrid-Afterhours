@@ -52,7 +52,11 @@ func _verify() -> void:
 		if view==null or view.material_override==null:
 			_fail("Missing shell material override "+name)
 			return
-	for i in range(15):
+	var count := int(inputs.get("campus_fixture_count", 15))
+	if count not in [15, 20] or int(inputs["receivers"]) != 9 + 5 * (count + 1):
+		_fail("Unexpected fixture count")
+		return
+	for i in range(count):
 		var fixture := room.get_node_or_null("CampusLuminaire%02d"%i) as Node3D
 		var diffuser := fixture.get_node_or_null("Diffuser") as MeshInstance3D if fixture!=null else null
 		if diffuser==null or not diffuser.material_override is StandardMaterial3D or not diffuser.material_override.emission_enabled:

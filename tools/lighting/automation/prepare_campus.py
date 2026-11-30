@@ -18,6 +18,16 @@ from synaxis_retained_campus import PODIUM, annex_boxes, east_wall_boxes
 SHELL = "assets/models/nightgrid/synaxis_architecture/ground_envelope.glb"
 SCENE = "scenes/synaxis/ground_envelope.tscn"
 CANDIDATE = SHELL.replace(".glb", "_campus_candidate.glb")
+# Native baseline 6614451-22089 rejected four witnesses. Keep the
+# original fixture grid and probes fixed; change only local emitter coverage.
+TARGETED_FIXTURES = [
+    (0.0, 3.294, -6.85),   # Security, south of the vestibule header
+    (0.0, 3.294, 4.85),    # Lift landing
+    (6.55, 3.294, 8.55),   # Reception return
+    (21.0, 3.294, 20.5),   # Breakroom west half
+    (25.0, 3.294, 20.5),   # Breakroom east half
+]
+EXPERIMENTS = ("baseline", "targeted-fixtures")
 PROBES = {
     "Conference": (13.75,1.48,-2.6),
     "Training": (23.75,1.48,-2.6),
@@ -101,7 +111,7 @@ uv1_triplanar = true
         basis = "0, 0, -1, 0, 1, 0, 1, 0, 0" if index in turns else "1, 0, 0, 0, 1, 0, 0, 0, 1"
         extra += fixture.replace("ReceptionLuminaire",name).replace(
             "1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 3.294, 7.5",f"{basis}, {x}, {y}, {z}")
-    if extra.count('transform = Transform3D(') != 15:
+    if extra.count('transform = Transform3D(') != len(poses):
         raise ValueError("Fixture staging failed")
     receivers = '''[node name="CampusFloor" parent="Shell"]
 material_override = SubResource("Aggregate")
@@ -119,14 +129,18 @@ material_override = SubResource("Plaster")
     source = source[:start] + receivers + source[start:end] + extra + source[end:]
     probe_block = "".join(f'\n[node name="{key}" type="LightmapProbe" parent="Indirect"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x}, {y}, {z})\n' for key,(x,y,z) in PROBES.items())
     source = source.replace('[editable path="Shell"]',probe_block+'\n[editable path="Shell"]')
-    source += "".join(f'\n[editable path="CampusLuminaire{i:02d}"]\n' for i in range(15))
+    source += "".join(f'\n[editable path="CampusLuminaire{i:02d}"]\n' for i in range(len(poses)))
     return source
 
 
-def stage(out, candidate):
+def stage(out, candidate, experiment="baseline"):
+    if experiment not in EXPERIMENTS:
+        raise ValueError("Unknown campus experiment")
     model, manifest = validated_candidate(candidate)
     layout = ROOT/"scripts/synaxis_campus_lighting.gd"
     poses, turns = fixture_datums(layout.read_text(encoding="utf-8"))
+    if experiment == "targeted-fixtures":
+        poses = poses + TARGETED_FIXTURES
     # Existing isolated automation copies the exact tracked PBR and fixture
     # dependencies, removes old light_data, and sets up the native plugin.
     prepare(out, "synaxis-ground")
@@ -164,7 +178,9 @@ def stage(out, candidate):
     shutil.copy2(ROOT/capture,out/capture)
     inputs_path=out/"inputs.json"
     inputs=json.loads(inputs_path.read_text(encoding="utf-8"))
-    inputs.update(profile="synaxis-campus", receivers=89, probes=14,
+    inputs.update(profile="synaxis-campus", receivers=9+5*(len(poses)+1), probes=14,
+                  experiment=experiment, campus_fixture_count=len(poses),
+                  experiment_settings={"additional_fixture_centers_m": TARGETED_FIXTURES if experiment == "targeted-fixtures" else []},
                   campus_shell_sha256=digest(model),
                   fixture_layout_sha256=digest(layout),
                   unbaked_scene_sha256=digest(source_path),
@@ -182,5 +198,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--campus",type=Path,required=True)
+    parser.add_argument("--experiment",choices=EXPERIMENTS,default="baseline")
     args=parser.parse_args()
-    stage(args.out.resolve(),args.campus)
+    stage(args.out.resolve(),args.campus,args.experiment)
