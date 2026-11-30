@@ -53,7 +53,11 @@ func _ready() -> void:
 	# Base is continuous; both upper floors have matching apertures.
 	for level in range(LEVELS+1):
 		var y:=level*Stair.FLOOR_HEIGHT
-		var pieces:Array[Rect2]=[FOOTPRINT] if level==0 else slab_pieces(FOOTPRINT,APERTURE)
+		var pieces:Array[Rect2]=[]
+		if level==0:
+			pieces.append(FOOTPRINT)
+		else:
+			pieces.assign(slab_pieces(FOOTPRINT,APERTURE))
 		for i in pieces.size():
 			var part:=pieces[i]
 			var center:=part.get_center()
