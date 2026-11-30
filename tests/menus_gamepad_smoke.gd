@@ -887,6 +887,15 @@ func _verify() -> void:
 		if logo==null or logo.material_override.albedo_texture==null:
 			_fail("Every physical poster uses the shared original Synaxis logo texture")
 			return
+		var board_root := board as Node3D
+		var print_view := board_root.get_node_or_null("Print") as MeshInstance3D
+		if print_view==null or not print_view.mesh is QuadMesh:
+			_fail("Physical print must remain a wall-mounted quad")
+			return
+		var face := (print_view.mesh as QuadMesh).size * Vector2(board_root.scale.x,board_root.scale.y)
+		if face.x>1.81 or face.y>.91 or board_root.position.y>1.781 or not is_equal_approx(board_root.scale.z,1.0):
+			_fail("Corporate artwork exceeds realistic print dimensions or changes mounting depth")
+			return
 	if not is_instance_valid(office.get_node_or_null("TowerBrandFront")) or not is_instance_valid(office.get_node_or_null("EntranceBrand")):
 		_fail("Permanent corporate facade uses the original brand")
 		return
