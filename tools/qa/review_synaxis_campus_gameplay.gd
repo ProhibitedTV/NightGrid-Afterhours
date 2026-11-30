@@ -52,8 +52,8 @@ func _verify() -> void:
 		_fail("Annex direct light budget")
 		return
 	for light: SpotLight3D in direct:
-		if not light.visible or light.shadow_enabled or light.light_bake_mode!=Light3D.BAKE_DISABLED or light.spot_range>4.4:
-			_fail("Annex light ownership/budget")
+		if not light.visible or light.shadow_enabled or light.light_bake_mode!=Light3D.BAKE_DISABLED or not is_equal_approx(light.spot_range,4.4):
+			_fail("Annex light ownership/budget: "+str(light.get_path())+" visible="+str(light.visible)+" shadow="+str(light.shadow_enabled)+" bake="+str(light.light_bake_mode)+" range="+str(light.spot_range))
 			return
 	office.call("_select_floor",1)
 	for light: SpotLight3D in direct:
