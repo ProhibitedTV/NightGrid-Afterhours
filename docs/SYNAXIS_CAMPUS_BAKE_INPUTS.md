@@ -29,3 +29,9 @@ If the native bake result exists but the capture failed, retain the atlas and or
 ### Native baseline and targeted fixture experiment (2026-11-29 MT)
 
 Native RTX 3060 / Forward+ bake 6614451-22089: 89 static assignments, 14 probes, all visibility controls passed, 10 lower-surface gains exceeded 1/255. Rejected Security, LiftLanding, ReceptionReturn and Breakroom (all zero lower gain). Shell SHA256 194345a9499e351cadcdbbb36860118f979d28e90869f3a62579fdaeaf7221f8. Preserve this evidence. `--experiment targeted-fixtures` stages five additional authored fixtures (security, lift, return and two breakroom), 114 receivers, the same 14 probes, same emission settings and shell. This is an isolated hypothesis only; the breakroom fit-out and runtime fixture reconciliation are separate production work. Do not promote based on structural or headless validation alone.
+
+### Native targeted result and offset-only follow-up
+
+Anubis run SynaxisCampusBake-targeted-27573, revision acd77d54e1fcdeb89bd0f2d5e698f35a0f8659f7, RTX 3060 Vulkan, same shell SHA256 194345a9499e351cadcdbbb36860118f979d28e90869f3a62579fdaeaf7221f8. Staged scene SHA256 7037d2ee115435482d665095f11b24c327d279ad09d2596a390451d1caedffa1. 114 assignments and all 14 visibility controls passed. Lower gains: Security 0.065886, ReceptionReturn 0.170112, LiftLanding 0, Breakroom 0.000919. Lift and breakroom center gains 0.085031 and 0.136581; all ten other witnesses still pass. Result: 12/14, rejected, not production.
+
+`--experiment offset-fixtures` changes only the lift fixture z from 4.85 to 6.75 and the west breakroom fixture z from 20.5 to 21.95, retaining the other 19 fixtures, the 114 receiver inventory, material/energy, camera, probes, and threshold. This tests whether a shifted floor-bounce distribution addresses the two remaining lower-hemisphere failures. It is not evidence that the hypothesis is correct. The furnished-room production bake remains separate.

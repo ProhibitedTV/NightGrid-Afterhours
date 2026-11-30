@@ -58,11 +58,11 @@ jobs:
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/campus-capture-parse.log"; then exit 1; fi
           grep -q "CAMPUS_BAKE_INPUT PASS" "$RUNNER_TEMP/campus-bake-input.log"
           if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/campus-bake-input.log"; then exit 1; fi
-      - name: Validate targeted native retry inputs
+      - name: Validate offset native retry inputs
         run: |
           set -o pipefail
           bake="$RUNNER_TEMP/synaxis-campus-targeted"
-          python3 tools/lighting/automation/prepare_campus.py --campus "$RUNNER_TEMP/synaxis-retained-campus" --out "$bake" --experiment targeted-fixtures
+          python3 tools/lighting/automation/prepare_campus.py --campus "$RUNNER_TEMP/synaxis-retained-campus" --out "$bake" --experiment offset-fixtures
           sed -i 's@enabled=PackedStringArray("res://addons/nightgrid_bake/plugin.cfg")@enabled=PackedStringArray()@' "$bake/project.godot"
           godot --headless --editor --path "$bake" --import 2>&1 | tee "$RUNNER_TEMP/campus-targeted-import.log"
           godot --headless --path "$bake" --script res://tools/lighting/validate_synaxis_campus.gd 2>&1 | tee "$RUNNER_TEMP/campus-targeted-validate.log"

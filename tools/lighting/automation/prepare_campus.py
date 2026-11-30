@@ -27,7 +27,17 @@ TARGETED_FIXTURES = [
     (21.0, 3.294, 20.5),   # Breakroom west half
     (25.0, 3.294, 20.5),   # Breakroom east half
 ]
-EXPERIMENTS = ("baseline", "targeted-fixtures")
+# Keep the successful security/return and east breakroom fixture fixed.
+# Move only two emitters toward the camera-facing lower hemisphere's
+# surrounding floor area. No probe movement or emission boost.
+OFFSET_FIXTURES = TARGETED_FIXTURES.copy()
+OFFSET_FIXTURES[1] = (0.0, 3.294, 6.75)
+OFFSET_FIXTURES[3] = (21.0, 3.294, 21.95)
+EXPERIMENTS = {
+    "baseline": [],
+    "targeted-fixtures": TARGETED_FIXTURES,
+    "offset-fixtures": OFFSET_FIXTURES,
+}
 PROBES = {
     "Conference": (13.75,1.48,-2.6),
     "Training": (23.75,1.48,-2.6),
@@ -139,8 +149,8 @@ def stage(out, candidate, experiment="baseline"):
     model, manifest = validated_candidate(candidate)
     layout = ROOT/"scripts/synaxis_campus_lighting.gd"
     poses, turns = fixture_datums(layout.read_text(encoding="utf-8"))
-    if experiment == "targeted-fixtures":
-        poses = poses + TARGETED_FIXTURES
+    extra_poses = EXPERIMENTS[experiment]
+    poses = poses + extra_poses
     # Existing isolated automation copies the exact tracked PBR and fixture
     # dependencies, removes old light_data, and sets up the native plugin.
     prepare(out, "synaxis-ground")
@@ -180,7 +190,7 @@ def stage(out, candidate, experiment="baseline"):
     inputs=json.loads(inputs_path.read_text(encoding="utf-8"))
     inputs.update(profile="synaxis-campus", receivers=9+5*(len(poses)+1), probes=14,
                   experiment=experiment, campus_fixture_count=len(poses),
-                  experiment_settings={"additional_fixture_centers_m": TARGETED_FIXTURES if experiment == "targeted-fixtures" else []},
+                  experiment_settings={"additional_fixture_centers_m": extra_poses},
                   campus_shell_sha256=digest(model),
                   fixture_layout_sha256=digest(layout),
                   unbaked_scene_sha256=digest(source_path),
