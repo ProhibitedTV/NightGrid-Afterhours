@@ -374,6 +374,19 @@ jobs:
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-stair.log; then exit 1; fi
           grep -q "STAIR_WALK PASS" /tmp/nightgrid-stair.log
           grep -q "STAFF_STAIR PASS" /tmp/nightgrid-stair.log
+      - name: Verify connected staff core slab apertures and two-storey traversal
+        run: |
+          set -o pipefail
+          timeout 90s godot --headless --path . --script res://tests/synaxis_connected_staff_core_smoke.gd 2>&1 | tee /tmp/nightgrid-connected-stair.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-connected-stair.log; then exit 1; fi
+          grep -q "CONNECTED_STAIR PASS" /tmp/nightgrid-connected-stair.log
+      - name: Survey real authored department stair connection candidates
+        run: |
+          set -o pipefail
+          timeout 90s godot --headless --path . --script res://tools/lighting/survey_synaxis_staff_core_sites.gd -- "$RUNNER_TEMP/synaxis-staff-core-sites.json" 2>&1 | tee /tmp/nightgrid-staff-sites.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-staff-sites.log; then exit 1; fi
+          grep -q "STAFF_SITE_SURVEY PASS" /tmp/nightgrid-staff-sites.log
+          cat "$RUNNER_TEMP/synaxis-staff-core-sites.json"
       - name: Export actual ground floor furnishings with UV2
         timeout-minutes: 5
         run: |
@@ -385,6 +398,14 @@ jobs:
           if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$out/export.log"; then exit 1; fi
           test -s "$out/campus_furnishings.tscn"
           test -s "$out/furnishings_inventory.json"
+      - name: Retain actual furnished receiver inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-furnished-receiver-inventory
+          path: |
+            ${{ runner.temp }}/campus-furniture/furnishings_inventory.json
+            ${{ runner.temp }}/campus-furniture/export.log
+          if-no-files-found: error
       - name: Stage and independently reload actual department static bake receivers
         timeout-minutes: 10
         run: |
