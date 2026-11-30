@@ -7,7 +7,7 @@ func _initialize() -> void:
 	call_deferred("_test")
 
 func _test() -> void:
-	if not _verify_gait():
+	if not _verify_gait() or not _verify_gate_clock():
 		return
 	var arrival := Arrival.new()
 	var surveillance_count := 0
@@ -207,3 +207,23 @@ func _verify_gait() -> bool:
 func _fail(reason: String) -> void:
 	push_error("SYNAXIS_CINEMATIC "+reason)
 	quit(1)
+
+func _verify_gate_clock() -> bool:
+	var timeline := Arrival.new()
+	var start := float(Arrival.SHOTS[0]["duration"]) + float(Arrival.SHOTS[1]["duration"])
+	var crossing := float(Arrival.SHOTS[2]["duration"])
+	var half := Arrival.GATE_TRAVEL_SECONDS * .5
+	for sample in [[start,0.0],[start+half,.5],[start+2.0*half,1.0],[start+crossing,1.0],[start+crossing+half,.5],[start+crossing+2.0*half,0.0]]:
+		timeline = Arrival.new()
+		timeline.advance(float(sample[0])+.000001)
+		if absf(float(timeline.sample()["gate_fraction"])-float(sample[1]))>.0001:
+			_fail("Gate fraction must follow absolute cinematic time after a direct seek")
+			return false
+	# Opening must finish before the actor capsule reaches the gate plane.
+	var approach := Arrival.walk_sample(2,Arrival.GATE_TRAVEL_SECONDS/crossing)
+	var from: Vector3 = Arrival.SHOTS[2]["from"]
+	var to: Vector3 = Arrival.SHOTS[2]["to"]
+	if from.lerp(to,approach.x).z > -8.20:
+		_fail("Gate opening must precede the actor reaching the barrier")
+		return false
+	return true

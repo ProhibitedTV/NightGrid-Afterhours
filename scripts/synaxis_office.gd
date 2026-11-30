@@ -70,7 +70,7 @@ var _errand_phase := 0
 var _arrival_fov := 68.0
 var _gate_open := false
 const GATE_TRAVEL = 1.30
-const GATE_TRAVEL_SECONDS = .42
+const GATE_TRAVEL_SECONDS = Arrival.GATE_TRAVEL_SECONDS
 var _gate_fraction := 0.0
 var _gate_left: Node3D
 var _gate_right: Node3D
@@ -1153,26 +1153,34 @@ func _build_gate_leaves(finish: Node3D) -> void:
 			child.reparent(_gate_right)
 
 func _apply_gate_fraction(fraction: float) -> void:
-	_gate_fraction = clampf(fraction,0.0,1.0)
+	var next := clampf(fraction,0.0,1.0)
+	if next == _gate_fraction:
+		return
+	_gate_fraction = next
 	_gate_left.position.x = -GATE_TRAVEL * _gate_fraction
 	_gate_right.position.x = GATE_TRAVEL * _gate_fraction
 
-func _set_gate_open(value: bool, animate: bool = false) -> void:
-	var target := 1.0 if value else 0.0
-	var changed := _gate_open != value
-	if not changed and animate:
+func _authorize_gate(value: bool) -> void:
+	if _gate_open == value:
 		return
+	_gate_open = value
+	var status := BADGE_GRANTED if value else BADGE_LOCKED
+	_badge_reader_material.albedo_color = status
+	_badge_reader_material.emission = status
+	# Preserve the authoritative collision contract.
+	get_node("SecurityGateCollision").get_child(0).set_deferred("disabled",value)
+
+func _cancel_gate_tween() -> void:
 	if is_instance_valid(_gate_tween):
 		_gate_tween.kill()
 		_gate_tween = null
-	if changed:
-		_gate_open = value
-		var status := BADGE_GRANTED if value else BADGE_LOCKED
-		_badge_reader_material.albedo_color = status
-		_badge_reader_material.emission = status
-		# Preserve the authoritative collision contract. The cinematic actor
-		# is still outside the doorway during opening and clear at closing.
-		get_node("SecurityGateCollision").get_child(0).set_deferred("disabled",value)
+
+func _set_gate_open(value: bool, animate: bool = false) -> void:
+	var target := 1.0 if value else 0.0
+	if _gate_open == value and animate:
+		return
+	_cancel_gate_tween()
+	_authorize_gate(value)
 	if animate and not is_equal_approx(_gate_fraction,target):
 		_gate_tween = create_tween()
 		_gate_tween.tween_method(_apply_gate_fraction,_gate_fraction,target,GATE_TRAVEL_SECONDS * absf(target-_gate_fraction)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -1201,6 +1209,7 @@ func _update_arrival_skip(gamepad: bool) -> void:
 
 func start_arrival(player: Node3D,camera: Camera3D,gamepad: bool = false) -> void:
 	_clear_arrival_handoff()
+	_set_gate_open(false)
 	_arrival=Arrival.new()
 	_desk_beat_played=false
 	_arrival_fov=camera.fov
@@ -1245,7 +1254,8 @@ func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = f
 		if bool(shot["desk"]) and motion.length_squared()<.01 and not _desk_beat_played:
 			_desk_beat_played=true
 			player.call("play_visual_action",&"interact")
-	_set_gate_open(bool(shot["gate_open"]),true)
+	_authorize_gate(bool(shot["gate_open"]))
+	_apply_gate_fraction(float(shot["gate_fraction"]))
 	_update_arrival_security(surveillance,player.global_position)
 	camera.global_position=to_global(shot["camera"])
 	camera.look_at(to_global(shot["look"]),Vector3.UP)
