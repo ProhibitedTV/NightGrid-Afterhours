@@ -22,12 +22,18 @@ var _office_mode := false
 var _office_actor := Vector2.ZERO
 var _office_target := Vector2.ZERO
 var _office_heading := Vector2.UP
+var _office_gate_open := false
+var _office_staff_exit_open := false
+var _office_target_reachable := false
 
-func set_office_state(actor: Vector2,target: Vector2,floor: int=0) -> void:
+func set_office_state(actor: Vector2,target: Vector2,floor: int=0,gate_open: bool=false,staff_exit_open: bool=false,target_reachable: bool=false) -> void:
 	_office_floor=floor
 	_office_mode=true
 	_office_actor=actor
 	_office_target=target
+	_office_gate_open=gate_open
+	_office_staff_exit_open=staff_exit_open
+	_office_target_reachable=target_reachable
 
 func set_office_heading(heading:Vector2) -> void:
 	_office_heading=normalized_heading(heading)
@@ -226,8 +232,7 @@ func _draw_office() -> void:
 		else:
 			for desk in Workfloor.desk_positions():
 				_segment(desk-Vector2(.85,0),desk+Vector2(.85,0),Color("52616e"),3.5)
-		_target(_office_target,Color("ffba56"),true)
-		_draw_heading(_office_heading)
+		_draw_office_goal()
 		return
 	for edge in [
 		[Vector2(-8.5,-10),Vector2(-1.3,-10)],
@@ -236,9 +241,11 @@ func _draw_office() -> void:
 		[Vector2(-8.5,5.5),Vector2(-8.5,10)],
 		[Vector2(8.5,-10),Vector2(8.5,10)],
 		[Vector2(-8.5,10),Vector2(8.5,10)],
-		[Vector2(-8.5,-7.65),Vector2(8.5,-7.65)],
 		[Vector2(0,Arrival.PARTITION_NEAR_Z),Vector2(0,Arrival.PARTITION_FAR_Z)]
 	]:
+		_segment(edge[0],edge[1],wall,2.6)
+	# Security flanks are permanent; only the 2.6 m physical gate opens.
+	for edge in ground_access_edges(_office_gate_open,_office_staff_exit_open):
 		_segment(edge[0],edge[1],wall,2.6)
 	for edge in GroundLayout.BREAKROOM_EDGES:
 		_segment(edge[0],edge[1],wall,2.6)
@@ -247,5 +254,27 @@ func _draw_office() -> void:
 		_segment(edge[0]+offset,edge[1]+offset,wall,2.6)
 	for desk in [Vector2(-5,2.55),Vector2(4.5,1.7),Vector2(-5,-5.4),Vector2(5,-5.4),Vector2(5,6.5),Vector2(-4.2,8.12)]:
 		_segment(desk-Vector2(1.1,0),desk+Vector2(1.1,0),Color("52616e"),5.0)
-	_target(_office_target,Color("ffba56"),true)
-	_draw_heading(_office_heading)
+	_draw_office_goal()
+
+static func ground_access_edges(gate_open: bool, staff_exit_open: bool) -> Array:
+	var edges := [
+		[Vector2(-8.5,-7.65),Vector2(-1.3,-7.65)],
+		[Vector2(1.3,-7.65),Vector2(8.5,-7.65)]
+	]
+	if not gate_open:
+		edges.append([Vector2(-1.3,-7.65),Vector2(1.3,-7.65)])
+	if not staff_exit_open:
+		edges.append([Vector2(-8.5,3.5),Vector2(-8.5,5.5)])
+	return edges
+
+func _draw_office_goal() -> void:
+	var tint := Color("ffba56")
+	# A destination directly underneath the heading used to disappear.
+	# Preserve the heading and draw an outer objective ring only when the
+	# actual interaction is reachable on the current floor.
+	if _office_target_reachable:
+		_draw_heading(_office_heading)
+		draw_arc(_center,15.0,0.0,TAU,32,tint,2.0,true)
+	else:
+		_target(_office_target,tint,true)
+		_draw_heading(_office_heading)
