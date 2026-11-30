@@ -156,6 +156,20 @@ jobs:
           timeout 45s godot --headless --path . --script res://tests/synaxis_boardroom_smoke.gd 2>&1 | tee /tmp/nightgrid-boardroom.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-boardroom.log; then exit 1; fi
           grep -q "SYNAXIS_BOARDROOM PASS:" /tmp/nightgrid-boardroom.log
+      - name: Survey actual seated typing contact datums
+        run: |
+          set -o pipefail
+          NIGHTGRID_TYPING_DATUMS_OUT="$RUNNER_TEMP/synaxis-typing-datums.json" timeout 120s godot --headless --path . --script res://tools/qa/survey_synaxis_typing_datums.gd 2>&1 | tee "$RUNNER_TEMP/synaxis-typing-datums.log"
+          grep -q 'SYNAXIS_TYPING_DATUMS PASS' "$RUNNER_TEMP/synaxis-typing-datums.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/synaxis-typing-datums.log"; then exit 1; fi
+      - name: Retain measured typing contact evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-typing-datums
+          path: |
+            ${{ runner.temp }}/synaxis-typing-datums.json
+            ${{ runner.temp }}/synaxis-typing-datums.log
+          if-no-files-found: error
       - name: Verify Daddy Stanky recurring underground contact
         timeout-minutes: 2
         run: |

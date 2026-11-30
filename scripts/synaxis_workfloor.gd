@@ -117,6 +117,7 @@ func _ready() -> void:
 		add_child(_robotics)
 	if level==2:
 		_rage=Rage.new()
+		_rage.desk_surface_drop=STATION_DROP
 		_rage.configure_staff({"id":"cal","name":"Cal Mercer","role":"Product systems analyst","activity":"TYPE","seated":true,"palette":0,"outfit":"office","hair":"parted","glasses":true,"coat":"61727c","width":1.02,"height":.90,"phase":.3})
 		_rage.position=Rage.SEAT
 		_rage.rotation.y=PI

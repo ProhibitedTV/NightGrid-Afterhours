@@ -1,0 +1,5 @@
+# Seated typing contact evidence
+
+Actual HQ cast audit 93435e1 established 14 seated TYPE identities. Twelve ordinary workers use the standard workstation. Cal Mercer has separate dynamic keyboard/monitor props and bespoke impact choreography; Dana Mercer uses the executive People suite and an exact private model pin. The new headless survey records actual authored keyboard surface transforms, actor-local contact targets, and the real dynamic Cal prop height. Dana's existing executive desk has no explicit keyboard in the current builder; report the missing contact surface rather than invent a typing clip or modify baked geometry.
+
+The Cal desk prop root now follows the owning floor's STATION_DROP (.0875 m), bringing the keyboard case bottom back to .761 m above floor instead of .8485 m. His held keyboard and body animation are untouched; impact state and reset remain existing code. No new lightmap receivers or chair transforms. Native collision and hand/mesh contact must still be reviewed for any imported typing motion, especially Cal's specialized sequence. No new generation or private pin changes; frozen campaign unchanged.

@@ -19,6 +19,8 @@ var _desk_keyboard:Node3D
 var _arm:Node3D
 var _left_arm:Node3D
 var _desk_props:Node3D
+# Supplied by the owning floor; actor and held-prop choreography stay intact.
+var desk_surface_drop:=0.0
 var _original_sleeves:Array[Node3D]=[]
 
 func _ready() -> void:
@@ -58,7 +60,7 @@ func _ready() -> void:
 	_desk_props.name="IncidentDeskProps"
 	add_child(_desk_props)
 	_desk_props.top_level=true
-	_desk_props.global_position=get_parent().to_global(DESK)
+	_desk_props.global_position=get_parent().to_global(DESK-Vector3.UP*desk_surface_drop)
 	_impact_audio=GeneratedAudio.emitter(_desk_props,"keyboard_monitor_hit",Vector3(0,1.1,0),-10.0,10.0)
 	_monitor=_pivot(_desk_props,"ImpactMonitor",Vector3(-.22,1.12,-.19))
 	_box(_monitor,"MonitorCase",Vector3.ZERO,Vector3(.56,.34,.05),Color("252e36"),"FABRIC")
