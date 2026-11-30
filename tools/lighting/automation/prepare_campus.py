@@ -16,6 +16,7 @@ from prepare_breakroom_fitout import stage_fitout
 sys.path.insert(0, str(ROOT / "tools/asset_refinement"))
 from synaxis_retained_campus import PODIUM, annex_boxes, east_wall_boxes
 from prepare_campus_finish import stage_finish
+from prepare_campus_furnishings import stage_furnishings
 
 SHELL = "assets/models/nightgrid/synaxis_architecture/ground_envelope.glb"
 SCENE = "scenes/synaxis/ground_envelope.tscn"
@@ -42,6 +43,7 @@ EXPERIMENTS = {
     "breakroom-fitout": OFFSET_FIXTURES[:-1],
     "architectural-fitout": OFFSET_FIXTURES[:-1],
     "architectural-lit": OFFSET_FIXTURES[:-1] + [(23.75,3.294,-2.6),(22.5,3.294,16.0)],
+    "architectural-furnished": OFFSET_FIXTURES[:-1] + [(23.75,3.294,-2.6),(22.5,3.294,16.0)],
 }
 PROBES = {
     "Conference": (13.75,1.48,-2.6),
@@ -148,7 +150,7 @@ material_override = SubResource("Plaster")
     return source
 
 
-def stage(out, candidate, experiment="baseline"):
+def stage(out, candidate, experiment="baseline", godot=None):
     if experiment not in EXPERIMENTS:
         raise ValueError("Unknown campus experiment")
     model, manifest = validated_candidate(candidate)
@@ -195,13 +197,16 @@ def stage(out, candidate, experiment="baseline"):
     inputs=json.loads(inputs_path.read_text(encoding="utf-8"))
     fitout = {}
     finish = []
-    if experiment in ("breakroom-fitout","architectural-fitout","architectural-lit"):
+    furniture = {}
+    if experiment in ("breakroom-fitout","architectural-fitout","architectural-lit","architectural-furnished"):
         source, fitout = stage_fitout(ROOT, out, source, inputs["dependencies"])
     if experiment.startswith("architectural-"):
         source, finish = stage_finish(out, source, inputs["dependencies"])
+    if experiment == "architectural-furnished":
+        source, furniture = stage_furnishings(ROOT, out, source, inputs["dependencies"], godot)
     source_path.write_text(source, encoding="utf-8")
-    inputs.update(profile="synaxis-campus", receivers=9+5*(len(poses)+1)+len(fitout)+len(finish), probes=14,
-                  fitout_inventory=fitout, finish_inventory=finish,
+    inputs.update(profile="synaxis-campus", receivers=9+5*(len(poses)+1)+len(fitout)+len(finish)+len(furniture), probes=14,
+                  fitout_inventory=fitout, finish_inventory=finish, furniture_inventory=furniture,
                   experiment=experiment, campus_fixture_count=len(poses),
                   experiment_settings={"additional_fixture_centers_m": extra_poses},
                   campus_shell_sha256=digest(model),
@@ -222,5 +227,6 @@ if __name__=="__main__":
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--campus",type=Path,required=True)
     parser.add_argument("--experiment",choices=EXPERIMENTS,default="baseline")
+    parser.add_argument("--godot",type=Path,help="Required only for architectural-furnished")
     args=parser.parse_args()
-    stage(args.out.resolve(),args.campus,args.experiment)
+    stage(args.out.resolve(),args.campus,args.experiment,args.godot)

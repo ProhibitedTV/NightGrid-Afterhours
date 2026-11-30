@@ -55,9 +55,10 @@ func _verify() -> void:
 	var count := int(inputs.get("campus_fixture_count", 15))
 	var fitout: Dictionary = inputs.get("fitout_inventory", {})
 	var finish: Array = inputs.get("finish_inventory", [])
+	var furniture: Dictionary=inputs.get("furniture_inventory",{})
 	var experiment: String = inputs.get("experiment","baseline")
 	var is_architectural := experiment.begins_with("architectural-")
-	if count not in [15, 19, 20, 21] or (count in [19,21]) != (not fitout.is_empty()) or is_architectural != (not finish.is_empty()) or int(inputs["receivers"]) != 9 + 5 * (count + 1) + fitout.size() + finish.size():
+	if count not in [15, 19, 20, 21] or (count in [19,21]) != (not fitout.is_empty()) or is_architectural != (not finish.is_empty()) or (experiment=="architectural-furnished") != (not furniture.is_empty()) or int(inputs["receivers"]) != 9 + 5 * (count + 1) + fitout.size() + finish.size() + furniture.size():
 		_fail("Unexpected fixture count")
 		return
 	for i in range(count):
@@ -101,6 +102,16 @@ func _verify() -> void:
 			var size: Array=row["size"]
 			if not view.position.is_equal_approx(Vector3(at[0],at[1],at[2])) or not view.mesh.size.is_equal_approx(Vector3(size[0],size[1],size[2])) or not view.mesh.add_uv2:
 				_fail("Finish datum or UV2 mismatch "+str(row["name"]))
+				return
+	if not furniture.is_empty():
+		var group:=room.get_node_or_null("CampusFurnitureFitout")
+		if group==null or group.get_child_count()!=furniture.size():
+			_fail("Missing actual furniture receiver hierarchy")
+			return
+		for id: String in furniture:
+			var view:=group.get_node_or_null(id) as MeshInstance3D
+			if view==null or view.mesh==null or view.mesh.get_surface_count()!=1 or not view.get_active_material(0) is BaseMaterial3D or view.get_active_material(0).transparency!=BaseMaterial3D.TRANSPARENCY_DISABLED:
+				_fail("Invalid furniture receiver "+id)
 				return
 	var data := gi.light_data
 	if baked:
