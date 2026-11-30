@@ -367,6 +367,13 @@ jobs:
           timeout 75s godot --headless --path . --script res://tests/paper_city_smoke.gd 2>&1 | tee /tmp/nightgrid-paper-city.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-paper-city.log; then exit 1; fi
           grep -q "PAPER_CITY PASS" /tmp/nightgrid-paper-city.log
+      - name: Verify reusable staff stair geometry and full-size capsule traversal
+        run: |
+          set -o pipefail
+          timeout 45s godot --headless --path . --script res://tests/synaxis_staff_stair_smoke.gd 2>&1 | tee /tmp/nightgrid-stair.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-stair.log; then exit 1; fi
+          grep -q "STAIR_WALK PASS" /tmp/nightgrid-stair.log
+          grep -q "STAFF_STAIR PASS" /tmp/nightgrid-stair.log
       - name: Validate main menus, saved settings and controller action contexts
         timeout-minutes: 2
         run: |
