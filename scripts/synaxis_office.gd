@@ -1373,7 +1373,7 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.
 	var goal: Vector3=POINTS[stage]
 	var local_heading:=global_basis.inverse()*heading
 	_radar.call("set_office_heading",Vector2(local_heading.x,local_heading.z))
-	_radar.call("set_office_state",Vector2(local.x,local.z),Vector2(goal.x,goal.z) if _active_floor==objective_floor(stage) else lift_goal_pad(_active_floor,objective_floor(stage)),_active_floor)
+	_radar.call("set_office_state",Vector2(local.x,local.z),Vector2(goal.x,goal.z) if _active_floor==objective_floor(stage) else lift_goal_pad(_active_floor,objective_floor(stage)),_active_floor,_gate_open,_staff_exit_open,reachable(stage,at))
 	if _active_floor==Basement.FLOOR:
 		_hint.text="SYNAXIS / "+Basement.TITLE+"\n"+TITLES[stage]
 		if objective_floor(stage)!=Basement.FLOOR:
