@@ -49,7 +49,7 @@ func _run() -> void:
 	if office==null or not office.call("arrival_active") or world.call("save_availability")["allowed"]:
 		_fail("Missing real opening or review save isolation")
 		return
-	if actor==null or camera==null or root.get_texture().get_size()!=SIZE:
+	if actor==null or camera==null or root.get_texture().get_size()!=Vector2(SIZE):
 		_fail("Require actual player, camera and 1920x1080 framebuffer")
 		return
 	world.set_process(false)
