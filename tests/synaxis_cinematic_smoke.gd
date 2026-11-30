@@ -54,12 +54,31 @@ func _test() -> void:
 		if not pivot.visible or not is_equal_approx((body.mesh as BoxMesh).size.x,1.29) or not is_equal_approx(absf(body.position.x),.65):
 			_fail("Gate leaf body must preserve split doorway width")
 			return
+	var readers := office.find_children("BadgeReader*", "MeshInstance3D", false, false)
+	var indicators: Array[MeshInstance3D] = []
+	for part in readers:
+		var view := part as MeshInstance3D
+		if view.material_override == office.get("_badge_reader_material"):
+			indicators.append(view)
+			var dimensions := (view.mesh as BoxMesh).size
+			if dimensions.z > .015 or dimensions.y > .005 or view.position.y < 1.19:
+				_fail("Badge status must be a small physical window on terminal face")
+				return
+	if indicators.size() != 2:
+		_fail("Exactly two reader indicator windows must share access state")
+		return
 	office.call("_set_gate_open",true,true)
+	if (indicators[0].material_override as StandardMaterial3D).emission != Office.BADGE_GRANTED:
+		_fail("Reader status must reflect authorization")
+		return
 	await create_timer(Office.GATE_TRAVEL_SECONDS + .12).timeout
 	if not is_equal_approx(left.position.x,-Office.GATE_TRAVEL) or not is_equal_approx(right.position.x,Office.GATE_TRAVEL) or not gate_collider.disabled:
 		_fail("Gate must retract into both pockets and release collision")
 		return
 	office.call("_set_gate_open",false,true)
+	if (indicators[0].material_override as StandardMaterial3D).emission != Office.BADGE_LOCKED:
+		_fail("Reader status must return to locked")
+		return
 	# Simulate an interrupted arrival/skip while closing.
 	office.call("_set_gate_open",false)
 	await physics_frame
