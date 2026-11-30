@@ -10,3 +10,14 @@ $out = "Z:\NightGrid-Afterhours\Models\SynaxisRetainedCampus-$(git rev-parse --s
 & $blender -b -t 2 --python-exit-code 1 --python tools/asset_refinement/gen2_synaxis_ground.py -- --campus-candidate-out $out
 ```
 Use a new output directory. This emits the candidate GLB and hash-pinned geometry manifest. No new clone, neural generation or production bake overwrite. Review real GLB, confirm wall/portal alignment and measured pedestrian setbacks, transfer accepted room furnishings, then create a matched lightmap candidate and actual route/collision regression before runtime activation. Preserve Chapter One's original tower, mission anchors, imported cast, dialogue and parking. The existing chapter stays intact.
+
+## Streamed-site review gate
+
+The standalone reviewer takes an external, hash-matched generated GLB/manifest. It uses actual `CityDetails` streaming and substitutes the east wall mesh/collider only in the isolated review city, retains the original core floor/ceiling, mission furniture, forecourt and parking, and suppresses the conflicting east G1 lot and generic service alley/dumpster. It also removes the mismatched indirect atlas. The neighboring generic Vector Systems storefront is **displaced in review only**, not relocated or removed from gameplay. Normal game generation never configures this review. No saved-game entry point or production bake change.
+
+From the current checkout in Windows CMD, after generating the scratch candidate:
+```cmd
+set "NIGHTGRID_CAMPUS_REVIEW_DIR=Z:\NightGrid-Afterhours\Models\SynaxisRetainedCampus-REPLACE_WITH_EXACT_FOLDER"
+"%GODOT%" --headless --path . --script res://tools/qa/review_synaxis_streamed_campus.gd
+```
+The CI candidate artifact contains the same manifest and GLB. The standalone witness checks the actual streamed HQ's old wall and neighbor removal, parking and forecourt ownership, capsule clearance and reload behavior. It does not test full gameplay, external sidewalk collision, native lighting, flora, mission relocation or finished art. Those remain activation gates.
