@@ -53,7 +53,8 @@ func _verify() -> void:
 			_fail("Missing shell material override "+name)
 			return
 	var count := int(inputs.get("campus_fixture_count", 15))
-	if count not in [15, 20] or int(inputs["receivers"]) != 9 + 5 * (count + 1):
+	var fitout: Dictionary = inputs.get("fitout_inventory", {})
+	if count not in [15, 19, 20] or (count == 19) != (not fitout.is_empty()) or int(inputs["receivers"]) != 9 + 5 * (count + 1) + fitout.size():
 		_fail("Unexpected fixture count")
 		return
 	for i in range(count):
@@ -62,6 +63,27 @@ func _verify() -> void:
 		if diffuser==null or not diffuser.material_override is StandardMaterial3D or not diffuser.material_override.emission_enabled:
 			_fail("Missing authored emissive fixture "+str(i))
 			return
+	if not fitout.is_empty():
+		var art := room.get_node_or_null("BreakroomFitout") as Node3D
+		if art == null or not art.position.is_equal_approx(Vector3(20.015,0,27.45)) or not art.basis.is_equal_approx(Basis(Vector3.UP, PI)) or art.find_children("*","MeshInstance3D",true,false).size()!=fitout.size():
+			_fail("Missing rigid relocated fitout")
+			return
+		for label: String in fitout:
+			var mesh := art.get_node_or_null(label) as MeshInstance3D
+			if mesh == null:
+				_fail("Missing authored room mesh "+label)
+				return
+			for slot: String in fitout[label]:
+				var index := int(slot)
+				if index >= mesh.mesh.get_surface_count():
+					_fail("Missing authored material slot")
+					return
+				var original := mesh.mesh.surface_get_material(index)
+				var material := mesh.get_surface_override_material(index) as StandardMaterial3D
+				var expected: String = fitout[label][slot]
+				if original == null or original.resource_name != expected or material == null or material.resource_name != expected or (expected == "Diffuser" and not material.emission_enabled):
+					_fail("Incorrect room material "+label+"/"+slot)
+					return
 	var data := gi.light_data
 	if baked:
 		if data==null or data.get_user_count()!=meshes.size() or data.lightmap_textures.is_empty() or not data.is_using_spherical_harmonics():
