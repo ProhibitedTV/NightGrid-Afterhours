@@ -111,8 +111,13 @@ func _run()->void:
 		return
 	additional["imani"]=robotics.get("_engineer")
 	additional["arthur"]=eggs.get("_owner")
-	if additional.size()!=9:
-		_fail("Expected seven executives and two department specialists")
+	var parking:=office.get_node_or_null("FounderParking")
+	if parking==null:
+		_fail("Missing permanent parking owner")
+		return
+	additional["marcus_vale"]=parking.get("_guard")
+	if additional.size()!=10:
+		_fail("Expected seven executives, two department specialists and parking guard")
 		return
 	for id in additional:
 		var actor:=additional[id] as Node3D
@@ -130,8 +135,10 @@ func _run()->void:
 			needs.append_array(["tablet grip","robotics lab interaction"])
 		if id=="arthur":
 			needs.append("stapler dialogue and desk ownership")
-		rows.append({"id":id,"name":state["name"],"floor":1 if id=="imani" else (4 if id=="arthur" else Executive.FLOOR),
-			"seated":seated,"activity":state["activity"],"visual":"procedural-specialist" if id in ["imani","arthur"] else "procedural-executive","candidate":"","needs":needs})
+		if id=="marcus_vale":
+			needs.append_array(["security wardrobe","parking dialogue","proximity activation"])
+		rows.append({"id":id,"name":state["name"],"floor":0 if id=="marcus_vale" else (1 if id=="imani" else (4 if id=="arthur" else Executive.FLOOR)),
+			"seated":seated,"activity":state["activity"],"visual":"procedural-specialist" if id in ["imani","arthur","marcus_vale"] else "procedural-executive","candidate":"","needs":needs})
 	# Verify no actual Staff subclass is silently omitted.
 	var actual_count:=0
 	for node in office.find_children("*","Node3D",true,false):
@@ -141,8 +148,8 @@ func _run()->void:
 			if live.get(identity["id"])!=node:
 				_fail("Unaccounted live staff "+str(identity["id"]))
 				return
-	if actual_count!=50 or live.size()!=50:
-		_fail("Expected 50 live Staff instances")
+	if actual_count!=51 or live.size()!=51:
+		_fail("Expected 51 live Staff instances")
 		return
 	var assistant:=office.get("_assistant") as Node3D
 	if assistant==null or not assistant.has_method("set_phone_call"):
@@ -175,8 +182,8 @@ func _run()->void:
 			_fail("Duplicate identity")
 			return
 		ids[row["id"]]=true
-	if rows.size()!=51:
-		_fail("Expected 50 Staff instances and Lin")
+	if rows.size()!=52:
+		_fail("Expected 51 Staff instances and Lin")
 		return
 	var out:=OS.get_environment("NIGHTGRID_CAST_AUDIT_OUT")
 	if not out.is_absolute_path() or out.simplify_path().begins_with(ProjectSettings.globalize_path("res://").simplify_path()) or FileAccess.file_exists(out):
