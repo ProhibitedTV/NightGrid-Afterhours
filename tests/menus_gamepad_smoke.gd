@@ -1245,20 +1245,15 @@ func _verify() -> void:
 		_fail("Guard dialogue is optional and cannot advance the opening or change cash")
 		return
 	var staff: Dictionary=office.get("_staff")
-	var badge_textures: Array[Texture2D] = []
-	for id in ["mika","eli","reception","security"]:
-		var print_face := (staff[id] as Node3D).get_node_or_null("BreathingTorso/SynaxisEmployeeBadge/RoleBadgePrint") as MeshInstance3D
-		if print_face == null or not print_face.mesh is QuadMesh or print_face.material_override.albedo_texture == null or badge_textures.has(print_face.material_override.albedo_texture):
-			_fail("Role-specific employee badges must use distinct depth-tested printed surfaces")
-			return
-		badge_textures.append(print_face.material_override.albedo_texture)
 	if staff.size()!=8 or not staff.has("reception"):
 		_fail("HQ has eight authored staff plus the executive assistant")
 		return
 	for staff_id in staff:
 		var employee: Node3D=staff[staff_id]
-		if employee.get_node_or_null("BreathingTorso/SynaxisEmployeeBadge")==null or str(employee.get("display_name")).is_empty():
-			_fail("Each employee has physical department attire and an identity")
+		var imported := bool(employee.call("imported_staff_ready"))
+		var fallback_badge := employee.get_node_or_null("BreathingTorso/SynaxisEmployeeBadge")
+		if (not imported and fallback_badge == null) or (imported and fallback_badge != null) or str(employee.get("display_name")).is_empty():
+			_fail("Each employee has an identity and exactly one intended visual path")
 			return
 	var founder: Node3D=staff["jetson_wang"]
 	var jacket: MeshInstance3D=founder.get_node_or_null("BreathingTorso/JacketSilhouette")
