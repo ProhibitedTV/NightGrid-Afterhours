@@ -988,6 +988,21 @@ func _verify() -> void:
 		if screen_count<27:
 			_fail("Upper office monitor bank incomplete")
 			return
+	var workfloor_script = preload("res://scripts/synaxis_workfloor.gd")
+	for deck in office.get("_workfloors"):
+		var row_count := 0
+		for child in deck.get_children():
+			if child is StaticBody3D and child.get_child_count()==1 and child.get_child(0) is CollisionShape3D:
+				var hit := child.get_child(0) as CollisionShape3D
+				var shape := hit.shape as BoxShape3D
+				if shape!=null and is_equal_approx(shape.size.x,13.65) and is_equal_approx(shape.size.z,.78):
+					if not is_equal_approx(shape.size.y,workfloor_script.STATION_HEIGHT) or not is_equal_approx(child.position.y,workfloor_script.STATION_HEIGHT*.5):
+						_fail("Upper-floor desk row collision must match seated worktop height")
+						return
+					row_count+=1
+		if row_count!=4:
+			_fail("Expected four human-scale desk rows per employee floor")
+			return
 	var office_decks: Array=office.call("workfloor_stats")
 	var desk_total:=0
 	if office_decks.size()!=4:
