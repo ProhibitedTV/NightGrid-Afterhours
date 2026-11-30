@@ -42,6 +42,11 @@ class CampusBakeInputs(unittest.TestCase):
         self.assertEqual(retry.count('type="LightmapProbe"'),14)
         self.assertEqual(retry.count('instance=ExtResource("2")'),21)
 
+    def test_fitout_uses_actual_room_instead_of_east_trial_fixture(self):
+        from prepare_campus import EXPERIMENTS
+        self.assertEqual(EXPERIMENTS["breakroom-fitout"],OFFSET_FIXTURES[:-1])
+        self.assertEqual(len(EXPERIMENTS["breakroom-fitout"]),4)
+
     def test_reject_changed_runtime_layout(self):
         with self.assertRaises(ValueError):
             fixture_datums("const CENTERS = []\nconst ROTATED = []")

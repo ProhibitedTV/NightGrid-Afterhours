@@ -12,6 +12,7 @@ import shutil
 import sys
 
 from prepare_pilot import ROOT, prepare
+from prepare_breakroom_fitout import stage_fitout
 sys.path.insert(0, str(ROOT / "tools/asset_refinement"))
 from synaxis_retained_campus import PODIUM, annex_boxes, east_wall_boxes
 
@@ -37,6 +38,7 @@ EXPERIMENTS = {
     "baseline": [],
     "targeted-fixtures": TARGETED_FIXTURES,
     "offset-fixtures": OFFSET_FIXTURES,
+    "breakroom-fitout": OFFSET_FIXTURES[:-1],
 }
 PROBES = {
     "Conference": (13.75,1.48,-2.6),
@@ -188,13 +190,18 @@ def stage(out, candidate, experiment="baseline"):
     shutil.copy2(ROOT/capture,out/capture)
     inputs_path=out/"inputs.json"
     inputs=json.loads(inputs_path.read_text(encoding="utf-8"))
-    inputs.update(profile="synaxis-campus", receivers=9+5*(len(poses)+1), probes=14,
+    fitout = {}
+    if experiment == "breakroom-fitout":
+        source, fitout = stage_fitout(ROOT, out, source, inputs["dependencies"])
+        source_path.write_text(source, encoding="utf-8")
+    inputs.update(profile="synaxis-campus", receivers=9+5*(len(poses)+1)+len(fitout), probes=14,
+                  fitout_inventory=fitout,
                   experiment=experiment, campus_fixture_count=len(poses),
                   experiment_settings={"additional_fixture_centers_m": extra_poses},
                   campus_shell_sha256=digest(model),
                   fixture_layout_sha256=digest(layout),
                   unbaked_scene_sha256=digest(source_path),
-                  scope="fixed shell and recessed fixtures only; native acceptance pending")
+                  scope="shell and authored breakroom fitout; native acceptance pending" if fitout else "fixed shell and recessed fixtures only; native acceptance pending")
     inputs["dependencies"][validator]=digest(out/validator)
     inputs["dependencies"][capture]=digest(out/capture)
     inputs["dependencies"][CANDIDATE+".import"]=digest(out/(CANDIDATE+".import"))
