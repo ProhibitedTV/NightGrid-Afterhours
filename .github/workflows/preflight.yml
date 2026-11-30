@@ -374,6 +374,17 @@ jobs:
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-stair.log; then exit 1; fi
           grep -q "STAIR_WALK PASS" /tmp/nightgrid-stair.log
           grep -q "STAFF_STAIR PASS" /tmp/nightgrid-stair.log
+      - name: Export actual ground floor furnishings with UV2
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          out="$RUNNER_TEMP/campus-furniture"
+          mkdir "$out"
+          godot --headless --path . --script res://tools/lighting/export_synaxis_campus_furnishings.gd -- "$out" 2>&1 | tee "$out/export.log"
+          grep -q 'CAMPUS_FURNISHINGS PASS' "$out/export.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$out/export.log"; then exit 1; fi
+          test -s "$out/campus_furnishings.tscn"
+          test -s "$out/furnishings_inventory.json"
       - name: Stage and independently reload actual department static bake receivers
         timeout-minutes: 10
         run: |
