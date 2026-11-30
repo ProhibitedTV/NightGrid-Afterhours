@@ -22,7 +22,54 @@ func _has_pad_axis(action: String, index: JoyAxis, value: float) -> bool:
 			return true
 	return false
 
+# Inspect authored transforms before flushing; the dummy renderer cannot
+# reliably return MultiMesh transforms. This checks every actual facade bay.
+func _verify_curtain_wall() -> bool:
+	var kit = preload("res://scripts/synaxis_office_finish.gd").new()
+	var floor_height: float = kit.Workfloor.FLOOR_HEIGHT
+	var crown: int = kit.Executive.FLOOR
+	kit.call("_facade")
+	var groups: Dictionary = kit.get("_groups")
+	var bays: Array[int] = []
+	var spandrels: Array[int] = []
+	bays.resize(crown+1)
+	bays.fill(0)
+	spandrels.resize(crown+1)
+	spandrels.fill(0)
+	var ok := true
+	for key in groups:
+		for pose: Transform3D in groups[key]:
+			var size := pose.basis.get_scale()
+			if str(key).begins_with("tower_glass"):
+				var level := roundi((pose.origin.y-kit.CURTAIN_BAY_CENTER)/floor_height)
+				if level<1 or level>crown:
+					ok=false
+					continue
+				bays[level]+=1
+				var base := level*floor_height
+				ok=ok and is_equal_approx(pose.origin.y,base+kit.CURTAIN_BAY_CENTER)
+				ok=ok and pose.origin.y-size.y*.5>base and pose.origin.y+size.y*.5<base+3.35
+				ok=ok and not (level==crown and is_equal_approx(pose.origin.x,8.65))
+			elif key=="tower_steel_box":
+				var level := roundi((pose.origin.y+.15)/floor_height)
+				if level<1 or level>crown:
+					ok=false
+					continue
+				spandrels[level]+=1
+				ok=ok and is_equal_approx(pose.origin.y,level*floor_height-.15)
+				ok=ok and is_equal_approx(size.y,kit.CURTAIN_SPANDREL_HEIGHT)
+			elif key=="tower_trim_box" and is_equal_approx(pose.origin.x,8.69):
+				ok=ok and pose.origin.y+size.y*.5<=kit.Executive.BASE
+	for level in range(1,crown+1):
+		ok=ok and bays[level]==(22 if level==crown else 30)
+		ok=ok and spandrels[level]==(3 if level==crown else 4)
+	kit.free()
+	return ok
+
 func _verify() -> void:
+	if not _verify_curtain_wall():
+		_fail("Synaxis curtain wall must align with each structural floor and preserve real terrace glazing")
+		return
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	if packed == null:
 		_fail("Cannot load game scene")
@@ -762,15 +809,26 @@ func _verify() -> void:
 	if stone_mat.albedo_texture==null or not stone_mat.normal_enabled or stone_mat.normal_texture==null or not stone_mat.uv1_triplanar:
 		_fail("Ground floor must retain mapped stone finish at world scale")
 		return
+	var stone_source = preload("res://scripts/synaxis_architecture.gd")
+	if stone_mat.albedo_texture!=stone_source.STONE_MAPS[0] or stone_mat.normal_scale>.076 or stone_mat==stone_source.surface("Stone"):
+		_fail("Ground finish must reuse mapped architectural stone without mutating the shared material")
+		return
 	var downlights:=0
 	var shadows:=0
 	for child in office.get_children():
 		if child is SpotLight3D:
 			downlights+=1
+			if child.light_specular>.301 or child.spot_angle>58.01:
+				_fail("Ground-floor glare correction must keep directional highlights bounded")
+				return
 			if child.shadow_enabled:
 				shadows+=1
 	if downlights!=8 or shadows!=4:
 		_fail("Office light pools must preserve the bounded eight-fixture/four-shadow budget")
+		return
+	var lens := office.get_node("GroundEnvelope/Shell/Practicals") as MeshInstance3D
+	if (lens.material_override as StandardMaterial3D).emission_energy_multiplier>.851:
+		_fail("Native ceiling diffuser glare bound")
 		return
 	var canopy := office.get_node_or_null("EntranceCanopyCollision") as StaticBody3D
 	var entry_canopy := finish.get_node_or_null("EntryCanopy") as MultiMeshInstance3D
@@ -806,7 +864,7 @@ func _verify() -> void:
 			_fail("Office finish requires populated shared geometry")
 			return
 		if batch.name=="AuthoredTaskChairs":
-			if batch.multimesh.mesh.get_surface_count()!=4 or batch.multimesh.instance_count!=3 or batch.material_override!=null:
+			if batch.multimesh.mesh.get_surface_count()!=4 or batch.multimesh.instance_count!=5 or batch.material_override!=null:
 				_fail("Ground floor must use the original multi-material chair mesh")
 				return
 			for surface in range(batch.multimesh.mesh.get_surface_count()):
@@ -839,6 +897,15 @@ func _verify() -> void:
 		var logo:=board.get_node_or_null("BrandLockup") as MeshInstance3D
 		if logo==null or logo.material_override.albedo_texture==null:
 			_fail("Every physical poster uses the shared original Synaxis logo texture")
+			return
+		var board_root := board as Node3D
+		var print_view := board_root.get_node_or_null("Print") as MeshInstance3D
+		if print_view==null or not print_view.mesh is QuadMesh:
+			_fail("Physical print must remain a wall-mounted quad")
+			return
+		var face := (print_view.mesh as QuadMesh).size * Vector2(board_root.scale.x,board_root.scale.y)
+		if face.x>1.81 or face.y>.91 or board_root.position.y>1.781 or not is_equal_approx(board_root.scale.z,1.0):
+			_fail("Corporate artwork exceeds realistic print dimensions or changes mounting depth")
 			return
 	if not is_instance_valid(office.get_node_or_null("TowerBrandFront")) or not is_instance_valid(office.get_node_or_null("EntranceBrand")):
 		_fail("Permanent corporate facade uses the original brand")
@@ -973,10 +1040,34 @@ func _verify() -> void:
 			_fail("Ground workstations require textured desktop artwork")
 			return
 		monitor_count+=screen.multimesh.instance_count
-	if monitor_count!=6:
-		_fail("All six ground monitors must retain their screen positions")
+	if monitor_count!=8:
+		_fail("Six original monitors plus two analyst screens must be present")
 		return
 	var ground_chairs:=finish.get_node("AuthoredTaskChairs") as MultiMeshInstance3D
+	if ground_chairs.multimesh.instance_count!=5:
+		_fail("Ground office must retain three original imported chairs plus two analyst seats")
+		return
+	var analyst_layout = preload("res://scripts/synaxis_ground_layout.gd")
+	for i in analyst_layout.ANALYST_CENTERS.size():
+		var center: Vector3 = analyst_layout.ANALYST_CENTERS[i]
+		var desk_body := office.get_node_or_null("AnalystDesk%dCollision"%i) as StaticBody3D
+		var chair_body := office.get_node_or_null("AnalystChair%dCollision"%i) as StaticBody3D
+		if desk_body==null or chair_body==null:
+			_fail("Analyst furniture must have real collision")
+			return
+		var desk_shape := (desk_body.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		var chair_shape := (chair_body.get_child(0) as CollisionShape3D).shape as BoxShape3D
+		if desk_shape.size!=analyst_layout.ANALYST_DESK or not desk_body.position.is_equal_approx(center+Vector3.UP*.375) or not chair_body.position.is_equal_approx(center+analyst_layout.ANALYST_CHAIR_OFFSET+Vector3.UP*.47):
+			_fail("Analyst furniture dimensions and collision datums disagree")
+			return
+		# Main arrival lane ends at x=2.15 before the lateral desk approach.
+		if desk_body.position.x-desk_shape.size.x*.5<3.50 or chair_body.position.x-chair_shape.size.x*.5<3.50 or chair_body.position.z+chair_shape.size.z*.5>-.9:
+			_fail("Analyst furniture intrudes on the arrival or Desk 04 approach")
+			return
+	var divider := office.get_node_or_null("AnalystDividerCollision") as StaticBody3D
+	if divider==null or divider.position!=analyst_layout.ANALYST_DIVIDER_CENTER or (divider.get_child(0).shape as BoxShape3D).size!=analyst_layout.ANALYST_DIVIDER_SIZE:
+		_fail("Analyst acoustic partition lacks matching collision")
+		return
 	for deck in office.get("_workfloors"):
 		var chairs:=deck.get_node_or_null("AuthoredTaskChairs") as MultiMeshInstance3D
 		if chairs==null or chairs.multimesh.mesh!=ground_chairs.multimesh.mesh or chairs.multimesh.instance_count<28 or chairs.visible:
@@ -1395,6 +1486,23 @@ func _verify() -> void:
 	var washrooms=office.get_node_or_null("Restrooms")
 	if not is_instance_valid(washrooms) or washrooms.find_children("*","CollisionShape3D",true,false).size()<10:
 		_fail("Both washrooms must have physical walls and closed stalls")
+		return
+	var architecture = preload("res://scripts/synaxis_architecture.gd")
+	var tiles := 0
+	var plaster := 0
+	for child in washrooms.get_children():
+		if child is not MeshInstance3D:
+			continue
+		var view := child as MeshInstance3D
+		if view.material_override==architecture.surface("Tile"):
+			tiles+=1
+			if absf(view.position.x)>2.30 or view.position.z<6.30 or view.position.z>9.71 or not is_equal_approx(view.position.y,.825):
+				_fail("Washroom tile must stay on the interior face at wainscot height")
+				return
+		elif view.material_override==architecture.surface("Drywall"):
+			plaster+=1
+	if tiles!=9 or plaster!=8:
+		_fail("Eight structural partitions and nine interior-only tile faces required")
 		return
 	if not str(office.call("restroom_encounter",office.to_global(Vector3(0,1.15,5.0)))).is_empty():
 		_fail("Restroom encounters require crossing the entrance")

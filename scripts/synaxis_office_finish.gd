@@ -18,6 +18,11 @@ const ENTRY_CLEAR_HALF_WIDTH = 1.30
 const ChairAsset=preload("res://scripts/synaxis_chair_asset.gd")
 const Desktop=preload("res://scripts/synaxis_desktop_material.gd")
 const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
+const Workfloor = preload("res://scripts/synaxis_workfloor.gd")
+const Executive = preload("res://scripts/synaxis_executive_floor.gd")
+const CURTAIN_BAY_HEIGHT = 3.02
+const CURTAIN_BAY_CENTER = 1.675
+const CURTAIN_SPANDREL_HEIGHT = .36
 var _chair_poses:Array[Transform3D]=[]
 var _groups: Dictionary = {}
 var _materials: Dictionary = {}
@@ -153,28 +158,40 @@ func _architecture() -> void:
 		_part("interior","trim",Vector3(x,1.45,-7.49),Vector3(.08,2.90,.09))
 	_part("interior","trim",Vector3(0,2.85,-7.49),Vector3(2.78,.10,.09))
 
+# The building structure, facade and executive terrace share the same
+# vertical datum. All heights are metres above HQ ground-floor finish.
 func _facade() -> void:
-	# Exterior spandrels and individual glazed bays on all four elevations.
-	# Opaque reflective finish: no alpha sorting and no fake interior lights.
-	for level in range(12):
-		var y := 7.18+level*3.65
+	# One panel band per actual floor, with opaque reflective glazing
+	# backed by the shell. Spandrels conceal the structural slab edges.
+	# Level 13's east wall is a real glazed suite / terrace, not a decal.
+	for level in range(1,Executive.FLOOR+1):
+		var base := float(level)*Workfloor.FLOOR_HEIGHT
+		var y := base+CURTAIN_BAY_CENTER
 		for side in [-1.0,1.0]:
 			for bay in range(7):
 				var x := -7.2+bay*2.4
 				var key := "glass_lit" if (bay+level*3+int(side))%9==0 else ("glass_dark" if (bay+level)%4==0 else "glass")
-				_part("tower",key,Vector3(x,y,side*10.04),Vector3(2.28,3.02,.12))
+				_part("tower",key,Vector3(x,y,side*10.15),Vector3(2.28,CURTAIN_BAY_HEIGHT,.045))
+			_part("tower","steel",Vector3(0,base-.15,side*10.15),Vector3(17,CURTAIN_SPANDREL_HEIGHT,.065))
+			# On the terrace side stop above the last opaque story. The
+			# real crown window, mullions and balcony own the final level.
+			if side>0 and level==Executive.FLOOR:
+				continue
 			for bay in range(8):
-				if side>0 and level==11:
-					continue # Clear actual crown glazing and balcony sightline.
 				var z := -8.75+bay*2.5
 				var key := "glass_dark" if (bay+level)%5==0 else "glass"
-				_part("tower",key,Vector3(side*8.54,y,z),Vector3(.12,3.02,2.37))
-			_part("tower","steel",Vector3(side*8.62,y-1.79,0),Vector3(.15,.35,20.2))
+				_part("tower",key,Vector3(side*8.65,y,z),Vector3(.045,CURTAIN_BAY_HEIGHT,2.37))
+			_part("tower","steel",Vector3(side*8.65,base-.15,0),Vector3(.065,CURTAIN_SPANDREL_HEIGHT,20.2))
+	# Tall continuous mullions terminate at the roof or the terrace slab,
+	# not halfway through the last glazing band.
+	var bottom := Workfloor.FLOOR_HEIGHT-.33
+	var top := Executive.BASE+3.35
 	for side in [-1.0,1.0]:
 		for bay in range(8):
-			_part("tower","trim",Vector3(-8.4+bay*2.4,27.5,side*10.13),Vector3(.065,43.8,.12))
+			_part("tower","trim",Vector3(-8.4+bay*2.4,(bottom+top)*.5,side*10.19),Vector3(.065,top-bottom,.12))
+		var side_top := Executive.BASE-.30 if side>0 else top
 		for bay in range(9):
-			_part("tower","trim",Vector3(side*8.63,26.45,-10+bay*2.5),Vector3(.12,41.9,.065))
+			_part("tower","trim",Vector3(side*8.69,(bottom+side_top)*.5,-10+bay*2.5),Vector3(.12,side_top-bottom,.065))
 
 func _entrance() -> void:
 	# Ground-floor curtain-wall base: opaque reflective spandrel finish
@@ -291,6 +308,15 @@ func _workplaces() -> void:
 	_paperwork(Vector3(4.22,1.10,-5.26),.13)
 	_paperwork(Vector3(-4.1,1.10,-5.51),-.09)
 	_paperwork(Vector3(6.15,1.10,6.5),.05)
+	# Reuse existing desk/desktop batches and imported task-chair mesh.
+	for i in GroundLayout.ANALYST_CENTERS.size():
+		var at: Vector3 = GroundLayout.ANALYST_CENTERS[i]
+		_seated_desk(at,GroundLayout.ANALYST_DESK)
+		_monitor(at+Vector3(0,1.06,-.17),1.0,"blue" if i==0 else "signal")
+		_keyboard(at+Vector3(0,.77,.16))
+		_chair_poses.append(ChairAsset.pose(at+GroundLayout.ANALYST_CHAIR_OFFSET,-1.0,1.0))
+		_part_count+=1
+		_paperwork(at+Vector3(-.50,.762,.12),.08 if i==0 else -.07)
 	# Cable raceway along west wall, not across walking lanes.
 	_part("interior","steel",Vector3(-8.30,.32,1.0),Vector3(.09,.15,4.0))
 
@@ -299,9 +325,15 @@ func _lobby() -> void:
 	# Keep every surface inside the 240 mm wall depth when pocketed.
 	for side in [-1.0,1.0]:
 		var zone := "gateleft" if side < 0.0 else "gateright"
-		_part(zone,"steel",Vector3(side*.65,1.36,-7.717),Vector3(1.24,2.62,.025))
-		_part(zone,"black",Vector3(side*.65,1.65,-7.735),Vector3(.90,.72,.016))
-		_part(zone,"glass",Vector3(side*.65,1.65,-7.748),Vector3(.84,.66,.010))
+		# The actual moving pane is transparent; only these perimeter
+		# extrusions and kick plate are opaque. Both faces share a frame.
+		for dx in [-.606,.606]:
+			_part(zone,"steel",Vector3(side*.65+dx,1.40,-7.65),Vector3(.078,2.78,.10))
+		for y in [.055,2.745]:
+			_part(zone,"steel",Vector3(side*.65,y,-7.65),Vector3(1.29,.09,.10))
+		_part(zone,"steel",Vector3(side*.65,.23,-7.65),Vector3(1.134,.26,.095))
+		# A slim etched manifestation band is part of the glazing assembly.
+		_part(zone,"trim",Vector3(side*.65,1.23,-7.65),Vector3(1.134,.045,.041))
 		_part("interior","trim",Vector3(side*1.55,1.10,-8.1),Vector3(.26,.045,.28))
 		# The badge reader itself owns the access indicator; do not cover
 		# its dynamic face with a permanently red decorative overlay.

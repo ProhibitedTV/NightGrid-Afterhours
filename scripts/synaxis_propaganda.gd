@@ -11,6 +11,10 @@ const NAVY = Brand.NAVY
 const WHITE = Brand.WHITE
 const RED = Brand.RED
 const BLUE = Brand.BLUE
+# Native RTX 3060 storyboard: the previous signs dominate entire walls.
+const FEATURE_BOARDS = ["QuarterlyRecord","PublicCelebration","ExitCampaign"]
+const FEATURE_SCALE = .50
+const NOTICE_SCALE = .43
 
 func _ready() -> void:
 	# Local coordinates match the permanent Synaxis ground floor.
@@ -68,8 +72,11 @@ func _ready() -> void:
 func _board(id: String,at: Vector3,yaw: float,dimensions: Vector2,background: Color,accent: Color,ink: Color,eyebrow: String,headline: String,body: String) -> void:
 	var root := Node3D.new()
 	root.name=id
-	root.position=at
+	# Retain print hierarchy and mounting depth, reduce only face dimensions.
+	var face_scale := FEATURE_SCALE if id in FEATURE_BOARDS else NOTICE_SCALE
+	root.position=Vector3(at.x,minf(at.y,1.78),at.z)
 	root.rotation.y=yaw
+	root.scale=Vector3(face_scale,face_scale,1.0)
 	add_child(root)
 	Finishes.notice_frame(root,dimensions)
 	_quad(root,"Print",dimensions,Vector3(0,0,.027),background)

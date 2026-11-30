@@ -1,14 +1,14 @@
 extends Node3D
 ## Isolated architectural stair study for the 6 x 6 m staff core.
 ## Visible risers retain metric dimensions; continuous flight collision is a
-## locomotion proxy for the existing capsule controller. Review only.
+## locomotion proxy for the existing capsule controller. Reusable engineering;
+## caller must supply a real upper floor aperture and connected landings.
 const FLOOR_HEIGHT = 3.65
 const RISERS_PER_FLIGHT = 11
 const RISE = FLOOR_HEIGHT / (2.0*RISERS_PER_FLIGHT)
 const GOING = .28
 const CLEAR_WIDTH = 1.5
 const LANDING_DEPTH = 1.5
-const CORE_ORIGIN = Vector3(0,0,24)
 const LOW_X = 1.05
 const HIGH_X = 2.85
 const START_Z = 1.5

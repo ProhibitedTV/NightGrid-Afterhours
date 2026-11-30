@@ -1,6 +1,7 @@
 extends SceneTree
 const Forecourt = preload("res://scripts/synaxis_forecourt.gd")
 const HQ = preload("res://scripts/synaxis_office.gd")
+const CampusSurvey = preload("res://tools/qa/synaxis_campus_survey.gd")
 ## Headless composition test for the generated city. Also exercises world startup.
 func _initialize() -> void:
 	call_deferred("_check")
@@ -136,5 +137,50 @@ func _check() -> void:
 		push_error("Legacy raised grime material still allocated")
 		quit(1)
 		return
+	# Survey actual streamed building and parking, not a guessed footprint.
+	city.call("set_focus",HQ.ENTRY)
+	var office := city.call("synaxis_headquarters") as Node3D
+	if office==null:
+		push_error("Campus survey requires actual streamed HQ")
+		quit(1)
+		return
+	var survey := CampusSurvey.survey(office)
+	if not _check_campus_survey(survey):
+		push_error("Synaxis campus survey drift: "+str(survey))
+		quit(1)
+		return
+	var parking := office.get_node("FounderParking")
+	var paving := parking.get_node("ParkingSurface") as MeshInstance3D
+	var rear := paving.position.z+(paving.mesh as BoxMesh).size.z*.5
+	for child in parking.get_children():
+		if child is not MeshInstance3D:
+			continue
+		var mesh := child as MeshInstance3D
+		if not mesh.mesh is BoxMesh:
+			continue
+		var id := str(mesh.name)
+		if not id.begins_with("EmployeeLine") and not id.begins_with("EmployeeStop"):
+			continue
+		if mesh.position.z+(mesh.mesh as BoxMesh).size.z*.5>rear+.001:
+			push_error("Parking marking or stop extends beyond curb-aligned surface")
+			quit(1)
+			return
+	print("SYNAXIS_CAMPUS_SURVEY: ",survey)
 	print("CITY_SMOKE PASS: ", stats)
 	quit(0)
+
+func _check_campus_survey(s: Dictionary) -> bool:
+	return (is_equal_approx(float(s["existing_area_m2"]),340.0)
+		and is_equal_approx(float(s["candidate_area_m2"]),900.0)
+		and bool(s["site_contains_candidate"])
+		and bool(s["candidate_preserves_entry_x"])
+		and bool(s["candidate_requires_redevelopment"])
+		and float(s["west_clear_m"])>=CampusSurvey.PEDESTRIAN_BAND
+		and float(s["east_clear_m"])>=CampusSurvey.SERVICE_LANE+CampusSurvey.PEDESTRIAN_BAND
+		and float(s["north_clear_m"])>=5.4
+		and float(s["south_clear_m"])>=5.4
+		and float(s["neighbor_overlap_m2"])>200.0
+		and float(s["parking_overlap_m2"])>140.0
+		and float(s["alley_overlap_m2"])>90.0
+		and is_zero_approx(float(s["forecourt_overlap_m2"]))
+		and float(s["parking_over_curb_m"])<.001)
