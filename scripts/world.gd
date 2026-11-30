@@ -90,6 +90,8 @@ const CourierMission = preload("res://scripts/courier_mission.gd")
 const StoryMission = preload("res://scripts/story_mission.gd")
 const Opening = preload("res://scripts/opening_story.gd")
 const OpeningOffice = preload("res://scripts/synaxis_office.gd")
+const CampusPreview = preload("res://scripts/synaxis_campus_review.gd")
+var _campus_preview: PackedScene
 var _opening_office: Node3D
 const StarterHome = preload("res://scripts/starter_home.gd")
 var _home_panel := false
@@ -319,6 +321,17 @@ func _ready() -> void:
 	GameInput.install()
 	AudioMix.ensure()
 	session = get_node("/root/GameSession")
+	# Explicit opt-in only; require a digest-verified external candidate.
+	if "--synaxis-campus-preview" in OS.get_cmdline_user_args():
+		_campus_preview=CampusPreview.prepare(OS.get_environment("NIGHTGRID_CAMPUS_REVIEW_DIR"))
+		if _campus_preview==null:
+			push_error("Campus preview requires a valid matching GLB/manifest directory")
+			get_tree().quit(1)
+			return
+		session.set("campus_preview_active",true)
+		print("SYNAXIS CAMPUS PREVIEW: unbaked geometry; normal saves disabled")
+	else:
+		session.set("campus_preview_active",false)
 	# Diagnostics stay local, capped and silent on headless CI. Capture startup
 	# before loading the world so real Windows sessions have a known baseline.
 	if DisplayServer.get_name() != "headless":
@@ -2601,6 +2614,8 @@ func _build_city() -> void:
 			_box(self, center, Vector3(42.0, 0.14, 42.0), sidewalk, false, false, "PHOTO_SIDEWALK").name = "PhotographicSidewalk_%d_%d" % [block_x,block_z]
 	city_details = CityDetailsScript.new()
 	city_details.name = "CityDetails"
+	if _campus_preview!=null:
+		city_details.call("configure_campus_review",_campus_preview)
 	add_child(city_details)
 	city_details.call("generate")
 
@@ -2615,6 +2630,8 @@ func _build_world_systems() -> void:
 	# Geography and botanical infill use one permanent layout.
 	flora = FloraScript.new()
 	flora.name = "CityFlora"
+	if _campus_preview!=null:
+		flora.set("synaxis_campus_preview",true)
 	add_child(flora)
 	flora.call("generate")
 	street_lights = NightLightingScript.new()
@@ -2810,6 +2827,8 @@ func _transit_sound(kind: String) -> String:
 # All player-facing save paths use this same live location/entitlement gate.
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
+	if _campus_preview!=null:
+		return {"allowed":false,"reason":"Unbaked Synaxis campus preview: saves disabled."}
 	if is_instance_valid(_opening_office):
 		return {"allowed": false, "reason": "Finish the corporate prologue before saving."}
 	if not is_instance_valid(player) or current_car != null or current_transit != null:

@@ -61,3 +61,9 @@ jobs:
           NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 150s godot --headless --path . --script res://tools/qa/review_synaxis_streamed_campus.gd 2>&1 | tee "$RUNNER_TEMP/campus-city-review.log"
           grep -q "STREAMED_CAMPUS PASS" "$RUNNER_TEMP/campus-city-review.log"
           if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/campus-city-review.log"; then exit 1; fi
+      - name: Verify opt-in campus in actual Chapter One world
+        run: |
+          set -o pipefail
+          NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 150s godot --headless --path . --script res://tools/qa/review_synaxis_campus_gameplay.gd -- --synaxis-campus-preview 2>&1 | tee "$RUNNER_TEMP/campus-gameplay.log"
+          grep -q "CAMPUS_GAMEPLAY PASS" "$RUNNER_TEMP/campus-gameplay.log"
+          if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/campus-gameplay.log"; then exit 1; fi

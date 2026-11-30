@@ -10,6 +10,7 @@ const Botanical = preload("res://scripts/botanical_bank.gd")
 var imported_botanicals := false
 # Opt-in district trial, separate from the full-city botanical bank.
 var glassline_landscape := false
+var synaxis_campus_preview := false
 var _botanical_meshes: Dictionary = {}
 var _botanical_batches: Dictionary = {}
 const SEED = 4201337
@@ -54,6 +55,10 @@ func generate() -> void:
 			# Road-facing curbs with deliberate free space for driving and missions.
 			for side in [-1.0, 1.0]:
 				var tree_point := center + Vector3(side * 19.65, 0.15, 12.50)
+				# Existing east tree would stand inside the continuous annex walk.
+				# Retain species, RNG draws and counts; move to north forecourt.
+				if synaxis_campus_preview and Vector2i(ix,iz)==SynaxisForecourt.BLOCK and side>0:
+					tree_point=center+Vector3(18.5,.15,-17.5)
 				_tree(tree_point, _street_species(district), 0.76 + _rng.randf_range(0.0, 0.27), true)
 			if district == "GLASSLINE" or district == "HORIZON GARDENS":
 				var west_pots := SynaxisForecourt.NEIGHBOR_POTS_OFFSET if Vector2i(ix,iz) == SynaxisForecourt.BLOCK else Vector3(-14.1, 0.17, -18.5)

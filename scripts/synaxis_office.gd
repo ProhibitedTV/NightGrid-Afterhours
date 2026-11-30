@@ -436,6 +436,9 @@ func workfloor_stats() -> Array[Dictionary]:
 func _select_floor(level: int) -> void:
 	_active_floor=clampi(level,Basement.FLOOR,ExecutiveFloor.FLOOR)
 	GeneratedAudio.activate(_ground_ambience,_prologue_active and _active_floor==0)
+	var campus_lights := get_node_or_null("RetainedCampusReview/CampusLighting")
+	if campus_lights!=null:
+		campus_lights.call("set_occupied",_prologue_active and _active_floor==0)
 	for child in get_children():
 		if child is Light3D:
 			child.visible=_prologue_active and _active_floor==0
@@ -576,7 +579,14 @@ static func acoustic_zone(local:Vector3,level:int,parking_open:bool,in_lift:bool
 	return ""
 
 func acoustic_room(at:Vector3) -> String:
-	return acoustic_zone(to_local(at),_active_floor,_staff_exit_open,lift_active())
+	var local := to_local(at)
+	if has_meta("retained_campus_review") and _active_floor==0 and not lift_active() and local.is_finite() and local.y>=-.3 and local.y<=3.35:
+		var point := Vector2(local.x,local.z)
+		if CampusReview.BREAKROOM_BOUNDS.has_point(point):
+			return "SYNAXIS_FACILITIES"
+		if Rect2(8.4,-8.5,20.1,31.5).has_point(point):
+			return "SYNAXIS_OFFICE"
+	return acoustic_zone(local,_active_floor,_staff_exit_open,lift_active())
 
 func recovery_floor() -> float:
 	return global_position.y+_active_floor*Workfloor.FLOOR_HEIGHT-2.0

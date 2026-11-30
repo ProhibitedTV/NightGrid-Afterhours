@@ -17,6 +17,8 @@ var pending_restore: Dictionary = {}
 # not force a second title screen after a deliberate menu choice.
 var boot_menu_shown := false
 var opening_pending := false
+# Preview never reads or overwrites the canonical slot or creator QA slot.
+var campus_preview_active := false
 var world_manifest: Dictionary = {}
 const WorldPlan = preload("res://scripts/world_plan.gd")
 const ProgressionLedger = preload("res://scripts/progression_ledger.gd")
@@ -141,6 +143,8 @@ func is_creator_qa_save() -> bool:
 	return active_save_path() == CREATOR_QA_SAVE_PATH
 
 func save_snapshot(state: Dictionary) -> bool:
+	if campus_preview_active:
+		return false
 	return save_snapshot_to(state, active_save_path())
 
 func save_snapshot_to(state: Dictionary, path: String) -> bool:
@@ -174,6 +178,8 @@ func save_snapshot_to(state: Dictionary, path: String) -> bool:
 	return true
 
 func read_snapshot() -> Dictionary:
+	if campus_preview_active:
+		return {}
 	return read_snapshot_from(active_save_path())
 
 func read_snapshot_from(path: String) -> Dictionary:
@@ -198,6 +204,9 @@ func prepare_load() -> bool:
 	return true
 
 func take_pending_restore() -> Dictionary:
+	if campus_preview_active:
+		pending_restore.clear()
+		return {}
 	var snapshot := pending_restore.duplicate(true)
 	pending_restore.clear()
 	return snapshot

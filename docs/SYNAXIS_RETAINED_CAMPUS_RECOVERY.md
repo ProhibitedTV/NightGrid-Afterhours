@@ -27,3 +27,18 @@ The CI candidate artifact contains the same manifest and GLB. The standalone wit
 The streamed review now rigidly rotates the original `breakroom.glb` 180 degrees and translates by (20.015,0,27.45) metres. No rescaling or regenerated art. This aligns the original rear wall finish with the north partition and the original casework/backslash with the east wall. The dining table, chairs, sink, coffee machine, microwave, terrazzo floor, ceiling fixtures, talent appreciation plaque, Dev and Rina positions/facing, optional encounter and dialogue camera all follow the same transform. The prior historical party_offset in the DCC manifest is provenance for the earlier furniture proposal, not the current authored room transform. The new interior bounds admit the encounter, but exiting the rear aperture remains disallowed by the existing chapter recovery contract until a real controlled egress policy is implemented.
 
 CI tests actual imported bounds, table/counter contact, relocated trigger, cast and camera, plus chapter containment. Native visual fit and a full mission/radar review remain required. The old room is labeled records storage but still needs furnishings. No live chapter or save change.
+
+## Opt-in playable campus
+
+Use the exact generated candidate directory and launch the normal game with `-- --synaxis-campus-preview`. The actual Chapter One entry point loads the same digest-verified shell before streaming any parcels. Normal launches retain the original HQ. The preview disables normal save/load (including the creator QA slot), ignores pending restore, and preserves mission interactions; it is not a release or a substitute for a matched light bake. A malformed or missing candidate exits rather than silently playing the old building. Flora retains the existing deterministic count and RNG sequence but moves the east sidewalk tree out of the annex route. The migrated breakroom and annex are recognized by the existing office audio zones.
+
+Windows CMD (from existing checkout, after generating the scratch GLB and importing the project):
+```cmd
+set "NIGHTGRID_CAMPUS_REVIEW_DIR=Z:\NightGrid-Afterhours\Models\SynaxisRetainedCampus-REPLACE_WITH_EXACT_FOLDER"
+"%GODOT%" --path . --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan -- --synaxis-campus-preview
+```
+Select New Game. Native lighting, exact frame-time evidence, permanent Vector Systems relocation, controlled egress and production bake remain required before default activation. The new headless witness exercises the actual world arrival, encounter reachability, audio zone, save guard and exterior collision with flora present; it does not claim full mission completion.
+
+### Preview lighting ownership
+
+The preview reuses the existing 3.29 m recessed reception luminaire at fifteen authored ceiling centres, with each original mesh part submitted as one MultiMesh. Seventeen local direct spotlights (including two under the existing breakroom fixtures) add zero shadow passes, 4.4 m range, 40 degree cone, .85 energy and .30 specular. They are active only on the occupied ground floor. These are temporary direct illumination for native review, not baked indirect illumination. The fixed fixture datum can seed a matched DCC/lightmap scene; the old lightmap is still retired. Native spill, contrast, visual contact, bake probes and frame times remain acceptance gates.
