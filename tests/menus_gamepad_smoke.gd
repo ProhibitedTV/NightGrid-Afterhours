@@ -772,6 +772,21 @@ func _verify() -> void:
 	if downlights!=8 or shadows!=4:
 		_fail("Office light pools must preserve the bounded eight-fixture/four-shadow budget")
 		return
+	var canopy := office.get_node_or_null("EntranceCanopyCollision") as StaticBody3D
+	var entry_canopy := finish.get_node_or_null("EntryCanopy") as MultiMeshInstance3D
+	var entry_glass := finish.get_node_or_null("entry_glass_dark_box") as MultiMeshInstance3D
+	var finish_script = preload("res://scripts/synaxis_office_finish.gd")
+	if canopy==null or entry_canopy==null or entry_glass==null or entry_glass.multimesh.instance_count!=6:
+		_fail("Entrance must have an actual canopy and six grounded facade bays")
+		return
+	var canopy_shape := canopy.get_child(0) as CollisionShape3D
+	if canopy.position!=finish_script.ENTRY_CANOPY_CENTER or (canopy_shape.shape as BoxShape3D).size!=finish_script.ENTRY_CANOPY_SIZE or canopy.position.y-finish_script.ENTRY_CANOPY_SIZE.y*.5<3.2:
+		_fail("Canopy geometry and physical head clearance must agree")
+		return
+	var canopy_mesh := entry_canopy.multimesh.mesh as BoxMesh
+	if canopy_mesh==null or entry_canopy.multimesh.instance_count!=1 or entry_canopy.position!=canopy.position or canopy_mesh.size!=(canopy_shape.shape as BoxShape3D).size or entry_canopy.cast_shadow!=GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+		_fail("Physical canopy must match the authored shadow-casting surface")
+		return
 	var scale_layout = preload("res://scripts/synaxis_ground_layout.gd")
 	for entry in [["EmployeeCubicleCollision",scale_layout.DESK_04,scale_layout.DESK_04_CENTER],["WorkstationCollision",scale_layout.RECORDS_DESK,scale_layout.RECORDS_CENTER]]:
 		var body := office.get_node_or_null(entry[0]) as StaticBody3D

@@ -111,6 +111,7 @@ func _ready() -> void:
 	for side in [-1.0,1.0]:
 		_collision("FrontWall",Vector3(side*4.9,1.75,-10),Vector3(7.2,3.5,.25))
 	_collision("EntranceHeader",Vector3(0,3.15,-10),Vector3(2.6,.7,.25))
+	_collision("EntranceCanopy",Finish.ENTRY_CANOPY_CENTER,Finish.ENTRY_CANOPY_SIZE)
 	# Street vestibule is public; a full-width security barrier separates it from the offices.
 	for side in [-1.0,1.0]:
 		_collision("SecurityFlank",Vector3(side*4.9,1.75,-7.65),Vector3(7.2,3.5,.24))
@@ -145,6 +146,7 @@ func _ready() -> void:
 	var partition_length: float=Arrival.PARTITION_FAR_Z-Arrival.PARTITION_NEAR_Z
 	_collision("ExecutivePartition",Vector3(0,1.5,Arrival.PARTITION_NEAR_Z+partition_length*.5),Vector3(.18,3.0,partition_length))
 	_build_lobby(accent)
+	_build_public_arrival()
 	_build_office_details(desk,accent,screen)
 	_build_breakroom()
 	_build_ground_wayfinding(wall,accent)
@@ -165,7 +167,7 @@ func _ready() -> void:
 	add_child(finish)
 	_collision("EmployeeCubicle",GroundLayout.DESK_04_CENTER+Vector3.UP*GroundLayout.DESK_04.y*.5,GroundLayout.DESK_04)
 	_solid("CubicleDivider",Vector3(5.33,.65,1.7),Vector3(.065,1.30,.90),_material("cubicle_fabric",Color("606d71")))
-	_plaque("IP SECURITY / 04",Vector3(5.60,1.39,1.7),-.5*PI,Vector2(.86,.20))
+	_plaque("IP SECURITY / 04",Vector3(5.285,1.12,1.7),-.5*PI,Vector2(.78,.18))
 	_folder_desk = _make_folder()
 	_folder_desk.position = Vector3(4.05,GroundLayout.DESK_04.y+.006,1.93)
 	add_child(_folder_desk)
@@ -586,6 +588,40 @@ func _build_lobby(accent: Material) -> void:
 	_lobby_light.light_color=Color("fff0dc")
 	_lobby_light.shadow_enabled=false
 	add_child(_lobby_light)
+
+func _build_public_arrival() -> void:
+	# A staffed public-side reception point, not the offboarding desk
+	# beyond the badge barrier. Owen stands behind it facing the door lane.
+	# The stone-clad counter and visitor bench stay outside the 2.6 m
+	# employee approach, including the authored cinematic camera poses.
+	var stone := Architecture.surface("Stone")
+	var walnut := Architecture.surface("Walnut")
+	var metal := Architecture.surface("LiftSteel")
+	var fabric := Architecture.surface("Fabric")
+	_solid("PublicSecurityCounter",Vector3(2.61,.55,-8.78),Vector3(.66,1.10,1.46),stone)
+	_visual("PublicSecurityWorktop",Vector3(2.61,1.11,-8.78),Vector3(.72,.07,1.52),walnut)
+	_visual("PublicSecurityKick",Vector3(2.265,.075,-8.78),Vector3(.025,.15,1.36),metal)
+	Architecture.nameplate(self,"PublicSecuritySign","SECURITY / VISITOR HELP",Vector3(2.267,.86,-8.78),-PI/2,Vector2(1.26,.23))
+	# Counter equipment faces the guard at +X, not the visitor lane.
+	_visual("SecurityScreenHousing",Vector3(2.64,1.41,-8.45),Vector3(.065,.41,.62),metal)
+	_visual("SecurityScreen",Vector3(2.678,1.41,-8.45),Vector3(.012,.36,.55),_material("security_workstation",Color("36545b"),true))
+	_visual("SecurityScreenStand",Vector3(2.64,1.20,-8.45),Vector3(.18,.18,.09),metal)
+	# Short, grounded wall-side waiting bench before access control.
+	# Kiosk at x=-2.8 remains accessible; no seating in the through lane.
+	_collision("PublicVisitorBench",Vector3(-5.15,.44,-9.47),Vector3(2.10,.88,.64))
+	for x in [-6.04,-4.26]:
+		_visual("PublicBenchSupport",Vector3(x,.23,-9.47),Vector3(.14,.46,.56),metal)
+	_visual("PublicBenchSeat",Vector3(-5.15,.48,-9.47),Vector3(2.10,.13,.64),fabric)
+	_visual("PublicBenchBack",Vector3(-5.15,.75,-9.74),Vector3(2.10,.45,.10),fabric)
+	# Wall-mounted information separates visitor check-in from employee
+	# access, with a directory rather than a floating objective marker.
+	Architecture.nameplate(self,"PublicVisitorDirectory","VISITOR CHECK-IN / KIOSK",Vector3(-4.82,2.23,-7.795),PI,Vector2(2.85,.34))
+	Architecture.nameplate(self,"PublicVisitorWaiting","VISITOR WAITING",Vector3(-5.15,1.77,-9.845),0.0,Vector2(2.08,.29))
+	Architecture.nameplate(self,"PublicEmployeeDirectory","EMPLOYEES / BADGE ACCESS",Vector3(4.52,2.33,-7.795),PI,Vector2(2.85,.34))
+	Architecture.nameplate(self,"PublicFloorDirectory","G  RECEPTION / IP SECURITY\nB1  IT SERVICES\nL14  EXECUTIVE OFFICES",Vector3(5.1,1.66,-7.795),PI,Vector2(2.8,.82))
+	# Beyond security, low-profile wall signage gives the corridor a
+	# destination without projecting into the narrow aisle.
+	Architecture.nameplate(self,"SecureCirculationDirectory","RECEPTION / ELEVATORS",Vector3(.105,2.43,-3.6),PI/2,Vector2(2.15,.29))
 
 func _build_reception_light(at: Vector3) -> void:
 	var light: Light3D
