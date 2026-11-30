@@ -8,6 +8,10 @@ var _guard:Node3D
 var _guard_active:=false
 const BAY=Vector3(0,0,14.1)
 const EMPLOYEE_Z=23.1
+# Surveyed from the inner face of the south curb (world z=-8.44).
+const PAVING_FRONT=10.5
+const PAVING_REAR=25.44
+const PAVING_WIDTH=15.4
 const EMPLOYEE_X=[-5.4,-1.8,1.8,5.4]
 var _parked:Array[Node3D]=[]
 const PLATE="SYNX1"
@@ -59,7 +63,7 @@ func _label(id:String,value:String,at:Vector3,pixel:float,yaw:float=0.0) -> Labe
 
 func _ready() -> void:
 	# Rear forecourt inside HQ's own western parcel, beyond the south wall.
-	_box("ParkingSurface",Vector3(0,.012,18.15),Vector3(15.4,.024,15.3),Color("34383d"))
+	_box("ParkingSurface",Vector3(0,.012,(PAVING_FRONT+PAVING_REAR)*.5),Vector3(PAVING_WIDTH,.024,PAVING_REAR-PAVING_FRONT),Color("34383d"))
 	for x in [-5.7,-2.1,2.1,5.7]:
 		_box("BayStripe",BAY+Vector3(x,.030,0),Vector3(.09,.012,5.8),GOLD if absf(x)<3 else Color("b6b9b6"))
 	_box("FounderBayHeader",BAY+Vector3(0,.031,-2.87),Vector3(4.2,.012,.11),GOLD)
@@ -144,7 +148,7 @@ func _build_leadership_cover() -> void:
 func _build_employee_row() -> void:
 	var faded:=Color("8f9592")
 	for x in [-7.2,-3.6,0.0,3.6,7.2]:
-		_box("EmployeeLine",Vector3(x,.031,EMPLOYEE_Z),Vector3(.075,.012,5.0),faded)
+		_box("EmployeeLine",Vector3(x,.031,(EMPLOYEE_Z-2.5+PAVING_REAR)*.5),Vector3(.075,.012,PAVING_REAR-(EMPLOYEE_Z-2.5)),faded)
 	for x in EMPLOYEE_X:
 		_box("EmployeeStop",Vector3(x,.09,EMPLOYEE_Z+2.20),Vector3(1.75,.18,.16),Color("737977"),true)
 		_label("EmployeeSlot","STAFF",Vector3(x,.044,EMPLOYEE_Z-2.25),.0021).rotation.x=-PI/2
