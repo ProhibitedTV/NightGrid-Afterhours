@@ -752,6 +752,15 @@ func _build_public_arrival() -> void:
 	_visual("SecurityScreenHousing",Vector3(2.64,1.41,-8.45),Vector3(.065,.41,.62),metal)
 	_visual("SecurityScreen",Vector3(2.678,1.41,-8.45),Vector3(.012,.36,.55),_material("security_workstation",Color("36545b"),true))
 	_visual("SecurityScreenStand",Vector3(2.64,1.20,-8.45),Vector3(.18,.18,.09),metal)
+	# Compact guard-side keyboard, mouse pad and wired badge reader.
+	# All equipment remains within the counter's existing collision.
+	var equipment_dark:=_material("security_equipment",Color("283239"))
+	_visual("SecurityKeyboard",Vector3(2.84,1.158,-8.54),Vector3(.13,.026,.40),equipment_dark)
+	_visual("SecurityMousePad",Vector3(2.84,1.15,-8.91),Vector3(.16,.008,.19),equipment_dark)
+	_visual("SecurityMouse",Vector3(2.84,1.178,-8.91),Vector3(.065,.045,.10),metal)
+	_visual("SecurityBadgeDock",Vector3(2.61,1.19,-9.23),Vector3(.22,.09,.21),metal)
+	_visual("SecurityBadgeDockFace",Vector3(2.61,1.24,-9.23),Vector3(.14,.012,.14),equipment_dark)
+	_visual("SecurityCableDuct",Vector3(2.62,1.154,-8.73),Vector3(.035,.018,.48),equipment_dark)
 	# Short, grounded wall-side waiting bench before access control.
 	# Kiosk at x=-2.8 remains accessible; no seating in the through lane.
 	_collision("PublicVisitorBench",Vector3(-5.15,.44,-9.47),Vector3(2.10,.88,.64))

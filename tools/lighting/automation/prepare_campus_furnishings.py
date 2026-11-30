@@ -27,7 +27,7 @@ def stage_furnishings(root,out,source,hashes,godot):
         raise ValueError("Furniture export failed; inspect log")
     inventory=out/"furnishings_inventory.json"
     report=json.loads(inventory.read_text(encoding="utf-8"))
-    if report["status"]!="unbaked-candidate" or report["source_sha256"]!=digest(root/"scripts/synaxis_campus_furnishings.gd") or len(report["receivers"])<40:
+    if report["status"]!="unbaked-candidate" or report["source_sha256"]!=digest(root/"scripts/synaxis_campus_furnishings.gd") or report["core_source_sha256"]!=digest(root/"scripts/synaxis_office_finish.gd") or len(report["receivers"])<40:
         raise ValueError("Unexpected furnished receiver inventory")
     scene=out/SCENE
     (out/"campus_furnishings.tscn").rename(scene)
