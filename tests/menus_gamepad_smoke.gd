@@ -624,7 +624,7 @@ func _verify() -> void:
 	var objective: Label = world.get("hud_objective")
 	var prompt: Label = world.get("hud_prompt")
 	var health_bar: ProgressBar = world.get("hud_health")
-	if status == null or objective == null or prompt == null or health_bar == null:
+	if status == null or objective == null or prompt == null or health_bar == null or not world.get_node("HUD/QuestTracker").is_ancestor_of(objective):
 		_fail("Status, objective, context help and health meter must be independently readable")
 		return
 	if not objective.text.contains("PACKAGE") or not prompt.text.contains("M Map") or not is_equal_approx(health_bar.value, float(world.get("health"))):
@@ -1115,6 +1115,20 @@ func _verify() -> void:
 		var previous:int=office.get("_active_floor")
 		player.global_position=office.to_global(Vector3(-.9,previous*3.65+1.15,5))
 		world.call("_opening_interact")
+		if menu.get("screen")!="lift_selector" or not (menu.call("get_buttons") as Dictionary).has("lift_floor_%d"%level):
+			_fail("Physical call opens accessible destination selection")
+			return
+		if level==1:
+			menu.call("_choice","lift_floor_7")
+			if menu.get("screen")!="lift_selector" or office.call("lift_active"):
+				_fail("Unserved floor cannot be selected")
+				return
+			menu.call("_choice","lift_cancel")
+			if menu.call("is_open") or office.call("lift_active") or int(office.get("_active_floor"))!=previous:
+				_fail("Cancel leaves the player on the current floor")
+				return
+			world.call("_opening_interact")
+		menu.call("_choice","lift_floor_%d"%level)
 		if not office.call("lift_active") or not player.get("input_blocked") or int(office.get("_active_floor"))!=previous:
 			_fail("Lift closes before moving and locks input during travel")
 			return
@@ -1370,6 +1384,7 @@ func _verify() -> void:
 		var previous:int=office.get("_active_floor")
 		player.global_position=office.to_global(Vector3(.9,previous*3.65+1.15,5))
 		world.call("_opening_interact")
+		menu.call("_choice","lift_floor_%d"%level)
 		office.call("tick_lift",3.0,player)
 		if int(office.get("_active_floor"))!=level:
 			_fail("Lift returns to the ground-floor tutorial")
@@ -1633,7 +1648,18 @@ func _verify() -> void:
 		_fail("Leaving cubicle terminal returns to unchanged errand")
 		return
 	player.global_position=office.to_global(Vector3(.9,1.15,5))
+	world.call("_process",0.0)
+	var goal_label: Label=office.get("_quest_goal")
+	var route_label: Label=office.get("_quest_route")
+	if not goal_label.text.contains("DROP OFF THE FOLDER") or not route_label.text.contains("B1 IT") or goal_label.get_parent().get_parent().anchor_right!=1.0:
+		_fail("Chapter quest tracker must show the active goal and destination top right")
+		return
 	world.call("_opening_interact")
+	var goal_button: Button=(menu.call("get_buttons") as Dictionary).get("lift_floor_-1")
+	if goal_button==null or not goal_button.text.contains("QUEST DESTINATION"):
+		_fail("Elevator recommends the actual quest floor")
+		return
+	goal_button.pressed.emit()
 	office.call("tick_lift",3.0,player)
 	var basement:Node3D=office.get_node("BasementIT")
 	var bstats:Dictionary=basement.call("basement_stats")
@@ -1665,17 +1691,18 @@ func _verify() -> void:
 		return
 	player.global_position=office.to_global(Vector3(-.9,1.15-3.65,5))
 	world.call("_opening_interact")
+	menu.call("_choice","lift_floor_0")
 	office.call("tick_lift",3.0,player)
 	if int(office.get("_active_floor"))!=0 or bool(basement.call("basement_stats")["hum"]):
 		_fail("Returning to ground floor stops server-room ambient audio")
 		return
-	for next_floor in [1,2,3,4,13]:
-		player.global_position=office.to_global(Vector3(-.9,int(office.get("_active_floor"))*3.65+1.15,5))
-		world.call("_opening_interact")
-		office.call("tick_lift",3.0,player)
-		if int(office.get("_active_floor"))!=next_floor:
-			_fail("Executive briefing requires travelling to the crown")
-			return
+	player.global_position=office.to_global(Vector3(-.9,1.15,5))
+	world.call("_opening_interact")
+	menu.call("_choice","lift_floor_13")
+	office.call("tick_lift",3.0,player)
+	if int(office.get("_active_floor"))!=13:
+		_fail("Executive briefing permits direct express travel to the crown")
+		return
 	player.global_position = office.call("point",2)
 	world.call("_opening_interact")
 	menu.call("_choice","opening_phone")
@@ -1716,6 +1743,7 @@ func _verify() -> void:
 	for next_floor in [4,3,2,1,0]:
 		player.global_position=office.to_global(Vector3(.9,int(office.get("_active_floor"))*3.65+1.15,5))
 		world.call("_opening_interact")
+		menu.call("_choice","lift_floor_%d"%next_floor)
 		office.call("tick_lift",3.0,player)
 		if int(office.get("_active_floor"))!=next_floor:
 			_fail("Offboarding returns through the lift to reception")
