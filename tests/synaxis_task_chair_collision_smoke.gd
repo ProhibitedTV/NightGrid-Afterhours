@@ -3,6 +3,8 @@ const Office=preload("res://scripts/synaxis_office.gd")
 const Chair=preload("res://scripts/synaxis_chair_asset.gd")
 const Floor=preload("res://scripts/synaxis_workfloor.gd")
 const Executive=preload("res://scripts/synaxis_executive_floor.gd")
+const Finish=preload("res://scripts/synaxis_office_finish.gd")
+const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 const Basement=preload("res://scripts/synaxis_basement.gd")
 func _initialize()->void:
 	call_deferred("_run")
@@ -92,14 +94,70 @@ func _run()->void:
 	if total<120 or sweep_count<6:
 		_fail("Insufficient actual chair coverage "+str([total,sweep_count]))
 		return
-	# Floor activation must not make furniture pass-through.
-	office.call("_select_floor",1)
-	await physics_frame
-	for floor:Node3D in floors:
-		var body:=floor.get_node("TaskChairCollision") as StaticBody3D
-		if body.collision_layer!=1:
-			_fail("Floor activation changed collision ownership")
+	# Ground floor has three new fitted shapes and two original analyst bodies.
+	var ground:Node3D
+	# Use the actual finish owner, not the first matching department body.
+	for child in office.get_children():
+		if child is Finish:
+			ground=child
+			break
+	if not ground is Finish:
+		_fail("Missing ground finish owner")
+		return
+	var ground_body:=ground.get_node("TaskChairCollision") as StaticBody3D
+	var ground_survey:=Finish.new()
+	ground_survey.survey_workplaces_only=true
+	root.add_child(ground_survey)
+	var ground_poses:Array=ground_survey.get("_chair_poses").duplicate()
+	ground_survey.free()
+	if ground_poses.size()!=5 or ground_body.get_child_count()!=3:
+		_fail("Ground chair inventory or duplicate collider ownership")
+		return
+	var ground_query:=PhysicsShapeQueryParameters3D.new()
+	ground_query.shape=capsule
+	ground_query.collision_mask=1
+	ground_query.exclude=[actor.get_rid()]
+	var world:=ground.get_world_3d().direct_space_state
+	for i in ground_poses.size():
+		var pose:Transform3D=ground_poses[i]
+		var owner:StaticBody3D=ground_body if i<3 else office.get_node("AnalystChair%dCollision"%(i-3))
+		ground_query.transform=Transform3D(Basis.IDENTITY,ground.to_global(pose.origin+Vector3.UP*.98))
+		var hit_owner:=false
+		for hit in world.intersect_shape(ground_query,64):
+			if hit["collider"]==owner and (i>=3 or hit["shape"]==i):
+				hit_owner=true
+		if not hit_owner:
+			_fail("Ground player capsule misses chair "+str(i))
 			return
+	# Sweep representative central cross-aisles on the ordinary employee floors.
+	for floor:Node3D in floors:
+		if floor is Executive or floor is Basement:
+			continue
+		var start:=floor.to_global(Vector3(-3,.98,-1.5))
+		var end:=floor.to_global(Vector3(3,.98,-1.5))
+		ground_query.transform=Transform3D(Basis.IDENTITY,start)
+		if not world.intersect_shape(ground_query,1).is_empty() or actor.test_move(ground_query.transform,end-start):
+			_fail("Employee central cross-aisle blocked on floor "+str(floor.get("level")))
+			return
+	# Recheck real physics ownership through every occupied floor and return.
+	for level:int in [0,1,2,3,4,Executive.FLOOR,Basement.FLOOR,0]:
+		office.call("_select_floor",level)
+		await physics_frame
+		for floor:Node3D in floors:
+			var body:=floor.get_node("TaskChairCollision") as StaticBody3D
+			var first:=body.get_child(0) as CollisionShape3D
+			if body.collision_layer!=1 or first.disabled:
+				_fail("Floor activation changed collision ownership")
+				return
+			ground_query.transform=Transform3D(Basis.IDENTITY,Vector3(first.global_position.x,floor.global_position.y+.98,first.global_position.z))
+			var found:=false
+			for hit in world.intersect_shape(ground_query,64):
+				if hit["collider"]==body:
+					found=true
+			if not found:
+				_fail("Floor transition removed physical chair ownership")
+				return
+	print("SYNAXIS_CHAIR_TRANSITIONS PASS: five ground chairs, four central cross-aisles, eight floor selections")
 	actor.free()
 	office.finish_prologue()
 	office.queue_free()
