@@ -76,11 +76,26 @@ func _run()->void:
 	var body:=keyboard.get_node("Keyboard") as MeshInstance3D
 	var cal_floor:=floors[1] as Node3D
 	var body_size:Vector3=(body.mesh as BoxMesh).size
-	var bottom:=cal_floor.to_local(body.global_position).y-body_size.y*.5
-	if absf(bottom-Floor.STATION_HEIGHT)>.003:
-		_fail("Cal's desk keyboard floats or intersects the authored worktop")
+	var local_body:=cal_floor.global_transform.affine_inverse()*body.global_transform
+	var local_keys:=cal_floor.global_transform.affine_inverse()*keys.global_transform
+	var expected_center:=Vector3(4-.22,.861-Floor.STATION_DROP,2.05+.19)
+	var bottom:=INF
+	for corner in range(8):
+		var sign_vector:=Vector3(-1 if (corner&1)==0 else 1,-1 if (corner&2)==0 else 1,-1 if (corner&4)==0 else 1)
+		bottom=minf(bottom,(local_body*(body_size*.5*sign_vector)).y)
+	if absf(bottom-Floor.STATION_HEIGHT)>.003 or not local_body.basis.is_equal_approx(Basis.IDENTITY) or not local_keys.basis.is_equal_approx(Basis.IDENTITY) or not local_body.origin.is_equal_approx(expected_center):
+		_fail("Cal's keyboard transform mismatch: bottom=%s basis=%s center=%s expected=%s" % [bottom,local_body.basis,local_body.origin,expected_center])
 		return
-	var row:=_target(cal,cal_floor,cal_floor.to_local(keys.global_position),(keys.mesh as BoxMesh).size)
+	var monitor:=cal.get("_monitor") as Node3D
+	var foot:=monitor.get_node("MonitorFoot") as MeshInstance3D
+	var local_foot:=cal_floor.global_transform.affine_inverse()*foot.global_transform
+	var foot_bottom:=local_foot.origin.y-(foot.mesh as BoxMesh).size.y*.5
+	if not local_foot.basis.is_equal_approx(Basis.IDENTITY) or absf(foot_bottom-Floor.STATION_HEIGHT)>.003:
+		_fail("Cal's monitor foot transform mismatch: "+str(local_foot))
+		return
+	var row:=_target(cal,cal_floor,local_keys.origin,(keys.mesh as BoxMesh).size)
+	row["monitor_foot_bottom_m"]=foot_bottom
+	row["keyboard_basis_floor"]=[_v(local_body.basis.x),_v(local_body.basis.y),_v(local_body.basis.z)]
 	row["floor"]=2
 	row["keyboard_source"]="actual dynamic DeskKeyboard/Keys"
 	row["keyboard_case_bottom_m"]=bottom
