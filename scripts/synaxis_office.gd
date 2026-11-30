@@ -185,6 +185,12 @@ func _ready() -> void:
 	add_child(finish)
 	_build_gate_leaves(finish)
 	_collision("EmployeeCubicle",GroundLayout.DESK_04_CENTER+Vector3.UP*GroundLayout.DESK_04.y*.5,GroundLayout.DESK_04)
+	for i in GroundLayout.ANALYST_CENTERS.size():
+		var at: Vector3 = GroundLayout.ANALYST_CENTERS[i]
+		_collision("AnalystDesk%d"%i,at+Vector3.UP*GroundLayout.ANALYST_DESK.y*.5,GroundLayout.ANALYST_DESK)
+		_collision("AnalystChair%d"%i,at+GroundLayout.ANALYST_CHAIR_OFFSET+Vector3.UP*.47,Vector3(.60,.94,.60))
+	_solid("AnalystDivider",GroundLayout.ANALYST_DIVIDER_CENTER,GroundLayout.ANALYST_DIVIDER_SIZE,Architecture.surface("Fabric"))
+
 	_solid("CubicleDivider",Vector3(5.33,.65,1.7),Vector3(.065,1.30,.90),_material("cubicle_fabric",Color("606d71")))
 	_plaque("IP SECURITY / 04",Vector3(5.285,1.12,1.7),-.5*PI,Vector2(.78,.18))
 	_folder_desk = _make_folder()
