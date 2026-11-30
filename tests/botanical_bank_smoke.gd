@@ -1,6 +1,7 @@
 extends SceneTree
 const Bank = preload("res://scripts/botanical_bank.gd")
 const Flora = preload("res://scripts/flora.gd")
+const Plan = preload("res://scripts/world_plan.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -61,6 +62,34 @@ func _run() -> void:
 	if near_count != stats["imported_trees"] + stats["imported_shrubs"] or near_count != far_count:
 		_fail("LOD coverage")
 		return
+	var district_trial := Flora.new()
+	district_trial.glassline_landscape = true
+	root.add_child(district_trial)
+	district_trial.generate()
+	var district_stats := district_trial.get_stats()
+	if district_stats["imported_trees"] != 22 or district_stats["imported_shrubs"] != 60:
+		_fail("Glassline-only expected 18 street palms, 4 terminal trees and 60 planter plants: "+str(district_stats))
+		return
+	for key in ["street_trees", "landmark_trees", "shrubs", "flowers", "planter_pots"]:
+		if district_stats[key] != baseline.get_stats()[key]:
+			_fail("District trial changed citywide population "+key)
+			return
+	var trial_bodies := district_trial.find_children("*","StaticBody3D",false,false)
+	if trial_bodies.size() != old_bodies.size():
+		_fail("District trial changed street collision count")
+		return
+	for i in old_bodies.size():
+		if not (old_bodies[i] as StaticBody3D).transform.is_equal_approx((trial_bodies[i] as StaticBody3D).transform):
+			_fail("District trial displaced collision")
+			return
+	for child in district_trial.get_children():
+		if not str(child.name).begins_with("Botanical_"):
+			continue
+		var view := child as MultiMeshInstance3D
+		if view.multimesh.custom_aabb.position.x < -3.0 or view.multimesh.custom_aabb.end.z > 3.0:
+			_fail("Imported batch escaped corporate district")
+			return
+	district_trial.queue_free()
 	baseline.queue_free()
 	flora.queue_free()
 	await process_frame

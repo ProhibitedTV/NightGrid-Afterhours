@@ -935,6 +935,138 @@
       "source_front": null,
       "correction_quaternion_xyzw": null,
       "status": "source-orientation-unverified"
+    },
+    {
+      "id": "glassline-review/atrium-sculptural-planter.v1",
+      "path": "qa-candidates/anubis/glassline-atrium-sculptural-planter.v1.glb",
+      "git_blob": "4465be8bf7874a3bb831bf8c82a542bf3fbb299c",
+      "expected_sha256": "3188f0610f3baedf8f64a81dd0e414c13f7128f26923dbad8ac2e569c86d49ff",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.atrium-sculptural-planter.v1/4dfaaa9b1bf4f422734b4745af32bd69dccc7abe61aa38b8db8bb55373b7a6f4/lod2.glb",
+      "source_bytes": 410224,
+      "proposed_site": "Lobby waiting zone, clear of visitor lane",
+      "placement_support": "floor",
+      "required_up": "planter base down",
+      "required_front": "plant rises above container",
+      "envelope_m": [
+        0.7,
+        1.35,
+        0.7
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "glassline-review/lobby-directory-stand.v1",
+      "path": "qa-candidates/anubis/glassline-lobby-directory-stand.v1.glb",
+      "git_blob": "9a980757b16b65367972546b1c0cbf4615e1424a",
+      "expected_sha256": "21f8d24019df051a8ff0d4dd891e471295941bd7b987248a89a0952dae0478bc",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.lobby-directory-stand.v1/03626ca7f03784ec7d57edca3dbc50f522625bab1590f67e532af21a80576286/lod2.glb",
+      "source_bytes": 378240,
+      "proposed_site": "Visitor reception",
+      "placement_support": "floor",
+      "required_up": "stand base down",
+      "required_front": "directory faces approaching visitors",
+      "envelope_m": [
+        0.55,
+        1.4,
+        0.42
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "glassline-review/security-bag-inspection-table.v1",
+      "path": "qa-candidates/anubis/glassline-security-bag-inspection-table.v1.glb",
+      "git_blob": "53bbf078927d9c9adfe7bebe58d286db2c6ea486",
+      "expected_sha256": "d128544acbd520cf15d132c10eabe734f0f573f435138875b03a95edb5058875",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.security-bag-inspection-table.v1/0fec51e0aee2738b8c90c540d0b387ea5e651776e4b1a892d196677126c9ef9e/lod2.glb",
+      "source_bytes": 453340,
+      "proposed_site": "Public security counter study",
+      "placement_support": "floor",
+      "required_up": "feet down",
+      "required_front": "operator side readable",
+      "envelope_m": [
+        1.4,
+        0.95,
+        0.65
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "glassline-review/executive-desk-organizer.v1",
+      "path": "qa-candidates/anubis/glassline-executive-desk-organizer.v1.glb",
+      "git_blob": "2e86c89a47978aab1cfa9c9f8dff016621ea2d6d",
+      "expected_sha256": "f28db9d8956afe093dba8b35385d6f27b6339592d98ab71b8c8bad99f030e1d8",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.executive-desk-organizer.v1/d6e6e58b852b5eef390aa6ae387a302caa36c8dfe36a43ac2af7ebb024ee959e/lod2.glb",
+      "source_bytes": 421804,
+      "proposed_site": "Executive desk surface",
+      "placement_support": "desktop",
+      "required_up": "base down",
+      "required_front": "compartments accessible",
+      "envelope_m": [
+        0.3,
+        0.15,
+        0.23
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "glassline-review/conference-table-power-pod.v1",
+      "path": "qa-candidates/anubis/glassline-conference-table-power-pod.v1.glb",
+      "git_blob": "e7982d74b74f600935b0f9204adae32c8eda9a4d",
+      "expected_sha256": "08c4430cf7a081dbbf68e2bef395fbb23014901bbe5658abf6872c1b6585c075",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.conference-table-power-pod.v1/5b544f0528ac4f12a72be66ca96b876df83bceaef42cfc8bbec072448cd231f5/lod2.glb",
+      "source_bytes": 376872,
+      "proposed_site": "Boardroom table surface",
+      "placement_support": "desktop",
+      "required_up": "mounting face down",
+      "required_front": "socket face accessible",
+      "envelope_m": [
+        0.25,
+        0.09,
+        0.14
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
+    },
+    {
+      "id": "glassline-review/recessed-floor-drain.v1",
+      "path": "qa-candidates/anubis/glassline-recessed-floor-drain.v1.glb",
+      "git_blob": "61e2c68f56d92d7e035df7bd36b6c04efd77f41b",
+      "expected_sha256": "b91f3d1eb393146f764faa999d59b3523852c20797528828536b7094b464a13b",
+      "source_revision": "33e6665dd57f24aa8e24a075c5d0905036d7088c",
+      "source_path": "asset-library/anubis/night2-glassline-reuse-001/meshes/night2-glassline.recessed-floor-drain.v1/9c72787d4392466a96f4c9ba2131207a35cd3f629a3299403083a25990c7da88/lod2.glb",
+      "source_bytes": 482440,
+      "proposed_site": "Washroom or vestibule wet zone",
+      "placement_support": "floor",
+      "required_up": "grate top up",
+      "required_front": "flush grate",
+      "envelope_m": [
+        0.18,
+        0.035,
+        0.18
+      ],
+      "source_up": null,
+      "source_front": null,
+      "correction_quaternion_xyzw": null,
+      "status": "source-orientation-unverified"
     }
   ],
   "runtime_coverage_revision": "5167c514b499b7f010666c8325945ac7c7cb5891",
