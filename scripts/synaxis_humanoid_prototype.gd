@@ -32,15 +32,15 @@ static func _lathe() -> ArrayMesh:
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for ring in range(PROFILE.size()-1):
 		for i in 32:
-			for pair in [Vector2i(ring,i),Vector2i(ring,i+1),Vector2i(ring+1,i+1),Vector2i(ring,i),Vector2i(ring+1,i+1),Vector2i(ring+1,i)]:
-				var a:=TAU*pair.y/32.0
+			for pair: Vector2i in [Vector2i(ring,i),Vector2i(ring,i+1),Vector2i(ring+1,i+1),Vector2i(ring,i),Vector2i(ring+1,i+1),Vector2i(ring+1,i)]:
+				var a: float=TAU*float(pair.y)/32.0
 				var p:Vector3=PROFILE[pair.x]
 				var v:=_point(PROFILE[mini(pair.x+1,PROFILE.size()-1)],a)-_point(PROFILE[maxi(0,pair.x-1)],a)
 				var tangent:=Vector3(-sin(a)*p.y*.5,0,cos(a)*p.z*.5)
 				tool.set_normal(v.cross(tangent).normalized())
 				tool.set_uv(Vector2(pair.y/32.0,p.x+.5))
 				tool.add_vertex(_point(p,a))
-	for cap in [0,PROFILE.size()-1]:
+	for cap: int in [0,PROFILE.size()-1]:
 		for i in 32:
 			var p:Vector3=PROFILE[cap]
 			var vertices:Array[Vector3]=[Vector3(0,p.x,0),_point(p,TAU*i/32.0),_point(p,TAU*(i+1)/32.0)]
