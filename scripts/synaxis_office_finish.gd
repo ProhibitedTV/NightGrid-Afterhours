@@ -166,7 +166,8 @@ func _architecture() -> void:
 # The building structure, facade and executive terrace share the same
 # vertical datum. All heights are metres above HQ ground-floor finish.
 func _facade() -> void:
-	var staff_preview:=get_parent().has_meta("staff_core_preview")
+	var parent:=get_parent()
+	var staff_preview:=parent!=null and parent.has_meta("staff_core_preview")
 	# One panel band per actual floor, with opaque reflective glazing
 	# backed by the shell. Spandrels conceal the structural slab edges.
 	# Level 13's east wall is a real glazed suite / terrace, not a decal.

@@ -19,6 +19,28 @@ def stage(source, out, survey):
     inv=json.loads((source/"staff_core_inventory.json").read_text())
     if inv["status"]!="unbaked-stair-core-review-only" or inv["native_bake_approved"] is not False or inv["source_survey_sha256"]!=sha(survey):
         raise ValueError("Unmatched survey or review inventory")
+    survey_data=json.loads(survey.read_text(encoding="utf-8"))
+    if survey_data["status"]!="preview-source-survey-only" or survey_data["atlas_approved"] is not False or survey_data["source_hashes"]!=inv["source_hashes"]:
+        raise ValueError("Source survey provenance differs")
+    if [f["level"] for f in survey_data["floors"]]!=[1,2,3,4] or any(len(f["aperture_wall_sources"])!=3 or f["prebatch_receiver_sources"]["desks"]!=28 for f in survey_data["floors"]):
+        raise ValueError("Incomplete employee floor survey")
+    rows=survey_data["core_receivers"]+[row for floor in survey_data["floors"] for row in floor["aperture_wall_sources"]]
+    expected={}
+    for row in rows:
+        name=row["path"]
+        if name.split("/")[-1].startswith(("ParkedDoorLeaf","DoorPushPlate")):
+            continue
+        if name in expected:
+            raise ValueError("Duplicate surveyed source "+name)
+        expected[name]=(row["transform"],row["dimensions_m"])
+    actual={}
+    for row in inv["receivers"].values():
+        name=row["source"]
+        if name in actual:
+            raise ValueError("Duplicate exported source "+name)
+        actual[name]=(row["transform"],row["dimensions_m"])
+    if actual!=expected or len(inv["probes"])!=7:
+        raise ValueError("Fixed candidate differs from actual surveyed sources")
     for name,digest in inv["source_hashes"].items():
         p=ROOT/name
         if not name.startswith("scripts/synaxis_") or ROOT not in p.resolve().parents or sha(p)!=digest:

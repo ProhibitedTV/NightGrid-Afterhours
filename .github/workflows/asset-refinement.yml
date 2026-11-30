@@ -145,3 +145,27 @@ jobs:
             ${{ runner.temp }}/staff-core-review/review_inputs.json
             ${{ runner.temp }}/staff-core-review/validate.log
           if-no-files-found: error
+      - name: Package independently reloadable staff core source project
+        run: |
+          python3 - <<'PY'
+          import os, zipfile, json, hashlib
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"staff-core-review"
+          manifest=json.loads((root/"review_inputs.json").read_text())
+          archive=root.parent/"staff-core-review-project.zip"
+          with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED) as z:
+              for name,digest in sorted(manifest["dependencies"].items()):
+                  p=root/name
+                  if not name.endswith(".import") and hashlib.sha256(p.read_bytes()).hexdigest()!=digest:
+                      raise ValueError("Changed fixed dependency "+name)
+                  z.write(p,name)
+              for name in ("review_inputs.json","validate.log","import.log"):
+                  z.write(root/name,name)
+          print("STAFF_CORE_REVIEW_ARCHIVE PASS",archive.stat().st_size,hashlib.sha256(archive.read_bytes()).hexdigest())
+          PY
+      - name: Retain complete independently reloadable staff core project
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-staff-core-review-project
+          path: ${{ runner.temp }}/staff-core-review-project.zip
+          if-no-files-found: error
