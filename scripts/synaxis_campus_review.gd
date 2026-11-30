@@ -4,6 +4,7 @@ const SHELL_FILE = "ground_envelope_campus_candidate.glb"
 const PLAN_FILE = "campus_layout.json"
 const RECOVERED_REVISION = "467c34ace01cfac0020f968dbd3753d7c872eb87"
 const Materials = preload("res://scripts/material_library.gd")
+const Furnishings = preload("res://scripts/synaxis_campus_furnishings.gd")
 const WALKS = [Rect2(8.5,-11.0,22.45,2.5), Rect2(28.5,-8.5,2.45,31.5), Rect2(8.5,23.0,22.45,2.44)]
 # Rigid half-turn from the existing authored room, not resized furniture.
 # Old rear finish backs onto the new north partition; old west casework
@@ -117,6 +118,9 @@ static func install(office: Node3D,packed: PackedScene) -> void:
 	envelope.get_node("Indirect").free()
 	office.get_node("EastWallCollision").free()
 	office.add_child(candidate)
+	var furnishings := Furnishings.new()
+	furnishings.name="CampusFurnishings"
+	candidate.add_child(furnishings)
 	var table := breakroom_point(Vector3(-4.2,0,8.12))
 	office.get("_radar").call("configure_campus",candidate.get_meta("radar_wall_edges"),Vector2(table.x,table.z))
 	# The old east-side notices were authored against a continuous wall.
