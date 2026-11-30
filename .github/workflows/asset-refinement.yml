@@ -19,13 +19,13 @@ jobs:
       - run: python3 -m unittest discover -s tools/asset_refinement -p 'test_*.py'
   blender-fixture:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Install Blender using signed Ubuntu sources only
         run: |
           sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update
-          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- install -y blender python3-numpy
+          sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- install -y blender python3-numpy espeak-ng
       - uses: chickensoft-games/setup-godot@v2
         with:
           version: 4.7.2
@@ -52,3 +52,12 @@ jobs:
             ${{ runner.temp }}/synaxis-retained-campus/ground_envelope_campus_candidate.glb
             ${{ runner.temp }}/synaxis-retained-campus/campus_layout.json
           if-no-files-found: error
+      - name: Verify the recovered annex in the real streamed city
+        run: |
+          set -o pipefail
+          python3 tools/generate_mbpd_radio.py
+          godot --headless --path . --import --quit 2>&1 | tee "$RUNNER_TEMP/campus-city-import.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:' "$RUNNER_TEMP/campus-city-import.log"; then exit 1; fi
+          NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 150s godot --headless --path . --script res://tools/qa/review_synaxis_streamed_campus.gd 2>&1 | tee "$RUNNER_TEMP/campus-city-review.log"
+          grep -q "STREAMED_CAMPUS PASS" "$RUNNER_TEMP/campus-city-review.log"
+          if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/campus-city-review.log"; then exit 1; fi
