@@ -575,9 +575,9 @@ func try_lift(player: CharacterBody3D) -> bool:
 		return false
 	return try_lift_to(player,lift_destination(direction))
 
-func try_lift_to(player: CharacterBody3D, destination: int) -> bool:
+func try_lift_to(player: CharacterBody3D, destination: int, stage: int = -2) -> bool:
 	var allowed := false
-	for row in lift_options(player.global_position,-2):
+	for row in lift_options(player.global_position,stage):
 		if int(row["floor"])==destination:
 			allowed=true
 			break
@@ -587,7 +587,7 @@ func try_lift_to(player: CharacterBody3D, destination: int) -> bool:
 	player.set("input_blocked",true)
 	player.velocity=Vector3.ZERO
 	_intro_canvas.hide()
-	_lift_transition.call("begin",_active_floor,_lift_target,floor_title(_lift_target))
+	_lift_transition.call("begin",_active_floor,_lift_target,floor_title(_lift_target),str(TITLES.get(stage,"")))
 	return true
 
 func lift_active() -> bool:
@@ -1576,7 +1576,7 @@ func _lift_hint(stage:int,local:Vector3) -> String:
 	var distance:=Vector2(local.x,local.z).distance_to(pad)
 	var button:="RIGHT / DOWN" if desired<_active_floor else "LEFT / UP"
 	if local.z>=4.15 and local.z<=5.85 and absf(local.x)<=.12:
-		return "\nStep onto the %s call mat toward %s" % [button,floor_title(desired)]
+		return "\nSelect a floor here, or use the %s call mat toward %s" % [button,floor_title(desired)]
 	return "\nFollow the marked aisle to ELEVATORS · %.0f m · %s toward %s" % [distance,button,floor_title(desired)]
 
 func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.FORWARD) -> void:
