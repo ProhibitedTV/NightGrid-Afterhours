@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "id": "anubis-hq-night3",
+  "status": "planning-only",
+  "baseline": {
+    "source_revision": "6ebf0dac95dae8cd2ab5937278d79691471cfa01",
+    "accepted_fitout_revision": "e8b286155b3154a753258f71a8a6b71d952b5018",
+    "fitout_archive_sha256": "94c70fff033350406bee6382d1652767a732ff505fe91fdce167d66ac803648b",
+    "receivers": 124,
+    "witnesses": 14
+  },
+  "limits": {
+    "native_gpu": "RTX 3060",
+    "godot": "4.7.2",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "renderer": "forward_plus",
+    "driver": "vulkan",
+    "concurrent_gpu_jobs": 1,
+    "temperature_stop_c": 85,
+    "c_reserve_gib": 25,
+    "z_reserve_gib": 10,
+    "lower_luminance_gain_strictly_above": 0.00392156862745098
+  },
+  "jobs": [
+    {
+      "id": "retain-fitout",
+      "lane": "evidence",
+      "depends": [],
+      "state": "existing-evidence",
+      "sources": [
+        "tools/lighting/automation/prepare_campus.py"
+      ],
+      "outputs": [
+        "verified fitout-13172 source archive and immutable hash manifest"
+      ],
+      "gate": "124 assignments, 14/14 and all 42 screenshot hashes; do not rebake"
+    },
+    {
+      "id": "runtime-bridge",
+      "lane": "native-review",
+      "depends": [
+        "retain-fitout"
+      ],
+      "state": "implementation-pending",
+      "sources": [
+        "scripts/synaxis_campus_review.gd",
+        "tools/qa/review_synaxis_campus_gameplay.gd"
+      ],
+      "outputs": [
+        "self-contained matched baked preview",
+        "actual Chapter One native opening storyboard",
+        "runtime receiver ownership report"
+      ],
+      "gate": "#768 CI, native bundle and fresh-process validation, no duplicate meshes and save isolation"
+    },
+    {
+      "id": "ground-static-fitout",
+      "lane": "lighting",
+      "depends": [
+        "runtime-bridge"
+      ],
+      "state": "implementation-pending",
+      "sources": [
+        "scripts/synaxis_office.gd",
+        "scripts/synaxis_campus_furnishings.gd",
+        "scripts/synaxis_workstation.gd",
+        "scripts/synaxis_restrooms.gd"
+      ],
+      "outputs": [
+        "matched ground-floor static receiver snapshot",
+        "directional atlas",
+        "14 original witnesses plus unobstructed fitout-specific views"
+      ],
+      "gate": "actual ground receiver paths and UV2, no dynamic characters/doors or far LOD duplication; preserve prior threshold"
+    },
+    {
+      "id": "basement-it",
+      "lane": "lighting",
+      "depends": [
+        "runtime-bridge"
+      ],
+      "state": "survey-pending",
+      "sources": [
+        "scripts/synaxis_basement.gd",
+        "scripts/synaxis_equipment.gd"
+      ],
+      "outputs": [
+        "B1 IT survey and isolated atlas",
+        "native rack aisle and service camera views"
+      ],
+      "gate": "exact rack poses, cable access, collision, lights and dynamic asset exclusion"
+    },
+    {
+      "id": "workfloor-1",
+      "lane": "lighting",
+      "depends": [
+        "runtime-bridge"
+      ],
+      "state": "survey-pending",
+      "sources": [
+        "scripts/synaxis_workfloor.gd",
+        "scripts/synaxis_workfloor_staff.gd"
+      ],
+      "outputs": [
+        "floor 1 isolated static receiver scene and atlas",
+        "floor 1 aisle/workstation witnesses"
+      ],
+      "gate": "actual per-floor surveyed layout; reuse atlas only on identical geometry/material/emitter signature; no occupancy baked"
+    },
+    {
+      "id": "workfloor-2",
+      "lane": "lighting",
+      "depends": [
+        "runtime-bridge"
+      ],
+      "state": "survey-pending",
+      "sources": [
+        "scripts/synaxis_workfloor.gd",
+        "scripts/synaxis_workfloor_staff.gd"
+      ],
+      "outputs": [
+        "floor 2 isolated static receiver scene and atlas",
+        "floor 2 aisle/workstation witnesses"
+      ],
+      "gate": "actual per-floor surveyed layout; reuse atlas only on identical geometry/material/emitter signature; no occupancy baked"
+    },
+    {
+      "id": "workfloor-3",
+      "lane": "lighting",
+      "depends": [
+        "runtime-bridge"
+      ],
+      "state": "survey-pending",
+      "sources": [
+        "scripts/synaxis_workfloor.gd",
+        "scripts/synaxis_workfloor_staff.gd"
+      ],
+      "outputs": [
+        "floor 3 isolated static receiver scene and atlas",
+        "floor 3 aisle/workstation witnesses"
+      ],
+      "gate": "actual per-floor surveyed layout; reuse atlas only on identical geometry/material/emitter signature; no occupancy baked"
+    },
+    {
+      "id": "workfloor-4",
+      "lane": "lighting",
+      "depends": [
+        "runtime-bridge"
+      ],
+      "state": "survey-pending",
+      "sources": [
+        "scripts/synaxis_workfloor.gd",
+        "scripts/synaxis_workfloor_staff.gd"
+      ],
+      "outputs": [
+        "floor 4 isolated static receiver scene and atlas",
+        "floor 4 aisle/workstation witnesses"
+      ],
+      "gate": "actual per-floor surveyed layout; reuse atlas only on identical geometry/material/emitter signature; no occupancy baked"
+    },
+    {
+      "id": "executive-13",
+      "lane": "lighting",
+      "depends": [
+        "runtime-bridge"
+      ],
+      "state": "survey-pending",
+      "sources": [
+        "scripts/synaxis_executive_floor.gd",
+        "scripts/synaxis_office.gd"
+      ],
+      "outputs": [
+        "13th floor isolated atlas",
+        "boardroom and executive office witness set"
+      ],
+      "gate": "existing mission anchors, human-scale furniture and actual geometry verified"
+    },
+    {
+      "id": "stair-and-egress",
+      "lane": "architecture",
+      "depends": [],
+      "state": "survey-pending",
+      "sources": [
+        "scripts/synaxis_staff_stair.gd",
+        "scripts/synaxis_office.gd",
+        "scripts/synaxis_campus_review.gd"
+      ],
+      "outputs": [
+        "slab apertures and stair/landing assembly candidates",
+        "full capsule route and controlled egress survey"
+      ],
+      "gate": "no holes or duplicate slab faces; retain lift and mission policy; rebake affected zones only after geometry is frozen"
+    },
+    {
+      "id": "hq-block",
+      "lane": "architecture",
+      "depends": [],
+      "state": "survey-pending",
+      "sources": [
+        "scripts/synaxis_forecourt.gd",
+        "scripts/synaxis_founder_parking.gd",
+        "scripts/city_details.gd"
+      ],
+      "outputs": [
+        "curb, service access, displaced retail and landscaping placements",
+        "candidate exterior static detail and LOD/occlusion evidence"
+      ],
+      "gate": "actual street datum; no blocked road/pavement; movable day/night sun and sky not baked into fixed exterior lighting"
+    },
+    {
+      "id": "morrow-bay-reuse",
+      "lane": "asset-review",
+      "depends": [],
+      "state": "survey-pending",
+      "sources": [
+        "tools/visual_studio/catalogs/night2/queue-reuse-001.json",
+        "docs/ANUBIS_NIGHT2_WORK_ORDERS.md",
+        "docs/CASCADIA_REGIONAL_WORK_ORDERS.md"
+      ],
+      "outputs": [
+        "deduplicated missing asset list with exact source and accepted derivative hashes"
+      ],
+      "gate": "no repeat Night 1/2 work; approved new scoped queue only"
+    },
+    {
+      "id": "native-qa",
+      "lane": "native-review",
+      "depends": [
+        "ground-static-fitout",
+        "basement-it",
+        "workfloor-1",
+        "workfloor-2",
+        "workfloor-3",
+        "workfloor-4",
+        "executive-13",
+        "stair-and-egress",
+        "hq-block"
+      ],
+      "state": "implementation-pending",
+      "sources": [
+        "tools/capture_opening_gallery.gd",
+        "tools/compare_opening_capture.py",
+        "tools/analyze_stationary_trace.py",
+        "tools/qa/review_synaxis_campus_gameplay.gd"
+      ],
+      "outputs": [
+        "native opening and actual playable room views",
+        "cold/warm frame-time traces",
+        "Chapter One full mission and exit regression evidence"
+      ],
+      "gate": "1080p RTX3060 Forward+; target 16.67 ms p95 with measured CPU/GPU and residency; no save or mission regression"
+    },
+    {
+      "id": "delivery",
+      "lane": "publication",
+      "depends": [
+        "native-qa",
+        "morrow-bay-reuse"
+      ],
+      "state": "review-pending",
+      "sources": [
+        "tools/asset_refinement/publish_anubis_library.ps1"
+      ],
+      "outputs": [
+        "candidate ledger and exact reviewed runtime asset allowlist",
+        "separate integration PRs"
+      ],
+      "gate": "human review; no auto-promotion, no bulk git add, no private raw model or save upload"
+    }
+  ]
+}
