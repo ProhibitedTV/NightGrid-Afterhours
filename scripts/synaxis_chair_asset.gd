@@ -19,7 +19,7 @@ static func mesh_resource() -> Mesh:
 static func pose(at:Vector3,face:float,scale_factor:float) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP,0.0 if face>0 else PI).scaled_local(Vector3.ONE*scale_factor),at)
 
-static func install(parent:Node3D,transforms:Array[Transform3D]) -> int:
+static func install(parent:Node3D,transforms:Array[Transform3D], existing_tail_colliders:int=0) -> int:
 	if transforms.is_empty():
 		return 0
 	var mesh:=mesh_resource()
@@ -44,7 +44,10 @@ static func install(parent:Node3D,transforms:Array[Transform3D]) -> int:
 	body.name="TaskChairCollision"
 	var bounds:=mesh.get_aabb()
 	var shapes:Dictionary={}
-	for i in transforms.size():
+	# Ground analyst seats already have named, independently audited bodies.
+	var count:=transforms.size()-existing_tail_colliders
+	assert(count>=0)
+	for i in count:
 		var pose:=transforms[i]
 		var size:=bounds.size*pose.basis.get_scale()
 		if not shapes.has(size):
@@ -57,4 +60,4 @@ static func install(parent:Node3D,transforms:Array[Transform3D]) -> int:
 		collider.transform=Transform3D(pose.basis.orthonormalized(),pose*bounds.get_center())
 		body.add_child(collider)
 	parent.add_child(body)
-	return transforms.size()
+	return count
