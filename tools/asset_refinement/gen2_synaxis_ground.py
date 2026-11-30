@@ -42,6 +42,7 @@ def ground(kit, glazed=False):
 if __name__ == "__main__":
     import argparse
     import json
+    import hashlib
     argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--glazed-candidate-out",type=Path)
@@ -60,5 +61,6 @@ if __name__ == "__main__":
         (out/"frontage_layout.json").write_text(json.dumps({
             "mode":"candidate-not-production","coordinate_system":"HQ-local metres",
             "opaque_front_wall_boxes":front_wall_boxes(True),"transparent_pane_boxes":window_boxes(),
+            "shell_sha256":hashlib.sha256((out/"ground_envelope_glazed_candidate.glb").read_bytes()).hexdigest(),
             "requires_rebake":True
         },indent=2)+"\n",encoding="utf-8")
