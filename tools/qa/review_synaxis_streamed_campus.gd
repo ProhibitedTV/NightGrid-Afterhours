@@ -41,11 +41,11 @@ func _verify() -> void:
 	await physics_frame
 	var space := office.get_world_3d().direct_space_state
 	var capsule := CapsuleShape3D.new()
-	capsule.radius=.32
-	capsule.height=1.8
+	capsule.radius=.45
+	capsule.height=1.9
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape=capsule
-	for leg in [[Vector3(7.1,.95,4.5),Vector3(15.5,.95,4.5)],[Vector3(15.5,.95,4.5),Vector3(15.5,.95,20.5)],[Vector3(15.5,.95,20.5),Vector3(21.0,.95,20.5)],[Vector3(21.0,.95,20.5),Vector3(21.0,.95,21.25)],[Vector3(21.0,.95,21.25),Vector3(24.215,.95,21.25)],[Vector3(24.215,.95,21.25),Vector3(24.215,.95,20.60)],[Vector3(15.5,.95,20.5),Vector3(15.5,.95,24)]]:
+	for leg in [[Vector3(7.1,1.0,4.5),Vector3(15.5,1.0,4.5)],[Vector3(15.5,1.0,4.5),Vector3(15.5,1.0,20.5)],[Vector3(15.5,1.0,20.5),Vector3(21.0,1.0,20.5)],[Vector3(21.0,1.0,20.5),Vector3(21.0,1.0,21.25)],[Vector3(21.0,1.0,21.25),Vector3(24.215,1.0,21.25)],[Vector3(24.215,1.0,21.25),Vector3(24.215,1.0,20.60)],[Vector3(15.5,1.0,20.5),Vector3(15.5,1.0,24)]]:
 		var a := office.to_global(leg[0])
 		var b := office.to_global(leg[1])
 		var steps := maxi(1,ceili(a.distance_to(b)/.15))
@@ -70,8 +70,8 @@ func _verify() -> void:
 	if not first_table.mesh is ArrayMesh or first_table.mesh!=second_table.mesh or chairs.multimesh.mesh!=chair_source.mesh_resource() or chairs.multimesh.instance_count!=12:
 		_fail("Conference/training furniture must reuse shared authored meshes")
 		return
-	for table_view in [first_table,second_table]:
-		var bounds := table_view.transform*table_view.mesh.get_aabb()
+	for table_view: MeshInstance3D in [first_table,second_table]:
+		var bounds: AABB = table_view.transform*table_view.mesh.get_aabb()
 		var body := furnishings.get_node(str(table_view.name)+"Collision") as StaticBody3D
 		if absf(bounds.position.y)>.002 or absf(bounds.size.x-3.4)>.02 or not body.position.is_equal_approx(bounds.get_center()) or not (body.get_child(0).shape as BoxShape3D).size.is_equal_approx(bounds.size):
 			_fail("Meeting table dimensions or physical surface drift")
@@ -81,7 +81,7 @@ func _verify() -> void:
 	if copier.mesh.get_faces().size()<=far.mesh.get_faces().size() or copier.visibility_range_end!=far.visibility_range_begin or furnishings.get_node_or_null("RecordsCopierCollision")==null:
 		_fail("Records copier must use existing LOD and matching physical body")
 		return
-	for leg in [[Vector3(12,.95,4.5),Vector3(12,.95,.0)],[Vector3(23,.95,4.5),Vector3(23,.95,.0)]]:
+	for leg in [[Vector3(12,1.0,4.5),Vector3(12,1.0,.0)],[Vector3(23,1.0,4.5),Vector3(23,1.0,.0)]]:
 		query.transform=Transform3D(Basis.IDENTITY,office.to_global(leg[0]))
 		query.motion=leg[1]-leg[0]
 		var sweep := space.cast_motion(query)
@@ -161,7 +161,7 @@ func _verify() -> void:
 			if support.is_empty() or absf(float(support["position"].y)-office.global_position.y)>.012:
 				_fail("Exterior walk surface missing or uneven "+str(at))
 				return
-			query.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*.95)
+			query.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*1.0)
 			query.motion=Vector3.ZERO
 			if not space.intersect_shape(query,1).is_empty():
 				_fail("Exterior walk obstruction "+str(at))
