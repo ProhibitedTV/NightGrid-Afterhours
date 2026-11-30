@@ -3,6 +3,9 @@ extends SceneTree
 ## Keep the runtime MultiMesh paths untouched. The resulting scene is an
 ## isolated candidate, never an atlas that can be bound to the old batches.
 const Deck=preload("res://scripts/synaxis_workfloor.gd")
+const Basement=preload("res://scripts/synaxis_basement.gd")
+const Executive=preload("res://scripts/synaxis_executive_floor.gd")
+const Equipment=preload("res://scripts/synaxis_equipment.gd")
 const Finish=preload("res://scripts/synaxis_architecture.gd")
 const Chairs=preload("res://scripts/synaxis_chair_asset.gd")
 const TEXEL=.05
@@ -21,20 +24,21 @@ func _fail(reason: String) -> void:
 
 func _run() -> void:
 	var args:=OS.get_cmdline_user_args()
-	if args.size()!=2 or not args[0].is_valid_int() or int(args[0]) not in [1,2,3,4] or not args[1].is_absolute_path():
-		_fail("Require authored internal floor 1–4 and existing external scratch directory")
+	if args.size()!=2 or not args[0].is_valid_int() or int(args[0]) not in [-1,1,2,3,4,13] or not args[1].is_absolute_path():
+		_fail("Require authored internal floor -1, 1–4 or 13 and existing external scratch directory")
 		return
 	var out:=args[1].simplify_path()
 	var checkout:=ProjectSettings.globalize_path("res://").simplify_path().trim_suffix("/")
 	if out==checkout or out.begins_with(checkout+"/") or not DirAccess.dir_exists_absolute(out) or FileAccess.file_exists(out.path_join("workfloor.tscn")) or FileAccess.file_exists(out.path_join("receiver_inventory.json")):
 		_fail("Do not overwrite source or staged output")
 		return
-	var deck:=Deck.new()
-	deck.level=int(args[0])
+	var level:=int(args[0])
+	var deck: Deck=Basement.new() if level==-1 else (Executive.new() if level==13 else Deck.new())
+	deck.level=level
 	deck.survey_static_datums=true
 	root.add_child(deck)
 	var survey:=deck.static_survey
-	if survey.get("desks",0)!=28 or survey.get("chair_poses",[]).size()<28:
+	if survey.is_empty() or (level in [1,2,3,4] and (survey.get("desks",0)!=28 or survey.get("chair_poses",[]).size()<28)) or (level==-1 and survey.get("rack_poses",[]).size()!=20) or (level==13 and survey.get("chair_poses",[]).size()<8):
 		_fail("Actual workfloor survey incomplete")
 		return
 	_scene=Node3D.new()
@@ -63,29 +67,40 @@ func _run() -> void:
 		var material:=deck._material(key.get_slice("|",0))
 		# Candidate emission is higher than the visible runtime lens, as in
 		# the existing ground-floor bake. Never alter the runtime resource.
-		if key.begins_with("light|"):
+		if key.begins_with("light|") or key.begins_with("gold_light|"):
 			material=material.duplicate() as StandardMaterial3D
 			material.emission_energy_multiplier=6.0
 		if not _chunks(key.replace("|","_"),primitives[shape],survey["groups"][key],material,CHUNK):
 			return
 	if not _chunks("Chair",Chairs.mesh_resource(),survey["chair_poses"],null,4):
 		return
-	var fixtures: Dictionary=deck.get_node("AnubisOfficeFixtures").get("_meshes")
+	if level==-1 and not _chunks("ServerRacks",Equipment.mesh_for(Equipment.RACK),survey["rack_poses"],null,2):
+		return
+	var fitted:=deck.get_node_or_null("AnubisOfficeFixtures")
+	var fixtures: Dictionary=fitted.get("_meshes") if fitted!=null else {}
 	for id: String in survey["fitted_fixture_poses"]:
 		if not _chunks("Fixture_"+id.replace("-","_"),fixtures[id],survey["fitted_fixture_poses"][id],null,8):
 			return
 	# Exact retained tower shell bounds, in floor-local metres. The floor
 	# under the carpet uses a non-emitting stone substrate. No facade,
 	# dynamic doors, separate lift, glazing or neighbouring floors.
-	var wall:=Finish.surface("Drywall")
-	var floor_mat:=Finish.surface("Stone")
-	for row in [
+	var wall:=Finish.surface("Concrete" if level==-1 else "Drywall")
+	var floor_mat:=Finish.surface("Concrete" if level==-1 else "Stone")
+	var shell_rows: Array=[
 		["Slab",Vector3(0,-.15,0),Vector3(17,.3,20),floor_mat],
 		["CeilingSlab",Vector3(0,3.5,0),Vector3(17,.3,20),wall],
 		["West",Vector3(-8.5,1.675,0),Vector3(.25,3.35,20),wall],
-		["East",Vector3(8.5,1.675,0),Vector3(.25,3.35,20),wall],
 		["North",Vector3(0,1.675,-10),Vector3(17,3.35,.25),wall],
-		["South",Vector3(0,1.675,10),Vector3(17,3.35,.25),wall]]:
+		["South",Vector3(0,1.675,10),Vector3(17,3.35,.25),wall]]
+	if level==13:
+		# Crown glazing and terrace door are not solid wall receivers.
+		shell_rows.append(["EastUtility",Vector3(8.5,1.675,4.65),Vector3(.25,3.35,10.7),wall])
+		shell_rows.append(["EastHeader",Vector3(8.5,3.07,-4),Vector3(.25,.56,2),wall])
+		for z in [-9.95,-7.5,-5.05,-2.95,-.75]:
+			shell_rows.append(["CrownMullion"+str(z).replace("-","N").replace(".","_"),Vector3(8.5,1.675,z),Vector3(.19,3.35,.08),Finish.surface("LiftSteel")])
+	else:
+		shell_rows.append(["East",Vector3(8.5,1.675,0),Vector3(.25,3.35,20),wall])
+	for row in shell_rows:
 		var pose:=Transform3D(Basis.from_scale(row[2]),row[1])
 		if not _chunks(row[0],box,[Deck._survey_pose(pose)],row[3],1):
 			return
@@ -101,6 +116,10 @@ func _run() -> void:
 		"CentralAisle":Vector3(0,1.48,-1.7),
 		"LiftApproach":Vector3(0,1.48,3.7),
 		"EastCollaborationApproach":Vector3(6.95,1.48,4.65)}
+	if level==-1:
+		probes={"ColdAisleNorth":Vector3(0,1.48,-6.5),"ColdAisleSouth":Vector3(0,1.48,-2.4),"FolderApproach":Vector3(-5,1.48,4.3),"WorkbenchApproach":Vector3(5,1.48,4.3)}
+	elif level==13:
+		probes={"BoardroomApproach":Vector3(0,1.48,-2.0),"FounderApproach":Vector3(5.2,1.48,-3.9),"PeopleApproach":Vector3(-5.6,1.48,3.7),"LiftApproach":Vector3(0,1.48,3.7)}
 	for id: String in probes:
 		var probe:=LightmapProbe.new()
 		probe.name=id
@@ -114,12 +133,12 @@ func _run() -> void:
 	var report:={
 		"status":"unbaked-candidate","level":deck.level,"department":survey["department"],
 		"receivers":_inventory,"probes":{},"survey":survey,"texel_m":TEXEL,
-		"scope":"opaque workfloor primitive batches, chairs, fitted fixtures and isolated retained shell",
+		"scope":"opaque authored floor primitive batches, chairs, fitted fixtures or server racks and isolated retained shell",
 		"excluded":["transparent meeting glazing and manifestation","changing display faces","actors and robotics","interactive appliances and their moving props","separate lift and attached architectural decorations"],
 		"source_hashes":{"workfloor":FileAccess.get_sha256("res://scripts/synaxis_workfloor.gd"),
 		"ceiling":FileAccess.get_sha256("res://scripts/synaxis_workfloor_ceiling.gd"),
 		"glazing":FileAccess.get_sha256("res://scripts/synaxis_meeting_glazing.gd"),
-		"exporter":FileAccess.get_sha256(get_script().resource_path)}}
+		"basement":FileAccess.get_sha256("res://scripts/synaxis_basement.gd"),"executive":FileAccess.get_sha256("res://scripts/synaxis_executive_floor.gd"),"exporter":FileAccess.get_sha256(get_script().resource_path)}}
 	for id: String in probes:
 		var at: Vector3=probes[id]
 		report["probes"][id]=[at.x,at.y,at.z]
