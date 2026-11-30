@@ -4,7 +4,6 @@ const Chair=preload("res://scripts/synaxis_chair_asset.gd")
 const Floor=preload("res://scripts/synaxis_workfloor.gd")
 const Executive=preload("res://scripts/synaxis_executive_floor.gd")
 const Finish=preload("res://scripts/synaxis_office_finish.gd")
-const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 const Basement=preload("res://scripts/synaxis_basement.gd")
 func _initialize()->void:
 	call_deferred("_run")
@@ -88,19 +87,14 @@ func _run()->void:
 				if not actor.test_move(query.transform,center-start,collision):
 					_fail("Clear approach allows capsule through chair")
 					return
-				if collision.get_collider()==body:
+				if collision.get_collider()==body and collision.get_collider_shape_index()==i:
 					sweep_count+=1
 					break
 	if total<120 or sweep_count<6:
 		_fail("Insufficient actual chair coverage "+str([total,sweep_count]))
 		return
 	# Ground floor has three new fitted shapes and two original analyst bodies.
-	var ground:Node3D
-	# Use the actual finish owner, not the first matching department body.
-	for child in office.get_children():
-		if child is Finish:
-			ground=child
-			break
+	var ground:=office.get_node_or_null("ArchitecturalFinish") as Node3D
 	if not ground is Finish:
 		_fail("Missing ground finish owner")
 		return
