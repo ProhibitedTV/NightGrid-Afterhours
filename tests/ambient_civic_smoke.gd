@@ -72,8 +72,11 @@ func _verify() -> void:
 			return
 		by_size[box.size] = box
 		if box.size.is_equal_approx(Vector3(.24, .47, .40)):
-			book_materials[mesh_node.material_override] = true
-	if not _check(boxes > by_size.size() and book_materials.size() == 2, "geometry shared without collapsing book color overrides"):
+			var book_material := mesh_node.material_override as StandardMaterial3D
+			if not _check(book_material != null, "library book retains its authored material"):
+				return
+			book_materials[book_material.albedo_color.to_html(false)] = true
+	if not _check(boxes > by_size.size() and book_materials.size() == 3 and book_materials.has("b9a8cf") and book_materials.has("c8b18a") and book_materials.has("84a4a1"), "geometry shared without collapsing book color overrides"):
 		return
 	var live = world.get("ambient_civic")
 	var dispatch = world.get("dispatch")

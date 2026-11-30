@@ -100,6 +100,11 @@ func _build_executive_leather() -> void:
 	_box(_torso,"FounderPin",Vector3(-.165,.20,.262),Vector3(.046,.027,.016),Color("76b6b0"),"METAL")
 
 func _ready() -> void:
+	# A validated standing rig owns the complete visual. Do not construct
+	# hidden primitive bodies, badges or outfit geometry for these actors.
+	if _install_imported_pilot():
+		set_process(true)
+		return
 	super._ready()
 	# Remove leisure headwear and generic union tags from office actors.
 	for child in _head.get_children():
@@ -171,21 +176,19 @@ func _ready() -> void:
 		if str(child.name)=="Hand":
 			_left_wrist=child
 			break
-	_install_imported_pilot()
 
 static func pilot_model_path(id: String) -> String:
 	return STAFF_MODEL_DIR+str(STAFF_MODELS[id]) if STAFF_MODELS.has(id) else ""
 
 # The four exact uploaded standing rigs do not replace the separately
 # staged seated/social cast. The current office keeps all logical actors.
-func _install_imported_pilot() -> void:
+func _install_imported_pilot() -> bool:
 	var path := pilot_model_path(resident_id)
 	if seated or path.is_empty() or not ResourceLoader.exists(path,"PackedScene"):
-		return
+		return false
 	var model := load(path) as PackedScene
 	if model == null:
-		return
-	var legacy := get_children()
+		return false
 	var visual := RigVisual.new()
 	visual.name = "ImportedStaffVisual"
 	visual.set_pedestrian_model(model)
@@ -194,12 +197,11 @@ func _install_imported_pilot() -> void:
 	visual.scale = Vector3.ONE / scale
 	add_child(visual)
 	if not visual.is_pedestrian_visual_ready():
+		remove_child(visual)
 		visual.queue_free()
-		return
+		return false
 	_imported_visual = visual
-	for child in legacy:
-		if child is Node3D:
-			child.hide()
+	return true
 
 func imported_staff_ready() -> bool:
 	return is_instance_valid(_imported_visual) and bool(_imported_visual.call("is_pedestrian_visual_ready"))
@@ -242,7 +244,9 @@ func enable_walk_rig() -> void:
 		_walk_knees.append(knee)
 
 func enable_routine_props() -> void:
-	if is_instance_valid(_clipboard):
+	# Imported standing pilots have no legacy hand pivot; workfloor actors
+	# continue to use the existing authored routine props.
+	if not is_instance_valid(_right_hand) or is_instance_valid(_clipboard):
 		return
 	_clipboard=_pivot(_right_hand,"TaskClipboard",Vector3(0,-.09,.11))
 	_box(_clipboard,"Backing",Vector3.ZERO,Vector3(.24,.31,.022),Color("6b5b49"),"FABRIC")
