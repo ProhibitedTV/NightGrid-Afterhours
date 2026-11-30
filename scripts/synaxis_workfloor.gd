@@ -269,7 +269,7 @@ func _flush() -> void:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 	_groups.clear()
-	ChairAsset.install(self,_chair_poses)
+	_colliders+=ChairAsset.install(self,_chair_poses)
 	_chair_poses.clear()
 
 func _station(at: Vector3,face: float,row: int,col: int,accent: String) -> void:
