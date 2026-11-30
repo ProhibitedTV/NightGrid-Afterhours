@@ -5,11 +5,11 @@ func _fail(reason:String) -> void:
 	push_error("STAFF_CORE_UV2 FAIL: "+reason)
 	quit(1)
 func _run() -> void:
-	var inv:Variant=JSON.parse_string(FileAccess.get_file_as_string("res://staff_core_inventory.json"))
+	var inv:Variant=JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("staff_core_inventory.json")))
 	if not inv is Dictionary or inv.get("status")!="unbaked-stair-core-review-only" or inv.get("native_bake_approved")!=false:
 		_fail("Invalid review-only inventory")
 		return
-	var packed:=load("res://staff_core.tscn") as PackedScene
+	var packed:=load("res://".path_join("staff_core.tscn")) as PackedScene
 	if packed==null:
 		_fail("Missing staged scene")
 		return
