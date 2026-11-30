@@ -225,6 +225,8 @@ func _finish_if_needed() -> void:
 func _play_cue(id: String) -> void:
 	if not is_instance_valid(_cue) or not CUES.has(id):
 		return
+	# Explicitly retire the previous playback before changing streams.
+	_cue.stop()
 	_cue.stream = CUES[id]
 	_cue.play()
 
