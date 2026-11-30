@@ -874,6 +874,22 @@ func _verify() -> void:
 	if paused or office.call("arrival_active") or player.get("input_blocked") or int(office.call("objective_stage",0))!=-2 or surveillance.visible or float(office.call("arrival_walk_speed")) != 0.0:
 		_fail("Skipping arrival restores player movement at the cubicle")
 		return
+	var arrival_fade: ColorRect = office.get("_arrival_fade")
+	var gameplay_reveal: ColorRect = office.get("_handoff_fade")
+	if arrival_fade.visible or gameplay_reveal.visible:
+		_fail("Skip must restore agency immediately, without a black overlay")
+		return
+	# Complete a second montage through the natural finish path. Large frame
+	# deltas must still reveal gameplay and restore the exact same objective.
+	office.call("start_arrival", player, world.get("camera"))
+	if office.call("tick_arrival", 30.0, player, world.get("camera")) or player.get("input_blocked") or not gameplay_reveal.visible or gameplay_reveal.color.a != 1.0 or arrival_fade.visible:
+		_fail("Natural arrival must cover the camera cut and restore control")
+		return
+	world.call("_snap_camera")
+	office.call("_clear_arrival_handoff")
+	if gameplay_reveal.visible or gameplay_reveal.color.a != 0.0:
+		_fail("Handoff cleanup must release the transient overlay")
+		return
 	var bounds=preload("res://scripts/synaxis_office.gd")
 	world.call("_unhandled_input", escape)
 	var chapter_pause_buttons: Dictionary = menu.call("get_buttons")

@@ -23,6 +23,24 @@ func _test() -> void:
 	if surveillance_count != 1 or not arrival.sample().is_empty():
 		_fail("Arrival must have one surveillance insert and terminate normally")
 		return
+	# The moving establishing lens eases but the player's authored route
+	# and walk velocity stay linear; only the final desk shot fades.
+	var easing := Arrival.new()
+	easing.advance(float(Arrival.SHOTS[0]["duration"]) * .25)
+	var first_quarter := easing.sample()
+	var start: Vector3 = Arrival.SHOTS[0]["camera"]
+	var end: Vector3 = Arrival.SHOTS[0]["camera_end"]
+	if not (first_quarter["camera"] as Vector3).is_equal_approx(start.lerp(end, .15625)) or first_quarter["handoff"] != 0.0:
+		_fail("Establishing dolly easing or premature fade")
+		return
+	var finish := Arrival.new()
+	for i in range(Arrival.SHOTS.size()-1):
+		finish.advance(float(Arrival.SHOTS[i]["duration"]))
+	finish.advance(float(Arrival.SHOTS[-1]["duration"])-Arrival.HANDOFF_FADE_SECONDS*.5)
+	var final_shot := finish.sample()
+	if absf(float(final_shot["handoff"])-.5)>.001 or final_shot["motion"] != Vector3.ZERO:
+		_fail("Final desk fade must occur while actor is stationary")
+		return
 	var office := Office.new()
 	office.position = Office.ORIGIN
 	root.add_child(office)

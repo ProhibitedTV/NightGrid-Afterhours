@@ -59,6 +59,9 @@ var _arrival_caption: Label
 var _arrival_skip: Label
 var _arrival_surveillance: Control
 var _arrival_walk_speed := 0.0
+var _arrival_fade: ColorRect
+var _handoff_fade: ColorRect
+var _handoff_tween: Tween
 var _radar: Control
 var _folder: Node3D
 var _folder_hand: BoneAttachment3D
@@ -66,6 +69,11 @@ var _folder_desk: Node3D
 var _errand_phase := 0
 var _arrival_fov := 68.0
 var _gate_open := false
+var _badge_reader_material: StandardMaterial3D
+var _gate_audio: AudioStreamPlayer3D
+var _arrival_guard_tracking := false
+const BADGE_LOCKED = Color("be5155")
+const BADGE_GRANTED = Color("72c9a0")
 var _desk_beat_played := false
 var _exit_phase:=0
 var _returned_kit:Node3D
@@ -563,9 +571,13 @@ func recovery_position() -> Vector3:
 func _build_lobby(accent: Material) -> void:
 	_collision("VisitorKiosk", Vector3(-2.8,.61,-8.65), Vector3(.62,1.22,.44))
 	Equipment.place(self, Equipment.KIOSK, "VisitorKioskArt", Vector3(-2.8,0,-8.65))
+	# Both readers represent the same physical gate. A dedicated shared
+	# material keeps their status synchronized without touching other panels.
+	_badge_reader_material = _material("lobby_badge_status",BADGE_LOCKED,true)
 	for x in [-1.55,1.55]:
 		_solid("CardReaderPedestal",Vector3(x,.55,-8.1),Vector3(.19,1.1,.19),accent)
-		_visual("BadgeReader",Vector3(x,1.14,-8.1),Vector3(.23,.10,.25),_material("denied",Color("be5155"),true))
+		_visual("BadgeReader",Vector3(x,1.14,-8.1),Vector3(.23,.10,.25),_badge_reader_material)
+	_gate_audio = GeneratedAudio.emitter(self,"event_door",Vector3(0,1.1,-7.65),-18.0,7.5)
 	_visual("LobbyRunner",Vector3(0,.012,-8.8),Vector3(2.4,.015,2.2),_material("runner",Color("20343e")))
 	_lobby_light=OmniLight3D.new()
 	_lobby_light.position=Vector3(0,2.95,-8.7)
@@ -760,9 +772,11 @@ func finish_prologue() -> void:
 	_set_staff_exit(false)
 	_select_floor(0)
 	_restrooms.call("end_visit")
+	_clear_arrival_handoff()
 	_arrival=null
 	_arrival_walk_speed = 0.0
 	_arrival_surveillance.hide()
+	_update_arrival_security(false,Vector3.ZERO)
 	_arrival_canvas.hide()
 	_set_gate_open(false)
 	_clear_folder()
@@ -1027,17 +1041,65 @@ func _build_arrival_canvas() -> void:
 			line.offset_bottom = line.offset_top + height
 			_arrival_surveillance.add_child(line)
 	_arrival_surveillance.hide()
+	_arrival_fade = _make_handoff_scrim(_arrival_canvas, "ArrivalFade")
+	_handoff_fade = _make_handoff_scrim(_intro_canvas, "GameplayReveal")
 	_arrival_canvas.hide()
+
+func _make_handoff_scrim(layer: CanvasLayer, node_name: String) -> ColorRect:
+	var scrim := ColorRect.new()
+	scrim.name = node_name
+	scrim.color = Color(0, 0, 0, 0)
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(scrim)
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scrim.hide()
+	return scrim
+
+func _clear_arrival_handoff() -> void:
+	if _handoff_tween != null and _handoff_tween.is_valid():
+		_handoff_tween.kill()
+	_handoff_tween = null
+	_arrival_fade.hide()
+	_arrival_fade.color.a = 0.0
+	_handoff_fade.hide()
+	_handoff_fade.color.a = 0.0
+
+func _reveal_gameplay() -> void:
+	# World snaps to its normal collision-safe camera before the next draw.
+	# The scrim covers that cut without interpolating through office walls.
+	_handoff_fade.color.a = 1.0
+	_handoff_fade.show()
+	_handoff_tween = create_tween()
+	_handoff_tween.tween_property(_handoff_fade, "color:a", 0.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_handoff_tween.tween_callback(_handoff_fade.hide)
 
 func _set_gate_open(value: bool) -> void:
 	if _gate_open==value:
 		return
 	_gate_open=value
+	var status := BADGE_GRANTED if value else BADGE_LOCKED
+	_badge_reader_material.albedo_color = status
+	_badge_reader_material.emission = status
 	get_node("SecurityGate").visible=not value
 	get_node("SecurityGateCollision").get_child(0).set_deferred("disabled",value)
 	for child in get_node("ArchitecturalFinish").get_children():
 		if str(child.name).begins_with("gate_"):
 			child.visible=not value
+
+func _update_arrival_security(active: bool, at: Vector3) -> void:
+	var guard := _staff.get("security") as Node3D
+	if active:
+		# The named guard watches the badge holder during the ingress insert,
+		# using the imported rig's bounded head-attention controller.
+		if not _arrival_guard_tracking:
+			GeneratedAudio.activate(_gate_audio,true)
+		if is_instance_valid(guard):
+			guard.call("attend",at,true)
+	elif _arrival_guard_tracking:
+		if is_instance_valid(guard):
+			guard.call("attend",Vector3.ZERO,false)
+		GeneratedAudio.activate(_gate_audio,false)
+	_arrival_guard_tracking = active
 
 func _update_arrival_skip(gamepad: bool) -> void:
 	var prompt := "X / Start  ·  Skip arrival" if gamepad else "G / Esc  ·  Skip arrival"
@@ -1045,6 +1107,7 @@ func _update_arrival_skip(gamepad: bool) -> void:
 		_arrival_skip.text = prompt
 
 func start_arrival(player: Node3D,camera: Camera3D,gamepad: bool = false) -> void:
+	_clear_arrival_handoff()
 	_arrival=Arrival.new()
 	_desk_beat_played=false
 	_arrival_fov=camera.fov
@@ -1064,9 +1127,14 @@ func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = f
 		return false
 	_update_arrival_skip(gamepad)
 	if not _arrival.call("advance",delta):
-		finish_arrival(player,camera)
+		finish_arrival(player,camera,true)
 		return false
 	var shot: Dictionary=_arrival.call("sample")
+	var fade := float(shot["handoff"])
+	if _arrival_fade.color.a != fade:
+		_arrival_fade.color.a = fade
+	if _arrival_fade.visible != (fade > 0.0):
+		_arrival_fade.visible = fade > 0.0
 	player.global_position=to_global(shot["position"])
 	player.set("velocity",Vector3.ZERO)
 	var motion: Vector3=shot["motion"]
@@ -1085,6 +1153,7 @@ func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = f
 			_desk_beat_played=true
 			player.call("play_visual_action",&"interact")
 	_set_gate_open(bool(shot["gate_open"]))
+	_update_arrival_security(surveillance,player.global_position)
 	camera.global_position=to_global(shot["camera"])
 	camera.look_at(to_global(shot["look"]),Vector3.UP)
 	camera.fov=float(shot["fov"])
@@ -1092,12 +1161,14 @@ func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = f
 		_arrival_caption.text = str(shot["caption"])
 	return true
 
-func finish_arrival(player: Node3D,camera: Camera3D) -> void:
+func finish_arrival(player: Node3D,camera: Camera3D,natural: bool = false) -> void:
 	if _arrival==null:
 		return
+	_clear_arrival_handoff()
 	_arrival=null
 	_arrival_walk_speed = 0.0
 	_arrival_surveillance.hide()
+	_update_arrival_security(false,Vector3.ZERO)
 	_set_gate_open(false)
 	camera.fov=_arrival_fov
 	player.global_position=to_global(CUBICLE_POINT)
@@ -1110,6 +1181,8 @@ func finish_arrival(player: Node3D,camera: Camera3D) -> void:
 	_arrival_canvas.hide()
 	_intro_canvas.show()
 	set_stage(-2)
+	if natural:
+		_reveal_gameplay()
 
 func objective_stage(story_stage: int) -> int:
 	if _exit_phase>0:
