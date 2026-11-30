@@ -1087,7 +1087,7 @@ func _verify() -> void:
 	var ceiling_script=preload("res://scripts/synaxis_workfloor_ceiling.gd")
 	var ceiling_rows: Array=ceiling_script.schedule()
 	var panels:=0
-	var tiles:=0
+	var ceiling_tiles:=0
 	for piece: Dictionary in ceiling_rows:
 		var at: Vector3=piece["at"]
 		var dims: Vector3=piece["size"]
@@ -1097,8 +1097,8 @@ func _verify() -> void:
 		if piece["kind"]=="diffuser":
 			panels+=1
 		elif piece["kind"]=="tile":
-			tiles+=1
-	if panels!=20 or tiles!=412:
+			ceiling_tiles+=1
+	if panels!=20 or ceiling_tiles!=412:
 		_fail("Each authored workfloor needs twenty modular recessed panels and 412 acoustic tiles")
 		return
 	for deck in office.get("_workfloors"):
