@@ -166,7 +166,7 @@ jobs:
       - name: Verify experimental east staff core in actual streamed HQ
         run: |
           set -o pipefail
-          NIGHTGRID_STAFF_RECEIVER_OUT="$RUNNER_TEMP/staff-preview-receivers.json" NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 180s godot --headless --path . --script res://tools/qa/review_synaxis_staff_core_site.gd -- --synaxis-campus-preview --synaxis-staff-core 2>&1 | tee "$RUNNER_TEMP/staff-core-live.log"
+          NIGHTGRID_STAFF_CANDIDATE_OUT="$RUNNER_TEMP/staff-core-source" NIGHTGRID_STAFF_RECEIVER_OUT="$RUNNER_TEMP/staff-preview-receivers.json" NIGHTGRID_CAMPUS_REVIEW_DIR="$RUNNER_TEMP/synaxis-retained-campus" timeout 180s godot --headless --path . --script res://tools/qa/review_synaxis_staff_core_site.gd -- --synaxis-campus-preview --synaxis-staff-core 2>&1 | tee "$RUNNER_TEMP/staff-core-live.log"
           grep -q "STAFF_CORE_LIVE PASS" "$RUNNER_TEMP/staff-core-live.log"
           if grep -q "SCRIPT ERROR:" "$RUNNER_TEMP/staff-core-live.log"; then exit 1; fi
       - name: Retain refreshed staff-core and employee receiver source survey
@@ -176,4 +176,46 @@ jobs:
           path: |
             ${{ runner.temp }}/staff-preview-receivers.json
             ${{ runner.temp }}/staff-core-live.log
+          if-no-files-found: error
+      - name: Independently import actual staff core UV2 review candidate
+        run: |
+          set -o pipefail
+          out="$RUNNER_TEMP/staff-core-review"
+          python3 tools/lighting/automation/prepare_staff_core_review.py --source "$RUNNER_TEMP/staff-core-source" --survey "$RUNNER_TEMP/staff-preview-receivers.json" --out "$out"
+          godot --headless --editor --path "$out" --import 2>&1 | tee "$out/import.log"
+          godot --headless --path "$out" --script res://tools/lighting/validate_synaxis_staff_core_candidate.gd 2>&1 | tee "$out/validate.log"
+          grep -q 'STAFF_CORE_UV2 PASS' "$out/validate.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$out/import.log" "$out/validate.log"; then exit 1; fi
+      - name: Retain independently reloaded staff core review evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-staff-core-uv2-review
+          path: |
+            ${{ runner.temp }}/staff-core-review/staff_core_inventory.json
+            ${{ runner.temp }}/staff-core-review/review_inputs.json
+            ${{ runner.temp }}/staff-core-review/validate.log
+          if-no-files-found: error
+      - name: Package independently reloadable staff core source project
+        run: |
+          python3 - <<'PY'
+          import os, zipfile, json, hashlib
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"staff-core-review"
+          manifest=json.loads((root/"review_inputs.json").read_text())
+          archive=root.parent/"staff-core-review-project.zip"
+          with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED) as z:
+              for name,digest in sorted(manifest["dependencies"].items()):
+                  p=root/name
+                  if not name.endswith(".import") and hashlib.sha256(p.read_bytes()).hexdigest()!=digest:
+                      raise ValueError("Changed fixed dependency "+name)
+                  z.write(p,name)
+              for name in ("review_inputs.json","validate.log","import.log"):
+                  z.write(root/name,name)
+          print("STAFF_CORE_REVIEW_ARCHIVE PASS",archive.stat().st_size,hashlib.sha256(archive.read_bytes()).hexdigest())
+          PY
+      - name: Retain complete independently reloadable staff core project
+        uses: actions/upload-artifact@v4
+        with:
+          name: synaxis-staff-core-review-project
+          path: ${{ runner.temp }}/staff-core-review-project.zip
           if-no-files-found: error

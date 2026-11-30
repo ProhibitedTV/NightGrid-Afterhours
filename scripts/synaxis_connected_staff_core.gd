@@ -38,6 +38,7 @@ func _box(parent:Node3D,id:String,at:Vector3,size:Vector3,material:Material) -> 
 	hit.shape=shape
 	body.add_child(hit)
 	var view:=MeshInstance3D.new()
+	view.name="Surface"
 	var mesh:=BoxMesh.new()
 	mesh.size=size
 	mesh.add_uv2=true
@@ -70,7 +71,7 @@ func _ready() -> void:
 		# Edge protection belongs to the slab rather than to an imaginary
 		# isolated landing. Front has the two clear stair mouths.
 		for x:float in [APERTURE.position.x,APERTURE.end.x]:
-			_box(structure,"SideGuard%d"%level,Vector3(x,y+.525,APERTURE.get_center().y),Vector3(.06,1.05,APERTURE.size.y),steel)
+			_box(structure,"SideGuard%d_%s"%[level,"West" if x<APERTURE.get_center().x else "East"],Vector3(x,y+.525,APERTURE.get_center().y),Vector3(.06,1.05,APERTURE.size.y),steel)
 		_box(structure,"RearGuard%d"%level,Vector3(APERTURE.get_center().x,y+.525,APERTURE.end.y),Vector3(APERTURE.size.x,1.05,.06),steel)
 		# Uppermost level has no continuing lower-flight stair; protect it.
 		if level==levels:
@@ -79,13 +80,13 @@ func _ready() -> void:
 	# each floor. These are architectural candidates, not certified ratings.
 	var height:=levels*Stair.FLOOR_HEIGHT+3.35
 	for x:float in [FOOTPRINT.position.x-.10,FOOTPRINT.end.x+.10]:
-		_box(structure,"SideWall",Vector3(x,height*.5,FOOTPRINT.get_center().y),Vector3(.20,height,FOOTPRINT.size.y),concrete)
+		_box(structure,"SideWallWest" if x<0 else "SideWallEast",Vector3(x,height*.5,FOOTPRINT.get_center().y),Vector3(.20,height,FOOTPRINT.size.y),concrete)
 	_box(structure,"RearWall",Vector3(FOOTPRINT.get_center().x,height*.5,FOOTPRINT.end.y+.10),Vector3(FOOTPRINT.size.x+.40,height,.20),concrete)
 	for level in range(levels+1):
 		var base:=level*Stair.FLOOR_HEIGHT
 		# Open connection to future floor corridor: 2 m wide by 2.35 m tall.
 		for interval:Vector2 in [Vector2(FOOTPRINT.position.x,.95),Vector2(2.95,FOOTPRINT.end.x)]:
-			_box(structure,"FrontJamb%d"%level,Vector3((interval.x+interval.y)*.5,base+1.675,FOOTPRINT.position.y-.10),Vector3(interval.y-interval.x,3.35,.20),concrete)
+			_box(structure,"FrontJamb%d_%s"%[level,"West" if interval.x<1.95 else "East"],Vector3((interval.x+interval.y)*.5,base+1.675,FOOTPRINT.position.y-.10),Vector3(interval.y-interval.x,3.35,.20),concrete)
 		_box(structure,"FrontHeader%d"%level,Vector3(1.95,base+2.85,FOOTPRINT.position.y-.10),Vector3(2.0,1.0,.20),concrete)
 	for level in levels:
 		var stair:=Stair.new()
