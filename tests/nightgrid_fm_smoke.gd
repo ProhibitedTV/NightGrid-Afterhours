@@ -99,6 +99,8 @@ func _verify() -> void:
 	if restored_ref.get_ref()!=null or radio_ref.get_ref()!=null or ResourceLoader.load_threaded_get_status(pending_path)!=ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 		_fail("Director teardown left a live node or threaded request")
 		return
+	# Allow outstanding audio-server playback retirements after director deletion.
+	await create_timer(.25,true,false,true).timeout
 	print("NIGHTGRID_FM_SHUTDOWN PASS: directors freed and owned pending load consumed")
 	print("NIGHTGRID_FM_SMOKE PASS: twenty original tracks, asynchronous skip, overlapping decks and v1 tuning restore")
 	quit(0)
