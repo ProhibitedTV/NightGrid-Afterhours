@@ -436,6 +436,9 @@ func workfloor_stats() -> Array[Dictionary]:
 func _select_floor(level: int) -> void:
 	_active_floor=clampi(level,Basement.FLOOR,ExecutiveFloor.FLOOR)
 	GeneratedAudio.activate(_ground_ambience,_prologue_active and _active_floor==0)
+	var campus_lights := get_node_or_null("RetainedCampusReview/CampusLighting")
+	if campus_lights!=null:
+		campus_lights.call("set_occupied",_prologue_active and _active_floor==0)
 	for child in get_children():
 		if child is Light3D:
 			child.visible=_prologue_active and _active_floor==0

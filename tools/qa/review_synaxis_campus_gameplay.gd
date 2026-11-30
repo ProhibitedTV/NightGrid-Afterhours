@@ -42,6 +42,25 @@ func _verify() -> void:
 	if not world.get("flora").get("synaxis_campus_preview"):
 		_fail("Campus landscaping relocation was not configured")
 		return
+	var lights := office.get_node("RetainedCampusReview/CampusLighting")
+	var fixtures := lights.get_node("Diffuser") as MultiMeshInstance3D
+	if fixtures.multimesh.instance_count!=15:
+		_fail("Annex fixture inventory")
+		return
+	var direct := lights.find_children("*","SpotLight3D",false,false)
+	if direct.size()!=17:
+		_fail("Annex direct light budget")
+		return
+	for light: SpotLight3D in direct:
+		if not light.visible or light.shadow_enabled or light.light_bake_mode!=Light3D.BAKE_DISABLED or light.spot_range>4.4:
+			_fail("Annex light ownership/budget")
+			return
+	office.call("_select_floor",1)
+	for light: SpotLight3D in direct:
+		if light.visible:
+			_fail("Annex lights active on unrelated floor")
+			return
+	office.call("_select_floor",0)
 	await physics_frame
 	await physics_frame
 	var query := PhysicsShapeQueryParameters3D.new()

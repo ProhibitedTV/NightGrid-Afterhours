@@ -38,3 +38,7 @@ set "NIGHTGRID_CAMPUS_REVIEW_DIR=Z:\NightGrid-Afterhours\Models\SynaxisRetainedC
 "%GODOT%" --path . --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan -- --synaxis-campus-preview
 ```
 Select New Game. Native lighting, exact frame-time evidence, permanent Vector Systems relocation, controlled egress and production bake remain required before default activation. The new headless witness exercises the actual world arrival, encounter reachability, audio zone, save guard and exterior collision with flora present; it does not claim full mission completion.
+
+### Preview lighting ownership
+
+The preview reuses the existing 3.29 m recessed reception luminaire at fifteen authored ceiling centres, with each original mesh part submitted as one MultiMesh. Seventeen local direct spotlights (including two under the existing breakroom fixtures) add zero shadow passes, 4.4 m range, 40 degree cone, .85 energy and .30 specular. They are active only on the occupied ground floor. These are temporary direct illumination for native review, not baked indirect illumination. The fixed fixture datum can seed a matched DCC/lightmap scene; the old lightmap is still retired. Native spill, contrast, visual contact, bake probes and frame times remain acceptance gates.
