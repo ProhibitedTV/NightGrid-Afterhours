@@ -112,7 +112,7 @@ func _ready() -> void:
 	# Keep the visible lamp face within the existing bloom range. The editor's
 	# higher source radiance has already been integrated into the indirect atlas.
 	var lens := practicals.material_override.duplicate() as StandardMaterial3D
-	lens.emission_energy_multiplier = 1.6
+	lens.emission_energy_multiplier = .85
 	practicals.material_override = lens
 	diffuser.material_override = lens
 	add_child(envelope)
@@ -194,10 +194,11 @@ func _ready() -> void:
 			light.position=Vector3(x,3.14,z)
 			light.rotation.x=-PI/2
 			light.spot_range=7.0
-			light.spot_angle=65.0
+			light.spot_angle=58.0
 			light.spot_attenuation=1.1
 			light.light_color=Color("fff0da")
 			light.light_energy=.85
+			light.light_specular=.30
 			light.light_bake_mode=Light3D.BAKE_DISABLED
 			# Bound shadow passes to four, irrespective of decorative fixtures.
 			light.shadow_enabled=(x<0.0)==(z<0.0)
@@ -688,6 +689,7 @@ func _build_reception_light(at: Vector3) -> void:
 		light.position.x += 1.04
 		light.basis = Basis.looking_at(Vector3(6.15, 1.25, 8.30) - light.position)
 	light.light_color = Color("fff0da")
+	light.light_specular = .30
 	light.light_bake_mode = Light3D.BAKE_DISABLED
 	light.shadow_enabled = true
 	add_child(light)
