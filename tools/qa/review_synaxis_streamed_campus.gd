@@ -61,6 +61,24 @@ func _verify() -> void:
 		if sweep.size()!=2 or sweep[0]<.999:
 			_fail("Actual streamed capsule sweep blocked "+str(a)+" -> "+str(b))
 			return
+	# Require grounded support along all three exterior pedestrian bands,
+	# not a successful horizontal sweep through empty space.
+	for leg in [[Vector3(9,0,-9.75),Vector3(29.7,0,-9.75)],[Vector3(29.7,0,-9.75),Vector3(29.7,0,24.2)],[Vector3(29.7,0,24.2),Vector3(15.5,0,24.2)]]:
+		var a := office.to_global(leg[0])
+		var b := office.to_global(leg[1])
+		var steps := maxi(1,ceili(a.distance_to(b)/.25))
+		for i in range(steps+1):
+			var at := a.lerp(b,float(i)/float(steps))
+			var ray := PhysicsRayQueryParameters3D.create(at+Vector3.UP*.15,at-Vector3.UP*.15)
+			var support := space.intersect_ray(ray)
+			if support.is_empty() or absf(float(support["position"].y)-office.global_position.y)>.012:
+				_fail("Exterior walk surface missing or uneven "+str(at))
+				return
+			query.transform=Transform3D(Basis.IDENTITY,at+Vector3.UP*.95)
+			query.motion=Vector3.ZERO
+			if not space.intersect_shape(query,1).is_empty():
+				_fail("Exterior walk obstruction "+str(at))
+				return
 	# City streaming must restore the candidate when the parcel is revisited.
 	city.set_focus(Vector3(-174,0,174))
 	await process_frame
