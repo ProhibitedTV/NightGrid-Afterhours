@@ -130,7 +130,7 @@ func _verify() -> void:
 	screen.call("_finish_if_needed")
 	if not check(screen.state=="select" and not screen.is_processing() and not screen.is_processing_input() and not screen.is_processing_unhandled_input() and closing_round.step==closing_step and emissions.size()==1 and screen.best["patch_day"]==250,"modal teardown discards unsettled round and disables input immediately"):
 		return
-	var screen_ref:=weakref(screen)
+	var screen_ref:WeakRef=weakref(screen)
 	screen.queue_free()
 	rooms.leave()
 	rooms.queue_free()
