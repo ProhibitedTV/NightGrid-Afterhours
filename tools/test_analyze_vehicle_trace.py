@@ -31,6 +31,21 @@ class TraceTests(unittest.TestCase):
             self.assertEqual(b["outside_transition_windows"]["count"],2)
             self.assertEqual(compare(a,b)["groups"]["enter/cinder_r9/ok"]["following_window_peak"]["max_ms"],-40)
 
+    def test_duplicate_csv_header_cannot_hide_hitch(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "duplicate.csv"
+            path.write_text("frame_ms,stream_build_ms,in_car,frame_ms\n80,0,0,16\n")
+            with self.assertRaisesRegex(ValueError, "duplicate F8 CSV columns"):
+                load_capture(path)
+
+    def test_distinct_optional_csv_header_preserves_hitch(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "optional.csv"
+            path.write_text("frame_ms,stream_build_ms,in_car,world_x\n80,0,0,16\n")
+            report = summarize(*load_capture(path))
+            self.assertEqual(report["all"]["max_ms"], 80)
+            self.assertEqual(report["all"]["hitches"], 1)
+
     def test_missing_and_mismatched_sidecar(self):
         with tempfile.TemporaryDirectory() as d:
             path, sidecar = self.fixture(Path(d))
