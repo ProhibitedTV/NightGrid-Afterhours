@@ -45,7 +45,10 @@ def load_capture(path, sidecar=None):
     with path.open(newline="", encoding="utf-8-sig") as stream:
         reader = csv.DictReader(stream)
         required = {"frame_ms", "stream_build_ms", "in_car"}
-        if not required <= set(reader.fieldnames or []):
+        headers = reader.fieldnames or []
+        if len(headers) != len(set(headers)):
+            raise ValueError("duplicate F8 CSV columns")
+        if not required <= set(headers):
             raise ValueError("missing F8 CSV columns")
         rows = []
         for row in reader:
