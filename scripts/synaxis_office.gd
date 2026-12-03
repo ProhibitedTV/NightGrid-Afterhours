@@ -895,22 +895,22 @@ func _build_ground_wayfinding(wall:Material,accent:Material) -> void:
 	_plaque("ELEVATORS / B1 IT",Vector3(-6.62,2.20,GroundLayout.BREAKROOM_FRONT-.105),PI,Vector2(2.30,.32))
 	# The approach from the arrival corridor and desk 04 uses flush,
 	# contrasting arrows. No collision or hovering billboard.
+	var arrow_mesh:=QuadMesh.new()
+	arrow_mesh.size=Vector2(.70,.70)
+	var arrow_material:=_material("lift_route_art",Color.WHITE)
+	arrow_material.albedo_texture=preload("res://assets/synaxis/elevator_floor_arrow.svg")
+	arrow_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	arrow_material.roughness=.85
 	for at in [Vector3(2.15,.018,-.15),Vector3(2.15,.018,2.55)]:
-		_floor_arrow(at,0.0)
-	_floor_arrow(Vector3(3.10,.018,4.55),-PI/2)
-	_floor_arrow(Vector3(1.70,.018,4.55),-PI/2)
+		_floor_arrow(at,0.0,arrow_mesh,arrow_material)
+	_floor_arrow(Vector3(3.10,.018,4.55),-PI/2,arrow_mesh,arrow_material)
+	_floor_arrow(Vector3(1.70,.018,4.55),-PI/2,arrow_mesh,arrow_material)
 
-func _floor_arrow(at:Vector3,yaw:float) -> void:
+func _floor_arrow(at:Vector3,yaw:float,mesh:QuadMesh,material:StandardMaterial3D) -> void:
 	var node:=MeshInstance3D.new()
 	node.name="ElevatorFloorDirection"
-	var mesh:=QuadMesh.new()
-	mesh.size=Vector2(.70,.70)
 	node.mesh=mesh
-	var mat:=_material("lift_route_art",Color.WHITE)
-	mat.albedo_texture=preload("res://assets/synaxis/elevator_floor_arrow.svg")
-	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness=.85
-	node.material_override=mat
+	node.material_override=material
 	node.position=at
 	node.basis=Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,-PI/2)
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
