@@ -1683,9 +1683,24 @@ func _verify() -> void:
 	if not office.call("breakroom_reachable",office.to_global(breakroom_hq.BREAKROOM_POINT)):
 		_fail("Breakroom encounter must still work inside the doorway")
 		return
-	if office.find_children("ElevatorFloorDirection*","MeshInstance3D",false,false).size()!=4:
+	var lift_arrows := office.find_children("ElevatorFloorDirection*","MeshInstance3D",false,false)
+	if lift_arrows.size()!=4:
 		_fail("Desk 04 and main aisle need physical elevator direction cues")
 		return
+	var primary_arrow := lift_arrows[0] as MeshInstance3D
+	var arrow_quad := primary_arrow.mesh as QuadMesh
+	var arrow_material := primary_arrow.material_override as StandardMaterial3D
+	if arrow_quad == null or not arrow_quad.size.is_equal_approx(Vector2(.70,.70)) or arrow_material == null or arrow_material.albedo_texture != preload("res://assets/synaxis/elevator_floor_arrow.svg") or arrow_material.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:
+		_fail("Elevator arrows must share their authored 70 cm transparent decal resources")
+		return
+	var arrow_positions: Array[Vector3] = [Vector3(2.15,.018,-.15),Vector3(2.15,.018,2.55),Vector3(3.10,.018,4.55),Vector3(1.70,.018,4.55)]
+	for index in range(arrow_positions.size()):
+		var arrow := lift_arrows[index] as MeshInstance3D
+		var direction := Vector3.BACK if index<2 else Vector3.LEFT
+		# Texture tip faces down in UV, which is the quad's local -Y.
+		if arrow.mesh != arrow_quad or arrow.material_override != arrow_material or arrow.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or not arrow.position.is_equal_approx(arrow_positions[index]) or not (arrow.basis * Vector3.DOWN).is_equal_approx(direction):
+			_fail("Elevator arrow %d lost its shared resources, flush position or approach heading" % index)
+			return
 	player.global_position=office.to_global(breakroom_hq.BREAKROOM_POINT)
 	world.call("_opening_interact")
 	var party_sign := office.get_node_or_null("AppreciationDayDisplay/Inscription") as Label3D
