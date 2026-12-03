@@ -33,6 +33,9 @@ func _ready() -> void:
 		_box("LandingMat"+direction,Vector3(x,.016,5.0),Vector3(1.43,.012,1.55),"mat" if available else "disabled_mat")
 		_label("CallDirection"+direction,direction.to_upper() if available else "OFF",Vector3(station_x,1.11,6.012),.0008,available)
 	Finishes.nameplate(self,"LiftHeader","ELEVATORS  /  "+floor_label,Vector3(0,2.99,6.151),PI,Vector2(3.70,.45))
+	# Explicit text for the neutral selector, independent of the mat colours.
+	# A 27 cm plaque fits the existing 32 cm pier between the door surrounds.
+	Finishes.nameplate(self,"LiftNeutralDirectory","FLOOR\nSELECT",Vector3(0,1.74,6.20),PI,Vector2(.27,.20))
 
 func _box(id:String,at:Vector3,size:Vector3,key:String,solid:bool=false) -> void:
 	var mesh:=BoxMesh.new()
