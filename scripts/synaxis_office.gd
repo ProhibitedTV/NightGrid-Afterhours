@@ -930,8 +930,6 @@ func _build_breakroom() -> void:
 	# The rigid half-turn preserves exact dimensions and all surface contact.
 	_collision("BreakroomTable", _breakroom_local(Vector3(-4.2,.38,8.12)), Vector3(3.4,.76,1.02))
 	_collision("BreakroomCasework", _breakroom_local(Vector3(-7.992,.468,8.0)), Vector3(.749,.936,3.20))
-	for x in [-5.36, -3.04]:
-		_collision("BreakroomDiningChair",_breakroom_local(Vector3(x,.39,7.25)),Vector3(.48,.78,.49))
 	Architecture.nameplate(self,"AppreciationDayDisplay","PEOPLE EXPERIENCE  /  TALENT APPRECIATION DAY",_breakroom_local(Vector3(-4.2,3.025,9.84)),0.0 if campus else PI,Vector2(4.32,.30))
 
 
