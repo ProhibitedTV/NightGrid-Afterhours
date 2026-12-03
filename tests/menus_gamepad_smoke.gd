@@ -1239,7 +1239,10 @@ func _verify() -> void:
 			if not menu.call("get_buttons").has("interview_back"):
 				_fail("Employee reply and return option missing")
 				return
-			menu.call("_choice","interview_back")
+			menu.call("_unhandled_input", b_event)
+			if menu.get("screen")!="staff_interview" or int(menu.get("_interview_topic"))!=-1 or not menu.call("get_buttons").has("interview_0"):
+				_fail("Controller Back from an employee reply must restore topics, not end the conversation")
+				return
 			menu.call("_choice","interview_0")
 			if (menu.get("_investigation_notes") as Dictionary).size()!=level:
 				_fail("Repeated interviews must not duplicate private notes")
@@ -1252,7 +1255,11 @@ func _verify() -> void:
 			if menu.get("screen")!="staff_interview":
 				_fail("Notebook returns to the originating conversation")
 				return
-			menu.call("_choice","interview_leave")
+			menu.call("_unhandled_input", escape)
+			if menu.get("screen")!="staff_interview" or int(menu.get("_interview_topic"))!=-1:
+				_fail("Escape from an employee reply must return to topics after the notebook closes")
+				return
+			menu.call("_unhandled_input", escape)
 			if menu.call("is_open") or int(menu.get("_opening_stage"))!=before_stage or int(office.call("objective_stage",0))!=-2:
 				_fail("Optional interviews cannot advance the mission or strand gameplay")
 				return
@@ -1359,12 +1366,22 @@ func _verify() -> void:
 		_fail("Office printer accepts local interaction and handles repeated input")
 		return
 	services.call("_process",3.1)
+	if not str(services.call("prompt",print_at)).begins_with("Test page printed.") or services.call("prompt",coffee_at)!="Brew office coffee":
+		_fail("Printed-page completion must not replace the coffee station's action")
+		return
 	if int(services.call("stats")["printed"])!=int(counts["printed"])+1 or not services.call("interact",coffee_at):
 		_fail("Printer completes exactly one cycle; coffee station accepts local interaction")
 		return
 	services.call("_process",2.7)
 	if int(services.call("stats")["brewed"])!=int(counts["brewed"])+1 or bool(services.call("stats")["stream"]):
 		_fail("Coffee cycle finishes and stops the visible stream")
+		return
+	if not str(services.call("prompt",coffee_at)).begins_with("Coffee ready.") or services.call("prompt",print_at)!="Print test page":
+		_fail("Coffee completion must not replace the printer's action")
+		return
+	services.call("_process",4.1)
+	if services.call("prompt",coffee_at)!="Brew office coffee":
+		_fail("Appliance completion copy must expire back to the local action")
 		return
 	engineering_people.call("set_active",true)
 	var routine:Dictionary=engineering_people.call("stats")
@@ -1489,16 +1506,19 @@ func _verify() -> void:
 	if menu.get("_guard_topic")!="guard_r9" or not (menu.call("get_buttons") as Dictionary).has("guard_back"):
 		_fail("Guard answers selected question and supports returning to topic list")
 		return
-	menu.call("_choice","guard_back")
+	menu.call("_unhandled_input", escape)
+	if menu.get("screen")!="parking_guard" or not str(menu.get("_guard_topic")).is_empty() or not menu.call("get_buttons").has("guard_shift"):
+		_fail("Escape from a parking guard reply must restore topics, not end the conversation")
+		return
 	menu.call("_choice","guard_shift")
 	if world.get("progression").synaxis_contact!=1 or menu.get("_guard_contact")!=1:
 		_fail("Talking about Marcus's history establishes a real persistent contact")
 		return
-	menu.call("_choice","guard_back")
-	if (menu.call("get_buttons") as Dictionary).has("guard_followup"):
-		_fail("Post-dismissal check-in must remain locked during employment")
+	menu.call("_unhandled_input", b_event)
+	if menu.get("screen")!="parking_guard" or not str(menu.get("_guard_topic")).is_empty() or (menu.call("get_buttons") as Dictionary).has("guard_followup"):
+		_fail("Controller Back must restore guard topics without unlocking the post-dismissal check-in")
 		return
-	menu.call("_choice","guard_leave")
+	menu.call("_unhandled_input", b_event)
 	if menu.call("is_open") or menu.get("_opening_stage")!=0 or world.get("cash")!=before_severance:
 		_fail("Guard dialogue is optional and cannot advance the opening or change cash")
 		return
