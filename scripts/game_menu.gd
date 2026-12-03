@@ -363,9 +363,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			"breakroom":
 				_choice("breakroom_leave")
 			"parking_guard":
-				_choice("guard_leave")
+				_choice("guard_leave" if _guard_topic.is_empty() else "guard_back")
 			"staff_interview":
-				_choice("interview_leave")
+				_choice("interview_leave" if _interview_topic < 0 else "interview_back")
 			"investigation_notes":
 				_choice("notes_back")
 			"workstation":
