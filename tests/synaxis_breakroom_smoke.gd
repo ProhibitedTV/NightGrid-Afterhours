@@ -128,6 +128,24 @@ func _test() -> void:
 	if table.is_empty() or counter.is_empty() or absf(office.to_local(table["position"]).y - .76) > .015 or absf(office.to_local(counter["position"]).y - .936) > .015:
 		_fail("Table or counter collision is disconnected from its visual surface")
 		return
+	for name in ["DiningChair1", "DiningChair2"]:
+		var chair := kit.find_child(name, true, false) as MeshInstance3D
+		var expected := (art.global_transform.affine_inverse() * chair.global_transform) * chair.mesh.get_aabb()
+		var chair_body := art.get_node_or_null(name + "Collision") as StaticBody3D
+		if chair_body == null or chair_body.get_child_count() != 1:
+			_fail("Missing singular imported dining chair collider: " + name)
+			return
+		var collision := chair_body.get_child(0) as CollisionShape3D
+		var chair_box := collision.shape as BoxShape3D
+		if chair_box == null or not chair_box.size.is_equal_approx(expected.size) or not chair_body.position.is_equal_approx(expected.get_center()):
+			_fail("Dining chair collider no longer matches imported bounds: " + name)
+			return
+		var top := art.to_global(Vector3(chair_body.position.x, expected.end.y, chair_body.position.z))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top + Vector3.UP * .02, top - Vector3.UP * .02))
+		var hit_position: Vector3 = hit.get("position", Vector3.INF)
+		if hit.get("collider") != chair_body or not hit_position.is_equal_approx(top):
+			_fail("Dining chair upper back is not physically covered: " + name)
+			return
 	var mounted := office.get_node("CorporatePropaganda/Water") as Node3D
 	var facing := mounted.global_basis.z.normalized()
 	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(
