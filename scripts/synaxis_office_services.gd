@@ -30,7 +30,7 @@ static var _cylinder_meshes:Dictionary={}
 static var _box_shapes:Dictionary={}
 var _printed:=0
 var _brewed:=0
-var _notice:=""
+var _notice_site:=""
 var _notice_time:=0.0
 
 func _mat(color:Color) -> StandardMaterial3D:
@@ -142,7 +142,7 @@ func set_active(active:bool) -> void:
 		_output=""
 		_claim_time=0.0
 		_cup_mesh.show()
-		_notice=""
+		_notice_site=""
 		_notice_time=0.0
 		_status.text="READY"
 		_coffee_status.text="COMPLIMENTARY / 1 CUP"
@@ -166,8 +166,9 @@ func prompt(at:Vector3) -> String:
 		return ""
 	if not _task.is_empty() or not _owner.is_empty():
 		return "Equipment busy..."
-	if not _notice.is_empty():
-		return _notice
+	# Feedback belongs to the machine that just completed the player job.
+	if site==_notice_site:
+		return "Test page printed. No paperless initiative was harmed." if site=="printer" else "Coffee ready. Compensation remains unchanged."
 	return "Print test page" if site=="printer" else "Brew office coffee"
 
 func interact(at:Vector3) -> bool:
@@ -184,7 +185,7 @@ func request(site:String,owner:String) -> bool:
 	_owner=owner
 	_output=""
 	_claim_time=0.0
-	_notice=""
+	_notice_site=""
 	_notice_time=0.0
 	_task=site
 	_elapsed=0.0
@@ -223,7 +224,7 @@ func _process(delta:float) -> void:
 	if _task.is_empty():
 		_notice_time=maxf(0.0,_notice_time-delta)
 		if _notice_time<=0.0:
-			_notice=""
+			_notice_site=""
 		if not _owner.is_empty():
 			_claim_time=maxf(0.0,_claim_time-delta)
 			if _claim_time<=0.0:
@@ -244,19 +245,17 @@ func _process(delta:float) -> void:
 		if _task=="printer":
 			_printed+=1
 			_status.text="READY"
-			_notice="Test page printed. No paperless initiative was harmed."
 		else:
 			_brewed+=1
 			_stream.hide()
 			_coffee_status.text="COMPLIMENTARY / 1 CUP"
-			_notice="Coffee ready. Compensation remains unchanged."
 		if _owner=="player":
+			_notice_site=_task
 			_owner=""
 			_output=""
 		else:
 			_output=_task
 			_claim_time=8.0
-			_notice=""
 		_task=""
 		_notice_time=4.0
 

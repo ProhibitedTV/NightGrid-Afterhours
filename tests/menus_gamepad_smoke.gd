@@ -1359,12 +1359,22 @@ func _verify() -> void:
 		_fail("Office printer accepts local interaction and handles repeated input")
 		return
 	services.call("_process",3.1)
+	if not str(services.call("prompt",print_at)).begins_with("Test page printed.") or services.call("prompt",coffee_at)!="Brew office coffee":
+		_fail("Printed-page completion must not replace the coffee station's action")
+		return
 	if int(services.call("stats")["printed"])!=int(counts["printed"])+1 or not services.call("interact",coffee_at):
 		_fail("Printer completes exactly one cycle; coffee station accepts local interaction")
 		return
 	services.call("_process",2.7)
 	if int(services.call("stats")["brewed"])!=int(counts["brewed"])+1 or bool(services.call("stats")["stream"]):
 		_fail("Coffee cycle finishes and stops the visible stream")
+		return
+	if not str(services.call("prompt",coffee_at)).begins_with("Coffee ready.") or services.call("prompt",print_at)!="Print test page":
+		_fail("Coffee completion must not replace the printer's action")
+		return
+	services.call("_process",4.1)
+	if services.call("prompt",coffee_at)!="Brew office coffee":
+		_fail("Appliance completion copy must expire back to the local action")
 		return
 	engineering_people.call("set_active",true)
 	var routine:Dictionary=engineering_people.call("stats")
