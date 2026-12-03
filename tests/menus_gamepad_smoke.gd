@@ -1600,6 +1600,19 @@ func _verify() -> void:
 	if not str(office.call("restroom_encounter",office.to_global(Vector3(0,1.15,5.0)))).is_empty():
 		_fail("Restroom encounters require crossing the entrance")
 		return
+	var correct_mat := Vector3(.90,1.15,5.0)
+	var opposite_mat := Vector3(-.90,1.15,5.0)
+	var correct_copy := str(office.call("_lift_hint",-1,correct_mat))
+	var opposite_copy := str(office.call("_lift_hint",-1,opposite_mat))
+	var above_copy := str(office.call("_lift_hint",-1,Vector3(0,4.80,5.0)))
+	if not correct_copy.contains("Select B1 IT from this call mat") or correct_copy.contains("0 m") or not opposite_copy.contains("Use the center or RIGHT / DOWN") or not above_copy.contains("Follow the marked aisle"):
+		_fail("Elevator guidance must distinguish the goal mat, the opposite mat and another elevation")
+		return
+	var correct_options: Array = office.call("lift_options",office.to_global(correct_mat),-1)
+	var opposite_options: Array = office.call("lift_options",office.to_global(opposite_mat),-1)
+	if not correct_options.any(func(row):return row["floor"]==-1) or opposite_options.any(func(row):return row["floor"]==-1):
+		_fail("Elevator landing copy must agree with the actual directional floor filters")
+		return
 	for id in [rooms.MEN,rooms.WOMEN]:
 		var prefix: String = str(id).capitalize()
 		var basin := washrooms.get_node_or_null(prefix+"BasinCollision") as StaticBody3D
