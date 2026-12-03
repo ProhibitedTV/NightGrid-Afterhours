@@ -16,6 +16,7 @@ WINDOW = 12
 HITCH = 1000 / 30
 MAX_ROWS = 18000
 MAX_EVENTS = 256
+CPU_ROUNDING_MS = .001  # One recorder microsecond; summed stage values are serialized floats.
 
 def number(value):
     if isinstance(value, bool):
@@ -45,7 +46,10 @@ def load_capture(path, sidecar=None):
     with path.open(newline="", encoding="utf-8-sig") as stream:
         reader = csv.DictReader(stream)
         required = {"frame_ms", "stream_build_ms", "in_car"}
-        if not required <= set(reader.fieldnames or []):
+        headers = reader.fieldnames or []
+        if len(headers) != len(set(headers)):
+            raise ValueError("duplicate F8 CSV columns")
+        if not required <= set(headers):
             raise ValueError("missing F8 CSV columns")
         rows = []
         for row in reader:
@@ -85,10 +89,15 @@ def load_capture(path, sidecar=None):
         # CSV rounds each sample to 0.001 ms; permit accumulated rounding.
         if abs(number(event["following_stream_build_ms"]) - sum(row[1] for row in actual)) > .007:
             raise ValueError("CSV and sidecar streaming measurement mismatch")
-        for value in event["stages"].values():
-            number(value)
-        if event["result"] != "unfinished":
-            number(event["total_cpu_ms"])
+        stages = event["stages"]
+        if not isinstance(stages, dict):
+            raise ValueError("invalid transition stage measurements")
+        stage_total = math.fsum(number(value) for value in stages.values())
+        if event["result"] == "unfinished":
+            if "total_cpu_ms" in event:
+                raise ValueError("unfinished transition has a completed CPU total")
+        elif stage_total > number(event["total_cpu_ms"]) + CPU_ROUNDING_MS:
+            raise ValueError("transition stage time exceeds its CPU total")
     return rows, events
 
 def summarize(rows, events):

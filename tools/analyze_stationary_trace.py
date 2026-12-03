@@ -15,6 +15,8 @@ from analyze_vehicle_trace import MAX_ROWS, number, stats
 
 WINDOW_SECONDS = .5
 STILL_METERS = .10
+# Two elapsed endpoints rounded to 0.1 ms, plus a frame rounded to 0.001 ms.
+CLOCK_TOLERANCE_MS = .101
 
 def read_rows(path):
     with Path(path).open(newline="", encoding="utf-8-sig") as stream:
@@ -33,6 +35,9 @@ def read_rows(path):
                     or row["in_car"] not in ("0", "1")
                     or (rows and elapsed <= rows[-1][0])):
                 raise ValueError("invalid position, frame, clock or vehicle flag")
+            previous_elapsed = rows[-1][0] if rows else 0.0
+            if abs((elapsed - previous_elapsed) * 1000.0 - frame) > CLOCK_TOLERANCE_MS:
+                raise ValueError(f"elapsed/frame clock mismatch at CSV row {reader.line_num}")
             rows.append((elapsed, frame, build, x, z, row["in_car"]))
     if not rows:
         raise ValueError("empty capture")

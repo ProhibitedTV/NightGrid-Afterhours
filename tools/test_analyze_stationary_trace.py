@@ -29,12 +29,34 @@ class StationaryTests(unittest.TestCase):
             with path.open("w", newline="") as f:
                 writer = csv.writer(f)
                 writer.writerow(["elapsed_s", "frame_ms", "stream_build_ms", "world_x", "world_z", "in_car"])
-                writer.writerow([.1, 16, 0, -100, -20, 0])
+                writer.writerow([.016, 16, 0, -100, -20, 0])
             self.assertEqual(read_rows(path)[0][3], -100)
             with path.open("a") as f:
-                f.write(".1,16,0,0,0,0\n")
+                f.write(".016,16,0,0,0,0\n")
             with self.assertRaises(ValueError):
                 read_rows(path)
+
+    def test_recorder_rounding_and_actual_long_interval_are_accepted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trace.csv"
+            path.write_text("elapsed_s,frame_ms,stream_build_ms,world_x,world_z,in_car\n"
+                            "0.0166,16.649,0,-3,4,0\n"
+                            "0.0333,16.602,0,-3,4,0\n"
+                            "0.6533,620.000,2,-3,4,0\n")
+            self.assertEqual([row[1] for row in read_rows(path)], [16.649, 16.602, 620.0])
+
+    def test_missing_or_spliced_frames_cannot_pollute_a_window(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trace.csv"
+            header = "elapsed_s,frame_ms,stream_build_ms,world_x,world_z,in_car\n"
+            for rows, bad_row in (
+                ("0.0333,16.7,0,-3,4,0\n", 2),
+                ("0.0167,16.7,0,-3,4,0\n0.0501,16.7,0,-3,4,0\n", 3),
+            ):
+                with self.subTest(rows=rows):
+                    path.write_text(header + rows)
+                    with self.assertRaisesRegex(ValueError, f"elapsed/frame clock mismatch at CSV row {bad_row}"):
+                        read_rows(path)
 
 if __name__ == "__main__":
     unittest.main()
