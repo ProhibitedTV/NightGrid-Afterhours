@@ -53,6 +53,7 @@ var _ground_ambience:AudioStreamPlayer3D
 var _lift_audio:AudioStreamPlayer3D
 const LiftTransition=preload("res://scripts/synaxis_lift_transition.gd")
 const LiftFrontage=preload("res://scripts/synaxis_lift_frontage.gd")
+const LIFT_NEUTRAL_HALF_WIDTH = .12
 const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 const BreakroomArt = preload("res://scripts/synaxis_breakroom.gd")
 const CampusReview = preload("res://scripts/synaxis_campus_review.gd")
@@ -548,18 +549,19 @@ func tick_staff_core(at:Vector3) -> void:
 	if level>=StaffSite.FIRST and absi(level-_active_floor)==1:
 		_select_floor(level)
 
+func _within_lift_landing(local: Vector3) -> bool:
+	# Entire marked call area; the same bounds govern route copy and presses.
+	return local.is_finite() and absf(local.y-(_active_floor*Workfloor.FLOOR_HEIGHT+1.15))<=.8 and local.z>=4.15 and local.z<=5.85 and absf(local.x)<=1.65
+
 func lift_direction(at: Vector3) -> int:
 	if not _prologue_active or _arrival!=null or lift_active() or exit_active():
 		return 0
 	var local:=to_local(at)
-	if absf(local.y-(_active_floor*Workfloor.FLOOR_HEIGHT+1.15))>.8:
+	if not _within_lift_landing(local):
 		return 0
-	# Entire marked call area, not a tiny invisible radius on the floor.
-	if local.z<4.15 or local.z>5.85 or absf(local.x)>1.65:
-		return 0
-	if local.x<-.12 and _active_floor<ExecutiveFloor.FLOOR:
+	if local.x < -LIFT_NEUTRAL_HALF_WIDTH and _active_floor<ExecutiveFloor.FLOOR:
 		return 1
-	if local.x>.12 and _active_floor>Basement.FLOOR:
+	if local.x > LIFT_NEUTRAL_HALF_WIDTH and _active_floor>Basement.FLOOR:
 		return -1
 	return 0
 
@@ -591,7 +593,7 @@ func lift_selector_available(at: Vector3) -> bool:
 	if not _prologue_active or _arrival!=null or lift_active() or exit_active():
 		return false
 	var local := to_local(at)
-	return absf(local.y-(_active_floor*Workfloor.FLOOR_HEIGHT+1.15))<=.8 and local.z>=4.15 and local.z<=5.85 and absf(local.x)<=1.65 and (absf(local.x)<=.12 or lift_direction(at)!=0)
+	return _within_lift_landing(local) and (absf(local.x)<=LIFT_NEUTRAL_HALF_WIDTH or lift_direction(at)!=0)
 
 func lift_options(at: Vector3, stage: int) -> Array[Dictionary]:
 	var rows: Array[Dictionary]=[]
@@ -1638,8 +1640,13 @@ func _lift_hint(stage:int,local:Vector3) -> String:
 	var pad:=lift_goal_pad(_active_floor,desired)
 	var distance:=Vector2(local.x,local.z).distance_to(pad)
 	var button:="RIGHT / DOWN" if desired<_active_floor else "LEFT / UP"
-	if local.z>=4.15 and local.z<=5.85 and absf(local.x)<=.12:
-		return "\nSelect a floor here, or use the %s call mat toward %s" % [button,floor_title(desired)]
+	if _within_lift_landing(local):
+		if absf(local.x)<=LIFT_NEUTRAL_HALF_WIDTH:
+			return "\nSelect a floor here, or use the %s call mat toward %s" % [button,floor_title(desired)]
+		var matches_direction := (local.x>0.0)==(desired<_active_floor)
+		if matches_direction:
+			return "\nSelect %s from this call mat" % floor_title(desired)
+		return "\nThis mat serves the other direction. Use the center or %s call mat for %s" % [button,floor_title(desired)]
 	return "\nFollow the marked aisle to ELEVATORS · %.0f m · %s toward %s" % [distance,button,floor_title(desired)]
 
 func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.FORWARD) -> void:
