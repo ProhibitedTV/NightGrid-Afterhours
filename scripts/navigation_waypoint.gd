@@ -1,6 +1,7 @@
 extends RefCounted
 ## Optional player waypoint; no pathfinding, teleport, gameplay or save-version changes.
 const WorldPlan = preload("res://scripts/world_plan.gd")
+const Graph = preload("res://scripts/morrow_street_graph.gd")
 const LIMIT = WorldPlan.GRID_RADIUS * WorldPlan.BLOCK_SIZE
 const COLOR = Color("c9a8ff")
 const CLOSURE_COLOR = Color("ff997b")
@@ -11,10 +12,10 @@ static func closure_segment(record: Dictionary) -> PackedVector2Array:
 		return PackedVector2Array()
 	var a: Vector2i = record["a"]
 	var b: Vector2i = record["b"]
-	if absi(a.x-b.x)+absi(a.y-b.y) != 1:
+	if Graph.legacy_edge_id(a,b).is_empty():
 		return PackedVector2Array()
-	var start := Vector2(a) * WorldPlan.BLOCK_SIZE
-	var end := Vector2(b) * WorldPlan.BLOCK_SIZE
+	var start := Graph.legacy_position(a)
+	var end := Graph.legacy_position(b)
 	if not valid(start) or not valid(end):
 		return PackedVector2Array()
 	return PackedVector2Array([start,end])

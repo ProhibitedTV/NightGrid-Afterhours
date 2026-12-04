@@ -1,6 +1,8 @@
 extends SceneTree
 const Restrictions = preload("res://scripts/road_restrictions.gd")
 const Route = preload("res://scripts/street_route.gd")
+const Graph = preload("res://scripts/morrow_street_graph.gd")
+const Nav = preload("res://scripts/navigation_waypoint.gd")
 
 func _initialize() -> void:
 	call_deferred("_verify")
@@ -11,7 +13,49 @@ func _check(ok: bool, message: String) -> bool:
 		quit(1)
 	return ok
 
+func _verify_graph()->bool:
+	var junctions:=Graph.junctions()
+	var streets:=Graph.streets()
+	if not _check(junctions.size()==81 and streets.size()==144 and Graph.REVISION==2 and Graph.CITY_ID=="morrow-bay","versioned legacy graph inventory"):
+		return false
+	if not _check(junctions.is_read_only() and streets.is_read_only(),"registry immutable"):
+		return false
+	var edges:=0
+	for x in range(-4,5):
+		for z in range(-4,5):
+			var at:=Vector2i(x,z)
+			var id:=Graph.legacy_junction_id(at)
+			var record:Dictionary=junctions[id]
+			if not _check(record.is_read_only() and record["position"]==Vector2(at)*58.0,"actual legacy junction datum"):
+				return false
+			var expected:Array[Vector2i]=[]
+			for direction:Vector2i in [Vector2i.RIGHT,Vector2i.DOWN,Vector2i.LEFT,Vector2i.UP]:
+				var next:=at+direction
+				if absi(next.x)>4 or absi(next.y)>4:
+					continue
+				expected.append(next)
+				var a:=at
+				var b:=next
+				if a.x>b.x or (a.x==b.x and a.y>b.y):
+					a=next
+					b=at
+				var key:="%d,%d:%d,%d"%[a.x,a.y,b.x,b.y]
+				var segment:=Graph.segment(key)
+				if not _check(Graph.legacy_edge_id(at,next)==key and Graph.legacy_edge_id(next,at)==key and segment==PackedVector2Array([Vector2(a)*58.0,Vector2(b)*58.0]),"canonical edge and centerline parity"):
+					return false
+				if not _check(Nav.closure_segment({"a":at,"b":next})==PackedVector2Array([Vector2(at)*58.0,Vector2(next)*58.0]),"closure rendering direction parity"):
+					return false
+				edges+=1
+			if not _check(Graph.legacy_neighbors(at)==expected and Graph.neighbors(id).is_read_only(),"adjacency and deterministic tie order"):
+				return false
+	if not _check(edges==288 and Graph.segment("missing").is_empty() and Graph.legacy_edge_id(Vector2i.ZERO,Vector2i(1,1)).is_empty() and Graph.legacy_neighbors(Vector2i(5,5)).is_empty(),"directed incidence and invalid IDs"):
+		return false
+	print("MORROW_STREET_GRAPH PASS: 81 junctions, 144 streets, 288 directed incidences; closure and adjacency parity")
+	return true
+
 func _verify() -> void:
+	if not _verify_graph():
+		return
 	var r = Restrictions.new()
 	var a := Vector2i.ZERO
 	var b := Vector2i.RIGHT
