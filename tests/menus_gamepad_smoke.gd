@@ -198,6 +198,40 @@ func _verify() -> void:
 	if hero == null or hero is CollisionObject3D or hero.get_node_or_null("Coachwork/FrontClip") == null or hero.get_node_or_null("Coachwork/LiveInstrumentCluster") != null or (world.get("cars") as Array).size() != 12:
 		_fail("Title must stage the real R9 rig without adding a gameplay car or instruments")
 		return
+	# Check that the title optics are real per-rig material overrides, not
+	# globally changed car paint or glass.
+	var hero_finishes: Dictionary = hero.get("_title_finishes")
+	if not hero_finishes.has("Paint") or not hero_finishes.has("Glazing"):
+		_fail("Title car requires separate paint and glazing finishes")
+		return
+	var ordinary := load("res://scripts/road_car_visual.gd").new() as Node3D
+	ordinary.call("configure", Color("9c2338"))
+	world.add_child(ordinary)
+	var verified_finishes := {}
+	for part in ordinary.get_node("Coachwork").get_children():
+		if not part is MeshInstance3D:
+			continue
+		var mesh_part := part as MeshInstance3D
+		for surface_index in range(mesh_part.mesh.get_surface_count()):
+			var label := mesh_part.mesh.surface_get_material(surface_index).resource_name
+			if label not in ["Paint", "Glazing"]:
+				continue
+			var material := mesh_part.get_surface_override_material(surface_index) as ShaderMaterial
+			var title_material := hero_finishes[label] as ShaderMaterial
+			if material == null or title_material == null or title_material == material:
+				_fail("Title and ordinary R9 must use distinct valid optical materials")
+				return
+			var title_softness: Variant = title_material.get_shader_parameter("title_reflection_softness")
+			var ordinary_softness: Variant = material.get_shader_parameter("title_reflection_softness")
+			if not title_softness is float or not ordinary_softness is float or not is_equal_approx(title_softness, 0.70) or not is_zero_approx(ordinary_softness):
+				_fail("Title optical treatment must not change ordinary R9 material settings")
+				return
+			verified_finishes[label] = true
+	world.remove_child(ordinary)
+	ordinary.queue_free()
+	if verified_finishes.size() != 2:
+		_fail("Ordinary R9 paint and glazing must both be checked")
+		return
 	if hero.get_node_or_null("TitleRoadContactOcclusion") == null:
 		_fail("Title R9 requires a grounded underbody shadow")
 		return
@@ -205,6 +239,10 @@ func _verify() -> void:
 	var steam: CPUParticles3D = alley.get_node_or_null("StreetAtmosphere/DrainSteam") as CPUParticles3D
 	if steam == null or steam.process_mode != Node.PROCESS_MODE_ALWAYS or not is_equal_approx(steam.speed_scale, 0.75):
 		_fail("Live title must reuse the authored drain steam")
+		return
+	var shared_mist := alley.get_node_or_null("StreetAtmosphere/LocalDriftingMist") as Node3D
+	if shared_mist == null or shared_mist.process_mode != Node.PROCESS_MODE_ALWAYS or not bool(shared_mist.get("animate")):
+		_fail("Title must lease the shared mist motion owner")
 		return
 	# Independent smooth sign faults drive actual practicals and puddle reflection.
 	var faults: RefCounted = preview.get("_neon")
@@ -272,6 +310,9 @@ func _verify() -> void:
 	if not preview.call("begin", world, false, true) or preview.is_processing() or steam.speed_scale != 0.0 or pavement.get_instance_shader_parameter("title_neon_power") != Vector2.ONE:
 		_fail("Refreshing active title must immediately honor reduced motion")
 		return
+	if bool(shared_mist.get("animate")) or shared_mist.is_processing():
+		_fail("Reduced motion must stop the shared mist lease too")
+		return
 	preview.call("_process", 1.0)
 	if title_camera != root.get_camera_3d() or title_camera.global_transform != frozen_pose or float(clock.get("hour")) != frozen_hour or float(preview.get("_elapsed")) != frozen_elapsed or world.get_node("TitleCinderR9") != hero:
 		_fail("Reduced-motion refresh must freeze the same camera, time and hero")
@@ -279,11 +320,22 @@ func _verify() -> void:
 	if not preview.call("begin", world, true, true) or not preview.is_processing() or not is_equal_approx(steam.speed_scale, 0.75):
 		_fail("Live title must resume existing environmental motion")
 		return
+	if not bool(shared_mist.get("animate")):
+		_fail("Resuming title motion must also resume the shared mist preference")
+		return
+	var previous_mist_process: int = preview.get("_saved_mist_process")
+	var previous_mist_active: bool = preview.get("_saved_mist_active")
+	var previous_mist_motion: bool = preview.get("_saved_mist_animate")
 	preview.call("_process", 0.1)
 	if float(preview.get("_elapsed")) <= frozen_elapsed or root.get_camera_3d() != title_camera:
 		_fail("Resuming title motion must continue the existing preview")
 		return
 	preview.call("finish")
+	# Streaming may release the alley during focus restoration. If retained,
+	# the owner must have exactly its pre-title state, not the menu lease.
+	if is_instance_valid(shared_mist) and (shared_mist.process_mode != previous_mist_process or bool(shared_mist.get("active")) != previous_mist_active or bool(shared_mist.get("animate")) != previous_mist_motion):
+		_fail("Title leaked shared mist state into gameplay")
+		return
 	for surface in neon_surfaces:
 		if is_instance_valid(surface["mesh"]) and surface["mesh"].get_surface_override_material(surface["surface"]) != surface["base"]:
 			_fail("Title neon material overrides leaked into gameplay")
