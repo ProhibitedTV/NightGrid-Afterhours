@@ -229,6 +229,12 @@ func _verify()->void:
 	var atmosphere := alley.get_node_or_null("StreetAtmosphere") as Node3D
 	if not _check(atmosphere != null, "local atmosphere layer"):
 		return
+	var mist := atmosphere.get_node_or_null("LocalDriftingMist") as Node3D
+	var MistSpec = preload("res://scripts/local_drifting_mist.gd")
+	if not _check(mist != null and not mist.is_processing() and mist.get_child_count() == 0 and not bool(mist.get("active")), "shared mist owner exists in playable alley without default GPU allocation"):
+		return
+	if not _check(not MistSpec.gameplay_allowed("high", true, true, 0.0, false) and not MistSpec.gameplay_allowed("cinematic", false, true, 0.0, false) and not MistSpec.gameplay_allowed("cinematic", true, false, 0.0, false) and MistSpec.gameplay_allowed("cinematic", true, true, 27.0 * 27.0, false) and not MistSpec.gameplay_allowed("cinematic", true, true, 30.0 * 30.0, false) and MistSpec.gameplay_allowed("cinematic", true, true, 30.0 * 30.0, true) and not MistSpec.gameplay_allowed("cinematic", true, true, 35.0 * 35.0, true), "volumetric profile, capability, proximity and hysteresis gates"):
+		return
 	var steam := atmosphere.get_node_or_null("DrainSteam") as CPUParticles3D
 	if not _check(steam != null and steam.amount <= 14 and steam.visibility_range_end <= 24.0 and steam.mesh != null, "bounded drain vapor"):
 		return
