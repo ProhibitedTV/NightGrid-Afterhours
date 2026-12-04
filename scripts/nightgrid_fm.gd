@@ -125,6 +125,30 @@ func _ready() -> void:
 	_venue.volume_db = -80.0
 	add_child(_venue)
 
+func _exit_tree() -> void:
+	# No normal-frame blocking: consume only our outstanding bounded requests
+	# at teardown, before the director and its stream references disappear.
+	set_process(false)
+	_deck_request.clear()
+	_venue_request.clear()
+	for id in _loading.keys():
+		var path: String = _available[id]
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			ResourceLoader.load_threaded_get(path)
+	_loading.clear()
+	_ready_streams.clear()
+	for deck in _decks:
+		if is_instance_valid(deck):
+			deck.stop()
+			deck.stream = null
+	if is_instance_valid(_venue):
+		_venue.stop()
+		_venue.stream = null
+	_gain.clear()
+	_decks.clear()
+	_front = null
+	_venue = null
+
 func available_tracks() -> int:
 	return _radio_track_count
 
@@ -246,7 +270,8 @@ func _request(id: String) -> void:
 			_ready_streams[id] = deck.stream
 			return
 	var status := ResourceLoader.load_threaded_request(_available[id], "AudioStream")
-	if status in [OK, ERR_BUSY]:
+	# Track only requests we acquired. A busy path can be retried next frame.
+	if status == OK:
 		_loading[id] = true
 
 func _poll_streams() -> void:
