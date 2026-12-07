@@ -124,6 +124,42 @@ func _run() -> void:
 		_expect(opening_hits == 0, "Authored artwork must not crowd the clear doorway")
 		print("QUAY_BUDGET ", triangles, " opening_triangles=", opening_hits)
 		print("QUAY_MOUNT ", model.global_position, " BOUNDS ", bounds, " MATERIAL_BATCHES ", count)
+	var street_wall := city.find_child("GlasslineQuayStreetWall", true, false) as Node3D
+	_expect((street_wall != null) == enabled, "Only the Quay pilot mounts the authored street wall")
+	if street_wall != null:
+		var masonry := street_wall.get_node("Masonry") as MeshInstance3D
+		var material := masonry.material_override as StandardMaterial3D
+		_expect(material != null and material.albedo_texture != null and material.normal_texture != null
+			and material.roughness_texture != null, "Street wall must have real masonry maps")
+		_expect(street_wall.find_children("*", "CollisionObject3D", true, false).is_empty(),
+			"Street wall cannot introduce physics into the visual stage")
+		var window_clearance := AABB(Vector3(1.52, .04, -.23), Vector3(2.34, 2.96, .26))
+		var door_clearance := AABB(Vector3(-1.40, .02, -.23), Vector3(2.80, 3.01, .26))
+		var budget := Vector2i.ZERO
+		for child in street_wall.find_children("*", "MeshInstance3D", true, false):
+			var art := child as MeshInstance3D
+			var bounds := art.transform * art.get_aabb()
+			_expect(bounds.position.x >= -7.77 and bounds.end.x <= 7.77
+				and bounds.position.z >= -.23 and bounds.end.z < .03,
+				"Cladding cannot exceed this parcel or enter pedestrian space")
+			for surface in range(art.mesh.get_surface_count()):
+				var arrays := art.mesh.surface_get_arrays(surface)
+				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+				var entries := indices.size() if not indices.is_empty() else vertices.size()
+				for j in range(0, entries, 3):
+					var a := art.transform * vertices[j if indices.is_empty() else indices[j]]
+					var b := art.transform * vertices[j+1 if indices.is_empty() else indices[j+1]]
+					var c := art.transform * vertices[j+2 if indices.is_empty() else indices[j+2]]
+					var lo := a.min(b).min(c)
+					var hi := a.max(b).max(c)
+					var tri := AABB(lo - Vector3.ONE * .0001, hi - lo + Vector3.ONE * .0002)
+					budget.x += 1
+					if tri.intersects(door_clearance) or tri.intersects(window_clearance):
+						budget.y += 1
+		_expect(budget.x > 0 and budget.x <= 5500 and budget.y == 0,
+			"Street wall must leave the display and the working door clear within the triangle budget")
+		print("QUAY_STREET_WALL triangles=", budget.x, " opening_triangles=", budget.y)
 	var output := OS.get_environment("NIGHTGRID_QUAY_SHOT")
 	if not output.is_empty():
 		await _capture(world, front, output)

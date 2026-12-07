@@ -7,6 +7,8 @@ The Quay module is extracted from the original Blender street study using `tools
 The door's original Blender model is reproducible with `tools/export_glassline_quay_door.py`. The mesh combines smoked glazing, green enamel kick panels, beveled bronze and double-sided brass pulls in four material surfaces. It rides on the existing inward-swinging hinge, inside the original leaf envelope except for the pulls. The original collider, interaction target, save behavior and solid fallback are unchanged. No other storefront uses this asset. This is the first entrance on the planned [Glassline walking corridor](MORROW_BAY_GLASSLINE_CORRIDOR.md), not a replacement for the whole street wall.
 
 
+The surrounding 15.52 m street wall is original Blender geometry from `tools/export_glassline_quay_street_wall.py`: stone courses, a recessed utility panel and vent, and shallow masonry wings. It replaces the blank plinth/fascia on this parcel only and uses the bundled CC0 Poly Haven brick maps via the existing weather-aware masonry material. Five material surfaces, 3,996 triangles, under 0.23 m outward projection. No added collision or second playable doorway. The same storefront shot on Windows Forward+/Vulkan shows the new wall in the native renderer; it does not measure the rest of the walking corridor or sustained GPU performance.
+
 ## Verification
 
 From an imported project, run the real city tests with the flag off and on:

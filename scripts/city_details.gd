@@ -112,6 +112,7 @@ const QUAY_COFFEE_BLOCK := Vector2i(2, -2)
 const QUAY_COFFEE_LOT := 0
 const QUAY_COFFEE_ART := preload("res://assets/models/glassline/quay_coffee.glb")
 const QUAY_DOOR_ART := preload("res://assets/models/glassline/quay_pivot_door.glb")
+const QUAY_WALL_ART := preload("res://assets/models/glassline/quay_street_wall.glb")
 var _quay_coffee_pilot := "--glassline-quay-pilot" in OS.get_cmdline_user_args()
 
 var _active_chunk: Node3D
@@ -1179,15 +1180,11 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		return
 
 	# Split the street-level plinth at the walk-through opening.
-	if not authored_exposure:
+	if not authored_exposure and not quay_coffee:
 		var panel_width := (width + .20 - WalkInLot.DOOR_WIDTH) * .5
-		for side in ([-1.0] if quay_coffee else [-1.0, 1.0]):
+		for side in [-1.0, 1.0]:
 			_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH + panel_width) * .5, .47, front - .15), Vector3(panel_width, .80, .22), Color("313743"))
-		if quay_coffee:
-			var remaining: float = width * .5 + .10 - 3.86
-			_detail(Vector3(center.x + 3.86 + remaining * .5, .47, front - .15),
-				Vector3(remaining, .80, .22), Color("313743"))
-	else:
+	elif authored_exposure:
 		_detail(Vector3(center.x, 0.47, front - 0.15), Vector3(width + 0.20, 0.80, 0.22), Color("313743"))
 	_detail(Vector3(center.x, height + 0.30, center.z), Vector3(width + 0.72, 0.54, depth + 0.72), Color("1b2634"))
 	_detail(Vector3(center.x, height + 1.26, center.z + 1.4), Vector3(width * 0.34, 1.65, depth * 0.31), Color("36404b"))
@@ -1279,16 +1276,18 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	# Street-level fascia must not cover the new physical passage.
 	var sign_color: Color = ACCENT[district]
 	if not authored_exposure:
-		var fascia_width := (width * .84 - WalkInLot.DOOR_WIDTH) * .5
-		for side in ([-1.0] if quay_coffee else [-1.0, 1.0]):
-			_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH + fascia_width) * .5, 2.0, front - .12), Vector3(fascia_width, 2.75, .14), Color("182637"))
-			if not quay_coffee:
+		if not quay_coffee:
+			var fascia_width := (width * .84 - WalkInLot.DOOR_WIDTH) * .5
+			for side in [-1.0, 1.0]:
+				_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH + fascia_width) * .5, 2.0, front - .12), Vector3(fascia_width, 2.75, .14), Color("182637"))
 				_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH * .5 + .08), 1.64, front - .20), Vector3(.16, 3.08, .19), Color("647e8d"))
 		if quay_coffee:
-			var remaining: float = width * .42 - 3.86
-			_detail(Vector3(center.x + 3.86 + remaining * .5, 2.0, front - .12),
-				Vector3(remaining, 2.75, .14), Color("182637"))
-		if quay_coffee:
+			var street_wall := QUAY_WALL_ART.instantiate() as Node3D
+			street_wall.name = "GlasslineQuayStreetWall"
+			street_wall.position = Vector3(center.x, .15, front)
+			var masonry := street_wall.get_node("Masonry") as MeshInstance3D
+			masonry.material_override = PhotoMasonry.surface(Color("bc795f"))
+			_active_chunk.add_child(street_wall)
 			var frontage := QUAY_COFFEE_ART.instantiate() as Node3D
 			frontage.name = "GlasslineQuayCoffee"
 			frontage.position = Vector3(center.x, .15, front)
