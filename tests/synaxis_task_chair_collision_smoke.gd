@@ -133,6 +133,27 @@ func _run()->void:
 		if not world.intersect_shape(ground_query,1).is_empty() or actor.test_move(ground_query.transform,end-start):
 			_fail("Employee central cross-aisle blocked on floor "+str(floor.get("level")))
 			return
+	# An upper-back ray above the former 1 m sofa proxy must hit the actual
+	# department floor owner, not the rear wall or a nearby task chair.
+	var lounge_count:=0
+	for floor:Node3D in floors:
+		if floor is Executive or floor is Basement:
+			continue
+		for x in [-6.2,6.2]:
+			if int(floor.get("level"))==1 and x>0:
+				continue
+			var ray:=PhysicsRayQueryParameters3D.create(
+				floor.to_global(Vector3(x,1.16,9.70)),
+				floor.to_global(Vector3(x,1.02,9.70)),1,[actor.get_rid()])
+			var hit:=world.intersect_ray(ray)
+			if hit.is_empty() or hit["collider"].get_parent()!=floor or not (hit["position"] as Vector3).is_equal_approx(floor.to_global(Vector3(x,1.10,9.70))):
+				_fail("Lounge sofa upper back has no fitted collision on floor "+str(floor.get("level")))
+				return
+			lounge_count+=1
+	if lounge_count!=7:
+		_fail("Expected seven authored workfloor lounge sofas")
+		return
+	print("SYNAXIS_LOUNGE_COLLISION PASS: ",lounge_count," sofa upper backs")
 	# Recheck real physics ownership through every occupied floor and return.
 	for level:int in [0,1,2,3,4,Executive.FLOOR,Basement.FLOOR,0]:
 		office.call("_select_floor",level)

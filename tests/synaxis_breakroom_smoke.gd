@@ -68,6 +68,24 @@ func _test() -> void:
 		if space.intersect_ray(PhysicsRayQueryParameters3D.create(tip, back)).is_empty():
 			_fail("Wayfinding chassis does not reach the wall: " + (plaque.get_node("Inscription") as Label3D).text)
 			return
+	var directories := office.find_children("LiftNeutralDirectory", "Node3D", true, false)
+	if directories.size() != 7:
+		_fail("Every served lift landing must label the neutral floor selector")
+		return
+	for directory_node in directories:
+		var directory := directory_node as Node3D
+		var copy := directory.get_node_or_null("Inscription") as Label3D
+		var backing := directory.get_node_or_null("Housing") as MeshInstance3D
+		if copy == null or copy.text != "FLOOR\nSELECT" or copy.no_depth_test or backing == null or not is_zero_approx(directory.position.x) or backing.mesh.get_aabb().size.x * backing.scale.x >= .32:
+			_fail("Neutral floor-select copy must be readable, centered and fit the existing door pier")
+			return
+	var neutral_sign := office.get_node("LiftFrontage/LiftNeutralDirectory") as Node3D
+	var pier := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+		neutral_sign.to_global(Vector3(0, 0, .04)), neutral_sign.to_global(Vector3(0, 0, -.04))))
+	var neutral_at := office.to_global(Vector3(0, 1.15, 5))
+	if pier.is_empty() or pier["collider"].get_parent() != neutral_sign.get_parent() or not office.lift_selector_available(neutral_at) or office.lift_direction(neutral_at) != 0:
+		_fail("Floor select plaque must have real pier backing and mark the neutral selector")
+		return
 	var stone := office.get_node_or_null("GroundEnvelope/Shell/ReceptionStone") as MeshInstance3D
 	var suspended := office.get_node_or_null("LobbyLiftDirection/Suspension") as MeshInstance3D
 	var flange := office.get_node_or_null("LobbyLiftDirection/CeilingFlange") as MeshInstance3D
@@ -128,6 +146,24 @@ func _test() -> void:
 	if table.is_empty() or counter.is_empty() or absf(office.to_local(table["position"]).y - .76) > .015 or absf(office.to_local(counter["position"]).y - .936) > .015:
 		_fail("Table or counter collision is disconnected from its visual surface")
 		return
+	for name in ["DiningChair1", "DiningChair2"]:
+		var chair := kit.find_child(name, true, false) as MeshInstance3D
+		var expected := (art.global_transform.affine_inverse() * chair.global_transform) * chair.mesh.get_aabb()
+		var chair_body := art.get_node_or_null(name + "Collision") as StaticBody3D
+		if chair_body == null or chair_body.get_child_count() != 1:
+			_fail("Missing singular imported dining chair collider: " + name)
+			return
+		var collision := chair_body.get_child(0) as CollisionShape3D
+		var chair_box := collision.shape as BoxShape3D
+		if chair_box == null or not chair_box.size.is_equal_approx(expected.size) or not chair_body.position.is_equal_approx(expected.get_center()):
+			_fail("Dining chair collider no longer matches imported bounds: " + name)
+			return
+		var top := art.to_global(Vector3(chair_body.position.x, expected.end.y, chair_body.position.z))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top + Vector3.UP * .02, top - Vector3.UP * .02))
+		var hit_position: Vector3 = hit.get("position", Vector3.INF)
+		if hit.get("collider") != chair_body or not hit_position.is_equal_approx(top):
+			_fail("Dining chair upper back is not physically covered: " + name)
+			return
 	var mounted := office.get_node("CorporatePropaganda/Water") as Node3D
 	var facing := mounted.global_basis.z.normalized()
 	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(

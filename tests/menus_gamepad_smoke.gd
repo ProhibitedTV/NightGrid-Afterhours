@@ -1239,7 +1239,10 @@ func _verify() -> void:
 			if not menu.call("get_buttons").has("interview_back"):
 				_fail("Employee reply and return option missing")
 				return
-			menu.call("_choice","interview_back")
+			menu.call("_unhandled_input", b_event)
+			if menu.get("screen")!="staff_interview" or int(menu.get("_interview_topic"))!=-1 or not menu.call("get_buttons").has("interview_0"):
+				_fail("Controller Back from an employee reply must restore topics, not end the conversation")
+				return
 			menu.call("_choice","interview_0")
 			if (menu.get("_investigation_notes") as Dictionary).size()!=level:
 				_fail("Repeated interviews must not duplicate private notes")
@@ -1252,7 +1255,11 @@ func _verify() -> void:
 			if menu.get("screen")!="staff_interview":
 				_fail("Notebook returns to the originating conversation")
 				return
-			menu.call("_choice","interview_leave")
+			menu.call("_unhandled_input", escape)
+			if menu.get("screen")!="staff_interview" or int(menu.get("_interview_topic"))!=-1:
+				_fail("Escape from an employee reply must return to topics after the notebook closes")
+				return
+			menu.call("_unhandled_input", escape)
 			if menu.call("is_open") or int(menu.get("_opening_stage"))!=before_stage or int(office.call("objective_stage",0))!=-2:
 				_fail("Optional interviews cannot advance the mission or strand gameplay")
 				return
@@ -1359,12 +1366,22 @@ func _verify() -> void:
 		_fail("Office printer accepts local interaction and handles repeated input")
 		return
 	services.call("_process",3.1)
+	if not str(services.call("prompt",print_at)).begins_with("Test page printed.") or services.call("prompt",coffee_at)!="Brew office coffee":
+		_fail("Printed-page completion must not replace the coffee station's action")
+		return
 	if int(services.call("stats")["printed"])!=int(counts["printed"])+1 or not services.call("interact",coffee_at):
 		_fail("Printer completes exactly one cycle; coffee station accepts local interaction")
 		return
 	services.call("_process",2.7)
 	if int(services.call("stats")["brewed"])!=int(counts["brewed"])+1 or bool(services.call("stats")["stream"]):
 		_fail("Coffee cycle finishes and stops the visible stream")
+		return
+	if not str(services.call("prompt",coffee_at)).begins_with("Coffee ready.") or services.call("prompt",print_at)!="Print test page":
+		_fail("Coffee completion must not replace the printer's action")
+		return
+	services.call("_process",4.1)
+	if services.call("prompt",coffee_at)!="Brew office coffee":
+		_fail("Appliance completion copy must expire back to the local action")
 		return
 	engineering_people.call("set_active",true)
 	var routine:Dictionary=engineering_people.call("stats")
@@ -1489,16 +1506,19 @@ func _verify() -> void:
 	if menu.get("_guard_topic")!="guard_r9" or not (menu.call("get_buttons") as Dictionary).has("guard_back"):
 		_fail("Guard answers selected question and supports returning to topic list")
 		return
-	menu.call("_choice","guard_back")
+	menu.call("_unhandled_input", escape)
+	if menu.get("screen")!="parking_guard" or not str(menu.get("_guard_topic")).is_empty() or not menu.call("get_buttons").has("guard_shift"):
+		_fail("Escape from a parking guard reply must restore topics, not end the conversation")
+		return
 	menu.call("_choice","guard_shift")
 	if world.get("progression").synaxis_contact!=1 or menu.get("_guard_contact")!=1:
 		_fail("Talking about Marcus's history establishes a real persistent contact")
 		return
-	menu.call("_choice","guard_back")
-	if (menu.call("get_buttons") as Dictionary).has("guard_followup"):
-		_fail("Post-dismissal check-in must remain locked during employment")
+	menu.call("_unhandled_input", b_event)
+	if menu.get("screen")!="parking_guard" or not str(menu.get("_guard_topic")).is_empty() or (menu.call("get_buttons") as Dictionary).has("guard_followup"):
+		_fail("Controller Back must restore guard topics without unlocking the post-dismissal check-in")
 		return
-	menu.call("_choice","guard_leave")
+	menu.call("_unhandled_input", b_event)
 	if menu.call("is_open") or menu.get("_opening_stage")!=0 or world.get("cash")!=before_severance:
 		_fail("Guard dialogue is optional and cannot advance the opening or change cash")
 		return
@@ -1600,6 +1620,19 @@ func _verify() -> void:
 	if not str(office.call("restroom_encounter",office.to_global(Vector3(0,1.15,5.0)))).is_empty():
 		_fail("Restroom encounters require crossing the entrance")
 		return
+	var correct_mat := Vector3(.90,1.15,5.0)
+	var opposite_mat := Vector3(-.90,1.15,5.0)
+	var correct_copy := str(office.call("_lift_hint",-1,correct_mat))
+	var opposite_copy := str(office.call("_lift_hint",-1,opposite_mat))
+	var above_copy := str(office.call("_lift_hint",-1,Vector3(0,4.80,5.0)))
+	if not correct_copy.contains("Select B1 IT from this call mat") or correct_copy.contains("0 m") or not opposite_copy.contains("Use the center or RIGHT / DOWN") or not above_copy.contains("Follow the marked aisle"):
+		_fail("Elevator guidance must distinguish the goal mat, the opposite mat and another elevation")
+		return
+	var correct_options: Array = office.call("lift_options",office.to_global(correct_mat),-1)
+	var opposite_options: Array = office.call("lift_options",office.to_global(opposite_mat),-1)
+	if not correct_options.any(func(row):return row["floor"]==-1) or opposite_options.any(func(row):return row["floor"]==-1):
+		_fail("Elevator landing copy must agree with the actual directional floor filters")
+		return
 	for id in [rooms.MEN,rooms.WOMEN]:
 		var prefix: String = str(id).capitalize()
 		var basin := washrooms.get_node_or_null(prefix+"BasinCollision") as StaticBody3D
@@ -1683,9 +1716,24 @@ func _verify() -> void:
 	if not office.call("breakroom_reachable",office.to_global(breakroom_hq.BREAKROOM_POINT)):
 		_fail("Breakroom encounter must still work inside the doorway")
 		return
-	if office.find_children("ElevatorFloorDirection*","MeshInstance3D",false,false).size()!=4:
+	var lift_arrows := office.find_children("ElevatorFloorDirection*","MeshInstance3D",false,false)
+	if lift_arrows.size()!=4:
 		_fail("Desk 04 and main aisle need physical elevator direction cues")
 		return
+	var primary_arrow := lift_arrows[0] as MeshInstance3D
+	var arrow_quad := primary_arrow.mesh as QuadMesh
+	var arrow_material := primary_arrow.material_override as StandardMaterial3D
+	if arrow_quad == null or not arrow_quad.size.is_equal_approx(Vector2(.70,.70)) or arrow_material == null or arrow_material.albedo_texture != preload("res://assets/synaxis/elevator_floor_arrow.svg") or arrow_material.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:
+		_fail("Elevator arrows must share their authored 70 cm transparent decal resources")
+		return
+	var arrow_positions: Array[Vector3] = [Vector3(2.15,.018,-.15),Vector3(2.15,.018,2.55),Vector3(3.10,.018,4.55),Vector3(1.70,.018,4.55)]
+	for index in range(arrow_positions.size()):
+		var arrow := lift_arrows[index] as MeshInstance3D
+		var direction := Vector3.BACK if index<2 else Vector3.LEFT
+		# Texture tip faces down in UV, which is the quad's local -Y.
+		if arrow.mesh != arrow_quad or arrow.material_override != arrow_material or arrow.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or not arrow.position.is_equal_approx(arrow_positions[index]) or not (arrow.basis * Vector3.DOWN).is_equal_approx(direction):
+			_fail("Elevator arrow %d lost its shared resources, flush position or approach heading" % index)
+			return
 	player.global_position=office.to_global(breakroom_hq.BREAKROOM_POINT)
 	world.call("_opening_interact")
 	var party_sign := office.get_node_or_null("AppreciationDayDisplay/Inscription") as Label3D
