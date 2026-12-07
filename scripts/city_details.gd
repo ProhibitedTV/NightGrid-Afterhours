@@ -107,10 +107,11 @@ var _prune_due := false
 var _loaded: Dictionary = {}
 var _brickwater_night := 0.0
 var _staging: Dictionary = {}
-# Quay Coffee skins one existing walk-in lot, never its solid shell or door.
+# Quay Coffee replaces the visuals on one walk-in lot, not gameplay geometry.
 const QUAY_COFFEE_BLOCK := Vector2i(2, -2)
 const QUAY_COFFEE_LOT := 0
 const QUAY_COFFEE_ART := preload("res://assets/models/glassline/quay_coffee.glb")
+const QUAY_DOOR_ART := preload("res://assets/models/glassline/quay_pivot_door.glb")
 var _quay_coffee_pilot := "--glassline-quay-pilot" in OS.get_cmdline_user_args()
 
 var _active_chunk: Node3D
@@ -1301,6 +1302,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		var lot := _active_chunk.get_node("WalkInLot_%d" % which)
 		# Interior furniture and its collision were already built in stage zero.
 		assert(lot.has_method("get_interior_batch_stats"))
+		if quay_coffee:
+			lot.call("install_fitted_entry_art", QUAY_DOOR_ART)
 	else:
 		_detail(Vector3(center.x, 2.0, front - 0.12), Vector3(width * 0.84, 2.75, 0.14), Color("182637"))
 		_detail(Vector3(center.x, 2.0, front - 0.22), Vector3(2.10, 2.55, 0.08), Color("647e8d"), false, "GLASS")

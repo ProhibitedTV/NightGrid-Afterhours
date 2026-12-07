@@ -59,6 +59,24 @@ func _run() -> void:
 		return
 	_expect(city.find_children("GlasslineQuayCoffee", "Node3D", true, false).size() == int(enabled), "Pilot must not appear on any other lot")
 	var door := lot.get_node("EntryDoor") as AnimatableBody3D
+	var door_art := door.get_node_or_null("FittedDoorArt") as Node3D
+	_expect((door_art != null) == enabled, "Only Quay installs the authored door leaf")
+	_expect(door.get_node("DoorLeaf").visible != enabled, "Legacy leaf is visible only without the pilot")
+	_expect(door.get_node("InteractionHandle").visible != enabled, "Legacy handle anchor is retained but hidden for Quay")
+	var fitted_bounds := AABB()
+	var door_meshes := 0
+	if door_art != null:
+		for child in door_art.find_children("*", "MeshInstance3D", true, false):
+			var mesh := child as MeshInstance3D
+			var aabb := door_art.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+			fitted_bounds = aabb if door_meshes == 0 else fitted_bounds.merge(aabb)
+			door_meshes += 1
+		_expect(door_meshes >= 1 and door_meshes <= 4, "Door art must have bounded draw ownership")
+		_expect(fitted_bounds.position.x >= -2.72 and fitted_bounds.end.x <= 0.0
+			and fitted_bounds.position.y >= 0.0 and fitted_bounds.end.y <= 2.95
+			and fitted_bounds.position.z >= -.11 and fitted_bounds.end.z <= .11,
+			"Door art must fit the original hinge envelope with handle allowance")
+		print("QUAY_DOOR_MESHES ", door_meshes, " BOUNDS ", fitted_bounds)
 	var space := world.get_world_3d().direct_space_state
 	var ray := PhysicsRayQueryParameters3D.create(front + Vector3(0, 1.2, -1.8), front + Vector3(0, 1.2, 1.8), 1, [player.get_rid()])
 	_expect(space.intersect_ray(ray).get("collider") == door, "Original closed door must remain solid")
@@ -67,6 +85,8 @@ func _run() -> void:
 		await physics_frame
 	_expect(float(door.call("openness")) > .97, "Door must swing open")
 	_expect(space.intersect_ray(ray).is_empty(), "Door approach and threshold must stay physically clear")
+	if door_art != null:
+		_expect(door_art.global_basis.is_equal_approx(door.global_basis), "Authored door must swing with the gameplay hinge")
 	door.call("restore_open", false)
 	if model != null:
 		_expect(model.global_position.distance_to(front) < .025, "Studio mount must agree with actual wall plane")
