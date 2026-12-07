@@ -149,6 +149,14 @@ jobs:
           timeout 150s godot --headless --path . --script res://tests/synaxis_breakroom_smoke.gd 2>&1 | tee /tmp/nightgrid-breakroom.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-breakroom.log; then exit 1; fi
           grep -q "SYNAXIS_BREAKROOM PASS:" /tmp/nightgrid-breakroom.log
+      - name: Verify Synaxis player capsule and fitted furniture collision
+        timeout-minutes: 3
+        run: |
+          set -o pipefail
+          timeout 120s godot --headless --path . --script res://tests/synaxis_task_chair_collision_smoke.gd 2>&1 | tee "$RUNNER_TEMP/synaxis-task-chair-collision.log"
+          grep -q 'SYNAXIS_CHAIR_TRANSITIONS PASS:' "$RUNNER_TEMP/synaxis-task-chair-collision.log"
+          grep -q 'SYNAXIS_CHAIR_COLLISION PASS:' "$RUNNER_TEMP/synaxis-task-chair-collision.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/synaxis-task-chair-collision.log"; then exit 1; fi
       - name: Verify executive boardroom seating and tabletop material
         timeout-minutes: 2
         run: |

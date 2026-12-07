@@ -19,9 +19,9 @@ static func mesh_resource() -> Mesh:
 static func pose(at:Vector3,face:float,scale_factor:float) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP,0.0 if face>0 else PI).scaled_local(Vector3.ONE*scale_factor),at)
 
-static func install(parent:Node3D,transforms:Array[Transform3D]) -> void:
+static func install(parent:Node3D,transforms:Array[Transform3D], existing_tail_colliders:int=0) -> int:
 	if transforms.is_empty():
-		return
+		return 0
 	var mesh:=mesh_resource()
 	assert(mesh!=null,"Synaxis original task chair import missing")
 	var mm:=MultiMesh.new()
@@ -36,3 +36,28 @@ static func install(parent:Node3D,transforms:Array[Transform3D]) -> void:
 	# Preserve the previous furniture shadow budget.
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(node)
+
+	# One static body per floor; one conservative box per chair. The exact
+	# imported mesh bounds determine the footprint, rather than a guessed
+	# oversized blocker. Keep physics transforms unscaled.
+	var body:=StaticBody3D.new()
+	body.name="TaskChairCollision"
+	var bounds:=mesh.get_aabb()
+	var shapes:Dictionary={}
+	# Ground analyst seats already have named, independently audited bodies.
+	var count:=transforms.size()-existing_tail_colliders
+	assert(count>=0)
+	for i in count:
+		var pose:=transforms[i]
+		var size:=bounds.size*pose.basis.get_scale()
+		if not shapes.has(size):
+			var shape:=BoxShape3D.new()
+			shape.size=size
+			shapes[size]=shape
+		var collider:=CollisionShape3D.new()
+		collider.name="Chair%03d"%i
+		collider.shape=shapes[size]
+		collider.transform=Transform3D(pose.basis.orthonormalized(),pose*bounds.get_center())
+		body.add_child(collider)
+	parent.add_child(body)
+	return count
