@@ -31,8 +31,14 @@ The sites above establish a transit anchor, story anchors and a quieter small-bu
 
 See [the first matched corridor drives](playtest/glassline-corridor/README.md) for collision and frame pacing evidence.
 
-## First pedestrian result: Helix to Synaxis
+## Pedestrian route: Helix to Quay Coffee
 
-`tools/glassline_station_walk.gd` starts at the live Helix street-side station marker, then walks through the game’s normal movement inputs. No position reset or jump once the walk starts. A straight line along Z = -47.7 past the marked crossing stalled around X = 88.32. Moving 1.75 m toward the street after the crossing, along Z = -49.45, then turning into Synaxis avoided the obstruction. All five waypoints passed and the actual Synaxis entrance interaction region was reached at (76.32,-46.75), in 449 physics ticks. This is a traffic-disabled, native-engine headless traversal, not a graphical quality or crossing-safety sign-off. It starts at street level and does not operate the lift.
+`tools/glassline_station_walk.gd` makes one uninterrupted trip using standard player movement: the live Helix street exit, the actual Synaxis entry, the Afterimage interaction point, then the physical door at Quay Coffee. The only position set is at the start; no jump, skip, or reset between destinations. It does not operate the lift, open venues, or advance the story.
 
-To reproduce in an imported project and disposable profile: `godot --headless --path . --script res://tools/glassline_station_walk.gd -- --glassline-quay-pilot`. Extend the same survey from Synaxis to Afterimage, then Quay, before adding wayfinding or changing crossings. Retain the obstacle and proven route evidence when reviewing signage and furniture placement.
+- Helix to Synaxis: the direct line on Z = -47.7 stalled at about X = 88.32. Walk on Z = -49.45 after the first crossing and turn back into the entry.
+- Synaxis to Afterimage: cross the road along X = 68.3; follow the west edge of the block and go around the building side of the signal mast near (66.9,-107). The direct turn at Z = -106 contacted the mast and stalled. At Afterimage the route checks both the nearest venue ID and the same 0.3 m anchor distance used by the game's interaction.
+- Afterimage to Quay: cross X = 116 along the marked Z = -105.7 crossing, then step into the actual doorway interaction region. The test checks the real walk-in lot and verifies that the fitted door is present only in the art pilot.
+
+Windows Godot 4.7.2 headless with a fixed 60 Hz clock: 16/16 waypoints, 1,595 physics ticks after the initial settle, 0.283 m from the Afterimage anchor, and final X/Z (134.90,-103.83). Passed with the legacy facade and with the art pilot (traffic off and one pass with the traffic system enabled). This proves route clearance in those runs, not pedestrian priority under arbitrary traffic or rendered performance.
+
+Reproduce in an imported project and disposable profile: `godot --headless --fixed-fps 60 --path . --script res://tools/glassline_station_walk.gd -- --glassline-quay-pilot`. Append `--glassline-traffic-on` for the additional pass. Before adding signs or relocating furniture, review the same route at walking height in day, dusk and wet conditions.
