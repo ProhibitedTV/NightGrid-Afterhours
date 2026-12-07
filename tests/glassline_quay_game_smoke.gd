@@ -1,5 +1,7 @@
 extends SceneTree
 ## Exercises the real streamed city, unchanged storefront controller and actual collision.
+const VenueCatalog = preload("res://scripts/venue_system.gd")
+const ClothingCatalog = preload("res://scripts/clothing_store.gd")
 var failures: Array[String] = []
 
 func _initialize() -> void:
@@ -30,7 +32,14 @@ func _run() -> void:
 	world.get_node("SurfaceTraffic").process_mode = Node.PROCESS_MODE_DISABLED
 	var city: Node3D = world.get("city_details")
 	var player: CharacterBody3D = world.get("player")
-	var front := Vector3(76.5, 0.15, -101.88)
+	var front := Vector3(134.5, 0.15, -101.88)
+	for venue in VenueCatalog.VENUES:
+		_expect(not (int(venue["ix"]) == 2 and int(venue["iz"]) == -2 and int(venue["side"]) == 0),
+			"Quay cannot overlay a story or interactive venue")
+	_expect(ClothingCatalog.for_lot(Vector2i(2, -2), 0).is_empty(), "Quay cannot shadow an existing clothing shop")
+	var live_venues: Node3D = world.get("venue_system")
+	var afterimage: Vector3 = live_venues.call("venue_position", "afterimage")
+	_expect(absf(afterimage.x - 76.5) < .025, "Afterimage Lounge retains its original independent address")
 	var approach := front + Vector3(0, .65, -2.2)
 	player.global_position = approach
 	city.call("set_focus", approach)
@@ -111,7 +120,7 @@ func _capture(world: Node3D, front: Vector3, output: String) -> void:
 	clock.call("set_hour", 15.0)
 	var cam: Camera3D = world.get("camera")
 	cam.fov = 64.0
-	cam.global_position = front + Vector3(5.9, 1.6, -7.3)
+	cam.global_position = front + Vector3(5.1, 1.62, -5.0)
 	cam.look_at(front + Vector3(.8, 1.9, 0))
 	for frame in range(22):
 		await RenderingServer.frame_post_draw

@@ -108,7 +108,7 @@ var _loaded: Dictionary = {}
 var _brickwater_night := 0.0
 var _staging: Dictionary = {}
 # Quay Coffee skins one existing walk-in lot, never its solid shell or door.
-const QUAY_COFFEE_BLOCK := Vector2i(1, -2)
+const QUAY_COFFEE_BLOCK := Vector2i(2, -2)
 const QUAY_COFFEE_LOT := 0
 const QUAY_COFFEE_ART := preload("res://assets/models/glassline/quay_coffee.glb")
 var _quay_coffee_pilot := "--glassline-quay-pilot" in OS.get_cmdline_user_args()
