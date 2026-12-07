@@ -487,6 +487,11 @@ func _run_build_stage(block: Vector2i) -> bool:
 			if landmark.is_empty():
 				var collision_started := StreamProfile.begin()
 				_build_block_shells(block.x, block.y)
+				# Furniture collision belongs to the same initial physical stage.
+				var furniture_center:=Vector3((float(block.x)+.5)*CELL,0,(float(block.y)+.5)*CELL)
+				var bench_offset:=_bench_offset(get_district_at(furniture_center))
+				if bench_offset.is_finite():
+					_install_bench_collision(furniture_center+bench_offset)
 				if block == BrickwaterAlley.PILOT_BLOCK:
 					_build_brickwater_alley(block.x, block.y)
 				elif not _campus_review_block(block):
@@ -1344,13 +1349,13 @@ func _furniture(center: Vector3, district: String) -> void:
 			_planter(center + Vector3(-4.0, 0.0, -18.4))
 			_planter(center + Vector3(4.0, 0.0, -18.4))
 		if district == "HORIZON GARDENS":
-			_bench(center + Vector3(0.0, 0.0, 13.6))
+			_bench(center + _bench_offset(district))
 			for flower in [-10.0, -6.0, 6.0, 10.0]:
 				_detail(center + Vector3(flower, 0.60, 17.5), Vector3(1.20, 0.9, 1.10), Color("5d9879"))
 				_detail(center + Vector3(flower, 1.12, 17.5), Vector3(0.42, 0.32, 0.42), Color("e6bd9f"))
 	else:
 		_vending(center + Vector3(-3.4, 0.0, -18.2), color)
-		_bench(center + Vector3(5.4, 0.0, -18.2))
+		_bench(center + _bench_offset(district))
 	# Retire the raised rectangular grime blocks. Ground art belongs in the
 	# shared photographic materials, not floating solid-looking cuboids.
 
@@ -1472,14 +1477,36 @@ func nearby_vending(at: Vector3) -> Node3D:
 		return null
 	return machine if machine.call("reachable",at) else null
 
+# One authoritative datum set for the approved primitive bench. Imported
+# bench candidates remain quarantined until visual AND physical certification.
+const BENCH_PARTS=[
+	[Vector3(0,.65,0),Vector3(3.1,.17,.72),Color("866e5a")],
+	[Vector3(0,1.15,.32),Vector3(3.1,.9,.16),Color("866e5a")],
+	[Vector3(-1.25,.32,0),Vector3(.19,.61,.7),Color("384953")],
+	[Vector3(1.25,.32,0),Vector3(.19,.61,.7),Color("384953")]
+]
+
+static func _bench_offset(district:String)->Vector3:
+	if district=="HORIZON GARDENS":
+		return Vector3(0,0,13.6)
+	if district=="AFTERHOURS":
+		return Vector3(5.4,0,-18.2)
+	return Vector3.INF
+
+func _install_bench_collision(at:Vector3)->void:
+	var body:=StaticBody3D.new()
+	body.name="StreetBenchCollision"
+	body.position=at
+	for part in BENCH_PARTS:
+		var collider:=CollisionShape3D.new()
+		collider.position=part[0]
+		collider.shape=_static_box_shape(part[1])
+		body.add_child(collider)
+	_active_chunk.add_child(body)
+
 func _bench(at: Vector3) -> void:
-	if StreetArt.place(_active_chunk,"bench",at,Vector3(3.1,1.60,.80),_street_variant(at)):
-		_statistics["street_props"] += 1
-		return
-	_detail(at + Vector3.UP * 0.65, Vector3(3.1, 0.17, 0.72), Color("866e5a"))
-	_detail(at + Vector3(0.0, 1.15, 0.32), Vector3(3.1, 0.9, 0.16), Color("866e5a"))
-	for dx in [-1.25, 1.25]:
-		_detail(at + Vector3(dx, 0.32, 0.0), Vector3(0.19, 0.61, 0.7), Color("384953"))
+	for part in BENCH_PARTS:
+		_detail(at+part[0],part[1],part[2])
 	_statistics["street_props"] += 1
 
 func _signal(at: Vector3, variant: int) -> void:

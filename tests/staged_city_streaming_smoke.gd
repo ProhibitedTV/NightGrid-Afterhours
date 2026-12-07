@@ -10,14 +10,18 @@ func _fail(reason: String) -> void:
 	quit(1)
 
 func _geometry_signature(chunk: Node3D) -> Dictionary:
-	var result := {"solid": 0, "doors":0, "collision_shapes":0, "dumpsters": 0, "mesh": 0, "instances": 0, "signs": 0, "façades": 0}
+	var result := {"solid": 0, "doors":0, "collision_shapes":0, "dumpsters": 0, "benches": 0, "mesh": 0, "instances": 0, "signs": 0, "façades": 0}
 	var pending: Array[Node] = [chunk]
 	while not pending.is_empty():
 		var node: Node = pending.pop_back()
 		if node is AnimatableBody3D:
 			result["doors"] += 1
 		elif node is StaticBody3D:
-			var count_key := "dumpsters" if node.name == &"AlleyDumpster" else "solid"
+			var count_key := "solid"
+			if node.name == &"AlleyDumpster":
+				count_key = "dumpsters"
+			elif node.name == &"StreetBenchCollision":
+				count_key = "benches"
 			result[count_key] += 1
 		elif node is CollisionShape3D:
 			result["collision_shapes"] += 1
@@ -108,7 +112,7 @@ func _verify() -> void:
 	var partial: Node3D = staging[block]["node"]
 	var shells := 0
 	for child in partial.get_children():
-		if child is StaticBody3D:
+		if child is StaticBody3D and child.name != &"StreetBenchCollision":
 			var body := child as StaticBody3D
 			var shape := body.get_child(0) as CollisionShape3D
 			if shape == null or not (shape.shape is BoxShape3D):
@@ -118,6 +122,14 @@ func _verify() -> void:
 	if shells != 2:
 		_fail("Both building colliders must exist before decorative mesh stages")
 		return
+	var bench := partial.get_node_or_null("StreetBenchCollision") as StaticBody3D
+	if bench == null or bench.get_child_count() != 4:
+		_fail("The Horizon Gardens bench must have four physical parts in stage zero")
+		return
+	for part in bench.get_children():
+		if not part is CollisionShape3D or part.disabled or not part.shape is BoxShape3D:
+			_fail("The staged bench has an invalid physical part")
+			return
 	var dumpster := partial.get_node_or_null("StreetPropCollision/AlleyDumpster") as StaticBody3D
 	if (dumpster == null or dumpster.find_children("*", "CollisionShape3D", false, false).size() != 2
 			or dumpster.find_children("*", "MeshInstance3D", false, false).size() != 3):
@@ -157,7 +169,7 @@ func _verify() -> void:
 		return
 	var cached_profile: Dictionary = city.call("_block_lot_profile", block.x, block.y, 0)
 	var before_reload := _geometry_signature(original)
-	if int(before_reload["solid"]) != 2 or int(before_reload["doors"]) != 2 or int(before_reload["collision_shapes"]) < int(early_geometry["collision_shapes"]) or int(before_reload["dumpsters"]) != 1 or int(before_reload["instances"]) < 40:
+	if int(before_reload["solid"]) != 2 or int(before_reload["benches"]) != 1 or original.get_node_or_null("StreetBenchCollision") != bench or int(before_reload["doors"]) != 2 or int(before_reload["collision_shapes"]) < int(early_geometry["collision_shapes"]) or int(before_reload["dumpsters"]) != 1 or int(before_reload["instances"]) < 40:
 		_fail("Completed staged lot lost its solid buildings, alley dumpster or visual material batches: " + str(before_reload))
 		return
 	# Neither decorative stage may add a new obstacle inside either walk-in lot.
