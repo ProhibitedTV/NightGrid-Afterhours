@@ -1,0 +1,5 @@
+# Shared HQ fitout primitive resources
+
+The six occupied department/special-floor builders formerly allocated up to four new runtime primitive mesh resources per floor, plus three in the ground finish. Reuse five immutable, dimension-identical prototypes (unit box, unit quad, 10- and 16-segment cylinders, 8-segment/4-ring leaf sphere). The separately dimensioned entry canopy and imported authored task chair stay unchanged. Per-zone MultiMeshes, names, transforms, material overrides, collision and lighting ownership remain distinct. No change to static source surveys, UV2 export or accepted atlases.
+
+The actual office smoke verifies reference identity across six floors and ground finish, exact dimensions/tessellation, independent instance buffers and material overrides. The existing furnished receiver and staircase workflows remain the acceptance gate. This is a reduction in duplicate resource allocations, not a measured GPU frame-time claim. Native measurement after tonight's frozen campaign.

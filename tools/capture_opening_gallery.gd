@@ -133,7 +133,7 @@ func _capture() -> void:
 	if report==null:
 		_fail("Cannot write provenance")
 		return
-	report.store_string(JSON.stringify({"source_revision":revision,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":adapter,"engine":Engine.get_version_info().get("string"),"resolution":[1920,1080],"timeline_step_seconds":STEP,"mode":"storyboard-not-performance","hour":clock.get("hour"),"shots":_records},"\t"))
+	report.store_string(JSON.stringify({"source_revision":revision,"renderer":RenderingServer.get_current_rendering_method(),"driver":RenderingServer.get_current_rendering_driver_name(),"adapter":adapter,"engine":Engine.get_version_info().get("string"),"resolution":[1920,1080],"timeline_step_seconds":STEP,"mode":"storyboard-not-performance","campus_preview":office.has_meta("retained_campus_review"),"campus_shell_sha256":office.get_node("RetainedCampusReview").get_meta("shell_sha256","") if office.has_meta("retained_campus_review") else "","campus_baked_sha256":office.get_meta("baked_campus_review_sha256",""),"hour":clock.get("hour"),"shots":_records},"\t"))
 	report.close()
 	print("OPENING_CAPTURE PASS: ",_records.size()," production framebuffer captures")
 	quit(0)

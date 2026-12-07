@@ -3,6 +3,7 @@ extends Node3D
 ## Visible risers retain metric dimensions; continuous flight collision is a
 ## locomotion proxy for the existing capsule controller. Reusable engineering;
 ## caller must supply a real upper floor aperture and connected landings.
+const Finish=preload("res://scripts/synaxis_architecture.gd")
 const FLOOR_HEIGHT = 3.65
 const RISERS_PER_FLIGHT = 11
 const RISE = FLOOR_HEIGHT / (2.0*RISERS_PER_FLIGHT)
@@ -15,14 +16,21 @@ const START_Z = 1.5
 const TURN_Z = START_Z + (RISERS_PER_FLIGHT-1)*GOING
 const RAIL_HEIGHT = 1.05
 const POST_THICKNESS = .055
+## A connected caller owns the floor slab, landing and its aperture guards.
+## Default preserves the independently verified standalone stair study.
+var connected_landing := false
 var _material: StandardMaterial3D
 var _rail_material: StandardMaterial3D
 var _rails: Node3D
+var _box_meshes:Dictionary={}
+var _guard_index:=0
 
 func _ready() -> void:
 	_material = StandardMaterial3D.new()
 	_material.albedo_color = Color("92908b")
 	_material.roughness = .85
+	if connected_landing:
+		_material=Finish.surface("Concrete")
 	# The two flights rise in opposite directions. Each has ten treads
 	# followed by its landing, with 11 uniform risers per flight.
 	for i in range(RISERS_PER_FLIGHT-1):
@@ -31,7 +39,8 @@ func _ready() -> void:
 		_step("Lower%02d"%i,LOW_X,START_Z+(float(i)+.5)*GOING,low_y)
 		_step("Upper%02d"%i,HIGH_X,TURN_Z-(float(i)+.5)*GOING,high_y)
 	_deck("HalfLanding",Vector3((LOW_X+HIGH_X)*.5,FLOOR_HEIGHT*.5,TURN_Z+LANDING_DEPTH*.5),Vector2(HIGH_X-LOW_X+CLEAR_WIDTH,LANDING_DEPTH))
-	_deck("UpperLanding",Vector3(HIGH_X,FLOOR_HEIGHT,START_Z-LANDING_DEPTH*.5),Vector2(CLEAR_WIDTH,LANDING_DEPTH))
+	if not connected_landing:
+		_deck("UpperLanding",Vector3(HIGH_X,FLOOR_HEIGHT,START_Z-LANDING_DEPTH*.5),Vector2(CLEAR_WIDTH,LANDING_DEPTH))
 	_walkable_flight("LowerWalkSurface",LOW_X,START_Z,TURN_Z,0.0,FLOOR_HEIGHT*.5)
 	_walkable_flight("UpperWalkSurface",HIGH_X,TURN_Z,START_Z,FLOOR_HEIGHT*.5,FLOOR_HEIGHT)
 	_build_guards()
@@ -61,6 +70,16 @@ func _walkable_flight(id: String,x: float,z0: float,z1: float,y0: float,y1: floa
 	body.add_child(hit)
 	add_child(body)
 
+func _shared_box(size:Vector3) -> BoxMesh:
+	# Same dimensions/UV2 settings share immutable mesh resources.
+	# Physics remains separate; no approximation of flight or rail geometry.
+	if not _box_meshes.has(size):
+		var mesh:=BoxMesh.new()
+		mesh.size=size
+		mesh.add_uv2=connected_landing
+		_box_meshes[size]=mesh
+	return _box_meshes[size] as BoxMesh
+
 func _deck(id: String,top: Vector3,extent: Vector2) -> void:
 	var body := StaticBody3D.new()
 	body.name=id
@@ -72,9 +91,8 @@ func _deck(id: String,top: Vector3,extent: Vector2) -> void:
 	hit.shape=shape
 	body.add_child(hit)
 	var view := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size=size
-	view.mesh=mesh
+	view.name="Surface"
+	view.mesh=_shared_box(size)
 	view.material_override=_material
 	body.add_child(view)
 	add_child(body)
@@ -87,6 +105,8 @@ func _build_guards() -> void:
 	_rail_material.albedo_color=Color("596164")
 	_rail_material.metallic=.65
 	_rail_material.roughness=.40
+	if connected_landing:
+		_rail_material=Finish.surface("LiftSteel")
 	# Guard surfaces are inset at the flight edge; maintain a clear
 	# passage between the posts. Handrails follow the same stair pitch.
 	for flight in [0,1]:
@@ -120,6 +140,8 @@ func _build_guards() -> void:
 			var z := lerpf(TURN_Z,rear,float(i)/10.0)
 			_guard_beam(Vector3(x,y,z),Vector3(x,y+RAIL_HEIGHT,z))
 
+	if connected_landing:
+		return
 	# Until a real upper-floor opening is installed, protect the isolated
 	# upper landing on all three exposed edges. No implied floor exit.
 	var upper_left := HIGH_X-CLEAR_WIDTH*.5+POST_THICKNESS*.5
@@ -138,6 +160,8 @@ func _build_guards() -> void:
 func _guard_beam(a: Vector3,b: Vector3) -> void:
 	var direction := b-a
 	var body := StaticBody3D.new()
+	body.name="Guard%03d"%_guard_index
+	_guard_index+=1
 	body.position=(a+b)*.5
 	# Align a box's local Y with the beam. Avoid a collinear up vector.
 	var axis := direction.normalized()
@@ -151,9 +175,8 @@ func _guard_beam(a: Vector3,b: Vector3) -> void:
 	hit.shape=shape
 	body.add_child(hit)
 	var view := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size=size
-	view.mesh=mesh
+	view.name="Surface"
+	view.mesh=_shared_box(size)
 	view.material_override=_rail_material
 	body.add_child(view)
 	_rails.add_child(body)

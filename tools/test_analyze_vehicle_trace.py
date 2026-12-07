@@ -31,6 +31,21 @@ class TraceTests(unittest.TestCase):
             self.assertEqual(b["outside_transition_windows"]["count"],2)
             self.assertEqual(compare(a,b)["groups"]["enter/cinder_r9/ok"]["following_window_peak"]["max_ms"],-40)
 
+    def test_duplicate_csv_header_cannot_hide_hitch(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "duplicate.csv"
+            path.write_text("frame_ms,stream_build_ms,in_car,frame_ms\n80,0,0,16\n")
+            with self.assertRaisesRegex(ValueError, "duplicate F8 CSV columns"):
+                load_capture(path)
+
+    def test_distinct_optional_csv_header_preserves_hitch(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "optional.csv"
+            path.write_text("frame_ms,stream_build_ms,in_car,world_x\n80,0,0,16\n")
+            report = summarize(*load_capture(path))
+            self.assertEqual(report["all"]["max_ms"], 80)
+            self.assertEqual(report["all"]["hitches"], 1)
+
     def test_missing_and_mismatched_sidecar(self):
         with tempfile.TemporaryDirectory() as d:
             path, sidecar = self.fixture(Path(d))
@@ -86,6 +101,36 @@ class TraceTests(unittest.TestCase):
             self.assertEqual(changes["groups"][key]["repeat_window_peaks"], {})
             self.assertEqual(changes["groups"][key]["stages"]["rig"]["max_ms"], -1)
             self.assertEqual(after["groups"][key]["repeat_window_peaks"], {"count": 0})
+
+    def test_stage_time_cannot_exceed_event_total(self):
+        with tempfile.TemporaryDirectory() as d:
+            path, sidecar = self.fixture(Path(d))
+            data = json.loads(sidecar.read_text())
+            event = data["transitions"][0]
+            event["stages"] = {"rig": 1.25, "camera": 1.25}
+            sidecar.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "stage time exceeds its CPU total"):
+                load_capture(path)
+            # The final gap need not be a labeled stage. A realistic rounded
+            # sum near the endpoint must not discard valid measurements.
+            event["stages"] = {"rig": 1.333333333, "camera": .666666667}
+            sidecar.write_text(json.dumps(data))
+            self.assertEqual(load_capture(path)[1][0]["total_cpu_ms"], 2)
+
+    def test_unfinished_event_excludes_fabricated_total_but_keeps_stage_evidence(self):
+        with tempfile.TemporaryDirectory() as d:
+            path, sidecar = self.fixture(Path(d))
+            data = json.loads(sidecar.read_text())
+            event = data["transitions"][0]
+            event["result"] = "unfinished"
+            sidecar.write_text(json.dumps(data))
+            with self.assertRaisesRegex(ValueError, "unfinished transition"):
+                load_capture(path)
+            del event["total_cpu_ms"]
+            sidecar.write_text(json.dumps(data))
+            group = summarize(*load_capture(path))["groups"]["enter/cinder_r9/unfinished"]
+            self.assertEqual(group["cpu"], {"count": 0})
+            self.assertEqual(group["stages"]["rig"]["max_ms"], 1.5)
 
     def test_percentiles(self):
         self.assertEqual(stats([10,20,40])["p95_ms"],40)

@@ -11,9 +11,19 @@ const RACK_X=[-6.6,-2.8,2.8,6.6]
 const RACK_Z=[-7.7,-6.3,-4.9,-3.5,-2.1]
 var _racks:=0
 var _hum:AudioStreamPlayer3D
+var _technical_floor_material: StandardMaterial3D
+
+func _material(key: String) -> StandardMaterial3D:
+	if key=="technical_floor":
+		if _technical_floor_material==null:
+			_technical_floor_material=InteriorFinish.surface("Concrete").duplicate() as StandardMaterial3D
+			_technical_floor_material.albedo_color=Color("858a8a")
+			_technical_floor_material.roughness=.64
+		return _technical_floor_material
+	return super._material(key)
 
 func _ready() -> void:
-	_part("steel",Vector3(0,.005,0),Vector3(16.6,.01,19.7))
+	_part("technical_floor",Vector3(0,.005,0),Vector3(16.6,.01,19.7))
 	for x in range(-8,9,2):
 		_part("black",Vector3(x,.012,0),Vector3(.012,.006,19.7))
 	for z in range(-9,10,2):
@@ -30,7 +40,8 @@ func _ready() -> void:
 		_part("blue",Vector3(x-.16,3.06,-4.9),Vector3(.08,.08,7.0))
 		_part("rust",Vector3(x+.16,3.06,-4.9),Vector3(.08,.08,7.0))
 	_racks = rack_poses.size()
-	Equipment.batch(self, Equipment.RACK, "AuthoredServerRacks", rack_poses)
+	if not survey_static_datums:
+		Equipment.batch(self, Equipment.RACK, "AuthoredServerRacks", rack_poses)
 	for x in [-7.75,7.75]:
 		_part("white",Vector3(x,1.35,6.9),Vector3(.8,2.7,2.3))
 		_solid(Vector3(x,1.35,6.9),Vector3(.8,2.7,2.3))
@@ -75,6 +86,12 @@ func _ready() -> void:
 		lamp.shadow_enabled=false
 		add_child(lamp)
 		_lights.append(lamp)
+	if survey_static_datums:
+		static_survey=_survey_datums(TITLE)
+		static_survey["rack_poses"]=[]
+		for pose in rack_poses:
+			static_survey["rack_poses"].append(_survey_pose(pose))
+		return
 	_flush()
 	_build_hum()
 	set_occupied(false)

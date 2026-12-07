@@ -1,7 +1,13 @@
 extends Node3D
+const FitoutPrimitives=preload("res://scripts/synaxis_fitout_primitives.gd")
 const BakedFixtures = preload("res://scripts/anubis_office_fixtures.gd")
 var _baked_fixtures: Node3D
 const InteriorFinish = preload("res://scripts/synaxis_architecture.gd")
+const Ceiling = preload("res://scripts/synaxis_workfloor_ceiling.gd")
+const MeetingGlazing = preload("res://scripts/synaxis_meeting_glazing.gd")
+# Offline survey mode only; never enabled by the gameplay builder.
+var survey_static_datums := false
+var static_survey: Dictionary = {}
 ## Four authored workfloor layouts, using static material/primitive batches.
 ## Real desk and partition collision; no per-desk process or lights.
 const Rage=preload("res://scripts/synaxis_keyboard_rage.gd")
@@ -34,6 +40,8 @@ const ACCENTS=["teal","blue","sage","rust"]
 const ROWS=[-5.6,-4.65,1.1,2.05]
 const SLOGANS=["INNOVATE WITH INTENT","YOUR IDEAS. OUR INTELLECTUAL PROPERTY.","QUALITY IS EVERYONE'S RESPONSIBILITY*","TOGETHER WE DO MORE WITH LESS."]
 const SUBLINES=["ALIGN. EXECUTE. REPEAT.","ALL SUBMISSIONS BECOME COMPANY PROPERTY.","*EXECUTIVE EXCEPTIONS MAY APPLY.","PLEASE DO NOT DISCUSS HEADCOUNT."]
+const StaffSite=preload("res://scripts/synaxis_staff_core_site.gd")
+var staff_core_preview:=false
 var level:=1
 const ChairAsset=preload("res://scripts/synaxis_chair_asset.gd")
 const Desktop=preload("res://scripts/synaxis_desktop_material.gd")
@@ -86,8 +94,12 @@ func _ready() -> void:
 				_part("oak_edge",Vector3(x,1.39,mid),Vector3(.075,.025,1.72))
 				_solid(Vector3(x,.95,mid),Vector3(.06,.86,1.72))
 	_shared_area(accent)
+	_meeting_glazing()
 	_architecture(accent)
 	_noticeboard(accent)
+	if survey_static_datums:
+		static_survey=_survey_datums()
+		return
 	_flush()
 	_baked_fixtures.call("finish")
 	_office_ambience=GeneratedAudio.emitter(self,"office_air",Vector3(0,1,-1),-22.0,18.0,true)
@@ -105,6 +117,7 @@ func _ready() -> void:
 		add_child(_robotics)
 	if level==2:
 		_rage=Rage.new()
+		_rage.desk_surface_drop=STATION_DROP
 		_rage.configure_staff({"id":"cal","name":"Cal Mercer","role":"Product systems analyst","activity":"TYPE","seated":true,"palette":0,"outfit":"office","hair":"parted","glasses":true,"coat":"61727c","width":1.02,"height":.90,"phase":.3})
 		_rage.position=Rage.SEAT
 		_rage.rotation.y=PI
@@ -147,10 +160,22 @@ func set_occupied(active: bool) -> void:
 		_people.call("set_active",active)
 
 func _material(key: String) -> StandardMaterial3D:
+	if key=="meeting_glass" or key=="meeting_band":
+		return InteriorFinish.surface("PartitionGlass" if key=="meeting_glass" else "EtchedBand")
 	if key.begins_with("desktop"):
 		return Desktop.material(key)
 	if not _materials.has(key):
 		var mat:=StandardMaterial3D.new()
+		if key=="fabric":
+			mat=InteriorFinish.surface("Fabric").duplicate() as StandardMaterial3D
+			mat.uv1_triplanar=true
+			mat.uv1_world_triplanar=true
+			mat.uv1_scale=Vector3(2.0,2.0,2.0)
+		elif key in ["oak","oak_edge"]:
+			mat=InteriorFinish.surface("Walnut").duplicate() as StandardMaterial3D
+			mat.uv1_triplanar=true
+			mat.uv1_world_triplanar=true
+			mat.uv1_scale=Vector3(1.6,1.6,1.6)
 		mat.albedo_color=COLORS[key]
 		mat.roughness=.82
 		if key=="carpet":
@@ -190,26 +215,51 @@ func _solid(at: Vector3,size: Vector3) -> void:
 	add_child(body)
 	_colliders+=1
 
+## The same authored transforms that normally feed MultiMesh, captured
+## before GPU upload. Headless dummy rendering cannot reliably read back
+## MultiMesh transforms. This is a survey, not yet a receiver scene.
+func _survey_datums(department: String = "") -> Dictionary:
+	var groups := {}
+	var excluded: Array[String] = []
+	for key in _groups:
+		# Dynamic/interactive display faces never become static emitters.
+		if str(key).begins_with("desktop") or str(key).begins_with("ui|") or str(key).begins_with("meeting_") or str(key).begins_with("glass_tint|") or str(key).begins_with("screen|"):
+			excluded.append(str(key))
+			continue
+		var poses: Array = []
+		for pose: Transform3D in _groups[key]:
+			poses.append(_survey_pose(pose))
+		groups[key]=poses
+	var chairs: Array = []
+	for pose in _chair_poses:
+		chairs.append(_survey_pose(pose))
+	var fixtures: Dictionary = _baked_fixtures.get("_poses") if is_instance_valid(_baked_fixtures) else {}
+	var fixture_poses := {}
+	for id in fixtures:
+		var poses: Array = []
+		for pose: Transform3D in fixtures[id]:
+			poses.append(_survey_pose(pose))
+		fixture_poses[id]=poses
+	return {"level":level,"public_floor":level+1,"department":DEPARTMENTS[level-1] if department.is_empty() else department,
+		"floor_elevation_m":level*FLOOR_HEIGHT,"groups":groups,"chair_poses":chairs,
+		"fitted_fixture_poses":fixture_poses,"excluded_display_groups":excluded,
+		"meeting_glazing_scope":"opaque frame batched; transparent panes and manifestation excluded from static bake",
+		"scope":"primitive batches, authored chair and fixture transforms only; exclude actors, services, dynamic props and separate tower shell",
+		"desks":_desks,"raceways":_raceways,"ceiling_schedule_count":Ceiling.schedule().size() if department.is_empty() else 0}
+
+static func _survey_pose(pose: Transform3D) -> Array:
+	return [pose.basis.x.x,pose.basis.x.y,pose.basis.x.z,
+		pose.basis.y.x,pose.basis.y.y,pose.basis.y.z,
+		pose.basis.z.x,pose.basis.z.y,pose.basis.z.z,
+		pose.origin.x,pose.origin.y,pose.origin.z]
+
 func _flush() -> void:
-	var box:=BoxMesh.new()
-	box.size=Vector3.ONE
-	var quad:=QuadMesh.new()
-	quad.size=Vector2.ONE
-	var cyl:=CylinderMesh.new()
-	cyl.top_radius=.5
-	cyl.bottom_radius=.5
-	cyl.height=1.0
-	cyl.radial_segments=10
-	var leaf:=SphereMesh.new()
-	leaf.radius=.5
-	leaf.height=1.0
-	leaf.radial_segments=8
-	leaf.rings=4
 	for key in _groups:
 		var transforms: Array=_groups[key]
 		var mm:=MultiMesh.new()
 		mm.transform_format=MultiMesh.TRANSFORM_3D
-		mm.mesh=quad if str(key).ends_with("|quad") else (cyl if str(key).ends_with("|cyl") else (leaf if str(key).ends_with("|leaf") else box))
+		var kind:="quad" if str(key).ends_with("|quad") else ("cyl10" if str(key).ends_with("|cyl") else ("leaf" if str(key).ends_with("|leaf") else "box"))
+		mm.mesh=FitoutPrimitives.mesh(kind)
 		mm.instance_count=transforms.size()
 		for i in transforms.size():
 			mm.set_instance_transform(i,transforms[i])
@@ -220,7 +270,7 @@ func _flush() -> void:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 	_groups.clear()
-	ChairAsset.install(self,_chair_poses)
+	_colliders+=ChairAsset.install(self,_chair_poses)
 	_chair_poses.clear()
 
 func _station(at: Vector3,face: float,row: int,col: int,accent: String) -> void:
@@ -305,6 +355,12 @@ func _plant(at: Vector3,size: float) -> void:
 		var angle:=i*TAU/7.0
 		_part("leaf" if i%2==0 else "green",at+Vector3(sin(angle)*size*.29,size*(1.0+i%3*.13),cos(angle)*size*.29),Vector3(size*.28,size*.85,size*.15),angle,"leaf",.60)
 
+func _meeting_glazing() -> void:
+	for row in MeetingGlazing.schedule(level):
+		_part(row["material"],row["at"],row["size"])
+	for row in MeetingGlazing.collision_schedule(level):
+		_solid(row["at"],row["size"])
+
 func _shared_area(accent: String) -> void:
 	# Leave the lift landing and central cross-aisle empty.
 	for x in [-4.7,4.7]:
@@ -336,9 +392,16 @@ func _shared_area(accent: String) -> void:
 	for x in [-6.2,6.2]:
 		if level==1 and x>0:
 			continue
-		_part(accent,Vector3(x,.43,9.45),Vector3(2.2,.56,.72))
-		_part(accent,Vector3(x,.82,9.70),Vector3(2.2,.56,.20))
-		_solid(Vector3(x,.50,9.45),Vector3(2.2,1.0,.72))
+		var seat_at:=Vector3(x,.43,9.45)
+		var seat_size:=Vector3(2.2,.56,.72)
+		var back_at:=Vector3(x,.82,9.70)
+		var back_size:=Vector3(2.2,.56,.20)
+		_part(accent,seat_at,seat_size)
+		_part(accent,back_at,back_size)
+		# Retain the conservative one-box footprint, but reach the upholstered
+		# backrest (the former 1 m body missed its upper 10 cm).
+		var top:=maxf(seat_at.y+seat_size.y*.5,back_at.y+back_size.y*.5)
+		_solid(Vector3(x,top*.5,seat_at.z),Vector3(seat_size.x,top,seat_size.z))
 
 func _label(value: String,at: Vector3,pixel: float,yaw: float=0.0) -> void:
 	var sign:=Label3D.new()
@@ -394,19 +457,25 @@ func _noticeboard(accent:String) -> void:
 func _architecture(accent: String) -> void:
 	# Light oak wall panels, accent bands, acoustic ceiling and corporate banners.
 	for x in [-8.32,8.32]:
-		_part("oak",Vector3(x,.52,0),Vector3(.06,1.04,19.7))
-		_part(accent,Vector3(x,1.75,0),Vector3(.065,.18,19.7))
-		for z in [-7.5,-4.5,-1.5,1.5,4.5,7.5]:
-			_part("glass",Vector3(x,2.34,z),Vector3(.045,1.02,2.62))
+		if x>0 and staff_core_preview:
+			for span:Vector2 in StaffSite.spans(0,19.7):
+				_part("oak",Vector3(x,.52,(span.x+span.y)*.5),Vector3(.06,1.04,span.y-span.x))
+				_part(accent,Vector3(x,1.75,(span.x+span.y)*.5),Vector3(.065,.18,span.y-span.x))
+			for z:float in [-7.5,-4.5,-1.5,1.5,4.5,7.5]:
+				for span:Vector2 in StaffSite.spans(z,2.62):
+					_part("glass",Vector3(x,2.34,(span.x+span.y)*.5),Vector3(.045,1.02,span.y-span.x))
+		else:
+			_part("oak",Vector3(x,.52,0),Vector3(.06,1.04,19.7))
+			_part(accent,Vector3(x,1.75,0),Vector3(.065,.18,19.7))
+			for z in [-7.5,-4.5,-1.5,1.5,4.5,7.5]:
+				_part("glass",Vector3(x,2.34,z),Vector3(.045,1.02,2.62))
 	_part(accent,Vector3(0,1.7,-9.81),Vector3(16.6,3.35,.08))
 	_part("oak",Vector3(0,.48,-9.73),Vector3(16.4,.95,.06))
 	InteriorFinish.nameplate(self,"DepartmentEntry",DEPARTMENTS[level-1]+" / LEVEL "+str(level+1),Vector3(0,2.73,-9.755),0.0,Vector2(3.5,.36))
 	InteriorFinish.strip(self,"DepartmentAcousticWall",Vector3(4.90,0,9.875),PI,5.8,InteriorFinish.FABRIC)
 	InteriorFinish.nameplate(self,"DepartmentIdentity","SYNAXIS / "+DEPARTMENTS[level-1],Vector3(4.90,2.93,9.81),PI,Vector2(3.5,.32))
-	for x in [-6,-3,0,3,6]:
-		for z in [-7.5,-2.5,2.5,7.5]:
-			_part("white",Vector3(x,3.31,z),Vector3(2.85,.045,4.85))
-			_part("light",Vector3(x,3.27,z),Vector3(1.25,.04,.18))
+	for row in Ceiling.schedule():
+		_part(row["material"],row["at"],row["size"])
 	for z in [-5.0,1.0,7.0]:
 		var lamp:=OmniLight3D.new()
 		lamp.position=Vector3(0,2.95,z)

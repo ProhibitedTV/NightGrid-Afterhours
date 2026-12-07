@@ -1,10 +1,11 @@
+import hashlib
 import json
 from pathlib import Path
 import struct
 import tempfile
 import unittest
 from unittest.mock import patch
-from character_candidates import ACTORS, BATCHES, ANIMATIONS, inspect_glb, plan, profile, run
+from character_candidates import ACTORS, BATCHES, ANIMATIONS, inspect_glb, plan, profile, run, reuse_candidate
 
 
 class CharacterCandidateTests(unittest.TestCase):
@@ -78,3 +79,30 @@ class CharacterCandidateTests(unittest.TestCase):
             write()
             with self.assertRaisesRegex(ValueError,"URI"):
                 inspect_glb(path)
+
+    def test_ambiguous_reuse_blocks_generation(self):
+        actor = "dev_rao"
+        with tempfile.TemporaryDirectory() as root:
+            library = Path(root)
+            for batch, raw in (("a", b"one"), ("b", b"two")):
+                folder = library / batch / actor
+                folder.mkdir(parents=True)
+                (folder / "candidate.json").write_text("{}")
+                (folder / "model.glb").write_bytes(raw)
+            def verify(folder, actor, profile_bytes):
+                model = folder / "model.glb"
+                return {"structural": {"sha256": hashlib.sha256(model.read_bytes()).hexdigest()}}, model
+            out = library / "new"
+            with patch("character_candidates.verified_candidate", side_effect=verify), patch("character_candidates.subprocess.run") as proc:
+                with self.assertRaisesRegex(ValueError, "review and select an existing hash"):
+                    run(out, [actor], execute=True, reuse=True)
+                proc.assert_not_called()
+            self.assertFalse((out / actor).exists())
+            self.assertEqual((library / "a" / actor / "model.glb").read_bytes(), b"one")
+            self.assertEqual((library / "b" / actor / "model.glb").read_bytes(), b"two")
+
+    def test_no_existing_candidate_allows_normal_export(self):
+        with tempfile.TemporaryDirectory() as root:
+            out = Path(root) / "new"
+            out.mkdir()
+            self.assertFalse(reuse_candidate(out, "dev_rao", profile("dev_rao")))

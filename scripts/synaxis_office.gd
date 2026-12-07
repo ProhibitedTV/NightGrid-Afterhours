@@ -27,6 +27,9 @@ const Assistant = preload("res://scripts/synaxis_assistant.gd")
 const Propaganda = preload("res://scripts/synaxis_propaganda.gd")
 const Brand = preload("res://scripts/synaxis_brand.gd")
 const Finish = preload("res://scripts/synaxis_office_finish.gd")
+const StaffSite=preload("res://scripts/synaxis_staff_core_site.gd")
+const ConnectedCore=preload("res://scripts/synaxis_connected_staff_core.gd")
+var _staff_core:Node3D
 const FounderParking=preload("res://scripts/synaxis_founder_parking.gd")
 const Radar = preload("res://scripts/hud_radar.gd")
 const Arrival = preload("res://scripts/synaxis_arrival.gd")
@@ -50,6 +53,7 @@ var _ground_ambience:AudioStreamPlayer3D
 var _lift_audio:AudioStreamPlayer3D
 const LiftTransition=preload("res://scripts/synaxis_lift_transition.gd")
 const LiftFrontage=preload("res://scripts/synaxis_lift_frontage.gd")
+const LIFT_NEUTRAL_HALF_WIDTH = .12
 const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 const BreakroomArt = preload("res://scripts/synaxis_breakroom.gd")
 const CampusReview = preload("res://scripts/synaxis_campus_review.gd")
@@ -98,9 +102,23 @@ var _breakroom_seen := false
 const POINTS = {-2:CUBICLE_POINT,-1:Vector3(-5,1.15-Workfloor.FLOOR_HEIGHT,4),0:Vector3(-5,1.15-Workfloor.FLOOR_HEIGHT,4),2:ExecutiveFloor.CEO_GOAL+Vector3.UP*ExecutiveFloor.BASE,4:ExecutiveFloor.HR_GOAL+Vector3.UP*ExecutiveFloor.BASE,5:Vector3(5,1.15,5),6:Vector3(5,1.15,5),7:CUBICLE_POINT,8:Vector3(0,1.15,-12.32)}
 const TITLES = {-2:"CORPORATE IP SECURITY / COLLECT THE FOLDER",-1:"B1 IT DEPARTMENT / DROP OFF THE FOLDER",0:"B1 IT DESK / REVIEW THE ALERT",2:"EXECUTIVE OFFICE / ATTEND BRIEFING",4:"PEOPLE EXPERIENCE / EXIT INTERVIEW",5:"RECEPTION / COLLECT FINAL NOTICE",6:"RECEPTION / RETURN LAPTOP AND BADGE",7:"DESK 04 / COLLECT PERSONAL BELONGINGS",8:"EXIT / LEAVE SYNAXIS"}
 var _hint: Label
+var _quest_goal: Label
+var _quest_route: Label
+const QuestUi = preload("res://scripts/ui_style.gd")
 var _mat: Dictionary = {}
 
+# Offline receiver collection uses exactly the public reception builder,
+# without constructing the tower or loading active mission state.
+var survey_public_reception_only:=false
+var public_reception_sources:Array[Dictionary]=[]
+
 func _ready() -> void:
+	if survey_public_reception_only:
+		_build_public_arrival()
+		return
+	var flags:=OS.get_cmdline_user_args()
+	if has_meta("retained_campus_review") and "--synaxis-campus-preview" in flags and "--synaxis-staff-core" in flags and not "--synaxis-campus-baked" in flags:
+		set_meta("staff_core_preview",true)
 	var floor_mat := _material("floor",Color("b4ada1"))
 	_configure_stone(floor_mat)
 	var wall := Architecture.surface("Drywall")
@@ -143,6 +161,14 @@ func _ready() -> void:
 	# Fixed upper-floor shell, not a second generic building intersecting the office.
 	_solid("TowerCore",Vector3(0,32.85,0),Vector3(17,29.2,20),_material("glass",Color("354c60")))
 	_build_workfloor_shell(wall,floor_mat)
+	if has_meta("staff_core_preview"):
+		_staff_core=ConnectedCore.new()
+		_staff_core.name="EastStaffCore"
+		_staff_core.set("levels",StaffSite.LAST-StaffSite.FIRST)
+		_staff_core.set("enclose_roof",true)
+		_staff_core.position=StaffSite.ORIGIN
+		_staff_core.rotation.y=StaffSite.YAW
+		add_child(_staff_core)
 	var parking:=FounderParking.new()
 	parking.name="FounderParking"
 	add_child(parking)
@@ -249,6 +275,39 @@ func _ready() -> void:
 	_hint = Label.new()
 	_hint.add_theme_font_size_override("font_size",20)
 	panel.add_child(_hint)
+	var tracker := PanelContainer.new()
+	tracker.name="QuestTracker"
+	tracker.anchor_left=1.0
+	tracker.anchor_right=1.0
+	tracker.offset_left=-414.0
+	tracker.offset_right=-24.0
+	tracker.offset_top=24.0
+	tracker.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	tracker.add_theme_stylebox_override("panel",QuestUi.card(.86,12))
+	canvas.add_child(tracker)
+	var stack := VBoxContainer.new()
+	stack.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	tracker.add_child(stack)
+	var heading := Label.new()
+	heading.text="CHAPTER ONE / EXECUTIVE PRIVILEGE"
+	heading.add_theme_font_size_override("font_size",14)
+	heading.add_theme_color_override("font_color",QuestUi.MUTED)
+	heading.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	stack.add_child(heading)
+	_quest_goal=Label.new()
+	_quest_goal.name="CurrentGoal"
+	_quest_goal.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_quest_goal.add_theme_font_size_override("font_size",20)
+	_quest_goal.add_theme_color_override("font_color",QuestUi.ACCENT)
+	_quest_goal.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	stack.add_child(_quest_goal)
+	_quest_route=Label.new()
+	_quest_route.name="GoalRoute"
+	_quest_route.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	_quest_route.add_theme_font_size_override("font_size",16)
+	_quest_route.add_theme_color_override("font_color",QuestUi.TEXT)
+	_quest_route.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	stack.add_child(_quest_route)
 	_radar = Radar.new()
 	_radar.name = "OfficeRadar"
 	_radar.anchor_top = 1.0
@@ -361,7 +420,14 @@ func _build_workfloor_shell(wall: Material,floor_mat: Material) -> void:
 		if level>1:
 			_solid("UpperSlab",Vector3(0,base-.15,0),Vector3(17,.3,20),floor_mat)
 		for side in [-1.0,1.0]:
-			_solid("UpperSide",Vector3(side*8.5,base+1.675,0),Vector3(.25,3.35,20),wall)
+			if side>0 and has_meta("staff_core_preview"):
+				var segment:=0
+				for span:Vector2 in StaffSite.spans(0,20):
+					_solid("UpperSideJamb%d_%d"%[level,segment],Vector3(8.5,base+1.675,(span.x+span.y)*.5),Vector3(.25,3.35,span.y-span.x),wall)
+					segment+=1
+				_solid("UpperSideHeader%d"%level,Vector3(8.5,base+(3.35+StaffSite.PORTAL_HEIGHT)*.5,(StaffSite.PORTAL_MIN+StaffSite.PORTAL_MAX)*.5),Vector3(.25,3.35-StaffSite.PORTAL_HEIGHT,StaffSite.PORTAL_MAX-StaffSite.PORTAL_MIN),wall)
+			else:
+				_solid("UpperSide",Vector3(side*8.5,base+1.675,0),Vector3(.25,3.35,20),wall)
 			_solid("UpperEnd",Vector3(0,base+1.675,side*10),Vector3(17,3.35,.25),wall)
 	# Seal the gap between level four walls and the retained upper core.
 	_solid("WorkfloorCap",Vector3(0,(Workfloor.FLOOR_COUNT+1)*Workfloor.FLOOR_HEIGHT-.15,0),Vector3(17,.3,20),floor_mat)
@@ -411,6 +477,7 @@ func _ensure_workfloors() -> void:
 	for level in range(1,Workfloor.FLOOR_COUNT+1):
 		var deck:=Workfloor.new()
 		deck.level=level
+		deck.staff_core_preview=has_meta("staff_core_preview")
 		deck.name="Workfloor%d" % level
 		deck.position.y=level*Workfloor.FLOOR_HEIGHT
 		add_child(deck)
@@ -435,6 +502,8 @@ func workfloor_stats() -> Array[Dictionary]:
 
 func _select_floor(level: int) -> void:
 	_active_floor=clampi(level,Basement.FLOOR,ExecutiveFloor.FLOOR)
+	if is_instance_valid(_staff_core):
+		_staff_core.call("set_active_landing",_active_floor-StaffSite.FIRST if _prologue_active and _active_floor>=StaffSite.FIRST and _active_floor<=StaffSite.LAST else -1)
 	GeneratedAudio.activate(_ground_ambience,_prologue_active and _active_floor==0)
 	var campus_lights := get_node_or_null("RetainedCampusReview/CampusLighting")
 	if campus_lights!=null:
@@ -459,6 +528,9 @@ func _select_floor(level: int) -> void:
 	var breakroom := get_node_or_null("BreakroomArt") as Node3D
 	if breakroom != null:
 		breakroom.visible = _active_floor == 0
+	var baked_fitout := get_node_or_null("GroundEnvelope/BreakroomFitout") as Node3D
+	if baked_fitout != null:
+		baked_fitout.visible = _active_floor == 0
 	for id in _staff:
 		var actor:Node3D=_staff[id]
 		var occupied:bool=_prologue_active and _active_floor==staff_floor(id)
@@ -470,18 +542,26 @@ func _select_floor(level: int) -> void:
 		_assistant.visible=_prologue_active and _active_floor==ExecutiveFloor.FLOOR
 		_assistant.process_mode=Node.PROCESS_MODE_ALWAYS if _assistant.visible else Node.PROCESS_MODE_DISABLED
 
+func tick_staff_core(at:Vector3) -> void:
+	if not is_instance_valid(_staff_core) or not _prologue_active or arrival_active() or lift_active() or exit_active():
+		return
+	var level:=StaffSite.landing_floor(to_local(at))
+	if level>=StaffSite.FIRST and absi(level-_active_floor)==1:
+		_select_floor(level)
+
+func _within_lift_landing(local: Vector3) -> bool:
+	# Entire marked call area; the same bounds govern route copy and presses.
+	return local.is_finite() and absf(local.y-(_active_floor*Workfloor.FLOOR_HEIGHT+1.15))<=.8 and local.z>=4.15 and local.z<=5.85 and absf(local.x)<=1.65
+
 func lift_direction(at: Vector3) -> int:
 	if not _prologue_active or _arrival!=null or lift_active() or exit_active():
 		return 0
 	var local:=to_local(at)
-	if absf(local.y-(_active_floor*Workfloor.FLOOR_HEIGHT+1.15))>.8:
+	if not _within_lift_landing(local):
 		return 0
-	# Entire marked call area, not a tiny invisible radius on the floor.
-	if local.z<4.15 or local.z>5.85 or absf(local.x)>1.65:
-		return 0
-	if local.x<-.12 and _active_floor<ExecutiveFloor.FLOOR:
+	if local.x < -LIFT_NEUTRAL_HALF_WIDTH and _active_floor<ExecutiveFloor.FLOOR:
 		return 1
-	if local.x>.12 and _active_floor>Basement.FLOOR:
+	if local.x > LIFT_NEUTRAL_HALF_WIDTH and _active_floor>Basement.FLOOR:
 		return -1
 	return 0
 
@@ -507,15 +587,51 @@ func try_office_service(at:Vector3) -> bool:
 	var service:=_workfloors[_active_floor-1].get_node_or_null("OfficeServices")
 	return is_instance_valid(service) and bool(service.call("interact",at))
 
+## Keep physical up/down call mats, but choose any served floor in that
+## direction. The neutral space opens both directions.
+func lift_selector_available(at: Vector3) -> bool:
+	if not _prologue_active or _arrival!=null or lift_active() or exit_active():
+		return false
+	var local := to_local(at)
+	return _within_lift_landing(local) and (absf(local.x)<=LIFT_NEUTRAL_HALF_WIDTH or lift_direction(at)!=0)
+
+func lift_options(at: Vector3, stage: int) -> Array[Dictionary]:
+	var rows: Array[Dictionary]=[]
+	if not lift_selector_available(at):
+		return rows
+	var direction := lift_direction(at)
+	var served: Array[int]=[Basement.FLOOR,0]
+	for level in range(1,Workfloor.FLOOR_COUNT+1):
+		served.append(level)
+	served.append(ExecutiveFloor.FLOOR)
+	var goal := objective_floor(stage)
+	for level in served:
+		if level==_active_floor:
+			continue
+		if direction>0 and level<_active_floor or direction<0 and level>_active_floor:
+			continue
+		rows.append({"floor":level,"title":floor_title(level),"recommended":POINTS.has(stage) and level==goal})
+	return rows
+
 func try_lift(player: CharacterBody3D) -> bool:
 	var direction:=lift_direction(player.global_position)
 	if direction==0:
 		return false
-	_lift_target=lift_destination(direction)
+	return try_lift_to(player,lift_destination(direction))
+
+func try_lift_to(player: CharacterBody3D, destination: int, stage: int = -2) -> bool:
+	var allowed := false
+	for row in lift_options(player.global_position,stage):
+		if int(row["floor"])==destination:
+			allowed=true
+			break
+	if not allowed:
+		return false
+	_lift_target=destination
 	player.set("input_blocked",true)
 	player.velocity=Vector3.ZERO
 	_intro_canvas.hide()
-	_lift_transition.call("begin",_active_floor,_lift_target,floor_title(_lift_target))
+	_lift_transition.call("begin",_active_floor,_lift_target,floor_title(_lift_target),str(TITLES.get(stage,"")))
 	return true
 
 func lift_active() -> bool:
@@ -580,6 +696,8 @@ static func acoustic_zone(local:Vector3,level:int,parking_open:bool,in_lift:bool
 
 func acoustic_room(at:Vector3) -> String:
 	var local := to_local(at)
+	if is_instance_valid(_staff_core) and StaffSite.contains(local):
+		return "SYNAXIS_OFFICE"
 	if has_meta("retained_campus_review") and _active_floor==0 and not lift_active() and local.is_finite() and local.y>=-.3 and local.y<=3.35:
 		var point := Vector2(local.x,local.z)
 		if CampusReview.BREAKROOM_BOUNDS.has_point(point):
@@ -626,6 +744,8 @@ func needs_recovery(at:Vector3) -> bool:
 	if not at.is_finite():
 		return true
 	var local := to_local(at)
+	if is_instance_valid(_staff_core) and _active_floor>=StaffSite.FIRST and _active_floor<=StaffSite.LAST and StaffSite.contains(local):
+		return false
 	# Interior annex only; do not unlock the rear street route or permit
 	# escaping the chapter before the established offboarding sequence.
 	if has_meta("retained_campus_review") and _active_floor==0 and local.y>=-.1 and local.y<=3.5 and Rect2(8.4,-8.5,20.1,31.5).has_point(Vector2(local.x,local.z)):
@@ -680,6 +800,21 @@ func _build_public_arrival() -> void:
 	_visual("SecurityScreenHousing",Vector3(2.64,1.41,-8.45),Vector3(.065,.41,.62),metal)
 	_visual("SecurityScreen",Vector3(2.678,1.41,-8.45),Vector3(.012,.36,.55),_material("security_workstation",Color("36545b"),true))
 	_visual("SecurityScreenStand",Vector3(2.64,1.20,-8.45),Vector3(.18,.18,.09),metal)
+	# Compact guard-side keyboard, mouse pad and wired badge reader.
+	# All equipment remains within the counter's existing collision.
+	var equipment_dark:=_material("security_equipment",Color("283239"))
+	_visual("SecurityKeyboard",Vector3(2.84,1.158,-8.54),Vector3(.13,.026,.40),equipment_dark)
+	_visual("SecurityMousePad",Vector3(2.84,1.15,-8.91),Vector3(.16,.008,.19),equipment_dark)
+	_visual("SecurityMouse",Vector3(2.84,1.178,-8.91),Vector3(.065,.045,.10),metal)
+	_visual("SecurityBadgeDock",Vector3(2.61,1.19,-9.23),Vector3(.22,.09,.21),metal)
+	_visual("SecurityBadgeDockFace",Vector3(2.61,1.24,-9.23),Vector3(.14,.012,.14),equipment_dark)
+	_visual("SecurityCableDuct",Vector3(2.62,1.154,-8.73),Vector3(.035,.018,.48),equipment_dark)
+	# Counter front seams and guard-side recessed access panel. No
+	# enlargement of the existing counter collision or badge lane.
+	for z in [-9.10,-8.46]:
+		_visual("SecurityPanelJoint",Vector3(2.278,.55,z),Vector3(.008,.83,.008),metal)
+	_visual("SecurityGuardAccess",Vector3(2.947,.51,-8.78),Vector3(.008,.72,.91),equipment_dark)
+	_visual("SecurityAccessPull",Vector3(2.96,.76,-8.49),Vector3(.018,.018,.115),metal)
 	# Short, grounded wall-side waiting bench before access control.
 	# Kiosk at x=-2.8 remains accessible; no seating in the through lane.
 	_collision("PublicVisitorBench",Vector3(-5.15,.44,-9.47),Vector3(2.10,.88,.64))
@@ -762,22 +897,22 @@ func _build_ground_wayfinding(wall:Material,accent:Material) -> void:
 	_plaque("ELEVATORS / B1 IT",Vector3(-6.62,2.20,GroundLayout.BREAKROOM_FRONT-.105),PI,Vector2(2.30,.32))
 	# The approach from the arrival corridor and desk 04 uses flush,
 	# contrasting arrows. No collision or hovering billboard.
+	var arrow_mesh:=QuadMesh.new()
+	arrow_mesh.size=Vector2(.70,.70)
+	var arrow_material:=_material("lift_route_art",Color.WHITE)
+	arrow_material.albedo_texture=preload("res://assets/synaxis/elevator_floor_arrow.svg")
+	arrow_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	arrow_material.roughness=.85
 	for at in [Vector3(2.15,.018,-.15),Vector3(2.15,.018,2.55)]:
-		_floor_arrow(at,0.0)
-	_floor_arrow(Vector3(3.10,.018,4.55),-PI/2)
-	_floor_arrow(Vector3(1.70,.018,4.55),-PI/2)
+		_floor_arrow(at,0.0,arrow_mesh,arrow_material)
+	_floor_arrow(Vector3(3.10,.018,4.55),-PI/2,arrow_mesh,arrow_material)
+	_floor_arrow(Vector3(1.70,.018,4.55),-PI/2,arrow_mesh,arrow_material)
 
-func _floor_arrow(at:Vector3,yaw:float) -> void:
+func _floor_arrow(at:Vector3,yaw:float,mesh:QuadMesh,material:StandardMaterial3D) -> void:
 	var node:=MeshInstance3D.new()
 	node.name="ElevatorFloorDirection"
-	var mesh:=QuadMesh.new()
-	mesh.size=Vector2(.70,.70)
 	node.mesh=mesh
-	var mat:=_material("lift_route_art",Color.WHITE)
-	mat.albedo_texture=preload("res://assets/synaxis/elevator_floor_arrow.svg")
-	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness=.85
-	node.material_override=mat
+	node.material_override=material
 	node.position=at
 	node.basis=Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,-PI/2)
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -797,8 +932,6 @@ func _build_breakroom() -> void:
 	# The rigid half-turn preserves exact dimensions and all surface contact.
 	_collision("BreakroomTable", _breakroom_local(Vector3(-4.2,.38,8.12)), Vector3(3.4,.76,1.02))
 	_collision("BreakroomCasework", _breakroom_local(Vector3(-7.992,.468,8.0)), Vector3(.749,.936,3.20))
-	for x in [-5.36, -3.04]:
-		_collision("BreakroomDiningChair",_breakroom_local(Vector3(x,.39,7.25)),Vector3(.48,.78,.49))
 	Architecture.nameplate(self,"AppreciationDayDisplay","PEOPLE EXPERIENCE  /  TALENT APPRECIATION DAY",_breakroom_local(Vector3(-4.2,3.025,9.84)),0.0 if campus else PI,Vector2(4.32,.30))
 
 
@@ -1059,6 +1192,8 @@ func _visual(id: String,at: Vector3,size: Vector3,mat: Material) -> void:
 	instance.material_override = mat
 	instance.position = at
 	add_child(instance)
+	if survey_public_reception_only and id!="SecurityScreen":
+		public_reception_sources.append({"id":"Reception_"+id+"_"+str(public_reception_sources.size()),"mesh":mesh,"pose":instance.transform,"override":mat})
 
 func _solid(id: String,at: Vector3,size: Vector3,mat: Material) -> void:
 	_visual(id,at,size,mat)
@@ -1503,8 +1638,13 @@ func _lift_hint(stage:int,local:Vector3) -> String:
 	var pad:=lift_goal_pad(_active_floor,desired)
 	var distance:=Vector2(local.x,local.z).distance_to(pad)
 	var button:="RIGHT / DOWN" if desired<_active_floor else "LEFT / UP"
-	if local.z>=4.15 and local.z<=5.85 and absf(local.x)<=.12:
-		return "\nStep onto the %s call mat toward %s" % [button,floor_title(desired)]
+	if _within_lift_landing(local):
+		if absf(local.x)<=LIFT_NEUTRAL_HALF_WIDTH:
+			return "\nSelect a floor here, or use the %s call mat toward %s" % [button,floor_title(desired)]
+		var matches_direction := (local.x>0.0)==(desired<_active_floor)
+		if matches_direction:
+			return "\nSelect %s from this call mat" % floor_title(desired)
+		return "\nThis mat serves the other direction. Use the center or %s call mat for %s" % [button,floor_title(desired)]
 	return "\nFollow the marked aisle to ELEVATORS · %.0f m · %s toward %s" % [distance,button,floor_title(desired)]
 
 func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.FORWARD) -> void:
@@ -1513,28 +1653,34 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.
 	update_parking_guard(at)
 	var local := to_local(at)
 	var goal: Vector3=POINTS[stage]
+	var desired := objective_floor(stage)
+	var route := "DESTINATION: "+floor_title(desired)
+	if desired!=_active_floor:
+		route+="\n"+_lift_hint(stage,local).strip_edges()
+	else:
+		route+="\n"+("Interact at the objective" if reachable(stage,at) else "%.0f m to objective (straight-line)" % local.distance_to(goal))
+	if _quest_goal.text!=TITLES[stage]:
+		_quest_goal.text=TITLES[stage]
+	if _quest_route.text!=route:
+		_quest_route.text=route
 	var local_heading:=global_basis.inverse()*heading
 	_radar.call("set_office_heading",Vector2(local_heading.x,local_heading.z))
 	_radar.call("set_office_state",Vector2(local.x,local.z),Vector2(goal.x,goal.z) if _active_floor==objective_floor(stage) else lift_goal_pad(_active_floor,objective_floor(stage)),_active_floor,_gate_open,_staff_exit_open,reachable(stage,at))
 	if _active_floor==Basement.FLOOR:
-		_hint.text="SYNAXIS / "+Basement.TITLE+"\n"+TITLES[stage]
-		if objective_floor(stage)!=Basement.FLOOR:
-			_hint.text+=_lift_hint(stage,local)
-		elif reachable(stage,at):
+		_hint.text="SYNAXIS / "+Basement.TITLE
+		if reachable(stage,at):
 			_hint.text+="\n"+("X / INTERACT" if gamepad else "G / INTERACT")
-		if lift_direction(at)!=0:
-			_hint.text+="\n"+("X" if gamepad else "G")+" / LIFT UP"
+		if lift_selector_available(at):
+			_hint.text+="\n"+("X" if gamepad else "G")+" / SELECT FLOOR"
 		var eli_line:=update_staff_attention(stage,at)
 		if not eli_line.is_empty():
 			_hint.text+="\n"+eli_line
 		return
 	if _active_floor>0:
 		var department: String=ExecutiveFloor.TITLE if _active_floor==ExecutiveFloor.FLOOR else Workfloor.DEPARTMENTS[_active_floor-1]
-		_hint.text="SYNAXIS / LEVEL %d / %s\n%s" % [_active_floor+1,department,TITLES[stage]]
+		_hint.text="SYNAXIS / LEVEL %d / %s" % [_active_floor+1,department]
 		if reachable(stage,at):
 			_hint.text+="\n"+("X / INTERACT" if gamepad else "G / INTERACT")
-		elif objective_floor(stage)!=_active_floor:
-			_hint.text+=_lift_hint(stage,local)
 		if _active_floor==ExecutiveFloor.FLOOR and is_instance_valid(_executive_floor):
 			var executive_line: String=_executive_floor.call("staff_remark",at,stage)
 			if executive_line.is_empty():
@@ -1555,11 +1701,10 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.
 		var interview:=interview_at(at,stage)
 		if not interview.is_empty() and not reachable(stage,at):
 			_hint.text+="\n"+("X" if gamepad else "G")+" / TALK TO "+str(interview["name"])
-		var direction:=lift_direction(at)
-		if direction!=0:
-			_hint.text+="\n"+("X" if gamepad else "G")+" / LIFT TO "+floor_title(lift_destination(direction))
+		if lift_selector_available(at):
+			_hint.text+="\n"+("X" if gamepad else "G")+" / SELECT FLOOR"
 		return
-	_hint.text = "SYNAXIS / EXECUTIVE PRIVILEGE\n%s" % TITLES[stage]
+	_hint.text = "SYNAXIS / GROUND FLOOR"
 	if _exit_phase>0:
 		match _exit_phase:
 			1: _hint.text+="\nNina: Laptop and badge on the desk, please."
@@ -1572,16 +1717,14 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.
 		_hint.text += "\nMika: Take the sealed access-control request to Eli in IT."
 	elif stage==-1:
 		_hint.text += "\nEli can verify the authorization records."
-	_hint.text+=_lift_hint(stage,local)
 	if reachable(stage,at):
 		_hint.text += "\n"+("X / INTERACT" if gamepad else "G / INTERACT")
 	if terminal_reachable(at) and stage==-1:
 		_hint.text+="\n"+("X" if gamepad else "G")+" / OPEN WORKSTATION"
 	if breakroom_reachable(at) and not _breakroom_seen:
 		_hint.text += "\n" + ("X" if gamepad else "G") + " / OPTIONAL: BREAKROOM PARTY"
-	var lift:=lift_direction(at)
-	if lift!=0:
-		_hint.text+="\n"+("X" if gamepad else "G")+" / LIFT TO "+floor_title(lift_destination(lift))
+	if lift_selector_available(at):
+		_hint.text+="\n"+("X" if gamepad else "G")+" / SELECT FLOOR"
 	if parking_guard_reachable(at):
 		_hint.text+="\n"+("X" if gamepad else "G")+" / TALK TO PARKING SECURITY"
 	var remark:=update_staff_attention(stage,at)

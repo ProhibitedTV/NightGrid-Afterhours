@@ -323,13 +323,22 @@ func _ready() -> void:
 	session = get_node("/root/GameSession")
 	# Explicit opt-in only; require a digest-verified external candidate.
 	if "--synaxis-campus-preview" in OS.get_cmdline_user_args():
-		_campus_preview=CampusPreview.prepare(OS.get_environment("NIGHTGRID_CAMPUS_REVIEW_DIR"))
+		var baked_path := ""
+		var baked_sha := ""
+		if "--synaxis-campus-baked" in OS.get_cmdline_user_args():
+			baked_path=OS.get_environment("NIGHTGRID_CAMPUS_BAKED_SCENE")
+			baked_sha=OS.get_environment("NIGHTGRID_CAMPUS_BAKED_SHA256")
+			if baked_path.is_empty() or baked_sha.is_empty():
+				push_error("Baked review requires bundle path and exact SHA256")
+				get_tree().quit(1)
+				return
+		_campus_preview=CampusPreview.prepare(OS.get_environment("NIGHTGRID_CAMPUS_REVIEW_DIR"),baked_path,baked_sha)
 		if _campus_preview==null:
 			push_error("Campus preview requires a valid matching GLB/manifest directory")
 			get_tree().quit(1)
 			return
 		session.set("campus_preview_active",true)
-		print("SYNAXIS CAMPUS PREVIEW: unbaked geometry; normal saves disabled")
+		print("SYNAXIS CAMPUS PREVIEW: ", "baked fitout" if not baked_path.is_empty() else "unbaked geometry", "; normal saves disabled")
 	else:
 		session.set("campus_preview_active",false)
 	# Diagnostics stay local, capped and silent on headless CI. Capture startup
@@ -530,6 +539,12 @@ func _build_world_audio() -> void:
 		float(options.get("sfx_volume", 0.75)))
 
 func _on_menu_action(action: String) -> void:
+	if action.begins_with("lift_floor_"):
+		var suffix := action.trim_prefix("lift_floor_")
+		if suffix.is_valid_int() and is_instance_valid(_opening_office) and not game_menu.call("is_open"):
+			var stage: int=_opening_office.call("objective_stage",int(game_menu.get("_opening_stage")))
+			_opening_office.call("try_lift_to",player,int(suffix),stage)
+		return
 	if action=="stanky_story":
 		if _street_contact_id==StreetSatire.STANKY_ID:
 			var next_scene:=progression.stanky_story_next()
@@ -773,7 +788,10 @@ func _opening_interact() -> void:
 	if _opening_office.call("exit_active"):
 		_opening_office.call("try_exit_step",player)
 		return
-	if _opening_office.call("try_lift",player):
+	var lift_stage: int = _opening_office.call("objective_stage",int(game_menu.get("_opening_stage")))
+	var destinations: Array[Dictionary] = _opening_office.call("lift_options",player.global_position,lift_stage)
+	if not destinations.is_empty():
+		game_menu.call("open_lift_selector",_opening_office.call("floor_title",int(_opening_office.get("_active_floor"))),OpeningOffice.TITLES.get(lift_stage,"EXECUTIVE PRIVILEGE"),destinations)
 		return
 	if _opening_office.call("try_office_service",player.global_position):
 		player.call("play_visual_action",&"interact")
@@ -1411,6 +1429,7 @@ func _process(delta: float) -> void:
 		var opening_stream:Dictionary=city_details.call("get_frame_streaming_stats")
 		frame_time_recorder.sample_frame(delta,opening_stream,player.global_position,false)
 		playtest_logger.sample_frame(delta,opening_stream,player.global_position,"synaxis_opening")
+		_opening_office.call("tick_staff_core",player.global_position)
 		_update_opening_audio()
 		if _opening_office.call("arrival_active"):
 			if not _opening_office.call("tick_arrival",delta,player,camera,gamepad_active):
@@ -2828,7 +2847,7 @@ func _transit_sound(kind: String) -> String:
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
 	if _campus_preview!=null:
-		return {"allowed":false,"reason":"Unbaked Synaxis campus preview: saves disabled."}
+		return {"allowed":false,"reason":"Synaxis campus review: saves disabled."}
 	if is_instance_valid(_opening_office):
 		return {"allowed": false, "reason": "Finish the corporate prologue before saving."}
 	if not is_instance_valid(player) or current_car != null or current_transit != null:
@@ -5000,8 +5019,8 @@ func _build_hud() -> void:
 	var ui := CanvasLayer.new()
 	ui.name = "HUD"
 	add_child(ui)
-	# Small, anchored hierarchy: status and objective top left, circular radar bottom left,
-	# transient notices at top center, context-only inputs at bottom center.
+	# Vitals top left, quest destination top right, radar bottom left;
+	# transient notices below the quest and context actions bottom center.
 	var backing := PanelContainer.new()
 	backing.name = "PlayerStatus"
 	backing.position = Vector2(24.0, 24.0)
@@ -5036,12 +5055,16 @@ func _build_hud() -> void:
 	stack.add_child(hud_stamina)
 	var rule := HSeparator.new()
 	stack.add_child(rule)
-	_hud_text(stack, "ObjectiveHeading", 15, Ui.MUTED).text = "CURRENT OBJECTIVE"
-	hud_objective = _hud_text(stack, "Objective", 21, Ui.ACCENT)
-	hud_navigation = _hud_text(stack, "Waypoint", 18, Nav.COLOR)
-	hud_navigation.hide()
 	hud_jobs = _hud_text(stack, "ActiveContracts", 15, Ui.MUTED)
-	var center_notice := _hud_card(ui, "NotificationCard", 1.0, 0.0, Vector4(-434, 24, -24, 92))
+	var quest_card := _hud_card(ui,"QuestTracker",1.0,0.0,Vector4(-414,24,-24,116))
+	var quest_stack := VBoxContainer.new()
+	quest_stack.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	quest_card.add_child(quest_stack)
+	_hud_text(quest_stack,"ObjectiveHeading",15,Ui.MUTED).text="CURRENT OBJECTIVE"
+	hud_objective = _hud_text(quest_stack,"Objective",21,Ui.ACCENT)
+	hud_navigation = _hud_text(quest_stack,"Waypoint",18,Nav.COLOR)
+	hud_navigation.hide()
+	var center_notice := _hud_card(ui, "NotificationCard", 1.0, 0.0, Vector4(-414, 156, -24, 224))
 	hud_notice_card = center_notice
 	hud_notice = _hud_text(center_notice, "Notice", 18, Ui.TEXT)
 	hud_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -5321,6 +5344,10 @@ func _update_hud() -> void:
 	hud_jobs.visible = not jobs.is_empty()
 	hud_notice.text = message
 	hud_notice_card.visible = not message.is_empty()
+	var quest_tracker := hud_objective.get_parent().get_parent() as Control
+	var notice_top := quest_tracker.offset_top+maxf(92.0,quest_tracker.get_combined_minimum_size().y)+12.0
+	hud_notice_card.offset_top=notice_top
+	hud_notice_card.offset_bottom=notice_top+68.0
 	var prompts: Array[String] = []
 	var interact_key := "X" if gamepad_active else "G"
 	var enter_key := "LB" if gamepad_active else "H"

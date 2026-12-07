@@ -624,7 +624,7 @@ func _verify() -> void:
 	var objective: Label = world.get("hud_objective")
 	var prompt: Label = world.get("hud_prompt")
 	var health_bar: ProgressBar = world.get("hud_health")
-	if status == null or objective == null or prompt == null or health_bar == null:
+	if status == null or objective == null or prompt == null or health_bar == null or not world.get_node("HUD/QuestTracker").is_ancestor_of(objective):
 		_fail("Status, objective, context help and health meter must be independently readable")
 		return
 	if not objective.text.contains("PACKAGE") or not prompt.text.contains("M Map") or not is_equal_approx(health_bar.value, float(world.get("health"))):
@@ -860,6 +860,15 @@ func _verify() -> void:
 		_fail("Office detail must use bounded static material batches")
 		return
 	for batch in finish.get_children():
+		if batch.name=="TaskChairCollision":
+			if not batch is StaticBody3D or batch.collision_layer!=1 or batch.get_child_count()!=3:
+				_fail("Ground task-chair collision must cover the three previously unowned chairs")
+				return
+			for collider in batch.get_children():
+				if not collider is CollisionShape3D or collider.disabled or not collider.shape is BoxShape3D:
+					_fail("Ground chair body needs enabled fitted collision shapes")
+					return
+			continue
 		if not batch is MultiMeshInstance3D or batch.multimesh.instance_count <= 0:
 			_fail("Office finish requires populated shared geometry")
 			return
@@ -874,7 +883,7 @@ func _verify() -> void:
 		elif batch.material_override==null:
 			_fail("Primitive finish batch needs its shared material")
 			return
-	if finish.get_node_or_null("AuthoredTaskChairs")==null:
+	if finish.get_node_or_null("AuthoredTaskChairs")==null or finish.get_node_or_null("TaskChairCollision")==null:
 		_fail("Missing authored task chairs")
 		return
 	for id in ["WorkstationCollision","ExecutiveDeskCollision","HRDeskCollision","ReceptionDeskCollision","BreakroomTableCollision"]:
@@ -1084,6 +1093,45 @@ func _verify() -> void:
 			_fail("Upper office monitor bank incomplete")
 			return
 	var workfloor_script = preload("res://scripts/synaxis_workfloor.gd")
+	var glass_script=preload("res://scripts/synaxis_meeting_glazing.gd")
+	if not glass_script.schedule(1).is_empty() or not glass_script.collision_schedule(1).is_empty():
+		_fail("Engineering robotics bay must not receive meeting partitions")
+		return
+	for level in [2,3,4]:
+		var panels_glass: Array=glass_script.schedule(level)
+		var walls_glass: Array=glass_script.collision_schedule(level)
+		if panels_glass.size()<20 or walls_glass.size()!=4:
+			_fail("Meeting suite needs physical framed glazing and open portal")
+			return
+		# 0.45 m player capsule at eye/centre height through the portal.
+		var capsule_clear:=AABB(Vector3(6.50,.05,5.20),Vector3(.90,1.90,1.10))
+		for wall_piece: Dictionary in walls_glass:
+			var meeting_wall_bounds:=AABB(wall_piece["at"]-wall_piece["size"]*.5,wall_piece["size"])
+			if meeting_wall_bounds.intersects(capsule_clear):
+				_fail("Meeting portal obstructs human-scale access")
+				return
+		var actual_deck: Node3D=office.get("_workfloors")[level-1]
+		var pane_batch:=actual_deck.get_node_or_null("meeting_glass_box") as MultiMeshInstance3D
+		if pane_batch==null or pane_batch.multimesh.instance_count<4 or pane_batch.material_override.transparency!=BaseMaterial3D.TRANSPARENCY_ALPHA:
+			_fail("Meeting glass must be transparent and batched in actual floor")
+			return
+	var ceiling_script=preload("res://scripts/synaxis_workfloor_ceiling.gd")
+	var ceiling_rows: Array=ceiling_script.schedule()
+	var panels:=0
+	var ceiling_tiles:=0
+	for piece: Dictionary in ceiling_rows:
+		var at: Vector3=piece["at"]
+		var dims: Vector3=piece["size"]
+		if minf(dims.x,minf(dims.y,dims.z))<=0.0 or at.y-dims.y*.5<3.25 or at.y+dims.y*.5>3.35 or absf(at.x)+dims.x*.5>8.276 or absf(at.z)+dims.z*.5>9.826:
+			_fail("Suspended ceiling remains inside the actual structural bay")
+			return
+		if piece["kind"]=="diffuser":
+			panels+=1
+		elif piece["kind"]=="tile":
+			ceiling_tiles+=1
+	if panels!=20 or ceiling_tiles!=412:
+		_fail("Each authored workfloor needs twenty modular recessed panels and 412 acoustic tiles")
+		return
 	for deck in office.get("_workfloors"):
 		var row_count := 0
 		for child in deck.get_children():
@@ -1115,6 +1163,20 @@ func _verify() -> void:
 		var previous:int=office.get("_active_floor")
 		player.global_position=office.to_global(Vector3(-.9,previous*3.65+1.15,5))
 		world.call("_opening_interact")
+		if menu.get("screen")!="lift_selector" or not (menu.call("get_buttons") as Dictionary).has("lift_floor_%d"%level):
+			_fail("Physical call opens accessible destination selection")
+			return
+		if level==1:
+			menu.call("_choice","lift_floor_7")
+			if menu.get("screen")!="lift_selector" or office.call("lift_active"):
+				_fail("Unserved floor cannot be selected")
+				return
+			menu.call("_choice","lift_cancel")
+			if menu.call("is_open") or office.call("lift_active") or int(office.get("_active_floor"))!=previous:
+				_fail("Cancel leaves the player on the current floor")
+				return
+			world.call("_opening_interact")
+		menu.call("_choice","lift_floor_%d"%level)
 		if not office.call("lift_active") or not player.get("input_blocked") or int(office.get("_active_floor"))!=previous:
 			_fail("Lift closes before moving and locks input during travel")
 			return
@@ -1177,7 +1239,10 @@ func _verify() -> void:
 			if not menu.call("get_buttons").has("interview_back"):
 				_fail("Employee reply and return option missing")
 				return
-			menu.call("_choice","interview_back")
+			menu.call("_unhandled_input", b_event)
+			if menu.get("screen")!="staff_interview" or int(menu.get("_interview_topic"))!=-1 or not menu.call("get_buttons").has("interview_0"):
+				_fail("Controller Back from an employee reply must restore topics, not end the conversation")
+				return
 			menu.call("_choice","interview_0")
 			if (menu.get("_investigation_notes") as Dictionary).size()!=level:
 				_fail("Repeated interviews must not duplicate private notes")
@@ -1190,7 +1255,11 @@ func _verify() -> void:
 			if menu.get("screen")!="staff_interview":
 				_fail("Notebook returns to the originating conversation")
 				return
-			menu.call("_choice","interview_leave")
+			menu.call("_unhandled_input", escape)
+			if menu.get("screen")!="staff_interview" or int(menu.get("_interview_topic"))!=-1:
+				_fail("Escape from an employee reply must return to topics after the notebook closes")
+				return
+			menu.call("_unhandled_input", escape)
 			if menu.call("is_open") or int(menu.get("_opening_stage"))!=before_stage or int(office.call("objective_stage",0))!=-2:
 				_fail("Optional interviews cannot advance the mission or strand gameplay")
 				return
@@ -1297,6 +1366,9 @@ func _verify() -> void:
 		_fail("Office printer accepts local interaction and handles repeated input")
 		return
 	services.call("_process",3.1)
+	if not str(services.call("prompt",print_at)).begins_with("Test page printed.") or services.call("prompt",coffee_at)!="Brew office coffee":
+		_fail("Printed-page completion must not replace the coffee station's action")
+		return
 	if int(services.call("stats")["printed"])!=int(counts["printed"])+1 or not services.call("interact",coffee_at):
 		_fail("Printer completes exactly one cycle; coffee station accepts local interaction")
 		return
@@ -1304,12 +1376,36 @@ func _verify() -> void:
 	if int(services.call("stats")["brewed"])!=int(counts["brewed"])+1 or bool(services.call("stats")["stream"]):
 		_fail("Coffee cycle finishes and stops the visible stream")
 		return
+	if not str(services.call("prompt",coffee_at)).begins_with("Coffee ready.") or services.call("prompt",print_at)!="Print test page":
+		_fail("Coffee completion must not replace the printer's action")
+		return
+	services.call("_process",4.1)
+	if services.call("prompt",coffee_at)!="Brew office coffee":
+		_fail("Appliance completion copy must expire back to the local action")
+		return
 	engineering_people.call("set_active",true)
 	var routine:Dictionary=engineering_people.call("stats")
 	if int(routine["board_visits"])<1 or int(routine["chat_visits"])<1 or walker.get("_clipboard")==null:
 		_fail("Department routine visits the task board and coworker with authored props")
 		return
 	var lab_stats:Dictionary=robotics_lab.call("lab_stats")
+	var lab_static: Node3D=robotics_lab.call("static_bake_root")
+	if lab_static==null or lab_static.get_child_count()<30 or int(lab_stats["articulated_elbows"])!=4:
+		_fail("Robotics architecture must be separated from glazing and articulated units")
+		return
+	for prototype_id in ["CARETAKER_03","HARMONY_08"]:
+		var robot: Node3D=robotics_lab.get_node_or_null(prototype_id)
+		if robot==null or not robot.has_node("Torso/HeadGimbal") or not robot.has_node("Torso/ShoulderL/Elbow/Wrist") or not robot.has_node("HipR/Knee/Ankle"):
+			_fail("Humanoid prototypes need independent articulated engineering pivots")
+			return
+		var robot_meshes:=robot.find_children("*","MeshInstance3D",true,false)
+		if robot_meshes.size()<25 or robot_meshes.size()>90:
+			_fail("Humanoid detail must remain bounded per rigid material group")
+			return
+		for robot_mesh: MeshInstance3D in robot_meshes:
+			if robot_mesh.mesh==null or robot_mesh.gi_mode!=GeometryInstance3D.GI_MODE_DYNAMIC:
+				_fail("Animated robot geometry must never be a static lightmap receiver")
+				return
 	if int(lab_stats["prototypes"])!=2 or int(lab_stats["barriers"])!=4 or not bool(lab_stats["active"]):
 		_fail("Robotics lab has two articulated display prototypes and a closed collision bay")
 		return
@@ -1370,6 +1466,7 @@ func _verify() -> void:
 		var previous:int=office.get("_active_floor")
 		player.global_position=office.to_global(Vector3(.9,previous*3.65+1.15,5))
 		world.call("_opening_interact")
+		menu.call("_choice","lift_floor_%d"%level)
 		office.call("tick_lift",3.0,player)
 		if int(office.get("_active_floor"))!=level:
 			_fail("Lift returns to the ground-floor tutorial")
@@ -1409,16 +1506,19 @@ func _verify() -> void:
 	if menu.get("_guard_topic")!="guard_r9" or not (menu.call("get_buttons") as Dictionary).has("guard_back"):
 		_fail("Guard answers selected question and supports returning to topic list")
 		return
-	menu.call("_choice","guard_back")
+	menu.call("_unhandled_input", escape)
+	if menu.get("screen")!="parking_guard" or not str(menu.get("_guard_topic")).is_empty() or not menu.call("get_buttons").has("guard_shift"):
+		_fail("Escape from a parking guard reply must restore topics, not end the conversation")
+		return
 	menu.call("_choice","guard_shift")
 	if world.get("progression").synaxis_contact!=1 or menu.get("_guard_contact")!=1:
 		_fail("Talking about Marcus's history establishes a real persistent contact")
 		return
-	menu.call("_choice","guard_back")
-	if (menu.call("get_buttons") as Dictionary).has("guard_followup"):
-		_fail("Post-dismissal check-in must remain locked during employment")
+	menu.call("_unhandled_input", b_event)
+	if menu.get("screen")!="parking_guard" or not str(menu.get("_guard_topic")).is_empty() or (menu.call("get_buttons") as Dictionary).has("guard_followup"):
+		_fail("Controller Back must restore guard topics without unlocking the post-dismissal check-in")
 		return
-	menu.call("_choice","guard_leave")
+	menu.call("_unhandled_input", b_event)
 	if menu.call("is_open") or menu.get("_opening_stage")!=0 or world.get("cash")!=before_severance:
 		_fail("Guard dialogue is optional and cannot advance the opening or change cash")
 		return
@@ -1441,7 +1541,7 @@ func _verify() -> void:
 	# Verify the lift display without moving the real mission or player.
 	var display_probe=preload("res://scripts/synaxis_lift_transition.gd").new()
 	root.add_child(display_probe)
-	display_probe.call("begin",0,-1,"B1 IT")
+	display_probe.call("begin",0,-1,"B1 IT","DROP OFF THE FOLDER")
 	var floor_label:Label=display_probe.get("_floor_display")
 	if floor_label.text!="↓  G":
 		_fail("Descending from ground must show G and down arrow")
@@ -1452,7 +1552,17 @@ func _verify() -> void:
 	if car_view == null or indicator == null or indicator.text != floor_label.text or car.modulate.a > .01:
 		_fail("Car view must prewarm behind the approaching doors with the physical indicator synchronized")
 		return
+	var ride_card: PanelContainer=display_probe.get_node("RideStatus")
+	var ride_goal: Label=display_probe.get("_ride_goal")
+	var ride_status: Label=display_probe.get("_ride_status")
+	var ride_progress: ProgressBar=display_probe.get("_ride_progress")
+	if car.get("_selected")!="B1" or not ride_goal.visible or not ride_goal.text.contains("DROP OFF THE FOLDER") or ride_card.get_index()<=car.get_index() or ride_status.text!="DOORS CLOSING" or ride_progress.value!=0.0:
+		_fail("Selected destination lights the physical cabin legend and quest remains above the ride")
+		return
 	display_probe.call("advance",.42)
+	if ride_status.text!="CAR IN TRANSIT":
+		_fail("Lift reports transit only after closing")
+		return
 	if car.modulate.a < .99 or not display_probe.call("transfer_ready"):
 		_fail("The authored car must mask the hidden floor transfer at full opacity")
 		return
@@ -1460,12 +1570,15 @@ func _verify() -> void:
 	if floor_label.text!="↓  B1" or indicator.text != floor_label.text or not display_probe.call("transfer_ready") or not display_probe.call("complete"):
 		_fail("Lift display must reach B1 without changing staged transfer timing")
 		return
+	if ride_status.text!="DOORS OPENING" or not is_equal_approx(ride_progress.value,1.0):
+		_fail("Arrival feedback reaches completed travel without altering transfer timing")
+		return
 	display_probe.call("reset")
 	if car.visible or car_view.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 		_fail("The inactive cabin must release viewport updates")
 		return
 	display_probe.call("begin",4,13,"14 / EXECUTIVE LEADERSHIP")
-	if floor_label.text!="↑  5":
+	if floor_label.text!="↑  5" or car.get("_selected")!="14" or ride_goal.visible:
 		_fail("Display must use public floor numbering rather than internal indices")
 		return
 	display_probe.call("advance",3.0)
@@ -1506,6 +1619,19 @@ func _verify() -> void:
 		return
 	if not str(office.call("restroom_encounter",office.to_global(Vector3(0,1.15,5.0)))).is_empty():
 		_fail("Restroom encounters require crossing the entrance")
+		return
+	var correct_mat := Vector3(.90,1.15,5.0)
+	var opposite_mat := Vector3(-.90,1.15,5.0)
+	var correct_copy := str(office.call("_lift_hint",-1,correct_mat))
+	var opposite_copy := str(office.call("_lift_hint",-1,opposite_mat))
+	var above_copy := str(office.call("_lift_hint",-1,Vector3(0,4.80,5.0)))
+	if not correct_copy.contains("Select B1 IT from this call mat") or correct_copy.contains("0 m") or not opposite_copy.contains("Use the center or RIGHT / DOWN") or not above_copy.contains("Follow the marked aisle"):
+		_fail("Elevator guidance must distinguish the goal mat, the opposite mat and another elevation")
+		return
+	var correct_options: Array = office.call("lift_options",office.to_global(correct_mat),-1)
+	var opposite_options: Array = office.call("lift_options",office.to_global(opposite_mat),-1)
+	if not correct_options.any(func(row):return row["floor"]==-1) or opposite_options.any(func(row):return row["floor"]==-1):
+		_fail("Elevator landing copy must agree with the actual directional floor filters")
 		return
 	for id in [rooms.MEN,rooms.WOMEN]:
 		var prefix: String = str(id).capitalize()
@@ -1590,9 +1716,24 @@ func _verify() -> void:
 	if not office.call("breakroom_reachable",office.to_global(breakroom_hq.BREAKROOM_POINT)):
 		_fail("Breakroom encounter must still work inside the doorway")
 		return
-	if office.find_children("ElevatorFloorDirection*","MeshInstance3D",false,false).size()!=4:
+	var lift_arrows := office.find_children("ElevatorFloorDirection*","MeshInstance3D",false,false)
+	if lift_arrows.size()!=4:
 		_fail("Desk 04 and main aisle need physical elevator direction cues")
 		return
+	var primary_arrow := lift_arrows[0] as MeshInstance3D
+	var arrow_quad := primary_arrow.mesh as QuadMesh
+	var arrow_material := primary_arrow.material_override as StandardMaterial3D
+	if arrow_quad == null or not arrow_quad.size.is_equal_approx(Vector2(.70,.70)) or arrow_material == null or arrow_material.albedo_texture != preload("res://assets/synaxis/elevator_floor_arrow.svg") or arrow_material.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA:
+		_fail("Elevator arrows must share their authored 70 cm transparent decal resources")
+		return
+	var arrow_positions: Array[Vector3] = [Vector3(2.15,.018,-.15),Vector3(2.15,.018,2.55),Vector3(3.10,.018,4.55),Vector3(1.70,.018,4.55)]
+	for index in range(arrow_positions.size()):
+		var arrow := lift_arrows[index] as MeshInstance3D
+		var direction := Vector3.BACK if index<2 else Vector3.LEFT
+		# Texture tip faces down in UV, which is the quad's local -Y.
+		if arrow.mesh != arrow_quad or arrow.material_override != arrow_material or arrow.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or not arrow.position.is_equal_approx(arrow_positions[index]) or not (arrow.basis * Vector3.DOWN).is_equal_approx(direction):
+			_fail("Elevator arrow %d lost its shared resources, flush position or approach heading" % index)
+			return
 	player.global_position=office.to_global(breakroom_hq.BREAKROOM_POINT)
 	world.call("_opening_interact")
 	var party_sign := office.get_node_or_null("AppreciationDayDisplay/Inscription") as Label3D
@@ -1633,7 +1774,18 @@ func _verify() -> void:
 		_fail("Leaving cubicle terminal returns to unchanged errand")
 		return
 	player.global_position=office.to_global(Vector3(.9,1.15,5))
+	world.call("_process",0.0)
+	var goal_label: Label=office.get("_quest_goal")
+	var route_label: Label=office.get("_quest_route")
+	if not goal_label.text.contains("DROP OFF THE FOLDER") or not route_label.text.contains("B1 IT") or goal_label.get_parent().get_parent().anchor_right!=1.0:
+		_fail("Chapter quest tracker must show the active goal and destination top right")
+		return
 	world.call("_opening_interact")
+	var goal_button: Button=(menu.call("get_buttons") as Dictionary).get("lift_floor_-1")
+	if goal_button==null or not goal_button.text.contains("QUEST DESTINATION"):
+		_fail("Elevator recommends the actual quest floor")
+		return
+	goal_button.pressed.emit()
 	office.call("tick_lift",3.0,player)
 	var basement:Node3D=office.get_node("BasementIT")
 	var bstats:Dictionary=basement.call("basement_stats")
@@ -1665,17 +1817,18 @@ func _verify() -> void:
 		return
 	player.global_position=office.to_global(Vector3(-.9,1.15-3.65,5))
 	world.call("_opening_interact")
+	menu.call("_choice","lift_floor_0")
 	office.call("tick_lift",3.0,player)
 	if int(office.get("_active_floor"))!=0 or bool(basement.call("basement_stats")["hum"]):
 		_fail("Returning to ground floor stops server-room ambient audio")
 		return
-	for next_floor in [1,2,3,4,13]:
-		player.global_position=office.to_global(Vector3(-.9,int(office.get("_active_floor"))*3.65+1.15,5))
-		world.call("_opening_interact")
-		office.call("tick_lift",3.0,player)
-		if int(office.get("_active_floor"))!=next_floor:
-			_fail("Executive briefing requires travelling to the crown")
-			return
+	player.global_position=office.to_global(Vector3(-.9,1.15,5))
+	world.call("_opening_interact")
+	menu.call("_choice","lift_floor_13")
+	office.call("tick_lift",3.0,player)
+	if int(office.get("_active_floor"))!=13:
+		_fail("Executive briefing permits direct express travel to the crown")
+		return
 	player.global_position = office.call("point",2)
 	world.call("_opening_interact")
 	menu.call("_choice","opening_phone")
@@ -1716,6 +1869,7 @@ func _verify() -> void:
 	for next_floor in [4,3,2,1,0]:
 		player.global_position=office.to_global(Vector3(.9,int(office.get("_active_floor"))*3.65+1.15,5))
 		world.call("_opening_interact")
+		menu.call("_choice","lift_floor_%d"%next_floor)
 		office.call("tick_lift",3.0,player)
 		if int(office.get("_active_floor"))!=next_floor:
 			_fail("Offboarding returns through the lift to reception")
