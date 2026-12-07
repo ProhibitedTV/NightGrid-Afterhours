@@ -70,10 +70,30 @@ func _run() -> void:
 		_expect(count >= 6 and count <= 14, "Pilot must use bounded batched art")
 		_expect(bounds.position.z >= -.85 and bounds.end.z < .02, "No whole-block geometry or lobby intrusion")
 		_expect(bounds.position.x > -1.9 and bounds.end.x < 4.10, "Artwork must not overlap adjacent storefronts")
-		for node in model.find_children("*", "MeshInstance3D", true, false):
-			var part: AABB = node.transform * node.get_aabb()
-			if node.name.contains("canvas") or node.name.contains("signage"):
-				_expect(part.position.y > 3.04, "Awning and lettering must clear the existing opening")
+		var triangles := 0
+		var opening_hits := 0
+		# Per-triangle, not per-material bounds: the same canvas/ivory
+		# groups span both an exterior awning and props in the side display.
+		var opening := AABB(Vector3(-1.39, .03, -.85), Vector3(2.78, 3.01, .85))
+		for child in model.find_children("*", "MeshInstance3D", true, false):
+			var mesh_node := child as MeshInstance3D
+			for surface in range(mesh_node.mesh.get_surface_count()):
+				var arrays := mesh_node.mesh.surface_get_arrays(surface)
+				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+				var entries := indices.size() if not indices.is_empty() else vertices.size()
+				for j in range(0, entries, 3):
+					var a := mesh_node.transform * vertices[j if indices.is_empty() else indices[j]]
+					var b := mesh_node.transform * vertices[j+1 if indices.is_empty() else indices[j+1]]
+					var c := mesh_node.transform * vertices[j+2 if indices.is_empty() else indices[j+2]]
+					var lo := a.min(b).min(c)
+					var hi := a.max(b).max(c)
+					if AABB(lo - Vector3.ONE * .0001, hi - lo + Vector3.ONE * .0002).intersects(opening):
+						opening_hits += 1
+					triangles += 1
+		_expect(triangles <= 7000 and triangles > 0, "One storefront must remain under its mesh budget")
+		_expect(opening_hits == 0, "Authored artwork must not crowd the clear doorway")
+		print("QUAY_BUDGET ", triangles, " opening_triangles=", opening_hits)
 		print("QUAY_MOUNT ", model.global_position, " BOUNDS ", bounds, " MATERIAL_BATCHES ", count)
 	var output := OS.get_environment("NIGHTGRID_QUAY_SHOT")
 	if not output.is_empty():
