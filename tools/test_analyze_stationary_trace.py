@@ -58,5 +58,29 @@ class StationaryTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, f"elapsed/frame clock mismatch at CSV row {bad_row}"):
                         read_rows(path)
 
+    def test_ambiguous_frame_and_position_columns_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trace.csv"
+            for header, row in (
+                ("elapsed_s,frame_ms,frame_ms,stream_build_ms,world_x,world_z,in_car",
+                 "0.016,80,16,0,-3,4,0"),
+                ("elapsed_s,frame_ms,stream_build_ms,world_x,world_x,world_z,in_car",
+                 "0.016,16,0,-30,-3,4,0"),
+            ):
+                with self.subTest(header=header):
+                    path.write_text(f"{header}\n{row}\n", encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "duplicate F8 CSV columns"):
+                        read_rows(path)
+
+    def test_distinct_optional_columns_accept_recorder_intervals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "trace.csv"
+            path.write_text(
+                "elapsed_s,frame_ms,stream_build_ms,world_x,world_y,world_z,in_car\n"
+                "0.080,80,0,-3,12,4,0\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(read_rows(path), [(0.08, 80.0, 0.0, -3.0, 4.0, "0")])
+
 if __name__ == "__main__":
     unittest.main()
