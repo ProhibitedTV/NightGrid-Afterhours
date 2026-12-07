@@ -107,6 +107,14 @@ var _prune_due := false
 var _loaded: Dictionary = {}
 var _brickwater_night := 0.0
 var _staging: Dictionary = {}
+# Quay Coffee replaces the visuals on one walk-in lot, not gameplay geometry.
+const QUAY_COFFEE_BLOCK = Vector2i(2, -2)
+const QUAY_COFFEE_LOT = 0
+const QUAY_COFFEE_ART = preload("res://assets/models/glassline/quay_coffee.glb")
+const QUAY_DOOR_ART = preload("res://assets/models/glassline/quay_pivot_door.glb")
+const QUAY_WALL_ART = preload("res://assets/models/glassline/quay_street_wall.glb")
+var _quay_coffee_pilot := "--glassline-quay-pilot" in OS.get_cmdline_user_args()
+
 var _active_chunk: Node3D
 var _lit_walk_in: Node3D
 var _current_block := Vector2i(999, 999)
@@ -1048,6 +1056,9 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			_statistics["buildings"] += 1
 			_statistics["storefronts"] += 1
 		return
+	var quay_coffee := _quay_coffee_pilot and Vector2i(ix, iz) == QUAY_COFFEE_BLOCK \
+			and which == QUAY_COFFEE_LOT
+
 	var back := center.z + depth / 2.0
 	var left := center.x - width / 2.0
 	var right := center.x + width / 2.0
@@ -1169,11 +1180,11 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		return
 
 	# Split the street-level plinth at the walk-through opening.
-	if not authored_exposure:
+	if not authored_exposure and not quay_coffee:
 		var panel_width := (width + .20 - WalkInLot.DOOR_WIDTH) * .5
 		for side in [-1.0, 1.0]:
 			_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH + panel_width) * .5, .47, front - .15), Vector3(panel_width, .80, .22), Color("313743"))
-	else:
+	elif authored_exposure:
 		_detail(Vector3(center.x, 0.47, front - 0.15), Vector3(width + 0.20, 0.80, 0.22), Color("313743"))
 	_detail(Vector3(center.x, height + 0.30, center.z), Vector3(width + 0.72, 0.54, depth + 0.72), Color("1b2634"))
 	_detail(Vector3(center.x, height + 1.26, center.z + 1.4), Vector3(width * 0.34, 1.65, depth * 0.31), Color("36404b"))
@@ -1265,34 +1276,54 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	# Street-level fascia must not cover the new physical passage.
 	var sign_color: Color = ACCENT[district]
 	if not authored_exposure:
-		var fascia_width := (width * .84 - WalkInLot.DOOR_WIDTH) * .5
-		for side in [-1.0, 1.0]:
-			_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH + fascia_width) * .5, 2.0, front - .12), Vector3(fascia_width, 2.75, .14), Color("182637"))
-			_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH * .5 + .08), 1.64, front - .20), Vector3(.16, 3.08, .19), Color("647e8d"))
-		_detail(Vector3(center.x, 3.20, front - .20), Vector3(WalkInLot.DOOR_WIDTH + .3, .23, .19), sign_color)
+		if not quay_coffee:
+			var fascia_width := (width * .84 - WalkInLot.DOOR_WIDTH) * .5
+			for side in [-1.0, 1.0]:
+				_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH + fascia_width) * .5, 2.0, front - .12), Vector3(fascia_width, 2.75, .14), Color("182637"))
+				_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH * .5 + .08), 1.64, front - .20), Vector3(.16, 3.08, .19), Color("647e8d"))
+		if quay_coffee:
+			var street_wall := QUAY_WALL_ART.instantiate() as Node3D
+			street_wall.name = "GlasslineQuayStreetWall"
+			street_wall.position = Vector3(center.x, .15, front)
+			var masonry := street_wall.get_node("Masonry") as MeshInstance3D
+			masonry.material_override = PhotoMasonry.surface(Color("bc795f"))
+			_active_chunk.add_child(street_wall)
+			var frontage := QUAY_COFFEE_ART.instantiate() as Node3D
+			frontage.name = "GlasslineQuayCoffee"
+			frontage.position = Vector3(center.x, .15, front)
+			_active_chunk.add_child(frontage)
+			for side in [-1.0, 1.0]:
+				_detail(Vector3(center.x + side * 1.46, 1.68, front - .065),
+					Vector3(.10, 3.05, .13), Color("343b37"))
+			_detail(Vector3(center.x, 3.26, front - .07), Vector3(3.02, .12, .14), Color("343b37"))
+		else:
+			_detail(Vector3(center.x, 3.20, front - .20), Vector3(WalkInLot.DOOR_WIDTH + .3, .23, .19), sign_color)
 		var lot := _active_chunk.get_node("WalkInLot_%d" % which)
 		# Interior furniture and its collision were already built in stage zero.
 		assert(lot.has_method("get_interior_batch_stats"))
+		if quay_coffee:
+			lot.call("install_fitted_entry_art", QUAY_DOOR_ART)
 	else:
 		_detail(Vector3(center.x, 2.0, front - 0.12), Vector3(width * 0.84, 2.75, 0.14), Color("182637"))
 		_detail(Vector3(center.x, 2.0, front - 0.22), Vector3(2.10, 2.55, 0.08), Color("647e8d"), false, "GLASS")
 		_detail(Vector3(center.x + 1.0, 2.0, front - 0.24), Vector3(0.07, 2.55, 0.12), Color("121b28"))
-	_detail(Vector3(center.x, 4.0, front - 0.24), Vector3(width * 0.86, 0.75, 0.22), Color("1b2636"))
-	_detail(Vector3(center.x, 4.45, front - 0.27), Vector3(width * 0.88, 0.12, 0.19), sign_color, true)
-	_detail(Vector3(center.x, 3.70, front - 0.27), Vector3(width * 0.88, 0.11, 0.19), sign_color, true)
-	var names: Array = SHOPS[district]
-	var label_text: String = "HELIX ESPRESSO" if ix == 0 and iz == -3 and which == 1 else names[abs(ix * 11 + iz * 17 + which * 3) % names.size()]
-	if Vector2i(ix,iz) == StarterHome.BLOCK and which == StarterHome.LOT:
-		label_text = StarterHome.NAME
-	elif not ClothingStore.for_lot(Vector2i(ix,iz),which).is_empty():
-		var store:Dictionary=ClothingStore.STORES[ClothingStore.for_lot(Vector2i(ix,iz),which)]
-		label_text=str(store["name"])+" / "+str(store["style"])
-	_label(label_text, Vector3(center.x, 4.08, front - 0.42), sign_color, 54)
 	_statistics["storefronts"] += 1
-	for awning in range(4):
-		var awning_x := center.x + (float(awning) - 1.5) * width * 0.19
-		var color := sign_color if awning % 2 == 0 else Color("232c3c")
-		_detail(Vector3(awning_x, 3.15, front - 1.08), Vector3(width * 0.19, 0.12, 1.75), color)
+	if not quay_coffee:
+		_detail(Vector3(center.x, 4.0, front - 0.24), Vector3(width * 0.86, 0.75, 0.22), Color("1b2636"))
+		_detail(Vector3(center.x, 4.45, front - 0.27), Vector3(width * 0.88, 0.12, 0.19), sign_color, true)
+		_detail(Vector3(center.x, 3.70, front - 0.27), Vector3(width * 0.88, 0.11, 0.19), sign_color, true)
+		var names: Array = SHOPS[district]
+		var label_text: String = "HELIX ESPRESSO" if ix == 0 and iz == -3 and which == 1 else names[abs(ix * 11 + iz * 17 + which * 3) % names.size()]
+		if Vector2i(ix,iz) == StarterHome.BLOCK and which == StarterHome.LOT:
+			label_text = StarterHome.NAME
+		elif not ClothingStore.for_lot(Vector2i(ix,iz),which).is_empty():
+			var store:Dictionary=ClothingStore.STORES[ClothingStore.for_lot(Vector2i(ix,iz),which)]
+			label_text=str(store["name"])+" / "+str(store["style"])
+		_label(label_text, Vector3(center.x, 4.08, front - 0.42), sign_color, 54)
+		for awning in range(4):
+			var awning_x := center.x + (float(awning) - 1.5) * width * 0.19
+			var color := sign_color if awning % 2 == 0 else Color("232c3c")
+			_detail(Vector3(awning_x, 3.15, front - 1.08), Vector3(width * 0.19, 0.12, 1.75), color)
 	# Corner rain pipes and electric conduit remain visible up close.
 	_detail(Vector3(left + 0.35, height * 0.48, front - 0.20), Vector3(0.16, height * 0.90, 0.20), Color("87949d"))
 	_detail(Vector3(right - 0.35, height * 0.48, front - 0.20), Vector3(0.16, height * 0.90, 0.20), Color("87949d"))
