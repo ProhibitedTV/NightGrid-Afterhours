@@ -9,7 +9,7 @@ Ground-plane notation below is (X, Z) in metres. The Z = -116 existing east-west
 | Place | Existing location | Ownership / action |
 | --- | --- | --- |
 | M-Line / Helix Terminal | rail stop X = 116; rail Z = -58 | Transit platform, lift, stopping point and station address stay put. Survey the actual pedestrian route before moving a crossing. |
-| Synaxis | block (1,-1), west lot, frontage near (76.5,-33.88) | Keep the campaign route, front approach, timing and sightline. No road changes or replacement models in its authored scene. |
+| Synaxis | block (1,-1), west lot, frontage near (76.5,-33.88) | Keep the campaign route, front approach, timing and sightline. Actual story interaction point is (76.5,-46.2). No road changes or replacement models in its authored scene. |
 | Afterimage Lounge | block (1,-2), west lot, frontage near (76.5,-101.88) | Existing story venue, Iris, Glass Invoice and the patio are protected. Native footage showed they occupied what first looked like an ordinary lot. |
 | Quay Coffee | block (2,-2), west lot, frontage (134.5,-101.88) | First authored frontage on a different ordinary lot. Existing walk-in, door hinge and collider; no new vendor system. Opt-in in [the Quay pilot](GLASSLINE_QUAY_PILOT.md). |
 
@@ -30,3 +30,9 @@ The sites above establish a transit anchor, story anchors and a quieter small-bu
 - `tools/glassline_corridor_drive.gd` is the repeatable real-car pass for the current straight corridor, with and without the existing storefront flag. Use a disposable profile, isolate the GPU, set `NIGHTGRID_GLASSLINE_DRIVE_JSON` to a **new** absolute destination, and run Windows Godot 4.7.2 with `--path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1920x1080 --script res://tools/glassline_corridor_drive.gd` (append `-- --glassline-quay-pilot` for the candidate). It samples wall time between rendered frames, not GPU time. It starts with a loaded city ring and ambient vehicle traffic off, so it is not a whole-city, cold-boot or traffic performance sign-off.
 
 See [the first matched corridor drives](playtest/glassline-corridor/README.md) for collision and frame pacing evidence.
+
+## First pedestrian result: Helix to Synaxis
+
+`tools/glassline_station_walk.gd` starts at the live Helix street-side station marker, then walks through the game’s normal movement inputs. No position reset or jump once the walk starts. A straight line along Z = -47.7 past the marked crossing stalled around X = 88.32. Moving 1.75 m toward the street after the crossing, along Z = -49.45, then turning into Synaxis avoided the obstruction. All five waypoints passed and the actual Synaxis entrance interaction region was reached at (76.32,-46.75), in 449 physics ticks. This is a traffic-disabled, native-engine headless traversal, not a graphical quality or crossing-safety sign-off. It starts at street level and does not operate the lift.
+
+To reproduce in an imported project and disposable profile: `godot --headless --path . --script res://tools/glassline_station_walk.gd -- --glassline-quay-pilot`. Extend the same survey from Synaxis to Afterimage, then Quay, before adding wayfinding or changing crossings. Retain the obstacle and proven route evidence when reviewing signage and furniture placement.
