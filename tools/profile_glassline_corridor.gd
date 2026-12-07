@@ -78,7 +78,8 @@ func _run() -> void:
 		cases = [["crossing-baseline", 0, ""], ["quay-baseline", 1, ""], ["quay-repeat", 1, ""]]
 	var mesh_sets := {}
 	var city_rids: Array[RID] = []
-	var owner_mode := "--glassline-profile-owners" in OS.get_cmdline_user_args()
+	var parcel_mode := "--glassline-profile-parcels" in OS.get_cmdline_user_args()
+	var owner_mode := parcel_mode or "--glassline-profile-owners" in OS.get_cmdline_user_args()
 	if owner_mode:
 		# Let the existing streaming ring settle before the one-time census.
 		for frame in range(90):
@@ -96,6 +97,47 @@ func _run() -> void:
 			["quay-hide-city-server-batches", 1, "rids"], ["quay-hide-flora", 1, "mesh:CityFlora"],
 			["quay-hide-perimeter", 1, "mesh:MorrowBayPerimeter"], ["quay-hide-venues", 1, "mesh:SocialVenues"],
 			["quay-hide-rail", 1, "mesh:MorrowLine"], ["quay-restored", 1, ""]]
+		if parcel_mode:
+			mesh_sets["WalkInDecor"] = []
+			mesh_sets["WalkInShell"] = []
+			mesh_sets["OtherParcelScene"] = []
+			for mesh in mesh_sets.get("CityDetails", []):
+				var ancestor: Node = mesh.get_parent()
+				while ancestor != null and ancestor != city and not str(ancestor.name).begins_with("WalkInLot_"):
+					ancestor = ancestor.get_parent()
+				if ancestor == null or ancestor == city:
+					mesh_sets["OtherParcelScene"].append(mesh)
+				elif str(mesh.name).begins_with("InteriorBatch"):
+					mesh_sets["WalkInDecor"].append(mesh)
+				else:
+					mesh_sets["WalkInShell"].append(mesh)
+			cases = [["quay-baseline", 1, ""], ["quay-hide-walkin-shell", 1, "mesh:WalkInShell"],
+				["quay-hide-walkin-decor", 1, "mesh:WalkInDecor"],
+				["quay-hide-other-parcel-scene", 1, "mesh:OtherParcelScene"], ["quay-restored", 1, ""]]
+			if "--glassline-profile-authored-owners" in OS.get_cmdline_user_args():
+				var authored_groups := {"HQ": [], "Afterimage": [], "OtherAuthored": []}
+				var by_block := {}
+				for mesh in mesh_sets["OtherParcelScene"]:
+					var path := str(mesh.get_path())
+					var chunk: Node = mesh
+					while chunk != null and chunk.get_parent() != city:
+						chunk = chunk.get_parent()
+					if chunk != null:
+						var block_key := "block:" + str(chunk.name)
+						if not by_block.has(block_key):
+							by_block[block_key] = []
+						by_block[block_key].append(mesh)
+					if "/SynaxisHeadquarters/" in path or "/SynaxisForecourt/" in path:
+						authored_groups["HQ"].append(mesh)
+					elif "/Block_1_-2/" in path:
+						authored_groups["Afterimage"].append(mesh)
+					else:
+						authored_groups["OtherAuthored"].append(mesh)
+				mesh_sets.merge(by_block)
+				mesh_sets.merge(authored_groups)
+				cases = [["quay-baseline", 1, ""], ["quay-hide-hq", 1, "mesh:HQ"],
+					["quay-hide-afterimage-block", 1, "mesh:Afterimage"],
+					["quay-hide-other-parcel-branches", 1, "mesh:OtherAuthored"], ["quay-restored", 1, ""]]
 	var census := {}
 	for owner_name in mesh_sets:
 		var count: int = mesh_sets[owner_name].size()
@@ -179,7 +221,7 @@ func _run() -> void:
 		return
 	result.store_string(JSON.stringify({"revision": OS.get_environment("NIGHTGRID_SOURCE_REVISION"),
 		"adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name(),
-		"resolution": str(root.size), "baseline_effects": base, "baseline_sun_shadows": base_sun,
+		"resolution": str(root.size), "baseline_effects": base, "occlusion_culling": root.use_occlusion_culling, "baseline_sun_shadows": base_sun,
 		"rail": rail_stats, "batches": city.call("get_render_batch_stats"), "records": records, "scene_geometry_nodes": census, "city_rendering_server_rids": city_rids.size()}, "	"))
 	result.close()
 	print("GLASSLINE_PROFILE PASS")
