@@ -6,6 +6,14 @@ const TOLERANCE = 0.60
 const AFTERIMAGE_TOLERANCE = 0.08
 var player: CharacterBody3D
 var world: Node3D
+var _profile_native := false
+var _active_leg := ""
+var _last_draw := 0
+var _frames := {}
+var _draws := {}
+var _shadows := {}
+var _gpu := {}
+var _viewport := RID()
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -20,6 +28,23 @@ func _run() -> void:
 	await process_frame
 	world.get_node("GameMenus").call("hide_for_game")
 	world.get_node("HUD").hide()
+	_profile_native = "--glassline-walk-profile" in OS.get_cmdline_user_args()
+	if _profile_native:
+		if DisplayServer.get_name() == "headless" or RenderingServer.get_current_rendering_method() != "forward_plus":
+			push_error("Glassline walking profiler requires native Forward+")
+			quit(2)
+			return
+		world.call("_apply_game_settings", {"ssr_enabled": true, "ao_enabled": true, "glow_enabled": true,
+			"fog_enabled": true, "vsync_enabled": false})
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = 0
+		var clock: Node = world.get("day_night")
+		clock.call("set_weather", "clear")
+		clock.call("set_hour", 19.15)
+		clock.set("paused", true)
+		_viewport = root.get_viewport_rid()
+		RenderingServer.viewport_set_measure_render_time(_viewport, true)
+		RenderingServer.frame_post_draw.connect(_sample_frame)
 	var traffic_on := "--glassline-traffic-on" in OS.get_cmdline_user_args()
 	if not traffic_on:
 		world.get_node("SurfaceTraffic").process_mode = Node.PROCESS_MODE_DISABLED
@@ -71,13 +96,31 @@ func _run() -> void:
 		"synaxis_entry_reachable": synaxis_ok, "afterimage_anchor_reachable": afterimage_ok,
 		"afterimage_anchor_distance_m": afterimage_distance, "quay_entry_reachable": quay_ok,
 		"quay_fitted_door": fitted_door, "legs": legs, "traffic": "enabled" if traffic_on else "disabled"}))
+	if _profile_native:
+		RenderingServer.frame_post_draw.disconnect(_sample_frame)
+		var report := _frame_report(legs)
+		if report.is_empty():
+			push_error("No valid rolling render samples")
+			quit(2)
+			return
+		report["route_passed"] = synaxis_ok and afterimage_ok and quay_ok
+		report["traffic"] = traffic_on
+		report["batch_enabled"] = "--glassline-parked-kestrel-batches" in OS.get_cmdline_user_args()
+		report["resolution"] = str(root.size)
+		report["adapter"] = RenderingServer.get_video_adapter_name()
+		report["driver"] = RenderingServer.get_current_rendering_driver_name()
+		print("GLASSLINE_WALK_PROFILE ", JSON.stringify(report))
 	quit(0 if synaxis_ok and afterimage_ok and quay_ok else 1)
 
 func _walk_section(section: String, goals: Array[Vector2], results: Array[Dictionary],
 		final_tolerance: float = TOLERANCE) -> bool:
 	for index in goals.size():
 		var tolerance := final_tolerance if index == goals.size() - 1 else TOLERANCE
+		if _profile_native:
+			_active_leg = section
+			_last_draw = 0
 		var leg := await _walk_to(goals[index], tolerance)
+		_active_leg = ""
 		leg["section"] = section
 		results.append(leg)
 		if not leg["ok"]:
@@ -115,3 +158,54 @@ func _walk_to(goal: Vector2, tolerance: float) -> Dictionary:
 		"ok": finish.distance_to(goal) <= tolerance, "physics_ticks": ticks,
 		"last_contact": contact, "min_player_y": lowest_feet if ticks > 0 else player.global_position.y,
 		"max_player_y": highest_feet if ticks > 0 else player.global_position.y}
+
+func _sample_frame() -> void:
+	if _active_leg.is_empty() or not Input.is_action_pressed("move_forward"):
+		_last_draw = 0
+		return
+	var now := Time.get_ticks_usec()
+	if _last_draw > 0:
+		if not _frames.has(_active_leg):
+			_frames[_active_leg] = []
+			_draws[_active_leg] = []
+			_shadows[_active_leg] = []
+			_gpu[_active_leg] = []
+		_frames[_active_leg].append(float(now-_last_draw)/1000.0)
+		_draws[_active_leg].append(root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
+		_shadows[_active_leg].append(root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
+		_gpu[_active_leg].append(RenderingServer.viewport_get_measured_render_time_gpu(_viewport))
+	_last_draw = now
+
+func _frame_report(legs: Array[Dictionary]) -> Dictionary:
+	var all: Array = []
+	var render: Array = []
+	var visible: Array = []
+	var shadow: Array = []
+	var sections := {}
+	var ticks := 0
+	for leg in legs:
+		ticks += int(leg["physics_ticks"])
+	for key in ["Synaxis", "Afterimage", "Quay Coffee"]:
+		if not _frames.has(key) or _frames[key].size() < 100:
+			return {}
+		all.append_array(_frames[key])
+		render.append_array(_gpu[key])
+		visible.append_array(_draws[key])
+		shadow.append_array(_shadows[key])
+		sections[key] = _summary(_frames[key],_gpu[key],_draws[key],_shadows[key])
+	return {"sections": sections, "total": _summary(all,render,visible,shadow),
+		"physics_ticks": ticks, "legs": legs.size()}
+
+func _summary(frames: Array, gpu: Array, visible: Array, shadow: Array) -> Dictionary:
+	var slow := 0
+	for ms: float in frames:
+		if ms > 1000.0/60.0:
+			slow += 1
+	return {"frames":frames.size(),"p50_ms":_quantile(frames,.50),"p95_ms":_quantile(frames,.95),
+		"p99_ms":_quantile(frames,.99),"gpu_p95_ms":_quantile(gpu,.95),
+		"visible_p50":_quantile(visible,.50),"shadow_p50":_quantile(shadow,.50),
+		"over_60fps_budget_pct":100.0*slow/frames.size()}
+
+func _quantile(values: Array, q: float) -> float:
+	values.sort()
+	return float(values[clampi(ceili(values.size()*q)-1,0,values.size()-1)])

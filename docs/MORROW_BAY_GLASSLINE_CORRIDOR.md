@@ -129,3 +129,17 @@ The separate --glassline-profile-hq-parked native A/B captures the lot and repea
 | Parked batches 2 | 4,629 | 4,621 | 27.43 |
 
 Primitive counts were unchanged in matched samples. At the close lot camera a sampled pixel comparison returned 86.26 dB. These are settled 120-frame samples, not walking/driving performance or a 60 FPS claim.
+### Live walking frame pacing
+
+Use --glassline-walk-profile with --glassline-quay-pilot and --glassline-traffic-on in tools/glassline_station_walk.gd. The harness times native rendered frames while the real controller moves, not fixed-timestep frames or a camera spline. It excludes idle setup, uses independent physics, and reports the wall-clock frame interval rather than inferring FPS from renderer timings. Do not pass --fixed-fps on a measured run.
+
+RTX 3060, Vulkan Forward+, 1920 x 1061 drawable, dusk, traffic enabled. In ABBA order, all four runs reached Synaxis, Afterimage and the fitted Quay door in the same 16 legs and 1,595 physics ticks. The only changed option between groups was --glassline-parked-kestrel-batches.
+
+| Run | Route p95 ms | Synaxis p95 ms | Afterimage p95 ms | Quay p95 ms | Route frames over 16.67 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| baseline-a | 26.12 | 29.34 | 26.59 | 13.53 | 40.7% |
+| batched-a | 24.18 | 27.46 | 24.18 | 13.62 | 41.1% |
+| batched-b | 25.44 | 51.86 | 25.07 | 13.40 | 40.3% |
+| baseline-b | 27.62 | 57.07 | 26.43 | 13.34 | 38.9% |
+
+Both batched runs had lower route-wide p95, but this did not materially reduce the fraction of frames exceeding 16.67 ms. Afterimage improved on both runs (median shadow submissions 9,136–9,157 to 8,240–8,243). Both settings also hit multi-second Synaxis outliers on one run; the source was not isolated. Keep batching opt-in and diagnose streamed construction or other hitch sources before treating the corridor as 60 FPS ready.
