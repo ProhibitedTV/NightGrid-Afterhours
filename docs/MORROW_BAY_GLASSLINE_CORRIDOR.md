@@ -114,3 +114,18 @@ On Anubis (RTX 3060 / Vulkan Forward+, 1920 x 1061 drawable, 120 samples per cas
 | Restored | 4,899 | 5,051 | 27.68 |
 
 This identifies the remaining HQ geometry as the first batching target: 1,077 fewer visible calls than initial baseline and 1,644 fewer shadow calls than restored baseline. Small deltas and wall outliers are not stable evidence of speed gains. Do not hide the HQ in the shipped scene. Separate the opaque exterior by material, UV/lightmap and shadow ownership before trying a distance-specific batch; preserve skyline silhouette, transparent glass and street/lobby views.
+
+## The parking lot, not the curtain wall
+
+The optional --glassline-profile-hq-envelope diagnostic (use the parcels, authored-owners and hq-components flags too) split the remaining HQ bucket at the same RTX 3060 Quay viewpoint. Masking the identified curtain-wall group removed four visible and nine shadow submissions. Masking the Founder Parking bucket removed 756 visible and 1,460 shadow submissions. These are attribution masks, not shipping changes.
+
+The separate --glassline-profile-hq-parked native A/B captures the lot and repeats the full-quality fixed Quay sample. The candidate --glassline-parked-kestrel-batches groups 385 rigid opaque primitive visuals on five parked display cars into 100 batches. Glass, emissive parts, imported bodywork, collision, and drivable variants stay on the original paths. It remains off by default.
+
+| Fixed dusk sample | Visible draws | Shadow draws | Wall p95 (ms) |
+| --- | ---: | ---: | ---: |
+| Baseline 1 | 4,910 | 5,196 | 27.62 |
+| Baseline 2 | 4,914 | 5,196 | 28.70 |
+| Parked batches 1 | 4,627 | 4,628 | 26.63 |
+| Parked batches 2 | 4,629 | 4,621 | 27.43 |
+
+Primitive counts were unchanged in matched samples. At the close lot camera a sampled pixel comparison returned 86.26 dB. These are settled 120-frame samples, not walking/driving performance or a 60 FPS claim.

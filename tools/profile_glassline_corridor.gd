@@ -76,7 +76,8 @@ func _run() -> void:
 		cases = [cases[1], cases[8], cases[9], cases[10]]
 	if "--glassline-profile-baseline" in OS.get_cmdline_user_args():
 		cases = [["crossing-baseline", 0, ""], ["quay-baseline", 1, ""], ["quay-repeat", 1, ""]]
-	var shell_review := "--glassline-profile-hq-shell" in OS.get_cmdline_user_args()
+	var parked_review := "--glassline-profile-hq-parked" in OS.get_cmdline_user_args()
+	var shell_review := parked_review or "--glassline-profile-hq-shell" in OS.get_cmdline_user_args()
 	if shell_review:
 		cases = [["quay-baseline", 1, ""], ["quay-repeat", 1, ""]]
 	for frame in range(60):
@@ -93,6 +94,25 @@ func _run() -> void:
 			_fail("Opaque Synaxis shell did not reduce instance count")
 			return
 		print("SYNAXIS OPAQUE SHELL: ", batch_counts.x, " boxes / ", batch_counts.y, " batches")
+	if parked_review:
+		var lots := city.find_children("FounderParking", "Node3D", true, false)
+		if lots.size() != 1:
+			_fail("Native parking review needs exact Synaxis lot")
+			return
+		var sources := 0
+		var batches := 0
+		var cars := 0
+		for child in lots[0].get_children():
+			if child.has_meta("parked_detail_counts"):
+				var stats: Vector2i = child.get_meta("parked_detail_counts")
+				sources += stats.x
+				batches += stats.y
+				cars += 1
+		var parked_on := "--glassline-parked-kestrel-batches" in OS.get_cmdline_user_args()
+		if (parked_on and (cars != 5 or sources < 100 or batches >= sources)) or (not parked_on and cars != 0):
+			_fail("Unexpected static parking inventory: %s cars, %s source, %s batches" % [cars, sources, batches])
+			return
+		print("PARKED KESTREL BATCH: ", cars, " cars, ", sources, " visuals / ", batches, " batches")
 	var mesh_sets := {}
 	var city_rids: Array[RID] = []
 	var parcel_mode := "--glassline-profile-parcels" in OS.get_cmdline_user_args()
@@ -182,6 +202,31 @@ func _run() -> void:
 					cases = [["quay-baseline", 1, ""], ["quay-hide-hq-forecourt", 1, "mesh:HQForecourt"],
 						["quay-hide-hq-enclosed", 1, "mesh:HQEnclosedCandidates"],
 						["quay-hide-hq-other", 1, "mesh:HQOther"], ["quay-restored", 1, ""]]
+					if "--glassline-profile-hq-envelope" in OS.get_cmdline_user_args():
+						var buckets := {"HQCurtain": [], "HQParking": [], "HQBakedBase": [], "HQExposedOther": []}
+						for mesh: GeometryInstance3D in campus["HQOther"]:
+							var path := str(mesh.get_path())
+							var key := "HQExposedOther"
+							if "/FounderParking/" in path:
+								key = "HQParking"
+							elif "/GroundEnvelope/" in path:
+								key = "HQBakedBase"
+							elif "/ArchitecturalFinish/tower_" in path or mesh.name == "TowerCore":
+								key = "HQCurtain"
+							buckets[key].append(mesh)
+						for key in buckets:
+							if buckets[key].is_empty():
+								_fail("Empty Synaxis envelope bucket: " + key)
+								return
+							var shadow_nodes := 0
+							for mesh: GeometryInstance3D in buckets[key]:
+								if mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+									shadow_nodes += 1
+							print("SYNAXIS ENVELOPE ", key, " ", buckets[key].size(), " visuals, ", shadow_nodes, " shadow-capable")
+						mesh_sets.merge(buckets)
+						cases = [["quay-baseline", 1, ""], ["quay-hide-curtain", 1, "mesh:HQCurtain"],
+							["quay-hide-parking", 1, "mesh:HQParking"], ["quay-hide-baked-base", 1, "mesh:HQBakedBase"],
+							["quay-hide-exposed-other", 1, "mesh:HQExposedOther"], ["quay-restored", 1, ""]]
 	var census := {}
 	for owner_name in mesh_sets:
 		var count: int = mesh_sets[owner_name].size()
@@ -257,6 +302,9 @@ func _run() -> void:
 	if shell_review:
 		camera.global_position = Vector3(99.5,3.5,-56.9)
 		camera.look_at(Vector3(76.5,14.5,-34.0))
+		if parked_review:
+			camera.global_position = Vector3(90.5,3.8,-6.2)
+			camera.look_at(Vector3(75.2,1.1,-17.8))
 		for frame in range(35):
 			await RenderingServer.frame_post_draw
 		if root.get_texture().get_image().save_png(output.path_join("synaxis-frontage.png")) != OK:

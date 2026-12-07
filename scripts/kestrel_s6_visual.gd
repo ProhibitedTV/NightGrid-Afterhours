@@ -69,6 +69,8 @@ func _ready() -> void:
 	_build_lights()
 	_build_interior()
 	if _parking_display:
+		if "--glassline-parked-kestrel-batches" in OS.get_cmdline_user_args():
+			_batch_parked_details()
 		for beam in _beams:
 			beam.hide()
 		set_process(false)
@@ -78,6 +80,55 @@ func _ready() -> void:
 	if _police:
 		_build_police_equipment()
 	_cache_crash_parts()
+
+# Only the parked display path calls this. Imported body surfaces, emissive
+# lenses, glass and scaled/interpolated nodes retain their original owners.
+func _batch_parked_details() -> void:
+	var groups := {}
+	var inverse := global_transform.affine_inverse()
+	for child in find_children("*", "MeshInstance3D", true, false):
+		var view := child as MeshInstance3D
+		var mesh := view.mesh
+		if not view.is_visible_in_tree() or (not mesh is BoxMesh and not mesh is CylinderMesh):
+			continue
+		var mat := view.material_override as BaseMaterial3D
+		if mat == null or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or mat.emission_enabled:
+			continue
+		if mat.uv1_triplanar and not mat.uv1_world_triplanar:
+			continue
+		var pose: Transform3D = inverse * view.global_transform
+		if not pose.basis.get_scale().is_equal_approx(Vector3.ONE) or pose.basis.determinant() < .999:
+			continue
+		var key := "%d:%d:%d:%d:%s" % [mat.get_instance_id(), view.cast_shadow, view.gi_mode, view.layers, mesh.get_class()]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append([view, pose])
+	var source_count := 0
+	var batch_count := 0
+	for parts: Array in groups.values():
+		if parts.size() < 2:
+			continue
+		var first: MeshInstance3D = parts[0][0]
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for record: Array in parts:
+			tool.append_from(record[0].mesh, 0, record[1])
+		tool.set_material(first.material_override)
+		var combined := tool.commit()
+		if combined == null or combined.get_surface_count() != 1:
+			continue
+		var batch := MeshInstance3D.new()
+		batch.name = "ParkedDetailBatch"
+		batch.mesh = combined
+		batch.cast_shadow = first.cast_shadow
+		batch.gi_mode = first.gi_mode
+		batch.layers = first.layers
+		add_child(batch, true)
+		for record: Array in parts:
+			(record[0] as MeshInstance3D).hide()
+		source_count += parts.size()
+		batch_count += 1
+	set_meta("parked_detail_counts", Vector2i(source_count, batch_count))
 
 func _cache_crash_parts() -> void:
 	var shell := get_node("KestrelMonocoque") as MeshInstance3D
