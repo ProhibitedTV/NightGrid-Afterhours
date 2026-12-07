@@ -21,6 +21,9 @@ var _stream_previous := {}
 var _prior_physics_frame := 0
 var _leg_waypoint := ""
 var _hitches: Array[Dictionary] = []
+var _pipeline_previous := {}
+var _pipeline_at_control := {}
+var _first_view := {}
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -72,6 +75,27 @@ func _run() -> void:
 	var legs: Array[Dictionary] = []
 	var helix_to_synaxis: Array[Vector2] = [Vector2(ground.x,-47.7), Vector2(106.0,-47.7),
 		Vector2(106.0,-49.45), Vector2(HQ.ENTRY.x,-49.45), Vector2(HQ.ENTRY.x,HQ.ENTRY.z)]
+	if _profile_hitches:
+		var warm := "--glassline-walk-first-view" in OS.get_cmdline_user_args()
+		var setup_started := Time.get_ticks_usec()
+		var pipeline_before := _pipeline_counts()
+		var origin := player.global_position
+		if warm:
+			var setup_delta := helix_to_synaxis[0] - Vector2(origin.x, origin.z)
+			var setup_heading := atan2(-setup_delta.x, -setup_delta.y)
+			world.set("yaw", setup_heading)
+			player.set("camera_yaw", setup_heading)
+		var setup_frame_ms: Array[float] = []
+		var prev := Time.get_ticks_usec()
+		for i in range(3):
+			await RenderingServer.frame_post_draw
+			var frame_now := Time.get_ticks_usec()
+			setup_frame_ms.append((frame_now - prev) / 1000.0)
+			prev = frame_now
+		_pipeline_at_control = _pipeline_counts()
+		_first_view = {"warm": warm, "setup_ms": (Time.get_ticks_usec() - setup_started) / 1000.0,
+			"setup_frames_ms": setup_frame_ms, "pipeline_delta": _pipeline_delta(pipeline_before, _pipeline_at_control),
+			"player_displacement_m": origin.distance_to(player.global_position)}
 	var synaxis_ok := await _walk_section("Synaxis", helix_to_synaxis, legs)
 	synaxis_ok = synaxis_ok and HQ.entrance_reachable(player.global_position)
 
@@ -121,6 +145,8 @@ func _run() -> void:
 		report["driver"] = RenderingServer.get_current_rendering_driver_name()
 		if _profile_hitches:
 			report["hitches"] = _hitches
+			report["first_view"] = _first_view
+			report["walk_pipeline_delta"] = _pipeline_delta(_pipeline_at_control, _pipeline_counts())
 		print("GLASSLINE_WALK_PROFILE ", JSON.stringify(report))
 	quit(0 if synaxis_ok and afterimage_ok and quay_ok else 1)
 
@@ -227,6 +253,7 @@ func _quantile(values: Array, q: float) -> float:
 	return float(values[clampi(ceili(values.size()*q)-1,0,values.size()-1)])
 func _record_hitch(now: int, interval_ms: float, gpu_ms: float) -> void:
 	var current: Dictionary = _stream_city.call("get_frame_streaming_stats")
+	var pipeline := _pipeline_counts()
 	if interval_ms >= 50.0 and (not _stream_previous.is_empty()) and (_hitches.size() < 12 or interval_ms > float(_hitches.back()["wall_ms"])):
 		var camera := root.get_camera_3d()
 		var at := player.global_position
@@ -237,6 +264,7 @@ func _record_hitch(now: int, interval_ms: float, gpu_ms: float) -> void:
 			"viewport_cpu_ms": RenderingServer.viewport_get_measured_render_time_cpu(_viewport),
 			"viewport_gpu_ms": gpu_ms, "visible_draws": _draws[_active_leg].back(), "shadow_draws": _shadows[_active_leg].back(),
 			"physics_ticks_delta": Engine.get_physics_frames() - _prior_physics_frame,
+			"pipeline_delta": _pipeline_delta(_pipeline_previous, pipeline),
 			"stream_stage_steps_delta": int(current["stage_steps"]) - int(_stream_previous["stage_steps"]),
 			"stream_build_ms_delta": (int(current["total_build_usec"]) - int(_stream_previous["total_build_usec"])) / 1000.0,
 			"stream_loads_delta": int(current["loads"]) - int(_stream_previous["loads"]),
@@ -247,4 +275,20 @@ func _record_hitch(now: int, interval_ms: float, gpu_ms: float) -> void:
 		if _hitches.size() > 12:
 			_hitches.pop_back()
 	_stream_previous = current
+	_pipeline_previous = pipeline
 	_prior_physics_frame = Engine.get_physics_frames()
+
+func _pipeline_counts() -> Dictionary:
+	return {
+		"canvas": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS),
+		"mesh": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH),
+		"surface": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE),
+		"draw": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
+		"specialization": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
+	}
+
+func _pipeline_delta(before: Dictionary, after: Dictionary) -> Dictionary:
+	var delta := {}
+	for key in after:
+		delta[key] = int(after[key]) - int(before.get(key, after[key]))
+	return delta
