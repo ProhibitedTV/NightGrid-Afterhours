@@ -14,6 +14,13 @@ var _draws := {}
 var _shadows := {}
 var _gpu := {}
 var _viewport := RID()
+var _profile_hitches := false
+var _profile_started_usec := 0
+var _stream_city: Node
+var _stream_previous := {}
+var _prior_physics_frame := 0
+var _leg_waypoint := ""
+var _hitches: Array[Dictionary] = []
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -52,6 +59,9 @@ func _run() -> void:
 	var rail: Node3D = world.get("rail")
 	var ground: Vector3 = rail.call("station_entrance", 3)
 	var city: Node = world.get("city_details")
+	_profile_hitches = _profile_native and "--glassline-walk-hitches" in OS.get_cmdline_user_args()
+	_profile_started_usec = Time.get_ticks_usec()
+	_stream_city = city
 	var venues: Node = world.get("venue_system")
 	var afterimage: Vector3 = venues.call("venue_position", "afterimage")
 	player.global_position = ground
@@ -109,6 +119,8 @@ func _run() -> void:
 		report["resolution"] = str(root.size)
 		report["adapter"] = RenderingServer.get_video_adapter_name()
 		report["driver"] = RenderingServer.get_current_rendering_driver_name()
+		if _profile_hitches:
+			report["hitches"] = _hitches
 		print("GLASSLINE_WALK_PROFILE ", JSON.stringify(report))
 	quit(0 if synaxis_ok and afterimage_ok and quay_ok else 1)
 
@@ -119,6 +131,8 @@ func _walk_section(section: String, goals: Array[Vector2], results: Array[Dictio
 		if _profile_native:
 			_active_leg = section
 			_last_draw = 0
+			_leg_waypoint = str(goals[index])
+			_stream_previous.clear()
 		var leg := await _walk_to(goals[index], tolerance)
 		_active_leg = ""
 		leg["section"] = section
@@ -174,6 +188,8 @@ func _sample_frame() -> void:
 		_draws[_active_leg].append(root.get_render_info(Viewport.RENDER_INFO_TYPE_VISIBLE, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
 		_shadows[_active_leg].append(root.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME))
 		_gpu[_active_leg].append(RenderingServer.viewport_get_measured_render_time_gpu(_viewport))
+	if _profile_hitches:
+		_record_hitch(now, float(now-_last_draw)/1000.0 if _last_draw > 0 else 0.0, float(_gpu[_active_leg].back()) if _last_draw > 0 else 0.0)
 	_last_draw = now
 
 func _frame_report(legs: Array[Dictionary]) -> Dictionary:
@@ -209,3 +225,26 @@ func _summary(frames: Array, gpu: Array, visible: Array, shadow: Array) -> Dicti
 func _quantile(values: Array, q: float) -> float:
 	values.sort()
 	return float(values[clampi(ceili(values.size()*q)-1,0,values.size()-1)])
+func _record_hitch(now: int, interval_ms: float, gpu_ms: float) -> void:
+	var current: Dictionary = _stream_city.call("get_frame_streaming_stats")
+	if interval_ms >= 50.0 and (not _stream_previous.is_empty()) and (_hitches.size() < 12 or interval_ms > float(_hitches.back()["wall_ms"])):
+		var camera := root.get_camera_3d()
+		var at := player.global_position
+		_hitches.append({
+			"wall_ms": interval_ms, "section": _active_leg, "waypoint": _leg_waypoint,
+			"player_xyz": [at.x, at.y, at.z], "camera_xyz": str(camera.global_position) if camera != null else "",
+			"elapsed_ms": (now - _profile_started_usec) / 1000.0,
+			"viewport_cpu_ms": RenderingServer.viewport_get_measured_render_time_cpu(_viewport),
+			"viewport_gpu_ms": gpu_ms, "visible_draws": _draws[_active_leg].back(), "shadow_draws": _shadows[_active_leg].back(),
+			"physics_ticks_delta": Engine.get_physics_frames() - _prior_physics_frame,
+			"stream_stage_steps_delta": int(current["stage_steps"]) - int(_stream_previous["stage_steps"]),
+			"stream_build_ms_delta": (int(current["total_build_usec"]) - int(_stream_previous["total_build_usec"])) / 1000.0,
+			"stream_loads_delta": int(current["loads"]) - int(_stream_previous["loads"]),
+			"loaded_blocks": current["loaded_blocks"], "pending_blocks": current["pending_blocks"],
+			"staging_blocks": current["staging_blocks"]
+		})
+		_hitches.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["wall_ms"]) > float(b["wall_ms"]))
+		if _hitches.size() > 12:
+			_hitches.pop_back()
+	_stream_previous = current
+	_prior_physics_frame = Engine.get_physics_frames()
