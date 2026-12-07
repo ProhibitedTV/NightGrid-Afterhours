@@ -27,6 +27,8 @@ func _ready() -> void:
 			var replacement := material_for(authored.resource_name)
 			if replacement != null:
 				view.set_surface_override_material(slot, replacement)
+		if view.name == &"DiningChair1" or view.name == &"DiningChair2":
+			_fit_dining_chair(view)
 	for at: Vector3 in LIGHT_POSITIONS:
 		var light := SpotLight3D.new()
 		light.name = "CeilingPanelLight"
@@ -40,6 +42,20 @@ func _ready() -> void:
 		light.shadow_enabled = at == LIGHT_POSITIONS[0]
 		light.shadow_blur = 1.35
 		add_child(light, true)
+
+func _fit_dining_chair(view: MeshInstance3D) -> void:
+	# Keep physical bounds with the art, including the preview's half-turn.
+	var relative := global_transform.affine_inverse() * view.global_transform
+	var bounds := relative * view.mesh.get_aabb()
+	var body := StaticBody3D.new()
+	body.name = String(view.name) + "Collision"
+	body.position = bounds.get_center()
+	var collider := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = bounds.size
+	collider.shape = box
+	body.add_child(collider)
+	add_child(body)
 
 static func material_for(label: String) -> StandardMaterial3D:
 	if _surfaces.has(label):

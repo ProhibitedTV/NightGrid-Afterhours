@@ -117,6 +117,7 @@ func _ready() -> void:
 		add_child(_robotics)
 	if level==2:
 		_rage=Rage.new()
+		_rage.desk_surface_drop=STATION_DROP
 		_rage.configure_staff({"id":"cal","name":"Cal Mercer","role":"Product systems analyst","activity":"TYPE","seated":true,"palette":0,"outfit":"office","hair":"parted","glasses":true,"coat":"61727c","width":1.02,"height":.90,"phase":.3})
 		_rage.position=Rage.SEAT
 		_rage.rotation.y=PI
@@ -269,7 +270,7 @@ func _flush() -> void:
 		node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(node)
 	_groups.clear()
-	ChairAsset.install(self,_chair_poses)
+	_colliders+=ChairAsset.install(self,_chair_poses)
 	_chair_poses.clear()
 
 func _station(at: Vector3,face: float,row: int,col: int,accent: String) -> void:
@@ -391,9 +392,16 @@ func _shared_area(accent: String) -> void:
 	for x in [-6.2,6.2]:
 		if level==1 and x>0:
 			continue
-		_part(accent,Vector3(x,.43,9.45),Vector3(2.2,.56,.72))
-		_part(accent,Vector3(x,.82,9.70),Vector3(2.2,.56,.20))
-		_solid(Vector3(x,.50,9.45),Vector3(2.2,1.0,.72))
+		var seat_at:=Vector3(x,.43,9.45)
+		var seat_size:=Vector3(2.2,.56,.72)
+		var back_at:=Vector3(x,.82,9.70)
+		var back_size:=Vector3(2.2,.56,.20)
+		_part(accent,seat_at,seat_size)
+		_part(accent,back_at,back_size)
+		# Retain the conservative one-box footprint, but reach the upholstered
+		# backrest (the former 1 m body missed its upper 10 cm).
+		var top:=maxf(seat_at.y+seat_size.y*.5,back_at.y+back_size.y*.5)
+		_solid(Vector3(x,top*.5,seat_at.z),Vector3(seat_size.x,top,seat_size.z))
 
 func _label(value: String,at: Vector3,pixel: float,yaw: float=0.0) -> void:
 	var sign:=Label3D.new()

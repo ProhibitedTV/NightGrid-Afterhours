@@ -53,6 +53,7 @@ var _ground_ambience:AudioStreamPlayer3D
 var _lift_audio:AudioStreamPlayer3D
 const LiftTransition=preload("res://scripts/synaxis_lift_transition.gd")
 const LiftFrontage=preload("res://scripts/synaxis_lift_frontage.gd")
+const LIFT_NEUTRAL_HALF_WIDTH = .12
 const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 const BreakroomArt = preload("res://scripts/synaxis_breakroom.gd")
 const CampusReview = preload("res://scripts/synaxis_campus_review.gd")
@@ -548,18 +549,19 @@ func tick_staff_core(at:Vector3) -> void:
 	if level>=StaffSite.FIRST and absi(level-_active_floor)==1:
 		_select_floor(level)
 
+func _within_lift_landing(local: Vector3) -> bool:
+	# Entire marked call area; the same bounds govern route copy and presses.
+	return local.is_finite() and absf(local.y-(_active_floor*Workfloor.FLOOR_HEIGHT+1.15))<=.8 and local.z>=4.15 and local.z<=5.85 and absf(local.x)<=1.65
+
 func lift_direction(at: Vector3) -> int:
 	if not _prologue_active or _arrival!=null or lift_active() or exit_active():
 		return 0
 	var local:=to_local(at)
-	if absf(local.y-(_active_floor*Workfloor.FLOOR_HEIGHT+1.15))>.8:
+	if not _within_lift_landing(local):
 		return 0
-	# Entire marked call area, not a tiny invisible radius on the floor.
-	if local.z<4.15 or local.z>5.85 or absf(local.x)>1.65:
-		return 0
-	if local.x<-.12 and _active_floor<ExecutiveFloor.FLOOR:
+	if local.x < -LIFT_NEUTRAL_HALF_WIDTH and _active_floor<ExecutiveFloor.FLOOR:
 		return 1
-	if local.x>.12 and _active_floor>Basement.FLOOR:
+	if local.x > LIFT_NEUTRAL_HALF_WIDTH and _active_floor>Basement.FLOOR:
 		return -1
 	return 0
 
@@ -591,7 +593,7 @@ func lift_selector_available(at: Vector3) -> bool:
 	if not _prologue_active or _arrival!=null or lift_active() or exit_active():
 		return false
 	var local := to_local(at)
-	return absf(local.y-(_active_floor*Workfloor.FLOOR_HEIGHT+1.15))<=.8 and local.z>=4.15 and local.z<=5.85 and absf(local.x)<=1.65 and (absf(local.x)<=.12 or lift_direction(at)!=0)
+	return _within_lift_landing(local) and (absf(local.x)<=LIFT_NEUTRAL_HALF_WIDTH or lift_direction(at)!=0)
 
 func lift_options(at: Vector3, stage: int) -> Array[Dictionary]:
 	var rows: Array[Dictionary]=[]
@@ -895,22 +897,22 @@ func _build_ground_wayfinding(wall:Material,accent:Material) -> void:
 	_plaque("ELEVATORS / B1 IT",Vector3(-6.62,2.20,GroundLayout.BREAKROOM_FRONT-.105),PI,Vector2(2.30,.32))
 	# The approach from the arrival corridor and desk 04 uses flush,
 	# contrasting arrows. No collision or hovering billboard.
+	var arrow_mesh:=QuadMesh.new()
+	arrow_mesh.size=Vector2(.70,.70)
+	var arrow_material:=_material("lift_route_art",Color.WHITE)
+	arrow_material.albedo_texture=preload("res://assets/synaxis/elevator_floor_arrow.svg")
+	arrow_material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	arrow_material.roughness=.85
 	for at in [Vector3(2.15,.018,-.15),Vector3(2.15,.018,2.55)]:
-		_floor_arrow(at,0.0)
-	_floor_arrow(Vector3(3.10,.018,4.55),-PI/2)
-	_floor_arrow(Vector3(1.70,.018,4.55),-PI/2)
+		_floor_arrow(at,0.0,arrow_mesh,arrow_material)
+	_floor_arrow(Vector3(3.10,.018,4.55),-PI/2,arrow_mesh,arrow_material)
+	_floor_arrow(Vector3(1.70,.018,4.55),-PI/2,arrow_mesh,arrow_material)
 
-func _floor_arrow(at:Vector3,yaw:float) -> void:
+func _floor_arrow(at:Vector3,yaw:float,mesh:QuadMesh,material:StandardMaterial3D) -> void:
 	var node:=MeshInstance3D.new()
 	node.name="ElevatorFloorDirection"
-	var mesh:=QuadMesh.new()
-	mesh.size=Vector2(.70,.70)
 	node.mesh=mesh
-	var mat:=_material("lift_route_art",Color.WHITE)
-	mat.albedo_texture=preload("res://assets/synaxis/elevator_floor_arrow.svg")
-	mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness=.85
-	node.material_override=mat
+	node.material_override=material
 	node.position=at
 	node.basis=Basis(Vector3.UP,yaw)*Basis(Vector3.RIGHT,-PI/2)
 	node.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -930,8 +932,6 @@ func _build_breakroom() -> void:
 	# The rigid half-turn preserves exact dimensions and all surface contact.
 	_collision("BreakroomTable", _breakroom_local(Vector3(-4.2,.38,8.12)), Vector3(3.4,.76,1.02))
 	_collision("BreakroomCasework", _breakroom_local(Vector3(-7.992,.468,8.0)), Vector3(.749,.936,3.20))
-	for x in [-5.36, -3.04]:
-		_collision("BreakroomDiningChair",_breakroom_local(Vector3(x,.39,7.25)),Vector3(.48,.78,.49))
 	Architecture.nameplate(self,"AppreciationDayDisplay","PEOPLE EXPERIENCE  /  TALENT APPRECIATION DAY",_breakroom_local(Vector3(-4.2,3.025,9.84)),0.0 if campus else PI,Vector2(4.32,.30))
 
 
@@ -1638,8 +1638,13 @@ func _lift_hint(stage:int,local:Vector3) -> String:
 	var pad:=lift_goal_pad(_active_floor,desired)
 	var distance:=Vector2(local.x,local.z).distance_to(pad)
 	var button:="RIGHT / DOWN" if desired<_active_floor else "LEFT / UP"
-	if local.z>=4.15 and local.z<=5.85 and absf(local.x)<=.12:
-		return "\nSelect a floor here, or use the %s call mat toward %s" % [button,floor_title(desired)]
+	if _within_lift_landing(local):
+		if absf(local.x)<=LIFT_NEUTRAL_HALF_WIDTH:
+			return "\nSelect a floor here, or use the %s call mat toward %s" % [button,floor_title(desired)]
+		var matches_direction := (local.x>0.0)==(desired<_active_floor)
+		if matches_direction:
+			return "\nSelect %s from this call mat" % floor_title(desired)
+		return "\nThis mat serves the other direction. Use the center or %s call mat for %s" % [button,floor_title(desired)]
 	return "\nFollow the marked aisle to ELEVATORS · %.0f m · %s toward %s" % [distance,button,floor_title(desired)]
 
 func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.FORWARD) -> void:
