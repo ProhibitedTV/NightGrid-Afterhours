@@ -82,3 +82,13 @@ Two Windows Godot 4.7.2 Forward+ Vulkan runs on RTX 3060 (actual drawable 1920 Ã
 | Quay, restored (distance run) | 28.96 | 17.97 | 4,913 | 5,067 |
 
 The 96 m shadow test lowered draw submissions but produced an outlier run; it is not a stable win. Volumetric fog was already off, so its no-op sample is not evidence about the effect. Neither sacrificing all sun shadows nor clipping the skyline meets the 16.67 ms target. Prioritize identifying the mesh owners in the expensive frustum and selectively batching or simplifying distant detail at the same 720 m view distance. Do not lower lighting quality or change physics based on these diagnostic toggles.
+
+### Mesh ownership and first selective batching pilot
+
+Append `--glassline-profile-owners` to that harness to isolate scene-owned meshes, server-owned batches, flora, perimeter, venues and rail. These are temporary visibility changes, not gameplay settings; timing windows exclude changes and the full scene is restored.
+
+At the unchanged Quay camera the full scene submitted 4,912 visible draws. Hiding only scene-owned streamed parcel geometry reduced this to 3,301 and brought wall p95 from 27.90 to 17.18 ms; the separate city RenderingServer batches stayed visible. Hiding rail reduced it to 4,073, while hiding flora reduced only 21 draws. Treat these overlapping measurements as attribution tests, not additive savings or accepted visual changes.
+
+The independent `--mline-static-batches` pilot batches 205 opaque, non-colliding platform trim boxes into 50 material-grouped draws across five stations. Glass, lamps' settings, static bodies, board labels and lift logic are retained. The native object/material parity fixture `tests/mline_static_trim_smoke.gd` matched the original platform and solid-body inventory; the bundled transport and route smokes still pass.
+
+For the matched native comparison, use `--glassline-quay-pilot --glassline-profile-baseline` with the batching flag off and on. Actual 1920 Ã— 1061 RTX 3060 Forward+ captures retain the Helix geometry with 76.89 dB RGB PSNR between platform views. At Quay, visible draws fell from 4,911/4,914 to 4,785/4,790. Wall p95 was 27.76/28.92 ms without the flag versus 28.29/65.02 ms with it: **no measured frame-time improvement** in this pair. Keep the flag opt-in. The larger opportunity is the scene-owned parcel meshes, especially walk-in shells and their furnishings; split those populations before changing visibility or collision.

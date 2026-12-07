@@ -74,8 +74,45 @@ func _run() -> void:
 		["quay-restored", 1, ""], ["crossing-restored", 0, ""]]
 	if "--glassline-profile-distance" in OS.get_cmdline_user_args():
 		cases = [cases[1], cases[8], cases[9], cases[10]]
+	if "--glassline-profile-baseline" in OS.get_cmdline_user_args():
+		cases = [["crossing-baseline", 0, ""], ["quay-baseline", 1, ""], ["quay-repeat", 1, ""]]
+	var mesh_sets := {}
+	var city_rids: Array[RID] = []
+	var owner_mode := "--glassline-profile-owners" in OS.get_cmdline_user_args()
+	if owner_mode:
+		# Let the existing streaming ring settle before the one-time census.
+		for frame in range(90):
+			await RenderingServer.frame_post_draw
+		for top in game.get_children():
+			var members: Array[Node] = top.find_children("*", "GeometryInstance3D", true, false)
+			if top is GeometryInstance3D:
+				members.append(top)
+			mesh_sets[str(top.name)] = members.filter(func(n: Node): return (n as Node3D).is_visible_in_tree())
+		for owner in city.find_children("*VisualBatches", "Node3D", true, false):
+			var values: Variant = owner.get("_instances")
+			if values is Array:
+				city_rids.append_array(values)
+		cases = [["quay-baseline", 1, ""], ["quay-hide-city-scene", 1, "mesh:CityDetails"],
+			["quay-hide-city-server-batches", 1, "rids"], ["quay-hide-flora", 1, "mesh:CityFlora"],
+			["quay-hide-perimeter", 1, "mesh:MorrowBayPerimeter"], ["quay-hide-venues", 1, "mesh:SocialVenues"],
+			["quay-hide-rail", 1, "mesh:MorrowLine"], ["quay-restored", 1, ""]]
+	var census := {}
+	for owner_name in mesh_sets:
+		var count: int = mesh_sets[owner_name].size()
+		if count > 0:
+			census[owner_name] = count
+	var masked: Array[Node] = []
+	var rids_masked := false
 	var records: Array[Dictionary] = []
 	for mode in cases:
+		for mesh in masked:
+			if is_instance_valid(mesh):
+				(mesh as Node3D).show()
+		masked = []
+		if rids_masked:
+			for rid in city_rids:
+				RenderingServer.instance_set_visible(rid, true)
+			rids_masked = false
 		for key in base:
 			env.set(key, base[key])
 		sun.shadow_enabled = base_sun
@@ -90,6 +127,14 @@ func _run() -> void:
 			sun.directional_shadow_max_distance = 96.0
 		elif selector == "view-distance":
 			camera.far = 200.0
+		elif selector.begins_with("mesh:"):
+			masked.assign(mesh_sets.get(selector.trim_prefix("mesh:"), []))
+			for mesh in masked:
+				(mesh as Node3D).hide()
+		elif selector == "rids":
+			for rid in city_rids:
+				RenderingServer.instance_set_visible(rid, false)
+			rids_masked = true
 		elif not selector.is_empty():
 			env.set(selector, false)
 		var view: Array = VIEWS[mode[1]]
@@ -115,6 +160,19 @@ func _run() -> void:
 			"cpu_p95_ms": _percentile(cpu,.95), "gpu_p95_ms": _percentile(gpu,.95)}
 		records.append(rec)
 		print("GLASSLINE_PROFILE ", JSON.stringify(rec))
+	if "--glassline-profile-baseline" in OS.get_cmdline_user_args():
+		camera.global_position = Vector3(128.2, 14.0, -52.6)
+		camera.look_at(Vector3(108.5, 13.25, -54.9))
+		for frame in range(35):
+			await RenderingServer.frame_post_draw
+		if root.get_texture().get_image().save_png(output.path_join("helix-platform.png")) != OK:
+			_fail("Station screenshot output failed")
+			return
+	var rail_stats: Dictionary = game.get("rail").call("get_station_visual_stats")
+	var trim_on := "--mline-static-batches" in OS.get_cmdline_user_args()
+	if trim_on != (int(rail_stats["platform_trim_batches"]) > 0):
+		_fail("Unexpected M-Line trim mode")
+		return
 	var result := FileAccess.open(output.path_join("profile.json"), FileAccess.WRITE)
 	if result == null:
 		_fail("Profile report could not open")
@@ -122,7 +180,7 @@ func _run() -> void:
 	result.store_string(JSON.stringify({"revision": OS.get_environment("NIGHTGRID_SOURCE_REVISION"),
 		"adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name(),
 		"resolution": str(root.size), "baseline_effects": base, "baseline_sun_shadows": base_sun,
-		"batches": city.call("get_render_batch_stats"), "records": records}, "	"))
+		"rail": rail_stats, "batches": city.call("get_render_batch_stats"), "records": records, "scene_geometry_nodes": census, "city_rendering_server_rids": city_rids.size()}, "	"))
 	result.close()
 	print("GLASSLINE_PROFILE PASS")
 	quit()

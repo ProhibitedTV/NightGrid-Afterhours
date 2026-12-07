@@ -24,6 +24,10 @@ var _initialized := false
 var _lifts: Array[Node3D] = []
 var _arrival_boards: Array[Label3D] = []
 var _board_clock := 0.0
+var _batch_static_platform_trim := "--mline-static-batches" in OS.get_cmdline_user_args()
+var _station_trim: Dictionary = {}
+var _trim_instances := 0
+var _trim_batches := 0
 # Godot 4.3 lacks built-in 3D physics interpolation; only the visual child
 # is smoothed between fixed-tick simulation positions.
 var _previous_train_x := STATIONS[0]
@@ -195,7 +199,8 @@ func get_train_visual_stats() -> Dictionary:
 	return train_visual.call("get_visual_stats") if train_visual != null else {}
 
 func get_station_visual_stats() -> Dictionary:
-	return {"stations": STATIONS.size(), "sleeper_instances": 171, "platform_signs": STATIONS.size() * 2}
+	return {"stations": STATIONS.size(), "sleeper_instances": 171, "platform_signs": STATIONS.size() * 2,
+		"platform_trim_batches": _trim_batches, "platform_trim_instances": _trim_instances}
 
 func _build_track_and_stations() -> void:
 	# The 14 m carriageway stays open under the deck.
@@ -331,35 +336,22 @@ func _build_station(index: int) -> void:
 	lift.station_name = STATION_NAMES[index]
 	platform.add_child(lift)
 	_lifts.append(lift)
+	_flush_station_trim(platform)
 
 func _station_box(parent: Node3D, at: Vector3, dimensions: Vector3, kind: String,
 		tint: Color, solid_name: String = "") -> void:
+	if _batch_static_platform_trim and parent != self and solid_name.is_empty() and kind in ["METAL", "EMISSION", "RUBBER"]:
+		var material_key := kind + "|" + tint.to_html()
+		if not _station_trim.has(material_key):
+			_station_trim[material_key] = {"material": _station_material(kind, tint), "transforms": []}
+		_station_trim[material_key]["transforms"].append(Transform3D(Basis.from_scale(dimensions), at))
+		return
 	var obj := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
 	obj.mesh = mesh
 	obj.position = at
-	if kind == "EMISSION":
-		var glow := StandardMaterial3D.new()
-		glow.albedo_color = tint.darkened(0.7)
-		glow.emission_enabled = true
-		glow.emission = tint
-		glow.emission_energy_multiplier = 1.55
-		obj.material_override = glow
-	elif kind == "RUBBER":
-		var matte := StandardMaterial3D.new()
-		matte.albedo_color = tint
-		matte.roughness = 0.95
-		obj.material_override = matte
-	elif kind == "TRANSPARENT_GLASS":
-		var glass := StandardMaterial3D.new()
-		glass.albedo_color = tint
-		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		glass.roughness = 0.15
-		glass.metallic = 0.04
-		obj.material_override = glass
-	else:
-		obj.material_override = Materials.surface(kind, tint)
+	obj.material_override = _station_material(kind, tint)
 	if solid_name.is_empty():
 		parent.add_child(obj)
 		return
@@ -374,6 +366,56 @@ func _station_box(parent: Node3D, at: Vector3, dimensions: Vector3, kind: String
 	collider.shape = shape
 	body.add_child(collider)
 	parent.add_child(body)
+
+func _flush_station_trim(platform: Node3D) -> void:
+	if _station_trim.is_empty():
+		return
+	# Keep culling per platform. The lift, signs, glass order and all solid
+	# station bodies stay in their original SceneTree paths.
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
+	for key in _station_trim:
+		var spec: Dictionary = _station_trim[key]
+		var transforms: Array = spec["transforms"]
+		var mesh := MultiMesh.new()
+		mesh.transform_format = MultiMesh.TRANSFORM_3D
+		mesh.mesh = unit
+		mesh.instance_count = transforms.size()
+		for index in transforms.size():
+			mesh.set_instance_transform(index, transforms[index])
+		var view := MultiMeshInstance3D.new()
+		view.name = "PlatformTrim_%d" % _trim_batches
+		view.multimesh = mesh
+		view.material_override = spec["material"]
+		platform.add_child(view)
+		_trim_batches += 1
+		_trim_instances += transforms.size()
+	_station_trim.clear()
+
+
+func _station_material(kind: String, tint: Color) -> Material:
+	if kind == "EMISSION":
+		var glow := StandardMaterial3D.new()
+		glow.albedo_color = tint.darkened(0.7)
+		glow.emission_enabled = true
+		glow.emission = tint
+		glow.emission_energy_multiplier = 1.55
+		return glow
+	elif kind == "RUBBER":
+		var matte := StandardMaterial3D.new()
+		matte.albedo_color = tint
+		matte.roughness = 0.95
+		return matte
+	elif kind == "TRANSPARENT_GLASS":
+		var glass := StandardMaterial3D.new()
+		glass.albedo_color = tint
+		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.roughness = 0.15
+		glass.metallic = 0.04
+		return glass
+	else:
+		return Materials.surface(kind, tint)
+
 
 func _station_label(parent: Node3D, message: String, at: Vector3, tint: Color, size: int) -> void:
 	var sign := Label3D.new()
