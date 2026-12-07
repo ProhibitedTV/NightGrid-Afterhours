@@ -42,3 +42,21 @@ See [the first matched corridor drives](playtest/glassline-corridor/README.md) f
 Windows Godot 4.7.2 headless with a fixed 60 Hz clock: 16/16 waypoints, 1,595 physics ticks after the initial settle, 0.283 m from the Afterimage anchor, and final X/Z (134.90,-103.83). Passed with the legacy facade and with the art pilot (traffic off and one pass with the traffic system enabled). This proves route clearance in those runs, not pedestrian priority under arbitrary traffic or rendered performance.
 
 Reproduce in an imported project and disposable profile: `godot --headless --fixed-fps 60 --path . --script res://tools/glassline_station_walk.gd -- --glassline-quay-pilot`. Append `--glassline-traffic-on` for the additional pass. Before adding signs or relocating furniture, review the same route at walking height in day, dusk and wet conditions.
+
+
+## Native storefront and crossing comparison
+
+`tools/capture_glassline_corridor.gd` renders the actual game at matched 58° pedestrian-height viewpoints. Set a new absolute `NIGHTGRID_GLASSLINE_VISUAL_DIR` and the source SHA in `NIGHTGRID_SOURCE_REVISION`; launch Godot with `--rendering-method forward_plus --rendering-driver vulkan --resolution 1920x1080 --script res://tools/capture_glassline_corridor.gd`. Append `-- --glassline-quay-pilot` for the new frontage. Each shot has its own SHA-256, exact camera, drawable size and timing in the output manifest. These are stationary, warmed samples with ambient vehicle traffic disabled and VSync off, not performance along the full walk.
+
+Matched Windows 4.7.2 / RTX 3060 / Forward+ Vulkan at an actual drawable 1886 × 1061 (1920 × 1080 requested), 120 frames per view and condition. Noon and dusk used clear skies; the wet view used the same dusk hour, the actual rain preset and a settled 0.74 surface film. Both captures completed. This is a wet-surface review, not proof of visible precipitation.
+
+| View | Legacy wall p95 (ms) | Pilot wall p95 (ms) | Pilot viewport CPU p95 (ms) | Pilot viewport GPU p95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| crossing-day | 6.89 | 6.67 | 2.74 | 3.41 |
+| quay-day | 25.18 | 24.41 | 15.65 | 7.12 |
+| crossing-dusk | 9.67 | 11.85 | 6.09 | 3.63 |
+| quay-dusk | 28.98 | 28.67 | 18.07 | 8.47 |
+| crossing-wet | 7.92 | 7.46 | 4.29 | 3.72 |
+| quay-wet | 28.63 | 27.58 | 17.80 | 7.78 |
+
+The sidewalk crossing is within the 16.67 ms target here. Close to the shop, **both** versions miss it in all three conditions, with similar timings. This single matched comparison does not attribute the deficit to the new mesh. Profile local render submission and camera-visible batches before dropping lighting quality or changing collision. Visually, the brick and readable entry hold up at dusk and under wet reflections; the spherical planters and exposed upper wall still read as placeholders. Refine those in place only after identifying what actually costs time in the close view.

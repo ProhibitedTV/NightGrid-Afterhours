@@ -2,8 +2,8 @@ extends SceneTree
 ## Exercise the real player controller from Helix to the existing interaction
 ## areas. Do not teleport between waypoints, jump, or modify the city.
 const HQ = preload("res://scripts/synaxis_office.gd")
-const TOLERANCE := 0.60
-const AFTERIMAGE_TOLERANCE := 0.08
+const TOLERANCE = 0.60
+const AFTERIMAGE_TOLERANCE = 0.08
 var player: CharacterBody3D
 var world: Node3D
 

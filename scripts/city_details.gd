@@ -108,11 +108,11 @@ var _loaded: Dictionary = {}
 var _brickwater_night := 0.0
 var _staging: Dictionary = {}
 # Quay Coffee replaces the visuals on one walk-in lot, not gameplay geometry.
-const QUAY_COFFEE_BLOCK := Vector2i(2, -2)
-const QUAY_COFFEE_LOT := 0
-const QUAY_COFFEE_ART := preload("res://assets/models/glassline/quay_coffee.glb")
-const QUAY_DOOR_ART := preload("res://assets/models/glassline/quay_pivot_door.glb")
-const QUAY_WALL_ART := preload("res://assets/models/glassline/quay_street_wall.glb")
+const QUAY_COFFEE_BLOCK = Vector2i(2, -2)
+const QUAY_COFFEE_LOT = 0
+const QUAY_COFFEE_ART = preload("res://assets/models/glassline/quay_coffee.glb")
+const QUAY_DOOR_ART = preload("res://assets/models/glassline/quay_pivot_door.glb")
+const QUAY_WALL_ART = preload("res://assets/models/glassline/quay_street_wall.glb")
 var _quay_coffee_pilot := "--glassline-quay-pilot" in OS.get_cmdline_user_args()
 
 var _active_chunk: Node3D

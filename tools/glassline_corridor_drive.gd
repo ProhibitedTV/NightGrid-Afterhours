@@ -1,7 +1,7 @@
 extends SceneTree
 ## Matched local in-game drive. Wall-clock render intervals, not GPU-only timings.
-const START := Vector3(78.0, .65, -110.75)
-const END_X := 159.0
+const START = Vector3(78.0, .65, -110.75)
+const END_X = 159.0
 var collecting := false
 var previous_usec := 0
 var car: CharacterBody3D
