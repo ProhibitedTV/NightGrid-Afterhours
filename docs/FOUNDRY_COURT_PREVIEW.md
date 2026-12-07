@@ -1,0 +1,18 @@
+# Foundry Court preview: the first V3 parcel
+
+This in-game pilot joins the existing lane between two Afterhours storefronts to a small court on block (0,2). It adds inset paving, drainage channels, readable signage, lighting and solid seating and planters. Both existing shop entrances, street centerlines, curb access, bus stop 4 and the Southworks Circuit remain. The nearby dumpster remains too; pass it on its east side.
+
+This pilot is **off by default** and does not alter the v2 road geometry or campaign. Use a disposable QA profile. From the project root, launch straight into the lane with native rendering:
+
+```sh
+godot --path . --script tools/check_lantern_court.gd -- --lantern-court-pilot --court-play
+```
+
+For a non-interactive collision check:
+
+```sh
+godot --headless --fixed-fps 60 --path . --script tools/check_lantern_court.gd
+godot --headless --fixed-fps 60 --path . --script tools/check_lantern_court.gd -- --lantern-court-pilot
+```
+
+The wrapper uses the real game scene and player capsule to test eight route segments, ground rays, the neighboring shop nodes and bus stop position. Pilot-only checks confirm bench collision and no new colliders in the race-start area. Tests are for this route, not the entire district. The optional capture path requires native rendering and writes three unmodified game viewport frames when `NIGHTGRID_COURT_CAPTURE_DIR` is set to an existing absolute directory. No performance target has been certified for this new parcel.

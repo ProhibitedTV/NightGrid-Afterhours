@@ -20,6 +20,7 @@ const MarketCounter = preload("res://scripts/market_counter.gd")
 const WalkInLot = preload("res://scripts/walk_in_lot.gd")
 const ClothingStore = preload("res://scripts/clothing_store.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
+const LanternCourtPilot = preload("res://scripts/lantern_court_pilot.gd")
 const StarterGarage = preload("res://scripts/starter_garage.gd")
 const SynaxisHQ = preload("res://scripts/synaxis_office.gd")
 const SynaxisForecourt = preload("res://scripts/synaxis_forecourt.gd")
@@ -487,6 +488,11 @@ func _run_build_stage(block: Vector2i) -> bool:
 			if landmark.is_empty():
 				var collision_started := StreamProfile.begin()
 				_build_block_shells(block.x, block.y)
+				if block == LanternCourtPilot.BLOCK and "--lantern-court-pilot" in OS.get_cmdline_user_args():
+					var court := LanternCourtPilot.new()
+					court.name = "LanternCourtPilot"
+					court.position = LanternCourtPilot.ORIGIN
+					_active_chunk.add_child(court)
 				if block == BrickwaterAlley.PILOT_BLOCK:
 					_build_brickwater_alley(block.x, block.y)
 				elif not _campus_review_block(block):
