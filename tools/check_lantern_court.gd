@@ -44,6 +44,17 @@ func _run() -> void:
 	if (court != null) != enabled or not chunk.has_node("WalkInLot_0") or not chunk.has_node("WalkInLot_1"):
 		await _fail("Pilot toggle or legacy shell regression")
 		return
+	var prop := chunk.get_node_or_null("StreetPropCollision/AlleyDumpster") as StaticBody3D
+	if prop == null or prop.find_children("*", "CollisionShape3D", false, false).size() != 2:
+		await _fail("Dumpster lost its two original contact shapes")
+		return
+	var shaped := prop.find_children("*", "CollisionShape3D", false, false)
+	if (shaped[0].shape as BoxShape3D).size != Vector3(2.35,1.30,1.80) or (shaped[1].shape as BoxShape3D).size != Vector3(2.48,.14,1.90):
+		await _fail("Dumpster collision footprint changed")
+		return
+	if (not prop.find_children("FoundryDetailBatch*", "MultiMeshInstance3D", false, false).is_empty()) != enabled:
+		await _fail("Dumpster finish leaked outside pilot or is missing")
+		return
 	var bus: Array = world.get("traffic").call("get_map_stops")
 	if bus.size() <= 4 or bus[4] != Vector2(41.0, 112.75):
 		await _fail("Nearby bus support changed")
@@ -71,7 +82,7 @@ func _run() -> void:
 			var mat := view.material_override as StandardMaterial3D
 			if mat != null and mat.normal_texture != null and mat.roughness_texture != null:
 				photographed += 1
-		if batches.size() < 6 or batches.size() > 10 or instances < 190 or photographed < 2:
+		if batches.size() < 6 or batches.size() > 15 or instances < 420 or photographed < 2:
 			await _fail("Missing material/geometry batches, or excessive batch count")
 			return
 		print("FOUNDRY DETAILS: %s meshes in %s static batches" % [instances, batches.size()])
@@ -118,6 +129,7 @@ func _run() -> void:
 		for record in [
 			["service-lane", Vector3(28.3,2.25,125.3), Vector3(29.35,2.69,144.1)],
 			["court", Vector3(23.5,2.26,165.22), Vector3(24.9,1.67,153.9)],
+			["service-prop", Vector3(30.9,1.68,158.05), Vector3(28.1,.96,155.0)],
 			["bench-detail", Vector3(23.15,1.75,161.35), Vector3(19.95,.94,164.2)],
 			["approach", Vector3(34.5,7.2,120.5), Vector3(28.8,3.5,137.5)]]:
 			camera.global_position = record[1]
