@@ -5,6 +5,7 @@ const Floor=preload("res://scripts/synaxis_workfloor.gd")
 const Executive=preload("res://scripts/synaxis_executive_floor.gd")
 const Finish=preload("res://scripts/synaxis_office_finish.gd")
 const Basement=preload("res://scripts/synaxis_basement.gd")
+const Annex=preload("res://scripts/synaxis_campus_furnishings.gd")
 func _initialize()->void:
 	call_deferred("_run")
 func _fail(reason:String)->void:
@@ -173,6 +174,54 @@ func _run()->void:
 				_fail("Floor transition removed physical chair ownership")
 				return
 	print("SYNAXIS_CHAIR_TRANSITIONS PASS: five ground chairs, four central cross-aisles, eight floor selections")
+	# Standalone real annex furnishings require no private scratch campus GLB.
+	# Offset the fixture beyond the HQ so foreign collision cannot satisfy it.
+	var annex:=Annex.new()
+	annex.position=Vector3(1000,0,1000)
+	root.add_child(annex)
+	await physics_frame
+	await physics_frame
+	var annex_visual:=annex.get_node_or_null("AuthoredTaskChairs") as MultiMeshInstance3D
+	if annex_visual==null or annex_visual.multimesh.mesh!=Chair.mesh_resource() or annex_visual.multimesh.instance_count!=12 or annex.has_node("TaskChairCollision"):
+		_fail("Annex must retain twelve rendered chairs without a duplicate batch collider")
+		return
+	var owners:Array[StaticBody3D]=[]
+	for child in annex.get_children():
+		if child is StaticBody3D and str(child.name).begins_with("MeetingChairCollision"):
+			owners.append(child)
+	if owners.size()!=12:
+		_fail("Expected twelve original annex physics owners")
+		return
+	var used:Dictionary={}
+	var annex_space:=annex.get_world_3d().direct_space_state
+	for at:Vector3 in Annex.TABLE_CENTERS:
+		for x:float in [-1.10,0.0,1.10]:
+			for side:float in [-1.0,1.0]:
+				var pose:=Chair.pose(at+Vector3(x,0,side*1.16),-side,1.0)
+				var expected:AABB=pose*bounds
+				var owner:StaticBody3D
+				for candidate in owners:
+					if candidate.position.is_equal_approx(expected.get_center()):
+						owner=candidate
+						break
+				if owner==null or used.has(owner) or owner.collision_layer!=1 or owner.get_child_count()!=1:
+					_fail("Annex chair lacks a unique fitted physics owner")
+					return
+				var collider:=owner.get_child(0) as CollisionShape3D
+				if collider==null or collider.disabled or not collider.shape is BoxShape3D or not (collider.shape as BoxShape3D).size.is_equal_approx(expected.size):
+					_fail("Annex chair physical bounds differ from imported mesh")
+					return
+				used[owner]=true
+				ground_query.transform=Transform3D(Basis.IDENTITY,annex.to_global(pose.origin+Vector3.UP*.98))
+				var contacts:=0
+				for hit in annex_space.intersect_shape(ground_query,64):
+					if hit["collider"]==owner:
+						contacts+=1
+				if contacts!=1:
+					_fail("Player capsule misses annex chair or detects duplicate shape")
+					return
+	print("ANNEX_CHAIR_OWNERSHIP PASS: twelve unique imported chair owners and capsule contacts")
+	annex.free()
 	actor.free()
 	office.finish_prologue()
 	office.queue_free()
