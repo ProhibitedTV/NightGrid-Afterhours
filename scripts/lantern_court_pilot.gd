@@ -1,5 +1,6 @@
 extends Node3D
 ## Bounded v3 parcel preview. Existing buildings, shops and street remain unchanged.
+const Detail = preload("res://scripts/foundry_court_details.gd")
 const Botanical = preload("res://scripts/botanical_bank.gd")
 const BLOCK = Vector2i(0, 2)
 const ORIGIN = Vector3(29, 0, 145)
@@ -22,24 +23,25 @@ func _ready() -> void:
 	lamp.albedo_color = Color("ffe0a3")
 	lamp.emission_enabled = true
 	lamp.emission = Color("ffb967")
-	lamp.emission_energy_multiplier = 1.7
+	lamp.emission_energy_multiplier = .65
 
 	# Preserve existing curb, ramp, destination, public sidewalk and bus stop.
-	_box("LanePavers", Vector3(28.9,.151,141.2), Vector3(4.0,.018,27.6), pavers)
-	_box("CourtyardPavers", Vector3(29,.151,160.25), Vector3(24,.018,10.5), pavers)
+	_box("LanePavers", Vector3(28.9,.164,141.2), Vector3(4.0,.028,27.6), pavers)
+	_box("CourtyardPavers", Vector3(29,.164,160.25), Vector3(24,.028,10.5), pavers)
 	for x in [27.05,30.75]:
-		_box("BrassLaneInlay", Vector3(x,.164,141.1), Vector3(.045,.009,27.2), brass)
+		_box("BrassLaneInlay", Vector3(x,.185,141.1), Vector3(.045,.009,27.2), brass)
 	for i in range(6):
-		_box("LinearDrain", Vector3(28.94,.164,131.3 + i * 3.42),Vector3(.18,.009,1.16),steel)
+		_box("LinearDrain", Vector3(28.94,.185,131.3 + i * 3.42),Vector3(.18,.009,1.16),steel)
 	for x in [25.0,29.0,33.0]:
-		_box("CourtJoint",Vector3(x,.164,160.25),Vector3(.025,.008,10.35),steel)
+		_box("CourtJoint",Vector3(x,.181,160.25),Vector3(.025,.008,10.35),steel)
 	for z in [157.65,162.85]:
-		_box("CourtJoint",Vector3(29,.163,z),Vector3(23.8,.009,.025),steel)
+		_box("CourtJoint",Vector3(29,.181,z),Vector3(23.8,.009,.025),steel)
 
 	for z in [132.45,139.25,146.1]:
-		_box("WallLampBase", Vector3(31.19,3.11,z), Vector3(.13,.34,.68), steel)
-		_box("WallLampLens", Vector3(31.104,3.05,z), Vector3(.04,.105,.55), lamp)
-		_light(Vector3(30.93,3.00,z), .48, 4.2)
+		_box("WallLampBase", Vector3(31.19,3.11,z), Vector3(.13,.25,.62), steel)
+		_box("SconceHood", Vector3(31.089,3.136,z), Vector3(.119,.055,.65), steel)
+		_box("WallLampLens", Vector3(31.085,3.05,z), Vector3(.043,.075,.44), lamp)
+		_light(Vector3(30.93,2.93,z), .66, 4.2)
 
 	# A pair of overhead wayfinding frames, no posts in pedestrian clearance.
 	for z in [130.65,151.7]:
@@ -74,6 +76,8 @@ func _ready() -> void:
 		_box("CourtBollard",Vector3(x,.51,164.2),Vector3(.16,.72,.16),steel,true)
 		_box("CourtBollardLens",Vector3(x,.87,164.2),Vector3(.166,.07,.166),lamp)
 		_light(Vector3(x,.85,164.03), .39, 3.6)
+
+	Detail.dress(self, steel, brass, dark)
 
 func _box(label: String, at: Vector3, size: Vector3, mat: Material, solid: bool = false) -> void:
 	var node := MeshInstance3D.new()

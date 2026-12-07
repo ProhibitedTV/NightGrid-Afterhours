@@ -63,6 +63,18 @@ func _run() -> void:
 				await _fail("No walkable support at %s" % p)
 				return
 	if enabled:
+		var batches := court.find_children("FoundryDetailBatch*", "MultiMeshInstance3D", false, false)
+		var instances := 0
+		var photographed := 0
+		for view: MultiMeshInstance3D in batches:
+			instances += view.multimesh.instance_count
+			var mat := view.material_override as StandardMaterial3D
+			if mat != null and mat.normal_texture != null and mat.roughness_texture != null:
+				photographed += 1
+		if batches.size() < 6 or batches.size() > 10 or instances < 190 or photographed < 2:
+			await _fail("Missing material/geometry batches, or excessive batch count")
+			return
+		print("FOUNDRY DETAILS: %s meshes in %s static batches" % [instances, batches.size()])
 		for fixture in court.find_children("*", "CollisionShape3D", true, false):
 			var collision := fixture as CollisionShape3D
 			var box := collision.shape as BoxShape3D
@@ -96,15 +108,17 @@ func _run() -> void:
 			return
 		var clock: Node = world.get("day_night")
 		clock.set("paused", true)
-		clock.call("set_weather", "clear")
-		clock.call("set_hour", 17.3)
+		var wet := "--court-wet" in OS.get_cmdline_user_args()
+		clock.call("set_weather", "rain" if wet else "clear")
+		clock.call("set_hour", 19.55 if wet else 17.3)
 		var camera: Camera3D = world.get("camera")
 		camera.make_current()
 		camera.fov = 64.0
 		player.hide()
 		for record in [
 			["service-lane", Vector3(28.3,2.25,125.3), Vector3(29.35,2.69,144.1)],
-			["court", Vector3(32.0,2.6,158.4), Vector3(20.1,1.08,163.8)],
+			["court", Vector3(23.5,2.26,165.22), Vector3(24.9,1.67,153.9)],
+			["bench-detail", Vector3(23.15,1.75,161.35), Vector3(19.95,.94,164.2)],
 			["approach", Vector3(34.5,7.2,120.5), Vector3(28.8,3.5,137.5)]]:
 			camera.global_position = record[1]
 			camera.look_at(record[2])
