@@ -60,3 +60,25 @@ Matched Windows 4.7.2 / RTX 3060 / Forward+ Vulkan at an actual drawable 1886 ×
 | quay-wet | 28.63 | 27.58 | 17.80 | 7.78 |
 
 The sidewalk crossing is within the 16.67 ms target here. Close to the shop, **both** versions miss it in all three conditions, with similar timings. This single matched comparison does not attribute the deficit to the new mesh. Profile local render submission and camera-visible batches before dropping lighting quality or changing collision. Visually, the brick and readable entry hold up at dusk and under wet reflections; the spherical planters and exposed upper wall still read as placeholders. Refine those in place only after identifying what actually costs time in the close view.
+
+## Storefront render-submission diagnosis
+
+`tools/profile_glassline_corridor.gd` repeats the same fixed dusk cameras with single diagnostic settings changed at a time and returns to baseline. It uses a new absolute `NIGHTGRID_GLASSLINE_PROFILE_DIR` and the same display options as the screenshot tool; append `-- --glassline-quay-pilot` for the pilot or append `--glassline-profile-distance` after that flag for the short distance-only comparison. It writes wall time, viewport CPU/GPU time, and visible and shadow draw counts. The harness changes only the disposable scene, not actual game defaults.
+
+Two Windows Godot 4.7.2 Forward+ Vulkan runs on RTX 3060 (actual drawable 1920 × 1061), 120 frames per setting after a 55-frame settle; no movement or ambient traffic.
+
+| Diagnostic | Wall p95 (ms) | Viewport CPU p95 (ms) | Visible draws | Shadow draws |
+| --- | ---: | ---: | ---: | ---: |
+| Crossing, full | 9.31 | 4.39 | 723 | 1,832 |
+| Quay, full | 27.65 | 17.92 | 4,911 | 5,195 |
+| Quay, sun shadows off | 22.13 | 12.75 | 4,913 | 0 |
+| Quay, SSR off | 28.91 | 17.87 | 4,915 | 5,069 |
+| Quay, AO off | 29.96 | 18.00 | 4,909 | 5,066 |
+| Quay, regular fog off | 28.52 | 17.83 | 4,911 | 5,056 |
+| Quay, glow off | 28.10 | 17.84 | 4,910 | 5,067 |
+| Quay, full (distance run) | 28.16 | 17.69 | 4,909 | 5,193 |
+| Quay, shadows reach 96 m | 62.71 | 15.68 | 4,913 | 2,786 |
+| Quay, camera clips at 200 m | 22.91 | 14.28 | 3,296 | 5,069 |
+| Quay, restored (distance run) | 28.96 | 17.97 | 4,913 | 5,067 |
+
+The 96 m shadow test lowered draw submissions but produced an outlier run; it is not a stable win. Volumetric fog was already off, so its no-op sample is not evidence about the effect. Neither sacrificing all sun shadows nor clipping the skyline meets the 16.67 ms target. Prioritize identifying the mesh owners in the expensive frustum and selectively batching or simplifying distant detail at the same 720 m view distance. Do not lower lighting quality or change physics based on these diagnostic toggles.
