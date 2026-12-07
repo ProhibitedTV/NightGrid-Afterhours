@@ -1,0 +1,101 @@
+extends SceneTree
+## Exercises the real streamed city, unchanged storefront controller and actual collision.
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _expect(value: bool, note: String) -> void:
+	if not value:
+		failures.append(note)
+		push_error(note)
+
+func _run() -> void:
+	create_timer(45.0).timeout.connect(func():
+		push_error("Quay smoke timeout")
+		quit(2))
+	var scene := load("res://scenes/main.tscn") as PackedScene
+	if scene == null:
+		quit(1)
+		return
+	var world := scene.instantiate() as Node3D
+	root.add_child(world)
+	await process_frame
+	if not world.has_node("GameMenus"):
+		push_error("Game world did not initialize")
+		quit(1)
+		return
+	world.get_node("GameMenus").call("hide_for_game")
+	world.get_node("HUD").hide()
+	world.get_node("SurfaceTraffic").process_mode = Node.PROCESS_MODE_DISABLED
+	var city: Node3D = world.get("city_details")
+	var player: CharacterBody3D = world.get("player")
+	var front := Vector3(76.5, 0.15, -101.88)
+	var approach := front + Vector3(0, .65, -2.2)
+	player.global_position = approach
+	city.call("set_focus", approach)
+	for frame in range(18):
+		await physics_frame
+	var model := city.find_child("GlasslineQuayCoffee", true, false) as Node3D
+	var enabled := "--glassline-quay-pilot" in OS.get_cmdline_user_args()
+	_expect((model != null) == enabled, "Exactly one pilot must mount when enabled")
+	var lot: Node3D = null
+	for node in city.find_children("WalkInLot_0", "StaticBody3D", true, false):
+		if node.global_position.distance_to(front) < .025:
+			lot = node
+			break
+	_expect(lot != null, "Real city building must retain its existing entrance")
+	if lot == null:
+		quit(1)
+		return
+	_expect(city.find_children("GlasslineQuayCoffee", "Node3D", true, false).size() == int(enabled), "Pilot must not appear on any other lot")
+	var door := lot.get_node("EntryDoor") as AnimatableBody3D
+	var space := world.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(front + Vector3(0, 1.2, -1.8), front + Vector3(0, 1.2, 1.8), 1, [player.get_rid()])
+	_expect(space.intersect_ray(ray).get("collider") == door, "Original closed door must remain solid")
+	_expect(door.call("request_toggle"), "Door interaction must work")
+	for frame in range(43):
+		await physics_frame
+	_expect(float(door.call("openness")) > .97, "Door must swing open")
+	_expect(space.intersect_ray(ray).is_empty(), "Door approach and threshold must stay physically clear")
+	door.call("restore_open", false)
+	if model != null:
+		_expect(model.global_position.distance_to(front) < .025, "Studio mount must agree with actual wall plane")
+		var bounds := AABB()
+		var count := 0
+		for node in model.find_children("*", "MeshInstance3D", true, false):
+			var box: AABB = node.transform * node.get_aabb()
+			bounds = box if count == 0 else bounds.merge(box)
+			count += 1
+		_expect(count >= 6 and count <= 14, "Pilot must use bounded batched art")
+		_expect(bounds.position.z >= -.85 and bounds.end.z < .02, "No whole-block geometry or lobby intrusion")
+		_expect(bounds.position.x > -1.9 and bounds.end.x < 4.10, "Artwork must not overlap adjacent storefronts")
+		for node in model.find_children("*", "MeshInstance3D", true, false):
+			var part: AABB = node.transform * node.get_aabb()
+			if node.name.contains("canvas") or node.name.contains("signage"):
+				_expect(part.position.y > 3.04, "Awning and lettering must clear the existing opening")
+		print("QUAY_MOUNT ", model.global_position, " BOUNDS ", bounds, " MATERIAL_BATCHES ", count)
+	var output := OS.get_environment("NIGHTGRID_QUAY_SHOT")
+	if not output.is_empty():
+		await _capture(world, front, output)
+	print("QUAY_GAME_SMOKE ", "PASS" if failures.is_empty() else "FAIL")
+	quit(0 if failures.is_empty() else 1)
+
+func _capture(world: Node3D, front: Vector3, output: String) -> void:
+	if DisplayServer.get_name() == "headless" or not output.is_absolute_path():
+		_expect(false, "Native capture requires graphical Godot and absolute destination")
+		return
+	world.set_process(false)
+	var clock: Node = world.get("day_night")
+	clock.set("paused", true)
+	clock.call("set_hour", 15.0)
+	var cam: Camera3D = world.get("camera")
+	cam.fov = 64.0
+	cam.global_position = front + Vector3(5.9, 1.6, -7.3)
+	cam.look_at(front + Vector3(.8, 1.9, 0))
+	for frame in range(22):
+		await RenderingServer.frame_post_draw
+	var frame := root.get_texture().get_image()
+	_expect(not frame.is_empty() and frame.save_png(output) == OK, "Native city frame must save")
+	print("QUAY_RENDER ", RenderingServer.get_current_rendering_method(), " ",
+		RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_video_adapter_name())
