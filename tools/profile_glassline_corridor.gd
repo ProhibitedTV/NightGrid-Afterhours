@@ -76,6 +76,23 @@ func _run() -> void:
 		cases = [cases[1], cases[8], cases[9], cases[10]]
 	if "--glassline-profile-baseline" in OS.get_cmdline_user_args():
 		cases = [["crossing-baseline", 0, ""], ["quay-baseline", 1, ""], ["quay-repeat", 1, ""]]
+	var shell_review := "--glassline-profile-hq-shell" in OS.get_cmdline_user_args()
+	if shell_review:
+		cases = [["quay-baseline", 1, ""], ["quay-repeat", 1, ""]]
+	for frame in range(60):
+		if not shell_review:
+			break
+		await RenderingServer.frame_post_draw
+	if "--glassline-hq-shell-batches" in OS.get_cmdline_user_args():
+		var hqs := city.find_children("SynaxisHeadquarters", "Node3D", true, false)
+		if hqs.size() != 1 or not hqs[0].has_meta("opaque_shell_batch_counts"):
+			_fail("Opaque Synaxis shell experiment not active")
+			return
+		var batch_counts: Vector2i = hqs[0].get_meta("opaque_shell_batch_counts")
+		if batch_counts.x <= batch_counts.y or batch_counts.y == 0:
+			_fail("Opaque Synaxis shell did not reduce instance count")
+			return
+		print("SYNAXIS OPAQUE SHELL: ", batch_counts.x, " boxes / ", batch_counts.y, " batches")
 	var mesh_sets := {}
 	var city_rids: Array[RID] = []
 	var parcel_mode := "--glassline-profile-parcels" in OS.get_cmdline_user_args()
@@ -236,6 +253,14 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 		if root.get_texture().get_image().save_png(output.path_join("helix-platform.png")) != OK:
 			_fail("Station screenshot output failed")
+			return
+	if shell_review:
+		camera.global_position = Vector3(99.5,3.5,-56.9)
+		camera.look_at(Vector3(76.5,14.5,-34.0))
+		for frame in range(35):
+			await RenderingServer.frame_post_draw
+		if root.get_texture().get_image().save_png(output.path_join("synaxis-frontage.png")) != OK:
+			_fail("Synaxis screenshot output failed")
 			return
 	var rail_stats: Dictionary = game.get("rail").call("get_station_visual_stats")
 	var trim_on := "--mline-static-batches" in OS.get_cmdline_user_args()

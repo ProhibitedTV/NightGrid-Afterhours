@@ -19,3 +19,9 @@ godot --headless --path . --script res://tests/glassline_quay_game_smoke.gd -- -
 ```
 
 The test looks up the actual streamed lot, checks the original door blocks the threshold when closed, commands its existing hinge, verifies the threshold clears, and checks storefront art bounds. For a native matched image, set `NIGHTGRID_QUAY_SHOT` to an absolute writable PNG path and run the test without `--headless`, using Forward+ / Vulkan and 1920 x 1080. Use two output names. Use a disposable profile for these test launches. This pilot is not evidence of 60 FPS; native walking/driving and frame pacing remain release gates.
+
+### Synaxis opaque-shell trial
+
+For a paired native check, use the Glassline profiler with --glassline-profile-hq-shell; add --glassline-hq-shell-batches only to the candidate. The candidate batches existing opaque upper slabs, solid walls and selected parapet/coping boxes by material and two-floor band. It excludes ground-floor receivers, transparent/emissive materials and the staff-core preview. The switch defaults off.
+
+On Anubis (RTX 3060, Forward+ Vulkan, 1920 x 1061 drawable, dusk, traffic off), 28 box visuals became eight batches. Two 120-frame fixed Quay samples gave baseline p95 frame intervals of 28.03 and 28.16 ms versus 29.42 and 74.92 ms for the candidate. Visible draw counts changed from 4,912/4,914 to 4,890/4,895, with no reliable timing gain. The full station-to-cafe player walk passed with the candidate. Do not enable this switch by default or infer traversal FPS from the settled samples.
