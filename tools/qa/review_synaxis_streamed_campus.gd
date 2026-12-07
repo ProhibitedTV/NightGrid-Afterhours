@@ -70,6 +70,47 @@ func _verify() -> void:
 	if not first_table.mesh is ArrayMesh or first_table.mesh!=second_table.mesh or chairs.multimesh.mesh!=chair_source.mesh_resource() or chairs.multimesh.instance_count!=12:
 		_fail("Conference/training furniture must reuse shared authored meshes")
 		return
+	# Every annex chair already has a fitted physics owner, not a duplicate batch body.
+	if furnishings.has_node("TaskChairCollision"):
+		_fail("Annex task chairs have duplicate physics ownership")
+		return
+	var owners:Array[StaticBody3D]=[]
+	for node in furnishings.get_children():
+		if node is StaticBody3D and str(node.name).begins_with("MeetingChairCollision"):
+			owners.append(node)
+	if owners.size()!=12:
+		_fail("Expected twelve independently owned annex chair bodies")
+		return
+	var annex_source=preload("res://scripts/synaxis_campus_furnishings.gd")
+	var used:Dictionary={}
+	for at:Vector3 in annex_source.TABLE_CENTERS:
+		for x:float in [-1.10,0.0,1.10]:
+			for side:float in [-1.0,1.0]:
+				var pose:Transform3D=chair_source.pose(at+Vector3(x,0,side*1.16),-side,1.0)
+				var bounds:AABB=pose*chair_source.mesh_resource().get_aabb()
+				var matching:StaticBody3D
+				for owner in owners:
+					if owner.position.is_equal_approx(bounds.get_center()):
+						matching=owner
+						break
+				if matching==null or used.has(matching) or matching.collision_layer!=1 or matching.get_child_count()!=1:
+					_fail("Missing unique annex chair owner")
+					return
+				var shape:=matching.get_child(0) as CollisionShape3D
+				if shape==null or shape.disabled or not shape.shape is BoxShape3D or not (shape.shape as BoxShape3D).size.is_equal_approx(bounds.size):
+					_fail("Annex chair collider differs from authored mesh bounds")
+					return
+				used[matching]=true
+				query.transform=Transform3D(Basis.IDENTITY,furnishings.to_global(pose.origin+Vector3.UP*.98))
+				query.motion=Vector3.ZERO
+				var hits:=0
+				for hit in space.intersect_shape(query,64):
+					if hit["collider"]==matching:
+						hits+=1
+				if hits!=1:
+					_fail("Actual player capsule misses annex chair or reports duplicate owner")
+					return
+	print("ANNEX_CHAIR_OWNERSHIP PASS: twelve fitted unique chair bodies and player capsule contacts")
 	for table_view: MeshInstance3D in [first_table,second_table]:
 		var bounds: AABB = table_view.transform*table_view.mesh.get_aabb()
 		var body := furnishings.get_node(str(table_view.name)+"Collision") as StaticBody3D
