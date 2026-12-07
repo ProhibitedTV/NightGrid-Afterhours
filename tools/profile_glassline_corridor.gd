@@ -138,6 +138,33 @@ func _run() -> void:
 				cases = [["quay-baseline", 1, ""], ["quay-hide-hq", 1, "mesh:HQ"],
 					["quay-hide-afterimage-block", 1, "mesh:Afterimage"],
 					["quay-hide-other-parcel-branches", 1, "mesh:OtherAuthored"], ["quay-restored", 1, ""]]
+				if "--glassline-profile-hq-components" in OS.get_cmdline_user_args():
+					var campus := {"HQForecourt": [], "HQEnclosedCandidates": [], "HQOther": []}
+					for mesh: GeometryInstance3D in authored_groups["HQ"]:
+						var point: Node = mesh
+						while point != null and str(point.name) not in ["SynaxisHeadquarters", "SynaxisForecourt"]:
+							point = point.get_parent()
+						if point == null:
+							_fail("HQ geometry lost its owner")
+							return
+						if point.name == "SynaxisForecourt":
+							campus["HQForecourt"].append(mesh)
+						else:
+							# Diagnostic only: keep any mesh that could touch the
+							# shell, rooftop, exposed parking or entry out of this group.
+							var relative: Transform3D = (point as Node3D).global_transform.affine_inverse() * mesh.global_transform
+							var bounds: AABB = relative * mesh.get_aabb()
+							var enclosed := AABB(Vector3(-8.20, 0.20, -7.30), Vector3(16.40, 51.50, 16.90))
+							var key := "HQEnclosedCandidates" if enclosed.encloses(bounds) else "HQOther"
+							campus[key].append(mesh)
+					for component in campus:
+						if campus[component].is_empty():
+							_fail("HQ component has no members: " + component)
+							return
+					mesh_sets.merge(campus)
+					cases = [["quay-baseline", 1, ""], ["quay-hide-hq-forecourt", 1, "mesh:HQForecourt"],
+						["quay-hide-hq-enclosed", 1, "mesh:HQEnclosedCandidates"],
+						["quay-hide-hq-other", 1, "mesh:HQOther"], ["quay-restored", 1, ""]]
 	var census := {}
 	for owner_name in mesh_sets:
 		var count: int = mesh_sets[owner_name].size()

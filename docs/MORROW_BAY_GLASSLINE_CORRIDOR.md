@@ -100,3 +100,17 @@ The same owner harness accepts `--glassline-profile-parcels` to split the buildi
 At the same dusk view, hiding generic walk-in shells removed 116 visible draws (4,912 to 4,796); hiding their furnishing batches removed three. In the authored-owner pass, hiding Synaxis HQ and its forecourt together removed 1,255 visible and 1,735 shadow draws (4,912 to 3,657 and 5,198 to 3,463). The Afterimage parcel and all other tested branches removed far fewer. Viewport CPU p95 changed from 17.88 to 13.15 ms in the Synaxis diagnostic, but wall p95 spiked, so report attribution rather than a stable FPS gain. The existing opaque parcel occlusion switch drew 4,699–4,767 at Quay yet did not consistently reduce wall p95; keep it disabled by default.
 
 Next: separate remote Synaxis exterior details from its story-critical parts, and preserve the close entrance, windows, story collision and floor streaming. Prefer material-compatible facade batching or remote-only simplification to hide/disable toggles.
+
+## Synaxis component visibility diagnostic
+
+On Anubis (RTX 3060 / Vulkan Forward+, 1920 x 1061 drawable, 120 samples per case at the fixed Quay camera), split visual geometry into the named forecourt, meshes wholly inside conservative HQ-local bounds, and the remaining HQ geometry. The latter group includes the tower shell and exposed details, but is not an exterior-only classification. All changes are temporary visibility masks in the QA profiler.
+
+| Case | Visible draws | Shadow draws | Wall p95 (ms) |
+| --- | ---: | ---: | ---: |
+| Baseline | 4,900 | 5,186 | 29.86 |
+| Forecourt hidden | 4,898 | 5,128 | 52.98 |
+| Enclosed candidates hidden | 4,735 | 4,977 | 27.96 |
+| Remaining HQ hidden | 3,823 | 3,407 | 23.34 |
+| Restored | 4,899 | 5,051 | 27.68 |
+
+This identifies the remaining HQ geometry as the first batching target: 1,077 fewer visible calls than initial baseline and 1,644 fewer shadow calls than restored baseline. Small deltas and wall outliers are not stable evidence of speed gains. Do not hide the HQ in the shipped scene. Separate the opaque exterior by material, UV/lightmap and shadow ownership before trying a distance-specific batch; preserve skyline silhouette, transparent glass and street/lobby views.
