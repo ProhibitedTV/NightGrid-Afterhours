@@ -83,5 +83,24 @@ func _verify() -> void:
 	if radio.call("next_car_track") or str(radio.call("get_now_playing")) != "NIGHTGRID FM  /  OFF":
 		_fail("Car radio power must block skip and clear the station display")
 		return
+	# Queue an otherwise unused track then destroy the director without polling.
+	var pending_id:="boot_sequence"
+	var pending_path:String=restored.get("_available")[pending_id]
+	restored.call("_request",pending_id)
+	if not restored.get("_loading").has(pending_id):
+		_fail("Expected an owned pending load for teardown")
+		return
+	var restored_ref:WeakRef=weakref(restored)
+	var radio_ref:WeakRef=weakref(radio)
+	restored.queue_free()
+	radio.queue_free()
+	await process_frame
+	await process_frame
+	if restored_ref.get_ref()!=null or radio_ref.get_ref()!=null or ResourceLoader.load_threaded_get_status(pending_path)!=ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		_fail("Director teardown left a live node or threaded request")
+		return
+	# Allow outstanding audio-server playback retirements after director deletion.
+	await create_timer(.25,true,false,true).timeout
+	print("NIGHTGRID_FM_SHUTDOWN PASS: directors freed and owned pending load consumed")
 	print("NIGHTGRID_FM_SMOKE PASS: twenty original tracks, asynchronous skip, overlapping decks and v1 tuning restore")
 	quit(0)
