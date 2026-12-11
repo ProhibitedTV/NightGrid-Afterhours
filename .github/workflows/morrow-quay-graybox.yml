@@ -1,0 +1,45 @@
+name: Morrow Bay quay graybox
+on:
+  pull_request:
+    paths:
+      - tools/qa/quay_collector_graybox.gd
+      - .github/workflows/morrow-quay-graybox.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Godot 4.8 and graphical dependencies
+        run: |
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/godot-quay.zip
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  /tmp/godot-quay.zip' | sha256sum -c -
+          unzip -q /tmp/godot-quay.zip -d /tmp/godot-quay
+          test "$(/tmp/godot-quay/Godot_v4.8-stable_linux.x86_64 --version)" = "4.8.stable.official.6b1d9928d"
+          sudo apt-get update
+          sudo apt-get install --yes xvfb xauth libgl1-mesa-dri
+      - name: Verify actual player and vehicle collision in the isolated fixture
+        shell: bash
+        run: |
+          set -o pipefail
+          /tmp/godot-quay/Godot_v4.8-stable_linux.x86_64 --headless --path . --fixed-fps 60 --script tools/qa/quay_collector_graybox.gd -- --walk-test | tee /tmp/quay.log
+          grep '^QUAY_GRAYBOX_OK' /tmp/quay.log
+      - name: Capture the overview and market entrance
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          mkdir -p /tmp/quay-graybox-captures
+          xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot-quay/Godot_v4.8-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --resolution 1152x648 --script tools/qa/quay_collector_graybox.gd -- --capture /tmp/quay-graybox-captures/overview.png
+          xvfb-run -a -s '-screen 0 1280x720x24' /tmp/godot-quay/Godot_v4.8-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy --resolution 1152x648 --script tools/qa/quay_collector_graybox.gd -- --capture /tmp/quay-graybox-captures/market.png --capture-walk
+          test -s /tmp/quay-graybox-captures/overview.png
+          test -s /tmp/quay-graybox-captures/market.png
+          echo 'Graybox PNGs only; no native RTX, final art, or transport integration claim.'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: morrow-quay-graybox-frames
+          path: /tmp/quay-graybox-captures
+          if-no-files-found: error
