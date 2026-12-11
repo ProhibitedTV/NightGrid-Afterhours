@@ -1,0 +1,170 @@
+extends SceneTree
+## Actual Main + one isolated, versioned market route preview. Never changes the
+## production road graph, AI, radar, engine launch defaults or save schema.
+const ROUTE_ID := "morrow-north-quay-market-r1"
+const ROAD_Z := Vector4(-180.0,-192.0,-220.0,-232.0)
+const ROAD_TOP := 0.024
+const FOUNDATION := -0.080
+var _world: Node3D
+var _placement: Node3D
+var _camera: Camera3D
+var _capture_path := ""
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _end(reason: String) -> void:
+	push_error("QUAY_ROUTE_PREVIEW_INVALID: " + reason)
+	quit(1)
+
+func _x(z: float) -> float:
+	if z > ROAD_Z.y:
+		return -5.0*smoothstep(ROAD_Z.x,ROAD_Z.y,z)
+	if z < ROAD_Z.z:
+		return -5.0*smoothstep(ROAD_Z.w,ROAD_Z.z,z)
+	return -5.0
+
+func _surface_y(z: float) -> float:
+	var edge := minf(absf(z-ROAD_Z.x),absf(z-ROAD_Z.w))
+	return lerpf(0.010,ROAD_TOP,clampf(edge/4.0,0.0,1.0))
+
+func _paint(tint: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.roughness = 0.93
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return mat
+
+func _strip(id: String, from: float, stop: float, offset: float, width: float, material: Material, lift: float = 0) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(material)
+	var count := ceili(absf(from-stop))
+	for i in range(count):
+		var z0 := lerpf(from,stop,float(i)/count)
+		var z1 := lerpf(from,stop,float(i+1)/count)
+		var x0 := _x(z0)+offset
+		var x1 := _x(z1)+offset
+		var a := Vector3(x0-width/2.0,_surface_y(z0)+lift,z0)
+		var b := Vector3(x0+width/2.0,a.y,z0)
+		var c := Vector3(x1-width/2.0,_surface_y(z1)+lift,z1)
+		var e := Vector3(x1+width/2.0,c.y,z1)
+		for v: Vector3 in [a,b,c,b,e,c]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(v.x,v.z)/5.0)
+			st.add_vertex(v)
+	var node := MeshInstance3D.new()
+	node.name = id
+	node.mesh = st.commit()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_placement.add_child(node)
+
+func _pavement() -> StandardMaterial3D:
+	var mat := _paint(Color("6f777b"))
+	var image := Image.load_from_file(ProjectSettings.globalize_path("res://assets/pbr/polyhaven/bitumen_diffuse_2k.jpg"))
+	if image != null and not image.is_empty():
+		image.generate_mipmaps()
+		mat.albedo_texture = ImageTexture.create_from_image(image)
+	return mat
+
+func _dressing() -> void:
+	# The whole 14 m fixture cannot extend into the ties: its old masts would
+	# collide. Mask/route only the two proven lanes in this bounded QA witness.
+	_strip("WearingCourse",ROAD_Z.x,ROAD_Z.w,0.0,6.5,_pavement())
+	var edge := _paint(Color("333e43"))
+	var warm := _paint(Color("e9d3a8"))
+	var white := _paint(Color("e3e0d1"))
+	# Flush pavement edges, not raised or collidable unfinished curb ramps.
+	for side: float in [-1.0,1.0]:
+		_strip("FlushRibbon",ROAD_Z.y-3.5,ROAD_Z.z,side*3.34,0.18,edge,0.003)
+	for z: float in [-185,-201,-208,-218,-225]:
+		_strip("CenterlineDash",z,z-2.0,0.0,0.12,warm,0.004)
+	# Existing crossing runs east/west, so real crossing bars lie in near
+	# travel direction rather than painting across the market threshold.
+	for offset: float in [-2.75,-2.20,-1.65,-1.10,-0.55,0.0,0.55,1.10,1.65,2.20,2.75]:
+		_strip("MarketZebra", -192.1,-194.1,offset,0.26,white,0.005)
+
+func _run() -> void:
+	var user_dir := OS.get_user_data_dir().replace("\\","/")
+	if not user_dir.contains("quay-placement-audit"):
+		_end("Use separate QA user dir containing quay-placement-audit.")
+		return
+	var args := OS.get_cmdline_user_args()
+	if "--capture" in args and args.size() > args.find("--capture")+1:
+		_capture_path = args[args.find("--capture")+1]
+	var main := load("res://scenes/main.tscn") as PackedScene
+	if main == null:
+		_end("Original Main scene missing")
+		return
+	_world = main.instantiate()
+	root.add_child(_world)
+	_world.set_process(false)
+	_world.set_physics_process(false)
+	var city := _world.get_node_or_null("CityDetails")
+	if city == null:
+		_end("Live CityDetails missing")
+		return
+	city.set_process(false)
+	for z in [-4,-3]:
+		for x in [-2,-1,0]:
+			city.call("_load_block",Vector2i(x,z))
+	var market := (city.get("_loaded") as Dictionary).get(Vector2i(-1,-4)) as Node3D
+	if market == null or market.get_node_or_null("MarketCounter_-9_-6") == null:
+		_end("Not the original North Quay market")
+		return
+	await physics_frame
+	await physics_frame
+	var space := _world.get_world_3d().direct_space_state
+	for i in range(53):
+		var z := ROAD_Z.x-float(i)
+		for offset: float in [-1.625,1.625]:
+			var x := _x(z)+offset
+			var ray := PhysicsRayQueryParameters3D.create(Vector3(x,0.10,z),Vector3(x,-0.2,z),1)
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty() or absf(float(hit.position.y)-FOUNDATION) > 0.012:
+				_end("Placement lost support at X=%f Z=%f." % [x,z])
+				return
+	if not is_zero_approx(_x(ROAD_Z.x)) or not is_zero_approx(_x(ROAD_Z.w)):
+		_end("Preview edge must rejoin the inherited center at both endpoints.")
+		return
+	_placement = Node3D.new()
+	_placement.name = "NorthQuayRoutePreview"
+	_placement.set_meta("local_preview_edge",ROUTE_ID)
+	_placement.set_meta("qa_only",true)
+	var reference_line := PackedVector3Array()
+	for i in range(53):
+		var z := ROAD_Z.x-float(i)
+		reference_line.append(Vector3(_x(z),_surface_y(z),z))
+	_placement.set_meta("centerline",reference_line)
+	_placement.set_meta("legacy_anchors",[Vector2(0.0,ROAD_Z.x),Vector2(0.0,ROAD_Z.w)])
+	_world.add_child(_placement)
+	if "--baseline" not in args:
+		_dressing()
+	var actor := _world.get("player") as CharacterBody3D
+	actor.global_position = Vector3(8.2,1.15,-193)
+	actor.set("input_blocked",false)
+	actor.set("camera_yaw",0.0)
+	for layer: String in ["HUD","GameMenus"]:
+		var ui := _world.get_node_or_null(layer) as CanvasLayer
+		if ui != null:
+			ui.hide()
+	var clock: Node = _world.get("day_night")
+	clock.set("paused",true)
+	clock.call("set_hour",12.5)
+	_camera = _world.get("camera")
+	_camera.current = true
+	_camera.fov = 67.0
+	_camera.global_position = Vector3(6.8,11.0,-182.0)
+	_camera.look_at(Vector3(-14.5,0.0,-207.0))
+	if "--crossing-eye" in args:
+		_camera.global_position = Vector3(-3.375,1.31,-188.0)
+		_camera.look_at(Vector3(-7.0,1.15,-213.0))
+	print("QUAY_ROUTE_PREVIEW_OK id=%s edge_m=28 tie_each_m=12 support_rays=106 baseline=%s" % [ROUTE_ID,str("--baseline" in args)])
+	if DisplayServer.get_name() == "headless":
+		quit()
+		return
+	if not _capture_path.is_empty():
+		for i in range(16):
+			await process_frame
+		await RenderingServer.frame_post_draw
+		quit(0 if root.get_texture().get_image().save_png(_capture_path) == OK else 1)
