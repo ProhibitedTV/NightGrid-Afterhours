@@ -1201,9 +1201,11 @@ func _button(parent: Control, key: String, caption: String, action: String, enab
 		button.focus_entered.connect(func() -> void: _title_focus_entered(button))
 		button.focus_exited.connect(func() -> void: _title_focus_exited(button))
 	# Only enabled workstation page tabs use the 4.8 native click.
-	var native_press_sound := enabled and screen == "workstation" and action in ["terminal_inbox", "terminal_ticket", "terminal_access"]
+	var native_press_sound := (enabled and screen == "workstation"
+		and action in ["terminal_inbox", "terminal_ticket", "terminal_access"]
+		and button.has_method(&"add_theme_sound_override"))
 	if native_press_sound:
-		button.add_theme_sound_override(&"pressed_sound", CityFoley.sound("UI", 1))
+		button.call(&"add_theme_sound_override", &"pressed_sound", CityFoley.sound("UI", 1))
 	button.pressed.connect(func() -> void: _choice(action, native_press_sound))
 	parent.add_child(button)
 	_buttons[key] = button

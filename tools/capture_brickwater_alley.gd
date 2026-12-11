@@ -361,13 +361,21 @@ func _wet_night_chase(clock: Node, player: CharacterBody3D, city: Node3D, with_t
 	world.set("yaw", -0.32)
 	world.set("pitch", 0.21)
 	world.call("_snap_camera")
+	# Settle rain and gameplay first; no screenshots or GPU timing during warm-up.
+	var resume_render := RenderingServer.render_loop_enabled
+	RenderingServer.render_loop_enabled = false
 	for frame in range(180):
 		await physics_frame
+	RenderingServer.render_loop_enabled = resume_render
 	if float(clock.call("surface_film")) < 0.65:
 		_fail("Wet chase road did not reach its intended film")
 		return false
-	var trails: Array[Trail3D] = []
+	var trails: Array[Node3D] = []
 	if with_trails:
+		# Keep the older frozen authoring runner able to parse this shared tool.
+		if not ClassDB.class_exists(&"Trail3D"):
+			_fail("Wet-night taillight treatment requires Godot 4.8 or newer")
+			return false
 		var rig := car.get("hero_visual") as Node3D
 		var lenses := rig.get_node_or_null("Coachwork/TailLenses") as MeshInstance3D
 		if not is_instance_valid(lenses):
@@ -375,16 +383,17 @@ func _wet_night_chase(clock: Node, player: CharacterBody3D, city: Node3D, with_t
 			return false
 		var bounds := lenses.get_aabb()
 		for side: float in [-1.0, 1.0]:
-			var trail := Trail3D.new()
+			var trail := ClassDB.instantiate(&"Trail3D") as Node3D
 			trail.name = "WetChaseLeft" if side < 0.0 else "WetChaseRight"
 			# Anchor to the tail mesh so coachwork height and suspension motion carry the ribbons.
 			trail.position = Vector3(bounds.get_center().x + side * bounds.size.x * 0.43, bounds.get_center().y, bounds.end.z + 0.01)
-			trail.lifetime = 0.095
-			trail.width = 0.045
-			trail.min_section_length = 0.06
-			trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			trail.color_gradient = Gradient.new()
-			trail.color_gradient.colors = PackedColorArray([Color(1.0, 0.07, 0.09, 0.0), Color(1.0, 0.08, 0.09, 0.38)])
+			trail.set("lifetime", 0.095)
+			trail.set("width", 0.045)
+			trail.set("min_section_length", 0.06)
+			trail.set("cast_shadow", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+			var gradient := Gradient.new()
+			gradient.colors = PackedColorArray([Color(1.0, 0.07, 0.09, 0.0), Color(1.0, 0.08, 0.09, 0.38)])
+			trail.set("color_gradient", gradient)
 			lenses.add_child(trail)
 			trails.append(trail)
 	Input.action_press("drive_accelerate")
@@ -399,7 +408,7 @@ func _wet_night_chase(clock: Node, player: CharacterBody3D, city: Node3D, with_t
 		return true
 	await RenderingServer.frame_post_draw
 	for trail in trails:
-		if trail.get_current_length() <= trail.min_section_length:
+		if float(trail.call("get_current_length")) <= float(trail.get("min_section_length")):
 			_fail("Native Trail3D did not form a streak")
 			return false
 	var at := camera.global_position
@@ -412,7 +421,7 @@ func _wet_night_chase(clock: Node, player: CharacterBody3D, city: Node3D, with_t
 		return false
 	var lengths: Array[float] = []
 	for trail in trails:
-		lengths.append(trail.get_current_length())
+		lengths.append(float(trail.call("get_current_length")))
 	witness.store_string(JSON.stringify({"trails": with_trails, "trail_lengths_m": lengths,
 		"rain_film": clock.call("surface_film"), "speed_kph": car.call("speed_kph"),
 		"vehicle_position": str(car.global_position), "frame": records.back(),
