@@ -977,7 +977,10 @@ func _build_landmark(center: Vector3, name: String) -> void:
 				carton.position = center + Vector3(x, 0.15, -11.55)
 				carton.rotation.y = x * 0.12
 				_active_chunk.add_child(carton)
-			_label("NORTH QUAY EXCHANGE", center + Vector3(0.0, 5.45, -12.2), label_color, 46)
+			# Each approach sees a legible front rather than mirrored back-face glyphs.
+			# The two planes straddle the existing sign line, clear of the canopy.
+			_label("NORTH QUAY EXCHANGE", center + Vector3(0.0, 5.45, -12.26), label_color, 46, PI, false)
+			_label("NORTH QUAY EXCHANGE", center + Vector3(0.0, 5.45, -12.14), label_color, 46, 0.0, false)
 		"PIER NINE DEPOT":
 			label_color = Color("e2ac76")
 			# Open loading lanes, freight stacks and a signal gantry.
@@ -1342,7 +1345,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	_detail(Vector3(right - 0.35, height * 0.48, front - 0.20), Vector3(0.16, height * 0.90, 0.20), Color("87949d"))
 	_detail(Vector3(right - 0.6, 1.25, front - 0.30), Vector3(0.77, 1.05, 0.32), Color("89929d"))
 
-func _label(value: String, at: Vector3, color: Color, point_size: int = 48) -> void:
+func _label(value: String, at: Vector3, color: Color, point_size: int = 48,
+		yaw: float = PI, double_sided: bool = true) -> void:
 	var sign := Label3D.new()
 	sign.text = value
 	sign.font_size = point_size
@@ -1351,8 +1355,8 @@ func _label(value: String, at: Vector3, color: Color, point_size: int = 48) -> v
 	sign.outline_modulate = Color("070e1b")
 	sign.outline_size = 8
 	sign.position = at
-	sign.rotation.y = PI
-	sign.double_sided = true
+	sign.rotation.y = yaw
+	sign.double_sided = double_sided
 	(_active_chunk if _active_chunk != null else self).add_child(sign)
 
 func _furniture(center: Vector3, district: String) -> void:
