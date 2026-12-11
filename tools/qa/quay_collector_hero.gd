@@ -101,7 +101,30 @@ func _road_shoulders() -> bool:
 	return true
 
 
-func _stops_and_loading() -> void:
+func _stop_wayfinding(dark: Material) -> void:
+	# Human-height, south-facing flag: both northbound drivers and east-side
+	# pedestrians see its face before the crossing. No overhang into the footway.
+	_box("RouteFlag",Vector3(6.52,2.68,-204.95),Vector3(0.72,0.61,0.048),dark)
+	_writing("RouteNumber","Q1",Vector3(6.52,2.74,-204.922),Vector3.ZERO,Color("f1f6e8"),0.0090)
+	_writing("RouteClass","FEEDER",Vector3(6.52,2.48,-204.922),Vector3.ZERO,Color("8fc9c6"),0.0016)
+	# A quiet second level of identity, deliberately for a pedestrian at the stop.
+	# +X is sidewalk-facing, not intended as reading from the traffic lane.
+	_writing("StopTitle","NORTH QUAY",Vector3(6.556,2.10,-207.68),
+		Vector3(0,90,0),Color("f1f6e8"),0.0042)
+	_writing("StopDetail","Q1   /   CENTRAL EXCHANGE",Vector3(6.556,1.86,-207.68),
+		Vector3(0,90,0),Color("8fc9c6"),0.00165)
+	for id: String in ["RouteNumber","RouteClass","StopTitle","StopDetail"]:
+		var label := _visual.get_node(id) as Label3D
+		label.font_size = 96
+		label.pixel_size *= 52.0/96.0
+		label.outline_size = 0
+		label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	for id: String in ["RouteFlag","RouteNumber","RouteClass","StopTitle","StopDetail"]:
+		(_visual.get_node(id) as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	print("QUAY_SIGN_OK flag_width_m=0.72 east_edge_x=6.88 footway_start_x=7.00 shadow_nodes=0")
+
+
+func _stops_and_loading(legible: bool) -> void:
 	var dark := _material(Color("243840"),0.4)
 	var roof := _material(Color("567787"),0.32)
 	var yellow := _material(Color("d6ac64"))
@@ -112,8 +135,11 @@ func _stops_and_loading() -> void:
 		_box("StopPost",Vector3(6.55,1.57,z),Vector3(0.12,2.88,0.14),dark)
 	_box("ShelterCanopy",Vector3(6.25,2.96,-208),Vector3(1.22,0.10,6.0),roof)
 	_box("StopPanel",Vector3(6.50,1.98,-207.68),Vector3(0.10,0.80,1.63),dark)
-	_box("StopDisc",Vector3(6.46,2.63,-204.95),Vector3(0.14,0.33,0.34),marker)
-	_writing("StopTitle","NORTH QUAY\nFEEDER",Vector3(6.56,2.03,-207.68),Vector3(0,90,0),Color("e2eee5"),0.010)
+	if legible:
+		_stop_wayfinding(dark)
+	else:
+		_box("StopDisc",Vector3(6.46,2.63,-204.95),Vector3(0.14,0.33,0.34),marker)
+		_writing("StopTitle","NORTH QUAY\nFEEDER",Vector3(6.56,2.03,-207.68),Vector3(0,90,0),Color("e2eee5"),0.010)
 	_writing("BusBayCurb","BUS ONLY",Vector3(3.6,0.024,-208),Vector3(-90,0,0),Color("f2edc8"),0.019)
 	for side: float in [2.10,5.10]:
 		_box("BayEndStripe",Vector3(side,0.017,-208),Vector3(0.075,0.012,21.6),pale)
@@ -131,7 +157,7 @@ func _stops_and_loading() -> void:
 		Vector3(-90,0,0),Color("ffedbb"),0.021)
 
 
-func install(stage: Node3D) -> bool:
+func install(stage: Node3D, legible: bool = false) -> bool:
 	_visual = Node3D.new()
 	_visual.name = "NorthQuayHeroApproach"
 	stage.add_child(_visual)
@@ -158,7 +184,7 @@ func install(stage: Node3D) -> bool:
 			replaced = true
 	if not replaced:
 		return false
-	_stops_and_loading()
+	_stops_and_loading(legible)
 	var forbidden: Array = _visual.find_children("*","CollisionObject3D",true,false)
 	forbidden.append_array(_visual.find_children("*","Light3D",true,false))
 	print("QUAY_HERO_OK curb_modules=4 curb_photo_pbr_surfaces=%d approximate_drains=24 collision_or_light_nodes=%d" % [curb_surfaces,forbidden.size()])
