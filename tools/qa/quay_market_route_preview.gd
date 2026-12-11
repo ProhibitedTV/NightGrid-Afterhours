@@ -164,7 +164,12 @@ func _run() -> void:
 		quit()
 		return
 	if not _capture_path.is_empty():
-		for i in range(16):
+		for i in range(2):
 			await process_frame
 		await RenderingServer.frame_post_draw
-		quit(0 if root.get_texture().get_image().save_png(_capture_path) == OK else 1)
+		var viewport_frame := root.get_texture().get_image()
+		if viewport_frame == null or viewport_frame.is_empty() or viewport_frame.save_png(_capture_path) != OK:
+			_end("Cannot save the rendered QA preview")
+			return
+		print("QUAY_ROUTE_PREVIEW_CAPTURE_OK " + _capture_path)
+		quit()
