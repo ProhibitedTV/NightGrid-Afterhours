@@ -17,6 +17,7 @@ const SEED = 4201337
 const GRID_RADIUS = WorldPlan.GRID_RADIUS
 const CELL = 58.0
 const FLORA_BATCH_CELL = 116.0
+const QUAY_MARKET_POTTED_FALLBACK_SEAT_M = 0.095
 const PINE = "PINE"
 const GINKGO = "GINKGO"
 const PLUM = "PLUM"
@@ -52,6 +53,7 @@ func generate() -> void:
 		for iz in range(-GRID_RADIUS, GRID_RADIUS):
 			var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
 			var district: String = WorldPlan.district_at(center)
+			var landmark: String = WorldPlan.landmark_for_block(ix, iz)
 			# Road-facing curbs with deliberate free space for driving and missions.
 			for side in [-1.0, 1.0]:
 				var tree_point := center + Vector3(side * 19.65, 0.15, 12.50)
@@ -70,8 +72,8 @@ func generate() -> void:
 			elif district == "AFTERHOURS":
 				_potted_group(center + Vector3(-14.3, 0.15, -18.4), "PURPLE")
 			else:
-				_potted_group(center + Vector3(14.3, 0.15, -18.4), "GOLD")
-			var landmark: String = WorldPlan.landmark_for_block(ix, iz)
+				var shrub_seat := QUAY_MARKET_POTTED_FALLBACK_SEAT_M if landmark == "NORTH QUAY EXCHANGE" else 0.0
+				_potted_group(center + Vector3(14.3, 0.15, -18.4), "GOLD", shrub_seat)
 			if not landmark.is_empty():
 				_landmark_garden(center, landmark)
 	_flush()
@@ -280,7 +282,11 @@ func _shrub(at: Vector3, size_factor: float = 1.0) -> void:
 		Vector3(spread * 0.95, spread * 0.75, spread * 0.94))
 	_stats["shrubs"] += 1
 
-func _potted_group(at: Vector3, palette: String) -> void:
+func _potted_group(at: Vector3, palette: String, fallback_seat: float = 0.0) -> void:
+	# North Quay's three curb pots had a 68.4 mm air gap. Bury the low-poly
+	# crown by 26.6 mm, carrying the flower with it. Leave imported plants
+	# on their own authored datum and do not change counts, yaw or sidewalks.
+	var seat := fallback_seat if not imported_botanicals or not _botanical_meshes.has("shrub") else 0.0
 	for index in range(3):
 		var p := at + Vector3((float(index) - 1.0) * 2.0, 0.0, _rng.randf_range(-0.35, 0.35))
 		_push("BOX", "POT", p + Vector3.UP * 0.36, Vector3(1.18, 0.72, 1.18))
@@ -291,11 +297,11 @@ func _potted_group(at: Vector3, palette: String) -> void:
 			_stats["shrubs"] += 1
 			_stats["imported_shrubs"] += 1
 		else:
-			_shrub(p + Vector3.UP * 0.80, 0.64)
+			_shrub(p + Vector3.UP * (0.80 - seat), 0.64)
 		_stats["planter_pots"] += 1
 		if palette != "AQUA":
 			_push("CANOPY", "FLOWER_PINK" if palette == "PURPLE" else "FLOWER_GOLD",
-				p + Vector3.UP * 1.50, Vector3(0.40, 0.34, 0.40))
+				p + Vector3.UP * (1.50 - seat), Vector3(0.40, 0.34, 0.40))
 			_stats["flowers"] += 1
 
 func _wildflower_patch(center: Vector3, count: int) -> void:
