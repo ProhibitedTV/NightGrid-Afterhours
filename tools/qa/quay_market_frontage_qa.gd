@@ -4,6 +4,9 @@ const FRONTAGE_WIDTH = 2.40
 const FRONTAGE_Z = -203.0
 const CROSSING_Z = -195.30
 const EGRESS_X = -45.4
+# At the eastern support line of the real pavilion, behind the roof edge.
+const THRESHOLD_X = -16.1
+const THRESHOLD_DEPTH = .96
 
 var _qa_camera: Camera3D
 var _info: Label
@@ -82,7 +85,18 @@ func _add_frontage() -> bool:
 	var world_slab := Rect2(slab.global_position.x-box.size.x*.5,slab.global_position.z-box.size.z*.5,box.size.x,box.size.z)
 	if not world_slab.encloses(aisle) or not world_slab.encloses(street_link):
 		return false
-	_skin(path,"InheritedAisleConcrete",aisle,height+.0015,warm)
+	# Darker integral cast concrete at the original pavilion mouth, not paint.
+	# Butt the panels at the identical render plane: no overlay on overlay,
+	# cross-route bevel, added shadows or change to the supporting slab.
+	var threshold := Rect2(THRESHOLD_X-THRESHOLD_DEPTH*.5,aisle.position.y,THRESHOLD_DEPTH,aisle.size.y)
+	if threshold.position.x <= aisle.position.x or threshold.end.x >= aisle.end.x:
+		return false
+	var cast_concrete := original.duplicate() as StandardMaterial3D
+	cast_concrete.albedo_color = original.albedo_color.lerp(Color("4f5759"),.54)
+	var finish_y := height+.0015
+	_skin(path,"InheritedAisleConcrete",Rect2(aisle.position,Vector2(threshold.position.x-aisle.position.x,aisle.size.y)),finish_y,warm)
+	_skin(path,"CastConcreteMarketThreshold",threshold,finish_y,cast_concrete)
+	_skin(path,"InheritedAisleReturn",Rect2(threshold.end.x,aisle.position.y,aisle.end.x-threshold.end.x,aisle.size.y),finish_y,warm)
 	_skin(path,"InheritedApproachConcrete",street_link,height+.0015,warm)
 	# Quiet saw-cut texture, not a luminous runway or public route changes.
 	for x: float in [-40.0,-35.2,-30.5,-25.8,-21.2,-16.8]:
@@ -91,7 +105,7 @@ func _add_frontage() -> bool:
 		_skin(path,"ApproachControlJoint",Rect2(-15.39,z-.012,1.98,.024),height+.0025,edge)
 	return path.find_children("*","CollisionObject3D",true,false).is_empty()
 
-func _set_review_camera(mesh_mode: bool) -> void:
+func _set_review_camera(mesh_mode: bool, threshold_close: bool) -> void:
 	_qa_camera = Camera3D.new()
 	_qa_camera.name = "MarketFrontageQACamera"
 	_world.add_child(_qa_camera)
@@ -100,6 +114,9 @@ func _set_review_camera(mesh_mode: bool) -> void:
 	if mesh_mode:
 		_qa_camera.global_position = Vector3(-12.9,2.05,FRONTAGE_Z+3.1)
 		_qa_camera.look_at(Vector3(-33.0,1.10,FRONTAGE_Z))
+		if threshold_close:
+			_qa_camera.global_position = Vector3(-12.65,1.68,FRONTAGE_Z+1.12)
+			_qa_camera.look_at(Vector3(-18.7,.10,FRONTAGE_Z))
 
 func _update_walk_camera() -> void:
 	if Input.is_physical_key_pressed(KEY_ESCAPE):
@@ -204,7 +221,7 @@ func _frontage() -> void:
 	var clock: Node = _world.get("day_night")
 	clock.set("paused",true)
 	clock.call("set_hour",12.5)
-	_set_review_camera("--capture" in args)
+	_set_review_camera("--capture" in args,"--threshold-close" in args)
 	if "--capture" in args:
 		var index := args.find("--capture")+1
 		if index>=args.size() or args[index].is_empty():
@@ -217,7 +234,7 @@ func _frontage() -> void:
 		if shot==null or shot.is_empty() or shot.save_png(args[index])!=OK:
 			_fail("Native viewport could not write the frontage capture")
 			return
-		print("QUAY_FRONTAGE_CAPTURE_OK original_road=true baseline=%s" % str("--baseline" in args))
+		print("QUAY_FRONTAGE_CAPTURE_OK original_road=true baseline=%s threshold_close=%s" % [str("--baseline" in args),str("--threshold-close" in args)])
 		quit()
 	else:
 		var banner := CanvasLayer.new()
