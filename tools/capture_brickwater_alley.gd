@@ -35,7 +35,16 @@ func _capture() -> void:
 		_fail("Could not create capture directory")
 		return
 	create_timer(300.0, true, false, true).timeout.connect(func() -> void: _fail("Capture timed out"))
-	measure_native = "--measure" in OS.get_cmdline_user_args()
+	var wet_night_chase := "--wet-night-chase" in arguments
+	var sun_shadows_off := "--sun-shadows-off" in arguments
+	var sun_two_splits := "--sun-two-splits" in arguments
+	if (sun_shadows_off and sun_two_splits) or ((sun_shadows_off or sun_two_splits) and (not "--profile" in arguments or not "--measure" in arguments or not ("--drive-night" in arguments or "--drive-noon" in arguments))):
+		_fail("Use one sun-shadow treatment with --measure --profile and a drive route")
+		return
+	if wet_night_chase and (sun_shadows_off or sun_two_splits):
+		_fail("Wet-night chase and driving shadow diagnostics are separate capture modes")
+		return
+	measure_native = "--measure" in arguments
 	if measure_native:
 		if RenderingServer.get_current_rendering_method() != "forward_plus":
 			_fail("Frame timing mode requires Forward+; do not benchmark software compatibility captures")
@@ -79,10 +88,20 @@ func _capture() -> void:
 	var scene_options := (world.get("world_environment") as WorldEnvironment).environment
 	if "--ssr-off" in OS.get_cmdline_user_args():
 		scene_options.ssr_enabled = false
-	var settings := {"ssr": scene_options.ssr_enabled, "ambient_occlusion": scene_options.ssao_enabled,
+	var sun := world.get("sun_light") as DirectionalLight3D
+	if sun == null:
+		_fail("Actual directional light missing")
+		return
+	if sun_shadows_off:
+		sun.shadow_enabled = false
+	elif sun_two_splits:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	var settings := {"sun_shadows": sun.shadow_enabled,
+		"sun_splits_mode": int(sun.directional_shadow_mode),
+		"sun_distance": sun.directional_shadow_max_distance, "ssr": scene_options.ssr_enabled, "ambient_occlusion": scene_options.ssao_enabled,
 		"fog": scene_options.fog_enabled, "glow": scene_options.glow_enabled,
 		"vsync": DisplayServer.window_get_vsync_mode(), "physics_hz": Engine.physics_ticks_per_second}
-	if "--wet-night-chase" in arguments:
+	if wet_night_chase:
 		if not await _wet_night_chase(clock, player, city, "--taillight-trails" in arguments, chase_route_only):
 			return
 		quit(0)
@@ -466,6 +485,12 @@ func _profile_frame() -> void:
 			"process_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 			"physics_collision_pairs": Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS),
 			"render_draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			"visible_draw_calls": RenderingServer.viewport_get_render_info(viewport,
+				RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			"shadow_draw_calls": RenderingServer.viewport_get_render_info(viewport,
+				RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+			"canvas_draw_calls": RenderingServer.viewport_get_render_info(viewport,
+				RenderingServer.VIEWPORT_RENDER_INFO_TYPE_CANVAS, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
 			"layers_usec": traced,
 			"texture_bytes": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED),
 			"mesh_pipelines": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH),
