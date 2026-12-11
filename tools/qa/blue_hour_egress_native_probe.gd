@@ -1,6 +1,7 @@
 extends SceneTree
 const Plan = preload("res://scripts/world_plan.gd")
 const StreamProfile = preload("res://scripts/streaming_profile.gd")
+const EarlyLightmap = preload("blue_hour_early_lightmap_probe.gd")
 const Room = preload("res://scripts/central_blue_hour_public_room.gd")
 const ENTRY = Vector3(18.5,.15,29.0-Plan.PUBLIC_FACADE_SETBACK)
 var game: Node3D
@@ -49,10 +50,26 @@ func _run() -> void:
 	if "--synaxis-campus-preview" in flags:
 		_abort("Require the normal production HQ envelope, not a campus review")
 		return
+	var warmup_mode := "none"
+	var mode_count := 0
+	for flag: String in flags:
+		if flag.begins_with("--qa-early-lightmap="):
+			warmup_mode = flag.trim_prefix("--qa-early-lightmap=")
+			mode_count += 1
+	if mode_count > 1 or warmup_mode not in ["none", "dry", "atlas"] or (warmup_mode != "none" and (atlas_off or movie)):
+		_abort("Use at most one --qa-early-lightmap=none|dry|atlas; keep the real HQ atlas active and do not use Movie Maker")
+		return
 	var startup_counts := _pipeline_counts()
+	var canary: Dictionary = await EarlyLightmap.run(self, warmup_mode, fixture)
+	if canary.has("error"):
+		_abort(str(canary["error"]))
+		return
+	canary["pipelines_after_canary"] = _pipeline_counts()
+	var world_started := Time.get_ticks_usec()
 	StreamProfile.enabled = true
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(game)
+	var world_instanced := Time.get_ticks_usec()
 	var city: Node3D = game.get_node("CityDetails")
 	var hq := city.call("synaxis_headquarters") as Node3D
 	var gi := hq.get_node_or_null("GroundEnvelope/Indirect") as LightmapGI if is_instance_valid(hq) else null
@@ -131,6 +148,7 @@ func _run() -> void:
 		_abort("Unable to write walk report")
 		return
 	file.store_string(JSON.stringify({"spans":StreamProfile.events,"rows":rows,"actions":actions,"viewport":[root.size.x,root.size.y],"focus":root.has_focus(),"vsync":DisplayServer.window_get_vsync_mode(),"gpu":RenderingServer.get_video_adapter_name(),"mode": "detail" if OS.get_cmdline_user_args().has("--blue-hour-sound-desk") else "room","seed":root.get_node("GameSession").get("world_seed"),"movie":movie,"source":OS.get_environment("NIGHTGRID_SOURCE_REVISION"),
+		"qa_early_lightmap": canary, "world_instantiate_us": world_instanced-world_started,
 		"qa_fixture_only": fixture, "qa_frozen_yaw": frozen_yaw, "qa_atlas": atlas_report,
 		"script_to_route_start_us": start_us-script_started, "script_to_route_end_us": Time.get_ticks_usec()-script_started,
 		"startup_pipelines": startup_counts, "route_start_pipelines": route_start_counts, "end_pipelines": _pipeline_counts()}))

@@ -72,3 +72,54 @@ locked actor changes the reproduction; inspect original camera/actor/stream
 differences rather than declaring an atlas win. Zero sample rows is not a
 render success: `--qa-fixture-only` under headless Godot exercises traversal,
 interaction, atlas binding and camera math only.
+
+## Before-world lightmap feature canary (second diagnostic)
+
+Frozen native atlas on/off established a specific cold renderer event: about
+6.79–6.94 s with +6 Surface compilations when the production atlas was on,
+versus about 31–36 ms with no new Surface compilations with it off, with
+matching camera/actor/streaming and the same +33 Specializations. The original
+visible scene kept the atlas; this is not evidence that it should be removed.
+A separate later ~1.87 s stall also occurred with it off and no new
+compilations, so treat that as an independent open finding.
+
+`--qa-early-lightmap=atlas` exercises a synthetic 32×32 private SubViewport
+with one real static UV2 quad and an 8×8 in-memory lightmap texture, before
+loading or instantiating the bulk gameplay scene. Both this treatment and
+`--qa-early-lightmap=dry` run the identical offscreen setup, draw/read back
+once and free it. Dry allocates the same fixture but does not bind the atlas.
+`--qa-early-lightmap=none` is the existing probe with no early scene or render
+pass. None is the default. This flag is rejected in combination with
+`--qa-hq-atlas-off` or Movie Maker. The real HQ uses its original production
+atlas in all three runs; no authored assets or production code are altered.
+
+Use the command above with fresh independent process/profile locations and
+unchanged detail flags, adding `--qa-frozen-yaw --qa-early-lightmap=<mode>`
+in order **none / dry / atlas**, repeat **atlas / dry / none**, then repeat the
+natural route without `--qa-frozen-yaw`. Set a different report path and save
+external process wall-clock time each time, e.g. PowerShell
+`$elapsed = Measure-Command { & $Godot @common --qa-frozen-yaw --qa-early-lightmap=atlas }`;
+keep the prior controls as-is. Don't assert vendor-cache isolation unless
+you actually controlled it. If the none arm fails to reproduce, mark that
+batch inconclusive instead of comparing warmed or different shots.
+
+Required evidence alongside matching route/camera/stream/focus:
+
+- Confirm the real HQ atlas stays active with the 11 receivers in each arm.
+  For dry/atlas require `rendered: true`, positive draw calls, identical
+  fixture geometry and a positive center-to-corner contrast; verify the
+  atlas center differs from dry and log only Atlas as bound. No lucky
+  cold-run claim from a headless report.
+- Record `qa_early_lightmap` setup, first-frame, synchronous readback and
+  total costs, `world_instantiate_us`, script-to-route-start/end and external
+  wall duration. Compare counters after the canary, before movement, and
+  across the original egress; confirm the later non-pipeline stall is not
+  being conflated with this mechanism.
+- Compare cold and repeated egress distributions, complete process-to-end
+  cost including startup, camera paths and a separate visual witness for HQ
+  and Blue Hour. A removed 6 s gameplay stall paired with 6 s of additional
+  startup is a trade, **not** a speedup. Prefer a trial threshold of 0.5 s
+  additional startup with no total-wall regression before considering a
+  player path; otherwise keep rollback at `none`, or pursue a driver/engine
+  trace and an explicitly staged loading experience. Never turn off the
+  production HQ lightmap or downgrade the graphics to pass the gate.
