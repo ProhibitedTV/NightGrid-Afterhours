@@ -137,7 +137,7 @@ func _prove() -> void:
 			grade["min"] = minf(grade["min"],float(sample["y"]))
 			grade["max"] = maxf(grade["max"],float(sample["y"]))
 	print("QUAY_LINK_PROOF " + JSON.stringify({"vehicle":proofs,"walk":walks,"endpoints":endpoints,"grade":grade}))
-	var ok := walks.size() == 6 and grade["missing"] == 0 and grade["max"]-grade["min"] <= 0.02
+	var ok: bool = walks.size() == 6 and grade["missing"] == 0 and grade["max"]-grade["min"] <= 0.02
 	for key: String in walks:
 		var journey: Dictionary = walks[key]
 		ok = ok and journey.get("reached",false) and journey.get("floor_frames",-1) == journey.get("frames",-2)
