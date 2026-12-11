@@ -22,9 +22,11 @@ def stage(out, godot, level):
         raise ValueError("Use a fresh isolated directory outside checkout")
     if level not in (-1,1,2,3,4,13):
         raise ValueError("Only authored HQ floors -1, 1–4 and 13")
-    version = subprocess.check_output([str(godot), "--version"], text=True)
-    if not re.match(r"^4\.7\.2(?:[.\-+]|$)", version):
-        raise ValueError("Require Godot 4.7.2")
+    version = subprocess.check_output([str(godot), "--version"], text=True).strip()
+    # This stage only exports and reloads unbaked geometry. Preserve the
+    # separate 4.7.2 native lightmap campaign and its evidence acceptance.
+    if not re.fullmatch(r"(?:4\.7\.2|4\.8)\.stable\.official\.[0-9a-f]{9,40}", version):
+        raise ValueError("Require official Godot 4.7.2 or 4.8 stable: " + version)
     out.mkdir(parents=True)
     log_path=out/"stage.stdout.log"
     with log_path.open("w", encoding="utf-8") as log:
