@@ -22,7 +22,9 @@ func _fail(reason: String) -> void:
 	quit(1)
 
 func _capture() -> void:
-	if DisplayServer.get_name() == "headless":
+	var arguments := OS.get_cmdline_user_args()
+	var chase_route_only := "--wet-night-chase" in arguments and "--verify-route-only" in arguments
+	if DisplayServer.get_name() == "headless" and not chase_route_only:
 		_fail("Requires a graphical renderer, not headless")
 		return
 	output = OS.get_environment("NIGHTGRID_ALLEY_CAPTURE_DIR")
@@ -80,7 +82,11 @@ func _capture() -> void:
 	var settings := {"ssr": scene_options.ssr_enabled, "ambient_occlusion": scene_options.ssao_enabled,
 		"fog": scene_options.fog_enabled, "glow": scene_options.glow_enabled,
 		"vsync": DisplayServer.window_get_vsync_mode(), "physics_hz": Engine.physics_ticks_per_second}
-	var arguments := OS.get_cmdline_user_args()
+	if "--wet-night-chase" in arguments:
+		if not await _wet_night_chase(clock, player, city, "--taillight-trails" in arguments, chase_route_only):
+			return
+		quit(0)
+		return
 	if "--settled" in arguments:
 		# Sample traversal after 60 rendered frames at the spawn camera.
 		# The immediate-start run includes first-visible-frame costs.
@@ -324,6 +330,93 @@ func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 	if car.global_position.z > -24.0 or peak_kph < (46 if road_speed else 125) or districts.size() < 3:
 		_fail("Drive did not qualify: " + str(walk_records.back()))
 		return false
+	return true
+
+func _wet_night_chase(clock: Node, player: CharacterBody3D, city: Node3D, with_trails: bool, route_only: bool) -> bool:
+	# Capture-only pilot. No additional work, nodes or flags in shipping game.
+	var car: CharacterBody3D
+	for candidate in world.get("cars"):
+		if candidate.get("model_id") == "cinder_r9":
+			car = candidate
+			break
+	if not is_instance_valid(car):
+		_fail("Wet chase fixture requires the authored Cinder R9")
+		return false
+	(world.get("traffic") as Node).process_mode = Node.PROCESS_MODE_DISABLED
+	clock.call("set_hour", 21.5)
+	clock.call("set_weather", "rain")
+	var start := Vector3(3.35, 0.65, 155.0)
+	car.global_position = start
+	car.rotation = Vector3.ZERO
+	car.velocity = Vector3.ZERO
+	car.set("speed", 0.0)
+	car.call("repair")
+	player.global_position = start + Vector3.RIGHT * 2.8
+	car.set_meta("claimed", true)
+	world.call("_toggle_car")
+	if world.get("current_car") != car:
+		_fail("Could not enter the chase vehicle")
+		return false
+	city.call("set_focus", car.global_position)
+	world.set("yaw", -0.32)
+	world.set("pitch", 0.21)
+	world.call("_snap_camera")
+	for frame in range(180):
+		await physics_frame
+	if float(clock.call("surface_film")) < 0.65:
+		_fail("Wet chase road did not reach its intended film")
+		return false
+	var trails: Array[Trail3D] = []
+	if with_trails:
+		var rig := car.get("hero_visual") as Node3D
+		var lenses := rig.get_node_or_null("Coachwork/TailLenses") as MeshInstance3D
+		if not is_instance_valid(lenses):
+			_fail("Authored R9 tail lenses missing")
+			return false
+		var bounds := lenses.get_aabb()
+		for side: float in [-1.0, 1.0]:
+			var trail := Trail3D.new()
+			trail.name = "WetChaseLeft" if side < 0.0 else "WetChaseRight"
+			# Anchor to the tail mesh so coachwork height and suspension motion carry the ribbons.
+			trail.position = Vector3(bounds.get_center().x + side * bounds.size.x * 0.43, bounds.get_center().y, bounds.end.z + 0.01)
+			trail.lifetime = 0.095
+			trail.width = 0.045
+			trail.min_section_length = 0.06
+			trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			trail.color_gradient = Gradient.new()
+			trail.color_gradient.colors = PackedColorArray([Color(1.0, 0.07, 0.09, 0.0), Color(1.0, 0.08, 0.09, 0.38)])
+			lenses.add_child(trail)
+			trails.append(trail)
+	Input.action_press("drive_accelerate")
+	for frame in range(52):
+		await physics_frame
+	Input.action_release("drive_accelerate")
+	if start.z - car.global_position.z < 3.0:
+		_fail("Chase vehicle did not advance under its real drivetrain")
+		return false
+	if route_only:
+		print("WET_NIGHT_CHASE_ROUTE_OK: ", car.call("speed_kph"), " km/h, film ", clock.call("surface_film"), ", trail anchors ", trails.size())
+		return true
+	await RenderingServer.frame_post_draw
+	for trail in trails:
+		if trail.get_current_length() <= trail.min_section_length:
+			_fail("Native Trail3D did not form a streak")
+			return false
+	var at := camera.global_position
+	var filename := "cinder-r9-wet-chase-trails.png" if with_trails else "cinder-r9-wet-chase-control.png"
+	if not _save(filename, 21.5, at, at - camera.global_basis.z * 20.0):
+		return false
+	var witness := FileAccess.open(output.path_join("wet-night-chase.json"), FileAccess.WRITE)
+	if witness == null:
+		_fail("Could not save chase evidence")
+		return false
+	var lengths: Array[float] = []
+	for trail in trails:
+		lengths.append(trail.get_current_length())
+	witness.store_string(JSON.stringify({"trails": with_trails, "trail_lengths_m": lengths,
+		"rain_film": clock.call("surface_film"), "speed_kph": car.call("speed_kph"),
+		"vehicle_position": str(car.global_position), "frame": records.back(),
+		"gpu": RenderingServer.get_video_adapter_name(), "engine": Engine.get_version_info()["string"]}, "	"))
 	return true
 
 func _snapshot_drive() -> bool:
