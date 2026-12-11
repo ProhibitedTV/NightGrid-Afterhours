@@ -82,10 +82,20 @@ static func _roughness_at(kind: String, x: int, y: int) -> float:
 			return clampf(0.18 + variation * 0.45, 0.1, 1.0)
 	return clampf(0.8 + variation, 0.1, 1.0)
 
+static func _write_rgba8(bytes: PackedByteArray, offset: int, color: Color) -> void:
+	# Freeze the original Godot 4.7.2 RGBA8 conversion: truncate each scaled
+	# float32 color channel, rather than following the current Image encoder.
+	bytes[offset] = int(clampf(color.r * 255.0, 0.0, 255.0))
+	bytes[offset + 1] = int(clampf(color.g * 255.0, 0.0, 255.0))
+	bytes[offset + 2] = int(clampf(color.b * 255.0, 0.0, 255.0))
+	bytes[offset + 3] = int(clampf(color.a * 255.0, 0.0, 255.0))
+
 static func _bake_images(kind: String) -> Array[Image]:
-	var albedo := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var normal := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	var rough := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	var albedo_bytes := PackedByteArray()
+	var normal_bytes := PackedByteArray()
+	var rough_bytes := PackedByteArray()
+	for bytes in [albedo_bytes, normal_bytes, rough_bytes]:
+		bytes.resize(SIZE * SIZE * 4)
 	for y in range(SIZE):
 		for x in range(SIZE):
 			var height := _height_at(kind, x, y)
@@ -106,13 +116,17 @@ static func _bake_images(kind: String) -> Array[Image]:
 				"WET":
 					value = 0.82 + (height - 0.56) * 0.20
 			value = clampf(value, 0.0, 1.0)
-			albedo.set_pixel(x, y, Color(value, value, value, 1.0))
+			var offset := (y * SIZE + x) * 4
+			_write_rgba8(albedo_bytes, offset, Color(value, value, value, 1.0))
 			var dx := _height_at(kind, x - 1, y) - _height_at(kind, x + 1, y)
 			var dy := _height_at(kind, x, y - 1) - _height_at(kind, x, y + 1)
 			var bump := Vector3(dx * 0.85, dy * 0.85, 1.0).normalized()
-			normal.set_pixel(x, y, Color(bump.x * 0.5 + 0.5, bump.y * 0.5 + 0.5, bump.z * 0.5 + 0.5, 1.0))
+			_write_rgba8(normal_bytes, offset, Color(bump.x * 0.5 + 0.5, bump.y * 0.5 + 0.5, bump.z * 0.5 + 0.5, 1.0))
 			var r := _roughness_at(kind, x, y)
-			rough.set_pixel(x, y, Color(r, r, r, 1.0))
+			_write_rgba8(rough_bytes, offset, Color(r, r, r, 1.0))
+	var albedo := Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_RGBA8, albedo_bytes)
+	var normal := Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_RGBA8, normal_bytes)
+	var rough := Image.create_from_data(SIZE, SIZE, false, Image.FORMAT_RGBA8, rough_bytes)
 	albedo.generate_mipmaps()
 	normal.generate_mipmaps()
 	rough.generate_mipmaps()
