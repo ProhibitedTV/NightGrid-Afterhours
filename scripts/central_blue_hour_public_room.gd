@@ -54,9 +54,12 @@ func build_from(existing: Node3D) -> bool:
 	if _opened_source == null:
 		return false
 	frontage_mesh.mesh = _opened_source
-	name = "BlueHourPublicRoom"
+	name = _room_node_name()
 	_compose(original.surface_get_material(2), original.surface_get_material(1))
 	return true
+
+func _room_node_name() -> String:
+	return "BlueHourPublicRoom"
 
 static func _open_old_rear_bulkhead(original: ArrayMesh) -> ArrayMesh:
 	# Preserve the five visible frontage groups, UVs, tangents and source
