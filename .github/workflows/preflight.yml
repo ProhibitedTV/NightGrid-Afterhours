@@ -143,6 +143,28 @@ jobs:
           grep '^QUAY_LINK_PROOF' "$audit/proof.log"
           grep '^QUAY_LINK_PROOF_OK' "$audit/proof.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$audit/proof.log"; then exit 1; fi
+      - name: Capture the isolated actual Main market route preview
+        timeout-minutes: 6
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          set -euo pipefail
+          if ! command -v xvfb-run >/dev/null; then sudo apt-get install -y -qq xvfb xauth; fi
+          audit="$(mktemp -d /tmp/quay-placement-audit.XXXXXX)"
+          export XDG_DATA_HOME="$audit" XDG_CONFIG_HOME="$audit"
+          mkdir -p "$RUNNER_TEMP/quay-preview"
+          for mode in baseline preview; do
+            args=()
+            if [ "$mode" = baseline ]; then args+=(--baseline); fi
+            timeout 120s xvfb-run -a -s '-screen 0 1280x720x24' godot --path . --rendering-method gl_compatibility --audio-driver Dummy --resolution 1280x720 --script res://tools/qa/quay_market_route_preview.gd -- --capture "$RUNNER_TEMP/quay-preview/$mode.png" "${args[@]}" > "$audit/$mode.log" 2>&1 || { cat "$audit/$mode.log"; exit 1; }
+            grep '^QUAY_ROUTE_PREVIEW_OK' "$audit/$mode.log"
+          done
+          ! cmp -s "$RUNNER_TEMP/quay-preview/baseline.png" "$RUNNER_TEMP/quay-preview/preview.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: actual-main-market-route-preview
+          path: ${{ runner.temp }}/quay-preview/
+          if-no-files-found: error
       - name: Verify exact Brickwater quarantine, baseline and review-only placement sets
         timeout-minutes: 3
         run: |
