@@ -753,6 +753,15 @@ jobs:
           set -o pipefail
           timeout 75s godot --headless --path . --script res://tests/brickwater_alley_smoke.gd 2>&1 | tee /tmp/nightgrid-brickwater-alley.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-brickwater-alley.log; then exit 1; fi
+      - name: Validate the wet-night Cinder chase route and native trail attachments
+        timeout-minutes: 2
+        run: |
+          set -o pipefail
+          shot_root="$(mktemp -d)"
+          XDG_DATA_HOME="$shot_root/user" NIGHTGRID_ALLEY_CAPTURE_DIR="$shot_root/route" \
+            timeout 65s godot --headless --path . --fixed-fps 60 --script res://tools/capture_brickwater_alley.gd -- --wet-night-chase --taillight-trails --verify-route-only 2>&1 | tee "$shot_root/route.log"
+          grep -q '^WET_NIGHT_CHASE_ROUTE_OK: .*trail anchors 2$' "$shot_root/route.log"
+          if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$shot_root/route.log"; then exit 1; fi
       - name: Validate the opt-in logical traffic pool on loaded city lanes
         timeout-minutes: 2
         run: |
