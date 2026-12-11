@@ -5,6 +5,7 @@ extends RefCounted
 const CURB_WEST: String = "res://assets/models/nightgrid/central_exchange_curb/central_curb_outer_minus.gltf"
 const CURB_EAST: String = "res://assets/models/nightgrid/central_exchange_curb/central_curb_outer_plus.gltf"
 const ROAD_ALBEDO: String = "res://assets/pbr/polyhaven/bitumen_diffuse_2k.jpg"
+const WALK_CONCRETE: String = "res://assets/models/nightgrid/central_exchange_curb/textures/concrete_base_1k.jpg"
 const GRASS: String = "res://assets/models/nightgrid/botanical/grass_lod1.glb"
 
 var _visual: Node3D
@@ -173,13 +174,36 @@ func _store_skin(st: SurfaceTool, id: String) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_visual.add_child(node)
 
+func _cast_concrete_color() -> ImageTexture:
+	# The same real source scan reads as gravel at pedestrian distance if
+	# shown at curb contrast. Keep its variation, not the original tawny
+	# aggregate chroma or harsh grain. Normal/roughness stay photo-derived.
+	var image := Image.load_from_file(ProjectSettings.globalize_path(WALK_CONCRETE))
+	if image == null or image.is_empty():
+		return null
+	image.resize(256,256,Image.INTERPOLATE_LANCZOS)
+	image.convert(Image.FORMAT_RGB8)
+	var concrete := Color(.575,.569,.557)
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			var color := image.get_pixel(x,y)
+			var luma := color.r*.2126+color.g*.7152+color.b*.0722
+			image.set_pixel(x,y,concrete.lerp(Color(luma,luma,luma),.32))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
 func _finish_walk_tops(source: StandardMaterial3D) -> int:
+	var cast_albedo := _cast_concrete_color()
+	if cast_albedo == null:
+		return -1
 	var concrete := source.duplicate() as StandardMaterial3D
 	concrete.uv1_triplanar = true
 	concrete.uv1_world_triplanar = true
 	concrete.uv1_scale = Vector3(.55,.55,.55)
 	concrete.cull_mode = BaseMaterial3D.CULL_DISABLED
-	concrete.albedo_color = Color("a6a29a")
+	concrete.albedo_color = Color("dfdfdb")
+	concrete.albedo_texture = cast_albedo
+	concrete.normal_scale = 0.36
 	concrete.vertex_color_use_as_albedo = true
 	var joint := _material(Color("626258"))
 	var paving := SurfaceTool.new()
@@ -377,7 +401,7 @@ func install(stage: Node3D, legible: bool = false, continuous: bool = false, wal
 		else:
 			var panels := _finish_walk_tops(concrete)
 			var cover := _finish_verge()
-			if cover<0:
+			if cover<0 or panels<0:
 				return false
 			print("QUAY_WALK_FINISH_OK panels=%d planted_pockets=4 plants=%d east_walk_m=2.4 shoulder_min_gap_m=0.45 collision_nodes=0" % [panels,cover])
 		print("QUAY_CONTINUITY_OK asphalt_m=164 edge_taper_m=4.5 untiled_exterior=true crossing_mouth_preserved=true")
