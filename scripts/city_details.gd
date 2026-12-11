@@ -977,7 +977,7 @@ func _build_landmark(center: Vector3, name: String) -> void:
 				carton.position = center + Vector3(x, 0.15, -11.55)
 				carton.rotation.y = x * 0.12
 				_active_chunk.add_child(carton)
-			_label("NORTH QUAY EXCHANGE", center + Vector3(0.0, 5.45, -12.2), label_color, 46)
+			_north_quay_market_sign(center, label_color)
 		"PIER NINE DEPOT":
 			label_color = Color("e2ac76")
 			# Open loading lanes, freight stacks and a signal gantry.
@@ -1342,7 +1342,22 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	_detail(Vector3(right - 0.35, height * 0.48, front - 0.20), Vector3(0.16, height * 0.90, 0.20), Color("87949d"))
 	_detail(Vector3(right - 0.6, 1.25, front - 0.30), Vector3(0.77, 1.05, 0.32), Color("89929d"))
 
-func _label(value: String, at: Vector3, color: Color, point_size: int = 48) -> void:
+func _north_quay_market_sign(center: Vector3, color: Color) -> void:
+	# The canopy's existing underside is 6.34 m. Seat the top of this thin
+	# sign cabinet into it by 20 mm, at the same north entrance as the old text.
+	# This adds a render surface and shadow only, not another physics body.
+	var panel := MeshInstance3D.new()
+	panel.name = "NorthQuayCanopySign"
+	panel.position = center + Vector3(0.0, 5.89, -11.95)
+	panel.mesh = _static_box_mesh(Vector3(7.4, 0.94, 0.18))
+	panel.material_override = Materials.surface("METAL", Color("243e43"))
+	_active_chunk.add_child(panel)
+	_label("NORTH QUAY EXCHANGE", Vector3(0.0, -0.03, -0.102), color, 46, PI, false, panel)
+	_label("NORTH QUAY EXCHANGE", Vector3(0.0, -0.03, 0.102), color, 46, 0.0, false, panel)
+
+
+func _label(value: String, at: Vector3, color: Color, point_size: int = 48,
+		yaw: float = PI, double_sided: bool = true, sign_parent: Node3D = null) -> void:
 	var sign := Label3D.new()
 	sign.text = value
 	sign.font_size = point_size
@@ -1351,9 +1366,10 @@ func _label(value: String, at: Vector3, color: Color, point_size: int = 48) -> v
 	sign.outline_modulate = Color("070e1b")
 	sign.outline_size = 8
 	sign.position = at
-	sign.rotation.y = PI
-	sign.double_sided = true
-	(_active_chunk if _active_chunk != null else self).add_child(sign)
+	sign.rotation.y = yaw
+	sign.double_sided = double_sided
+	var host: Node3D = sign_parent if sign_parent != null else (_active_chunk if _active_chunk != null else self)
+	host.add_child(sign)
 
 func _furniture(center: Vector3, district: String) -> void:
 	var color: Color = ACCENT[district]
