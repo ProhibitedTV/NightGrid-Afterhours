@@ -273,13 +273,17 @@ func _interactive() -> void:
 func _run() -> void:
 	_street()
 	var args := OS.get_cmdline_user_args()
+	if "--walkway-reference" in args and "--continuous-approach" not in args:
+		push_error("Walkway reference requires the same continuous road treatment.")
+		quit(3)
+		return
 	if "--continuous-approach" in args and "--hero-approach" not in args:
 		push_error("Continuous surfacing is an opt-in extension of the hero fixture.")
 		quit(3)
 		return
 	if "--hero-approach" in args:
 		var hero := HeroApproach.new()
-		if not hero.install(_stage,"--hero-wayfinding" in args,"--continuous-approach" in args):
+		if not hero.install(_stage,"--hero-wayfinding" in args,"--continuous-approach" in args,"--walkway-reference" in args):
 			push_error("Optional photo-PBR quay approach failed its material or topology checks.")
 			quit(3)
 			return
