@@ -1,6 +1,6 @@
 extends RefCounted
 ## Disposable feature canary. Never referenced by the game or its launcher.
-const SIZE := Vector2i(32, 32)
+const SIZE = Vector2i(32, 32)
 
 static func run(tree: SceneTree, mode: String, fixture: bool) -> Dictionary:
 	if mode == "none":
