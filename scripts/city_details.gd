@@ -95,6 +95,9 @@ const UNLOAD_RADIUS = 3
 # heavy collision/facade block may still cost a frame; never build a full 5x5
 # batch on the moving player's render loop.
 const PREFETCH_SECONDS = 1.25
+# Only the isolated Brickwater replay may set this. Not saved or exposed as
+# a game setting; collision priming, stream staging and eviction are unchanged.
+var diagnostic_zero_prefetch_lead := false
 const STREAM_STAGES_PER_FRAME = 1
 const STREAM_BATCHES_PER_STAGE = 6
 # queue_free tears down scene nodes and server RIDs at frame end. Never
@@ -174,6 +177,19 @@ func get_frame_streaming_stats() -> Dictionary:
 		"last_build_usec": _last_stream_build_usec, "peak_build_usec": _peak_stream_build_usec,
 		"occupied_collision_fallback_stages": _occupied_collision_fallback_stages
 	}
+
+func get_prefetch_probe_frame(at: Vector3, forward: Vector3) -> Dictionary:
+	# Only a few dictionary lookups from the opt-in replay; batch inventory is
+	# deliberately sampled outside the measured interval.
+	var row := get_frame_streaming_stats()
+	var occupied := _grid_cell(at)
+	var forward_step := forward.normalized() * CELL
+	row["occupied_complete"] = _loaded.has(occupied)
+	row["one_ahead_complete"] = _loaded.has(_grid_cell(at + forward_step))
+	row["two_ahead_complete"] = _loaded.has(_grid_cell(at + 2.0 * forward_step))
+	row["occupied"] = [occupied.x, occupied.y]
+	row["forecast"] = [_prefetch_cell.x, _prefetch_cell.y]
+	return row
 
 func get_streaming_stats() -> Dictionary:
 	return {
@@ -347,7 +363,8 @@ func request_focus(at: Vector3, velocity: Vector3 = Vector3.ZERO) -> void:
 	if not _initialized or _stream_locked:
 		return
 	var current := _grid_cell(at)
-	var forecast := _grid_cell(at + Vector3(velocity.x, 0.0, velocity.z) * PREFETCH_SECONDS)
+	var lead := 0.0 if diagnostic_zero_prefetch_lead else PREFETCH_SECONDS
+	var forecast := _grid_cell(at + Vector3(velocity.x, 0.0, velocity.z) * lead)
 	if current == _requested_cell and forecast == _prefetch_cell:
 		return
 	_requested_cell = current

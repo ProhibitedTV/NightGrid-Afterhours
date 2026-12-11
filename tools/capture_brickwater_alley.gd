@@ -13,6 +13,10 @@ var profile_frames: Array[Dictionary] = []
 var previous_draw_us := 0
 var _traffic_reset: Dictionary = {}
 var _signal_reset := 0.0
+var _prefetch_probe := false
+var _prefetch_view_review := false
+var _prefetch_city: Node3D
+var _prefetch_car: CharacterBody3D
 
 func _initialize() -> void:
 	call_deferred("_capture")
@@ -34,6 +38,24 @@ func _capture() -> void:
 		return
 	create_timer(300.0, true, false, true).timeout.connect(func() -> void: _fail("Capture timed out"))
 	var arguments := OS.get_cmdline_user_args()
+	var prefetch_default := "--prefetch-velocity" in arguments
+	var prefetch_zero := "--prefetch-zero" in arguments
+	_prefetch_probe = prefetch_default or prefetch_zero
+	_prefetch_view_review = "--prefetch-view-review" in arguments
+	if (prefetch_default and prefetch_zero) or (_prefetch_view_review and not _prefetch_probe):
+		_fail("Select one explicit prefetch A/B mode")
+		return
+	if _prefetch_probe:
+		for required in ["--measure", "--profile", "--live-traffic", "--trace-only"]:
+			if required not in arguments:
+				_fail("Missing prefetch replay argument: " + required)
+				return
+		if ("--drive-night" in arguments) == ("--drive-noon" in arguments) or "--walk" in arguments or "--sun-shadows-off" in arguments or "--sun-two-splits" in arguments or "--ssr-off" in arguments:
+			_fail("Choose one unchanged-quality drive route for the prefetch diagnostic")
+			return
+		if RenderingServer.get_current_rendering_driver_name() != "vulkan":
+			_fail("Prefetch timing requires native Vulkan")
+			return
 	var sun_shadows_off := "--sun-shadows-off" in arguments
 	var sun_two_splits := "--sun-two-splits" in arguments
 	if (sun_shadows_off and sun_two_splits) or ((sun_shadows_off or sun_two_splits) and (not "--profile" in arguments or not "--measure" in arguments or not ("--drive-night" in arguments or "--drive-noon" in arguments))):
@@ -80,6 +102,9 @@ func _capture() -> void:
 	var block := BLOCK
 	var origin := Vector3((float(block.x)+0.5)*58.0,0.0,(float(block.y)+0.5)*58.0)
 	var city: Node3D = world.get("city_details")
+	if _prefetch_probe:
+		_prefetch_city = city
+		city.set("diagnostic_zero_prefetch_lead", prefetch_zero)
 	var scene_options := (world.get("world_environment") as WorldEnvironment).environment
 	if "--ssr-off" in OS.get_cmdline_user_args():
 		scene_options.ssr_enabled = false
@@ -96,6 +121,9 @@ func _capture() -> void:
 		"sun_distance": sun.directional_shadow_max_distance, "ssr": scene_options.ssr_enabled, "ambient_occlusion": scene_options.ssao_enabled,
 		"fog": scene_options.fog_enabled, "glow": scene_options.glow_enabled,
 		"vsync": DisplayServer.window_get_vsync_mode(), "physics_hz": Engine.physics_ticks_per_second}
+	if _prefetch_probe:
+		settings["prefetch_mode"] = "zero" if prefetch_zero else "velocity"
+		settings["timing_eligible"] = not _prefetch_view_review
 	if "--settled" in arguments:
 		# Sample traversal after 60 rendered frames at the spawn camera.
 		# The immediate-start run includes first-visible-frame costs.
@@ -122,7 +150,7 @@ func _capture() -> void:
 			return
 		var session := root.get_node("GameSession")
 		profile.store_string(JSON.stringify({"frames": profile_frames, "spans": StreamProfile.events,
-			"runs": walk_records, "seed": session.get("world_seed"), "arguments": arguments,
+			"runs": walk_records, "visual_checkpoints": records, "seed": session.get("world_seed"), "arguments": arguments,
 			"resolution": [root.size.x, root.size.y], "settings": settings,
 			"revision": OS.get_environment("NIGHTGRID_SOURCE_REVISION"),
 			"adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name()}))
@@ -278,6 +306,8 @@ func _walk(city: Node3D, player: CharacterBody3D, origin: Vector3, label: String
 
 func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 	var car: CharacterBody3D = world.get("cars")[0]
+	if _prefetch_probe:
+		_prefetch_car = car
 	var start := Vector3(3.35, 0.65, 203.0)
 	car.global_position = start
 	car.rotation = Vector3.ZERO
@@ -301,6 +331,9 @@ func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 	var initial: Dictionary = city.call("get_streaming_stats")
 	var recorder: RefCounted = world.get("frame_time_recorder")
 	recorder.call("begin_capture", int(initial["loads"]), int(initial["stage_steps"]), int(initial["total_build_usec"]))
+	var begin_inventory := _prefetch_inventory(city) if _prefetch_probe else {}
+	var checkpoints: Array[float] = [176.0, 116.0, 58.0, 0.0]
+	var checkpoint := 0
 	profile_pass = "drive-" + label
 	Input.action_press("drive_accelerate")
 	var road_speed := "--road-speed" in OS.get_cmdline_user_args()
@@ -313,6 +346,17 @@ func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 		var z := car.global_position.z
 		# Rotate through a full turn across the same 45 m on both revisions.
 		world.set("yaw", TAU * clampf((155.0 - z) / 45.0, 0.0, 1.0))
+		if _prefetch_view_review and checkpoint < checkpoints.size() and z <= checkpoints[checkpoint]:
+			await RenderingServer.frame_post_draw
+			var at := camera.global_position
+			var hour := float(world.get("day_night").get("hour"))
+			if not _save("prefetch-%s-%d.png" % [label, checkpoint], hour, at, at - camera.global_basis.z * 20.0):
+				Input.action_release("drive_accelerate")
+				return false
+			records.back()["planned_z"] = checkpoints[checkpoint]
+			records.back()["actual_z"] = car.global_position.z
+			records.back()["stream_state"] = city.call("get_prefetch_probe_frame", car.global_position, Vector3.FORWARD)
+			checkpoint += 1
 		var speed := int(car.call("speed_kph"))
 		peak_kph = maxi(peak_kph, speed)
 		if road_speed and accelerating and speed >= 51:
@@ -336,10 +380,21 @@ func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 		"peak_kph": peak_kph, "districts": districts, "condition": car.get("condition"),
 		"traffic":world.get("traffic").call("get_counts"),
 		"pedestrians":world.get("pedestrians").call("stats") if is_instance_valid(world.get("pedestrians")) else {}})
+	if _prefetch_probe:
+		walk_records.back()["stream_begin"] = begin_inventory
+		walk_records.back()["stream_end"] = _prefetch_inventory(city)
+		walk_records.back()["checkpoints_saved"] = checkpoint
+	if _prefetch_view_review and checkpoint != checkpoints.size():
+		_fail("Incomplete fixed-checkpoint visual review")
+		return false
 	if car.global_position.z > -24.0 or peak_kph < (46 if road_speed else 125) or districts.size() < 3:
 		_fail("Drive did not qualify: " + str(walk_records.back()))
 		return false
 	return true
+
+func _prefetch_inventory(city: Node3D) -> Dictionary:
+	return {"stream": city.call("get_frame_streaming_stats"),
+		"render_batches": city.call("get_render_batch_stats")}
 
 func _snapshot_drive() -> bool:
 	# Use the same native chase camera after the timed route, with no F8
@@ -392,6 +447,11 @@ func _profile_frame() -> void:
 			"draw_pipelines": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
 			"specializations": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
 		})
+		if _prefetch_probe and is_instance_valid(_prefetch_car):
+			var at := _prefetch_car.global_position
+			profile_frames.back()["stream_state"] = _prefetch_city.call("get_prefetch_probe_frame", at, Vector3.FORWARD)
+			profile_frames.back()["route_x"] = at.x
+			profile_frames.back()["route_z"] = at.z
 	previous_draw_us = now
 
 func _save(name: String, hour: float, at: Vector3, look: Vector3) -> bool:
