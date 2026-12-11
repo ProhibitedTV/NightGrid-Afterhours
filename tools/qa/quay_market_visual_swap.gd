@@ -1,0 +1,233 @@
+extends RefCounted
+## QA-only ownership swap within the 28 m visual station window. A complete dry
+## run validates production resources before any changes to renderer instances.
+const EDGE = Color("707b88")
+const NORTH = -220.0
+const SOUTH = -192.0
+const CROSS = -195.30
+const CLIP = Rect2(-7.0,NORTH,14.0,28.0)
+const WEST_CURB = -8.0
+const EAST_CURB = -2.0
+const ROAD_LEVEL = 0.020
+const WALK_LEVEL = 0.140
+const PAINT = Color("f0eadf")
+
+func _clip(rect: Rect2, cut: Rect2) -> Array[Rect2]:
+	var middle := rect.intersection(cut)
+	if middle.get_area() < 0.00001:
+		return [rect]
+	var pieces: Array[Rect2] = [
+		Rect2(rect.position,Vector2(rect.size.x,middle.position.y-rect.position.y)),
+		Rect2(Vector2(rect.position.x,middle.end.y),Vector2(rect.size.x,rect.end.y-middle.end.y)),
+		Rect2(Vector2(rect.position.x,middle.position.y),Vector2(middle.position.x-rect.position.x,middle.size.y)),
+		Rect2(Vector2(middle.end.x,middle.position.y),Vector2(rect.end.x-middle.end.x,middle.size.y)),
+	]
+	return pieces.filter(func(piece: Rect2) -> bool: return piece.has_area())
+
+func _road_mesh(rectangles: Array[Rect2]) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var tangents := PackedFloat32Array()
+	for rect: Rect2 in rectangles:
+		var a := Vector3(rect.position.x,.008,rect.position.y)
+		var b := Vector3(rect.end.x,.008,rect.position.y)
+		var c := Vector3(rect.end.x,.008,rect.end.y)
+		var d := Vector3(rect.position.x,.008,rect.end.y)
+		for at: Vector3 in [a,b,c,a,c,d]:
+			verts.append(at)
+			normals.append(Vector3.UP)
+			uv.append(Vector2(at.x,at.z)/3.5)
+			tangents.append_array(PackedFloat32Array([1,0,0,-1]))
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
+
+func _pavement_plan(world: Node3D) -> Dictionary:
+	var roads := world.get_node_or_null("PhotoRoadNetwork")
+	if roads == null:
+		return {}
+	var plan := []
+	var area := 0.0
+	for item: Array in [["_dry","DryPhotographicAsphalt"],["_damp","DampPhotographicGutters"]]:
+		var node := roads.get_node_or_null(item[1]) as MeshInstance3D
+		if node == null or node.mesh == null or node.material_override == null:
+			return {}
+		var all: Array[Rect2] = roads.get(item[0])
+		var preserved: Array[Rect2] = []
+		for rect: Rect2 in all:
+			area += rect.intersection(CLIP).get_area()
+			preserved.append_array(_clip(rect,CLIP))
+		var replacement := _road_mesh(preserved)
+		plan.append({"node":node,"render":replacement})
+	if absf(area-392.0) > 0.02:
+		return {}
+	return {"patches":plan,"area":area}
+
+func _walk_surface_plan(world: Node3D) -> Dictionary:
+	var original := world.get_node_or_null("PhotographicSidewalk_-1_-4") as MeshInstance3D
+	var box := original.mesh as BoxMesh if original != null else null
+	if box == null or original.material_override == null or original.get_child_count() != 0:
+		return {}
+	var origin := original.global_position
+	var old_bounds := Rect2(Vector2(origin.x-box.size.x*.5,origin.z-box.size.z*.5),
+		Vector2(box.size.x,box.size.z))
+	var ramp_mouth := Rect2(-11.0,CROSS-1.2,3.0,2.4)
+	if not old_bounds.encloses(ramp_mouth) or absf((origin.y+box.size.y*.5)-WALK_LEVEL)>.001:
+		return {}
+	# The source material is world-space triplanar, so splitting the old box
+	# preserves texture phase on the untouched sidewalk pieces.
+	var material := original.material_override as StandardMaterial3D
+	if material == null or not material.uv1_triplanar or not material.uv1_world_triplanar:
+		return {}
+	return {"original":original,"pieces":_clip(old_bounds,ramp_mouth),"height":box.size.y,
+		"level":origin.y,"material":material,"clipped_area":old_bounds.intersection(ramp_mouth).get_area()}
+
+func _restore_walk_surrounds(stage: Node3D, plan: Dictionary) -> void:
+	for portion: Rect2 in plan["pieces"]:
+		var visual := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(portion.size.x,float(plan["height"]),portion.size.y)
+		visual.mesh = box
+		visual.material_override = plan["material"]
+		visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		stage.add_child(visual)
+		var center := portion.get_center()
+		visual.global_position = Vector3(center.x,float(plan["level"]),center.y)
+
+func _end_piece(pose: Transform3D, from: float, to: float) -> Transform3D:
+	var result := pose
+	result.origin.z = (from+to)*0.5
+	result.basis.z.z = to-from
+	return result
+
+func _paint_plan(world: Node3D) -> Dictionary:
+	var owner := world.get_node_or_null("CityDetails/GlobalVisualBatches")
+	if owner == null:
+		return {}
+	var meshes: Array = owner.get("_meshes")
+	var materials: Array = owner.get("_materials")
+	var updates: Array = []
+	var dashes := 0
+	var edges := 0
+	for j in range(meshes.size()):
+		var batch := meshes[j] as MultiMesh
+		var tint := materials[j] as StandardMaterial3D
+		if tint == null:
+			continue
+		var kept: Array[Transform3D] = []
+		var changed := false
+		for i in range(batch.instance_count):
+			var p := batch.get_instance_transform(i)
+			var x := p.origin.x
+			var z := p.origin.z
+			var longitudinal_edge := absf(absf(x)-6.65)<.001 and absf(p.basis.z.z-490.0)<.001 and tint.albedo_color.is_equal_approx(EDGE)
+			var crossing_dash := absf(x)<.001 and z>NORTH and z<SOUTH and absf(p.basis.z.z-2.3)<.001 and absf(p.basis.x.x-.16)<.001 and absf(p.origin.y-.018)<.001
+			if longitudinal_edge:
+				kept.append(_end_piece(p,-245.0,NORTH))
+				kept.append(_end_piece(p,SOUTH,245.0))
+				changed = true
+				edges += 1
+			elif crossing_dash:
+				changed = true
+				dashes += 1
+			else:
+				kept.append(p)
+		if changed:
+			updates.append({"batch":batch,"kept":kept})
+	# In dummy/headless Godot reads no GPU-backed transforms. Do not silently
+	# stamp new marks when the real ownership cannot be established.
+	if edges!=2 or dashes!=4:
+		return {}
+	return {"patches":updates,"edges":edges,"dashes":dashes}
+
+func _material(tint: Color) -> StandardMaterial3D:
+	var result := StandardMaterial3D.new()
+	result.albedo_color = tint
+	result.roughness = .86
+	result.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return result
+
+func _quad(stage: Node3D, id: String, x0: float, x1: float, z0: float,
+		z1: float, y0: float, y1: float, mat: Material) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(mat)
+	var a := Vector3(x0,y0,z0)
+	var b := Vector3(x1,y1,z0)
+	var c := Vector3(x1,y1,z1)
+	var d := Vector3(x0,y0,z1)
+	var normal := (b-a).cross(d-a).normalized()
+	if normal.y < 0:
+		normal = -normal
+	for v: Vector3 in [a,b,c,a,c,d]:
+		st.set_normal(normal)
+		st.set_uv(Vector2(v.x,v.z)/3.5)
+		st.add_vertex(v)
+	var node := MeshInstance3D.new()
+	node.name = id
+	node.mesh = st.commit()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stage.add_child(node)
+
+func _layout(stage: Node3D, original_asphalt: Material, walks: Material) -> void:
+	var white := _material(PAINT)
+	var dark := _material(Color("817e75"))
+	var tactile := _material(Color("d0ad6a"))
+	# Width 6m, carved out of the larger rectangular pavement instead of laid
+	# as a thin stripe above 14m of existing traffic paint. The unused east
+	# side reads as a plaza surface in QA; it is not yet a sidewalk authority.
+	_quad(stage,"OnlyWearingCourse",WEST_CURB,EAST_CURB,NORTH,SOUTH,ROAD_LEVEL,ROAD_LEVEL,original_asphalt)
+	_quad(stage,"MarketForecourt",-.2,8.0,NORTH,SOUTH,WALK_LEVEL,WALK_LEVEL,walks)
+	# Draft bars at 1.58m/1.63m back from the zebra facing respective
+	# right-hand travel lanes; signal operation does not change.
+	_quad(stage,"StopNorthbound",-4.88,-2.14,-192.77,-192.53,ROAD_LEVEL+.005,ROAD_LEVEL+.005,white)
+	_quad(stage,"StopSouthbound",-7.86,-5.12,-198.12,-197.88,ROAD_LEVEL+.005,ROAD_LEVEL+.005,white)
+	# Each short zebra meets the two labeled curb/ramp mouths. No legacy
+	# center or edge dash is allowed to cross through this strip of paint.
+	for x: float in [-7.65,-7.05,-6.45,-5.85,-5.25,-4.65,-4.05,-3.45,-2.85,-2.25]:
+		_quad(stage,"CrossingStripe",x-.16,x+.16,CROSS-1.07,CROSS+1.07,ROAD_LEVEL+.006,ROAD_LEVEL+.006,white)
+	for z: float in [-215.4,-209.2,-203.0,-197.6]:
+		_quad(stage,"ContinuityDash",-5.05,-4.95,z-.83,z+.83,ROAD_LEVEL+.004,ROAD_LEVEL+.004,white)
+	# A pair of 1.8m run / 0.12m rise visual transitions with 2.4m mouth,
+	# and 1.2m level landings at both ends. Existing collision is untouched.
+	_quad(stage,"RampWest",-9.8,WEST_CURB,CROSS-1.2,CROSS+1.2,WALK_LEVEL,ROAD_LEVEL,walks)
+	_quad(stage,"LandingWest",-11.0,-9.8,CROSS-1.2,CROSS+1.2,WALK_LEVEL,WALK_LEVEL,walks)
+	_quad(stage,"RampEast",EAST_CURB,-.2,CROSS-1.2,CROSS+1.2,ROAD_LEVEL,WALK_LEVEL,walks)
+	_quad(stage,"WarningTileWest",-8.31,-8.08,CROSS-1.2,CROSS+1.2,ROAD_LEVEL+.027,ROAD_LEVEL+.012,tactile)
+	_quad(stage,"WarningTileEast",-1.92,-1.69,CROSS-1.2,CROSS+1.2,ROAD_LEVEL+.012,ROAD_LEVEL+.027,tactile)
+	for span: Vector2 in [Vector2(NORTH,CROSS-1.2),Vector2(CROSS+1.2,SOUTH)]:
+		_quad(stage,"RibbonWest",-8.1,WEST_CURB,span.x,span.y,ROAD_LEVEL+.022,ROAD_LEVEL+.022,dark)
+		_quad(stage,"ForecourtCurb",EAST_CURB,-.2,span.x,span.y,WALK_LEVEL,WALK_LEVEL,walks)
+		_quad(stage,"RibbonEast",EAST_CURB,-1.9,span.x,span.y,WALK_LEVEL+.006,WALK_LEVEL+.006,dark)
+
+func apply(world: Node3D, stage: Node3D) -> bool:
+	var roads := _pavement_plan(world)
+	var paint := _paint_plan(world)
+	var west_walk := _walk_surface_plan(world)
+	var exemplar := world.get_node_or_null("PhotographicSidewalk_0_-4") as MeshInstance3D
+	if roads.is_empty() or paint.is_empty() or west_walk.is_empty() or exemplar == null or exemplar.material_override == null:
+		return false
+	# Keep the existing physical geometry/road graph. This is a renderer
+	# replacement only, and QA processes are never the playable Main launch.
+	for item: Dictionary in roads["patches"]:
+		(item["node"] as MeshInstance3D).mesh = item["render"]
+	for item: Dictionary in paint["patches"]:
+		var batch := item["batch"] as MultiMesh
+		var kept: Array[Transform3D] = item["kept"]
+		batch.instance_count = 0
+		batch.instance_count = kept.size()
+		for i in range(kept.size()):
+			batch.set_instance_transform(i,kept[i])
+	(west_walk["original"] as MeshInstance3D).hide()
+	_restore_walk_surrounds(stage,west_walk)
+	var source := (roads["patches"][0]["node"] as MeshInstance3D).material_override
+	_layout(stage,source,exemplar.material_override)
+	print("QUAY_MARKING_OWNER_OK cut_m2=392 legacy_edges_split=2 legacy_dashes_removed=4 curb_ramp_run_m=1.8 crossing_mouth_m=2.4 stop_bars=2 collision_changes=0")
+	return true
