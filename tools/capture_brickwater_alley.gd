@@ -40,9 +40,11 @@ func _capture() -> void:
 	var arguments := OS.get_cmdline_user_args()
 	var prefetch_default := "--prefetch-velocity" in arguments
 	var prefetch_zero := "--prefetch-zero" in arguments
-	_prefetch_probe = prefetch_default or prefetch_zero
+	var prefetch_corridor := "--prefetch-corridor" in arguments
+	var prefetch_modes := int(prefetch_default) + int(prefetch_zero) + int(prefetch_corridor)
+	_prefetch_probe = prefetch_modes == 1
 	_prefetch_view_review = "--prefetch-view-review" in arguments
-	if (prefetch_default and prefetch_zero) or (_prefetch_view_review and not _prefetch_probe):
+	if prefetch_modes > 1 or (_prefetch_view_review and not _prefetch_probe):
 		_fail("Select one explicit prefetch A/B mode")
 		return
 	if _prefetch_probe:
@@ -105,6 +107,7 @@ func _capture() -> void:
 	if _prefetch_probe:
 		_prefetch_city = city
 		city.set("diagnostic_zero_prefetch_lead", prefetch_zero)
+		city.set("diagnostic_narrow_prefetch_corridor", prefetch_corridor)
 	var scene_options := (world.get("world_environment") as WorldEnvironment).environment
 	if "--ssr-off" in OS.get_cmdline_user_args():
 		scene_options.ssr_enabled = false
@@ -122,7 +125,7 @@ func _capture() -> void:
 		"fog": scene_options.fog_enabled, "glow": scene_options.glow_enabled,
 		"vsync": DisplayServer.window_get_vsync_mode(), "physics_hz": Engine.physics_ticks_per_second}
 	if _prefetch_probe:
-		settings["prefetch_mode"] = "zero" if prefetch_zero else "velocity"
+		settings["prefetch_mode"] = "corridor" if prefetch_corridor else ("zero" if prefetch_zero else "velocity")
 		settings["timing_eligible"] = not _prefetch_view_review
 	if "--settled" in arguments:
 		# Sample traversal after 60 rendered frames at the spawn camera.

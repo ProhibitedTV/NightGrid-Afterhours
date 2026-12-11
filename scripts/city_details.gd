@@ -98,6 +98,7 @@ const PREFETCH_SECONDS = 1.25
 # Only the isolated Brickwater replay may set this. Not saved or exposed as
 # a game setting; collision priming, stream staging and eviction are unchanged.
 var diagnostic_zero_prefetch_lead := false
+var diagnostic_narrow_prefetch_corridor := false
 const STREAM_STAGES_PER_FRAME = 1
 const STREAM_BATCHES_PER_STAGE = 6
 # queue_free tears down scene nodes and server RIDs at frame end. Never
@@ -342,7 +343,14 @@ func _required_blocks(focus: Vector2i, forecast: Vector2i) -> Array[Vector2i]:
 				mini(GRID_RADIUS, center.x + STREAM_RADIUS + 1)):
 			for z in range(maxi(-GRID_RADIUS, center.y - STREAM_RADIUS),
 					mini(GRID_RADIUS, center.y + STREAM_RADIUS + 1)):
-				wanted[Vector2i(x, z)] = true
+				var block := Vector2i(x, z)
+				if diagnostic_narrow_prefetch_corridor and center != focus and not wanted.has(block):
+					# Keep the whole occupied ring. Apply the corridor only to
+					# forecast-only full visual builds, not occupied collision.
+					var direction := Vector2(forecast - focus).normalized()
+					if absf(direction.cross(Vector2(block - focus))) > 1.0:
+						continue
+				wanted[block] = true
 	var result: Array[Vector2i] = []
 	for key in wanted:
 		var block: Vector2i = key

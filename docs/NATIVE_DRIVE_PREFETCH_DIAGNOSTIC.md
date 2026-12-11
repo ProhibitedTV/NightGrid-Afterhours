@@ -56,3 +56,23 @@ cell is a signal to chase, not itself proof the cell was in view. For transient
 pop-in between checkpoints, repeat the same run with a separate local visual
 recording (do not include its timing). Reject zero lead as a shipping change if
 faster timings buy visible pop-in, route misses, or sustained collision fallback.
+
+## Corridor candidate
+
+Run `--prefetch-corridor` in place of `--prefetch-zero` in the same matched
+ABBA loop, and in a separate visual review. Keep the exact 1.25-second
+forecast and normal occupied 5×5 ring. Candidate forecast-only full-detail
+blocks are selected within one cell of the focus-to-forecast direction
+(three cells wide on the cardinal route). Collision priming, existing
+staging, unload hysteresis, and previously loaded geometry stay unchanged.
+The diagonals use distance from the center line, not a widened cardinal
+swath. This is a new experiment, not a new game default.
+
+Check comparable two-ahead **per-frame** misses as well as basic occupancy
+and p95; reject any new sustained misses or visible approach pop-in.
+Settled headless inventories do not establish readiness during a real
+drive. Run the pure logic/staging smoke after importing:
+
+```text
+godot --headless --path . --script res://tests/predictive_lead_probe_smoke.gd
+```
