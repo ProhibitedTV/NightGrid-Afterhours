@@ -1,4 +1,6 @@
 extends SceneTree
+
+const DrainSceneAudio = preload("res://tools/qa/drain_scene_audio.gd")
 ## Real, unmodified framebuffer captures from the actual playable city.
 const BLOCK = Vector2i(-2, 1)
 const StreamProfile = preload("res://scripts/streaming_profile.gd")
@@ -103,6 +105,9 @@ func _capture() -> void:
 		"vsync": DisplayServer.window_get_vsync_mode(), "physics_hz": Engine.physics_ticks_per_second}
 	if wet_night_chase:
 		if not await _wet_night_chase(clock, player, city, "--taillight-trails" in arguments, chase_route_only):
+			return
+		if not await DrainSceneAudio.stop_and_free(self, [world]):
+			_fail("Wet chase scene or audio playback did not shut down")
 			return
 		quit(0)
 		return
