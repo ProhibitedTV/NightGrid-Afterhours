@@ -1,5 +1,7 @@
 extends SceneTree
 ## Reviewer screenshots of the original walk-in bays, not stand-alone mockups.
+const WorldPlan = preload("res://scripts/world_plan.gd")
+const STREET_FRONT = 29.0 - WorldPlan.PUBLIC_FACADE_SETBACK
 var captures := 0
 
 func _initialize() -> void:
@@ -32,16 +34,30 @@ func _review() -> void:
 		for x in [-18.5, 18.5]:
 			camera.global_position = Vector3(x + 3.4, 1.89, 6.9)
 			camera.look_at(Vector3(x, 1.76, 14.67))
-			for frame in range(4):
-				await process_frame
-				await RenderingServer.frame_post_draw
-			var image := root.get_texture().get_image()
-			var path := output.path_join("%s-%s-%s.png" % [mode, "brickwater" if x < 0 else "repair", "noon" if hour == 12.0 else "dusk"])
-			if image == null or image.is_empty() or image.save_png(path) != OK:
-				push_error("Missing real framebuffer: " + path)
-				quit(1)
+			var store := "brickwater" if x < 0 else "repair"
+			var time := "noon" if hour == 12.0 else "dusk"
+			if not await _save(output.path_join("%s-%s-%s.png" % [mode, store, time])):
 				return
-			captures += 1
-			print("CENTRAL_DISPLAY_CAPTURE: ", image.get_size(), " ", path, " ", FileAccess.get_sha256(path))
+			if OS.get_cmdline_user_args().has("--review-shop-interiors"):
+				var exterior_fov := camera.fov
+				camera.fov = 65.0
+				camera.global_position = Vector3(x + 0.53, 1.73, STREET_FRONT + 0.69)
+				camera.look_at(Vector3(x - 0.58, 1.64, STREET_FRONT + 3.17))
+				if not await _save(output.path_join("%s-%s-%s-inside.png" % [mode, store, time])):
+					return
+				camera.fov = exterior_fov
 	print("CENTRAL_DISPLAY_CAPTURE PASS: ", captures)
 	quit(0)
+
+func _save(path: String) -> bool:
+	for frame in range(4):
+		await process_frame
+		await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	if image == null or image.is_empty() or image.save_png(path) != OK:
+		push_error("Missing real framebuffer: " + path)
+		quit(1)
+		return false
+	captures += 1
+	print("CENTRAL_DISPLAY_CAPTURE: ", image.get_size(), " ", path, " ", FileAccess.get_sha256(path))
+	return true
