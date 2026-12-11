@@ -2,9 +2,9 @@ extends SceneTree
 ## RTX viewport-backed witness: the renderer stores batched North Quay vegetation.
 ## The comparator leaves all terrain, traffic, flora and save state as loaded by Main.
 
-const TARGET_Z := -221.4
-const REFERENCE_Z := -163.4
-const TARGET_X := [-16.7, -14.7, -12.7]
+const TARGET_Z: float = -221.4
+const REFERENCE_Z: float = -163.4
+const TARGET_X = [-16.7, -14.7, -12.7]
 
 func _initialize() -> void:
 	call_deferred("_run")
