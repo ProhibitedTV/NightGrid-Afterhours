@@ -1,6 +1,7 @@
 extends Node3D
 ## Opt-in Blue Hour box-office/backline public room, inside the original parcel.
 ## Street envelope, occupied footing, traffic and saved coordinates do not move.
+const SoundDesk = preload("res://scripts/central_blue_hour_sound_desk.gd")
 const InstrumentArt = preload("res://scripts/instrument_art.gd")
 const REVIEW_FLAG = "--blue-hour-public-room"
 const FRONT_HALF: float = 1.42
@@ -112,6 +113,11 @@ func _compose(photo_floor: Material, photo_steel: Material) -> void:
 	var acoustic := _finish(Color("232d39"), 0.91)
 	var carpet := _finish(Color("38414b"), 0.95)
 	var walnut := _finish(Color("714636"), 0.58)
+	var painted_felt: Material = acoustic
+	if SoundDesk.enabled():
+		carpet = SoundDesk.runner()
+		walnut = SoundDesk.wal()
+		painted_felt = SoundDesk.felt()
 	var warm_metal := _finish(Color("a2785f"), 0.51)
 	var lens := _finish(Color("e2bd99"), 0.37)
 	lens.emission_enabled = true
@@ -123,7 +129,7 @@ func _compose(photo_floor: Material, photo_steel: Material) -> void:
 	var middle := (ROOM_END + FOYER_END) * 0.5
 	_box(Vector3(0, -0.135, middle), Vector3(ROOM_HALF * 2.0, 0.10, length), photo_floor)
 	_box(Vector3(0, CLEAR_HEIGHT + 0.04, middle), Vector3(ROOM_HALF * 2.0, 0.10, length), acoustic)
-	_box(Vector3(0, 1.585, ROOM_END + 0.035), Vector3(ROOM_HALF * 2.0, CLEAR_HEIGHT, 0.07), acoustic)
+	_box(Vector3(0, 1.585, ROOM_END + 0.035), Vector3(ROOM_HALF * 2.0, CLEAR_HEIGHT, 0.07), painted_felt)
 	for side: float in [-1.0, 1.0]:
 		_box(Vector3(side * (ROOM_HALF + 0.035), 1.585, middle), Vector3(0.07, CLEAR_HEIGHT, length), acoustic)
 		_box(Vector3(side * (FRONT_HALF + ROOM_HALF) * 0.5, 1.58, FOYER_END + 0.005),
@@ -141,7 +147,12 @@ func _compose(photo_floor: Material, photo_steel: Material) -> void:
 	_box(Vector3(1.24, 2.28, ROOM_END - 0.039), Vector3(2.06, 1.25, 0.065), photo_steel)
 	_box(Vector3(0, LENS_Y + 0.038, LENS_Z), Vector3(1.20, 0.07, 0.28), photo_steel)
 	_box(Vector3(0, LENS_Y, LENS_Z), Vector3(1.07, 0.015, 0.19), lens)
+	if SoundDesk.enabled():
+		SoundDesk.stage(self, COUNTER_AT, ROOM_END, LENS_Y, LENS_Z, walnut, painted_felt)
 	_flush()
+	if SoundDesk.enabled():
+		_label("PATCH 1–4", Vector3(0.88, 0.619, 5.484), 12, Color("ddd0a9"), 0.0016)
+		_label("SIGN OUT   /   SOUND DESK", Vector3(1.27, 0.773, 5.501), 15, Color("ddd0a9"), 0.0022)
 	_label("BLUE HOUR", Vector3(1.24, 2.64, ROOM_END - 0.082), 46, Color("f5cc9d"))
 	_label("SOUND DESK   /   SET TIMES", Vector3(1.24, 2.37, ROOM_END - 0.082), 29, Color("d3e3e9"))
 	_label("20:30 LINE CHECK\n21:00 HOUSE SET", Vector3(1.24, 2.05, ROOM_END - 0.082), 25, Color("d3e3e9"))
@@ -154,11 +165,11 @@ func _compose(photo_floor: Material, photo_steel: Material) -> void:
 		prop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		prop.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 
-func _label(copy: String, at: Vector3, size: int, tint: Color) -> void:
+func _label(copy: String, at: Vector3, size: int, tint: Color, pitch: float = 0.0045) -> void:
 	var board := Label3D.new()
 	board.text = copy
 	board.font_size = size
-	board.pixel_size = 0.0045
+	board.pixel_size = pitch
 	board.modulate = tint
 	board.outline_size = 0
 	board.position = at
@@ -183,6 +194,27 @@ func _box(at: Vector3, dims: Vector3, material: Material) -> void:
 	var box := BoxMesh.new()
 	box.size = dims
 	out.append_from(box, 0, Transform3D(Basis.IDENTITY, at))
+
+func _room_cable(points: Array, radius: float, material: Material) -> void:
+	var out: SurfaceTool = _surfaces.get(material)
+	if out == null:
+		out = SurfaceTool.new()
+		out.begin(Mesh.PRIMITIVE_TRIANGLES)
+		out.set_material(material)
+		_surfaces[material] = out
+	for i in range(1, points.size()):
+		var from: Vector3 = points[i - 1]
+		var to: Vector3 = points[i]
+		var segment := CylinderMesh.new()
+		segment.top_radius = radius
+		segment.bottom_radius = radius
+		segment.radial_segments = 8
+		segment.rings = 0
+		segment.height = from.distance_to(to)
+		var up := from.direction_to(to)
+		var right := up.cross(Vector3.FORWARD).normalized()
+		var basis := Basis(right, up, right.cross(up)).orthonormalized()
+		out.append_from(segment, 0, Transform3D(basis, (from + to) * 0.5))
 
 func _flush() -> void:
 	var mesh := ArrayMesh.new()
