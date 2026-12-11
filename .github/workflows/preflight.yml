@@ -127,6 +127,14 @@ jobs:
           set -o pipefail
           godot --headless --path . --import --quit 2>&1 | tee /tmp/nightgrid-import.log
           if grep -Eq 'SCRIPT ERROR:|p_image->is_compressed\(\)|Cannot generate mipmaps from compressed image formats' /tmp/nightgrid-import.log; then exit 1; fi
+      - name: Survey actual North Quay route placement
+        run: |
+          set -euo pipefail
+          audit="$(mktemp -d /tmp/quay-placement-audit.XXXXXX)"
+          XDG_DATA_HOME="$audit" XDG_CONFIG_HOME="$audit" timeout 120s godot --headless --path . --fixed-fps 60 --script res://tools/qa/quay_live_placement_audit.gd > "$audit/survey.log" 2>&1 || { cat "$audit/survey.log"; exit 1; }
+          grep '^QUAY_AUDIT_OK' "$audit/survey.log"
+          grep '^QUAY_AUDIT_DATA' "$audit/survey.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$audit/survey.log"; then exit 1; fi
       - name: Verify exact Brickwater quarantine, baseline and review-only placement sets
         timeout-minutes: 3
         run: |
