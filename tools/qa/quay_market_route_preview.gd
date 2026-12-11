@@ -145,7 +145,15 @@ func _run() -> void:
 	_placement.set_meta("centerline",reference_line)
 	_placement.set_meta("legacy_anchors",[Vector2(0.0,ROAD_Z.x),Vector2(0.0,ROAD_Z.w)])
 	_world.add_child(_placement)
-	if "--baseline" not in args:
+	if "--visual-swap" in args and "--baseline" not in args:
+		if _capture_path.is_empty():
+			_end("Owned-surface QA is capture-only; no driveable visual substitute.")
+			return
+		var owner := preload("res://tools/qa/quay_market_visual_swap.gd").new()
+		if not owner.apply(_world,_placement):
+			_end("Could not identify exact legacy asphalt, landing and two edges/four dashes; no render replacements were applied.")
+			return
+	elif "--baseline" not in args:
 		_dressing()
 	var actor := _world.get("player") as CharacterBody3D
 	actor.global_position = Vector3(8.2,1.15,-193)
@@ -165,7 +173,10 @@ func _run() -> void:
 	_camera.look_at(Vector3(-14.5,0.0,-207.0))
 	if "--crossing-eye" in args:
 		_camera.global_position = Vector3(-3.375,1.31,-188.0)
-		_camera.look_at(Vector3(-7.0,1.15,-213.0))
+		_camera.look_at(Vector3(-5.0,1.15,-204.0))
+	if "--crossing-foot" in args:
+		_camera.global_position = Vector3(1.65,1.70,-194.65)
+		_camera.look_at(Vector3(-7.2,0.36,-195.3))
 	print("QUAY_ROUTE_PREVIEW_OK id=%s edge_m=28 tie_each_m=12 support_rays=106 baseline=%s" % [ROUTE_ID,str("--baseline" in args)])
 	if DisplayServer.get_name() == "headless":
 		quit()
