@@ -129,6 +129,7 @@ func _ready() -> void:
 	_ui_click = AudioStreamPlayer.new()
 	_ui_click.name = "OriginalMenuSelect"
 	AudioMix.ensure()
+	AudioMix.set_level(AudioMix.UI, float(settings["sfx_volume"]))
 	_ui_click.bus = AudioMix.UI
 	_ui_click.stream = CityFoley.sound("UI")
 	_ui_click.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -405,6 +406,7 @@ func _normalize(legacy_graphics: bool = false) -> void:
 	RenderQuality.normalize(settings, legacy_graphics)
 
 func _save_settings() -> void:
+	AudioMix.set_level(AudioMix.UI, float(settings["sfx_volume"]))
 	var config := ConfigFile.new()
 	for key in settings:
 		config.set_value("player", key, settings[key])
@@ -1198,7 +1200,11 @@ func _button(parent: Control, key: String, caption: String, action: String, enab
 		button.add_child(rail)
 		button.focus_entered.connect(func() -> void: _title_focus_entered(button))
 		button.focus_exited.connect(func() -> void: _title_focus_exited(button))
-	button.pressed.connect(func() -> void: _choice(action))
+	# Only enabled workstation page tabs use the 4.8 native click.
+	var native_press_sound := enabled and screen == "workstation" and action in ["terminal_inbox", "terminal_ticket", "terminal_access"]
+	if native_press_sound:
+		button.add_theme_sound_override(&"pressed_sound", CityFoley.sound("UI", 1))
+	button.pressed.connect(func() -> void: _choice(action, native_press_sound))
 	parent.add_child(button)
 	_buttons[key] = button
 	if enabled:
@@ -1365,7 +1371,7 @@ func _title_focus_entered(button: Button) -> void:
 		return
 	var volume := float(settings.get("sfx_volume", 0.75))
 	if is_instance_valid(_ui_click) and volume > 0.0:
-		_ui_click.volume_db = linear_to_db(volume) - 21.0
+		_ui_click.volume_db = -21.0
 		_ui_click.play()
 
 func _cancel_title_rail_tween(rail: ColorRect) -> void:
@@ -1443,7 +1449,7 @@ func _check(parent: VBoxContainer, caption: String, key: String) -> void:
 	if _first_focus == null:
 		_first_focus = toggle
 
-func _choice(action: String) -> void:
+func _choice(action: String, native_press_sound: bool = false) -> void:
 	if screen=="lift_selector":
 		if action=="lift_cancel":
 			_lift_rows.clear()
@@ -1473,8 +1479,8 @@ func _choice(action: String) -> void:
 		if screen=="music_desk":
 			action_requested.emit(action)
 		return
-	if is_instance_valid(_ui_click):
-		_ui_click.volume_db = -80.0 if float(settings.get("sfx_volume", 0.75)) <= 0.0 else linear_to_db(float(settings.get("sfx_volume", 0.75))) - 11.0
+	if not native_press_sound and is_instance_valid(_ui_click):
+		_ui_click.volume_db = -11.0
 		_ui_click.play()
 	if action.begins_with("phone_app_") and screen == "phone":
 		var id := action.trim_prefix("phone_app_")
