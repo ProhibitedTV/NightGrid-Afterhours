@@ -107,6 +107,44 @@ func _end_piece(pose: Transform3D, from: float, to: float) -> Transform3D:
 	result.basis.z.z = to-from
 	return result
 
+func _west_curb_plan(world: Node3D) -> Dictionary:
+	# The visible toe is separate from PhotographicSidewalk's flat slab.
+	var owner := world.get_node_or_null("CityDetails/Block_-1_-4/VisualBatches")
+	if owner == null:
+		return {}
+	var meshes: Array = owner.get("_meshes")
+	var materials: Array = owner.get("_materials")
+	if meshes.size()!=materials.size():
+		return {}
+	var result := {}
+	var hits := 0
+	for j in range(meshes.size()):
+		var batch := meshes[j] as MultiMesh
+		var material := materials[j] as StandardMaterial3D
+		if batch == null or material == null or not material.uv1_world_triplanar:
+			continue
+		var kept: Array[Transform3D] = []
+		var changed := false
+		for i in range(batch.instance_count):
+			var pose := batch.get_instance_transform(i)
+			var at := pose.origin
+			var exact_west_curb := at.is_equal_approx(Vector3(-8.2,.18,-203.0)) and \
+				pose.basis.is_equal_approx(Basis().scaled(Vector3(.48,.24,42.0)))
+			if not exact_west_curb:
+				kept.append(pose)
+				continue
+			hits += 1
+			changed = true
+			var mouth_from := CROSS-1.2
+			var mouth_to := CROSS+1.2
+			if mouth_from <= at.z-21.0 or mouth_to >= at.z+21.0:
+				return {}
+			kept.append(_end_piece(pose,at.z-21.0,mouth_from))
+			kept.append(_end_piece(pose,mouth_to,at.z+21.0))
+		if changed:
+			result = {"batch":batch,"kept":kept}
+	return result if hits==1 else {}
+
 func _paint_plan(world: Node3D) -> Dictionary:
 	var owner := world.get_node_or_null("CityDetails/GlobalVisualBatches")
 	if owner == null:
@@ -200,7 +238,7 @@ func _layout(stage: Node3D, original_asphalt: Material, walks: Material) -> void
 	_quad(stage,"RampWest",-9.8,WEST_CURB,CROSS-1.2,CROSS+1.2,WALK_LEVEL,ROAD_LEVEL,walks)
 	_quad(stage,"LandingWest",-11.0,-9.8,CROSS-1.2,CROSS+1.2,WALK_LEVEL,WALK_LEVEL,walks)
 	_quad(stage,"RampEast",EAST_CURB,-.2,CROSS-1.2,CROSS+1.2,ROAD_LEVEL,WALK_LEVEL,walks)
-	_quad(stage,"WarningTileWest",-8.31,-8.08,CROSS-1.2,CROSS+1.2,ROAD_LEVEL+.027,ROAD_LEVEL+.012,tactile)
+	_quad(stage,"WarningTileWest",-8.72,-8.17,CROSS-1.14,CROSS+1.14,ROAD_LEVEL+.052,ROAD_LEVEL+.0153,tactile)
 	_quad(stage,"WarningTileEast",-1.92,-1.69,CROSS-1.2,CROSS+1.2,ROAD_LEVEL+.012,ROAD_LEVEL+.027,tactile)
 	for span: Vector2 in [Vector2(NORTH,CROSS-1.2),Vector2(CROSS+1.2,SOUTH)]:
 		_quad(stage,"RibbonWest",-8.1,WEST_CURB,span.x,span.y,ROAD_LEVEL+.022,ROAD_LEVEL+.022,dark)
@@ -211,14 +249,17 @@ func apply(world: Node3D, stage: Node3D) -> bool:
 	var roads := _pavement_plan(world)
 	var paint := _paint_plan(world)
 	var west_walk := _walk_surface_plan(world)
+	var west_curb := _west_curb_plan(world)
 	var exemplar := world.get_node_or_null("PhotographicSidewalk_0_-4") as MeshInstance3D
-	if roads.is_empty() or paint.is_empty() or west_walk.is_empty() or exemplar == null or exemplar.material_override == null:
+	if roads.is_empty() or paint.is_empty() or west_walk.is_empty() or west_curb.is_empty() or exemplar == null or exemplar.material_override == null:
 		return false
 	# Keep the existing physical geometry/road graph. This is a renderer
 	# replacement only, and QA processes are never the playable Main launch.
 	for item: Dictionary in roads["patches"]:
 		(item["node"] as MeshInstance3D).mesh = item["render"]
-	for item: Dictionary in paint["patches"]:
+	var owned_trim: Array = paint["patches"].duplicate()
+	owned_trim.append(west_curb)
+	for item: Dictionary in owned_trim:
 		var batch := item["batch"] as MultiMesh
 		var kept: Array[Transform3D] = item["kept"]
 		batch.instance_count = 0
@@ -229,5 +270,5 @@ func apply(world: Node3D, stage: Node3D) -> bool:
 	_restore_walk_surrounds(stage,west_walk)
 	var source := (roads["patches"][0]["node"] as MeshInstance3D).material_override
 	_layout(stage,source,exemplar.material_override)
-	print("QUAY_MARKING_OWNER_OK cut_m2=392 legacy_edges_split=2 legacy_dashes_removed=4 curb_ramp_run_m=1.8 crossing_mouth_m=2.4 stop_bars=2 collision_changes=0")
+	print("QUAY_MARKING_OWNER_OK cut_m2=392 legacy_edges_split=2 legacy_dashes_removed=4 west_visual_curb_split=1 west_mouth_open_m=2.4 curb_ramp_run_m=1.8 crossing_mouth_m=2.4 stop_bars=2 collision_changes=0")
 	return true
