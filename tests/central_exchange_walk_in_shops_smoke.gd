@@ -123,6 +123,30 @@ func _validate_store(chunk: Node3D, ix: int, which: int, profile: Dictionary) ->
 				mat.normal_texture == null or mat.roughness_texture == null)):
 			_fail("Visible 3D retail source lost its original CC0 photo texture layers")
 			return false
+	var display := portal.get_node_or_null("CentralExchangeRetailDisplays") as MeshInstance3D
+	var review := OS.get_cmdline_user_args().has("--central-display-density")
+	if (display != null) != review:
+		_fail("Central Exchange displays did not follow isolated reviewer flag")
+		return false
+	if display != null:
+		if display.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or (
+				display.gi_mode != GeometryInstance3D.GI_MODE_DISABLED):
+			_fail("Display art introduced shadow or GI work")
+			return false
+		if display.get_child_count() != 0 or display.mesh == null or display.mesh.get_surface_count() != 1:
+			_fail("Display art lost its one opaque surface per frontage budget")
+			return false
+		var display_arrays: Array = display.mesh.surface_get_arrays(0)
+		var display_points := display_arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+		if display_points.size() != 12:
+			_fail("Expected two authored print panels behind each store's glazing")
+			return false
+		for pos in display_points:
+			if absf(pos.x) < 1.71 or absf(pos.x) >= 3.0 or pos.y < 0.67 or pos.y > 3.18 or (
+					pos.z <= 0.12 or pos.z >= 1.16):
+				_fail("A display panel overlaps the portal, glass, or back wall")
+				return false
+
 	var shell: StaticBody3D
 	for child in chunk.get_children():
 		if child is StaticBody3D and absf(child.position.x - center_x) < 0.005:
