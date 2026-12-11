@@ -3,7 +3,7 @@ extends "res://tools/qa/quay_live_placement_audit.gd"
 ## Does not install an alignment, pavement, collision or new route edges.
 
 const StreetRoute = preload("res://scripts/street_route.gd")
-const WALK_ACTIONS := ["move_left","move_right","move_forward","move_backward"]
+const WALK_ACTIONS = ["move_left","move_right","move_forward","move_backward"]
 
 func _initialize() -> void:
 	call_deferred("_prove")
