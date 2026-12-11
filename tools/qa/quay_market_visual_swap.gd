@@ -9,6 +9,9 @@ const CLIP = Rect2(-7.0,NORTH,14.0,28.0)
 const WEST_CURB = -8.0
 const EAST_CURB = -2.0
 const ROAD_LEVEL = 0.020
+const LEGACY_ASPHALT_DATUM = 0.008
+const NORTH_COURSE_TAPER = 0.48
+const SOUTH_COURSE_TAPER = 0.40
 const WALK_LEVEL = 0.140
 const PAINT = Color("f0eadf")
 
@@ -214,6 +217,43 @@ func _quad(stage: Node3D, id: String, x0: float, x1: float, z0: float,
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	stage.add_child(node)
 
+func _course_height(z: float) -> float:
+	var blend := minf((z-NORTH)/NORTH_COURSE_TAPER,(SOUTH-z)/SOUTH_COURSE_TAPER)
+	return lerpf(LEGACY_ASPHALT_DATUM,ROAD_LEVEL,clampf(blend,0.0,1.0))
+
+func _course_section(stage: Node3D, label: String, from: float, to: float,
+		material: Material, lift: float = 0.0) -> void:
+	var builder := SurfaceTool.new()
+	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+	builder.set_material(material)
+	var a := Vector3(WEST_CURB,_course_height(from)+lift,from)
+	var b := Vector3(EAST_CURB,a.y,from)
+	var c := Vector3(EAST_CURB,_course_height(to)+lift,to)
+	var d := Vector3(WEST_CURB,c.y,to)
+	var normal := (d-a).cross(b-a).normalized()
+	for at: Vector3 in [a,b,c,a,c,d]:
+		builder.set_normal(normal)
+		# Use the source PhotoRoadNetwork tangent and world UV stationing, so
+		# the short end cuts don't restart or shear the photo-asphalt scan.
+		builder.set_tangent(Plane(1.0,0.0,0.0,-1.0))
+		builder.set_uv(Vector2(at.x,at.z)/3.5)
+		builder.add_vertex(at)
+	var visual := MeshInstance3D.new()
+	visual.name = label
+	visual.mesh = builder.commit()
+	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stage.add_child(visual)
+
+func _lay_course_limits(stage: Node3D, original_asphalt: Material) -> void:
+	_course_section(stage,"WearingCourseNorthTaper",NORTH,NORTH+NORTH_COURSE_TAPER,original_asphalt)
+	_course_section(stage,"OnlyWearingCourse",NORTH+NORTH_COURSE_TAPER,SOUTH-SOUTH_COURSE_TAPER,original_asphalt)
+	_course_section(stage,"WearingCourseSouthTaper",SOUTH-SOUTH_COURSE_TAPER,SOUTH,original_asphalt)
+	# 25mm repaired butt joints, not stripes or stop markings. Both are
+	# inside the owned pavement window and before its unchanged endpoints.
+	var sealed_joint := _material(Color("303437"))
+	_course_section(stage,"NorthConstructionJoint",NORTH+.065,NORTH+.090,sealed_joint,.0014)
+	_course_section(stage,"SouthConstructionJoint",SOUTH-.090,SOUTH-.065,sealed_joint,.0014)
+
 func _layout(stage: Node3D, original_asphalt: Material, walks: Material) -> void:
 	var white := _material(PAINT)
 	var dark := _material(Color("817e75"))
@@ -221,7 +261,7 @@ func _layout(stage: Node3D, original_asphalt: Material, walks: Material) -> void
 	# Width 6m, carved out of the larger rectangular pavement instead of laid
 	# as a thin stripe above 14m of existing traffic paint. The unused east
 	# side reads as a plaza surface in QA; it is not yet a sidewalk authority.
-	_quad(stage,"OnlyWearingCourse",WEST_CURB,EAST_CURB,NORTH,SOUTH,ROAD_LEVEL,ROAD_LEVEL,original_asphalt)
+	_lay_course_limits(stage,original_asphalt)
 	_quad(stage,"MarketForecourt",-.2,8.0,NORTH,SOUTH,WALK_LEVEL,WALK_LEVEL,walks)
 	# Draft bars at 1.58m/1.63m back from the zebra facing respective
 	# right-hand travel lanes; signal operation does not change.
@@ -270,5 +310,5 @@ func apply(world: Node3D, stage: Node3D) -> bool:
 	_restore_walk_surrounds(stage,west_walk)
 	var source := (roads["patches"][0]["node"] as MeshInstance3D).material_override
 	_layout(stage,source,exemplar.material_override)
-	print("QUAY_MARKING_OWNER_OK cut_m2=392 legacy_edges_split=2 legacy_dashes_removed=4 west_visual_curb_split=1 west_mouth_open_m=2.4 curb_ramp_run_m=1.8 crossing_mouth_m=2.4 stop_bars=2 collision_changes=0")
+	print("QUAY_MARKING_OWNER_OK cut_m2=392 legacy_edges_split=2 legacy_dashes_removed=4 west_visual_curb_split=1 west_mouth_open_m=2.4 source_asphalt_joint_datum_m=0.008 construction_joints=2 curb_ramp_run_m=1.8 crossing_mouth_m=2.4 stop_bars=2 collision_changes=0")
 	return true
