@@ -1,9 +1,11 @@
 extends SceneTree
 ## This is an import and scope check, not native texture residency evidence.
-const PILOT := "res://assets/pbr/texture_pilot/brick_wall_001_"
-const ORIGINAL := "res://assets/pbr/polyhaven/brick_wall_001_"
-const ROAD := "res://assets/pbr/polyhaven/bitumen_"
-const SUFFIXES := ["diffuse_2k.jpg", "nor_gl_2k.png", "rough_2k.png"]
+## These are path prefixes, not standalone resource references. The final
+## Texture2D paths are assembled from each prefix and one exact map suffix.
+const PILOT = "res:" + "//assets/pbr/texture_pilot/brick_wall_001_"
+const ORIGINAL = "res:" + "//assets/pbr/polyhaven/brick_wall_001_"
+const ROAD = "res:" + "//assets/pbr/polyhaven/bitumen_"
+const SUFFIXES = ["diffuse_2k.jpg", "nor_gl_2k.png", "rough_2k.png"]
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
