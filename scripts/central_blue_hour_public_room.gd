@@ -3,6 +3,7 @@ extends Node3D
 ## Street envelope, occupied footing, traffic and saved coordinates do not move.
 const SoundDesk = preload("res://scripts/central_blue_hour_sound_desk.gd")
 const InstrumentArt = preload("res://scripts/instrument_art.gd")
+const DAYLIGHT_FLAG = "--blue-hour-interior-daylight"
 const REVIEW_FLAG = "--blue-hour-public-room"
 const FRONT_HALF: float = 1.42
 const FOYER_END: float = 3.35
@@ -114,6 +115,8 @@ func read_near(at: Vector3) -> String:
 
 func _compose(photo_floor: Material, photo_steel: Material) -> void:
 	var acoustic := _finish(Color("232d39"), 0.91)
+	if OS.get_cmdline_user_args().has(DAYLIGHT_FLAG):
+		_add_ceiling_light_stop()
 	var carpet := _finish(Color("38414b"), 0.95)
 	var walnut := _finish(Color("714636"), 0.58)
 	var painted_felt: Material = acoustic
@@ -167,6 +170,21 @@ func _compose(photo_floor: Material, photo_steel: Material) -> void:
 		var prop := InstrumentArt.place(self, row[0], row[1], row[2], 22.0)
 		prop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		prop.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+
+func _add_ceiling_light_stop() -> void:
+	# The visible room kit is intentionally non-shadow-casting; the opaque
+	# ceiling therefore needs a matching local stop for high-angle daylight.
+	# Confine this one shadow-only slab to the existing ceiling: no geometry
+	# change, no extra lamp, no blocking light arriving through the real door.
+	var stop := MeshInstance3D.new()
+	stop.name = "BlueHourCeilingLightStop"
+	var slab := BoxMesh.new()
+	slab.size = Vector3(ROOM_HALF * 2.0, 0.10, ROOM_END - FOYER_END)
+	stop.mesh = slab
+	stop.position = Vector3(0, CLEAR_HEIGHT + 0.04, (ROOM_END + FOYER_END) * 0.5)
+	stop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	stop.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(stop)
 
 func _label(copy: String, at: Vector3, size: int, tint: Color, pitch: float = 0.0045) -> void:
 	var board := Label3D.new()

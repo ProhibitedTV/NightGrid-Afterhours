@@ -40,6 +40,8 @@ func _capture() -> void:
 		["desk", Vector3(0.68, 1.33, 4.95), Vector3(1.12, 0.75, 5.94), 59.0]]
 
 	var mode := "hero" if Desk.enabled() else "basic"
+	if OS.get_cmdline_user_args().has(Room.DAYLIGHT_FLAG):
+		mode += "-lightstop"
 	var clock: Node = game.get("day_night")
 	var phase_filter := OS.get_environment("BLUE_HOUR_DESK_PHASE")
 	var hours := [12.0, 20.18]
