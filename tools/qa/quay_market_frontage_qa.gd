@@ -5,8 +5,8 @@ const FRONTAGE_Z = -203.0
 const CROSSING_Z = -195.30
 const EGRESS_X = -45.4
 # At the eastern support line of the real pavilion, behind the roof edge.
-const THRESHOLD_X = -16.1
-const THRESHOLD_DEPTH = .96
+const PAVILION_POST_X = -16.0
+const LANDING_INNER_X = -18.5
 
 var _qa_camera: Camera3D
 var _info: Label
@@ -85,21 +85,25 @@ func _add_frontage() -> bool:
 	var world_slab := Rect2(slab.global_position.x-box.size.x*.5,slab.global_position.z-box.size.z*.5,box.size.x,box.size.z)
 	if not world_slab.encloses(aisle) or not world_slab.encloses(street_link):
 		return false
-	# Darker integral cast concrete at the original pavilion mouth, not paint.
-	# Butt the panels at the identical render plane: no overlay on overlay,
-	# cross-route bevel, added shadows or change to the supporting slab.
-	var threshold := Rect2(THRESHOLD_X-THRESHOLD_DEPTH*.5,aisle.position.y,THRESHOLD_DEPTH,aisle.size.y)
-	if threshold.position.x <= aisle.position.x or threshold.end.x >= aisle.end.x:
+	# A single concrete pour runs in from the sidewalk. Its contraction seam
+	# follows the existing post line, not an applied band across the entry.
+	var landing := Rect2(LANDING_INNER_X,aisle.position.y,aisle.end.x-LANDING_INNER_X,aisle.size.y)
+	if LANDING_INNER_X <= aisle.position.x or PAVILION_POST_X <= LANDING_INNER_X or PAVILION_POST_X >= aisle.end.x:
 		return false
-	var cast_concrete := original.duplicate() as StandardMaterial3D
-	cast_concrete.albedo_color = original.albedo_color.lerp(Color("4f5759"),.54)
+	var landing_concrete := original.duplicate() as StandardMaterial3D
+	landing_concrete.albedo_color = original.albedo_color.lerp(Color("a8a6a1"),.29)
+	var landing_joint := landing_concrete.duplicate() as StandardMaterial3D
+	landing_joint.albedo_color = landing_concrete.albedo_color.darkened(.20)
 	var finish_y := height+.0015
-	_skin(path,"InheritedAisleConcrete",Rect2(aisle.position,Vector2(threshold.position.x-aisle.position.x,aisle.size.y)),finish_y,warm)
-	_skin(path,"CastConcreteMarketThreshold",threshold,finish_y,cast_concrete)
-	_skin(path,"InheritedAisleReturn",Rect2(threshold.end.x,aisle.position.y,aisle.end.x-threshold.end.x,aisle.size.y),finish_y,warm)
+	_skin(path,"InheritedAisleConcrete",Rect2(aisle.position,Vector2(landing.position.x-aisle.position.x,aisle.size.y)),finish_y,warm)
+	_skin(path,"CastConcreteMarketLanding",landing,finish_y,landing_concrete)
+	# Millimetre render bias only; the visible joints carry no collision.
+	_skin(path,"PavilionPostContractionJoint",Rect2(PAVILION_POST_X-.009,aisle.position.y,.018,aisle.size.y),finish_y+.001,landing_joint)
+	for z: float in [aisle.position.y+.08,aisle.end.y-.08]:
+		_skin(path,"LandingEdgeContractionJoint",Rect2(landing.position.x,z-.0075,landing.size.x,.015),finish_y+.001,landing_joint)
 	_skin(path,"InheritedApproachConcrete",street_link,height+.0015,warm)
 	# Quiet saw-cut texture, not a luminous runway or public route changes.
-	for x: float in [-40.0,-35.2,-30.5,-25.8,-21.2,-16.8]:
+	for x: float in [-40.0,-35.2,-30.5,-25.8,-21.2]:
 		_skin(path,"AisleControlJoint",Rect2(x-.012,FRONTAGE_Z-1.00,.024,2.0),height+.0025,edge)
 	for z: float in [-200.7,-197.4]:
 		_skin(path,"ApproachControlJoint",Rect2(-15.39,z-.012,1.98,.024),height+.0025,edge)
