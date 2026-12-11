@@ -143,6 +143,13 @@ jobs:
           grep '^QUAY_LINK_PROOF' "$audit/proof.log"
           grep '^QUAY_LINK_PROOF_OK' "$audit/proof.log"
           if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$audit/proof.log"; then exit 1; fi
+      - name: Walk the original North Quay market frontage and both egresses
+        run: |
+          set -euo pipefail
+          qa="$(mktemp -d /tmp/quay-placement-audit.XXXXXX)"
+          XDG_DATA_HOME="$qa" XDG_CONFIG_HOME="$qa" timeout 120s godot --headless --path . --fixed-fps 60 --script res://tools/qa/quay_market_frontage_qa.gd -- --verify > "$qa/frontage.log" 2>&1 || { cat "$qa/frontage.log"; exit 1; }
+          grep '^QUAY_FRONTAGE_OK collision=original width_m=2.4 walk_legs=8' "$qa/frontage.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$qa/frontage.log"; then exit 1; fi
       - name: Observe the candidate curve and fail-closed original traffic admission
         run: |
           set -euo pipefail
