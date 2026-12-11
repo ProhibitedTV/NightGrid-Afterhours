@@ -60,6 +60,23 @@ func _check() -> void:
 	if room == null or initial != chunk.find_children("BlueHourStageZeroSolid_*", "CollisionShape3D", true, false):
 		_fail("Finishing stage replaced collision or failed to dress actual Blue Hour")
 		return
+	var daylight := OS.get_cmdline_user_args().has(Room.DAYLIGHT_FLAG)
+	var stop := room.get_node_or_null("BlueHourCeilingLightStop") as MeshInstance3D
+	if (stop != null) != daylight:
+		_fail("Ceiling shadow proxy changed the stock room or was not staged")
+		return
+	if daylight:
+		var slab := stop.mesh as BoxMesh
+		if slab == null or stop.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY or (
+				stop.gi_mode != GeometryInstance3D.GI_MODE_DISABLED or stop.get_child_count() != 0):
+			_fail("Expected one shadow-only surface without new lights or collision")
+			return
+		var expected := Vector3(Room.ROOM_HALF * 2.0, 0.10, Room.ROOM_END - Room.FOYER_END)
+		if not slab.size.is_equal_approx(expected) or (
+				not is_equal_approx(stop.position.z - slab.size.z * 0.5, Room.FOYER_END) or
+				not is_equal_approx(stop.position.y, Room.CLEAR_HEIGHT + 0.04)):
+			_fail("Light stop extends outside the actual ceiling; doorway cannot be shadow-blocked")
+			return
 	var lighting: Node3D = game.get_node("NightLighting")
 	lighting.call("set_focus", ENTRY + Vector3(0, 0, Room.LENS_Z))
 	game.get_node("DayNight").call("set_hour", 21.0)

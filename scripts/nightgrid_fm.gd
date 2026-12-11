@@ -81,6 +81,9 @@ var _available: Dictionary = {}
 var _decks: Array[AudioStreamPlayer] = []
 var _gain: Dictionary = {}
 var _front: AudioStreamPlayer
+var _retiring_deck: AudioStreamPlayer
+var _retiring_gain := 0.0
+var _crossfade_left := 0.0
 var _venue: AudioStreamPlayer3D
 var _venue_id := ""
 var _venue_track := ""
@@ -279,7 +282,7 @@ func _start_deck() -> void:
 		return
 	var id: String = _deck_request["track"]
 	var incoming: AudioStreamPlayer = _decks[0] if _front != _decks[0] else _decks[1]
-	if not _ready_streams.has(id) or float(_gain[incoming]) > SILENCE:
+	if not _ready_streams.has(id) or incoming == _retiring_deck or float(_gain[incoming]) > SILENCE:
 		return
 	if _active_deck_context == "car" and _deck_request["context"] != "car":
 		_car_resume = snapshot()
@@ -290,6 +293,13 @@ func _start_deck() -> void:
 	incoming.set_meta("track", id)
 	incoming.volume_db = -80.0
 	incoming.play(start)
+	if is_instance_valid(_front) and _front.playing:
+		# Fade from the outgoing deck's actual power at hand-off. A cached
+		# skip can arrive one frame into fade-in; subtracting a full-scale
+		# step here would cut that live decoder before the incoming ramps up.
+		_retiring_deck = _front
+		_retiring_gain = float(_gain[_front])
+		_crossfade_left = FADE_SECONDS
 	_front = incoming
 	_active_deck_context = _deck_request["context"]
 	_now_playing = str(TRACKS.get(id, ChapterScore.title_for(id)))
@@ -392,14 +402,24 @@ func _process(delta: float) -> void:
 	_update_venue(delta)
 	_poll_streams()
 	_start_deck()
+	if is_instance_valid(_retiring_deck):
+		_crossfade_left = maxf(0.0, _crossfade_left - delta) if _retiring_deck.playing else 0.0
 	for deck in _decks:
 		var target := 1.0 if deck == _front and not context.is_empty() else 0.0
-		var gain := move_toward(float(_gain[deck]), target, delta / FADE_SECONDS)
+		var retiring := deck == _retiring_deck
+		var gain := (
+			_retiring_gain * (_crossfade_left / FADE_SECONDS) if retiring
+			else move_toward(float(_gain[deck]), target, delta / FADE_SECONDS)
+		)
 		_gain[deck] = gain
 		deck.volume_db = linear_to_db(maxf(SILENCE, sqrt(gain) * _music_gain * MUSIC_HEADROOM))
-		if gain <= SILENCE and target == 0.0:
+		# A quiet retiring deck still owns its slot until time expires (or
+		# its stream ends naturally), so a third request stays queued.
+		if (retiring and _crossfade_left <= 0.0) or (not retiring and gain <= SILENCE and target == 0.0):
 			deck.stop()
 			deck.stream = null
+			if retiring:
+				_retiring_deck = null
 
 ## The rhythm menu owns its own intro and pad cues. Duck only the soundtrack
 ## director, not the shared music bus, so those cues stay audible.
