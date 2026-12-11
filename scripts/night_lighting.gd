@@ -4,6 +4,7 @@ extends Node3D
 ## light nodes. The former placement grid had no relationship to the authored
 ## streetlamp meshes, leaving illuminated "bulbs" with dark pavement.
 const WorldPlan = preload("res://scripts/world_plan.gd")
+const Dock9Room = preload("res://scripts/central_dock_9_provisions_room.gd")
 const BlueHourRoom = preload("res://scripts/central_blue_hour_public_room.gd")
 const FIXTURE_GRID = 58.0
 const MAX_LOCAL_LIGHTS = 8
@@ -80,7 +81,7 @@ func _ready() -> void:
 	]:
 		var x := (float(portal["ix"]) + 0.5) * FIXTURE_GRID + (
 			-10.5 if int(portal["lot"]) == 0 else 10.5)
-		var preview := BlueHourRoom.enabled() and int(portal["ix"]) == 0
+		var preview := (BlueHourRoom.enabled() and int(portal["ix"]) == 0) or (Dock9Room.dock_enabled() and int(portal["ix"]) == -1)
 		var z := (float(portal["iz"]) + 0.5) * FIXTURE_GRID - (
 			WorldPlan.PUBLIC_FACADE_SETBACK) + (BlueHourRoom.LENS_Z if preview else PORTAL_LENS_LOCAL_Z)
 		var lens_y := BlueHourRoom.LENS_Y if preview else PORTAL_LENS_LOCAL_Y
