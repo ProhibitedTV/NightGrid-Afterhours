@@ -76,3 +76,42 @@ jobs:
           name: north-quay-matched-hero-frames
           path: /tmp/quay-hero-frames
           if-no-files-found: error
+      - name: Verify continuous approach is visual-only and explicit
+        shell: bash
+        run: |
+          set -euo pipefail
+          B=/tmp/godot-quay/Godot_v4.8-stable_linux.x86_64
+          P=/tmp/quay-hero
+          S=tools/qa/quay_collector_graybox.gd
+          "$B" --path "$P" --headless --fixed-fps 60 --script "$S" -- --walk-test --hero-approach --hero-wayfinding --continuous-approach > /tmp/quay-continuous.log 2>&1
+          if "$B" --path "$P" --headless --script "$S" -- --continuous-approach > /tmp/quay-missing-opt-in.log 2>&1; then exit 1; fi
+          if grep -E '(^ERROR:|^SCRIPT ERROR:)' /tmp/quay-continuous.log; then exit 1; fi
+          grep '^QUAY_CONTINUITY_OK' /tmp/quay-continuous.log
+          grep '^QUAY_GRAYBOX_OK' /tmp/quay-continuous.log > /tmp/quay-continuous.txt
+          cmp /tmp/quay-hero.txt /tmp/quay-continuous.txt
+      - name: Capture matched approach and former join
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          set -euo pipefail
+          B=/tmp/godot-quay/Godot_v4.8-stable_linux.x86_64
+          P=/tmp/quay-hero
+          S=tools/qa/quay_collector_graybox.gd
+          mkdir -p /tmp/quay-continuity-frames
+          for pose in transition approach; do
+            for mode in original continuous; do
+              extra=()
+              if [ "$mode" = continuous ]; then extra+=(--continuous-approach); fi
+              shot="/tmp/quay-continuity-frames/$pose-$mode.png"
+              xvfb-run -a -s '-screen 0 1280x720x24' "$B" --path "$P" --rendering-method gl_compatibility --audio-driver Dummy --resolution 1152x648 --script "$S" -- --hero-approach --hero-wayfinding "--capture-$pose" --capture "$shot" "${extra[@]}" > "/tmp/quay-continuity-$pose-$mode.log" 2>&1
+              if grep -E '(^ERROR:|^SCRIPT ERROR:)' "/tmp/quay-continuity-$pose-$mode.log"; then exit 1; fi
+              test -s "$shot"
+            done
+            ! cmp -s "/tmp/quay-continuity-frames/$pose-original.png" "/tmp/quay-continuity-frames/$pose-continuous.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: north-quay-matched-approach-continuity
+          path: /tmp/quay-continuity-frames
+          if-no-files-found: error
