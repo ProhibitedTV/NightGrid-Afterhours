@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>Original Morrow Bay retail-display artwork</title>
+<desc>Four independently composed print panels in two stores. Brickwater grocery: after-shift provisions and local deliveries. Afterhours repair: diagnostic counter and parts receipt.</desc>
+<defs>
+  <pattern id="ruled" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 7.5h8" stroke="#e7ca97" opacity=".14"/></pattern>
+  <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M0 28V0h28" fill="none" stroke="#95b8ac" opacity=".16"/></pattern>
+</defs>
+<g font-family="DejaVu Sans, sans-serif">
+ <rect width="512" height="512" fill="#291c1a"/>
+ <rect x="18" y="18" width="476" height="476" fill="#763f2b"/>
+ <rect x="26" y="26" width="460" height="460" fill="url(#ruled)" stroke="#b57a53"/>
+ <path d="M44 109h424m-424 260h424" stroke="#e6c497" opacity=".55"/>
+ <text x="43" y="70" font-size="23" font-weight="700" letter-spacing="3" fill="#eaca97">DOCK 9 / SUPPLY</text>
+ <text x="44" y="96" font-size="12" letter-spacing="2" fill="#eaca97">CENTRAL EXCHANGE • WEST CORNER</text>
+ <text x="41" y="174" font-size="61" font-weight="700" fill="#f3d7ac">AFTER</text>
+ <text x="43" y="239" font-size="61" font-weight="700" fill="#f3d7ac">THE SHIFT</text>
+ <g transform="translate(317 255)">
+  <path d="M0 15h116L100 101H16Z" fill="#a6643f" stroke="#e3ad7a" stroke-width="3"/>
+  <path d="m12 40 92 0m-88 22h84m-81 21h75" stroke="#4e3029" stroke-width="4"/>
+  <path d="M23 15c7-29 35-32 51-5m-15 5c13-36 40-26 48 0" fill="none" stroke="#c8ab75" stroke-width="5"/>
+ </g>
+ <text x="44" y="410" font-size="20" font-weight="700" letter-spacing="2" fill="#f0d4a7">PANTRY  /  PRODUCE</text>
+ <text x="44" y="445" font-size="14" letter-spacing="1" fill="#edcea0">LOCAL DELIVERY. ASK AT THE COUNTER.</text>
+ <g transform="translate(512 0)">
+  <rect width="512" height="512" fill="#273037"/><rect x="21" y="21" width="470" height="470" fill="#cfba90"/>
+  <path d="M50 114h413m-413 82h413m-413 85h413m-413 86h413" stroke="#6c6350"/>
+  <text x="50" y="84" font-size="34" font-weight="700" fill="#283238">COUNTER LIST</text>
+  <text x="54" y="161" font-size="18" font-weight="700" fill="#283238">01    STOCK POT</text>
+  <text x="54" y="247" font-size="18" font-weight="700" fill="#283238">02    COLD SHELF</text>
+  <text x="54" y="332" font-size="18" font-weight="700" fill="#283238">03    MARKET CRATE</text>
+  <text x="54" y="434" font-size="18" letter-spacing="2" fill="#6c6350">RETURN THE CRATE</text>
+ </g>
+ <g transform="translate(0 512)">
+  <rect width="512" height="512" fill="#131d24"/><rect x="19" y="19" width="474" height="474" fill="#2b4750" stroke="#739e98" stroke-width="2"/>
+  <rect x="26" y="26" width="460" height="460" fill="url(#grid)"/>
+  <text x="42" y="66" font-size="22" letter-spacing="3" font-weight="700" fill="#c7ded1">BLUE HOUR / BACKLINE</text>
+  <path d="M43 87h424" stroke="#8eb5a5"/>
+  <text x="41" y="139" font-size="33" font-weight="700" fill="#d3e4cf">SOUND CHECK</text>
+  <text x="43" y="171" font-size="17" letter-spacing="2" fill="#b2c9bb">CENTRAL EXCHANGE • EAST CORNER</text>
+  <g fill="none" stroke="#accbbb" stroke-width="4">
+   <path d="M49 221h287v139H49zM104 249h179v68H104zm25 126v-16m127 16v-16M128 310l19-30 37 14 21-22 21 22 33-10"/>
+   <path d="M345 207h70v159h-70zm18 30h34m-34 24h34m-34 24h34m-34 24h34"/>
+  </g>
+  <text x="43" y="429" font-size="24" font-weight="700" letter-spacing="2" fill="#c7ded1">ASK AT THE SOUND DESK</text>
+  <text x="43" y="460" font-size="15" fill="#acc4b7">TECH DESK OPEN UNTIL 21:00</text>
+ </g>
+ <g transform="translate(512 512)">
+  <rect width="512" height="512" fill="#291e24"/><rect x="20" y="20" width="472" height="472" fill="#454856"/>
+  <path d="M47 116h418m-418 260h418" stroke="#c99584"/>
+  <text x="48" y="77" font-size="29" letter-spacing="2" font-weight="700" fill="#e6b19a">SERVICE DESK</text>
+  <path d="M76 180h360v148H76zm-18 17h17m-17 46h17m-17 46h17m363-92h17m-17 46h17m-17 46h17" fill="none" stroke="#bca394" stroke-width="5"/>
+  <path d="M121 224h94v63h-94zm147 0h123v63H268z" fill="#333b46" stroke="#bca394" stroke-width="3"/>
+  <text x="50" y="431" font-size="22" font-weight="700" fill="#edc6ad">IN LOG  /  OUT LOG</text>
+ </g>
+</g>
+</svg>

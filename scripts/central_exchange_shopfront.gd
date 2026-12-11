@@ -7,6 +7,7 @@ extends Node3D
 ## extruded steel jambs, genuinely recessed merch bays and a modeled room.
 const BRICK_SHOP = preload("res://assets/models/nightgrid/central_exchange_storefront/brickwater_retail.gltf")
 const REPAIR_SHOP = preload("res://assets/models/nightgrid/central_exchange_storefront/afterhours_repair.gltf")
+const RetailDisplays = preload("res://scripts/central_exchange_display_density.gd")
 const ROOM_DEPTH = 3.35
 const PORTAL_WIDTH = 2.84
 const PORTAL_CLEAR_HEIGHT = 3.17
@@ -53,6 +54,10 @@ func _ready() -> void:
 				assert(material.normal_enabled and material.normal_texture != null)
 				assert(material.roughness_texture != null)
 				_stats["original_photo_material_groups"] += 1
+	if OS.get_cmdline_user_args().has(RetailDisplays.REVIEW_FLAG):
+		var displays := RetailDisplays.new()
+		displays.build(retail_district == "BRICKWATER")
+		add_child(displays)
 	_stats["display_windows"] = 2
 	_stats["visible_room_depth_m"] = ROOM_DEPTH
 	_stats["portal_opening_width_m"] = PORTAL_WIDTH

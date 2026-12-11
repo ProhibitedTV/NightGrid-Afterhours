@@ -6,8 +6,10 @@ const WorldPlan = preload("res://scripts/world_plan.gd")
 const PORTAL_HALF = 1.42
 const PORTAL_DEPTH = 3.35
 const PORTAL_HEIGHT = 3.17
+const STREET_FRONT = 29.0 - WorldPlan.PUBLIC_FACADE_SETBACK
 
 func _initialize() -> void:
+	create_timer(65.0, true, false, true).timeout.connect(func() -> void: _fail("Physical walkthrough timed out"))
 	call_deferred("_check")
 
 func _fail(why: String) -> void:
@@ -123,6 +125,30 @@ func _validate_store(chunk: Node3D, ix: int, which: int, profile: Dictionary) ->
 				mat.normal_texture == null or mat.roughness_texture == null)):
 			_fail("Visible 3D retail source lost its original CC0 photo texture layers")
 			return false
+	var display := portal.get_node_or_null("CentralExchangeRetailDisplays") as MeshInstance3D
+	var review := OS.get_cmdline_user_args().has("--central-display-density")
+	if (display != null) != review:
+		_fail("Central Exchange displays did not follow isolated reviewer flag")
+		return false
+	if display != null:
+		if display.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or (
+				display.gi_mode != GeometryInstance3D.GI_MODE_DISABLED):
+			_fail("Display art introduced shadow or GI work")
+			return false
+		if display.get_child_count() != 0 or display.mesh == null or display.mesh.get_surface_count() != 1:
+			_fail("Display art lost its one opaque surface per frontage budget")
+			return false
+		var display_arrays: Array = display.mesh.surface_get_arrays(0)
+		var display_points := display_arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+		if display_points.size() != 12:
+			_fail("Expected two authored print panels behind each store's glazing")
+			return false
+		for pos in display_points:
+			if absf(pos.x) < 1.71 or absf(pos.x) >= 3.0 or pos.y < 0.67 or pos.y > 3.18 or (
+					pos.z <= 0.12 or pos.z >= 1.16):
+				_fail("A display panel overlaps the portal, glass, or back wall")
+				return false
+
 	var shell: StaticBody3D
 	for child in chunk.get_children():
 		if child is StaticBody3D and absf(child.position.x - center_x) < 0.005:
@@ -131,6 +157,78 @@ func _validate_store(chunk: Node3D, ix: int, which: int, profile: Dictionary) ->
 	if shell == null or not _validate_shapes(shell,
 			float(profile["width"]),float(profile["height"]),float(profile["depth"]),front):
 		return false
+	return true
+
+func _walk_until(player: CharacterBody3D, action: StringName, target_z: float, into_room: bool) -> bool:
+	Input.action_press(action, 0.70)
+	var reached := false
+	for _tick in range(150):
+		await physics_frame
+		var z := player.global_position.z
+		if (into_room and z >= target_z) or (not into_room and z <= target_z):
+			reached = true
+			break
+	Input.action_release(action)
+	for _settle in range(8):
+		await physics_frame
+	return reached
+
+func _walk_and_restore(game: Node3D, street_x: float) -> bool:
+	var actor: CharacterBody3D = game.get("player")
+	if actor == null:
+		_fail("Production character controller is absent")
+		return false
+	# Place only the test's initial street start. Movement on both sides of
+	# the threshold then comes from the actual controller and collision mask.
+	actor.global_position = Vector3(street_x, 1.05, STREET_FRONT - 1.55)
+	actor.velocity = Vector3.ZERO
+	game.set("yaw", PI)
+	actor.set("camera_yaw", PI)
+	for _settle in range(14):
+		await physics_frame
+	var street_y := actor.global_position.y
+	if not actor.is_on_floor() or not await _walk_until(actor, "move_forward", STREET_FRONT + 2.25, true):
+		_fail("Normal walk input failed to enter the furnished room from the sidewalk at %.1f" % street_x)
+		return false
+	if not actor.is_on_floor() or absf(actor.global_position.y - street_y) > 0.37 or (
+			absf(actor.global_position.x - street_x) > 0.15):
+		_fail("Indoor threshold lost continuous walkable ground or moved the player sideways")
+		return false
+	# Intentionally keep walking into the back wall. A capsule must stop, not
+	# leak through the visible room boundary even if the art looks enclosed.
+	Input.action_press("move_forward", 0.70)
+	var wall_contact := false
+	for _tick in range(35):
+		await physics_frame
+		for slide in range(actor.get_slide_collision_count()):
+			var hit := actor.get_slide_collision(slide)
+			if hit.get_normal().z < -0.8 and str(hit.get_collider().name).begins_with("PreservedBuildingCollision"):
+				wall_contact = true
+	Input.action_release("move_forward")
+	var indoor_position := actor.global_position
+	if not wall_contact or indoor_position.z >= STREET_FRONT + PORTAL_DEPTH:
+		_fail("The player capsule did not stop at the authored rear wall")
+		return false
+	var session := root.get_node_or_null("GameSession")
+	if session == null:
+		_fail("Production save session is missing")
+		return false
+	var indoor_snapshot: Dictionary = session.call("make_snapshot", game.call("_capture_snapshot"))
+	if not bool(session.call("is_valid_snapshot", indoor_snapshot)):
+		_fail("Indoor world position could not be persisted as a valid save")
+		return false
+	if not await _walk_until(actor, "move_backward", STREET_FRONT - 0.82, false):
+		_fail("The character could not walk back through the same doorway")
+		return false
+	game.call("_apply_snapshot", indoor_snapshot)
+	if actor.global_position.distance_to(indoor_position) > 0.08:
+		_fail("The saved player failed to restore at the same physical indoor position")
+		return false
+	if not await _walk_until(actor, "move_backward", STREET_FRONT - 0.82, false) or not actor.is_on_floor():
+		_fail("The restored indoor save does not permit a normal exit to the sidewalk")
+		return false
+	print("CENTRAL_WALK_IN: x=%.1f walked %.2fm inside, rear-wall contact, street exit, indoor restore and repeat exit" % [
+		street_x, indoor_position.z - STREET_FRONT])
 	return true
 
 func _check() -> void:
@@ -186,6 +284,10 @@ func _check() -> void:
 		if back_hit.is_empty():
 			_fail("Retail inner room has no collision back wall")
 			return
+	game.get_node("GameMenus").call("hide_for_game")
+	for street_x in [-18.5, 18.5]:
+		if not await _walk_and_restore(game, street_x):
+			return
 	var snapshot: Dictionary = game.call("_capture_snapshot")
 	game.call("_apply_snapshot",snapshot)
 	if int(session.get("world_seed")) != seed or (
@@ -217,5 +319,5 @@ func _check() -> void:
 			return
 	print("CENTRAL_EXCHANGE_WALK_IN_SHOPS_SMOKE PASS: two genuine 3D walkable 2.84m x 3.35m retail bays,",
 		" photographed walls+steel and transparent glazing,",
-		" actual 4-part collision, live physics rays, 81 signals, old saves, deterministic stream reload")
+		" actual character entry/rear wall/exit and indoor save, 81 signals, deterministic stream reload")
 	quit(0)
