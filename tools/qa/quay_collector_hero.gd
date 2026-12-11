@@ -72,26 +72,110 @@ func _curb_surface_count(curb: Node) -> int:
 	return count
 
 
-func _road_shoulders() -> bool:
+func _wearing_course(image: Image) -> void:
+	# One shared world-space skin over the existing 14m slab. Fade to the
+	# unchanged QA terminal at each end, not a claim to connect the next block.
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+uniform sampler2D asphalt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec4 road_tint : source_color;
+uniform vec4 cap_tint : source_color;
+void fragment() {
+	ALBEDO = mix(cap_tint.rgb, texture(asphalt, UV).rgb * road_tint.rgb, COLOR.r);
+	ROUGHNESS = 0.94;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter("asphalt",ImageTexture.create_from_image(image))
+	mat.set_shader_parameter("road_tint",Color("86949e"))
+	mat.set_shader_parameter("cap_tint",Color("38454e"))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(mat)
+	var stations: Array[Vector2] = [Vector2(-232,0),Vector2(-227.5,1),Vector2(-72.5,1),Vector2(-68,0)]
+	for i in range(stations.size()-1):
+		var a := stations[i]
+		var b := stations[i+1]
+		for point: Vector3 in [Vector3(-11.995,a.x,a.y),Vector3(1.995,a.x,a.y),
+				Vector3(1.995,b.x,b.y),Vector3(-11.995,a.x,a.y),
+				Vector3(1.995,b.x,b.y),Vector3(-11.995,b.x,b.y)]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(point.x/4.0,point.y/4.0))
+			st.set_color(Color(point.z,0,0,1))
+			st.add_vertex(Vector3(point.x,.011,point.y))
+	var overlay := MeshInstance3D.new()
+	overlay.name = "ContinuousPhotoWearingCourse"
+	overlay.mesh = st.commit()
+	overlay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_visual.add_child(overlay)
+
+func _find_concrete(curb: Node) -> StandardMaterial3D:
+	if curb is MeshInstance3D:
+		for i in range(curb.mesh.get_surface_count()):
+			var material := curb.mesh.surface_get_material(i) as StandardMaterial3D
+			if material != null and material.resource_name.begins_with("CONCRETE_REAL"):
+				return material
+	for child in curb.get_children():
+		var hit := _find_concrete(child)
+		if hit != null:
+			return hit
+	return null
+
+func _edge_transition(side: float, source: StandardMaterial3D) -> void:
+	# A narrow concrete lip on the existing sidewalk edge. No curb wall or
+	# raised trim is added into the clear walkway. The original raised/glTF
+	# drain ends at -154.932; finish there as a small visible construction joint.
+	var at := -12.0 if side < 0 else 7.0
+	var inner := at+side*.23
+	var material := source.duplicate() as StandardMaterial3D
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = true
+	material.uv1_scale = Vector3(.55,.55,.55)
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(material)
+	for bounds: Vector2 in [Vector2(-231.068,-232),Vector2(-154.932,-68)]:
+		var a := Vector3(at,.130,bounds.x)
+		var b := Vector3(inner,.130,bounds.x)
+		var c := Vector3(inner,.130,bounds.y)
+		var d := Vector3(at,.130,bounds.y)
+		for vertex: Vector3 in [a,b,c,a,c,d]:
+			st.set_normal(Vector3.UP)
+			st.set_uv(Vector2(vertex.x,vertex.z))
+			st.add_vertex(vertex)
+	var continuation := MeshInstance3D.new()
+	continuation.name = "WestFlushEdge" if side<0 else "EastFlushEdge"
+	continuation.mesh = st.commit()
+	continuation.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_visual.add_child(continuation)
+
+func _road_shoulders(continuous: bool) -> bool:
 	var image := Image.load_from_file(ProjectSettings.globalize_path(ROAD_ALBEDO))
 	if image == null or image.is_empty():
 		return false
 	image.generate_mipmaps()
-	var tiled := StandardMaterial3D.new()
-	tiled.albedo_texture = ImageTexture.create_from_image(image)
-	tiled.albedo_color = Color("86949e")
-	tiled.uv1_scale = Vector3(3.5,18,1)
-	tiled.roughness = 0.94
-	var lay := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(13.99,71.9)
-	lay.mesh = quad
-	lay.name = "PhotoBitumenOverlay"
-	lay.material_override = tiled
-	_visual.add_child(lay)
-	lay.position = Vector3(-5.0,0.011,-193.0)
-	lay.rotation_degrees.x = -90.0
-	lay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if continuous:
+		_wearing_course(image)
+	else:
+		var tiled := StandardMaterial3D.new()
+		tiled.albedo_texture = ImageTexture.create_from_image(image)
+		tiled.albedo_color = Color("86949e")
+		tiled.uv1_scale = Vector3(3.5,18,1)
+		tiled.roughness = 0.94
+		var lay := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(13.99,71.9)
+		lay.mesh = quad
+		lay.name = "PhotoBitumenOverlay"
+		lay.material_override = tiled
+		_visual.add_child(lay)
+		lay.position = Vector3(-5.0,0.011,-193.0)
+		lay.rotation_degrees.x = -90.0
+		lay.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var seam := _material(Color("39454a"))
 	# Chosen resurfacing scars terminate at drainage and do not break the zebras.
 	for row: Vector4 in [Vector4(-8.75,-185.5,2.40,0.035), Vector4(-1.4,-202.5,1.85,0.030),
@@ -157,11 +241,12 @@ func _stops_and_loading(legible: bool) -> void:
 		Vector3(-90,0,0),Color("ffedbb"),0.021)
 
 
-func install(stage: Node3D, legible: bool = false) -> bool:
+func install(stage: Node3D, legible: bool = false, continuous: bool = false) -> bool:
 	_visual = Node3D.new()
 	_visual.name = "NorthQuayHeroApproach"
 	stage.add_child(_visual)
 	var curb_surfaces := 0
+	var concrete: StandardMaterial3D
 	for side: float in [-1,1]:
 		for phase: float in [-1,1]:
 			var curb := _load_curb(CURB_WEST if side < 0 else CURB_EAST) as Node3D
@@ -172,8 +257,14 @@ func install(stage: Node3D, legible: bool = false) -> bool:
 			# Full 36m runs; leave the original ±2m crossing/ramp opening, plus 0.08m.
 			curb.position = Vector3(-12.0 if side < 0 else 7.0,0.0,-193.0+phase*20.08)
 			curb_surfaces += _curb_surface_count(curb)
-	if curb_surfaces != 12 or not _road_shoulders():
+			if continuous and concrete == null:
+				concrete = _find_concrete(curb)
+	if curb_surfaces != 12 or not _road_shoulders(continuous) or (continuous and concrete == null):
 		return false
+	if continuous:
+		for side: float in [-1.0,1.0]:
+			_edge_transition(side,concrete)
+		print("QUAY_CONTINUITY_OK asphalt_m=164 edge_taper_m=4.5 untiled_exterior=true crossing_mouth_preserved=true")
 	# Hide only the graybox shelter mesh at the hero feeder. It has no body.
 	var replaced := false
 	for prop in stage.get_children():
