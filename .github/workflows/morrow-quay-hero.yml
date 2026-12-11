@@ -1,0 +1,78 @@
+name: North Quay hero approach
+on:
+  pull_request:
+    paths:
+      - tools/qa/quay_collector_graybox.gd
+      - tools/qa/quay_collector_hero.gd
+      - .github/workflows/morrow-quay-hero.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hero:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Godot 4.8 and virtual display
+        run: |
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip -o /tmp/godot-quay.zip
+          echo 'df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893  /tmp/godot-quay.zip' | sha256sum -c -
+          unzip -q /tmp/godot-quay.zip -d /tmp/godot-quay
+          test "$(/tmp/godot-quay/Godot_v4.8-stable_linux.x86_64 --version)" = "4.8.stable.official.6b1d9928d"
+          sudo apt-get update
+          sudo apt-get install --yes xvfb xauth libgl1-mesa-dri
+      - name: Import only the pinned fixture assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          P=/tmp/quay-hero
+          curb=assets/models/nightgrid/central_exchange_curb
+          mkdir -p "$P/$curb/textures" "$P/assets/pbr/polyhaven" "$P/tools/qa"
+          cp "$curb/"*.{gltf,bin} "$P/$curb/"
+          cp "$curb/textures/"*.{jpg,png} "$P/$curb/textures/"
+          cp assets/pbr/polyhaven/bitumen_diffuse_2k.jpg "$P/assets/pbr/polyhaven/"
+          cp tools/qa/quay_collector_{graybox,hero}.gd "$P/tools/qa/"
+          printf 'config_version=5\n[application]\nconfig/name="North Quay Hero QA"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > "$P/project.godot"
+          /tmp/godot-quay/Godot_v4.8-stable_linux.x86_64 --path "$P" --headless --editor --import --quit > /tmp/quay-hero-import.log 2>&1
+          if grep -E '(^ERROR:|^SCRIPT ERROR:)' /tmp/quay-hero-import.log; then exit 1; fi
+      - name: Verify identical real collision witnesses
+        shell: bash
+        run: |
+          set -euo pipefail
+          B=/tmp/godot-quay/Godot_v4.8-stable_linux.x86_64
+          P=/tmp/quay-hero
+          S=tools/qa/quay_collector_graybox.gd
+          "$B" --path "$P" --headless --fixed-fps 60 --script "$S" -- --walk-test > /tmp/quay-base.log 2>&1
+          "$B" --path "$P" --headless --fixed-fps 60 --script "$S" -- --walk-test --hero-approach > /tmp/quay-hero.log 2>&1
+          if grep -E '(^ERROR:|^SCRIPT ERROR:)' /tmp/quay-{base,hero}.log; then exit 1; fi
+          grep '^QUAY_GRAYBOX_OK' /tmp/quay-base.log > /tmp/quay-base.txt
+          grep '^QUAY_GRAYBOX_OK' /tmp/quay-hero.log > /tmp/quay-hero.txt
+          cmp /tmp/quay-base.txt /tmp/quay-hero.txt
+          grep '^QUAY_HERO_OK .*collision_or_light_nodes=0' /tmp/quay-hero.log
+      - name: Render matched pedestrian-camera controls
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          set -euo pipefail
+          B=/tmp/godot-quay/Godot_v4.8-stable_linux.x86_64
+          P=/tmp/quay-hero
+          S=tools/qa/quay_collector_graybox.gd
+          mkdir -p /tmp/quay-hero-frames
+          for mode in base hero; do
+            extra=()
+            if [ "$mode" = hero ]; then extra+=(--hero-approach); fi
+            xvfb-run -a -s '-screen 0 1280x720x24' "$B" --path "$P" --rendering-method gl_compatibility --audio-driver Dummy --resolution 1152x648 --script "$S" -- --capture "/tmp/quay-hero-frames/$mode.png" --capture-hero "${extra[@]}" > "/tmp/quay-render-$mode.log" 2>&1
+            if grep -E '(^ERROR:|^SCRIPT ERROR:)' "/tmp/quay-render-$mode.log"; then exit 1; fi
+            test -s "/tmp/quay-hero-frames/$mode.png"
+          done
+          if cmp -s /tmp/quay-hero-frames/base.png /tmp/quay-hero-frames/hero.png; then
+            echo "Hero treatment made no framebuffer change" >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: north-quay-matched-hero-frames
+          path: /tmp/quay-hero-frames
+          if-no-files-found: error

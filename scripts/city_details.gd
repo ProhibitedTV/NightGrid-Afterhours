@@ -4,6 +4,7 @@ const WorldPlan = preload("res://scripts/world_plan.gd")
 const Materials = preload("res://scripts/material_library.gd")
 const PhotoMasonry = preload("res://scripts/photo_masonry.gd")
 const CentralFrontage = preload("res://scripts/central_exchange_frontages.gd")
+const Dock9Room = preload("res://scripts/central_dock_9_provisions_room.gd")
 const BlueHourRoom = preload("res://scripts/central_blue_hour_public_room.gd")
 const WestDocksService = preload("res://scripts/west_docks_service_frontage.gd")
 const CraneGearWarehouse = preload("res://scripts/crane_gear_warehouse.gd")
@@ -853,6 +854,18 @@ func blue_hour_notice_at(at: Vector3) -> String:
 	var room := chunk.get_node_or_null("PhotorealFrontage_0_0_0/BlueHourPublicRoom") as BlueHourRoom
 	return room.read_near(at) if is_instance_valid(room) else ""
 
+func dock_9_notice_at(at: Vector3) -> String:
+	if not Dock9Room.dock_enabled() or not at.is_finite() or _grid_cell(at) != Vector2i(-1, 0):
+		return ""
+	var cell := Vector2i(-1, 0)
+	var chunk: Node3D = _loaded.get(cell)
+	if not is_instance_valid(chunk) and _staging.has(cell):
+		chunk = _staging[cell]["node"]
+	if not is_instance_valid(chunk):
+		return ""
+	var room := chunk.get_node_or_null("PhotorealFrontage_-1_0_1/Dock9ProvisionsRoom") as Dock9Room
+	return room.read_near(at) if is_instance_valid(room) else ""
+
 func repair_storefront() -> Node3D:
 	var block := BrickwaterAlley.PILOT_BLOCK
 	var chunk: Node3D = _loaded.get(block)
@@ -1071,6 +1084,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	var crane_gear_exposure := ix == -4 and iz == -2 and which == 1
 	var exchange_walk_in: bool = (ix == -1 and iz == 0 and which == 1) or (ix == 0 and iz == 0 and which == 0)
 	var blue_hour_preview: bool = exchange_walk_in and ix == 0 and BlueHourRoom.enabled() and BlueHourRoom.accommodates(width, height, depth)
+	var dock_9_preview: bool = exchange_walk_in and ix == -1 and Dock9Room.dock_enabled() and BlueHourRoom.accommodates(width, height, depth)
 	var brickwater_exposure := Vector2i(ix, iz) in [BrickwaterAlley.PILOT_BLOCK, BrickwaterArchitecture.NEIGHBOR_BLOCK]
 	var brickwater_repair := Vector2i(ix, iz) == BrickwaterAlley.PILOT_BLOCK and which == 0
 	var authored_exposure: bool = dock_watch_exposure or dock_service_exposure or crane_gear_exposure or exchange_walk_in or brickwater_exposure
@@ -1083,11 +1097,12 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			volume.position = shell_at
 			if brickwater_repair:
 				_repair_parcel_around_room(volume, shell_size)
-			elif blue_hour_preview:
+			elif blue_hour_preview or dock_9_preview:
 				var datum := Vector3(0.0, -height * 0.5, -depth * 0.5)
-				for entry in BlueHourRoom.occupancy_boxes(width, height, depth):
+				var boxes := Dock9Room.dock_occupancy_boxes(width, height, depth) if dock_9_preview else BlueHourRoom.occupancy_boxes(width, height, depth)
+				for entry in boxes:
 					var solid := CollisionShape3D.new()
-					solid.name = "BlueHourStageZeroSolid_%d" % volume.get_child_count()
+					solid.name = ("%sStageZeroSolid_%d" % ["Dock9" if dock_9_preview else "BlueHour", volume.get_child_count()])
 					solid.position = datum + (entry[0] as Vector3)
 					solid.shape = _static_box_shape(entry[1])
 					volume.add_child(solid)
@@ -1186,14 +1201,14 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		facade.configure(width, height, depth, district, stable_name, exchange_walk_in)
 		facade.position = Vector3(center.x, 0.15, front)
 		_active_chunk.add_child(facade)
-		if blue_hour_preview:
+		if blue_hour_preview or dock_9_preview:
 			var imported := facade.get_node_or_null("Original3DWalkInRetailVestibule/SourceAuthoredPhotoGLTF") as Node3D
-			var room := BlueHourRoom.new()
+			var room: BlueHourRoom = Dock9Room.new() if dock_9_preview else BlueHourRoom.new()
 			if imported != null and room.build_from(imported):
 				facade.add_child(room)
 			else:
 				room.free()
-				push_error("Blue Hour room preview could not preserve the authored frontage.")
+				push_error("Public room preview could not preserve the authored frontage: " + stable_name)
 		_statistics["storefronts"] += 1
 		return
 

@@ -3362,6 +3362,8 @@ func _toggle_interaction() -> void:
 		_notify("Get out of the vehicle before interacting with neighborhood businesses.")
 		return
 	var blue_hour_note: String = city_details.call("blue_hour_notice_at", player.global_position)
+	if blue_hour_note.is_empty():
+		blue_hour_note = city_details.call("dock_9_notice_at", player.global_position)
 	if not blue_hour_note.is_empty():
 		player.call("play_visual_action", &"interact")
 		_notify(blue_hour_note)
