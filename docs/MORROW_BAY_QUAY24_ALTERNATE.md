@@ -1,0 +1,44 @@
+# North Quay: curved alternate edge, not an operational road
+
+The 28 m painted preview in #834's first captures is a **placement study only**. Its 5 m center shift over 12 m ties is 4.8 m minimum centerline radius. It is unsuitable as a transit alignment. Do not use that render to approve switching the map, turning geometry or bus service.
+
+The QA alternate preserves legacy edge ID `0,-4:0,-3` and both true endpoints (0, −232), (0, −174), with 24 m eased ties and a 10 m shifted core around the existing market aisle at (−29, −203). This uses almost all the available 58 m between intersections; a 28 m shifted core **and** two 24 m ties would need 76 m, and cannot fit inside this one edge. The three text outputs contain both route identities and world stations, analytical geometry checks, and unmodified city collision witnesses. There is no edge change to the live graph.
+
+```sh
+audit="$(mktemp -d /tmp/quay-placement-audit.XXXXXX)"
+XDG_DATA_HOME="$audit" XDG_CONFIG_HOME="$audit" godot --headless --path . --fixed-fps 60 \
+  --script res://tools/qa/quay_redesign_route_probe.gd | tee "$audit/alternate.log"
+```
+
+| Candidate | East track center radius | West track center radius | Early verdict |
+|---|---:|---:|---|
+| 19 m ties | 9.082 m | 17.827 m | Reject for transit |
+| 22 m ties | 12.176 m | 23.901 m | Reject for inner track margin |
+| 24 m ties | 14.491 m | 28.444 m | About 13.24 m east inner body line; retain as geometric candidate, not approved |
+
+These cubic analytical bounds do not model steering acceleration, tire/bogie geometry, stop position, swept turns onto the perimeter, or wet pavement. Vehicle bodies were also translated in 0.5 m casts aligned to each tangent; tangent poses approximate rotation. Floor support produced no misses. The alternate QA route is 59.227 m, compared to 58 m along the old route. Nothing was hidden to get those measurements.
+
+## What still blocks the actual switch
+
+- **Moving traffic:** North tie cast near Z −223 hit live original `SurfaceTraffic/AmbientCar_perimeter_1`: its configured perimeter route crosses the new approach near (6.08, −228.75). This is a dynamic convergence, not proof of a pier or incompatible land. Preserve actor identity and existing timing. Add a controlled merge/stop-line agreement, then replay both travel directions against the original route in all phases and during bus blocking, including a stationary disabled vehicle on the perimeter and detection of a pedestrian already crossing. Do not silently drop the car, freeze traffic, or remove contact layers to pass a live gate. The original phase and actor trace showed NS green/EW red at both junctions while the eastbound perimeter car continued beyond the old stop bar; green alone does not certify an empty merge polygon. Preserve that committed actor’s clearance priority, hold the new approach before the convergence envelope, and release only when the inherited movement phase permits it and a swept conflict-zone reservation finds space beyond the merge. Test both lanes, non-yielding slow cars, a parked/disabled vehicle, phase transition while inside, and pedestrian crossing protection before enabling any traffic.
+- **Static walk clearance:** Keep a real uninterrupted 2.4 m path. Existing west signal mast clips the sampled width around Z −183.5; east tree at Z −190…−191 and north signal mast at −222.5 do likewise. Preserve current junction approach sight and signal logic before approving any new mast placement or altered planting; preserve the current market opening at Z −203 and crossing at Z −193. The outward trial (+3.4 m maximum east, −2.6 m west) cleared both complete 2.4 m envelopes: 117 sampled stations per side and three floor rays per station, with zero collision samples or missing ground on the imported Main. The bypass is a planted-furniture alignment, not yet a framed sidewalk. Actual curb ramps, crossfall, walkway taper and continuous accessibility must still be staged and playtested. No permanent street object or building was moved.
+- **One route truth:** Production closure/topology still uses the existing graph registry, while the fast path uses a Manhattan route, asphalt is rectangular, and ambient traffic follows original authored loops. A later opt-in integration needs one curved edge consumed by road mesh, navigation/closures, bus/traffic and radar, not separate approximations. Route-toggle migration must restore original defaults without rewriting saves. Neither alternative graphic nor CLI changes those consumers.
+
+## Smallest witnessed admission behavior
+
+The QA runner observes the actual North/South controllers' existing north/south phase and a 16 × 20 m approach sensor across the existing traffic convergence/overhang. It releases the QA verdict only after 30 consecutive physics frames with green and no live body occupying that zone; it stops after 1800 frames (30 simulated seconds) if either endpoint never qualifies. At startup both ends held on stock actors even though both were green: `AmbientCar_perimeter_1` at the north, `AmbientCar_outer_1` at the south. Both cars stayed present and moved out using their actual paths. Imported Godot 4.8 local run released at frames 128 and 181 respectively. No body was teleported, frozen or despawned.
+
+This is a read-only **admission witness**, not a live reservation or arbitration system; it does not send an actual candidate bus through the gap, lock a conflict zone against new arrivals, or prove all time-of-day phases. The bus sweeps saw both vehicles at both geometry endpoints (south Z −174…−177, north Z −223…−231.5). The next production-level test must prove acquisition, occupancy handoff, and release with a real bus and both original-lane approach actors over every phase, including red/yellow fail-closed, pedestrians, queues, interruption, and saved state. No collision-layer filtering removes them.
+
+## Civil-engineering review checklist
+
+These are game design constraints and measurements, not engineering certification or real-world code compliance. Do not mark work as accepted from a material capture.
+
+| Check | Measured or proposed | Condition before enabling |
+|---|---|---|
+| Longitudinal grade and crossfall | Support probes see flat original Y −0.080; proposed fixture road is 88 mm above this, not an installed surface. A 4 m tie-in would average 2.2% longitudinal grade. Proposed 2% crown/crossfall is not measured on a built surface. | Ray trace actual modeled cross-sections and transitions, then drive a grounded car and bus without strikes or wheel lift. Preserve existing rail and shore datums. |
+| Curb, ramps, full walk | Study curb lift 120 mm, feet need 2.4 m usable clear width; 702 bypass support rays clear. Hypothetical 1.8 m ramp run at 120 mm rise averages 6.7%; not site approved. | Physically model and measure landing and ramp surfaces, confirm gate route genuinely enters the original market, no invisible or discontinuous threshold, check both directions with the actual player. |
+| Crossing and sight line | Market approach at Z −203; crossing retained at Z −193. Existing signal logic commits traffic already within approximately 8 m and intends stop near 11 m from intersection centers. | Sight lines from both driver eyes for signals, pedestrians and yield point; verify occlusion by pole, queued vehicle and delivery van. Make the stop/yield distance follow an in-game brake test with margin rather than copy the legacy offsets. |
+| Swept path and dynamic yield | 24 m ties, 14.491 m smallest lane-center radius, ~13.24 m to inner bus body line; both original traffic actors caused measured contact. Read-only admission witness clears both with original authority unchanged. | Test actual steering across entire turning motion, reserve conflict polygon until bus tail clears, and keep fail-closed behavior during every signal phase, traffic jams, simultaneous arrival, and disabled vehicle. |
+| Loading versus public entry | Preserve the open market aisle. Existing pavilion and reachable door line remain authentic. West side deliveries conceptually separate from feeder and public approach. | Validate service vehicle swept entry/exit and standing clearance without crossing the passenger queue, sidewalk or market opening. No operating bus stop or loading berth approved here. |
+| Rail, water and stable references | Original rail footing at X −29/Z −46.9 blocks the rejected diagonal. No move to existing M-Line station/footing or quay border. Survey near original foundation showed no solid support from Z −245.5 seaward on tested lines. | Hold the diagonal. Require positive support, guardrails and source-verified setbacks before any shoreline geometry change. Preserve the original market opening, both graph junction IDs, and original save/stream cells; only then stage an opt-in route with full parity. |
