@@ -123,3 +123,112 @@ Required evidence alongside matching route/camera/stream/focus:
   player path; otherwise keep rollback at `none`, or pursue a driver/engine
   trace and an explicitly staged loading experience. Never turn off the
   production HQ lightmap or downgrade the graphics to pass the gate.
+
+## Disposition: rejected for production; isolate the renderer work
+
+Anubis's exact canary A/B and reverse at `3732225` moved the cold egress
+from ~6.52–6.56 s to ~35 ms but added ~5.3–5.7 s before movement
+(13.7–14.1 s to 19.44 s; ~4.6 s in world instancing). Total wall improved
+only ~0.5–0.9 s, not enough to clear the +0.5 s startup gate. Keep the
+default at no early pass. This is not a player optimization. The independent
+atlas-off ~1.87 s no-new-pipeline stall remains open.
+
+### What 4.8 actually does
+
+- At [scene feature detection][feature], Forward+ can activate the advanced
+  shader group and latch `use_lightmaps` when lightmapped draws are used
+  **or** visible lightmap volume count becomes positive. Godot upstream
+  [#124706][fix] is already in 4.8: it aligned shader-group activation with
+  the ubershader compiler's condition; it fixed an error, not this measured
+  stall. Don't infer which condition happened from camera yaw alone.
+- On a global key change [the dirty pipeline update][scan] walks **all**
+  cached surface entries, not merely visible meshes. The [surface
+  eligibility gate][loop] does not request a lightmapped variant for
+  every city mesh. It only adds lightmap color variants when a geometry
+  instance has a lightmap RID or captured SH. Other surfaces are still
+  revisited for the usual color/depth/shadow keys. Six Surface compilations
+  says nothing about the cost of cache hits, waits for the six unique new
+  pipelines, or the group activation. The same +33 Specializations in the
+  frozen cases is not causal proof.
+- NightGrid already uses material/texture pools (`material_library.gd`)
+  and buckets city props by material and spatial region (`city_details.gd`,
+  `render_batch_owner.gd`). A tint value or repeated mesh resource is not a
+  new Forward+ shader permutation by itself. The relevant keys include the
+  shader, vertex input format, render pass flags, and framebuffer format.
+  The actual baked envelope binds 11 authored receivers with UV2 and
+  includes light probes; eligibility need not equal exactly 11 surfaces.
+  Repacking materials or combining atlas receiver meshes blind risks
+  altering UV2, probe response or material lighting, and has no demonstrated
+  win. Do not remove GI from any visually affected assignments.
+- Leave built-in and driver caches intact. The [shader baker][baker] can
+  supply intermediate shader code in an exported package, not GPU-specific
+  pipelines; headless can't bake it. An exported-vs-exported baker
+  experiment only makes sense if an engine trace names intermediate shader
+  compilation as dominant. Do not conflate an editor/game comparison,
+  first process vs warmed cache, or a move earlier in the same launch with
+  eliminating work. `enable_features()` enables shader groups; it does
+  not replace the renderer's lightmap-specific surface key transition.
+
+[feature]: https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.cpp#L2067-L2089
+[scan]: https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.cpp#L4973-L5011
+[loop]: https://github.com/godotengine/godot/blob/4.8-stable/servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.cpp#L4789-L4970
+[fix]: https://github.com/godotengine/godot/pull/124706
+[baker]: https://docs.godotengine.org/en/4.8/tutorials/performance/pipeline_compilations.html#shader-baker
+
+### Smallest next evidence, independent of Afterhours
+
+Use a clean Godot 4.8 Forward+/Vulkan project with only
+`tools/qa/forward_plus_lightmap_transition_probe.gd` and its sibling
+`blue_hour_early_lightmap_probe.gd` copied into its root. No imports, game
+content, paid tools or driver cache changes. Create a project with
+`config_version=5` and `[rendering]` / `renderer/rendering_method="forward_plus"`.
+With 12 initial frames drawn, two actual offscreen canaries are rendered
+with a shared non-lightmapped workload already resident. Dry/atlas differ
+only by the lightmap binding; their mesh, viewport, camera, texture
+allocation, and output readback are identical. The late synthetic feature
+transition is structurally comparable, **not** a claim the small fixture
+reproduces a multi-second stall. Modes:
+
+```powershell
+& $Godot --path $Fixture --rendering-method forward_plus --rendering-driver vulkan --resolution 256x256 --script res://forward_plus_lightmap_transition_probe.gd -- dry 1024 C:\Temp\lightmap-dry-1024.json
+& $Godot --path $Fixture --rendering-method forward_plus --rendering-driver vulkan --resolution 256x256 --script res://forward_plus_lightmap_transition_probe.gd -- atlas 1024 C:\Temp\lightmap-atlas-1024.json
+```
+
+Repeat in reverse order with new output and test 0 and 4096 background
+surfaces. A slope with surface count, shared shader and no new background
+variants motivates the cache-traversal path. Similar wall with/without the
+background and dominant pipeline creation/wait favors the new pipeline
+path. Positive native rendering and expected contrast must be present.
+Treat elapsed canary time as combined submit/driver/readback until it is
+instrumented. Headless `--fixture` validates counts, geometry and binding
+only. A negative minimal reproduction is useful: it says to add real
+shader/layout/pass diversity or probe SH one controlled feature at a time,
+not that the base game is fixed.
+
+### Engine patch decision gate
+
+1. On a disposable 4.8 engine build, add compact counters/time spans at
+   advanced-group enable, global-key transition and full scan, and pipeline
+   request/cache-hit/create/join. Record old/new feature bits, visited and
+   eligible surface counts, calls per pass type, distinct *full* keys and
+   shader identity (not only the hash), first-draw wait and Vulkan pipeline
+   creation time. Cap tracing in the fixed route and compare total wall
+   with tracing off. No blanket per-surface log on the render thread.
+2. If the scan dominates and **only** the lightmap bit flipped, benchmark a
+   narrow path that enumerates only missing lightmapped color pipelines on
+   eligible surfaces, while still processing newly dirty surfaces normally.
+   Leave ordinary depth/shadow keys alone on that narrowly proven
+   transition. Handle RID/SH becoming eligible later through normal
+   dependency invalidation. Keep the current full scan for simultaneous
+   or unknown global-bit changes. Compare complete key coverage against
+   the unmodified engine, including opaque, transparency, shadows,
+   separate specular, motion vectors, MSAA, reflection probes, multiple
+   viewports, and direct versus captured lighting.
+3. If Vulkan creation/first-use wait dominates instead, skipping ordinary
+   cache hits will not solve it. Reduce duplicate *actual* shader/vertex
+   keys only if traces find them without changing art, or pursue engine
+   fallback/necessary-key scheduling separately. Asynchronous work is not
+   a win if the same first draw must still wait or renders incorrectly.
+   Require the map-independent result **and** matched original Afterhours
+   atlas-on visuals, startup, cold egress and total wall before any adoption.
+   Do not ship a custom engine or game workaround from these diagnostics.
