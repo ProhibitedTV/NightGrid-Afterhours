@@ -13,6 +13,8 @@ const LEGACY_ASPHALT_DATUM = 0.008
 const NORTH_COURSE_TAPER = 0.48
 const SOUTH_COURSE_TAPER = 0.40
 const WALK_LEVEL = 0.140
+const GUTTER_BAND_WIDTH = .10
+const TACTILE_SKIN = .002
 const PAINT = Color("f0eadf")
 
 func _clip(rect: Rect2, cut: Rect2) -> Array[Rect2]:
@@ -222,14 +224,14 @@ func _course_height(z: float) -> float:
 	return lerpf(LEGACY_ASPHALT_DATUM,ROAD_LEVEL,clampf(blend,0.0,1.0))
 
 func _course_section(stage: Node3D, label: String, from: float, to: float,
-		material: Material, lift: float = 0.0) -> void:
+		material: Material, lift: float = 0.0, x0: float = WEST_CURB, x1: float = EAST_CURB) -> void:
 	var builder := SurfaceTool.new()
 	builder.begin(Mesh.PRIMITIVE_TRIANGLES)
 	builder.set_material(material)
-	var a := Vector3(WEST_CURB,_course_height(from)+lift,from)
-	var b := Vector3(EAST_CURB,a.y,from)
-	var c := Vector3(EAST_CURB,_course_height(to)+lift,to)
-	var d := Vector3(WEST_CURB,c.y,to)
+	var a := Vector3(x0,_course_height(from)+lift,from)
+	var b := Vector3(x1,a.y,from)
+	var c := Vector3(x1,_course_height(to)+lift,to)
+	var d := Vector3(x0,c.y,to)
 	var normal := (d-a).cross(b-a).normalized()
 	for at: Vector3 in [a,b,c,a,c,d]:
 		builder.set_normal(normal)
@@ -244,24 +246,36 @@ func _course_section(stage: Node3D, label: String, from: float, to: float,
 	visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	stage.add_child(visual)
 
-func _lay_course_limits(stage: Node3D, original_asphalt: Material) -> void:
-	_course_section(stage,"WearingCourseNorthTaper",NORTH,NORTH+NORTH_COURSE_TAPER,original_asphalt)
-	_course_section(stage,"OnlyWearingCourse",NORTH+NORTH_COURSE_TAPER,SOUTH-SOUTH_COURSE_TAPER,original_asphalt)
-	_course_section(stage,"WearingCourseSouthTaper",SOUTH-SOUTH_COURSE_TAPER,SOUTH,original_asphalt)
+func _lay_course_limits(stage: Node3D, original_asphalt: Material, gutter: Material = null) -> void:
+	var owner := gutter if gutter != null else original_asphalt
+	# One partitioned surface: the edge strips replace the corresponding
+	# pavement triangles instead of lying on top, and share the same datum,
+	# UV, normals and tapers. This is not a lowered trench or drain outlet.
+	for band: Array in [
+		["WearingCourseNorthTaper","North",NORTH,NORTH+NORTH_COURSE_TAPER],
+		["OnlyWearingCourse","Core",NORTH+NORTH_COURSE_TAPER,SOUTH-SOUTH_COURSE_TAPER],
+		["WearingCourseSouthTaper","South",SOUTH-SOUTH_COURSE_TAPER,SOUTH],
+	]:
+		_course_section(stage,band[0],band[2],band[3],original_asphalt,0.0,WEST_CURB+GUTTER_BAND_WIDTH,EAST_CURB-GUTTER_BAND_WIDTH)
+		_course_section(stage,"InlaidWest"+str(band[1]),band[2],band[3],owner,0.0,WEST_CURB,WEST_CURB+GUTTER_BAND_WIDTH)
+		_course_section(stage,"InlaidEast"+str(band[1]),band[2],band[3],owner,0.0,EAST_CURB-GUTTER_BAND_WIDTH,EAST_CURB)
 	# 25mm repaired butt joints, not stripes or stop markings. Both are
 	# inside the owned pavement window and before its unchanged endpoints.
 	var sealed_joint := _material(Color("303437"))
-	_course_section(stage,"NorthConstructionJoint",NORTH+.065,NORTH+.090,sealed_joint,.0014)
-	_course_section(stage,"SouthConstructionJoint",SOUTH-.090,SOUTH-.065,sealed_joint,.0014)
+	_course_section(stage,"NorthConstructionJoint",NORTH+.065,NORTH+.090,sealed_joint,.0014,WEST_CURB+GUTTER_BAND_WIDTH,EAST_CURB-GUTTER_BAND_WIDTH)
+	_course_section(stage,"SouthConstructionJoint",SOUTH-.090,SOUTH-.065,sealed_joint,.0014,WEST_CURB+GUTTER_BAND_WIDTH,EAST_CURB-GUTTER_BAND_WIDTH)
 
-func _layout(stage: Node3D, original_asphalt: Material, walks: Material) -> void:
+func _ramp_top(x: float, west: bool) -> float:
+	var meters_from_road := WEST_CURB-x if west else x-EAST_CURB
+	return lerpf(ROAD_LEVEL,WALK_LEVEL,clampf(meters_from_road/1.8,0.0,1.0))
+
+func _layout(stage: Node3D, original_asphalt: Material, walks: Material, gutter: Material) -> void:
 	var white := _material(PAINT)
-	var dark := _material(Color("817e75"))
 	var tactile := _material(Color("d0ad6a"))
 	# Width 6m, carved out of the larger rectangular pavement instead of laid
 	# as a thin stripe above 14m of existing traffic paint. The unused east
 	# side reads as a plaza surface in QA; it is not yet a sidewalk authority.
-	_lay_course_limits(stage,original_asphalt)
+	_lay_course_limits(stage,original_asphalt,gutter)
 	_quad(stage,"MarketForecourt",-.2,8.0,NORTH,SOUTH,WALK_LEVEL,WALK_LEVEL,walks)
 	# Draft bars at 1.58m/1.63m back from the zebra facing respective
 	# right-hand travel lanes; signal operation does not change.
@@ -278,12 +292,13 @@ func _layout(stage: Node3D, original_asphalt: Material, walks: Material) -> void
 	_quad(stage,"RampWest",-9.8,WEST_CURB,CROSS-1.2,CROSS+1.2,WALK_LEVEL,ROAD_LEVEL,walks)
 	_quad(stage,"LandingWest",-11.0,-9.8,CROSS-1.2,CROSS+1.2,WALK_LEVEL,WALK_LEVEL,walks)
 	_quad(stage,"RampEast",EAST_CURB,-.2,CROSS-1.2,CROSS+1.2,ROAD_LEVEL,WALK_LEVEL,walks)
-	_quad(stage,"WarningTileWest",-8.72,-8.17,CROSS-1.14,CROSS+1.14,ROAD_LEVEL+.052,ROAD_LEVEL+.0153,tactile)
-	_quad(stage,"WarningTileEast",-1.92,-1.69,CROSS-1.2,CROSS+1.2,ROAD_LEVEL+.012,ROAD_LEVEL+.027,tactile)
+	_quad(stage,"WarningTileWest",-8.72,-8.17,CROSS-1.14,CROSS+1.14,
+		_ramp_top(-8.72,true)+TACTILE_SKIN,_ramp_top(-8.17,true)+TACTILE_SKIN,tactile)
+	_quad(stage,"WarningTileEast",-1.92,-1.69,CROSS-1.2,CROSS+1.2,
+		_ramp_top(-1.92,false)+TACTILE_SKIN,_ramp_top(-1.69,false)+TACTILE_SKIN,tactile)
 	for span: Vector2 in [Vector2(NORTH,CROSS-1.2),Vector2(CROSS+1.2,SOUTH)]:
-		_quad(stage,"RibbonWest",-8.1,WEST_CURB,span.x,span.y,ROAD_LEVEL+.022,ROAD_LEVEL+.022,dark)
 		_quad(stage,"ForecourtCurb",EAST_CURB,-.2,span.x,span.y,WALK_LEVEL,WALK_LEVEL,walks)
-		_quad(stage,"RibbonEast",EAST_CURB,-1.9,span.x,span.y,WALK_LEVEL+.006,WALK_LEVEL+.006,dark)
+
 
 func apply(world: Node3D, stage: Node3D) -> bool:
 	var roads := _pavement_plan(world)
@@ -309,6 +324,7 @@ func apply(world: Node3D, stage: Node3D) -> bool:
 	(west_walk["original"] as MeshInstance3D).hide()
 	_restore_walk_surrounds(stage,west_walk)
 	var source := (roads["patches"][0]["node"] as MeshInstance3D).material_override
-	_layout(stage,source,exemplar.material_override)
-	print("QUAY_MARKING_OWNER_OK cut_m2=392 legacy_edges_split=2 legacy_dashes_removed=4 west_visual_curb_split=1 west_mouth_open_m=2.4 source_asphalt_joint_datum_m=0.008 construction_joints=2 curb_ramp_run_m=1.8 crossing_mouth_m=2.4 stop_bars=2 collision_changes=0")
+	var wet_gutter := (roads["patches"][1]["node"] as MeshInstance3D).material_override
+	_layout(stage,source,exemplar.material_override,wet_gutter)
+	print("QUAY_MARKING_OWNER_OK cut_m2=392 legacy_edges_split=2 legacy_dashes_removed=4 west_visual_curb_split=1 west_mouth_open_m=2.4 source_asphalt_joint_datum_m=0.008 construction_joints=2 inlaid_bands=6 band_width_m=0.10 band_lift_m=0 tactile_skin_m=0.002 curb_ramp_run_m=1.8 crossing_mouth_m=2.4 stop_bars=2 collision_changes=0")
 	return true
