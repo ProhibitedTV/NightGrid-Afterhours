@@ -6,6 +6,10 @@ const DIR = "res:" + "//exports/central_exchange_review"
 var world: Node3D
 var camera: Camera3D
 var captured: Array[String] = []
+var pilot_mode := OS.get_environment("NIGHTGRID_TEXTURE_PILOT_MODE")
+var pilot_route: Array[Dictionary] = []
+var pilot_pose := 0
+var pilot_last_draw_usec := 0
 
 func _initialize() -> void:
 	call_deferred("_capture")
@@ -15,6 +19,17 @@ func _fail(reason: String) -> void:
 	quit(1)
 
 func _capture() -> void:
+	if not pilot_mode.is_empty():
+		var is_streamed := pilot_mode == "streamed"
+		if pilot_mode not in ["baseline", "streamed"] or ProjectSettings.get_setting("rendering/textures/streaming/enabled") != is_streamed:
+			_fail("Invalid texture pilot variant")
+			return
+		if RenderingServer.get_current_rendering_method() != "forward_plus" or RenderingServer.get_current_rendering_driver_name() != "vulkan":
+			_fail("Texture pilot captures require Forward+/Vulkan")
+			return
+		if not ("RTX 3060" in RenderingServer.get_video_adapter_name() and OS.get_name() == "Windows"):
+			_fail("Texture pilot evidence requires Windows and the RTX 3060")
+			return
 	var packed: PackedScene = load("res://scenes/main.tscn")
 	if packed == null:
 		_fail("Playable NightGrid scene not found")
@@ -126,14 +141,43 @@ func _capture() -> void:
 	await _settle()
 	if not await _save("afterhours-roof-parapet-daylight-real-godot.png"):
 		return
+	if not pilot_mode.is_empty():
+		var report := FileAccess.open(DIR + "/texture-pilot-route.json", FileAccess.WRITE)
+		if report == null:
+			_fail("Could not save texture pilot route samples")
+			return
+		report.store_string(JSON.stringify({
+			"mode": pilot_mode, "godot": Engine.get_version_info().get("string"),
+			"adapter": RenderingServer.get_video_adapter_name(),
+			"renderer": RenderingServer.get_current_rendering_method(),
+			"driver": RenderingServer.get_current_rendering_driver_name(),
+			"source_revision": OS.get_environment("NIGHTGRID_SOURCE_REVISION"),
+			"captures": captured, "rows": pilot_route
+		}, "\t"))
+		report.close()
 	print("CENTRAL_FRONTAGE_CAPTURE PASS: ", captured)
 	quit(0)
 
 func _settle() -> void:
-	await process_frame
-	await RenderingServer.frame_post_draw
-	await process_frame
-	await RenderingServer.frame_post_draw
+	if pilot_mode.is_empty():
+		await process_frame
+		await RenderingServer.frame_post_draw
+		await process_frame
+		await RenderingServer.frame_post_draw
+		return
+	pilot_pose += 1
+	pilot_last_draw_usec = Time.get_ticks_usec()
+	for frame in range(120):
+		await RenderingServer.frame_post_draw
+		var now := Time.get_ticks_usec()
+		pilot_route.append({
+			"pose": pilot_pose, "frame": frame + 1,
+			"wall_ms": float(now - pilot_last_draw_usec) / 1000.0,
+			"video_bytes": Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
+			"texture_bytes": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED),
+			"streamed_bytes": Performance.get_monitor(Performance.RENDER_STREAMING_TEXTURE_MEM_USED)
+		})
+		pilot_last_draw_usec = now
 
 func _save(name: String) -> bool:
 	var pixels: Image = root.get_texture().get_image()

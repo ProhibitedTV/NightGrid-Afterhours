@@ -130,7 +130,8 @@ static func sound(kind: String, variation: int = 0) -> AudioStreamWAV:
 			"RELOAD":
 				sample = (noise * 0.08 + sin(TAU * 860.0 * t) * 0.045) * exp(-36.0 * t)
 			"UI":
-				sample = 0.055 * sin(TAU * (780.0 - 150.0 * t) * t) * exp(-32.0 * t)
+				var gain := 0.0098 if variation == 1 else 0.055 # Quiet workstation tab cue (~-15 dB).
+				sample = gain * sin(TAU * (780.0 - 150.0 * t) * t) * exp(-32.0 * t)
 			_:
 				return null
 		# Edges are continuous even on periodic beds; waveforms are quiet by
