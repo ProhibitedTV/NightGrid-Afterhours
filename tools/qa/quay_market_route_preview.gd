@@ -96,6 +96,13 @@ func _run() -> void:
 	if main == null:
 		_end("Original Main scene missing")
 		return
+	# In the disposable QA session, suppress the title menu before Main's
+	# _ready changes its environmental visibility. This never writes a save.
+	var session := root.get_node_or_null("GameSession")
+	if session == null:
+		_end("Isolated GameSession autoload missing")
+		return
+	session.set("boot_menu_shown", true)
 	_world = main.instantiate()
 	root.add_child(_world)
 	_world.set_process(false)
