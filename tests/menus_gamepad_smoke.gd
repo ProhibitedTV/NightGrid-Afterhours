@@ -1764,7 +1764,27 @@ func _verify() -> void:
 		_fail("Desk terminal must be optional and cannot hand over folder remotely")
 		return
 	var terminal_data=preload("res://scripts/synaxis_workstation.gd")
-	menu.call("_choice","terminal_access")
+	if ClassDB.class_has_method(&"Button", &"add_theme_sound_override"):
+		var tabs: Dictionary = menu.call("get_buttons")
+		var access: Button = tabs["terminal_access"]
+		var legacy_click := menu.get_node("OriginalMenuSelect") as AudioStreamPlayer
+		var ui_bus := AudioServer.get_bus_index("NightGridUI")
+		if ui_bus < 0 or ProjectSettings.get_setting("audio/buses/gui_theme_bus") != "NightGridUI" or not access.call(&"has_theme_sound_override", &"pressed_sound") or tabs["terminal_inbox"].call(&"has_theme_sound_override", &"pressed_sound") or tabs["terminal_leave"].call(&"has_theme_sound_override", &"pressed_sound"):
+			_fail("Native press sound must belong only to enabled workstation page tabs on the UI bus")
+			return
+		var old_sfx: float = menu.get_settings()["sfx_volume"]
+		menu.call("update_setting", "sfx_volume", 0.0)
+		if not AudioServer.is_bus_mute(ui_bus):
+			_fail("SFX mute must also mute native GUI theme audio")
+			return
+		menu.call("update_setting", "sfx_volume", old_sfx)
+		legacy_click.stop()
+		access.call(&"press")
+		if legacy_click.playing:
+			_fail("A native workstation tab press must not double-play the legacy click")
+			return
+	else:
+		menu.call("_choice", "terminal_access")
 	if menu.get("_terminal_tab")!="access" or terminal_data.page("access",false).has("rows"):
 		_fail("Unverified workstation must not expose restricted access records")
 		return

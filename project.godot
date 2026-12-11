@@ -8,6 +8,10 @@ run/main_scene="res://scenes/studio_intro.tscn"
 run/max_fps=0
 config/features=PackedStringArray("4.8", "Forward Plus")
 
+[audio]
+
+buses/gui_theme_bus="NightGridUI"
+
 [autoload]
 GameSession="*res://scripts/game_session.gd"
 
