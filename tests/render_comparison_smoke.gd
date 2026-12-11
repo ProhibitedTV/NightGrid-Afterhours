@@ -1,5 +1,5 @@
 extends SceneTree
-## Video-inspired renderer Filmic / ACES / AgX comparison in Godot 4.7.2.
+## Video-inspired renderer Filmic / ACES / AgX comparison in Godot 4.8.
 ## Tests state, not image quality or RTX 3060 performance.
 const GameInput = preload("res://scripts/game_input.gd")
 const WorldPlan = preload("res://scripts/world_plan.gd")
@@ -14,10 +14,10 @@ func _fail(reason: String) -> void:
 func _check() -> void:
 	GameInput.install()
 	var engine_info: Dictionary = Engine.get_version_info()
-	if int(engine_info.get("major", 0)) != 4 or int(engine_info.get("minor", 0)) != 7 or int(engine_info.get("patch", 0)) != 2:
-		_fail("Expected matching stable Godot 4.7.2: " + str(engine_info))
+	if int(engine_info.get("major", 0)) != 4 or int(engine_info.get("minor", 0)) != 8 or int(engine_info.get("patch", 0)) != 0 or str(engine_info.get("status", "")) != "stable":
+		_fail("Expected matching stable Godot 4.8: " + str(engine_info))
 		return
-	# In Godot 4.7.2's --headless --script CI context the runtime returns
+	# In the --headless --script CI context the runtime may return
 	# DEFAULT (documented as GodotPhysics3D) even when the project file
 	# selects GodotPhysics3D explicitly. Guard both runtime equivalence
 	# *and* the source configuration required for the Windows export.
@@ -78,7 +78,7 @@ func _check() -> void:
 		_fail("A/B experimental profile did not activate")
 		return
 	if environment.tonemap_mode != Environment.TONE_MAPPER_ACES or environment.ambient_light_source != Environment.AMBIENT_SOURCE_SKY:
-		_fail("Godot 4.7.2 ACES tonemapper or actual sky ambient light not applied")
+		_fail("Godot 4.8 ACES tonemapper or actual sky ambient light not applied")
 		return
 	if environment.ambient_light_sky_contribution < 0.75 or environment.ambient_light_sky_contribution > 0.9:
 		_fail("Experimental sky ambient contribution outside intended range")
@@ -99,7 +99,7 @@ func _check() -> void:
 	clock.call("set_hour", hour_before)
 	var agx_mode: String = str(clock.call("cycle_render_profile"))
 	if agx_mode != "sky_agx_experiment" or environment.tonemap_mode != Environment.TONE_MAPPER_AGX:
-		_fail("F11 failed to activate real Godot 4.7.2 AgX tonemapping")
+		_fail("F11 failed to activate real Godot 4.8 AgX tonemapping")
 		return
 	if environment.ambient_light_source != Environment.AMBIENT_SOURCE_SKY or not bool(clock.call("is_render_comparison_enabled")):
 		_fail("AgX preview must keep the sky fill and remain an experiment")
@@ -131,5 +131,5 @@ func _check() -> void:
 	if int(session.get("world_seed")) != seed or WorldPlan.manifest_signature(session.call("get_world_manifest")) != signature:
 		_fail("Visual A/B changed saved city")
 		return
-	print("RENDER_COMPARISON_SMOKE PASS: Godot 4.7.2 Filmic > ACES > AgX > Filmic, sky ambient, reversible fog/shadow, untouched seed/save")
+	print("RENDER_COMPARISON_SMOKE PASS: Godot 4.8 Filmic > ACES > AgX > Filmic, sky ambient, reversible fog/shadow, untouched seed/save")
 	quit(0)

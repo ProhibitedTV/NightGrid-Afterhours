@@ -5,7 +5,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from build_creator_playtest import CREDITS, sha256
+from build_creator_playtest import CREDITS, GODOT_VERSION, sha256
 from asset_refinement.character_candidates import ACTORS, PACKAGE, REVISION as BANK_SOURCE_REVISION
 
 REQUIRED = {"NightGrid-Afterhours.exe", "NightGrid-Afterhours.pck",
@@ -64,7 +64,7 @@ def verify(directory, expected_revision, bank_manifest=None):
             raise ValueError("Missing, empty, linked or modified payload: " + name)
     manifest = json.loads((directory / "CREATOR-MANIFEST.json").read_text(encoding="utf-8"))
     if (manifest.get("revision") != expected_revision or manifest.get("channel") != "development"
-            or not str(manifest.get("godot", "")).startswith("4.7.2.")
+            or not str(manifest.get("godot", "")).startswith(GODOT_VERSION)
             or manifest.get("candidate_hashes") != CAST):
         raise ValueError("Creator manifest identity or candidate hash mismatch")
     if not REQUIRED_CHECKS <= set(manifest.get("checks", [])):

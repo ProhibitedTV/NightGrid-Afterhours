@@ -3,7 +3,9 @@
 The [player README](../README.md) is deliberately short. Detailed engineering and art history from the previous README remains available in the [archived README at commit 70a3f88](https://github.com/ProhibitedTV/NightGrid-Afterhours/blob/70a3f880bc4f0145a8cbeeeda2ff7c4e57223c71/README.md); all linked technical specifications are preserved.
 
 ## Getting started
-- Godot 4.7.2 standard (no .NET), Forward+ with Vulkan on Windows, fixed 60 Hz gameplay physics, uncapped rendering subject to VSync.
+- Godot 4.8 stable standard (no .NET), Forward+ with Vulkan on Windows, fixed 60 Hz gameplay physics, uncapped rendering subject to VSync.
+- Install the [official 4.8 standard editor and matching export templates](https://godotengine.org/download/archive/4.8-stable/) side by side with 4.7.2. The runtime feature list, CI preflight, Windows exporter, and future tagged builds use 4.8; already published packages and captured evidence keep their original provenance. Run new engine imports on a clean checkout and keep a separate user-data directory for A/B testing.
+- The 4.7.2 DLC fixtures and separate asset-authoring evidence pipelines remain pinned to their historical tools; their results do not qualify the 4.8 runtime. Before shipping a 4.8 playtest package, compare real Windows Forward+/Vulkan captures and frame times on the RTX 3060 and verify existing saves on a copy.
 - [Menus and input](INPUT_MENUS.md) · [Playtest checklist](PLAYTEST_CHECKLIST.md) · [Beta release notes](BETA_RELEASE_NOTES.md)
 - Run `python3 tools/check_project.py`, `godot --headless --path . --import --quit`, then relevant smoke tests. Generate optional spoken MBPD assets with eSpeak NG and `python3 tools/generate_mbpd_radio.py` before import.
 - [Preflight](../.github/workflows/preflight.yml) lists the complete regression suite; [Windows build](../.github/workflows/windows-build.yml) exports the playtest.

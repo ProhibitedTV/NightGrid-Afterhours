@@ -14,7 +14,7 @@ class DeliveryTests(unittest.TestCase):
             (path / name).write_bytes(b"synthetic payload")
         (path / "BUILD-INFO.txt").write_text("Source commit: " + REV + "\nChannel: development\n")
         (path / "CREATOR-MANIFEST.json").write_text(json.dumps({
-            "revision": REV, "godot": "4.7.2.stable", "channel": "development",
+            "revision": REV, "godot": "4.8.stable.official.6b1d9928d", "channel": "development",
             "candidate_hashes": CAST, "checks": sorted(REQUIRED_CHECKS),
         }))
         self.checksums(path)

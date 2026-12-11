@@ -73,11 +73,11 @@ jobs:
           python3 tools/check_release_gallery.py "$capture_sha"
           echo "publish=true" >> "$GITHUB_OUTPUT"
 
-      - name: Install Godot 4.7.2 and Windows export templates
+      - name: Install Godot 4.8 and Windows export templates
         if: steps.eligibility.outputs.publish == 'true'
         uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.7.2
+          version: 4.8.0
           use-dotnet: false
           include-templates: true
 
@@ -138,7 +138,7 @@ jobs:
           cp assets/models/nightgrid/courier/SOURCE.md "stage/$package/COURIER-ASSET-CREDITS.md"
           cp assets/audio/nightgrid_fm/README.md "stage/$package/NIGHTGRID-FM-CREDITS.md"
           cp assets/audio/morrow_bay/SOURCE.md "stage/$package/MORROW-BAY-AUDIO-CREDITS.md"
-          printf 'Version: %s\nRelease commit: %s\nGodot: 4.7.2\nPlatform: Windows x64\nDiagnostic logs: automatic, local-only; press F7 for their path\n' "$RELEASE_TAG" "$SOURCE_SHA" > "stage/$package/BUILD-INFO.txt"
+          printf 'Version: %s\nRelease commit: %s\nGodot: 4.8\nPlatform: Windows x64\nDiagnostic logs: automatic, local-only; press F7 for their path\n' "$RELEASE_TAG" "$SOURCE_SHA" > "stage/$package/BUILD-INFO.txt"
           (cd stage && zip -q -9 -r "../dist/$package.zip" "$package")
           unzip -t "dist/$package.zip"
           unzip -Z1 "dist/$package.zip" | grep -q "/NightGrid-Afterhours.exe$"

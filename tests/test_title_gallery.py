@@ -25,7 +25,7 @@ class TitleGalleryTest(unittest.TestCase):
         self.root = Path(temp.name)
         self.sha = "a" * 40
         self.record = dict(source_revision=self.sha, renderer="forward_plus",
-                           driver="vulkan", volumetric_fog=True, engine="4.7.2",
+                           driver="vulkan", volumetric_fog=True, engine="4.8-stable (official)",
                            adapter="NVIDIA GeForce RTX 3060", capture_only_low_radiance=False,
                            shots=[])
         for index, (name, (hour, phase)) in enumerate(gallery.EXPECTED.items()):
@@ -144,6 +144,15 @@ class TitleGalleryTest(unittest.TestCase):
         self.assertEqual(gallery.verify(self.root, self.sha, True)["images"], 4)
         with self.assertRaisesRegex(ValueError, "revision mismatch"):
             gallery.verify(self.root, "b" * 40)
+
+    def test_archived_stable_and_reject_preview(self):
+        self.record["engine"] = "4.7.2-stable (official)"
+        self.save()
+        self.assertEqual(gallery.verify(self.root, self.sha)["images"], 4)
+        self.record["engine"] = "4.8-rc3 (official)"
+        self.save()
+        with self.assertRaisesRegex(ValueError, "Unexpected engine version"):
+            gallery.verify(self.root, self.sha)
 
     def test_reduced_radiance_and_state_mismatch(self):
         self.record["capture_only_low_radiance"] = True

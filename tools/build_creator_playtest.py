@@ -16,7 +16,7 @@ import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GODOT_VERSION = "4.7.2"
+GODOT_VERSION = "4.8.stable.official."
 MARKER = b'const REVISION = "development"'
 RADIO_NAMES = ("report", "assigned", "ack", "contact", "search", "closed", "released",
                "unavailable", "available", "civicmotorist", "civictraffic", "civicpublic")
@@ -211,7 +211,7 @@ def verified_character_bank():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--godot", required=True, type=Path, help="Godot 4.7.2 Windows console executable")
+    parser.add_argument("--godot", required=True, type=Path, help="Godot 4.8 stable Windows console executable")
     parser.add_argument("--out", required=True, type=Path, help="New private artifact directory outside checkout")
     parser.add_argument("--private-character-bank", action="store_true", help="Explicitly include locally staged 24-rig bank; never publish this package")
     args = parser.parse_args()
@@ -236,8 +236,8 @@ def main():
     logs = out / "logs"
     logs.mkdir()
     version = step(logs, "engine-version", [engine, "--version"], timeout=30).strip()
-    if not version.startswith(GODOT_VERSION + "."):
-        raise RuntimeError("Expected Godot 4.7.2, got " + version)
+    if not version.startswith(GODOT_VERSION):
+        raise RuntimeError("Expected official Godot 4.8 stable, got " + version)
     step(logs, "voice-contract", [sys.executable, "tools/voice/chapter.py", "validate",
                                  "--source", "scripts/opening_story.gd"])
     voice_output = step(logs, "voice-library", [sys.executable, "tools/voice/production.py", "verify-library",

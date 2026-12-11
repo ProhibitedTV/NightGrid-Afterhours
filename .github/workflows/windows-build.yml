@@ -27,7 +27,7 @@ jobs:
           persist-credentials: false
       - uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.7.2
+          version: 4.8.0
           use-dotnet: false
           include-templates: true
       - name: Stamp source revision into development build
@@ -90,7 +90,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf 'NightGrid: Afterhours Windows x64 playtest\nSource commit: %s\nChannel: development\nGodot: 4.7.2\nRenderer: Forward+ / Vulkan\nThis is not a published beta release.\n' "$SOURCE_SHA" > dist/BUILD-INFO.txt
+          printf 'NightGrid: Afterhours Windows x64 playtest\nSource commit: %s\nChannel: development\nGodot: 4.8\nRenderer: Forward+ / Vulkan\nThis is not a published beta release.\n' "$SOURCE_SHA" > dist/BUILD-INFO.txt
           (
             cd dist
             sha256sum NightGrid-Afterhours.exe NightGrid-Afterhours.pck \

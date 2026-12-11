@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.7.2
+          version: 4.8.0
           use-dotnet: false
       - name: Set up graphical driver
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libgl1 libx11-6 libxext6 libxrandr2
@@ -57,7 +57,7 @@ jobs:
               assert struct.unpack(">II", raw[16:24]) == resolution
               entries[p.name] = hashlib.sha256(raw).hexdigest()
           assert len(set(entries.values())) == len(expected)
-          (folder / "manifest.json").write_text(json.dumps({"source_revision": os.environ["GITHUB_SHA"], "renderer": "Godot 4.7.2 software OpenGL", "resolution": os.environ["RESOLUTION"], "frames": entries}, indent=2) + "\n")
+          (folder / "manifest.json").write_text(json.dumps({"source_revision": os.environ["GITHUB_SHA"], "renderer": "Godot 4.8 software OpenGL", "resolution": os.environ["RESOLUTION"], "frames": entries}, indent=2) + "\n")
           PY
       - uses: actions/upload-artifact@v4
         if: always()

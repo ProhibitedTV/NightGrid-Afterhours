@@ -30,7 +30,8 @@ def verify(folder, revision, native=False):
     require(record["renderer"] == "forward_plus" and record["driver"].lower() == "vulkan",
             "Not a Forward+ Vulkan capture")
     require(record["volumetric_fog"] is True, "Volumetric fog disabled")
-    require("4.7.2" in record["engine"], "Unexpected engine version")
+    require(record["engine"] in {"4.7.2-stable (official)", "4.8-stable (official)"},
+            "Unexpected engine version")
     require(isinstance(record["adapter"], str) and bool(record["adapter"].strip()), "No adapter identity")
     if native:
         require(not record["capture_only_low_radiance"], "Native review must use full sky radiance")
