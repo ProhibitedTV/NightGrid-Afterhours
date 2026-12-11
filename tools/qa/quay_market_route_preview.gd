@@ -84,6 +84,35 @@ func _dressing() -> void:
 	for offset: float in [-2.75,-2.20,-1.65,-1.10,-0.55,0.0,0.55,1.10,1.65,2.20,2.75]:
 		_strip("MarketZebra", -192.1,-194.1,offset,0.26,white,0.005)
 
+func _configure_reference(clock: Node, args: PackedStringArray) -> bool:
+	clock.set("paused",true)
+	clock.call("set_hour",12.5)
+	if "--dusk-wet" not in args:
+		return true
+	if _capture_path.is_empty() and DisplayServer.get_name() != "headless":
+		return false
+	# Advance the original weather integrator in fixed steps under a locked
+	# sky clock. No time-dependent rain settling or renderer-rate drift
+	# between the two photos; production never enters this branch.
+	clock.set_process(false)
+	var road := _world.get_node_or_null("PhotoRoadNetwork/DryPhotographicAsphalt") as MeshInstance3D
+	var material := road.material_override as StandardMaterial3D if road != null else null
+	if material == null:
+		return false
+	var rough_before := material.roughness
+	clock.call("set_hour",19.25)
+	if not bool(clock.call("set_weather","rain")):
+		return false
+	for i in range(8):
+		clock.call("_process",0.25)
+	var film: float = clock.call("surface_film")
+	var rough_after := material.roughness
+	if not is_equal_approx(film,.74) or rough_after >= rough_before-.02:
+		return false
+	print("QUAY_DUSK_WET_OK hour=19.25 weather=rain water_film=%.3f road_roughness_before=%.4f road_roughness_after=%.4f baseline=%s" % [
+		film,rough_before,rough_after,str("--baseline" in args)])
+	return true
+
 func _run() -> void:
 	var user_dir := OS.get_user_data_dir().replace("\\","/")
 	if not user_dir.contains("quay-placement-audit"):
@@ -164,8 +193,9 @@ func _run() -> void:
 		if ui != null:
 			ui.hide()
 	var clock: Node = _world.get("day_night")
-	clock.set("paused",true)
-	clock.call("set_hour",12.5)
+	if not _configure_reference(clock,args):
+		_end("Requested dusk/wet reference could not establish the original rain surface film in capture-only QA.")
+		return
 	_camera = _world.get("camera")
 	_camera.current = true
 	_camera.fov = 67.0
