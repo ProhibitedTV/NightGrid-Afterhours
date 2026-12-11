@@ -16,7 +16,7 @@ const BENCH_AT = Vector3(-2.20, 0.39, 5.10)
 const BENCH_SIZE = Vector3(0.68, 0.78, 1.85)
 const SERVICE_NOTE = "BLUE HOUR / SOUND DESK: 20:30 line check · 21:00 house set. Backline sign-out at the red counter."
 const BACKLINE_NOTE = "BLUE HOUR / BACKLINE: house synth, amplifier and road case. Return cables before the house set."
-static var _opened_source: ArrayMesh
+static var _opened_sources: Dictionary = {}
 var _surfaces: Dictionary = {}
 
 static func enabled() -> bool:
@@ -49,11 +49,12 @@ func build_from(existing: Node3D) -> bool:
 	var original := frontage_mesh.mesh as ArrayMesh
 	if original == null or original.get_surface_count() != 6:
 		return false
-	if _opened_source == null:
-		_opened_source = _open_old_rear_bulkhead(original)
-	if _opened_source == null:
-		return false
-	frontage_mesh.mesh = _opened_source
+	if not _opened_sources.has(original):
+		var opened := _open_old_rear_bulkhead(original)
+		if opened == null:
+			return false
+		_opened_sources[original] = opened
+	frontage_mesh.mesh = _opened_sources[original]
 	name = _room_node_name()
 	_compose(original.surface_get_material(2), original.surface_get_material(1))
 	return true
@@ -62,32 +63,42 @@ func _room_node_name() -> String:
 	return "BlueHourPublicRoom"
 
 static func _open_old_rear_bulkhead(original: ArrayMesh) -> ArrayMesh:
-	# Preserve the five visible frontage groups, UVs, tangents and source
-	# resources. Surface 0 is solely the old brick rear infill on this model.
+	# Both audited source models have this exact rear infill cuboid. Its
+	# material differs: Blue Hour uses steel, Dock 9 uses masonry. Do not
+	# discard whole material groups (Dock 9 shares brick with the facade).
 	var candidate := ArrayMesh.new()
-	var removed := 0
-	for layer in range(1, original.get_surface_count()):
+	var bulkhead_triangles := 0
+	for layer in range(original.get_surface_count()):
 		var arrays := original.surface_get_arrays(layer)
-		var vertices := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
-		var indices := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
-		if layer == 1 or layer == 2:
+		if layer <= 2:
+			var vertices := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+			var indices := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
 			var retained := PackedInt32Array()
 			for i in range(0, indices.size(), 3):
 				var a := vertices[indices[i]]
 				var b := vertices[indices[i + 1]]
 				var c := vertices[indices[i + 2]]
-				# Remove only furnishings fastened to the discarded rear wall.
-				# Original floor/ceiling, display bays and public fascia remain.
+				if _old_bulkhead_vertex(a) and _old_bulkhead_vertex(b) and _old_bulkhead_vertex(c):
+					bulkhead_triangles += 1
+					continue
 				if _old_rear_dressing(a) and _old_rear_dressing(b) and _old_rear_dressing(c):
-					removed += 1
 					continue
 				retained.append_array(PackedInt32Array([indices[i], indices[i + 1], indices[i + 2]]))
+			if retained.is_empty():
+				continue
 			arrays[Mesh.ARRAY_INDEX] = retained
 		candidate.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		candidate.surface_set_material(candidate.get_surface_count() - 1, original.surface_get_material(layer))
-	return candidate if removed > 0 else null
+	# One authored closed box (12 triangles). A changed asset is not silently
+	# accepted by an overly broad clipping test.
+	return candidate if bulkhead_triangles == 12 else null
+
+static func _old_bulkhead_vertex(vertex: Vector3) -> bool:
+	return absf(vertex.x) <= 1.411 and vertex.y >= -0.121 and vertex.y <= 3.231 and vertex.z >= 3.249 and vertex.z <= 3.351
 
 static func _old_rear_dressing(vertex: Vector3) -> bool:
+	# Source-mounted shelves, backing slices and details only. Exclude floor,
+	# ceiling, original steel jambs and glass.
 	return vertex.z >= 2.84 and absf(vertex.x) <= FRONT_HALF and vertex.y > 0.12 and vertex.y < 3.06
 
 func read_near(at: Vector3) -> String:
