@@ -2,6 +2,8 @@ extends SceneTree
 ## Opt-in, standalone, plan-derived 3D fixture. No game session or save service.
 
 # X east, Z south; from the offline morrow_quay_corridor study.
+const HeroApproach = preload("res://tools/qa/quay_collector_hero.gd")
+
 const ROAD_CENTER: float = -5.0
 const ROAD_WIDTH: float = 14.0
 const SOUTH: float = -68.0
@@ -127,7 +129,7 @@ func _street() -> void:
 	_slab("MarketLoadingBay",-55,-40,-181.0,-177.8,ROAD_Y,Color("cc8264"))
 	for z: float in [-91.0,-208.0]:
 		_slab("FeederBay",2.0,5.2,z-11.0,z+11.0,ROAD_Y,Color("6ba3a5"))
-		_solid("StopShelter",Vector3(6.4,WALK_Y+1.4,z),Vector3(1.15,2.8,5.2),Color("659ab0"),false)
+		_solid("StopShelter_%d" % int(-z),Vector3(6.4,WALK_Y+1.4,z),Vector3(1.15,2.8,5.2),Color("659ab0"),false)
 	for bounds: Vector2 in [Vector2(NORTH,CROSS-2.0), Vector2(CROSS+2.0,SOUTH)]:
 		_slab("EastWalk",7.0,9.4,bounds.x,bounds.y,WALK_Y,Color("abaaa0"))
 		_slab("WestWalk",-15.6,-12.0,bounds.x,bounds.y,WALK_Y,Color("abaaa0"))
@@ -271,6 +273,12 @@ func _interactive() -> void:
 func _run() -> void:
 	_street()
 	var args := OS.get_cmdline_user_args()
+	if "--hero-approach" in args:
+		var hero := HeroApproach.new()
+		if not hero.install(_stage):
+			push_error("Optional photo-PBR quay approach failed its material or topology checks.")
+			quit(3)
+			return
 	if "--walk-test" in args:
 		quit(0 if await _validate_routes() else 1)
 	elif "--capture" in args:
@@ -287,6 +295,10 @@ func _run() -> void:
 			cam.position = Vector3(8.0,2.4,-194.2)
 			cam.look_at(Vector3(-34,1.6,-203))
 			cam.fov = 70.0
+		if "--capture-hero" in args:
+			cam.position = Vector3(9.0,2.35,-195.0)
+			cam.look_at(Vector3(0.5,1.25,-210.0))
+			cam.fov = 67.0
 		cam.current = true
 		for _i in range(8):
 			await process_frame
