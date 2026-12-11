@@ -1,10 +1,10 @@
 extends SceneTree
 ## Actual Main + one isolated, versioned market route preview. Never changes the
 ## production road graph, AI, radar, engine launch defaults or save schema.
-const ROUTE_ID := "morrow-north-quay-market-r1"
-const ROAD_Z := Vector4(-180.0,-192.0,-220.0,-232.0)
-const ROAD_TOP := 0.024
-const FOUNDATION := -0.080
+const ROUTE_ID = "morrow-north-quay-market-r1"
+const ROAD_Z = Vector4(-180.0,-192.0,-220.0,-232.0)
+const ROAD_TOP = 0.024
+const FOUNDATION = -0.080
 var _world: Node3D
 var _placement: Node3D
 var _camera: Camera3D
