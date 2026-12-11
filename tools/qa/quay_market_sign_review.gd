@@ -26,24 +26,44 @@ func _run() -> void:
 	for layer in ["HUD","GameMenus"]:
 		world.get_node(layer).hide()
 	world.get("day_night").set("paused", true)
-	world.get("day_night").call("set_hour",12.5)
+	var night := OS.get_cmdline_user_args().has("--night")
+	world.get("day_night").call("set_hour",21.1 if night else 12.5)
 	var camera: Camera3D = world.get("camera")
 	camera.current = true
 	camera.fov = 57.0
+	var panel := market.get_node_or_null("NorthQuayCanopySign") as MeshInstance3D
+	if panel == null or panel.mesh == null or panel.material_override == null or (
+			panel.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON):
+		push_error("Mounted market sign panel or its normal shadow/material is missing.")
+		quit(4)
+		return
+	await physics_frame
+	await physics_frame
+	var bounds := panel.mesh.get_aabb()
+	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
+	for x: float in [-3.35, 0.0, 3.35]:
+		var p := panel.global_position + Vector3(x,0.0,0.0)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+			p - Vector3.UP, p + Vector3.UP, 1))
+		var roof_mount_gap := panel.global_position.y + bounds.end.y - float(hit.get("position",Vector3.ZERO).y)
+		if hit.is_empty() or hit.collider.get_parent() != market or not is_equal_approx(roof_mount_gap,0.02):
+			push_error("Sign must overlap the existing canopy by 20 mm without casting a new collision body.")
+			quit(4)
+			return
 	var signs: Array[Label3D] = []
-	for child in market.get_children():
+	for child in panel.get_children():
 		if child is Label3D and child.text == "NORTH QUAY EXCHANGE":
 			signs.append(child)
-	var phase := "fixed"
+	var phase := "mounted-night" if night else "mounted"
 	if signs.size() != 2 or signs[0].double_sided or signs[1].double_sided or \
 			signs[0].basis.z.dot(signs[1].basis.z) > -0.999 or \
-			absf(signs[0].position.z-signs[1].position.z) > 0.13:
+			signs[0].position.z >= bounds.position.z or signs[1].position.z <= bounds.end.z:
 		push_error("North Quay sign must have two oppositely facing, one-sided fronts.")
 		quit(4)
 		return
 	for sign in signs:
 		print("QUAY_SIGN_FACE ", sign.position, " facing=", sign.basis.z, " two_sided=", sign.double_sided)
-	print("QUAY_MARKET_SIGN_OK two single-sided fronts; authored canopy and street unchanged")
+	print("QUAY_MARKET_SIGN_OK two single-sided fronts; three roof contacts, panel physics-free; street unchanged")
 	if DisplayServer.get_name() == "headless":
 		quit()
 		return
