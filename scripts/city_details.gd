@@ -95,6 +95,12 @@ const UNLOAD_RADIUS = 3
 # heavy collision/facade block may still cost a frame; never build a full 5x5
 # batch on the moving player's render loop.
 const PREFETCH_SECONDS = 1.25
+# Only the isolated Brickwater replay may set this. Not saved or exposed as
+# a game setting; collision priming, stream staging and eviction are unchanged.
+var diagnostic_zero_prefetch_lead := false
+var diagnostic_narrow_prefetch_corridor := false
+var diagnostic_retain_resident_hq := false
+const DIAGNOSTIC_HQ_RETENTION_RADIUS = UNLOAD_RADIUS + 1
 const STREAM_STAGES_PER_FRAME = 1
 const STREAM_BATCHES_PER_STAGE = 6
 # queue_free tears down scene nodes and server RIDs at frame end. Never
@@ -174,6 +180,22 @@ func get_frame_streaming_stats() -> Dictionary:
 		"last_build_usec": _last_stream_build_usec, "peak_build_usec": _peak_stream_build_usec,
 		"occupied_collision_fallback_stages": _occupied_collision_fallback_stages
 	}
+
+func get_prefetch_probe_frame(at: Vector3, forward: Vector3) -> Dictionary:
+	# Only a few dictionary lookups from the opt-in replay; batch inventory is
+	# deliberately sampled outside the measured interval.
+	var row := get_frame_streaming_stats()
+	var occupied := _grid_cell(at)
+	var forward_step := forward.normalized() * CELL
+	row["occupied_complete"] = _loaded.has(occupied)
+	row["one_ahead_complete"] = _loaded.has(_grid_cell(at + forward_step))
+	row["two_ahead_complete"] = _loaded.has(_grid_cell(at + 2.0 * forward_step))
+	row["occupied"] = [occupied.x, occupied.y]
+	row["forecast"] = [_prefetch_cell.x, _prefetch_cell.y]
+	var hq := synaxis_headquarters()
+	row["hq_instance"] = str(hq.get_instance_id()) if is_instance_valid(hq) else ""
+	row["hq_block_complete"] = _loaded.has(SynaxisHQ.BLOCK)
+	return row
 
 func get_streaming_stats() -> Dictionary:
 	return {
@@ -326,7 +348,14 @@ func _required_blocks(focus: Vector2i, forecast: Vector2i) -> Array[Vector2i]:
 				mini(GRID_RADIUS, center.x + STREAM_RADIUS + 1)):
 			for z in range(maxi(-GRID_RADIUS, center.y - STREAM_RADIUS),
 					mini(GRID_RADIUS, center.y + STREAM_RADIUS + 1)):
-				wanted[Vector2i(x, z)] = true
+				var block := Vector2i(x, z)
+				if diagnostic_narrow_prefetch_corridor and center != focus and not wanted.has(block):
+					# Keep the whole occupied ring. Apply the corridor only to
+					# forecast-only full visual builds, not occupied collision.
+					var direction := Vector2(forecast - focus).normalized()
+					if absf(direction.cross(Vector2(block - focus))) > 1.0:
+						continue
+				wanted[block] = true
 	var result: Array[Vector2i] = []
 	for key in wanted:
 		var block: Vector2i = key
@@ -347,7 +376,8 @@ func request_focus(at: Vector3, velocity: Vector3 = Vector3.ZERO) -> void:
 	if not _initialized or _stream_locked:
 		return
 	var current := _grid_cell(at)
-	var forecast := _grid_cell(at + Vector3(velocity.x, 0.0, velocity.z) * PREFETCH_SECONDS)
+	var lead := 0.0 if diagnostic_zero_prefetch_lead else PREFETCH_SECONDS
+	var forecast := _grid_cell(at + Vector3(velocity.x, 0.0, velocity.z) * lead)
 	if current == _requested_cell and forecast == _prefetch_cell:
 		return
 	_requested_cell = current
@@ -392,6 +422,11 @@ func _prune_distant(focus: Vector2i, forecast: Vector2i, max_evictions: int = -1
 		var focus_distance := maxi(absi(block.x - focus.x), absi(block.y - focus.y))
 		var forecast_distance := maxi(absi(block.x - forecast.x), absi(block.y - forecast.y))
 		if focus_distance > UNLOAD_RADIUS and forecast_distance > UNLOAD_RADIUS and not pinned.has(block):
+			# Diagnostic only: an already-resident authored HQ may survive the
+			# immediate benchmark turnaround. No extra load is issued, exactly
+			# one block is eligible, and it is never pinned beyond four cells.
+			if diagnostic_retain_resident_hq and block == SynaxisHQ.BLOCK and focus_distance <= DIAGNOSTIC_HQ_RETENTION_RADIUS:
+				continue
 			obsolete.append(block)
 	# Recompute against the latest focus and leases every time. A reversal
 	# or new reservation can therefore rescue a block before deletion.
@@ -487,6 +522,7 @@ func _run_build_stage(block: Vector2i) -> bool:
 			if landmark.is_empty():
 				var collision_started := StreamProfile.begin()
 				_build_block_shells(block.x, block.y)
+				var street_prop_started := StreamProfile.begin()
 				if block == BrickwaterAlley.PILOT_BLOCK:
 					_build_brickwater_alley(block.x, block.y)
 				elif not _campus_review_block(block):
@@ -498,6 +534,7 @@ func _run_build_stage(block: Vector2i) -> bool:
 						(float(block.y) + 0.5) * CELL + 10.0)
 					_build_dumpster(service_dock)
 				if profiled:
+					StreamProfile.end(street_prop_started, "shell_street_prop_activation", {"block": [block.x, block.y]})
 					StreamProfile.end(collision_started, "shell_creation_and_registration", str(block))
 			work["phase"] = 1
 		1:
@@ -780,7 +817,10 @@ func _build_block_shells(ix: int, iz: int) -> void:
 		var profile := _block_lot_profile(ix, iz, which)
 		var x := center.x + (-10.5 if which == 0 else 10.5)
 		var z: float = center.z - WorldPlan.PUBLIC_FACADE_SETBACK + float(profile["depth"]) * 0.5
+		var started := StreamProfile.begin()
 		_build_building(Vector3(x, 0.0, z), profile, district, ix, iz, which, true)
+		if started != 0:
+			StreamProfile.end(started, "parcel_shell_build_and_attach", {"block": [ix, iz], "lot": which})
 
 func _build_block_lot(ix: int, iz: int, which: int) -> void:
 	if _campus_review_block(Vector2i(ix,iz)) and which!=SynaxisHQ.LOT:
@@ -1026,13 +1066,19 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			headquarters.position = SynaxisHQ.ORIGIN
 			if _campus_review_block(Vector2i(ix,iz)):
 				headquarters.set_meta("retained_campus_review",true)
+			var attach_started := StreamProfile.begin()
 			_active_chunk.add_child(headquarters)
+			if attach_started != 0:
+				StreamProfile.end(attach_started, "synaxis_hq_scene_attach", {"block": [ix, iz], "lot": which})
 			if _campus_review_block(Vector2i(ix,iz)):
 				preload("res://scripts/synaxis_campus_review.gd").install(headquarters,_campus_review)
 			var forecourt := SynaxisForecourt.new()
 			forecourt.name = "SynaxisForecourt"
 			forecourt.position = SynaxisForecourt.ORIGIN
+			attach_started = StreamProfile.begin()
 			_active_chunk.add_child(forecourt)
+			if attach_started != 0:
+				StreamProfile.end(attach_started, "synaxis_forecourt_scene_attach", {"block": [ix, iz], "lot": which})
 		if not shell_only:
 			_statistics["buildings"] += 1
 			_statistics["storefronts"] += 1
