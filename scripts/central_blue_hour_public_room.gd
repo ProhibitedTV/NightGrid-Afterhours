@@ -56,9 +56,12 @@ func build_from(existing: Node3D) -> bool:
 			return false
 		_opened_sources[original] = opened
 	frontage_mesh.mesh = _opened_sources[original]
-	name = "BlueHourPublicRoom"
+	name = _room_node_name()
 	_compose(original.surface_get_material(2), original.surface_get_material(1))
 	return true
+
+func _room_node_name() -> String:
+	return "BlueHourPublicRoom"
 
 static func _open_old_rear_bulkhead(original: ArrayMesh) -> ArrayMesh:
 	# Both audited source models have this exact rear infill cuboid. Its
