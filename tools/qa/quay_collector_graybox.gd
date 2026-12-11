@@ -275,7 +275,7 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if "--hero-approach" in args:
 		var hero := HeroApproach.new()
-		if not hero.install(_stage):
+		if not hero.install(_stage,"--hero-wayfinding" in args):
 			push_error("Optional photo-PBR quay approach failed its material or topology checks.")
 			quit(3)
 			return
@@ -298,6 +298,14 @@ func _run() -> void:
 		if "--capture-hero" in args:
 			cam.position = Vector3(9.0,2.35,-195.0)
 			cam.look_at(Vector3(0.5,1.25,-210.0))
+			cam.fov = 67.0
+		if "--capture-driver-eye" in args:
+			cam.position = Vector3(-3.375,1.30,-191.0)
+			cam.look_at(Vector3(-3.375,1.30,-220.0))
+			cam.fov = 67.0
+		if "--capture-stop-close" in args:
+			cam.position = Vector3(9.2,1.69,-205.5)
+			cam.look_at(Vector3(6.52,2.1,-206.0))
 			cam.fov = 67.0
 		cam.current = true
 		for _i in range(8):
