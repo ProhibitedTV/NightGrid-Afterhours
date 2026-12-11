@@ -273,9 +273,17 @@ func _interactive() -> void:
 func _run() -> void:
 	_street()
 	var args := OS.get_cmdline_user_args()
+	if "--walkway-reference" in args and "--continuous-approach" not in args:
+		push_error("Walkway reference requires the same continuous road treatment.")
+		quit(3)
+		return
+	if "--continuous-approach" in args and "--hero-approach" not in args:
+		push_error("Continuous surfacing is an opt-in extension of the hero fixture.")
+		quit(3)
+		return
 	if "--hero-approach" in args:
 		var hero := HeroApproach.new()
-		if not hero.install(_stage,"--hero-wayfinding" in args):
+		if not hero.install(_stage,"--hero-wayfinding" in args,"--continuous-approach" in args,"--walkway-reference" in args):
 			push_error("Optional photo-PBR quay approach failed its material or topology checks.")
 			quit(3)
 			return
@@ -306,6 +314,14 @@ func _run() -> void:
 		if "--capture-stop-close" in args:
 			cam.position = Vector3(9.2,1.69,-205.5)
 			cam.look_at(Vector3(6.52,2.1,-206.0))
+			cam.fov = 67.0
+		if "--capture-transition" in args:
+			cam.position = Vector3(-3.375,1.30,-145.0)
+			cam.look_at(Vector3(-3.375,1.30,-177.0))
+			cam.fov = 67.0
+		if "--capture-approach" in args:
+			cam.position = Vector3(8.4,1.70,-105.0)
+			cam.look_at(Vector3(-3.375,0.12,-165.0))
 			cam.fov = 67.0
 		cam.current = true
 		for _i in range(8):
