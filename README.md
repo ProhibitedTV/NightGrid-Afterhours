@@ -72,7 +72,7 @@ The latest published playtest is **[Beta.8 RC8 — Voices of Morrow Bay](https:/
 
 ## Development
 
-Built with **Godot 4.7.2**, Forward+/Vulkan. The target is 1080p at 60 FPS on an RTX 3060 12 GB; this is a target, not a measured guarantee. Afterhours remains a work in progress. Automated builds and tests do not replace native visual, audio and performance review.
+Built with **Godot 4.8 stable**, Forward+/Vulkan. The target is 1080p at 60 FPS on an RTX 3060 12 GB; this is a target, not a measured guarantee. Afterhours remains a work in progress. Automated builds and tests do not replace native visual, audio and performance review.
 
 [RC9 development notes](docs/BETA8_RC9.md) · [Playtest guide](docs/PLAYTEST_MAIN_ACCEPTANCE.md) · [Development guide](docs/DEVELOPMENT.md) · [World bible](docs/WORLD_BIBLE.md) · [Native playtest tracker](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues/362)
 

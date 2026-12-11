@@ -79,14 +79,14 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           config = Path("project.godot").read_text(encoding="utf-8")
-          assert 'PackedStringArray("4.7", "Forward Plus")' in config, "Wrong Godot project feature"
+          assert 'PackedStringArray("4.8", "Forward Plus")' in config, "Wrong Godot project feature"
           assert '3d/physics_engine="GodotPhysics3D"' in config, "Do not silently use Jolt"
           assert 'rendering_device/driver.windows="vulkan"' in config, "Preserve Windows Vulkan baseline"
           assert 'common/physics_ticks_per_second=60' in config, "Preserve game physics cadence"
           for name in ("preflight.yml", "windows-build.yml", "beta-release.yml"):
               workflow = Path(".github/workflows") / name
-              assert "version: 4.7.2" in workflow.read_text(encoding="utf-8"), "Export template/engine mismatch: " + name
-          print("ENGINE_PINS PASS: Godot 4.7.2, GodotPhysics3D, Vulkan, 60Hz")
+              assert "version: 4.8.0" in workflow.read_text(encoding="utf-8"), "Export template/engine mismatch: " + name
+          print("ENGINE_PINS PASS: Godot 4.8, GodotPhysics3D, Vulkan, 60Hz")
           PY
       - name: Test release gallery revision and runtime-tree gate in isolated git fixtures
         run: python tools/test_check_release_gallery.py
@@ -115,7 +115,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.7.2
+          version: 4.8.0
           use-dotnet: false
       - name: Generate original offline MBPD radio speech
         run: |

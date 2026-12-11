@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.7.2
+          version: 4.8.0
           use-dotnet: false
       - name: Prepare real offscreen X11/Mesa rendering
         run: |
@@ -90,7 +90,7 @@ jobs:
               payload = path.read_bytes()
               images[path.name] = {'sha256': sha256(payload).hexdigest(), 'bytes': len(payload)}
           record = {'source_revision': os.environ['GITHUB_SHA'],
-                    'renderer': 'Godot 4.7.2 Mesa software OpenGL Compatibility 1024x576 (NOT Vulkan/RTX)',
+                    'renderer': 'Godot 4.8 Mesa software OpenGL Compatibility 1024x576 (NOT Vulkan/RTX)',
                     'images': images}
           Path('docs/screenshots/anubis-placement-20261129/capture-manifest.json').write_text(
               json.dumps(record, indent=2, sort_keys=True) + '\n', encoding='utf-8')

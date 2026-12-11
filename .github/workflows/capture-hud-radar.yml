@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.7.2
+          version: 4.8.0
           use-dotnet: false
       - name: Set up rendering and original audio
         run: |
@@ -71,7 +71,7 @@ jobs:
               assert struct.unpack(">II", raw[16:24]) == dimensions, p
               entries[p.name] = {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
           assert len({x["sha256"] for x in entries.values()}) == len(expected)
-          (folder / "manifest.json").write_text(json.dumps({"source_revision": os.environ["GITHUB_SHA"], "renderer": "Godot 4.7.2 Mesa software OpenGL (not native Vulkan)", "requested_window": os.environ["RESOLUTION"], "content_resolution": f"{dimensions[0]}x{dimensions[1]}", "aspect_policy": "shipped keep-aspect canvas; root framebuffer excludes letterbox", "images": entries}, indent=2) + "\n")
+          (folder / "manifest.json").write_text(json.dumps({"source_revision": os.environ["GITHUB_SHA"], "renderer": "Godot 4.8 Mesa software OpenGL (not native Vulkan)", "requested_window": os.environ["RESOLUTION"], "content_resolution": f"{dimensions[0]}x{dimensions[1]}", "aspect_policy": "shipped keep-aspect canvas; root framebuffer excludes letterbox", "images": entries}, indent=2) + "\n")
           PY
       - name: Preserve capture diagnostics even on failure
         if: always()
