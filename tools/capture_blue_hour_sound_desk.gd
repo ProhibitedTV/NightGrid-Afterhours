@@ -2,6 +2,7 @@ extends SceneTree
 ## Actual city fixture and existing bounded practical lights.
 const Plan = preload("res://scripts/world_plan.gd")
 const Room = preload("res://scripts/central_blue_hour_public_room.gd")
+const CounterEdge = preload("res://scripts/central_blue_hour_counter_edge.gd")
 const Desk = preload("res://scripts/central_blue_hour_sound_desk.gd")
 const ENTRY = Vector3(18.5, 0.15, 29.0 - Plan.PUBLIC_FACADE_SETBACK)
 
@@ -42,6 +43,8 @@ func _capture() -> void:
 	var mode := "hero" if Desk.enabled() else "basic"
 	if OS.get_cmdline_user_args().has(Room.DAYLIGHT_FLAG):
 		mode += "-lightstop"
+	if CounterEdge.enabled():
+		mode += "-counter-edge"
 	var clock: Node = game.get("day_night")
 	var phase_filter := OS.get_environment("BLUE_HOUR_DESK_PHASE")
 	var hours := [12.0, 20.18]

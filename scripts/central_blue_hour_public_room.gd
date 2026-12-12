@@ -1,6 +1,7 @@
 extends Node3D
 ## Opt-in Blue Hour box-office/backline public room, inside the original parcel.
 ## Street envelope, occupied footing, traffic and saved coordinates do not move.
+const CounterEdge = preload("res://scripts/central_blue_hour_counter_edge.gd")
 const SoundDesk = preload("res://scripts/central_blue_hour_sound_desk.gd")
 const InstrumentArt = preload("res://scripts/instrument_art.gd")
 const DAYLIGHT_FLAG = "--blue-hour-interior-daylight"
@@ -146,7 +147,12 @@ func _compose(photo_floor: Material, photo_steel: Material) -> void:
 	for index in range(12):
 		_box(Vector3(-2.43 + index * 0.172, 1.62, ROOM_END - 0.042), Vector3(0.099, 2.03, 0.085), walnut)
 	_box(COUNTER_AT, COUNTER_SIZE - Vector3(0.06, 0.06, 0.05), photo_steel)
-	_box(COUNTER_AT + Vector3(0, 0.486, 0), Vector3(COUNTER_SIZE.x, 0.030, COUNTER_SIZE.z), walnut)
+	var counter_top := COUNTER_AT + Vector3(0, 0.486, 0)
+	var counter_top_dims := Vector3(COUNTER_SIZE.x, 0.030, COUNTER_SIZE.z)
+	if SoundDesk.enabled() and CounterEdge.enabled():
+		add_child(CounterEdge.stage(counter_top, counter_top_dims, walnut))
+	else:
+		_box(counter_top, counter_top_dims, walnut)
 	_box(COUNTER_AT + Vector3(0, 0.16, -0.280), Vector3(1.82, 0.24, 0.022), warm_metal)
 	_box(BENCH_AT, BENCH_SIZE - Vector3(0.04, 0.04, 0.04), photo_steel)
 	_box(BENCH_AT + Vector3(0, 0.386, 0), Vector3(BENCH_SIZE.x, 0.032, BENCH_SIZE.z), walnut)
