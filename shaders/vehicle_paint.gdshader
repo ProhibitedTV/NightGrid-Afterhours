@@ -4,6 +4,8 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_back;
 global uniform float cinder_surface_film;
 uniform vec4 enamel : source_color = vec4(0.24, 0.34, 0.39, 1.0);
 uniform float flake_content : hint_range(0.0, 1.0) = 0.28;
+// Opt-in only on the staged title car; gameplay materials keep zero.
+uniform float title_reflection_softness : hint_range(0.0, 1.0) = 0.0;
 uniform sampler2D rain_beads : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 instance uniform float impact = 0.0;
 instance uniform float panel_origin_y = 0.0;
@@ -48,6 +50,10 @@ void fragment() {
 	SPECULAR = .65;
 	CLEARCOAT = mix(.86, 1.0, film) * (1.0 - chips * .87 - rocker_film * .12);
 	CLEARCOAT_ROUGHNESS = mix(.104, .05, film) + chips * .28 + rocker_film * .05;
+	ROUGHNESS = mix(ROUGHNESS, max(ROUGHNESS, .34), title_reflection_softness);
+	SPECULAR = mix(SPECULAR, .40, title_reflection_softness);
+	CLEARCOAT = mix(CLEARCOAT, CLEARCOAT * .42, title_reflection_softness);
+	CLEARCOAT_ROUGHNESS = mix(CLEARCOAT_ROUGHNESS, max(CLEARCOAT_ROUGHNESS, .28), title_reflection_softness);
 	float near_view = 1.0 - smoothstep(6.0, 15.0, length(VERTEX));
 	if (film * near_view > .01) {
 		vec3 beads = texture(rain_beads, UV * 11.5).rgb;
