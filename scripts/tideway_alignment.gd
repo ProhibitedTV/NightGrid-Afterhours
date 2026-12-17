@@ -21,6 +21,10 @@ const APRON := 11.0
 const BASE := .008
 const GATES := [WEST_X, 0.0]
 
+static func parcel_culling() -> bool:
+	var args := OS.get_cmdline_user_args()
+	return "--tideway-pilot" in args and "--quay-cull" in args and not "--tideway-reference" in args
+
 static func map_line() -> PackedVector2Array:
 	# The atlas and local radar share this simplified centerline, built once.
 	var line := PackedVector2Array([Vector2(0,GRID_Z)])

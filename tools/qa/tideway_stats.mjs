@@ -1,5 +1,5 @@
 // Node 18+, no packages. Pass Trace or Compare output folders.
-// Each timing vector is [count, p50, p95, p99, maximum, >16.67, >33.3, >50].
+// Each timing vector is [count, p50, p95, p99, maximum, >16.7, >33, >100].
 // Times in the report are milliseconds. Raw trace fields explicitly mark us/ms.
 import {readFileSync,existsSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -18,7 +18,7 @@ const pct = (a,q=.95)=> a.slice().sort((a,b)=>a-b)[Math.ceil(q*a.length)-1];
 const round = v=>Number(v.toFixed(3));
 function stats(a) {
   if(!a.length) throw Error("empty sample");
-  return [a.length,...[.5,.95,.99,1].map(q=>round(pct(a,q))),...[16.67,33.3,50].map(b=>a.filter(t=>t>b).length)];
+  return [a.length,...[.5,.95,.99,1].map(q=>round(pct(a,q))),...[16.7,33,100].map(b=>a.filter(t=>t>b).length)];
 }
 function section(rows){
   const timings = ['world_us','physics_us','build_us','pre_post_us','cpu_ms','gpu_ms','visible','shadow'];
@@ -38,7 +38,7 @@ function report(path){
   const hitches=[0,0,0];
   for (const r of drive) {
     lag = r.stages ? 0 : lag+1;
-    if (r.wall_us>33300) hitches[lag===0?0:lag<=8?1:2]++;
+    if (r.wall_us>33000) hitches[lag===0?0:lag<=8?1:2]++;
   }
   const pipes=['draw_pipes','mesh_pipes','surface_pipes','specializations'];
   const worst = drive.reduce((a,b)=>a.wall_us>b.wall_us?a:b);

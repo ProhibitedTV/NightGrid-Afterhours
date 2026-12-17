@@ -4,6 +4,7 @@ param(
     [string]$Godot = "$env:LOCALAPPDATA\Programs\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe",
     [ValidateSet('Proof','Pair','Drive','Photos','Trace','Compare')][string]$Mode = 'Proof',
     [switch]$Reference,
+    [switch]$Cull,
     [string]$OutputRoot = (Join-Path ([IO.Path]::GetTempPath()) 'nightgrid-tideway')
 )
 $ErrorActionPreference = 'Stop'
@@ -54,6 +55,7 @@ try {
     $env:LOCALAPPDATA = Join-Path $run 'local'
     New-Item -ItemType Directory -Path $env:APPDATA,$env:LOCALAPPDATA | Out-Null
     $pilot = @('--tideway-pilot')
+    if ($Cull) { $pilot += '--quay-cull' }
     if ($Reference) {
         if ($Mode -eq 'Compare') { throw 'Compare already runs both variants' }
         $pilot += '--tideway-reference'

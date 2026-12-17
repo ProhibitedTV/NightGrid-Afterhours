@@ -10,6 +10,7 @@ var viewport: RID
 var previous := 0
 var pre := 0
 var initialized := 0
+var utc_at_ready := 0.0
 var staging := 0
 var focused := 0
 var ready := 0
@@ -27,6 +28,7 @@ func start(scene_tree: SceneTree, vehicle: CharacterBody3D) -> void:
 	RenderingServer.frame_pre_draw.connect(_pre)
 	RenderingServer.frame_post_draw.connect(_post)
 	ready = Time.get_ticks_usec()
+	utc_at_ready = Time.get_unix_time_from_system()
 
 func _pre() -> void:
 	pre = Time.get_ticks_usec()
@@ -77,9 +79,10 @@ func finish(folder: String, end: int) -> bool:
 	if meta == null:
 		return false
 	meta.store_string(JSON.stringify({"init_us":initialized,"stage_us":staging,"focused_us":focused,
-		"ready_us":ready,"input_us":input,"end_us":end,"route_ms":(end-input)*.001,
+		"ready_us":ready,"ready_unix":utc_at_ready,"input_us":input,"end_us":end,"route_ms":(end-input)*.001,
 		"stage_to_input_ms":(input-staging)*.001,"init_to_input_ms":(input-initialized)*.001,
-		"flags":OS.get_cmdline_user_args(),"renderer":RenderingServer.get_current_rendering_method(),
+		"flags":OS.get_cmdline_user_args(),"occlusion":tree.root.use_occlusion_culling,
+		"weather":tree.current_scene.get("day_night").call("get_weather"),"renderer":RenderingServer.get_current_rendering_method(),
 		"driver":RenderingServer.get_current_rendering_driver_name(),"gpu":RenderingServer.get_video_adapter_name(),
 		"seed":tree.root.get_node("GameSession").get("world_seed"),"size":str(tree.root.size),
 		"physics_hz":Engine.physics_ticks_per_second,"engine":Engine.get_version_info().string,
