@@ -149,7 +149,9 @@ func generate() -> void:
 	# allocate collisions and facade MultiMeshes only when nearby.
 	_build_road_language()
 	_build_intersections()
-	_build_far_skyline()
+	# The old silhouette ring sits on the bay crossing at X=360.
+	if not OS.has_feature("cascadia_assembly") and not "--cascadia-assembly" in OS.get_cmdline_user_args():
+		_build_far_skyline()
 	_flush_instances()
 	set_focus(Vector3.ZERO)
 

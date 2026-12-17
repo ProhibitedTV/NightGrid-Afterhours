@@ -212,6 +212,8 @@ const BUSKING_SITES=["moon_noodles","copper_cup"]
 var _music_session_site:=""
 const Instruments=preload("res://scripts/instrument_catalog.gd")
 var city_perimeter: Node3D
+var assembly_area := ""
+var assembly := OS.has_feature("cascadia_assembly") or "--cascadia-assembly" in OS.get_cmdline_user_args()
 var flora: Node3D
 var day_night: Node
 var street_lights: Node3D
@@ -383,6 +385,11 @@ func _ready() -> void:
 	dialogue_director.connect("line_ended",_on_stanky_story_line_ended)
 	for line in StreetSatire.LINES:
 		dialogue_director.call("prewarm",str(line["id"]))
+	if assembly:
+		if not session.get("boot_menu_shown"):
+			session.call("prepare_load")
+		session.set("boot_menu_shown",true)
+		session.set("opening_pending",false)
 	var restore: Dictionary = session.call("take_pending_restore")
 	if restore.is_empty():
 		_refresh_courier_target()
@@ -397,6 +404,11 @@ func _ready() -> void:
 	elif DisplayServer.get_name() != "headless" and not bool(session.get("boot_menu_shown")):
 		session.set("boot_menu_shown", true)
 		game_menu.call("open_title")
+	if assembly:
+		var tour := preload("res://scripts/cascadia_tour.gd").new()
+		tour.name = "Assembly"
+		add_child(tour)
+		tour.start(not restore.is_empty())
 	_log_playtest("world_ready", {"restored": not restore.is_empty()})
 
 func _resume_restored_actor_after_collision_sync(actor: CharacterBody3D) -> void:
@@ -1615,7 +1627,7 @@ func _physics_process(delta: float) -> void:
 	_update_taxi_waiting_rider(delta)
 	if not courier_mission.gig_economy and not indoors and current_transit == null and actor.global_position.distance_to(mission_position) < CourierMission.RADIUS:
 		_advance_mission()
-	if (actor.global_position.y < -15.0 or not indoors and
+	if (actor.global_position.y < -15.0 or not assembly and not indoors and
 			(absf(actor.global_position.x) > 390.0 or absf(actor.global_position.z) > 390.0)):
 		_respawn()
 	_update_driving_trial(delta)
@@ -2852,6 +2864,9 @@ func _transit_sound(kind: String) -> String:
 # All player-facing save paths use this same live location/entitlement gate.
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
+	if assembly and current_car != null:
+		var parked := absf(float(current_car.get("speed"))) < .35 and current_car.is_on_floor()
+		return {"allowed":parked,"reason":"Stop on solid pavement to save this drive."}
 	if _campus_preview!=null:
 		return {"allowed":false,"reason":"Synaxis campus review: saves disabled."}
 	if is_instance_valid(_opening_office):
@@ -2879,7 +2894,7 @@ func _save_game() -> bool:
 		_log_playtest("save_blocked", {"reason": message})
 	elif bool(session.call("save_snapshot", _capture_snapshot())):
 		success = true
-		message = "Progress saved at Lantern Court."
+		message = "Cascadia drive saved." if assembly else "Progress saved at Lantern Court."
 		if game_menu != null:
 			game_menu.call("set_has_save", true)
 		_log_playtest("save_success", {"layout_id": "morrow-bay"})
@@ -5319,6 +5334,8 @@ func _update_hud() -> void:
 			int(stream["loaded_blocks"]), int(stream["total_blocks"]), int(stream["loaded_buildings"]), indoor_count,
 			int(stream.get("pending_blocks", 0)), float(stream.get("last_build_usec", 0)) / 1000.0,
 			float(stream.get("peak_build_usec", 0)) / 1000.0, capture_status]
+	if not assembly_area.is_empty():
+		local_name = assembly_area
 	hud_location.text = "%s   /   %s" % [local_name, clock]
 	hud_label.text = "$%d  ·  %s\nHealth %d  ·  Stamina %d" % [cash, vehicle_text, ceili(health), ceili(float(player.get("stamina")))]
 	hud_health.value = health
@@ -5358,6 +5375,9 @@ func _update_hud() -> void:
 	hud_notice.text = message
 	hud_notice_card.visible = not message.is_empty()
 	var quest_tracker := hud_objective.get_parent().get_parent() as Control
+	if assembly:
+		quest_tracker.visible = assembly_area.is_empty()
+		hud_jobs.visible = hud_jobs.visible and assembly_area.is_empty()
 	var notice_top := quest_tracker.offset_top+maxf(92.0,quest_tracker.get_combined_minimum_size().y)+12.0
 	hud_notice_card.offset_top=notice_top
 	hud_notice_card.offset_bottom=notice_top+68.0
