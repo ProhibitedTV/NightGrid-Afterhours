@@ -63,6 +63,9 @@ func _check_asset(lot: Node3D, width: float, height: float, depth: float) -> boo
 		if surface < 3 and (material.albedo_texture == null or not material.normal_enabled or material.normal_texture == null):
 			_fail("Source CC0 brick/steel/roof photographic PBR maps missing")
 			return false
+	if vertices != int(stats["source_vertices"]) or int(stats["source_material_variants"]) != mesh.get_surface_count():
+		_fail("Runtime counts differ from independently read vertex and material surfaces")
+		return false
 	if vertices < 6000:
 		_fail("Mesh vertex count indicates an unmodeled placeholder, not original source geometry")
 		return false
