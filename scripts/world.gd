@@ -2189,7 +2189,7 @@ func _clear_car_exit(car: CharacterBody3D) -> Vector3:
 	var capsule := (player.get_node("CollisionShape3D") as CollisionShape3D).shape as CapsuleShape3D
 	var collider := car.get_node("CollisionShape3D") as CollisionShape3D
 	var body := collider.shape as BoxShape3D
-	var threshold_y := collider.global_position.y - body.size.y * .5
+	var threshold_y := collider.global_position.y - body.size.y * .5 - (.16 if assembly else 0.0)
 	var clearance := PhysicsShapeQueryParameters3D.new()
 	clearance.shape = capsule
 	clearance.collision_mask = 1
@@ -2733,8 +2733,7 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	car.name = "PoliceCruiser" if police else "StreetVehicle"
 	car.set_script(CarScript)
 	if assembly:
-		# Millimetre-scale contact recovery loses precision at regional coordinates.
-		car.safe_margin = .018
+		car.safe_margin = .006
 	car.position = where
 	car.set("is_police", police)
 	if police:
@@ -2758,8 +2757,26 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 		hero.name = "KestrelS6HeroVisual"
 		hero.configure(color, police)
 		car.add_child(hero)
+	if assembly:
+		_fit_assembly_running_gear(car,hitbox,shape)
 	add_child(car)
 	return car
+
+func _fit_assembly_running_gear(car: CharacterBody3D,body: CollisionShape3D,box: BoxShape3D) -> void:
+	# A pavement-level, square bumper can hook internal triangle edges.
+	# Keep roof and side envelope, lift the sill, and let the rounded
+	# contact patches cross deck joints. No impact filtering or speed change.
+	var bottom := body.position.y-box.size.y*.5
+	var tire := SphereShape3D.new()
+	tire.radius = .31
+	for side: float in [-1,1]:
+		for axle: float in [-1,1]:
+			var wheel := CollisionShape3D.new()
+			wheel.shape = tire
+			wheel.position = Vector3(side*(box.size.x*.5-tire.radius),bottom+tire.radius,axle*box.size.z*.295)
+			car.add_child(wheel)
+	box.size.y -= .16
+	body.position.y += .08
 
 func _spawn_traffic() -> void:
 	var parked := [
@@ -3659,7 +3676,7 @@ func _recover_garage_vehicle(garage: Node3D,index: int) -> void:
 	var collider := car.get_node("CollisionShape3D") as CollisionShape3D
 	var box := collider.shape as BoxShape3D
 	var bay: Vector3 = garage.call("bay_point",index)
-	var target := bay + Vector3.UP*(box.size.y*.5-collider.position.y+.05)
+	var target := bay + Vector3.UP*(box.size.y*.5-collider.position.y+.05+(.16 if assembly else 0.0))
 	var query := PhysicsShapeQueryParameters3D.new()
 	var clearance := BoxShape3D.new()
 	clearance.size = box.size + Vector3(.45,0,.45)

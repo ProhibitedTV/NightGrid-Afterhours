@@ -37,6 +37,19 @@ func run(controller: Control,restored: bool) -> void:
 		print("RESTORE PASS ",car.global_position)
 		if DisplayServer.get_name() != "headless":
 			await _still("restored")
+		tour.world.call("_toggle_car")
+		for tick in 12:
+			await get_tree().physics_frame
+		if tour.world.current_car != null or not tour.world.player.is_on_floor():
+			_fail("No supported exit at port")
+			return
+		if DisplayServer.get_name() != "headless":
+			await _still("on-foot")
+		tour.world.call("_toggle_car")
+		if tour.world.current_car != car:
+			_fail("Could not re-enter")
+			return
+		print("PORT EXIT AND REENTRY PASS")
 		get_tree().quit()
 		return
 	if restored or car.global_position.x > 235:
