@@ -1461,6 +1461,7 @@ func _process(delta: float) -> void:
 	if current_car != null and current_car.get("model_id") == RoadCars.R9:
 		current_car.set("road_wetness", day_night.call("surface_film"))
 		current_car.get("hero_visual").call("set_lighting_hour", float(day_night.get("hour")))
+	var tick_start := StreamProfile.begin()
 	var stream_snapshot: Dictionary = city_details.call("get_frame_streaming_stats")
 	frame_time_recorder.sample_frame(delta, stream_snapshot, actor.global_position, current_car != null)
 	playtest_logger.sample_frame(delta, stream_snapshot, actor.global_position,
@@ -1574,8 +1575,10 @@ func _process(delta: float) -> void:
 	if _hud_update_clock >= 0.1:
 		_hud_update_clock = 0.0
 		_update_hud()
+	StreamProfile.accumulate(tick_start,"tideway_world")
 
 func _physics_process(delta: float) -> void:
+	var tick_start := StreamProfile.begin()
 	# Gameplay mission/heat/damage timers are fixed-tick, not render-tick.
 	if not is_instance_valid(player):
 		return
@@ -1630,6 +1633,7 @@ func _physics_process(delta: float) -> void:
 		_respawn()
 	if notification_time > 0.0:
 		notification_time -= delta
+	StreamProfile.accumulate(tick_start,"tideway_physics")
 
 func _toggle_driving_trial()->void:
 	if _driving_trial.active:
@@ -5660,7 +5664,11 @@ func _navigation_route(origin: Vector2) -> Dictionary:
 		_route_origin = origin
 		_route_target = target
 		_route_revision = road_restrictions.revision
-		_route_cache = road_restrictions.plan(origin, target)
+		const Tideway = preload("res://scripts/tideway_alignment.gd")
+		if city_perimeter != null and city_perimeter.get("tideway_enabled") and origin.y < Tideway.MOUTH_Z:
+			_route_cache = Tideway.return_route(origin, target, road_restrictions)
+		else:
+			_route_cache = road_restrictions.plan(origin, target)
 	return _route_cache
 
 func navigation_text() -> String:
@@ -5745,6 +5753,8 @@ func _map_state(include_station_directory: bool) -> Dictionary:
 		"civic_quest_active": not civic_job_active.is_empty(),
 		"civic_quest": Vector2(civic_quest.x, civic_quest.z)
 	}
+	if city_perimeter != null and city_perimeter.get("tideway_enabled"):
+		state["tideway"] = city_perimeter.get("tideway_line")
 	if include_station_directory:
 		state["police_stations"] = dispatch.catalog()
 	return state

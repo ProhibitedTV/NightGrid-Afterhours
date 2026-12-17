@@ -134,6 +134,8 @@ static func _valid_position(value: Variant) -> bool:
 
 ## Opt-in slot selection is process-local. Normal launches never use the QA slot.
 static func save_path_for_args(args: PackedStringArray) -> String:
+	if "--tideway-pilot" in args:
+		return "user://saves/tideway_pilot.json"
 	return CREATOR_QA_SAVE_PATH if CREATOR_QA_SAVE_FLAG in args else SAVE_PATH
 
 func active_save_path() -> String:

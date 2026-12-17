@@ -12,6 +12,9 @@ const HarborShader = preload("res://shaders/harbor_water.gdshader")
 var _harbor_material: ShaderMaterial
 # Off by default: preserve canonical geography and existing regression tests.
 var ridge_pilot_enabled := false
+var tideway_enabled := "--tideway-pilot" in OS.get_cmdline_user_args()
+var tideway_line := PackedVector2Array()
+const Alignment = preload("res://scripts/tideway_alignment.gd")
 const RIDGE_HALF_WIDTH = 54.0
 const RIDGE_LENGTH = 108.0
 const RIDGE_OPEN_HALF = 11.0
@@ -32,6 +35,11 @@ func _ready() -> void:
 	_build_road_terminals()
 	if ridge_pilot_enabled:
 		_build_ridge_pilot()
+	if tideway_enabled:
+		tideway_line = Alignment.map_line()
+		var pier := preload("res://scripts/tideway_pier.gd").new()
+		pier.name = "Tideway"
+		add_child(pier)
 
 func _box(label: String, position: Vector3, dimensions: Vector3,
 		surface: String, tint: Color) -> MeshInstance3D:
@@ -222,8 +230,19 @@ func _build_physical_edges() -> void:
 	var west := Vector3(-EDGE, 0.89, 0.0)
 	var east := Vector3(EDGE, 0.89, 0.0)
 	var south := Vector3(0.0, 0.89, EDGE)
-	_solid_edge("NorthQuay_QuaySafetyWall", north, Vector3(SPAN, 1.98, 1.4),
-		"CONCRETE", Color("69757a"))
+	if tideway_enabled:
+		var start := -SPAN*.5
+		for gate: float in Alignment.GATES + [SPAN*.5 + Alignment.EDGE]:
+			var finish := gate - Alignment.EDGE
+			var center := (start+finish)*.5
+			_solid_edge("NorthQuay_Wall_%d" % center, Vector3(center,north.y,-EDGE),
+				Vector3(finish-start,1.98,1.4), "CONCRETE", Color("69757a"))
+			_box("NorthQuay_Crown_%d" % center,Vector3(center,1.98,-EDGE),
+				Vector3(finish-start,.14,.17),"METAL",Color("778789"))
+			start = gate + Alignment.EDGE
+	else:
+		_solid_edge("NorthQuay_QuaySafetyWall", north, Vector3(SPAN, 1.98, 1.4),
+			"CONCRETE", Color("69757a"))
 	_solid_edge("WestDocks_QuaySafetyWall", west, Vector3(1.4, 1.98, SPAN),
 		"CONCRETE", Color("626b71"))
 	if ridge_pilot_enabled:
@@ -244,7 +263,9 @@ func _build_physical_edges() -> void:
 		var cross: bool = side == "NORTH" or side == "SOUTH"
 		var fixed: float = -EDGE if side == "NORTH" or side == "WEST" else EDGE
 		var rail_position := Vector3(0.0, 1.98, fixed) if cross else Vector3(fixed, 1.98, 0.0)
-		if side == "EAST" and ridge_pilot_enabled:
+		if side == "NORTH" and tideway_enabled:
+			pass # Split crown already follows the three solid wall segments.
+		elif side == "EAST" and ridge_pilot_enabled:
 			var length := SPAN * 0.5 - RIDGE_OPEN_HALF
 			for direction in [-1.0, 1.0]:
 				var middle: float = direction * (RIDGE_OPEN_HALF + length * 0.5)
@@ -264,6 +285,8 @@ func _build_physical_edges() -> void:
 			var offset := -238.0 + float(index) * 17.0
 			if side == "EAST" and ridge_pilot_enabled and absf(offset) < RIDGE_OPEN_HALF:
 				continue
+			if side == "NORTH" and tideway_enabled and minf(absf(offset),absf(offset-Alignment.WEST_X)) < Alignment.EDGE+.12:
+				continue
 			offsets.append(offset)
 		posts.instance_count = offsets.size()
 		for index in range(offsets.size()):
@@ -282,6 +305,8 @@ func _build_road_terminals() -> void:
 		var edge_coordinate: float = -EDGE if side == "NORTH" or side == "WEST" else EDGE
 		for index in range(-WorldPlan.GRID_RADIUS, WorldPlan.GRID_RADIUS + 1):
 			if ridge_pilot_enabled and side == "EAST" and index == 0:
+				continue
+			if tideway_enabled and side == "NORTH" and index in [-1,0]:
 				continue
 			var axis := float(index) * ROAD_STEP
 			var center := Vector3(axis, 0.08, edge_coordinate - 2.8) if cross else Vector3(edge_coordinate - 2.8, 0.08, axis)

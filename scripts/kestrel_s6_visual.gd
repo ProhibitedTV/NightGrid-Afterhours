@@ -41,6 +41,13 @@ var _crash_front: Dictionary = {}
 var _crash_rear: Dictionary = {}
 var _crash_mounts: Dictionary = {}
 var _crash_lenses: Dictionary = {}
+# Identical opaque parts can be instanced together by Forward+. Keep every
+# transform, material override, damage owner and articulated node separate.
+const CACHE_LIMIT := 128
+static var _boxes: Dictionary = {}
+static var _cylinders: Dictionary = {}
+static var _trim: Dictionary = {}
+var _reuse := "--tideway-pilot" in OS.get_cmdline_user_args() and not "--tideway-reference" in OS.get_cmdline_user_args()
 static var _front_shell: ArrayMesh
 static var _brake_material: StandardMaterial3D
 static var _reverse_material: StandardMaterial3D
@@ -210,6 +217,11 @@ func _mat(kind: String, tint: Color) -> StandardMaterial3D:
 	var key := kind + "/" + tint.to_html(true)
 	if _materials.has(key):
 		return _materials[key]
+	# Only the fixed trim palette. Exclude car paint, glass and active lamps.
+	var share := _reuse and kind in ["SEAT","RUBBER"]
+	if share and _trim.has(key) and _trim[key].albedo_color == tint:
+		_materials[key] = _trim[key]
+		return _materials[key]
 	var material: StandardMaterial3D
 	if kind == "METAL" or kind == "ASPHALT" or kind == "CONCRETE":
 		material = Materials.surface(kind, tint)
@@ -250,6 +262,8 @@ func _mat(kind: String, tint: Color) -> StandardMaterial3D:
 			_:
 				material.metallic = 0.10
 				material.roughness = 0.68
+	if share and _trim.size() < CACHE_LIMIT:
+		_trim[key] = material
 	_materials[key] = material
 	return material
 
@@ -257,8 +271,12 @@ func _box(parent: Node3D, label_name: String, at: Vector3,
 		dimensions: Vector3, kind: String, tint: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = label_name
-	var box_mesh := BoxMesh.new()
-	box_mesh.size = dimensions
+	var box_mesh: BoxMesh = _boxes.get(dimensions) if _reuse else null
+	if box_mesh == null:
+		box_mesh = BoxMesh.new()
+		box_mesh.size = dimensions
+		if _reuse and _boxes.size() < CACHE_LIMIT:
+			_boxes[dimensions] = box_mesh
 	node.mesh = box_mesh
 	node.position = at
 	node.material_override = _mat(kind, tint)
@@ -271,11 +289,16 @@ func _cylinder(parent: Node3D, label_name: String, at: Vector3,
 		kind: String, tint: Color, segments: int = 16) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = label_name
-	var part := CylinderMesh.new()
-	part.top_radius = radius
-	part.bottom_radius = radius
-	part.height = height
-	part.radial_segments = segments
+	var key := Vector3(radius,height,segments)
+	var part: CylinderMesh = _cylinders.get(key) if _reuse else null
+	if part == null:
+		part = CylinderMesh.new()
+		part.top_radius = radius
+		part.bottom_radius = radius
+		part.height = height
+		part.radial_segments = segments
+		if _reuse and _cylinders.size() < CACHE_LIMIT:
+			_cylinders[key] = part
 	node.mesh = part
 	node.position = at
 	if axis == "X":

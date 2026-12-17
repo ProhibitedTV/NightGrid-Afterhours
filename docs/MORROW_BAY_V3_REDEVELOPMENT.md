@@ -11,6 +11,10 @@ Collect actual city-world metre coordinates and stable identity for all existing
 ## Slice 03: one physically rebuilt ordinary block
 Select a surveyed low-risk block, not a story anchor or transit throat. Share a single authored parcel placement record between collision and facade stages, doors, furniture and signage. Author varied setbacks, a real service alley, a courtyard or podium, ground-level activity, correctly scaled curbs and accessible entrances. Preserve existing street and cell keys until the intersection pilot. Reuse verified catalog assets first; commission missing pieces only against measured dimensions.
 
+## Playable branch study
+
+[North Quay Tideway](MORROW_BAY_TIDEWAY.md) opens two roadheads and a graded landing with `--tideway-pilot`. It preserves the inland lots, measures the existing junctions and keeps the regional plan and default save separate. See the study for test coverage and frame-time limits.
+
 ## Slice 04: one irregular collector intersection
 Use the proposed v3 graph with explicit centerlines, lane directions, legal turns, crosswalks, sidewalk continuity and grade. Keep existing 58 m cells as spatial buckets independent of topology. Migrate one consumer at a time: route/minimap, closure routing, police, road/collision/audio, traffic/signal, pedestrian and transit. Verify route and physical sweeps, no unregistered crossings, existing anchor reachability and no visual-only road distortions. The old authored-grid route remains the comparison oracle until parity. Do not activate speculative topology in the shipped layout.
 
