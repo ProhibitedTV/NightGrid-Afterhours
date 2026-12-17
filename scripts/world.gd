@@ -2732,6 +2732,9 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	var car := CharacterBody3D.new()
 	car.name = "PoliceCruiser" if police else "StreetVehicle"
 	car.set_script(CarScript)
+	if assembly:
+		# Millimetre-scale contact recovery loses precision at regional coordinates.
+		car.safe_margin = .018
 	car.position = where
 	car.set("is_police", police)
 	if police:
@@ -3145,7 +3148,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 	_refresh_courier_target()
 	_snap_camera()
 	_log_playtest("save_restored", {"layout_id": "morrow-bay"})
-	_notify("Save loaded. Morrow Bay restored.")
+	_notify("Cascadia drive restored." if assembly else "Save loaded. Morrow Bay restored.")
 
 func _parking_guard_near() -> bool:
 	if current_car!=null or current_transit!=null or interiors.call("is_inside"):
