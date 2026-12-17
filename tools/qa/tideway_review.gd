@@ -44,6 +44,9 @@ func _review() -> void:
 	camera = world.get("camera")
 	camera.current = true
 	camera.fov = 62.0
+	if "--quay-stills" in OS.get_cmdline_user_args():
+		await _stills(world)
+		return
 	var rid := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid,true)
 	var size := root.size
@@ -98,6 +101,39 @@ func _review() -> void:
 		if image.save_png(folder.path_join(shot[0]+".png")) != OK:
 			quit(5)
 			return
+	quit(0)
+
+func _stills(world: Node) -> void:
+	# Untimed only. The same lens, coordinates, clock and full rain response
+	# are used for all variants. Hold the sun while surface wetness settles.
+	var clock: Node = world.get("day_night")
+	var poses := [
+		["inland",Vector3(-60,5.95,-302),Vector3(-58,2.2,-243)],
+		["bend",Vector3(.5,4.45,-311),Vector3(-22,5.3,-337)],
+		["landing",Vector3(-26.3,4.35,-322.5),Vector3(-29,5,-340)],
+		["counter",Vector3(-31.6,A.TOP+1.65,-333.15),Vector3(-34,A.TOP+2.0,-339.5)]]
+	for wet: bool in [false,true]:
+		clock.call("set_hour",21.75 if wet else 16.25)
+		clock.call("set_weather","rain" if wet else "clear")
+		for i in 600:
+			await RenderingServer.frame_post_draw
+			if absf(float(clock.call("surface_film"))-(.74 if wet else 0.0)) < .002:
+				break
+		if absf(float(clock.call("surface_film"))-(.74 if wet else 0.0)) >= .002:
+			quit(7)
+			return
+		print("STILLS ",clock.call("clock_string")," ",clock.call("get_weather")," film=",clock.call("surface_film"))
+		for pose: Array in poses:
+			if wet and pose[0] == "inland":
+				continue
+			_look(pose[1],pose[2])
+			for i in 12:
+				await RenderingServer.frame_post_draw
+			var path := folder.path_join(("wet-" if wet else "clear-")+pose[0]+".png")
+			var image := root.get_texture().get_image()
+			if image.get_size() != Vector2i(1920,1080) or image.save_png(path) != OK:
+				quit(8)
+				return
 	quit(0)
 
 func _look(eye: Vector3, target: Vector3) -> void:

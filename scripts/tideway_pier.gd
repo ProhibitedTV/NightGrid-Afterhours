@@ -20,6 +20,8 @@ const HEIGHT := 1.16
 const WALL := .26
 const FLOOR := A.TOP
 var _batches: Dictionary = {}
+const Canopy = preload("res://scripts/tideway_canopy.gd")
+var _canopy := "--quay-canopy" in OS.get_cmdline_user_args()
 
 func _ready() -> void:
 	var pavement := get_node("../../PhotoRoadNetwork/DryPhotographicAsphalt") as MeshInstance3D
@@ -38,6 +40,8 @@ func _ready() -> void:
 		INK:Materials.surface("CONCRETE",Color("e3e6d7")),
 		GOLD:Materials.surface("CONCRETE",Color("ebb74d")),
 	}
+	if _canopy:
+		finishes.merge(Canopy.finishes())
 	for key: String in finishes:
 		var batch := SurfaceTool.new()
 		batch.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -55,7 +59,7 @@ func _ready() -> void:
 		view.mesh = batch.commit()
 		view.material_override = finishes[key]
 		add_child(view)
-		if key in [ROAD,WALK,CONCRETE,SIGNAL]:
+		if key in [ROAD,WALK,CONCRETE,SIGNAL,Canopy.ENAMEL]:
 			var solid := StaticBody3D.new()
 			solid.name = key+"Collision"
 			var shape := CollisionShape3D.new()
@@ -228,7 +232,8 @@ func _build_landing() -> void:
 			_girder(SIGNAL,louvre,louvre+Vector3.RIGHT*4.96,.046,.083)
 		var fascia := Vector3(x,FLOOR+2.95,z0)
 		_girder(SIGNAL,fascia-Vector3.RIGHT*2.42,fascia+Vector3.RIGHT*2.42,.092,.29)
-		_sign("01   DISPATCH" if x < -29 else "02   RECEIVING",fascia+Vector3.BACK*.10,0.0)
+		if not _canopy:
+			_sign("01   DISPATCH" if x < -29 else "02   RECEIVING",fascia+Vector3.BACK*.10,0.0)
 		var table := Counter.new()
 		table.name = "DispatchCounter" if x < -29 else "LandingCounter"
 		table.stock_variant = 1 if x < -29 else 0
@@ -244,7 +249,10 @@ func _build_landing() -> void:
 	for x: float in [-32,-26]:
 		Fitted.place(self,"QuayBollard",Kit.BOLLARD[0],"bollard-1",Vector3(.42,1.08,.42),Vector3(x,FLOOR,front-.32),true)
 	_girder(SIGNAL,Vector3(-32,FLOOR+3.26,z0),Vector3(-26,FLOOR+3.26,z0),.12,.40)
-	_sign("TIDEWAY   /   LANDING  04",Vector3(-29,FLOOR+3.26,z0+.128),0.0)
+	if _canopy:
+		Canopy.install(self,FLOOR,z0,ridge)
+	else:
+		_sign("TIDEWAY   /   LANDING  04",Vector3(-29,FLOOR+3.26,z0+.128),0.0)
 	_sign("NORTH QUAY   •   EXCHANGE",Vector3(-29,FLOOR+3.26,z0-.128),PI)
 
 func _build_lighting() -> void:

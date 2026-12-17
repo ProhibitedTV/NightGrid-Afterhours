@@ -3,6 +3,8 @@
 [CmdletBinding()]
 param(
     [string]$Godot = "$env:LOCALAPPDATA\Programs\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe",
+    [switch]$Quay,
+    [switch]$OnlyBoth,
     [string]$OutputRoot = (Join-Path ([IO.Path]::GetTempPath()) 'nightgrid-tideway')
 )
 $ErrorActionPreference = 'Stop'
@@ -35,7 +37,13 @@ $observer = Start-ThreadJob -ArgumentList $done -ScriptBlock {
 try {
     foreach ($reference in @($true,$false)) {
         $label = if ($reference) {'reference'} else {'candidate'}
-        & "$PSScriptRoot/run_tideway.ps1" -Godot $Godot -Mode Trace -Reference:$reference -OutputRoot (Join-Path $run $label)
+        if ($OnlyBoth -and $reference) { continue }
+        if ($Quay -or $OnlyBoth) {
+            $label = if ($reference) {'cull'} else {'both'}
+            & "$PSScriptRoot/run_tideway.ps1" -Godot $Godot -Mode Trace -Cull -Canopy:(!$reference) -OutputRoot (Join-Path $run $label)
+        } else {
+            & "$PSScriptRoot/run_tideway.ps1" -Godot $Godot -Mode Trace -Reference:$reference -OutputRoot (Join-Path $run $label)
+        }
     }
 } finally {
     $done.Cancel()
