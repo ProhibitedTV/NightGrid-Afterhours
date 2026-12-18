@@ -27,8 +27,10 @@ var _r9: Node3D
 var _steam: CPUParticles3D
 var _saved_steam_process := Node.PROCESS_MODE_INHERIT
 var _saved_steam_speed := 1.0
-var _fog: FogVolume
-var _fog_material: FogMaterial
+var _mist: Node3D
+var _saved_mist_process := Node.PROCESS_MODE_INHERIT
+var _saved_mist_active := false
+var _saved_mist_animate := false
 var _saved_hour := 0.0
 var _saved_day := 0
 var _saved_hud := true
@@ -110,28 +112,19 @@ func begin(world: Node3D, animate: bool, allow_headless: bool = false) -> bool:
 	if _hud != null:
 		_saved_hud = _hud.visible
 		_hud.hide()
-	# Local volumetrics only on Forward+. Respect the existing fog option.
-	if RenderingServer.get_current_rendering_method() == "forward_plus" and _environment.fog_enabled:
-		_environment.volumetric_fog_enabled = true
-		_environment.volumetric_fog_length = 36.0
-		_fog = FogVolume.new()
-		_fog.name = "TitleAlleyMist"
-		_fog.size = Vector3(3.3, 2.4, 11.0)
-		_fog_material = FogMaterial.new()
-		_fog_material.density = 0.07
-		_fog_material.albedo = Color("b1c1cb")
-		var noise := FastNoiseLite.new()
-		noise.frequency = 0.10
-		var texture := NoiseTexture3D.new()
-		texture.width = 32
-		texture.height = 32
-		texture.depth = 32
-		texture.noise = noise
-		texture.seamless = true
-		_fog_material.density_texture = texture
-		_fog.material = _fog_material
-		_world.add_child(_fog)
-		_fog.global_position = ORIGIN + Vector3(0.2, 1.3, 3.8)
+	# The actual streamed alley owns the fog volume and density texture.
+	# The menu only leases its motion while gameplay is paused.
+	_mist = alley.get_node_or_null("StreetAtmosphere/LocalDriftingMist") as Node3D
+	if is_instance_valid(_mist):
+		_saved_mist_process = _mist.process_mode
+		_saved_mist_active = bool(_mist.get("active"))
+		_saved_mist_animate = bool(_mist.get("animate"))
+		_mist.process_mode = Node.PROCESS_MODE_ALWAYS
+		var use_mist := RenderingServer.get_current_rendering_method() == "forward_plus" and _environment.fog_enabled
+		_mist.call("set_active", use_mist, motion_enabled)
+		if use_mist:
+			_environment.volumetric_fog_enabled = true
+			_environment.volumetric_fog_length = 36.0
 	_elapsed = 0.0
 	_clock_tick = 0.0
 	active = true
@@ -167,9 +160,6 @@ func _process(delta: float) -> void:
 	var cycle := _elapsed * TAU / CYCLE_SECONDS
 	_camera.global_position = ORIGIN + SHOT + Vector3(sin(cycle * 3.0) * 0.16, sin(cycle * 2.0) * 0.035, sin(cycle) * 0.12)
 	_camera.look_at(ORIGIN + LOOK)
-	if is_instance_valid(_fog):
-		_fog.global_position = ORIGIN + Vector3(0.2 + sin(cycle * 5.0) * 0.36, 1.3, 3.8 + sin(cycle * 3.0) * 0.8)
-		_fog_material.density = 0.07 + sin(cycle * 4.0) * 0.018
 	_clock_tick += delta
 	if _clock_tick >= 0.25:
 		_clock_tick = 0.0
@@ -191,11 +181,10 @@ func finish() -> void:
 		_world.remove_child(_r9)
 		_r9.queue_free()
 		_r9 = null
-	if is_instance_valid(_fog):
-		_fog.hide()
-		_world.remove_child(_fog)
-		_fog.queue_free()
-		_fog = null
+	if is_instance_valid(_mist):
+		_mist.call("set_active", _saved_mist_active, _saved_mist_animate)
+		_mist.process_mode = _saved_mist_process
+		_mist = null
 	if is_instance_valid(_environment):
 		_environment.volumetric_fog_enabled = _saved_volumetric
 		_environment.volumetric_fog_length = _saved_fog_length
