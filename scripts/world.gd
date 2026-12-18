@@ -129,6 +129,8 @@ var _sale_quote_id := ""
 var _sale_quote_amount := 0
 
 var rng := RandomNumberGenerator.new()
+var charging
+var harbor
 var skate=preload("res://scripts/foundry_skate.gd").new()
 var player: CharacterBody3D
 var current_car: CharacterBody3D
@@ -195,6 +197,7 @@ var hud_notice_card: PanelContainer
 var hud_drive_card: PanelContainer
 var hud_drive_name: Label
 var hud_drive_speed: Label
+var hud_drive_energy: Label
 var hud_drive_radio: Label
 var show_control_hints := true
 var show_hud_inventory := true
@@ -231,6 +234,9 @@ var rail: Node3D
 var venue_system: Node3D
 var civic_services: Node3D
 var interiors: Node3D
+const Daylight = preload("res://scripts/daylight_camera.gd")
+var _daylight: Daylight
+var _camera_path := Daylight.Take.new()
 var game_menu: CanvasLayer
 var _arcade_layer: CanvasLayer
 var _arcade_best: Dictionary = {}
@@ -328,7 +334,8 @@ func _ready() -> void:
 	_camera_probe.margin = 0.02
 	_camera_probe.collision_mask = 1
 	_camera_ray.collision_mask = 1
-	GameInput.install()
+	_camera_path.read_file()
+	GameInput.install(_camera_path.shortcut)
 	AudioMix.ensure()
 	session = get_node("/root/GameSession")
 	# Explicit opt-in only; require a digest-verified external candidate.
@@ -370,6 +377,10 @@ func _ready() -> void:
 	if not assembly:
 		skate.setup(self)
 		player.set("skate",skate)
+		if city_perimeter.has_node("NorthSlip"):
+			harbor=preload("res://scripts/north_slip.gd").new()
+			harbor.setup(self)
+			player.set("harbor",harbor)
 	else:
 		add_child(skate)
 	_spawn_traffic()
@@ -384,6 +395,9 @@ func _ready() -> void:
 	_create_trial_beacon()
 	_build_hud()
 	_build_game_menu()
+	if not assembly:
+		charging=preload("res://scripts/ev_charging.gd").new()
+		charging.install(self)
 	_build_nightgrid_fm()
 	_build_world_audio()
 	police_radio = PoliceRadio.new()
@@ -576,7 +590,26 @@ func _build_world_audio() -> void:
 	world_audio.call("set_preferences", float(options.get("ambience_volume", 0.65)),
 		float(options.get("sfx_volume", 0.75)))
 
+func can_compose() -> bool:
+	return not assembly and not _capturing_evidence and not charging_active() and (harbor == null or not harbor.active()) and not is_instance_valid(_opening_office) and not is_instance_valid(_daylight) \
+		and is_instance_valid(player) and is_instance_valid(camera) and is_instance_valid(game_menu) \
+		and _active_station_lift == null and current_transit == null and is_instance_valid(venue_panel) and not venue_panel.visible \
+		and not is_instance_valid(_arcade_layer) and is_instance_valid(equipment_wheel) and not equipment_wheel.visible \
+		and (not get_tree().paused or game_menu.get("screen") == "pause")
+
+func _open_daylight() -> void:
+	if not can_compose():
+		return
+	var title := "CAR" if current_car != null else ("FOUNDRY" if skate.riding else "ON FOOT")
+	_daylight = Daylight.new()
+	add_child(_daylight)
+	if not _daylight.begin(_actor(), camera, game_menu, _camera_path, title):
+		_daylight.queue_free()
+
 func _on_menu_action(action: String) -> void:
+	if action == "daylight":
+		_open_daylight()
+		return
 	if action.begins_with("lift_floor_"):
 		var suffix := action.trim_prefix("lift_floor_")
 		if suffix.is_valid_int() and is_instance_valid(_opening_office) and not game_menu.call("is_open"):
@@ -757,6 +790,12 @@ func _on_menu_action(action: String) -> void:
 			_new_game()
 		"journal":
 			game_menu.call("open_journal", _journal_context())
+		"slip_route":
+			if harbor!=null:
+				var launch: Vector3=harbor.Bay.MOUTH
+				set_navigation_waypoint(Vector2(launch.x,launch.z),false)
+				game_menu.hide_for_game()
+				_notify("North Slip • Cross the footbridge. Swim ramp on the right, rentals along the pier.")
 		"skate_route":
 			if not assembly:
 				var start: Vector3=skate.to_global(skate.START)
@@ -1254,6 +1293,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("interact"):
 			_opening_interact()
 		return
+	if event.is_action_pressed("photo_mode"):
+		_open_daylight()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("game_pause"):
 		if venue_panel.visible:
 			_close_venue()
@@ -1292,6 +1335,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_venue_action(3)
 		elif event.is_action_pressed("interact"):
 			_close_venue()
+	elif event.is_action_pressed("ev_charge") and current_car!=null and charging!=null:
+		charging.request()
+	elif harbor!=null and current_car==null and current_transit==null and not interiors.is_inside() and harbor.handle(event):
+		get_viewport().set_input_as_handled()
+		return
 	elif event.is_action_pressed("skate_toggle") and not assembly and current_car==null and current_transit==null:
 		skate.toggle()
 	elif event.is_action_pressed("interact") and not assembly and skate.can_start():
@@ -1517,6 +1565,8 @@ func _process(delta: float) -> void:
 				game_menu.call("open_restroom",restroom)
 		return
 	var actor := _actor()
+	if is_instance_valid(_daylight) and _daylight.subject != actor:
+		_daylight.finish()
 	if current_car != null and current_car.get("model_id") != "":
 		current_car.set("road_wetness", day_night.call("surface_film"))
 		current_car.get("hero_visual").call("set_lighting_hour", float(day_night.get("hour")))
@@ -1552,7 +1602,7 @@ func _process(delta: float) -> void:
 		nightgrid_fm.call("set_chapter_context", false)
 		nightgrid_fm.call("update_listener", actor.global_position, current_car != null, interior_id, interior_kind, current_transit != null)
 	if is_instance_valid(world_audio):
-		world_audio.set("skate_rolling",skate.riding)
+		world_audio.set("skate_rolling",skate.riding or (harbor!=null and harbor.active()))
 		world_audio.call("set_room_kind", "WORKSHOP" if in_workshop else interior_kind)
 		world_audio.call("set_doorway_leak", repair.doorway_leak(actor.global_position) if in_workshop else 0.0)
 		var street_position: Vector3 = interiors.get("exterior_position") if indoors else actor.global_position
@@ -2012,11 +2062,16 @@ func _update_pedestrians(delta: float, actor: Node3D, indoors: bool) -> void:
 # empty space between it and the city for many frames. A spatial discontinuity
 # now snaps the camera, while regular following is collision-constrained.
 func _camera_focus() -> Vector3:
+	if harbor!=null and harbor.active():
+		return player.global_position+Vector3.UP*(.76 if harbor.craft==null else 1.05)
 	var actor := _actor()
 	return actor.global_position + Vector3.UP * (
 		1.65 if current_car != null or current_transit != null else 1.45)
 
 func _camera_goal() -> Vector3:
+	if harbor!=null and harbor.active():
+		var reach: float=5.4 if harbor.craft==null else 6.2+harbor.craft.spec.size.z*.93
+		return _camera_focus()+Vector3(0,sin(pitch)*reach,cos(pitch)*reach).rotated(Vector3.UP,yaw)
 	var distance := (3.0 if is_instance_valid(_opening_office) or interiors.call("is_inside") else
 		(21.0 if transit_kind == "TRAIN" else
 		(15.0 if transit_kind == "BUS" else
@@ -2033,6 +2088,8 @@ func _camera_clearance(focus: Vector3, target: Vector3) -> Vector3:
 	_camera_probe.transform.origin = focus
 	_camera_probe.motion = motion
 	var ignored: Array[RID] = [player.get_rid()]
+	if harbor!=null and harbor.craft!=null:
+		ignored.append(harbor.craft.get_rid())
 	if current_car != null:
 		ignored.append(current_car.get_rid())
 	if current_transit is CollisionObject3D:
@@ -2626,6 +2683,8 @@ func _reset_pursuit_runtime() -> void:
 	police_cooldown = 0.0
 
 func _respawn() -> void:
+	if harbor!=null and harbor.active():
+		harbor._on_foot()
 	skate.stop()
 	if is_instance_valid(_taxi_rider):
 		_taxi_rider.call("hide_rider")
@@ -3040,9 +3099,14 @@ func _transit_sound(kind: String) -> String:
 		return "BUS_DOOR"
 	return "TRANSIT"
 
+func charging_active() -> bool:
+	return charging!=null and charging.active()
+
 # All player-facing save paths use this same live location/entitlement gate.
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
+	if charging_active():
+		return {"allowed":false,"reason":"Finish charging before saving."}
 	if assembly and current_car != null:
 		var parked := absf(float(current_car.get("speed"))) < .35 and current_car.is_on_floor()
 		return {"allowed":parked,"reason":"Stop on solid pavement to save this drive."}
@@ -3086,6 +3150,8 @@ func _save_game() -> bool:
 	return success
 
 func _load_game() -> void:
+	if charging_active():
+		charging.interrupt()
 	_close_arcade()
 	if game_menu != null and game_menu.call("is_open"):
 		game_menu.call("hide_for_game")
@@ -3098,6 +3164,8 @@ func _load_game() -> void:
 	get_tree().call_deferred("reload_current_scene")
 
 func _new_game() -> void:
+	if charging_active():
+		charging.interrupt()
 	_close_arcade()
 	if game_menu != null and game_menu.call("is_open"):
 		game_menu.call("hide_for_game")
@@ -3149,6 +3217,7 @@ func _capture_snapshot() -> Dictionary:
 		"venue_job_active": venue_job_active, "venue_job_completed": venue_job_completed.duplicate(),
 		"civic_job_active": civic_job_active, "civic_job_completed": civic_job_completed.duplicate(),
 		"civic_intel": civic_intel.duplicate(), "ration_packs": ration_packs,
+		"north_slip": harbor.snapshot() if harbor!=null else {},
 		"skate": skate.snapshot(), "consumables": consumable_inventory.duplicate(), "stamina": player.get("stamina"),
 		"interior": interiors.call("snapshot"), "arcade_best": _arcade_best.duplicate(),
 		"navigation_waypoint": [] if navigation_waypoint == null or not _vehicle_job_waypoint_owner.is_empty() else [navigation_waypoint.x, navigation_waypoint.y],
@@ -3177,10 +3246,16 @@ func _capture_snapshot() -> Dictionary:
 	var repair := _repair_storefront()
 	if repair != null and (repair.contains(saved_at) or repair.door_reachable(saved_at)):
 		state["night_shift_door_open"] = repair.door.is_requested_open() or repair.overlaps_threshold(saved_at)
+	if charging!=null:
+		state["ev_charges"]=charging.snapshot()
 	return state
 
 func _apply_snapshot(data: Dictionary) -> void:
+	if charging!=null:
+		charging.restore(data.get("ev_charges",{}))
 	skate.restore(data.get("skate",{}))
+	if harbor!=null:
+		harbor.restore(data.get("north_slip",{}))
 	if is_instance_valid(_taxi_rider):
 		_taxi_rider.call("hide_rider")
 	_cancel_taxi()
@@ -5330,8 +5405,9 @@ func _build_hud() -> void:
 	hud_drive_card.add_child(drive_stack)
 	hud_drive_name = _hud_text(drive_stack, "VehicleName", 15, Ui.MUTED)
 	hud_drive_speed = _hud_text(drive_stack, "Speed", 32, Ui.TEXT)
+	hud_drive_energy = _hud_text(drive_stack, "Battery", 15, Ui.ACCENT)
 	hud_drive_radio = _hud_text(drive_stack, "NowPlaying", 15, Ui.ACCENT)
-	for label in [hud_drive_name, hud_drive_speed, hud_drive_radio]:
+	for label in [hud_drive_name, hud_drive_speed, hud_drive_energy, hud_drive_radio]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud_drive_card.hide()
 	_radio_card = _hud_card(ui, "PoliceRadioCard", 1.0, 0.0, Vector4(-402, 278, -24, 362))
@@ -5515,12 +5591,21 @@ func _update_hud() -> void:
 	var local_name := district if landmark.is_empty() else "%s / %s" % [district, landmark]
 	var clock: String = day_night.call("clock_string")
 	var vehicle_text := "SKATING" if skate.riding else "ON FOOT"
+	if harbor!=null and harbor.active():
+		vehicle_text=("SWIMMING" if harbor.swimming else "WADING") if harbor.craft==null else str(harbor.craft.spec.title)
 	hud_drive_card.visible = current_car != null and not venue_panel.visible
 	if current_car != null:
 		vehicle_text = "DRIVING"
 		hud_drive_name.text = "VEHICLE" if current_car.get("model_id") == "" else str(current_car.call("display_name")).to_upper()
 		hud_drive_speed.text = "%d km/h" % maxi(0, roundi(absf(float(current_car.call("speed_kph")))))
 		var now_playing := str(nightgrid_fm.call("get_now_playing")) if is_instance_valid(nightgrid_fm) else ""
+		hud_drive_energy.visible=charging!=null and current_car.get("ev_miles")>0
+		if hud_drive_energy.visible:
+			var relay_hint := ("   R3 Relay" if gamepad_active else "   J Relay") if show_control_hints else ""
+			hud_drive_energy.text=charging.range_text(current_car)+relay_hint
+			var battery_tint: Color=Color("ffb35d") if current_car.get("charge")<=charging.LOW else Ui.ACCENT
+			if hud_drive_energy.get_theme_color("font_color")!=battery_tint:
+				hud_drive_energy.add_theme_color_override("font_color",battery_tint)
 		hud_drive_radio.text = now_playing
 		hud_drive_radio.visible = not now_playing.is_empty()
 		_weapon_card.hide()
@@ -5598,11 +5683,16 @@ func _update_hud() -> void:
 	hud_notice_card.offset_top=notice_top
 	hud_notice_card.offset_bottom=notice_top+68.0
 	var prompts: Array[String] = []
+	var marine_prompt: String=harbor.prompt(gamepad_active) if harbor!=null and current_car==null and current_transit==null else ""
 	var interact_key := "X" if gamepad_active else "G"
 	var enter_key := "LB" if gamepad_active else "H"
 	var utility := "Start Pause  •  View Map" if gamepad_active else "Esc Pause  •  M Map  •  Tab Journal"
 	var repair := _repair_storefront()
 	if current_car != null:
+		if charging!=null:
+			var tip: String=charging.prompt(current_car,gamepad_active)
+			if not tip.is_empty():
+				prompts.append(tip)
 		if _driver_view_station==null:
 			prompts.append(("RT/LT Drive  •  B Brake  •  Y Exit" if gamepad_active else "W/S Drive  •  Space Brake  •  E Exit") if show_control_hints else ("Y Exit vehicle" if gamepad_active else "E Exit vehicle"))
 		if show_control_hints and _driver_view_station==null and current_car.has_meta("city_model"):
@@ -5621,6 +5711,8 @@ func _update_hud() -> void:
 			prompts.append("D-pad → Radio  •  ↑ Next" if gamepad_active else "B Radio  •  N Next")
 	elif current_transit != null:
 		prompts.append("RB Leave at next stop" if gamepad_active else "F Leave at next stop")
+	elif not marine_prompt.is_empty():
+		prompts.append(marine_prompt)
 	elif not assembly and (skate.riding or skate.can_start()):
 		prompts.append(skate.prompt(gamepad_active))
 	elif _parking_guard_near():
@@ -5758,6 +5850,8 @@ func set_navigation_waypoint(point: Vector2, snap_to_pin: bool = true) -> Vector
 	if progression.owns_home():
 		var garage_entry := StarterGarage.entry()
 		candidates.append(Vector2(garage_entry.x, garage_entry.z))
+	if charging!=null:
+		candidates.append_array(preload("res://scripts/relay_forecourt.gd").SITES)
 	for candidate in candidates:
 		var gap := point.distance_to(candidate)
 		if gap <= distance and Nav.valid(candidate):
@@ -5818,7 +5912,7 @@ func suspend_weapon() -> void:
 		_reticle.hide()
 
 func _can_use_weapon() -> bool:
-	return not skate.riding and is_instance_valid(player) and is_instance_valid(venue_panel) and not venue_panel.visible and current_car == null and current_transit == null and not interiors.call("is_inside") and not get_tree().paused and (game_menu == null or not game_menu.call("is_open"))
+	return (harbor==null or not harbor.active()) and not skate.riding and is_instance_valid(player) and is_instance_valid(venue_panel) and not venue_panel.visible and current_car == null and current_transit == null and not interiors.call("is_inside") and not get_tree().paused and (game_menu == null or not game_menu.call("is_open"))
 
 func _play_weapon_sound(kind: String) -> void:
 	player.call("play_visual_action", &"reload" if kind == "RELOAD" else &"fire")
@@ -5933,6 +6027,10 @@ func navigation_text() -> String:
 		if destination.distance_to(Vector2(p.x, p.z)) < 0.1:
 			label = str(civic_services.call("site_by_id", str(pin["id"]))["name"])
 			break
+	if charging!=null:
+		for site in charging.stations:
+			if destination.distance_to(site.SITES[site.site])<.1:
+				label="Relay EV / "+site.NAMES[site.site]
 	var home := StarterHome.entry()
 	if destination.distance_to(Vector2(home.x,home.z)) < .1:
 		label = StarterHome.NAME if progression.owns_home() else "LANTERN COURT / FREE CHECK-IN"
@@ -5994,6 +6092,7 @@ func _map_state(include_station_directory: bool) -> Dictionary:
 		"venues": venue_system.call("get_map_pins"),
 		"services": civic_services.call("get_map_pins"),
 		"bus_stops": traffic.call("get_map_stops"),
+		"chargers": preload("res://scripts/relay_forecourt.gd").SITES if charging!=null else [],
 		"rail_stations": rail.call("get_map_stations"),
 		"indoors": interiors.call("is_inside"),
 		"civic_quest_active": not civic_job_active.is_empty(),

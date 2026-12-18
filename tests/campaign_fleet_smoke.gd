@@ -168,6 +168,14 @@ class Replay:
 			await _wait(8)
 			if not _check(station.first_person and world._cockpit_camera_active,"driver camera "+id):
 				return
+			var eye: Transform3D = world.camera.global_transform
+			var near_plane: float = world.camera.near
+			world._open_daylight()
+			if not _check(tree.paused and is_instance_valid(world._daylight) and world._daylight.subject == car, "photo driver "+id):
+				return
+			world._daylight.finish()
+			if not _check(world.current_car == car and world.camera.current and world.camera.global_transform == eye and world.camera.near == near_plane and station.first_person and not tree.paused, "driver restore "+id):
+				return
 			await _still(id+"-driver")
 			Input.action_press("drive_accelerate")
 			await _wait(80)

@@ -750,7 +750,11 @@ func _build_block_base(ix: int, iz: int) -> void:
 		if not inner_x_edge:
 			_detail(center + Vector3(side * 20.8, 0.18, 0.0),
 				Vector3(0.48, 0.24, 42.0), Color("bfc0bd"), false, "PHOTO_CURB")
-		if not inner_z_edge:
+		if side<0 and Vector2i(ix,iz) in [Vector2i(-4,0),Vector2i(0,3)] and not OS.has_feature("cascadia_assembly") and not "--cascadia-assembly" in OS.get_cmdline_user_args():
+			# Match the two Relay apron mouths. Keep the rest of the curb.
+			for end in [-1.,1.]:
+				_detail(center+Vector3(end*13.325,.18,-20.8),Vector3(15.35,.24,.48),Color("bfc0bd"),false,"PHOTO_CURB")
+		elif not inner_z_edge:
 			_detail(center + Vector3(0.0, 0.18, side * 20.8),
 				Vector3(42.0, 0.24, 0.48), Color("bfc0bd"), false, "PHOTO_CURB")
 		for slab in range(-4, 5):

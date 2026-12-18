@@ -171,6 +171,11 @@ func _draw() -> void:
 			draw_arc(_to_map(last_known, side, scale), 16.0 * scale, 0.0, TAU, 24, Color("edbc83"), 1.5, true)
 		for officer in state["officers"]:
 			draw_circle(_to_map(officer, side, scale), 3.5, Color("f04e59"))
+		for charger in state.get("chargers",[]):
+			var pin:=_to_map(charger,side,scale)
+			draw_circle(pin,7.,Color("082624"))
+			draw_arc(pin,6.5,0,TAU,16,Color("5de8c4"),1.4,true)
+			draw_polyline(PackedVector2Array([pin+Vector2(2,-5),pin+Vector2(-2,0),pin+Vector2(2,0),pin+Vector2(-2,5)]),Color.WHITE,1.8,true)
 		if bool(state.get("waypoint_active", false)):
 			var destination: Vector2 = state["waypoint"]
 			var target_pin := _to_map(destination, side, scale)

@@ -50,6 +50,8 @@ const DEFAULT_SETTINGS = {
 const HELP_SECTIONS = [
 	{"title": "ON FOOT", "keyboard": "WASD move · Mouse look · Shift sprint · Space jump",
 		"pad": "Left stick move · Right stick look · L3 sprint · A jump"},
+	{"title": "NORTH SLIP", "keyboard": "E board / leave · G ladder / recall · WASD swim / helm · Space brake / catch · H rescue",
+		"pad": "Y board / leave · X ladder / recall · LS swim / steer · RT/LT power · B brake · A catch · LB rescue"},
 	{"title": "FOUNDRY SKATE", "keyboard": "Inventory routes to park · G loan/retry · K board · W push · A/D carve · S brake · Space ollie",
 		"pad": "Inventory routes to park · X loan/retry · D-pad Right board · Left stick ride/brake · A ollie"},
 	{"title": "WEAPONS / ON FOOT", "keyboard": "Q cycle · C equipment wheel · Hold RMB aim · LMB fire · Z reload",
@@ -60,6 +62,8 @@ const HELP_SECTIONS = [
 		"pad": "RT accelerate · LT reverse · Left stick steer · B brake · D-pad Right radio · D-pad Up next · D-pad Left Cinder view"},
 	{"title": "SHOP / CONTACTS", "keyboard": "G interact/close · 1 buy/use · 2 contract · Esc close",
 		"pad": "X interact/contract · A service · B close · D-pad navigate"},
+	{"title": "RELAY EV", "keyboard": "J route to lightning pin / charge in bay · Enter confirm or skip · Esc back",
+		"pad": "R3 route / charge · A confirm or skip · B cancel"},
 	{"title": "SYSTEM", "keyboard": "Esc pause · M map · Tab journal · P phone · F5 save at hotel · F9 load · F6 new game · F3 FPS · F8 CSV · F10 photo",
 		"pad": "Start pause · View/Select map · B back · Phone/Save/Load/New in pause menu"}
 ]
@@ -305,7 +309,7 @@ func hide_for_game() -> void:
 		backdrop.hide()
 	screen = "hidden"
 	visible = false
-	get_tree().paused = false
+	get_tree().paused = is_instance_valid(_world) and _world.has_method("charging_active") and bool(_world.call("charging_active"))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func get_buttons() -> Dictionary:
@@ -742,9 +746,13 @@ func _render() -> void:
 			_button(col, "resume", "Resume game", "resume")
 			if _pause_opening_goal.is_empty():
 				_section_heading(col, "WORLD")
+				if is_instance_valid(_world) and _world.has_method("can_compose") and _world.call("can_compose"):
+					_button(col, "daylight", "Photo / Video Mode", "daylight")
 				_button(col, "map", "City atlas", "map")
 				if is_instance_valid(_world) and is_instance_valid(_world.get("fleet_directory")):
 					_button(col, "street_fleet", "Find a car", "street_fleet")
+				if is_instance_valid(_world) and _world.get("harbor")!=null:
+					_button(col,"slip_route","North Slip   /   Swim, surf & borrow boats","slip_route")
 				_button(col, "journal", "Mission journal", "journal")
 				_button(col, "phone", "Smartphone", "phone", is_instance_valid(_world) and bool(_world.call("phone_available")))
 				_button(col, "inventory", "Player & inventory", "inventory")
@@ -902,7 +910,7 @@ func _render() -> void:
 			_button(col, "back", "Back to pause", "back")
 		"map":
 			_title(col, "MORROW BAY / CITY ATLAS", 22, Color("f0dfcd"))
-			_label(col, "Player • quests • shops • buses (gold) • M-Line (cyan) • police stations (blue shields)", 15, Color("adc8d2"))
+			_label(col, "Player • shops • gold buses • cyan M-Line • blue police shields • lightning for EV charging", 15, Color("adc8d2"))
 			var atlas := Control.new()
 			atlas.name = "WorldMapView"
 			atlas.custom_minimum_size = Vector2(500.0, 500.0)
@@ -1645,7 +1653,7 @@ func _choice(action: String, native_press_sound: bool = false) -> void:
 			open_controls()
 		"map":
 			open_map()
-		"street_fleet", "journal", "inventory", "skate_equip", "skate_route":
+		"daylight", "street_fleet", "journal", "inventory", "skate_equip", "skate_route", "slip_route":
 			action_requested.emit(action)
 		"restart_courier", "abandon_story", "home_waypoint", "garage_waypoint", "story_waypoint", "synaxis_waypoint", "cal_waypoint", "music_waypoint", "busking_waypoint":
 			action_requested.emit(action)

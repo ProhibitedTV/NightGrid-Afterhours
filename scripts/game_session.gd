@@ -132,6 +132,10 @@ func is_valid_snapshot(value: Variant) -> bool:
 		return false
 	if data.has("progression") and not ProgressionLedger.valid_snapshot(data["progression"]):
 		return false
+	if not preload("res://scripts/road_car_catalog.gd").valid_charges(data.get("ev_charges",{})):
+		return false
+	if not preload("res://scripts/slip_basin.gd").valid(data.get("north_slip",{})):
+		return false
 	if data.has("skate"):
 		var board: Variant=data.skate
 		if not board is Dictionary or not _whole_number(board.get("cleared"),0,3) or not board.get("equipped") is bool:

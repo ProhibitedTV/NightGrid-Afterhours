@@ -1,0 +1,12 @@
+{
+  "author": "NightGrid Afterhours",
+  "source": "tools/art/author_relay_charge.py",
+  "units": "metres",
+  "origin": "Original geometry using author_high_street and author_cinder_r9. No external model.",
+  "finish": "scripts/high_street.gd, existing crane_gear steel maps",
+  "triangles": {
+    "Relay": 7592,
+    "Paint": 316
+  },
+  "glb_sha256": "3b474cb361e4d180ae6d26a4567752276c88673eb1c4732f7c7cd89821ef309e"
+}

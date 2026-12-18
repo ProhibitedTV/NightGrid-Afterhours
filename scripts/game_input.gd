@@ -1,10 +1,12 @@
 extends RefCounted
 ## Installs one shared action map for keyboard and standard Xbox/XInput-style
 ## gamepads. The rest of gameplay never reads hard-coded hardware input.
+const DaylightPath = preload("res://scripts/daylight_path.gd")
 const ACTIONS = [
+	"photo_mode", "photo_down", "photo_up",
 	"move_left", "move_right", "move_forward", "move_backward",
 	"look_left", "look_right", "look_up", "look_down",
-	"skate_toggle", "sprint", "jump", "drive_accelerate", "drive_reverse", "drive_brake",
+	"ev_charge", "skate_toggle", "sprint", "jump", "drive_accelerate", "drive_reverse", "drive_brake",
 	"interact", "car_toggle", "transit_toggle", "interior_toggle",
 	"use_supply", "service_one", "service_two", "service_three", "radio_toggle", "radio_next",
 	"game_pause", "game_back", "map_open", "journal_open", "phone_open", "game_save", "game_load", "game_new",
@@ -13,13 +15,18 @@ const ACTIONS = [
 	"weapon_cycle", "weapon_aim", "weapon_fire", "weapon_reload", "weapon_wheel"
 ]
 
-static func install() -> void:
+static func install(photo_key := 0) -> void:
 	for action in ACTIONS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, 0.18)
 		else:
 			InputMap.action_erase_events(action)
 			InputMap.action_set_deadzone(action, 0.18)
+	bind_photo(photo_key)
+	_key("photo_down", KEY_Q)
+	_key("photo_up", KEY_E)
+	_button("photo_down", JOY_BUTTON_LEFT_SHOULDER)
+	_button("photo_up", JOY_BUTTON_RIGHT_SHOULDER)
 	_key("move_left", KEY_A)
 	_key("move_right", KEY_D)
 	_key("move_forward", KEY_W)
@@ -32,6 +39,8 @@ static func install() -> void:
 	_axis("look_right", JOY_AXIS_RIGHT_X, 1.0)
 	_axis("look_up", JOY_AXIS_RIGHT_Y, -1.0)
 	_axis("look_down", JOY_AXIS_RIGHT_Y, 1.0)
+	_key("ev_charge",KEY_J)
+	_button("ev_charge",JOY_BUTTON_RIGHT_STICK)
 	_key("skate_toggle", KEY_K)
 	# D-pad right belongs to the radio only in a vehicle.
 	_button("skate_toggle", JOY_BUTTON_DPAD_RIGHT)
@@ -107,6 +116,10 @@ static func install() -> void:
 	_ensure_ui_button("ui_down", JOY_BUTTON_DPAD_DOWN)
 	_ensure_ui_button("ui_left", JOY_BUTTON_DPAD_LEFT)
 	_ensure_ui_button("ui_right", JOY_BUTTON_DPAD_RIGHT)
+
+static func bind_photo(index: int) -> void:
+	InputMap.action_erase_events("photo_mode")
+	_key("photo_mode", DaylightPath.KEYS[index])
 
 static func walk_vector() -> Vector2:
 	return Input.get_vector("move_left", "move_right", "move_forward", "move_backward")

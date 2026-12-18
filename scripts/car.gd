@@ -14,6 +14,11 @@ const COAST = 9.0
 const TURN_RATE = 1.7
 const GRAVITY = 24.0
 
+# Enabled explicitly by the regular campaign roster. Unregistered cars,
+# police, ambient traffic and the Assembly exchange keep their own rules.
+var ev_miles := 0
+var charge := 1.0
+
 var occupied := false
 var is_police := false
 var police_target: Node3D # legacy fixture compatibility; dispatch uses observed positions
@@ -118,6 +123,9 @@ func _physics_process(delta: float) -> void:
 		var target_speed: float = PoliceDrive.safe_speed(responding and police_priority, toward.length(), turn_error, clear, signal_cap, police_night)
 		braking = speed > target_speed + 0.1
 		speed = move_toward(speed, target_speed, (BRAKE if braking else 8.0) * delta)
+	elif occupied and ev_miles>0 and charge<=0.:
+		braking=Input.is_action_pressed("drive_brake")
+		speed=move_toward(speed,0.,(BRAKE*2. if braking else COAST)*delta)
 	elif occupied and condition <= 18.0:
 		# A wreck stays physical, can coast to a stop and be exited/repaired,
 		# but no power or reverse drive is available.
@@ -150,6 +158,11 @@ func _physics_process(delta: float) -> void:
 	# Use this tick's real longitudinal movement for road-car wheel roll.
 	# Wall clipping, glancing contact, and momentum loss must not fake travel.
 	var rolling_distance := (global_position - before_slide).dot(forward)
+	if occupied and ev_miles>0 and is_on_floor() and absf(speed)>.001:
+		# Measure this slide only. Entry, restore, garage recovery and test
+		# placement happen outside the slide and cannot consume energy.
+		var metres:=minf(absf(rolling_distance),absf(speed)*delta)
+		charge=maxf(0.,charge-metres/(float(ev_miles)*RoadCars.METRES_PER_MILE))
 	braking = _resolve_contacts(incoming) or braking
 	var warning := is_police and condition > 18.0 and police_destination.is_finite() and police_priority
 	if is_instance_valid(_siren):

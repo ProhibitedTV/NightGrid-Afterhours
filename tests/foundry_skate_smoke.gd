@@ -214,6 +214,13 @@ func _run() -> void:
 	if not check(skate.loan and not skate.equipped and skate.board.visible,"loan"):
 		return
 	await wait_ticks(10)
+	var loan_pose := player.global_transform
+	world._open_daylight()
+	if not check(paused and is_instance_valid(world._daylight) and world._daylight.subject == player, "photo ride"):
+		return
+	world._daylight.finish()
+	if not check(not paused and skate.riding and skate.loan and player.global_transform == loan_pose, "restore ride"):
+		return
 	print("stance ",skate.stance.samples," residual ",skate.stance.contact_error)
 	if not check(skate.stance.samples>0 and skate.stance.contact_error<.035,"deck ankle targets"):
 		return
