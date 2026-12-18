@@ -161,6 +161,27 @@ def place(kind,xx,zz,width,height,sink,yaw):
         gx0=(sample(xx+reach,zz)-sample(xx-reach,zz))/(2*reach)
         gz0=(sample(xx,zz+reach)-sample(xx,zz-reach))/(2*reach)
         y-=reach*.08
+        # A scan is an open bed, not a closed boulder. On a convex or
+        # broken crest, the tangent at its centre can leave its perimeter
+        # suspended. Check the whole projected footprint and seat its edges.
+        if kind==6:
+            if math.hypot(gx0,gz0)>.58:
+                return
+            clearance=0.
+            for u in (-5,-2.5,0,2.5,5):
+                for v in (-6,-3,0,3,5.5):
+                    dx=c*u+s*v
+                    dz=-s*u+c*v
+                    clearance=max(clearance,y+dx*gx0+dz*gz0-sample(xx+dx,zz+dz))
+            if clearance>height*.38:
+                return
+            y-=clearance+.09
+        elif math.hypot(gx0,gz0)>.85:
+            # Seat a closed boulder deeper instead of stretching it upright.
+            y-=width*.13
+            length=math.hypot(gx0,gz0)
+            gx0*=.85/length
+            gz0*=.85/length
     else:
         gx0=gz0=0.
     block=96 if kind in (0,1,2,3,4,5,6,7,11) else 168
