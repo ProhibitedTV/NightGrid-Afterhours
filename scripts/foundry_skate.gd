@@ -4,6 +4,9 @@ const Kit = preload("res://assets/models/nightgrid/foundry/switchback.glb")
 const Plan = preload("res://scripts/world_plan.gd")
 const Street = preload("res://scripts/high_street.gd")
 const Mix = preload("res://scripts/audio_mix.gd")
+const AuthoredAudio = preload("res://scripts/synaxis_generated_audio.gd")
+const WHEEL_CONCRETE = "res://assets/audio/foundry/foundry_wheel_concrete.wav"
+const WHEEL_ASPHALT = "res://assets/audio/foundry/foundry_wheel_asphalt.wav"
 const START = Vector3(-14,.305,0)
 const COURSES = ["Carve & stop","Double ollie","Foundry line"]
 const INK = Color("55efda")
@@ -13,6 +16,9 @@ var rider: CharacterBody3D
 var board: MeshInstance3D
 var gates: Array[Node3D]=[]
 var wheels: AudioStreamPlayer3D
+var concrete_roll: AudioStreamWAV
+var asphalt_roll: AudioStreamWAV
+var park_deck_audio := true
 var stance: SkeletonModifier3D
 var stage := 0
 var equipped := false
@@ -75,7 +81,9 @@ func setup(game) -> void:
 	wheels.bus=Mix.EFFECTS
 	wheels.max_distance=16
 	wheels.unit_size=4
-	wheels.stream=_rolling_noise()
+	concrete_roll=AuthoredAudio.stream_from_path(WHEEL_CONCRETE,true)
+	asphalt_roll=AuthoredAudio.stream_from_path(WHEEL_ASPHALT,true)
+	wheels.stream=concrete_roll
 	board.add_child(wheels)
 
 func _fit(source: Mesh,at: Vector3,yaw: float) -> void:
@@ -140,24 +148,6 @@ func _update_course() -> void:
 		gates[i].position=Vector3(-6 if i==0 else (3.0 if stage==2 else 5.0),.319,0 if stage==1 else (-1.58 if i==0 else (.74 if stage==2 else 1.48)))
 		gates[i].visible=stage<3 and i>=gate
 		gates[i].get_node("PopLine").visible=stage>0
-
-func _rolling_noise() -> AudioStreamWAV:
-	# Short deterministic bearing and road texture, looped without per-frame synthesis.
-	var data:=PackedByteArray()
-	var rng:=RandomNumberGenerator.new()
-	rng.seed=1047
-	var low:=0.
-	for i in 11025:
-		low=low*.79+rng.randf_range(-.21,.21)
-		var contact:=exp(-float(i%2205)/72.)
-		data.append(clampi(roundi(128+low*(83+contact*155)),0,255))
-	var sample:=AudioStreamWAV.new()
-	sample.format=AudioStreamWAV.FORMAT_8_BITS
-	sample.mix_rate=22050
-	sample.data=data
-	sample.loop_mode=AudioStreamWAV.LOOP_FORWARD
-	sample.loop_end=data.size()
-	return sample
 
 func snapshot() -> Dictionary:
 	return {"cleared":stage,"equipped":equipped}
@@ -341,7 +331,15 @@ func _pose(up: Vector3,dt: float) -> void:
 	stance.set("push_phase",phase)
 	stance.set("turn",lean)
 	stance.set("tuck",.18+.34*sin(minf(1.,airtime/.4)*PI)+.14*absf(lean))
-	if speed>.65 and rider.is_on_floor():
+	var at:=to_local(rider.global_position)
+	# Foundry deck footprint, with a one-metre deadband at the edge.
+	var margin:=.5 if park_deck_audio else -.5
+	park_deck_audio=absf(at.x)<18.+margin and absf(at.z)<14.+margin
+	var rolling:=concrete_roll if park_deck_audio else asphalt_roll
+	if wheels.stream!=rolling:
+		wheels.stop()
+		wheels.stream=rolling
+	if wheels.stream!=null and speed>.65 and rider.is_on_floor():
 		wheels.volume_db=lerpf(-26.,-11.,speed/13.)
 		wheels.pitch_scale=.62+speed*.082
 		if not wheels.playing:

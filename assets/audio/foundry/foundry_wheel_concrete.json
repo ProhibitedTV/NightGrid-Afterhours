@@ -1,0 +1,27 @@
+{
+  "spec": {
+    "id": "foundry_wheel_concrete",
+    "group": "city",
+    "duration": 4.0,
+    "loop": true,
+    "prompt": "Original urethane skateboard wheels rolling on concrete, dry mono medium-speed close foley; no foot strikes or other sounds."
+  },
+  "source": "Original offline DSP foley. No field recording, sample, or model weights.",
+  "seed": 1047,
+  "sha256": "01ce586ad1c8dd94b8ca21416e125680bb17a013d9698cc28a3d2a27cad342d5",
+  "raw_sha256": "8ece862e4b2db8567114a640b139c348b844f87146ea5c5717fc10c9d637528f",
+  "recipe_sha256": "3d1fefda21edee664b8589a78e23773665e0e5152614be0c7131b6fd1f8a1a94",
+  "mastering_script": "tools\\audio\\generate_sfx.py",
+  "mastering_sha256": "9067f3ff426ddfe4b71c1bd55bc5a36af7a34859159907b9eb607c1b4601f095",
+  "python": "3.12.16",
+  "ffmpeg": "ffmpeg version N-55702-g920046a",
+  "created_utc": "2026-12-18T16:36:58.285351+00:00",
+  "metrics": {
+    "seconds": 3.75,
+    "peak": 12869,
+    "rms": 3276.699,
+    "seam_step": 1122
+  },
+  "reviewed": false,
+  "published": false
+}

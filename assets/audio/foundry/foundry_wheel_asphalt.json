@@ -1,0 +1,27 @@
+{
+  "spec": {
+    "id": "foundry_wheel_asphalt",
+    "group": "city",
+    "duration": 4.0,
+    "loop": true,
+    "prompt": "Original urethane skateboard wheels rolling on asphalt, dry mono medium-speed close foley; no foot strikes or other sounds."
+  },
+  "source": "Original offline DSP foley. No field recording, sample, or model weights.",
+  "seed": 1051,
+  "sha256": "cbddf08ea8c6ed00fce811b7aaeb85de6a76d6a2436d96bf18ec80325a1e15a7",
+  "raw_sha256": "88b6897b4bb5a20648011559c497b73efe96c1cd0027ea5f27480218f7d859a9",
+  "recipe_sha256": "3d1fefda21edee664b8589a78e23773665e0e5152614be0c7131b6fd1f8a1a94",
+  "mastering_script": "tools\\audio\\generate_sfx.py",
+  "mastering_sha256": "9067f3ff426ddfe4b71c1bd55bc5a36af7a34859159907b9eb607c1b4601f095",
+  "python": "3.12.16",
+  "ffmpeg": "ffmpeg version N-55702-g920046a",
+  "created_utc": "2026-12-18T16:36:59.417147+00:00",
+  "metrics": {
+    "seconds": 3.75,
+    "peak": 13397,
+    "rms": 3276.699,
+    "seam_step": 3120
+  },
+  "reviewed": false,
+  "published": false
+}
