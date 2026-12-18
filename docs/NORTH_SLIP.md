@@ -1,53 +1,27 @@
-# North Slip • campaign playtest
+# North Slip campaign playtest
 
-The local water commit depends on the Foundry changes. Origin/main was verified at 8dd4ea08bf44275eabb8e608c2698b16234cda1c. Its tree matched 3cee9b82. The separate local prerequisite 8887c9ed carries exactly the tree of 7d1a8725 (#845) on that verified main. The original Foundry branch is unchanged. Apply only the water commit once the equivalent Foundry changes are integrated.
+This local wave pass builds on Cascadia preview 2 at 950ee3b8, including main bb780da6, Relay, North Slip and Daylight. Use a complete checkout with Godot 4.8 imports. The isolated development checkout used sparse checkout to conserve disk. Restore it with `git -c safe.directory=C:/Users/RhythmicCarnage/.codex/worktrees/d692/NightGrid-Afterhours sparse-checkout disable` only after freeing space.
 
-## Finding the launch
+## Route
 
-Use **tools/qa/Play North Slip.cmd** on Windows in the water checkout. The source launcher uses the existing Godot 4.8 stable install under LocalAppData and its own qa-output/north-slip/Play profile. Leave the previous playtest closed when using the GPU. No city export or separate install is needed on Anubis.
+Start **tools/qa/Play North Slip.cmd** on Windows. The launcher uses its own qa-output/north-slip/Play profile. After the campaign opening, select **Pause → North Slip**. Follow the pin to X 41, Z −232. Cross the footbridge north. At Z −262 turn right, wade down the concrete ramp and swim east, then return west or climb a yellow ladder with G / X.
 
-After the campaign opening, select **Pause → North Slip**. Follow the pin to X 41, Z −232. Walk north over the seawall footbridge. Turn right for the concrete swim ramp, or continue along the pier to borrow a craft from the east side. From south to north the berths hold the Riptide surfboard, Koi jet ski, Utility skiff and Lumen cabin cruiser. Alternate Assembly and Tideway geography keep their own waterfronts.
+From south to north the east edge of the pier holds Riptide, Koi, Utility and Lumen. Use E / Y to board or step off at low speed. Use H / LB for recovery. Stand at an empty berth and use G / X to recall its rental.
 
-| Action | Keyboard | Controller |
-| --- | --- | --- |
-| Walk, wade or swim relative to camera | WASD | Left stick |
-| Board from pier or water, step off when slow | E | Y |
-| Climb a yellow ladder or recall at empty berth | G | X |
-| Paddle or steer the surfboard | W, A/D | Left stick |
-| Stand when CATCH NOW appears, bail while riding | Space | A |
-| Powered thrust, reverse, steer, brake | W/S, A/D, Space | RT/LT, left stick, B |
-| Request recovery to the pier | H | LB |
+* Take Riptide at Z −273. Try Space / A in calm water. Paddle with W and turn with A/D or use the left stick. Aim northeast toward (76, −322), then turn toward shore (+Z). Paddle with the moving white shoulder. Press Space / A when CATCH NOW appears.
+* Steer across the face. Release to follow the local wave direction. Space / A bails. Reboard with E / Y. Paddle out again toward (114, −340), turn south and take the next suitable face. Hold S or pull back to fall behind. These coordinates are examples inside the surveyed basin, with no markers required.
+* For each motor rental use W/S or RT/LT, A/D or left stick, Space / B to brake. Straight throttle from home assists departure east. Manual steering takes over. Return alongside the pier at low speed, then step off. Try disembarking in deep water and reboarding.
+* Park, save at Lantern Court and reload. The optional north_slip field stores changed X/Z and yaw by stable ID. Draft and physical clearance are checked on restore. Heave, rider and active wave are transient. Existing engine and spray audio and text prompts remain in use. No new recordings.
 
-Paddle out to the right, then turn north about ten metres off the pier. Hold a straight line while the break overtakes the board. The white crest travels north at 5 m/s on a 16-second cycle. Stand up on the face, then use short steering inputs. Leaving the face, turning across the wave or hitting an obstacle returns you to swimming. Reboard nearby or use recovery and call the board back at the berth.
+## Surface and tests
 
-A stopped craft stays anchored when you step off. Save normally at Lantern Court. The optional north_slip field stores only changed craft positions and yaw by stable ID. Restore checks the envelope and draft before placing each craft. Invalid placements fall back to a home berth. Older saves start with all four rentals in place. No ownership, purchase, skate reward or car-title changes.
+SlipBasin advances on physics ticks. Wave phase gradients give local direction and speed. Slope includes crossing chop. The existing shared harbor shader uses the same spectrum and clock, with a denser grid near North Slip and no separate crest mesh. The bed is 4 m below mean water and the ramp descends from +0.16 to −4.56 over 20 m. Only this basin has playable soundings. Assembly and Tideway retain their own geography. The original rental GLB and source in tools/art/author_north_slip.py are unchanged.
 
-## Construction
+Run **tools/qa/Play North Slip.cmd verify** for isolated headless checks. The tests stage the street and pier approaches through the regular intro and use game inputs for both rides in one session. For timing use the same isolated Replay profile and run Godot 4.8 with `--path . --rendering-driver vulkan --resolution 1920x1080 --disable-vsync --audio-driver Dummy --script res://tests/slip_profile_smoke.gd`. Two eastbound skiff runs measure frame intervals without fixed FPS.
 
-The campaign previously drew an opaque sea at Y −0.56 with decorative pier decks and no measured seabed. [Basin dimensions](../scripts/slip_basin.gd) now supply that water level to the original harbor, the new 4 m pilot bed and launch apron, the draft check and [the break](../shaders/north_slip_break.gdshader). The 6 m wide ramp descends from the existing pier top at +0.16 to −4.56 over 20 m. The crest mesh and physics sample use the same center, dimensions, amplitude and smoothstep profile. The mesh has a 6 mm rendering offset. This is a bounded harbor activity, with no claim about depth elsewhere.
+December 18 development evidence on Windows Godot 4.8, before the final stall adjustment
 
-The [original Python model source](../tools/art/author_north_slip.py) uses NightGrid's existing glTF and high-street authoring helpers. The distinct hulls, keels, helms, seats, board, rails and cabin contain 8,484 triangles across the four models. No outside assets were downloaded. The dock uses the existing quay kit, concrete and metal finishes, and existing crane pier locations. Audio uses the game's Cinder load effect with hull-specific pitch and throttle, plus a short seeded procedural spray loop. The powered models share that engine recording. One movement controller drives the occupied craft. Four fixed moorings and a 24-ring reusable wake pool bound runtime state.
-
-```powershell
-py -3.11 tools/art/author_north_slip.py
-py -3.11 tools/vehicles/validate_gltf.py assets/models/nightgrid/north_slip/north_slip.glb --require-node Cruiser
-godot --headless --path . --import
-py -3.11 tools/check_project.py
-& '.\tools\qa\Play North Slip.cmd' verify
-```
-
-## Local proof
-
-The verification launcher starts the regular campaign intro under Windows Godot 4.8 in four headless processes with a disposable Replay profile. It stages the initial street and separate dock approaches. Crossing the bridge, entering and leaving the water, the ladder, catching and losing the wave, acceleration, steering, stopping, exits, reboarding and hotel save use live game actions. Boundary tests place the jet at known approach headings. They check the actual ramp draft, gangway support, pier and seaward boom. The last process restores the hotel save, verifies each powered craft's position and yaw, reboards all three, and recalls the jet. Logs live in qa-output/north-slip/Replay.
-
-| Craft | Speed after 82 thrust ticks | Turn at tick 53 | Displacement to stop* |
-| --- | ---: | ---: | ---: |
-| Koi S2 | 11.91 m/s | 68.4° | 3.59 m |
-| Utility 51 | 6.43 m/s | 22.3° | 2.20 m |
-| Lumen 84 | 3.12 m/s | 9.6° | 1.15 m |
-
-\* Stop column measures three-dimensional displacement from throttle release, including the attempted moving exit and then 96 brake ticks. These measurements describe the scripted maneuver. They exclude top-speed testing and standardized braking measurements.
-
-Project preflight, asset validation and 12 focused regressions covered atomic and legacy saves, street cred, gamepad menus, starter garage, streamed interiors, two-floor walk-ins, campaign fleet, perimeter, physical coherence and two audio tests. The Foundry course and its separate restored ride also passed. The ordinary player profile and system mute were left alone.
-
-There was an existing active Cascadia session. No additional GPU playtest, gameplay captures, live listening or native frame-time measurement was attempted. Human controller feel, waterline and seating appearance, shader output and 1080p/60 performance remain open. The fixed-step tests provide simulation evidence only. Hull collision uses conservative envelopes and the lift model is an approximation. The open ocean, additional ports, boat ownership and an economy are outside this slice.
+* Field test observed 6 and 7 takeoff windows over 30 seconds. Surface height ranged from −1.187 to +0.393 m.
+* Headless campaign crossed the bridge, waded, swam out and back and climbed the ladder. It caught at (77.67, −307.11), carved, bailed, reboarded and caught again at (115.76, −326.65). Reverse did not release the second ride within 140 ticks. The subsequent stall change still needs replay.
+* The powered fleet maneuver and hotel save passed with zero reported contacts. The reduced checkout initially lacked a creator prop buffer. Full docking, restore, boundary and unrelated regression runs remain pending.
+* The attempted Vulkan baseline failed during asset loading. No visual, motion, export or performance acceptance. Repeat after restoring disk space and full imports.
