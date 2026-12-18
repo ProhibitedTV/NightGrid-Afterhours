@@ -11,9 +11,10 @@ func check(ok: bool, message: String) -> bool:
 func _radar_matches_atlas(world: Node3D) -> bool:
 	var atlas: Dictionary = world.call("get_map_state")
 	var local: Dictionary = world.call("get_radar_state")
-	if not atlas.has("police_stations") or local.has("police_stations"):
+	if not atlas.has("police_stations") or local.has("police_stations") or not atlas.has("turf") or local.has("turf"):
 		return false
 	atlas.erase("police_stations")
+	atlas.erase("turf")
 	return atlas == local
 
 func _verify() -> void:
@@ -71,7 +72,7 @@ func _verify() -> void:
 		return
 	if not check(context.offset_left == -320.0 and context.offset_right == 320.0 and context.offset_bottom == -24.0 and notice.anchor_left == 1.0,"reserved context and notice positions"):
 		return
-	if not check(_radar_matches_atlas(world),"local snapshot retains atlas pins, routes and actor state without station directory"):
+	if not check(_radar_matches_atlas(world),"local snapshot retains shared atlas state without the station directory or turf overlay"):
 		return
 	var state: Dictionary = world.call("get_map_state")
 	if not check(state.has("player_heading") and (state["player_heading"] as Vector2).is_finite(),"live actor heading"):

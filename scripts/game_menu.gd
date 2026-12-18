@@ -45,7 +45,7 @@ const DEFAULT_SETTINGS = {
 	"ao_enabled": true, "fog_enabled": true, "ssil_enabled": false,
 	"render_quality": "high", "render_overrides": {},
 	"vsync_enabled": true, "show_fps": false,
-	"show_control_hints": true, "show_hud_inventory": true, "title_motion": true
+	"show_control_hints": true, "show_hud_inventory": true, "title_motion": true, "bar_blur": true
 }
 const HELP_SECTIONS = [
 	{"title": "ON FOOT", "keyboard": "WASD move · Mouse look · Shift sprint · Space jump",
@@ -407,7 +407,7 @@ func _normalize(legacy_graphics: bool = false) -> void:
 	settings["radio_on"] = bool(settings.get("radio_on", true))
 	settings["mouse_sensitivity"] = clampf(float(settings.get("mouse_sensitivity", 0.0032)), 0.001, 0.010)
 	settings["stick_sensitivity"] = clampf(float(settings.get("stick_sensitivity", 2.6)), 0.5, 5.0)
-	for key in ["invert_look_y", "vsync_enabled", "show_fps", "show_control_hints", "show_hud_inventory", "title_motion"]:
+	for key in ["invert_look_y", "vsync_enabled", "show_fps", "show_control_hints", "show_hud_inventory", "title_motion", "bar_blur"]:
 		settings[key] = bool(settings.get(key, DEFAULT_SETTINGS[key]))
 	RenderQuality.normalize(settings, legacy_graphics)
 
@@ -793,6 +793,7 @@ func _render() -> void:
 			_check(col, "SHOW GENERAL CONTROL REMINDERS", "show_control_hints")
 			_check(col, "SHOW INVENTORY COUNTS IN HUD", "show_hud_inventory")
 			_check(col, "ANIMATED TITLE BACKGROUND", "title_motion")
+			_check(col, "DRINK EFFECTS / CAMERA BLUR", "bar_blur")
 			_label(col, "Nearby actions, navigation and health remain visible. Review controls and status from the pause menu.", 14, Ui.MUTED)
 			_divider(col)
 			_label(col, "DISPLAY & PERFORMANCE", 16, Ui.AMBER)
@@ -911,6 +912,10 @@ func _render() -> void:
 		"map":
 			_title(col, "MORROW BAY / CITY ATLAS", 22, Color("f0dfcd"))
 			_label(col, "Player • shops • gold buses • cyan M-Line • blue police shields • lightning for EV charging", 15, Color("adc8d2"))
+			var row := BoxContainer.new()
+			row.vertical = get_viewport().get_visible_rect().size.x < 1100
+			row.add_theme_constant_override("separation",20)
+			col.add_child(row)
 			var atlas := Control.new()
 			atlas.name = "WorldMapView"
 			atlas.custom_minimum_size = Vector2(500.0, 500.0)
@@ -918,7 +923,11 @@ func _render() -> void:
 			atlas.set_script(MinimapScript)
 			atlas.set("world_node", _world)
 			atlas.set("interactive", true)
-			col.add_child(atlas)
+			row.add_child(atlas)
+			if is_instance_valid(_world) and _world.has_method("get_map_state"):
+				var map_data: Dictionary = _world.call("get_map_state")
+				if map_data.has("turf"):
+					_crew_key(row,map_data.turf)
 			_focus_order.append(atlas)
 			_first_focus = atlas
 			var destination := Label.new()
@@ -972,6 +981,8 @@ func _fit_menu() -> void:
 	if is_instance_valid(_menu_panel):
 		var staged := screen in ["breakroom","restroom","parking_guard","street_contact"] or (screen == "opening" and _physical_opening and _opening_stage in [2,3,4])
 		var target_width := 500.0 if staged else (840.0 if screen in ["inventory","journal"] else (490.0 if screen == "title" else 760.0))
+		if screen == "map":
+			target_width = 1050.0
 		if screen == "title":
 			var center: Control = _root.get_node("Center")
 			center.anchor_right = 0.52 if viewport_size.x >= 1100.0 else 1.0
@@ -1116,6 +1127,32 @@ func _inventory_meter(parent: VBoxContainer, caption: String, value: float, tint
 	meter.add_theme_stylebox_override("fill", Ui.meter(tint))
 	parent.add_child(meter)
 
+func _crew_key(row: BoxContainer, turf) -> void:
+	var key := VBoxContainer.new()
+	key.name = "CrewDirectory"
+	key.custom_minimum_size.x = 400
+	key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	key.add_theme_constant_override("separation",5)
+	row.add_child(key)
+	var pledge: String = "Unaligned" if turf.alliance.is_empty() else turf.CREWS[turf.alliance].name
+	_label(key,"STREET CREWS    /    "+pledge,19,Ui.AMBER,true)
+	for id in turf.CREWS:
+		var crew: Dictionary = turf.CREWS[id]
+		_label(key,"%s  %s   /   %s   ·   %+d" % [crew.mark,crew.name,turf.relation(id),turf.standing[id]],17,crew.color,true)
+		for district in turf.SITES:
+			if turf.owner(district) == id:
+				_label(key,"%s   ·   %s   /   %s" % [turf.SITES[district].name,district.capitalize(),turf.state(district)],15,Ui.TEXT)
+	_label(key,"Unshaded districts are neutral. Pin a crew mark and talk to the trader with weapons holstered.",15,Ui.MUTED)
+	_label(key,"CASCADIA    /    INFLUENCE",17,Ui.AMBER,true)
+	for region_id in turf.REGIONS:
+		var region: Dictionary = turf.region(region_id)
+		var names: Array[String] = []
+		for claim in region.claims:
+			names.append(turf.CREWS[claim].name.get_slice(" ",1))
+		var status: String = "active streets" if region.staged else "mapped only"
+		_label(key,"%s   /   %s  %s   ·   %s" % [region.name,region.state," + ".join(names),status],14,Ui.TEXT)
+	_label(key,"Only Morrow Bay has crew encounters. All other regional claims are background influence.",14,Ui.MUTED)
+
 func _render_inventory(col: VBoxContainer) -> void:
 	_section_heading(col, "VITALS & WALLET")
 	_inventory_meter(col, "Health", float(_journal_data.get("health", 100)), Ui.ACCENT)
@@ -1134,11 +1171,14 @@ func _render_inventory(col: VBoxContainer) -> void:
 	var carried: Dictionary = _journal_data.get("consumables", {})
 	_value_row(col, "Pack capacity", "%d / %d" % [Consumables.count(carried), Consumables.MAX_ITEMS])
 	_value_row(col, "Ration packs", str(_journal_data.get("supplies", 0)))
+	for id in Consumables.FREIGHT:
+		if carried.has(id):
+			_value_row(col,Consumables.FREIGHT[id],"Sealed ×1",Ui.AMBER)
 	for id in Consumables.ITEMS:
 		var quantity := int(carried.get(id, 0))
 		if quantity > 0:
 			var item: Dictionary = Consumables.ITEMS[id]
-			_value_row(col, str(item["name"]), "×%d" % quantity, Ui.TEXT, Consumables.PRODUCT_ICONS[id])
+			_value_row(col, str(item["name"]), "×%d" % quantity, Ui.TEXT, Consumables.product_icon(id))
 	if Consumables.count(carried) == 0:
 		_label(col, "No portable food or drinks.", 15, Ui.MUTED)
 	_label(col, "Use R / D-pad Down while on foot to consume a useful supply.", 14, Ui.MUTED)

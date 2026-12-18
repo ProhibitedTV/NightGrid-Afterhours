@@ -153,6 +153,29 @@ func set_resident_finish(identity: int) -> void:
 	if _resident_jacket and not _variants.is_empty():
 		_clothing.set_surface_override_material(clothing_surface,_variants[posmod(identity,_variants.size())])
 
+func set_crew_finish(dye: Color, trim: Color) -> void:
+	# Per-instance overrides retain UV maps, normals and roughness. Never dye
+	# the shared civilian materials, skin, hair or eyes.
+	if not _resident_jacket:
+		return
+	for model: MeshInstance3D in find_children("*","MeshInstance3D",true,false):
+		for surface in model.mesh.get_surface_count():
+			var source := model.get_active_material(surface) as BaseMaterial3D
+			if source == null:
+				continue
+			var jacket := model == _clothing and surface == clothing_surface
+			if not jacket and not source.resource_name.to_lower().contains("trousers"):
+				continue
+			var fabric := ShaderMaterial.new()
+			fabric.shader = preload("res://shaders/crew_fabric.gdshader")
+			fabric.set_shader_parameter("dye",dye if jacket else trim)
+			fabric.set_shader_parameter("weave",source.albedo_texture)
+			fabric.set_shader_parameter("normals",source.normal_texture)
+			fabric.set_shader_parameter("surface",source.roughness_texture)
+			fabric.set_shader_parameter("roughness",source.roughness)
+			fabric.set_shader_parameter("strength",source.normal_scale if source.normal_enabled else 0.0)
+			model.set_surface_override_material(surface,fabric)
+
 func _build_variants() -> void:
 	if not is_instance_valid(_clothing) or _clothing.mesh==null or clothing_surface<0 or clothing_surface>=_clothing.mesh.get_surface_count():
 		return
