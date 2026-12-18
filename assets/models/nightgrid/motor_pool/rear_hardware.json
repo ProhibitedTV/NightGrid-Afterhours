@@ -1,0 +1,15 @@
+{
+  "source": "tools/art/author_rear_hardware.py",
+  "author": "NightGrid Afterhours",
+  "units": "metres",
+  "counts": {
+    "kite_rs": 2052,
+    "regent_lx": 2020,
+    "tor_t4": 1982,
+    "relay_c8": 2022,
+    "kestrel_s6": 1756,
+    "vesper_v2": 592,
+    "cinder_r9": 882
+  },
+  "sha256": "099475cc46a1e52b563c6a49760aaeae571d80c69d5060c0f3af5cfae7abb21f"
+}

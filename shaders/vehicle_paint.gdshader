@@ -7,10 +7,16 @@ uniform float flake_content : hint_range(0.0, 1.0) = 0.28;
 uniform sampler2D rain_beads : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 instance uniform float impact = 0.0;
 instance uniform float panel_origin_y = 0.0;
+uniform bool coach_finish = false;
+uniform bool contrast_roof = false;
+uniform bool has_signwriting = false;
+uniform sampler2D signwriting : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+varying vec3 panel_normal;
 varying vec3 panel_position;
 
 void vertex() {
 	panel_position = VERTEX;
+	panel_normal = NORMAL;
 }
 
 float patch_noise(vec2 p) {
@@ -42,9 +48,34 @@ void fragment() {
 	float rocker_film = 1.0 - smoothstep(.15, .43, panel_position.y + panel_origin_y);
 	vec3 base = enamel.rgb * mix(1.0, .91, film) * mix(.93, 1.07, flake);
 	base = mix(base, base * .79 + vec3(.012, .010, .008), rocker_film * .43);
+	// Metallic face/flop and the micro-rough lower edge of a clearcoated
+	// panel. The tinted colour coat and the clear dielectric stay separate.
+	float print_mask = 0.0;
+	if (coach_finish) {
+		float facing = clamp(dot(NORMAL,VIEW),0.0,1.0);
+		float edge = pow(1.0-facing,2.0);
+		float height = panel_position.y + panel_origin_y;
+		base *= .53 + .37*facing;
+		base += enamel.rgb * edge * .47;
+		if (contrast_roof && height>1.225) {
+			base = mix(base, vec3(.008,.013,.022),smoothstep(1.225,1.246,height));
+		}
+		if (has_signwriting) {
+			// The sign painter's coordinate system is local to each closed
+			// body. Restrict ink to the exterior quarters and door sheet.
+			vec2 uv = vec2(.5-panel_position.z*sign(panel_position.x)/6.,
+				1.-height*(2048./(6.*832.)));
+			vec4 ink = texture(signwriting,uv);
+			print_mask = ink.a*smoothstep(.42,.74,abs(panel_normal.x))*smoothstep(.52,.70,abs(panel_position.x));
+			base = mix(base,ink.rgb,print_mask);
+		}
+		float dust = patch_noise(panel_position.xz*23.+vec2(height*34.,height*4.));
+		rocker_film = 1.-smoothstep(.19,.56,height+.057*dust);
+		base = mix(base,vec3(.048,.039,.033),rocker_film*(.07+.26*dust)*(1.-film*.52));
+	}
 	ALBEDO = mix(base, vec3(.058, .059, .064), chips);
-	METALLIC = mix(flake_content + (flake - .5) * .22, .66, chips);
-	ROUGHNESS = mix(mix(.184, .085, film) + (flake - .5) * .055 + rocker_film * .07, .63, chips);
+	METALLIC = mix(flake_content * (1.0-.7*print_mask) + (flake - .5) * .22, .66, chips);
+	ROUGHNESS = mix(mix(.184, .085, film) + (flake - .5) * .055 + rocker_film * .07 + print_mask*.103, .63, chips);
 	SPECULAR = .65;
 	CLEARCOAT = mix(.86, 1.0, film) * (1.0 - chips * .87 - rocker_film * .12);
 	CLEARCOAT_ROUGHNESS = mix(.104, .05, film) + chips * .28 + rocker_film * .05;

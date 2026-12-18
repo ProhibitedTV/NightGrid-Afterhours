@@ -1,4 +1,8 @@
 extends Node3D
+const Street = preload("res://scripts/high_street.gd")
+const Rig = preload("res://scripts/pedestrian_rig_visual.gd")
+const Clerk = preload("res://assets/models/nightgrid/pedestrians/casual-walker.glb")
+const Worker = preload("res://assets/models/nightgrid/pedestrians/road-worker.glb")
 const AudioMix = preload("res://scripts/audio_mix.gd")
 ## One active, enterable room at a time. Exterior address/quest identity is
 ## authored; transient geometry is allocated on entry and freed on exit.
@@ -233,6 +237,11 @@ func _build_room(site: Dictionary) -> void:
 	add_child(room)
 	_room = room
 	_created += 1
+	if active_id!="lantern_cup" and kind!="ARCADE":
+		Street.put(room,"Coffer",Vector3.ZERO)
+		for side: float in [-1,1]:
+			for j in 4:
+				Street.put(room,"Transom",Vector3(side*7.701,0,(j-1.5)*4.18),-side*PI*.5,posmod(j+active_id.hash(),3))
 	# Architectural shell: load-bearing floor, solid back/side walls,
 	# segmented front wall with an explicit three-meter passage.
 	_box(room, Vector3(0.0, -0.17, 0.0), Vector3(16.0, 0.34, 18.0), Color("4c535b"), true, "PAVERS")
@@ -245,37 +254,41 @@ func _build_room(site: Dictionary) -> void:
 	_box(room, Vector3(0.0, 4.38, 8.9), Vector3(3.0, 1.25, 0.30), Color("344858"), true)
 	for side in [-1.55, 1.55]:
 		_box(room, Vector3(side, 2.0, 8.9), Vector3(0.18, 3.2, 0.25), accent)
-	_box(room, Vector3(0.0, 0.22, 7.15), Vector3(3.4, 0.08, 1.35), accent)
-	# A narrow protected walking axis leads from door to staffed counter.
-	_box(room, Vector3(0.0, 0.08, 0.20), Vector3(2.75, 0.08, 14.5), Color("6a6870"))
-	_box(room, Vector3(0.0, 1.02, -5.65), Vector3(4.1, 1.35, 1.15), Color("66747a"), true)
-	_box(room, Vector3(0.0, 1.79, -5.65), Vector3(4.45, 0.19, 1.40), Color("a49c8e"), true)
-	_box(room, Vector3(0.0, 2.83, -8.35), Vector3(3.2, 2.50, 0.30), accent)
-	_label(room, str(site["name"]), Vector3(0.0, 4.22, -8.58), accent, 40, true)
-	_label(room, str(site.get("host", "NIGHT SHIFT")), Vector3(0.0, 2.7, -8.58), Color("f0dfcb"), 32, true)
-	_label(room, "H / EXIT TO STREET", Vector3(0.0, 3.93, 8.60), Color("f0bd78"), 29, false)
-	# Other enterable shops/clubs use a human-scale stylized contact rather
-	# than the previous stack of rectangular mannequin cubes. Mara keeps her
-	# authored one-off look and dialogue scene.
-	if not (active_id == "lantern_cup" and active_group == "VENUE"):
-		var host := HumanoidVisual.new()
-		host.name = "ContactHumanoid"
-		host.configure(posmod(active_id.hash(), 6), kind)
-		host.position = Vector3(0.0, 1.02, -7.12)
+	# Ground the threshold mat. The original hero cafe has a fitted bar
+	# and a raised host platform. Other rooms use a 1.05 m service desk.
+	_box(room, Vector3(0.0,.009,7.15),Vector3(2.65,.018,1.35),Color("413f39"),false,"PAVERS")
+	if active_id=="lantern_cup":
+		_box(room,Vector3(0,.8625,-5.65),Vector3(4.1,1.725,1.15),Color("66747a"),true,"METAL")
+		_box(room,Vector3(0,1.79,-5.65),Vector3(4.45,.19,1.40),Color("a49c8e"),true,"PAVERS")
+	else:
+		Street.put(room,"Till",Vector3(0,0,-5.65))
+		for x: float in [-1.32,1.32]:
+			Street.put(room,"Pendant",Vector3(x,0,-5.34))
+		Street.spot(room,Vector3(0,2.97,-5.26),Color("ffe5ba"),1.72)
+	_box(room, Vector3(0.0, 3.38, -8.72), Vector3(5.7, 2.28, .12),accent.darkened(.64),false,"METAL")
+	_label(room, str(site["name"]), Vector3(0.0, 3.89, -8.61), accent, 40, true)
+	_label(room, str(site.get("host", "NIGHT SHIFT")), Vector3(0.0, 2.79, -8.61), Color("f0dfcb"), 32, true)
+	_label(room, "EXIT   /   STREET", Vector3(0.0, 3.93, 8.60), Color("f0bd78"), 29, false)
+	# The public rig has feet at model origin. Retain optional creator
+	# casting and the fitted hero cafe's independent host.
+	if not (active_id=="lantern_cup" and active_group=="VENUE"):
+		var host: Node3D
+		if "--creator-character-bank" in OS.get_cmdline_user_args():
+			host=HumanoidVisual.new()
+			host.call("configure",posmod(active_id.hash(),6),kind)
+		else:
+			host=Rig.new()
+			host.call("set_pedestrian_model",Worker if kind in ["WAREHOUSE","UTILITY","GARAGE","FIRE"] else Clerk)
+		host.name="ContactHumanoid"
+		host.position=Vector3(0,.58 if kind=="CLUB" else .0,-7.0)
 		room.add_child(host)
-		if host.has_node("CharacterBankVisual"):
-			# The old placeholder floated at y=1.02 behind a tall counter.
-			# Use a supported staff riser instead; the nightclub already has
-			# a stage whose top is .58. Keep all counter/appliance coordinates.
-			host.position.y = .58
-			if kind == "CLUB":
-				host.position.z = -7.0
-			else:
-				var riser := Node3D.new()
-				riser.name = "CreatorHostRiser"
-				room.add_child(riser)
-				_box(riser, Vector3(0,.29,-7.28), Vector3(2.0,.58,1.65), Color("50565b"), true, "METAL")
-				_box(riser, Vector3(1.27,.145,-7.28), Vector3(.54,.29,1.20), Color("50565b"), true, "METAL")
+		if host.has_node("CharacterBankVisual") and kind!="CLUB":
+			host.position.y=.58
+			var riser:=Node3D.new()
+			riser.name="CreatorHostRiser"
+			room.add_child(riser)
+			_box(riser,Vector3(0,.29,-7.28),Vector3(2,.58,1.65),Color("50565b"),true,"METAL")
+			_box(riser,Vector3(1.27,.145,-7.28),Vector3(.54,.29,1.2),Color("50565b"),true,"METAL")
 	match kind:
 		"ARCADE":
 			var kit := ArcadeRoom.new()
@@ -310,13 +323,14 @@ func _build_room(site: Dictionary) -> void:
 		_build_music_backline(room, accent)
 	# Set dressing and light fixtures remain bounded to the active room.
 	for x in [-4.55, 4.55]:
-		_box(room, Vector3(x, 4.97, -1.0), Vector3(3.1, 0.16, 1.0), Color("8c9299"))
+		if active_id=="lantern_cup" or kind=="ARCADE":
+			_box(room, Vector3(x, 4.97, -1.0), Vector3(3.1, 0.16, 1.0), Color("8c9299"))
 		var lamp := OmniLight3D.new()
 		lamp.position = Vector3(x, 4.5, -1.0)
 		lamp.omni_range = 11.0
 		lamp.light_energy = 0.58
 		lamp.shadow_enabled = false
-		lamp.light_color = accent
+		lamp.light_color = Color("fff1d7").lerp(accent,.57 if kind=="CLUB" else .24)
 		room.add_child(lamp)
 	if kind == "BAR" or kind == "CAFE" or kind == "CLUB" or kind == "STALL":
 		var sound := AudioStreamPlayer3D.new()
@@ -353,26 +367,20 @@ func _build_music_backline(room: Node3D, accent: Color) -> void:
 	# Use the existing floor/counter shell and atmosphere. These props are
 	# static dressing; the existing rhythm interface owns performances.
 
-func _stocked_market(room: Node3D, accent: Color) -> void:
-	for x in [-5.3, 5.3]:
-		for z in [-5.8, -1.0, 3.5]:
-			_box(room, Vector3(x, 1.5, z), Vector3(2.6, 2.8, 1.45), Color("626d70"), true)
-			for level in [0.8, 1.6, 2.4]:
-				_box(room, Vector3(x, level, z - 0.8), Vector3(2.5, 0.13, 0.20), accent)
-				for item in [-0.75, 0.0, 0.75]:
-					_box(room, Vector3(x + item, level + 0.32, z - 0.65), Vector3(0.50, 0.50, 0.45),
-						Color("83b77f") if level < 1.0 else Color("dfaa78"))
-	for x in [-5.4, 5.4]:
-		_box(room, Vector3(x, 0.65, 6.0), Vector3(1.3, 1.1, 0.95), Color("866a5b"))
-		_box(room, Vector3(x, 1.30, 6.0), Vector3(1.4, 0.15, 1.12), accent)
+func _stocked_market(room: Node3D, _accent: Color) -> void:
+	for side: float in [-1,1]:
+		for z: float in [-5.2,-1.18,3.35]:
+			Street.put(room,"Market",Vector3(side*5.18,0,z),PI*.5)
+		Street.put(room,"BenchSeat",Vector3(side*5.08,0,6.82),PI)
+		Street.put(room,"Pendant",Vector3(side*4.15,0,-1.18))
+		Street.spot(room,Vector3(side*4.15,2.97,-1.18),Color("fff1c6"),1.62)
 
-func _treatment_room(room: Node3D, accent: Color, rescue: bool) -> void:
-	for x in [-5.15, 5.15]:
-		for z in [-3.0, 2.75]:
-			_box(room, Vector3(x, 0.98, z), Vector3(2.6, 0.44, 1.25), Color("c2d0cb"), true)
-			_box(room, Vector3(x, 1.22, z + 0.48), Vector3(2.35, 0.20, 0.38), Color("f0e9df"))
-			_box(room, Vector3(x + 1.22, 2.5, z), Vector3(0.24, 2.3, 0.22), accent)
-			_box(room, Vector3(x + 0.90, 3.37, z), Vector3(0.95, 0.18, 0.56), Color("c3e8e3"))
+func _treatment_room(room: Node3D, _accent: Color, rescue: bool) -> void:
+	for side: float in [-1,1]:
+		for z: float in [-3.25,1.44]:
+			Street.put(room,"Cot",Vector3(side*5.12,0,z),PI if side>0 else 0.)
+			Street.spot(room,Vector3(side*4.2,2.06,z),Color("cde8ff"),1.02)
+		Street.put(room,"BenchSeat",Vector3(side*5.1,0,6.31),PI,1)
 	if rescue:
 		for x in [-5.0, 5.0]:
 			_box(room, Vector3(x, 3.8, -7.6), Vector3(1.4, 1.55, 0.45), Color("ce5d65"))
@@ -418,58 +426,40 @@ func _dispatch_room(room: Node3D, accent: Color, hq: bool) -> void:
 		_box(room, Vector3(x, 1.0, 5.55), Vector3(2.5, 0.8, 0.18), Color("788c97"), true)
 		_label(room, "DISPATCH / RECORDS" if hq else "PRECINCT SERVICES", Vector3(x, 3.9, -7.8), accent, 24, true)
 
-func _public_records(room: Node3D, accent: Color) -> void:
-	for x in [-5.5, 5.5]:
-		for z in [-4.9, 0.0, 4.6]:
-			_box(room, Vector3(x, 1.8, z), Vector3(2.1, 3.3, 1.1), Color("6c616b"), true)
-			for row in range(4):
-				for book in range(4):
-					_box(room, Vector3(x - 0.64 + float(book) * 0.41, 0.66 + float(row) * 0.72, z - 0.6),
-						Vector3(0.30, 0.49, 0.20), Color("cab28c") if book % 2 == 0 else accent)
-	for x in [-5.4, 5.4]:
-		_box(room, Vector3(x, 0.78, 6.40), Vector3(2.1, 0.21, 1.05), Color("a5a49e"))
+func _public_records(room: Node3D, _accent: Color) -> void:
+	for side: float in [-1,1]:
+		for z: float in [-5.35,-3.3,-1.25]:
+			Street.put(room,"Files",Vector3(side*5.49,0,z),-side*PI*.5)
+		Street.put(room,"Workdesk",Vector3(side*5.3,0,2.05))
+		Street.put(room,"Seat",Vector3(side*5.3,0,3.28),PI)
+		Street.put(room,"BenchSeat",Vector3(side*5.22,0,6.47),PI)
 
-func _service_bay(room: Node3D, accent: Color, kind: String) -> void:
-	for x in [-5.3, 5.3]:
-		for z in [-4.6, 0.0, 4.7]:
-			_box(room, Vector3(x, 0.86, z), Vector3(2.4, 1.42, 1.8),
-				Color("79665a") if kind == "WAREHOUSE" else Color("657782"), true)
-			_box(room, Vector3(x, 1.72, z), Vector3(2.5, 0.17, 1.95), accent)
-			if kind == "UTILITY":
-				for light in range(3):
-					_box(room, Vector3(x - 0.66 + float(light) * 0.66, 1.10, z - 0.94),
-						Vector3(0.35, 0.28, 0.12), Color("94e8b2"))
-	if kind == "GARAGE":
-		for side in [-4.5, 4.5]:
-			_box(room, Vector3(side, 0.12, 1.3), Vector3(1.2, 0.22, 5.3), Color("a6adad"))
-			_box(room, Vector3(side, 1.5, 1.3), Vector3(0.24, 2.8, 0.21), accent)
+func _service_bay(room: Node3D, _accent: Color, kind: String) -> void:
+	for side: float in [-1,1]:
+		Street.put(room,"Bench",Vector3(side*5.3,0,-4.6))
+		Street.spot(room,Vector3(side*5.3,1.91,-4.48),Color("cde5ff"),1.04)
+		if kind=="WAREHOUSE":
+			Street.put(room,"Market",Vector3(side*5.3,0,.15),PI*.5)
+		else:
+			Street.put(room,"Bench",Vector3(side*6.75,0,1.46),-side*PI*.5)
+		Street.put(room,"BenchSeat",Vector3(side*5.41,0,5.73),PI)
 
-func _lounge(room: Node3D, accent: Color, kind: String) -> void:
-	for x in [-5.1, 5.1]:
-		for z in [-4.1, 0.5, 4.5]:
-			_box(room, Vector3(x, 0.83, z), Vector3(1.60, 0.17, 1.5), Color("877e80"), true)
-			_box(room, Vector3(x, 0.41, z), Vector3(0.25, 0.82, 0.25), Color("6a727a"))
-			for dx in [-0.90, 0.90]:
-				_box(room, Vector3(x + dx, 0.59, z), Vector3(0.53, 0.19, 0.62), accent)
-	# A low stage along one wall for clubs, backlit shelves for bars,
-	# and an espresso cabinet at the cafe.
-	if kind == "CLUB":
-		_box(room, Vector3(0.0, 0.37, -6.45), Vector3(6.1, 0.42, 1.7), Color("3c3b55"))
-		for x in [-6.25, 6.25]:
-			_box(room, Vector3(x, 2.16, -6.3), Vector3(0.85, 2.8, 0.85), Color("323346"))
-			_box(room, Vector3(x, 3.65, -6.3), Vector3(0.95, 0.19, 0.95), accent)
-	elif kind == "BAR":
-		for x in [-5.2, 5.2]:
-			for level in [1.6, 2.6, 3.6]:
-				_box(room, Vector3(x, level, -7.8), Vector3(2.8, 0.12, 0.70), Color("947970"))
-				for glass in [-0.85, 0.0, 0.85]:
-					_box(room, Vector3(x + glass, level + 0.36, -7.62),
-						Vector3(0.40, 0.55, 0.36), accent)
-	else:
-		for x in [-5.5, 5.5]:
-			_box(room, Vector3(x, 1.10, -7.2), Vector3(1.6, 2.10, 1.1), Color("a9b5b2"))
-			for row in [1.9, 2.6]:
-				_box(room, Vector3(x, row, -7.87), Vector3(1.15, 0.10, 0.18), accent)
+func _lounge(room: Node3D, _accent: Color, kind: String) -> void:
+	var style:=posmod(active_id.hash(),3)
+	for side: float in [-1,1]:
+		Street.put(room,"Backbar",Vector3(side*5.71,0,-8.31),.0,style)
+		var count := 2 if kind=="CLUB" else 3
+		for j in count:
+			var z: float=[-4.1,.5,4.5][j] if kind!="CLUB" else [-2.55,3.94][j]
+			var x:=side*(5.1 if kind!="CLUB" else 5.66)
+			Street.put(room,"Table",Vector3(x,0,z))
+			Street.put(room,"Pendant",Vector3(x,0,z),0.,style)
+			for hand: float in [-1,1]:
+				Street.put(room,"Seat",Vector3(x+hand*1.187,0,z),-hand*PI*.5,style)
+			if j==1 or kind=="CLUB":
+				Street.spot(room,Vector3(x,2.96,z),Color("ffd9a0"),1.29)
+	if kind=="CLUB":
+		_box(room,Vector3(0,.29,-7.33),Vector3(4.91,.58,2.23),Color("3c3b55"),true,"METAL")
 
 func _kind_color(kind: String) -> Color:
 	match kind:

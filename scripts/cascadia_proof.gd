@@ -38,7 +38,7 @@ func run(controller: Control,restored: bool) -> void:
 		if habitat.stats.is_empty() or habitat.stats.counts.size()!=12 or 0 in habitat.stats.counts:
 			_fail("Missing survey data or habitat meshes")
 			return
-		_audit()
+		await _audit()
 		return
 	if mode == "restore":
 		if not restored or car.global_position.distance_to(graph.sites[Graph.PORT]) > 15:
@@ -65,7 +65,7 @@ func run(controller: Control,restored: bool) -> void:
 	if restored or car.global_position.x > 235:
 		_fail("Expected fresh run")
 		return
-	if mode == "road":
+	if mode in ["road","cockpit"]:
 		await _press(KEY_F1)
 		await _press(KEY_ENTER)
 		for tick in 14:
@@ -74,10 +74,94 @@ func run(controller: Control,restored: bool) -> void:
 		if car.get("model_id") != "kite_rs":
 			_fail("Expected the hatchback")
 			return
+	if mode == "cockpit":
+		await _press(KEY_V)
+		for frame in 12:
+			await get_tree().physics_frame
+		if not tour.world._cockpit_camera_active:
+			_fail("Expected the driver view")
+			return
 	if mode == "capture":
 		await _still("departure")
 		await _map("atlas-start")
 	await _drive(mode)
+
+func _street_audit(space: PhysicsDirectSpaceState3D) -> int:
+	var network = tour.world.get_node("MorrowBayPerimeter/Cascadia")
+	var habitat = network.habitat
+	var bad := 0
+	var tower_count := 0
+	var segments := 0
+	var strips := 0
+	var samples := 0
+	var water := 0
+	# Independent coverage checks against the actual terrain triangles.
+	for index in graph.roads.size():
+		var line: PackedVector3Array = graph.roads[index].line
+		var spans: Array = network.crossings[index]
+		segments += spans.size()
+		for i in line.size():
+			if habitat.surface_y(line[i]) >= habitat.SEA:
+				continue
+			water += 1
+			var bridged: bool = i==0 and index in network.bank_returns
+			for span: Vector2i in spans:
+				bridged = bridged or (i >= span.x and i <= span.y)
+			if not bridged:
+				bad += 1
+		for station: int in network.tower_stations[index]:
+			tower_count += 1
+			for i in range(station-16,station+17):
+				for lateral: float in [-6.7,0.,6.7]:
+					if habitat.surface_y(line[i]+graph.right(line,i)*lateral) >= habitat.SEA:
+						bad += 1
+	var body := PhysicsShapeQueryParameters3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = .32
+	capsule.height = 1.8
+	body.shape = capsule
+	body.collision_mask = 1
+	var walkers = network.promenades
+	for key: String in walkers.routes:
+		for strip: Array in walkers.routes[key]:
+			strips += 1
+			for i in 33:
+				var pos: Vector3 = strip[0].lerp(strip[1],float(i)/32)
+				var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(pos+Vector3.UP*.3,pos-Vector3.UP*.3,1))
+				body.transform = Transform3D(Basis.IDENTITY,pos+Vector3.UP*.95)
+				if ground.is_empty() or absf(ground.position.y-pos.y)>.024 or ground.normal.y<.98 or not space.intersect_shape(body,1).is_empty():
+					if bad < 6:
+						print("BLOCKED WALK ",key," ",pos)
+					bad += 1
+				samples += 1
+	# Exercise normal activation, both physical actors and release on departure.
+	var camera := tour.world.camera as Camera3D
+	var original := camera.global_transform
+	camera.set_process(false)
+	var origin: Vector3 = walkers.routes["redwood-heights"][0][0]
+	var starts: Array[Vector3] = []
+	for tick in 95:
+		camera.global_position = origin+Vector3.UP*2
+		await get_tree().physics_frame
+		if tick == 34:
+			for person: CharacterBody3D in walkers.people:
+				starts.append(person.global_position)
+	for i in walkers.people.size():
+		var person: CharacterBody3D = walkers.people[i]
+		if not person.is_on_floor() or not person.visible or starts[i].distance_to(person.global_position)<.82:
+			print("INACTIVE WALKER ",i," ",walkers.active," ",person.global_position)
+			bad += 1
+	camera.global_transform = original
+	camera.set_process(true)
+	for tick in 29:
+		await get_tree().physics_frame
+	for person: CharacterBody3D in walkers.people:
+		if person.visible or person.collision_layer!=0:
+			bad += 1
+	print("STREET spans=",segments," bank_returns=",network.bank_returns," wet_samples=",water," towers=",tower_count," paths=",strips," clearances=",samples," walkers=",walkers.people.size()," failures=",bad)
+	if segments!=3 or network.bank_returns!=PackedInt32Array([2]) or tower_count!=4 or strips!=12 or walkers.people.size()!=2:
+		bad += 1
+	return bad
 
 func _audit() -> void:
 	var routes := 0
@@ -157,6 +241,7 @@ func _audit() -> void:
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(hill+Vector3.UP*3,hill-Vector3.UP*5,1))
 		if not hit.is_empty() and hit.collider.get_parent().name=="Habitat" and absf(hit.position.y-hill.y)<3.0:
 			terrain += 1
+	bad += await _street_audit(space)
 	print("AUDIT pairs=",routes," directed=",directed," grade=",grade," max_vertical_error=",max_seam," rays=",rays," envelopes=",clearance," failures=",bad," turn_samples=",turns," terrain=",terrain)
 	get_tree().quit(0 if routes==42 and directed==16 and bad==0 and grade<.065 and max_seam<.03 and terrain==graph.hills.size() else 1)
 
@@ -178,9 +263,9 @@ func _drive(mode: String) -> void:
 	var max_offset := 0.0
 	var start := Time.get_ticks_msec()
 	var finish: Vector3 = graph.sites[Graph.PORT]
-	var road_test := mode=="road"
+	var road_test := mode in ["road","cockpit"]
 	var stopping := false
-	driving = mode in ["time","road"]
+	driving = mode in ["time","road","cockpit"]
 	for tick in 11000:
 		await get_tree().physics_frame
 		var p := car.global_position
@@ -230,7 +315,9 @@ func _drive(mode: String) -> void:
 			for action in ["move_left","move_right","drive_accelerate","drive_brake"]:
 				Input.action_release(action)
 			print("ARRIVAL ",p," ticks=",tick+1," grounded=",grounded," wall_ms=",Time.get_ticks_msec()-start," lateral_m=",max_offset," marker_m=",error," condition=",car.condition)
-			if mode in ["time","road"]:
+			if mode == "cockpit":
+				print("DRIVER MIRROR frames=",car.driver_station.mirror_frames)
+			if mode in ["time","road","cockpit"]:
 				var trace := FileAccess.open(output+"frames.csv",FileAccess.WRITE)
 				trace.store_line("frame,x,wall_ms,engine_ms")
 				for j in wall.size():
@@ -307,6 +394,7 @@ func _habitat_views() -> void:
 		["redwood",1,.989,17.55,.0,.21],
 		["saltmere",2,.946,17.8,.45,.24],
 		["pass",6,.36,16.4,.08,.195],
+		["viaduct",5,.58,17.4,.14,.2],
 		["orchard",5,.925,17.65,-.13,.21],
 		["bank",0,.023,17.6,-1.29,.24]]:
 		var line: PackedVector3Array = graph.roads[spec[1]].line
@@ -362,7 +450,7 @@ func _fleet(mode: String, restored: bool) -> void:
 		await _press(KEY_E)
 		for i in 14:
 			await get_tree().physics_frame
-		if world.current_car != null or not world.player.is_on_floor():
+		if world.current_car != null or not world.player.is_on_floor() or car.driver_station.first_person or not world.player.visual.visible:
 			_fail("Exit after restore")
 			return
 		await _press(KEY_E)
@@ -446,6 +534,13 @@ func _fleet(mode: String, restored: bool) -> void:
 			print("POOL ",pool.index," ",pool.visible," here=",car.global_position," model=",car.get("model_id")," msg=",world.get("message"))
 			_fail("Exchange failed "+id)
 			return
+		var finish := car.get_node_or_null("RoadCarVisual/Coachwork/FinishPack") as MeshInstance3D
+		if not finish or not finish.mesh or not finish.mesh.get_surface_count():
+			_fail("Missing fitted hardware "+id)
+			return
+		if id!="cinder_r9" and not car.has_node("RoadCarVisual/RoadContactOcclusion"):
+			_fail("No supported contact patch "+id)
+			return
 		var rig: Skeleton3D = world.player.visual.skeleton
 		for bone in rig.get_bone_count():
 			if "head" in rig.get_bone_name(bone).to_lower():
@@ -465,32 +560,64 @@ func _fleet(mode: String, restored: bool) -> void:
 			_fail("Snapshot "+id)
 			return
 		if mode=="fleet":
-			for front in [true,false]:
-				world.day_night.set_hour(15.3 if front else 19.52)
+			world.day_night.set_hour(15.3)
+			world.camera.make_current()
+			await _press(KEY_V,JOY_BUTTON_DPAD_LEFT if pad else -1)
+			for tick in 8:
+				await get_tree().physics_frame
+			if not world._cockpit_camera_active or not car.driver_station.first_person:
+				_fail("Driver camera "+id)
+				return
+			await _still(id+"-cabin")
+			world.day_night.set_hour(22.25)
+			for tick in 16:
+				await get_tree().physics_frame
+			await _still(id+"-dash")
+			if car.driver_station.mirror_frames<1:
+				_fail("No mirror update for "+id)
+				return
+			await _press(KEY_V)
+			if car.driver_station.first_person or not world.player.visual.visible:
+				_fail("Chase restore "+id)
+				return
+			camera.make_current()
+			for view in ["front","rear","night"]:
+				var front: bool = view!="rear"
+				world.day_night.set_hour(22.25 if view=="night" else (15.3 if front else 19.52))
 				var dimensions: Vector3 = car.get("specification").body
 				var offset := Vector3(-.765,.235,-.92) if front else Vector3(.68,.25,.97)
 				camera.global_position = car.to_global(offset*(dimensions.z*1.06))
 				camera.look_at(car.to_global(Vector3.UP*(dimensions.y*.48-.825)))
 				for tick in 12:
 					await get_tree().physics_frame
-				await _still(id+("-front" if front else "-rear"))
+				await _still(id+"-"+view)
 				print("REVIEW ",id," ",world.day_night.hour," VRAM=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
 		else:
+			await _press(KEY_V,JOY_BUTTON_DPAD_LEFT if pad else -1)
+			if not car.driver_station.first_person or world.player.visual.visible:
+				_fail("Cabin toggle "+id)
+				return
 			await _press(KEY_E)
 			for i in 14:
 				await get_tree().physics_frame
-			if world.current_car != null or not world.player.is_on_floor():
+			if world.current_car != null or not world.player.is_on_floor() or car.driver_station.first_person or not world.player.visual.visible:
 				_fail("Grounded exit "+id)
 				return
 			await _press(KEY_E)
 			if world.current_car!=car:
 				_fail("Reenter "+id)
 				return
+			await _press(KEY_V)
 			Input.action_press("drive_accelerate")
 			for tick in 120:
 				await get_tree().physics_frame
 			Input.action_release("drive_accelerate")
 			var top: float = car.speed
+			var display: Vector4 = car.driver_station.readout
+			print("DISPLAY ",id," km/h RPM gear minute=",display)
+			if absf(top*3.6-display.x)>2.0 or display.y<=850 or display.z<1 or display.z>9:
+				_fail("Instruments under load "+id)
+				return
 			var brake_point := car.global_position
 			Input.action_press("drive_brake")
 			for tick in 180:
@@ -501,6 +628,23 @@ func _fleet(mode: String, restored: bool) -> void:
 			print("TEST ",id," 120_ticks_mps=",top," brake_m=",car.global_position.distance_to(brake_point)," condition=",car.condition)
 			if top<5 or absf(car.speed)>.1 or car.condition<99:
 				_fail("Acceleration/braking "+id)
+				return
+			Input.action_press("drive_reverse")
+			for tick in 28:
+				await get_tree().physics_frame
+			Input.action_release("drive_reverse")
+			if car.speed>=-.18 or car.driver_station.readout.z!=10:
+				_fail("Reverse indicator "+id)
+				return
+			Input.action_press("drive_brake")
+			for tick in 90:
+				await get_tree().physics_frame
+				if absf(car.speed)<.01:
+					break
+			Input.action_release("drive_brake")
+			await _press(KEY_V)
+			if car.driver_station.first_person or car.driver_station._feed!=null:
+				_fail("Driver mirror still active "+id)
 				return
 			car.global_transform = here
 			car.velocity = Vector3.ZERO
@@ -515,6 +659,47 @@ func _fleet(mode: String, restored: bool) -> void:
 			return
 		print("PROVING PASS")
 	else:
+		# Test the game weather transition, including the normal film ramp.
+		world.day_night.set_hour(22.25)
+		if not world.day_night.set_weather("rain"):
+			_fail("Rain preset unavailable")
+			return
+		for tick in 135:
+			await get_tree().physics_frame
+		for id in cars:
+			await _press(KEY_F1)
+			await _press(KEY_DOWN)
+			await _press(KEY_ENTER)
+			for tick in 10:
+				await get_tree().physics_frame
+			car = world.current_car
+			if car.model_id!=id or car.road_wetness<.70 or car.hero_visual.get_motion_state().live_beams!=2:
+				_fail("Wet headlight check "+str(id))
+				return
+			var bounds: Vector3 = car.specification.body
+			camera.global_position = car.to_global(Vector3(.93,.136,-.85)*bounds.z*1.08)
+			camera.look_at(car.to_global(Vector3(0,bounds.y*.44-.825,-.24)))
+			await _still(id+"-rain")
+			world.camera.make_current()
+			await _press(KEY_V)
+			for step in 75:
+				await get_tree().physics_frame
+				if car.driver_station.sweep>.48:
+					break
+			if car.driver_station.sweep<=.48:
+				_fail("Wiper parked in rain "+str(id))
+				return
+			await _still(id+"-sweep")
+			await _press(KEY_V)
+			camera.make_current()
+			print("WET ",id," film=",car.road_wetness)
+		world.camera.make_current()
+		await _press(KEY_V)
+		Input.action_press("drive_accelerate")
+		for tick in 128:
+			await get_tree().physics_frame
+		Input.action_release("drive_accelerate")
+		await _still(str(car.model_id)+"-drive")
 		print("FLEET PASS")
 	get_tree().quit()
 

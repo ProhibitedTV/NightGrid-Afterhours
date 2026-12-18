@@ -45,7 +45,7 @@ func _verify() -> void:
 				var asset := str(view.get_meta("anubis_authored_fallback"))
 				var bounds: AABB = view.transform * view.mesh.get_aabb()
 				var on_bench := asset in ["welder","junction"]
-				var bottom := 1.805 if on_bench else 0.0
+				var bottom := 1.0 if on_bench else 0.0
 				if absf(bounds.position.y-bottom)>.002 or not bounds.position.is_finite() or not bounds.size.is_finite() or bounds.size.length()<=.001 or absf(bounds.get_center().x)<4.0:
 					_fail("Invalid fit or aisle obstruction "+asset)
 					return

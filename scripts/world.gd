@@ -132,6 +132,9 @@ var rng := RandomNumberGenerator.new()
 var player: CharacterBody3D
 var current_car: CharacterBody3D
 var cars: Array[CharacterBody3D] = []
+var city_fleet := {}
+var fleet_directory: Control
+var _drivable: Array[CharacterBody3D] = []
 var officers: Array[CharacterBody3D] = []
 var routine_patrols: Array[CharacterBody3D] = []
 var wanted = Wanted.new()
@@ -158,6 +161,8 @@ var camera: Camera3D
 var _cinder_cockpit := false
 var _cockpit_look := Vector2.ZERO
 var _cockpit_camera_active := false
+var _driver_view_station: Node3D
+var _rider_was_visible := true
 var marker: Node3D
 var marker_light: OmniLight3D
 var hud_label: Label
@@ -404,6 +409,12 @@ func _ready() -> void:
 					_resume_restored_actor_after_collision_sync(parked)
 		if current_transit == null:
 			_resume_restored_actor_after_collision_sync(current_car if current_car != null else player)
+	if not assembly:
+		_place_city_fleet(restore)
+		for parked: CharacterBody3D in city_fleet.values():
+			parked.force_update_transform()
+			if not restore.is_empty() and parked!=current_car:
+				_resume_restored_actor_after_collision_sync(parked)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if bool(session.get("opening_pending")) and restore.is_empty():
 		session.set("opening_pending",false)
@@ -753,6 +764,10 @@ func _on_menu_action(action: String) -> void:
 				if target.is_finite():
 					set_navigation_waypoint(Vector2(target.x,target.z))
 			game_menu.call("open_journal", _journal_context())
+		"street_fleet":
+			if is_instance_valid(fleet_directory):
+				game_menu.hide_for_game()
+				fleet_directory.open_directory()
 		"garage_waypoint":
 			if progression.owns_home():
 				var entry := StarterGarage.entry()
@@ -1622,7 +1637,7 @@ func _physics_process(delta: float) -> void:
 		var storefront_inside := repair != null and repair.contains(actor.global_position)
 		traffic.call("tick_pooled", delta, actor.global_position, vehicle_speed, camera,
 			city_details, indoors or storefront_inside or current_transit != null,
-			cars + officers + routine_patrols, road_restrictions)
+			_drivable + officers + routine_patrols, road_restrictions)
 	var started := StreamProfile.begin()
 	if is_instance_valid(pedestrians):
 		_update_pedestrians(delta, actor, indoors)
@@ -1961,7 +1976,7 @@ func _update_pedestrians(delta: float, actor: Node3D, indoors: bool) -> void:
 	_pedestrian_scan = 0.0
 	var nearby: Array[CharacterBody3D] = []
 	var fleet: Array = traffic.get("fleet")
-	for vehicle in cars + officers + routine_patrols + fleet:
+	for vehicle in _drivable + officers + routine_patrols + fleet:
 		if is_instance_valid(vehicle) and actor.global_position.distance_squared_to(vehicle.global_position) < 105.0 * 105.0:
 			nearby.append(vehicle)
 	pedestrians.call("react_to_traffic", nearby)
@@ -2017,7 +2032,7 @@ func _camera_clearance(focus: Vector3, target: Vector3) -> Vector3:
 	return focus + motion.normalized() * maxf(0.0, focus.distance_to(hit) - 0.30)
 
 func _can_use_cinder_view() -> bool:
-	return is_instance_valid(current_car) and current_car.get("model_id") == RoadCars.R9
+	return is_instance_valid(current_car) and (current_car.get("model_id") == RoadCars.R9 or current_car.get("driver_station") != null)
 
 func _adjust_cockpit_look(amount: Vector2) -> void:
 	_cockpit_look.x = clampf(_cockpit_look.x + amount.x, -.60, .60)
@@ -2030,7 +2045,7 @@ func _toggle_cinder_view() -> void:
 	_cockpit_look = Vector2.ZERO
 	# Switch modes without sweeping the chase camera through the car.
 	_snap_camera()
-	_notify("Cinder cockpit view." if _cinder_cockpit else "Chase camera.")
+	_notify(str(current_car.call("display_name"))+" driver view." if _cinder_cockpit else "Chase camera.")
 
 func _update_camera(delta: float, teleport: bool = false) -> void:
 	if camera == null or not is_instance_valid(player):
@@ -2050,6 +2065,31 @@ func _update_camera(delta: float, teleport: bool = false) -> void:
 		camera.global_position=_camera_clearance(focus,focus+offset)
 		if camera.global_position.distance_squared_to(focus)>.001:
 			camera.look_at(focus,Vector3.UP)
+		return
+	# Only the test fleet carries eye and panel hardpoints. Keep the stock
+	# Cinder's central camera intact. Restore the rider on every mode switch.
+	var station: Node3D
+	if _cinder_cockpit and _can_use_cinder_view():
+		station = current_car.get("driver_station")
+	if station != _driver_view_station:
+		var rider := player.get("visual") as Node3D
+		if is_instance_valid(_driver_view_station):
+			_driver_view_station.call("camera_mode",false)
+			if rider:
+				rider.visible = _rider_was_visible
+		_driver_view_station = station
+		if station:
+			station.call("camera_mode",true)
+			if rider:
+				_rider_was_visible = rider.visible
+				rider.hide()
+	if station:
+		var anchor := station.get("eye") as Node3D
+		camera.global_position = anchor.global_position
+		camera.global_basis = anchor.global_basis.orthonormalized()*Basis.from_euler(Vector3(-.25-_cockpit_look.y,_cockpit_look.x,0))
+		camera.fov = 67.0
+		camera.near = .032
+		_cockpit_camera_active = true
 		return
 	if _cinder_cockpit and _can_use_cinder_view():
 		var coach := current_car.get_node("RoadCarVisual/Coachwork") as Node3D
@@ -2099,7 +2139,7 @@ func _snap_camera() -> void:
 func _nearby_drivable_car() -> CharacterBody3D:
 	var nearest: CharacterBody3D
 	var nearest_distance := 5.0
-	for car in cars:
+	for car in _drivable:
 		if not is_instance_valid(car):
 			continue
 		var dist := player.global_position.distance_to(car.global_position)
@@ -2160,6 +2200,18 @@ func _toggle_car() -> void:
 	if nearest == null:
 		_notify("No vehicle nearby. Stand beside a parked car and press E.")
 		return
+	if nearest.has_meta("city_model"):
+		var local := nearest.to_local(player.global_position)
+		var side := signf(local.x)
+		var sill := nearest.to_global(Vector3(side*.95,0,-.18))
+		var reach := PhysicsRayQueryParameters3D.create(player.global_position,sill,1,[player.get_rid(),nearest.get_rid()])
+		if absf(local.x)<.78 or absf(local.z+.18)>1.58 or absf(local.x)>3.0 or absf(local.y)>1.1:
+			_notify("Stand beside a front door to get in.")
+			return
+		if not get_world_3d().direct_space_state.intersect_ray(reach).is_empty() or not nearest.get("hero_visual").call("access_clear",player.global_position,player.get_rid()):
+			_notify("Door obstructed. Try the other side.")
+			return
+		fleet_directory.arrived(nearest)
 	var entry_trace: int = frame_time_recorder.begin_vehicle_transition("enter",str(nearest.get("model_id")))
 	current_car = nearest
 	if nearest.get("model_id") != "":
@@ -2203,6 +2255,8 @@ func _clear_car_exit(car: CharacterBody3D) -> Vector3:
 	clearance.exclude = excluded
 	for side in [1.0, -1.0]:
 		var point := car.to_global(Vector3(side * (body.size.x * .5 + capsule.radius + .125), 0, -.22))
+		if car.has_meta("city_model") and not car.get("hero_visual").call("access_clear",point,player.get_rid()):
+			continue
 		var floor := PhysicsRayQueryParameters3D.create(point + Vector3.UP * .80,
 			point - Vector3.UP * 1.42, 1, excluded)
 		var support := space.intersect_ray(floor)
@@ -2506,7 +2560,7 @@ func _spawn_police() -> void:
 	for station in dispatch.ranked(wanted.last_known, deployed):
 		var launch: Vector3 = station["launch"]
 		var clear := true
-		for vehicle in officers + returning_units + routine_patrols + cars + traffic.get("fleet"):
+		for vehicle in officers + returning_units + routine_patrols + _drivable + traffic.get("fleet"):
 			if is_instance_valid(vehicle) and launch.distance_to(vehicle.global_position) < 6.0:
 				clear = false
 				break
@@ -2820,8 +2874,56 @@ func _spawn_traffic() -> void:
 			car.rotation.y = PI
 			car.set_meta("vehicle_id","loan:"+key)
 			car.set_meta("loan",key)
+			load("res://scripts/fleet_finishes.gd").mount(car.get("hero_visual"),key)
 			car.set_meta("claimed",true)
 			cars.append(car)
+	else:
+		for key: String in RoadCars.CITY_BAYS:
+			var bay: Vector3 = RoadCars.CITY_BAYS[key]
+			var vehicle := _create_car(Vector3(bay.x,1.0,bay.y),Color(RoadCars.POOL[key][1]),false,key)
+			vehicle.rotation.y = bay.z
+			vehicle.set_meta("vehicle_id","city:"+key)
+			vehicle.set_meta("city_model",key)
+			preload("res://scripts/fleet_finishes.gd").mount(vehicle.get("hero_visual"),key)
+			city_fleet[key] = vehicle
+	_drivable.assign(cars)
+	_drivable.append_array(city_fleet.values())
+
+func _place_city_fleet(restore: Dictionary) -> void:
+	# Allocate once, after restoring legacy cars. Never respawn on streaming
+	# boundaries or move the player's parked vehicles to populate a new bay.
+	var recorded: Dictionary = restore.get("city_fleet",{})
+	var taken: Array[Vector3] = [player.global_position]
+	for c in cars:
+		taken.append(c.global_position)
+	for data: Dictionary in recorded.values():
+		var p: Array = data.position
+		taken.append(Vector3(p[0],p[1],p[2]))
+	for key: String in RoadCars.CITY_BAYS:
+		if recorded.has(key):
+			continue
+		var bays := [RoadCars.CITY_BAYS[key]]
+		bays.append_array(RoadCars.SPARES)
+		for bay: Vector3 in bays:
+			var where := Vector3(bay.x,1.0,bay.y)
+			var clear := true
+			for point in taken:
+				if absf(point.x-where.x)<3.9 and absf(point.z-where.z)<6.1:
+					clear = false
+					break
+			if clear:
+				var vehicle: CharacterBody3D = city_fleet[key]
+				vehicle.global_position = where
+				vehicle.rotation.y = bay.z
+				taken.append(where)
+				break
+	var layer := CanvasLayer.new()
+	layer.name = "StreetFleet"
+	layer.layer = 25
+	add_child(layer)
+	fleet_directory = preload("res://scripts/cascadia_motor_pool.gd").new()
+	layer.add_child(fleet_directory)
+	fleet_directory.setup(self)
 
 func _build_transport() -> void:
 	signal_controller = TrafficSignalsScript.new()
@@ -2978,7 +3080,8 @@ func _new_game() -> void:
 func _capture_snapshot() -> Dictionary:
 	var stored_cars := []
 	var loans := {}
-	for car in cars:
+	var street := {}
+	for car in _drivable:
 		var saved := {
 			"position": [car.global_position.x, car.global_position.y, car.global_position.z],
 			"yaw": car.rotation.y, "claimed": car.has_meta("claimed"),
@@ -2989,7 +3092,9 @@ func _capture_snapshot() -> Dictionary:
 		if car.get("model_id") == RoadCars.R9 or car.get("damage_zones") != Vector4.ZERO:
 			var zones: Vector4 = car.get("damage_zones")
 			saved["damage"] = [zones.x, zones.y, zones.z, zones.w]
-		if car.has_meta("loan"):
+		if car.has_meta("city_model"):
+			street[car.get_meta("city_model")] = saved
+		elif car.has_meta("loan"):
 			loans[car.get_meta("loan")] = saved
 		else:
 			stored_cars.append(saved)
@@ -3023,6 +3128,10 @@ func _capture_snapshot() -> Dictionary:
 		"civic_patrol_service": civic_patrol_service.snapshot(),
 		"wanted_last_known": [wanted.last_known.x, wanted.last_known.y, wanted.last_known.z] if Wanted.stars(heat) > 0 and wanted.last_known.is_finite() else []
 	}
+	if not street.is_empty():
+		state["city_fleet"] = street
+		if current_car != null and current_car.has_meta("city_model"):
+			state["city_driver"] = current_car.get_meta("city_model")
 	if assembly:
 		state["motor_pool"] = loans
 		if current_car != null and current_car.has_meta("loan"):
@@ -3108,10 +3217,17 @@ func _apply_snapshot(data: Dictionary) -> void:
 	player.global_position = Vector3(float(position_data[0]), float(position_data[1]), float(position_data[2]))
 	var saved_cars: Array = data.get("cars", [])
 	var selected := int(data.get("occupied_car", -1))
-	for i in cars.size():
-		var c: CharacterBody3D = cars[i]
+	for i in _drivable.size():
+		var c: CharacterBody3D = _drivable[i]
 		var info: Dictionary
-		if c.has_meta("loan"):
+		if c.has_meta("city_model"):
+			var model: String = c.get_meta("city_model")
+			if not data.get("city_fleet",{}).has(model):
+				continue
+			info = data.city_fleet[model]
+			if data.get("city_driver","")==model:
+				selected = i
+		elif c.has_meta("loan"):
 			var key: String = c.get_meta("loan")
 			if not data.get("motor_pool",{}).has(key):
 				continue
@@ -3132,8 +3248,8 @@ func _apply_snapshot(data: Dictionary) -> void:
 			c.set_meta("claimed", true)
 		elif c.has_meta("claimed"):
 			c.remove_meta("claimed")
-	if selected >= 0 and selected < cars.size():
-		current_car = cars[selected]
+	if selected >= 0 and selected < _drivable.size():
+		current_car = _drivable[selected]
 		current_car.set("occupied", true)
 		player.set("driving", true)
 		player.visible = false
@@ -3592,7 +3708,7 @@ func _toggle_interaction() -> void:
 		_notify("HELIX ESPRESSO: enter the actual building to order.")
 		return
 	if shop.is_empty() and service.is_empty():
-		for car in cars:
+		for car in _drivable:
 			if car.global_position.distance_squared_to(player.global_position) < 12.0 \
 					and car.call("toggle_near_door", player.global_position, player.get_rid()):
 				return
@@ -3860,7 +3976,7 @@ func _confirm_sale_quote() -> void:
 func _repair_nearby_vehicle(price: int) -> void:
 	var selected_car: CharacterBody3D
 	var nearest := 18.0
-	for car in cars:
+	for car in _drivable:
 		var distance := car.global_position.distance_to(player.global_position)
 		if distance < nearest and float(car.get("condition")) < 99.9:
 			selected_car = car
@@ -5455,7 +5571,10 @@ func _update_hud() -> void:
 	var utility := "Start Pause  •  View Map" if gamepad_active else "Esc Pause  •  M Map  •  Tab Journal"
 	var repair := _repair_storefront()
 	if current_car != null:
-		prompts.append(("RT/LT Drive  •  B Brake  •  Y Exit" if gamepad_active else "W/S Drive  •  Space Brake  •  E Exit") if show_control_hints else ("Y Exit vehicle" if gamepad_active else "E Exit vehicle"))
+		if _driver_view_station==null:
+			prompts.append(("RT/LT Drive  •  B Brake  •  Y Exit" if gamepad_active else "W/S Drive  •  Space Brake  •  E Exit") if show_control_hints else ("Y Exit vehicle" if gamepad_active else "E Exit vehicle"))
+		if show_control_hints and _driver_view_station==null and current_car.has_meta("city_model"):
+			prompts.append("D-pad left  Driver view" if gamepad_active else "V  Driver view")
 		if _taxi_interaction_available() and not _driving_trial.active and not _freight.active:
 			var taxi_at:=Vector2(current_car.global_position.x,current_car.global_position.z)
 			prompts.append("%s %s"%[interact_key,("Complete fare" if TaxiJob.near(taxi_at,_taxi.route["drop"]) else "Cancel fare") if _taxi.active else "Pick up passenger / stop"])
@@ -5466,7 +5585,7 @@ func _update_hud() -> void:
 			prompts.append("%s Abandon circuit"%interact_key)
 		elif not _taxi.active and not _freight.active and DrivingTrial.near_start(Vector2(current_car.global_position.x,current_car.global_position.z)):
 			prompts.append("%s %s / stop to start"%[interact_key,DrivingTrial.name_for(DrivingTrial.course_at(Vector2(current_car.global_position.x,current_car.global_position.z)))])
-		if is_instance_valid(nightgrid_fm) and show_control_hints:
+		if _driver_view_station==null and is_instance_valid(nightgrid_fm) and show_control_hints:
 			prompts.append("D-pad → Radio  •  ↑ Next" if gamepad_active else "B Radio  •  N Next")
 	elif current_transit != null:
 		prompts.append("RB Leave at next stop" if gamepad_active else "F Leave at next stop")
@@ -5542,8 +5661,11 @@ func _update_hud() -> void:
 			var contact:Dictionary=pedestrians.call("nearby_contact")
 			if not contact.is_empty():
 				prompts.append("%s  Talk to %s" % [interact_key,str(contact["name"])])
+		var nearby := _nearby_drivable_car()
+		if nearby != null and nearby.has_meta("city_model"):
+			prompts.append(("Y  Enter %s   •   X  Door" if gamepad_active else "E  Enter %s   •   G  Door") % nearby.call("display_name"))
 		if not show_control_hints:
-			if _nearby_drivable_car() != null:
+			if nearby!=null and not nearby.has_meta("city_model"):
 				prompts.append("Y Enter vehicle" if gamepad_active else "E Enter vehicle")
 			if rail.call("lift_at", player.global_position) != null or bool(rail.call("boardable_from", player.global_position)) or traffic.call("get_boardable_bus", player.global_position) != null:
 				prompts.append("RB Board transit" if gamepad_active else "F Board transit")
@@ -5551,7 +5673,7 @@ func _update_hud() -> void:
 			prompts.append("Y Vehicle  •  RB Transit  •  X Interact" if gamepad_active else "E Vehicle  •  F Transit  •  G Interact")
 	if _can_use_weapon() and (show_control_hints or weapons.equipped != "holstered"):
 		prompts.append("D-pad ← Cycle • R3 Equipment" if gamepad_active else "Q Cycle • C Equipment")
-	if show_control_hints:
+	if show_control_hints and _driver_view_station==null:
 		prompts.append(utility)
 	hud_prompt.text = "\n".join(prompts)
 	hud_prompt_card.visible = not venue_panel.visible and not prompts.is_empty()

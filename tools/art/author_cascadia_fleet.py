@@ -6,7 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 from math import sin, cos, pi, sqrt
 import json
-from author_cinder_r9 import (Mesh, PAINT, DARK, GLASS, SEAT, ALLOY, HEAD, TAIL, REVERSE,
+from author_cinder_r9 import (Mesh, PAINT, FORGED, HEAD_SEAL, DARK, GLASS, SEAT, ALLOY, HEAD, TAIL, REVERSE,
                              TITANIUM, SEAM, GRILLE, REFLECTOR, MATERIALS,
                              ease, interpolate, quad, skin, surfaces_from, tube, write_model)
 
@@ -32,12 +32,12 @@ class Profile:
 
 
 PROFILES = [
-    Profile("kite_rs", 1.93, .894, .308, (-1.24, 1.235), (-1.11,-.40,1.38,1.81),
-            .925,1.445,(-.795,.648),.155,.728,.976,.163),
-    Profile("regent_lx", 2.54, .977, .354, (-1.55,1.46), (-1.36,-.431,1.023,1.946),
-            .968,1.477,(-1.035,.218),.154,.837,1.037,.199),
+    Profile("kite_rs", 1.93, .894, .308, (-1.24, 1.235), (-1.11,-.32,1.287,1.795),
+            .888,1.445,(-.795,.648),.155,.672,.981,.18),
+    Profile("regent_lx", 2.54, .977, .354, (-1.55,1.46), (-1.36,-.315,.91,2.012),
+            .939,1.477,(-1.035,.218),.154,.743,1.034,.208),
     Profile("tor_t4", 2.691,1.059,.408,(-1.682,1.568),(-1.41,-.746,.559,.70),
-            1.202,1.873,(-1.09,.38),.287,1.093,1.23,.134),
+            1.202,1.873,(-1.09,.38),.287,1.021,1.23,.155),
     Profile("relay_c8", 2.756,1.027,.361,(-1.756,1.661),(-2.28,-1.61,2.58,2.707),
             1.148,2.358,(-1.28,-.042),.238,.916,1.15,.092)
 ]
@@ -61,14 +61,145 @@ def trim(m, pts, r):
 
 
 def contour(m, cx, cy, z, w, h, r, facing, lift=0):
-    # Radiused stamped outline, height follows the rising outboard edge.
-    loop = []
-    for sx, sy, start in ((1,1,0),(-1,1,1),(-1,-1,2),(1,-1,3)):
-        for t in span(start,start+1,4):
-            x = (w*.5-r)*sx + r*cos(t*pi/2)
-            y = (h*.5-r)*sy + r*sin(t*pi/2)
-            loop.append((x+cx,cy+y+lift*x,z))
-    m.face(loop,(0,0,facing))
+    """Tessellate the stamped perimeter across the car so it bends with the nose."""
+    r = min(w*.49, h*.49, r)
+    half = w*.5
+    cuts = [half - r + r*sin(a) for a in span(0,pi/2,4)]
+    middle = span(-half+r,half-r,max(1,round(w/.046)))
+    def edge(x):
+        y = h*.5 - r + sqrt(max(0,r*r-max(0,abs(x)-half+r)**2))
+        return [(cx+x,cy+lift*x+dy,z) for dy in (-y,y)]
+    samples = [-q for q in reversed(cuts[1:])] + middle + cuts[1:]
+    for l,k in pairs(samples):
+        skin(m,edge(l),edge(k),(0,0,facing))
+
+
+def wrap_end(x,y,z,p):
+    """Share a compound sweep between lamp, aperture, skin and hood edges.
+
+    Return displacement and its gradient so the same inverse-transpose also
+    bends the polished normals. Hold the wheel cut and all hinge stations.
+    """
+    sign = -1 if z<0 else 1
+    edge = p.half
+    radius = edge - abs(p.axles[0 if z<0 else 1]) - p.radius - .064
+    t = min(1.,max(0.,(abs(z)-edge)/radius+1.))
+    a = t*t*(3-2*t)
+    sweep = {"kite_rs":.135,"regent_lx":.237,"relay_c8":.101,"tor_t4":.128}[p.key]
+    if z>0:
+        sweep *= .62
+    u=x/p.width
+    k=(y-(p.nose if z<0 else p.hip)+.19)
+    # Round the leading edge back above and below the impact beam.
+    dz = sweep*(.47*u*u+.53*u**4) + .137*k*k
+    return (-sign*dz*a,-sign*a*sweep*(.94*u+2.12*u**3)/p.width,
+            -sign*a*.274*k,-6*t*(1-t)*dz/radius)
+
+
+def sheet(batch,p):
+    from author_cinder_r9 import normalize
+    for mesh in batch:
+        for i,(x,y,z) in enumerate(mesh.positions):
+            if abs(z) < p.half-.72:
+                continue
+            dz,dx,dy,ds=wrap_end(x,y,z,p)
+            nx,ny,nz=mesh.normals[i]
+            # z' = z + dz(x,y,z). Preserve edge breaks in imported normals.
+            d=1.+ds
+            if d <= .01:
+                raise ValueError((p.key,"folded panel",x,y,z))
+            mesh.normals[i]=normalize((nx*d-dx*nz,ny*d-dy*nz,nz))
+            mesh.positions[i]=(x,y,z+dz)
+    return surfaces_from(batch)
+
+
+def folded_arch(batch,profile,axle,s,flank,tall):
+    # Return the outer lip into the dark liner. The outer edge follows the
+    # wheel radius rather than the shoulder height (most obvious over the tire).
+    reach=profile.radius+.065
+    def rib(angle):
+        z=axle+reach*cos(angle)
+        x,y,_=flank(z,s)[1]
+        h=sin(angle)**.82
+        return [(x+s*dx,y+dy*h,z+dy*cos(angle)) for dx,dy in
+                ((-.028,-.009),(.016,.0),(.033,.014),(.037,.043),(.021,.068),(-.01,.077))]
+    for a,b in pairs(span(0,pi,40)):
+        l,r=rib(a),rib(b)
+        skin(batch[DARK],l[:3],r[:3],(s,-.36,0))
+        skin(batch[GRILLE if tall else PAINT],l[2:],r[2:],(s,.2,0))
+
+
+def radiator(batch,p,y,h):
+    """Cast intake border, recessed grille and louvres share the nose sweep."""
+    w=p.width
+    saloon=p.key=="regent_lx"
+    hatch=p.key=="kite_rs"
+    van=p.key=="relay_c8"
+    truck=p.key=="tor_t4"
+    width=w*(.685 if saloon else (.572 if hatch else .675))
+    # Matched sections eliminate seams between the trim and sloping throat.
+    def ring(layer):
+        extra,depth=layer
+        ex=width+extra
+        ey=h*.5+extra
+        nodes=[]
+        for i,(sx,sy) in enumerate(((1,1),(-1,1),(-1,-1),(1,-1))):
+            r=min(.046,ey*.48)
+            for a in span(i*pi*.5,(i+1)*pi*.5,6):
+                x=(ex-r)*sx+cos(a)*r
+                v=(ey-r)*sy+sin(a)*r
+                nodes.append((x,v))
+        result=[]
+        for a,b in pairs(nodes+[nodes[0]]):
+            n=28 if abs(b[0]-a[0])>.4 else 1
+            for k in range(n):
+                x=a[0]+(b[0]-a[0])*k/n
+                v=a[1]+(b[1]-a[1])*k/n
+                tilt=(.45 if hatch else (-.39 if saloon else 0.))*(v/width)
+                result.append((x*(1+tilt),v+y,-p.half-depth))
+        return result
+    # Keep the segmentation identical through each return.
+    layers=[(.036,-.002),(.022,.054),(.012,.063),(.004,.060),(-.014,.011)]
+    for j,(a,b) in enumerate(pairs(layers)):
+        l,r=ring(a),ring(b)
+        assert len(l)==len(r)
+        mat=(PAINT if not truck else FORGED,ALLOY if saloon else FORGED,
+             TITANIUM if not hatch else GRILLE,DARK)[j]
+        for i in range(len(l)):
+            quad(batch[mat],l[i-1],l[i],r[i],r[i-1],(0,0,-1))
+    contour(batch[HEAD_SEAL],0,y,-p.half-.009,width*2+.017,h+.012,.038,-1)
+    if hatch:
+        pitch=.037
+        for j in range(-1,2):
+            for i in range(-12,13):
+                x=(i+.5*(j%2))*pitch
+                cy=y+j*.032
+                for a,b in pairs(span(pi/6,pi/6+2*pi,6)):
+                    def cell(t):
+                        return [(x+cos(t)*r,cy+sin(t)*r,-p.half-d)
+                                for r,d in ((.021,.029),(.018,.029),(.017,.01))]
+                    skin(batch[FORGED],cell(a),cell(b),(-cos((a+b)/2),-sin((a+b)/2),-.55))
+    elif saloon:
+        for x in span(-width+.076,width-.076,21):
+            def bar(t):
+                u=x*(1-.39*t/width)
+                return [(u+dx,y+t,-p.half-d) for dx,d in
+                        ((-.011,.011),(-.005,.033),(.004,.037),(.011,.012))]
+            lower,upper=bar(-h*.424),bar(h*.424)
+            for j,channel in enumerate((GRILLE,TITANIUM,GRILLE)):
+                skin(batch[channel],lower[j:j+2],upper[j:j+2],(0,0,-1))
+    else:
+        for dy in span(-h*.36,h*.36,4 if van else 7):
+            for a,b in pairs(span(-width+.04,width-.04,28)):
+                def fin(x):
+                    return [(x,y+dy+t,-p.half-d) for t,d in
+                            ((-.014,.011),(.004,.036),(.009,.036),(.015,.011))]
+                skin(batch[FORGED if truck else TITANIUM],fin(a),fin(b),(0,.31,-1))
+        if truck:
+            for x in span(-.54,.54,7):
+                contour(batch[DARK],x,y,-p.half-.039,.035,h*.91,.009,-1)
+
+
 
 
 def author(p):
@@ -88,11 +219,11 @@ def author(p):
     seat_z = end - (.365 if limo else .45)
     sockets.update(SeatDriver=(-w*.476,p.belt-.43,seat_z), SeatPassenger=(w*.476,p.belt-.43,seat_z),
                    CameraDriver=(-w*.476,p.height-.226,seat_z-.055),AudioMotor=(0,.5,f))
-    stations = [(-half,w*(.945 if tall else .835),p.nose),
+    stations = [(-half,w*(.921 if tall else .884),p.nose),
                 (-half+.262,w*.986,p.nose+(.049 if tall else .075)),
-                (f,w,p.belt-.037),(-.38,w*.961,p.belt),
-                (.5,w*.968,p.belt+.013),(r,w,p.hip),
-                (half-.189,w*.985,p.hip-.009),(half,w*(.937 if tall else .875),p.hip-.073)]
+                (f,w,p.belt-.037),(-.38,w*.929,p.belt),
+                (.5,w*.947,p.belt+.036),(r,w,p.hip),
+                (half-.189,w*.985,p.hip-.009),(half,w*(.916 if tall else .859),p.hip-.073)]
 
     def lower(z):
         dx = min(abs(z-f),abs(z-r))
@@ -103,12 +234,15 @@ def author(p):
         low = lower(z)
         flare = (.057 if truck else .024)*ease(.68,reach-.045,min(abs(z-f),abs(z-r)))
         return [(s*(width-offset+flare*(1-t)),low+(y-low)*t,z) for t,offset in
-                ((0,.063),(.058,.027),(.114,.016),(.18,.024),(.45,.036),(.68,.023),
-                 (.754,.008),(.786,.009),(.828,.017),(.924,.022),(.986,.042),(1,.071))]
+                ((0,.063),(.058,.027),(.114,.016),(.21,.026),(.43,.056),(.64,.027),
+                 (.776,.002),(.813,.004),(.845,.013),(.924,.023),(.974,.042),(1,.071))]
 
     def top(z,u):
         width,y = interpolate(stations,z)
-        return ((width-.071)*u,y+.041*(1-u**4)+.014*ease(.53,.8,abs(u))*(1-u*u),z)
+        lobe = ease(-half,a,z)*(1-ease(a-.22,a,z))
+        crown = .057*(1-u**4) + .042*lobe*(1-ease(.31,.45,abs(u)))
+        brow = .036*sin(pi*ease(.56,1,abs(u)))**2 * ease(-half+.025,f,z)
+        return ((width-.071)*u,y+crown+brow,z)
 
     def roof(z,u):
         # Crown and rear taper are shared by the rail and the glass seal.
@@ -131,7 +265,7 @@ def author(p):
     for axle in p.axles:
         cuts.update(axle+reach*cos(i*pi/34) for i in range(35))
     grid=sorted(cuts)
-    us=span(-1,1,20)
+    us=span(-1,1,32)
     for z,t in pairs(grid):
         mid=(z+t)*.5
         for side,door in ((-1,left),(1,right)):
@@ -144,8 +278,7 @@ def author(p):
             quad(m[DARK],*zz,(zz[1][0],p.sill-.013,t),(zz[0][0],p.sill-.013,z),(side,0,0))
             if f+reach<mid<r-reach:
                 tube(m[TITANIUM if limo else DARK],row[2],nxt[2],.012,6)
-            if lower(mid)>p.sill+.001:
-                tube(m[DARK if tall else TITANIUM],row[2],nxt[2],.024 if tall else .009,7)
+
             if a<mid<d:
                 # Clipped upper edge of the side glass follows A/C posts.
                 material=PAINT if (van and mid>end) or mid<a+.073 or mid>d-.14 else GLASS
@@ -155,8 +288,16 @@ def author(p):
                 def row_at(k):
                     return [rail(k,side,ymax(k)*v) for v in (0,.49,1)]
                 skin(band[material],row_at(z),row_at(t),(side,0,0))
-                tube(band[TITANIUM if limo else SEAM],top(z,side),top(t,side),.012,6)
-                tube(band[PAINT],row_at(z)[-1],row_at(t)[-1],.024,8)
+                def surround(k):
+                    bot,_,cap = row_at(k)
+                    def at(pt,dx,dy):
+                        return pt[0]+dx*side,pt[1]+dy,k
+                    return [at(bot,-.012,-.008),at(bot,.023,.001),at(bot,.017,.036),
+                            at(cap,.019,-.036),at(cap,.029,-.019),at(cap,.021,.008),at(cap,-.022,.008)]
+                g,h=surround(z),surround(t)
+                skin(band[TITANIUM if limo else DARK],g[:3],h[:3],(side,0,0))
+                skin(band[DARK],g[3:5],h[3:5],(side,0,0))
+                skin(band[GRILLE if not limo else ALLOY],g[4:],h[4:],(side,1,0))
         if mid<a or mid>d:
             if truck and mid>d and mid<half-.189:
                 for u in (-1,1):
@@ -175,6 +316,11 @@ def author(p):
             quad(m[DARK],(-wall,.70,z),(wall,.70,z),(wall,p.hip+.024,z),(-wall,p.hip+.024,z),(0,0,sign))
         for x in span(-wall+.05,wall-.05,24):
             tube(m[DARK],(x,.703,d),(x,.703,half-.12),.022,8)
+    # Sliding window reveal and lower door panel on the courier van.
+    if van:
+        for side,door in ((-1,left),(1,right)):
+            k=start+.016
+            trim(door[DARK],[rail(k,side,v) for v in span(0,1,6)],.029)
     # Laminated screens with opaque blackout borders and a bowed centre.
     for low,high,face in ((a,b,-1),(d,c,1)):
         def screen(v,u):
@@ -195,8 +341,22 @@ def author(p):
             trim(m[SEAM],pts,.0045)
             trim(door[SEAM],[pts[-1],rail(z,s,1)],.012)
             skin(door[DARK],pts,[(x-.076*s,y,k) for x,y,k in pts],(0,0,1 if z==end else -1))
-        skin(door[SEAT],[(x-s*.076,y,k) for x,y,k in flank(start,s)[2:]],
-             [(x-s*.076,y,k) for x,y,k in flank(end,s)[2:]],(-s,0,0))
+        # Form the belt pad and door lining against the shoulder. Continue
+        # the inner return forward under the fixed quarter glass on the van.
+        for z,t in pairs(span(a,end,24)):
+            for lo,hi in pairs(sorted(set([z,t]+([start] if z<start<t else [])))):
+                inside=door if lo>=start else m
+                def lining(k):
+                    x,y,_=flank(k,s)[-1]
+                    return [(x-s*dx,y+dy,k) for dx,dy in ((0,0),(.013,.008),(.06,.005),(.084,-.013),
+                        (.09,-.043),(.088,-.068),(.083,-.078),(.062,-.086),(.042,-.116),(.019,-.28))]
+                u,v=lining(lo),lining(hi)
+                skin(inside[GRILLE],u[:3],v[:3],(0,1,0))
+                skin(inside[SEAT],u[2:6],v[2:6],(-s,.36,0))
+                skin(inside[TITANIUM if limo else DARK],u[5:8],v[5:8],(-s,0,0))
+                skin(inside[GRILLE],u[7:],v[7:],(-s,0,0))
+        skin(door[SEAT],[(x-s*.076,y,k) for x,y,k in flank(start,s)[2:-3]],
+             [(x-s*.076,y,k) for x,y,k in flank(end,s)[2:-3]],(-s,0,0))
         def handle(group,z):
             x,y,_=flank(z,s)[6]
             trim(group[TITANIUM],[(x,y,z-.13),(x+.029*s,y,z-.107),(x+.03*s,y,z+.048),(x,y,z+.065)],.013)
@@ -208,22 +368,19 @@ def author(p):
             for y in (1.37,2.066):
                 trim(m[TITANIUM],[rail(z,s,(y-p.belt)/(p.height-p.belt)) for z in span(.137,2.41,12)],.016)
             trim(m[SEAM],[rail(1.032,s,v) for v in span(0,1,6)],.009)
-        if not tall:
-            trim(m[SEAM],[top(k,s*.814) for k in span(-half,a,32)],.004)
-        else:
+        if tall:
             trim(m[TITANIUM],[(s*(w-.25),roof(k,.76)[1],k) for k in span(b,c,22)],.024)
-        # Cast mirror support and curved mirror cap.
+        # Support the moving mirror cup on the actual door skin. The tall
+        # van carries a forward arm to clear the standing-height sill.
         loc=top(start+.112,s)
-        x,y,z=s*(w+.083),loc[1]+.105,start+.131
-        tube(door[GRILLE],loc,(x,y,z),.023,10)
-        for j,k in pairs(span(-1,1,12)):
-            def mirror(t):
-                rad=sqrt(max(0,1-t*t))
-                return [(x+t*.126,y+.066*rad*cos(u),z+.075*rad*sin(u)) for u in span(0,2*pi,14)]
-            for one,two,three,four in zip(mirror(j),mirror(j)[1:],mirror(k)[1:],mirror(k)):
-                normal=((j+k)*.5,(one[1]+three[1])*.5-y,(one[2]+three[2])*.5-z)
-                quad(door[ALLOY if normal[2]>.026 else DARK],one,two,three,four,normal)
-        parts["DoorSkin"+side]=surfaces_from(door)
+        y={"kite_rs":1.026,"regent_lx":1.077,"tor_t4":1.343,"relay_c8":1.571}[p.key]
+        target=(s*(w+.083),y,start+.131 if not van else -1.333)
+        joint=(s*(w+.041),loc[1]+.089,loc[2])
+        tube(door[GRILLE],loc,joint,.032,12)
+        tube(door[GRILLE],joint,target,.019,12)
+        if van:
+            tube(door[GRILLE],(s*.973,1.141,-1.246),target,.014,10)
+
     # Undertray, scuttle, trimmed seats, bolsters and head restraints.
     for y,normal,z1,z2 in ((p.sill,-1,-half,half),(p.sill+.105,1,a,d),(p.belt-.047,1,a,start+.23)):
         q=w-.133
@@ -241,26 +398,19 @@ def author(p):
         # Carry every crease around from the wing into the fascias.
         for i,(v,t) in enumerate(pairs(edge)):
             mat=GRILLE if i<2 else PAINT
-            quad(m[mat],(-v[0],v[1],z),v,t,(-t[0],t[1],z),(0,0,sign))
+            for l,h in pairs(us):
+                skin(m[mat],[(pt[0]*l,pt[1],z) for pt in (v,t)],
+                     [(pt[0]*h,pt[1],z) for pt in (v,t)],(0,0,sign))
         for l,h in pairs(us):
             quad(m[PAINT],top(z,l),top(z,h),(top(z,h)[0],edge[-1][1],z),(top(z,l)[0],edge[-1][1],z),(0,0,sign))
         def bezel(mat,x,y,depth,width,height,rad=.015,tilt=0):
             contour(m[mat],x,y,z+depth*sign,width,height,rad,sign,tilt)
-        light_y=edge[-1][1]-.121
+        light_y=edge[-1][1]-.107
         if front:
-            bezel(SEAM,0,light_y,.003,1.35*w,.113,.051)
+            bezel(HEAD_SEAL,0,light_y,.003,1.35*w,.113,.051)
             gh=light_y-p.sill-.263
             gy=p.sill+.151+gh*.5
-            bezel(GRILLE,0,gy,.006,1.43*w,gh,.069)
-            if limo:
-                for x in span(-.612,.612,31):
-                    bezel(TITANIUM,x,gy,.012,.012,gh*.89,.005)
-            else:
-                for y0 in span(gy-gh*.38,gy+gh*.38,3 if van else 5):
-                    bezel(TITANIUM,0,y0,.009,1.31*w,.023 if van else .011,.005)
-            if truck:
-                for x in span(-.62,.62,8):
-                    bezel(DARK,x,gy,.012,.048,gh,.018)
+            radiator(m,p,gy,gh)
             bezel(ALLOY,0,light_y,.009,.113,.034,.012)
         else:
             bezel(SEAM,0,light_y,.004,1.43*w,.118,.045)
@@ -270,7 +420,7 @@ def author(p):
                 for x in (-.775,.775):
                     trim(m[SEAM],[(x,p.sill+.178,z+.013),(x,p.hip-.09,z+.014)],.008)
             if van:
-                trim(m[SEAM],[(0,p.sill+.11,z+.015),(0,p.hip,z+.015),roof(c,0)],.009)
+                trim(m[SEAM],[(0,p.sill+.11,z+.015),(0,1.062,z+.015)],.009)
             if truck:
                 bezel(GRILLE,0,light_y,.016,.325,.075)
         bezel(TITANIUM,0,p.sill+.052,.004,w*1.53,.019,.009)
@@ -326,22 +476,13 @@ def author(p):
                     bezel(TAIL,s*.238,y,.009,.427,.018,.008)
                 bezel(REFLECTOR,x+.145*s,y+tilt*.145*s,.023,.026,.076,.012,tilt)
             if not front and not van:
-                bezel(GRILLE,x,p.sill+.21,.009,.21,.101,.047)
-                bezel(TITANIUM,x,p.sill+.21,.012,.157,.063,.031)
-                bezel(SEAM,x,p.sill+.21,.014,.133,.047,.023)
+                bezel(GRILLE,x,p.sill+.246,.009,.21,.086,.042)
+                bezel(TITANIUM,x,p.sill+.246,.012,.169,.058,.027)
+                bezel(SEAM,x,p.sill+.246,.014,.142,.041,.019)
             for tag,ch in (("Guide",HEAD if front else TAIL),("DRL" if front else "Reverse",REVERSE),("Indicator",REFLECTOR)):
                 isolated=channels()
                 isolated[ch],m[ch]=m[ch],isolated[ch]
-                parts[key+"_"+tag]=surfaces_from(isolated)
-    # Visible cabin hard points. The column leans back from the scuttle.
-    hub=(-w*.476,p.belt-.043,seat_z-.358)
-    wheel=[(hub[0]+.16*cos(q),hub[1]+.157*sin(q),hub[2]-.036*sin(q)) for q in span(0,2*pi,26)]
-    trim(m[DARK],wheel,.015)
-    for j in (1,12,19):
-        tube(m[TITANIUM],hub,wheel[j],.017,8)
-    tube(m[GRILLE],hub,(hub[0],hub[1]-.132,hub[2]-.245),.048,12)
-    quad(m[SEAT],(-w+.13,p.belt-.05,start+.23),(w-.13,p.belt-.05,start+.23),
-         (w-.13,p.belt-.25,start+.23),(-w+.13,p.belt-.25,start+.23),(0,0,1))
+                parts[key+"_"+tag]=sheet(isolated,p)
     if limo or p.key=="kite_rs":
         for x in (-.416,.416):
             tube(m[SEAT],(x-.181,p.belt-.018,1.004),(x+.181,p.belt-.018,1.004),.124,12)
@@ -375,8 +516,8 @@ def author(p):
         for u,v in pairs(span(-.952,.952,22)):
             skin(m[DARK],blade(u)[:3],blade(v)[:3],(0,1,0))
             skin(m[GRILLE],blade(u)[2:],blade(v)[2:],(0,-.6,1))
-    # A deep return on each end: segmented bumper surface wraps into the flanks.
-    for sign in (-1,1):
+    # The rear return now lives in the separate fitted bumper assembly.
+    for sign in (-1,):
         z=sign*half
         height=p.sill+.091
         x0=flank(z,1)[2][0]
@@ -393,10 +534,66 @@ def author(p):
             skin(m[DARK],A[3:],B[3:],(0,1,sign))
         for s in (-1,1):
             m[GRILLE].face(valance(s),(s,0,0))
-            for k in (range(3) if front and not van else []):
+            for k in (range(3) if not van else []):
                 q=flank(z-sign*(.163+.051*k),s)
                 trim(m[DARK],[q[4],q[5],q[6]],.012)
-    parts["Coachwork"]=surfaces_from(m)
+    # Louvred charge inlets sit on the actual contoured hood.
+    if not van:
+        for s in (-1,1):
+            z0,z1 = -half+.193, a-.133
+            trim(m[SEAM],[top(z,s*.79) for z in span(-half+.026,a,18)],.005)
+            if not limo:
+                u0,u1=(.47,.717) if truck else (.39,.655)
+                for lo,hi in pairs(span(z0,z1,16)):
+                    def grille(k,dy):
+                        def lip(u):
+                            x,y,z=top(k,u*s)
+                            return (x,y+dy,z)
+                        return [lip(u) for u in span(u0,u1,5)]
+                    skin(m[DARK],grille(lo,.006),grille(hi,.006),(0,1,0))
+                    skin(m[GRILLE],grille(lo,.006),grille(lo+.43*(hi-lo),.016),(0,1,0))
+    # Multi-piece sills and shoulder crease. The door owns the moving part.
+    for s,door in ((-1,left),(1,right)):
+        for axle in p.axles:
+            folded_arch(m,p,axle,s,flank,tall)
+        for lo,hi in pairs(grid):
+            if lo < f+reach or hi > r-reach:
+                continue
+            def shoe(z):
+                x,y,_=flank(z,s)[2]
+                return [(x+dx*s,y+dy,z) for dx,dy in
+                        ((-.036,-.079),(.031,-.058),(.048,-.032),(.045,-.014),(.005,.025))]
+            skin(m[DARK],shoe(lo),shoe(hi),(s,0,0))
+            band=door if start<(lo+hi)*.5<end else m
+            def line(z):
+                x,y,_=flank(z,s)[6]
+                return [(x+dx*s,y+dy,z) for dx,dy in
+                        ((-.006,-.066),(.007,-.054),(.006,-.043),(-.003,-.037))]
+            skin(band[TITANIUM if limo else GRILLE],line(lo),line(hi),(s,0,0))
+    # Distinct lower air paths and a central bridge between them.
+    for s in (-1,1):
+        for j in range(3):
+            x=s*w*(.68+j*.046)
+            y=p.sill+.246
+            contour(m[DARK],x,y,-half-.018,.034,.132,.012,-1,.15*s)
+        if not tall:
+            pts=[(s*w*u,p.sill+dy,-half-depth) for u,dy,depth in
+                 ((.532,.15,.044),(.629,.299,.033),(.762,.317,.024))]
+            trim(m[FORGED],pts,.021)
+    if van:
+        for s in (-1,1):
+            # Exposed rear-door hinge straps, roof seam and latch set.
+            for y in (.58,1.56,2.027):
+                v=max(0,(y-p.hip)/(p.height-.09-p.hip))
+                mount=half if v==0 else d+(c-d)*v+.033
+                x=s*(.819-.053*v)
+                tube(m[TITANIUM],(x,y-.061,mount-.007),(x,y+.061,mount-.007),.027,10)
+                tube(m[GRILLE],(x-s*.145,y,mount-.004),(x,y,mount-.004),.021,8)
+        trim(m[DARK],[(.054,.955,half+.022),(.054,1.164,half-.008)],.024)
+        trim(m[HEAD_SEAL],[(0,1.062,half+.005),(0,1.15,d+.012),(0,2.02,c+.053),(0,2.284,c+.012)],.012)
+    parts["DoorSkinL"]=sheet(left,p)
+    parts["DoorSkinR"]=sheet(right,p)
+    parts["Coachwork"]=sheet(m,p)
     mats=json.loads(json.dumps(MATERIALS))
     for mat in mats:
         mat["pbrMetallicRoughness"].pop("baseColorTexture",None)
@@ -409,7 +606,7 @@ def wheels():
     """Press-formed fleet rims and six-spoke rally wheels, around a common hub.
     Keep the wheel radius datum used by the existing GLTF knuckles.
     """
-    from author_cinder_r9 import TYRE, FORGED
+    from author_cinder_r9 import TYRE
     result={}
     for commercial in (True,False):
         batch=channels()

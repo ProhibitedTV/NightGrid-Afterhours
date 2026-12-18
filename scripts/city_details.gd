@@ -1157,7 +1157,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			elif not ClothingStore.for_lot(Vector2i(ix,iz),which).is_empty():
 				lot.call("dress_clothing_store",ClothingStore.for_lot(Vector2i(ix,iz),which))
 			else:
-				lot.call("dress",district,ACCENT[district],abs(ix * 11 + iz * 17 + which * 3))
+				lot.call("dress",district,ACCENT[district],abs(ix * 11 + iz * 17 + which * 3),ix==0 and iz == -3 and which==1)
 			if ix == 0 and iz == -3 and which == 1:
 				lot.call("bind_physical_venue","helix_espresso")
 			(_active_chunk if _active_chunk != null else self).add_child(lot)

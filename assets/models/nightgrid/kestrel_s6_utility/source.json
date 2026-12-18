@@ -6,24 +6,24 @@
   "up": "+Y",
   "source": "tools/art/author_kestrel_utility.py",
   "triangles": {
-    "UtilityBody": 4456,
-    "ServiceCabin": 660,
-    "DoorSkinL": 728,
-    "HeadLampL_Guide": 6,
+    "UtilityBody": 4648,
+    "ServiceCabin": 72,
+    "DoorSkinL": 720,
+    "HeadLampL_Guide": 122,
     "HeadLampL_Indicator": 6,
-    "HeadLampL_Housing": 12,
-    "TailLampL_Guide": 6,
+    "HeadLampL_Housing": 498,
+    "TailLampL_Guide": 18,
     "TailLampL_Reverse": 6,
     "TailLampL_Indicator": 6,
-    "TailLampL_Housing": 12,
-    "DoorSkinR": 728,
-    "HeadLampR_Guide": 6,
+    "TailLampL_Housing": 178,
+    "DoorSkinR": 720,
+    "HeadLampR_Guide": 122,
     "HeadLampR_Indicator": 6,
-    "HeadLampR_Housing": 12,
-    "TailLampR_Guide": 6,
+    "HeadLampR_Housing": 498,
+    "TailLampR_Guide": 18,
     "TailLampR_Reverse": 6,
     "TailLampR_Indicator": 6,
-    "TailLampR_Housing": 12
+    "TailLampR_Housing": 178
   },
   "sockets": {
     "SeatDriver": [
@@ -109,7 +109,7 @@
   },
   "files": {
     "kestrel_s6_utility.glb": {
-      "sha256": "655235638ab884e7d90298971c6137d1940c5cc59b7aebafbab0f151ba535146"
+      "sha256": "9ee93d297ede8d911fbed47d573e3cc8e6774d96eb6205d0f92823ae59491c4f"
     }
   }
 }

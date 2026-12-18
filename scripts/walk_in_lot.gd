@@ -3,6 +3,7 @@ extends StaticBody3D
 ## solid volume stays intact; no teleports, sub-worlds or loading overlays.
 ## Collision and matching shell meshes arrive in the existing stage zero.
 const HospitalityArt = preload("res://scripts/anubis_hospitality.gd")
+const Street = preload("res://scripts/high_street.gd")
 const Materials = preload("res://scripts/material_library.gd")
 const PhotoMasonry = preload("res://scripts/photo_masonry.gd")
 const Door = preload("res://scripts/storefront_door.gd")
@@ -82,18 +83,10 @@ func configure(width: float, height: float, depth: float, wall: Color, kind: Str
 	door.call("configure",size,center)
 	var leaf := MeshInstance3D.new()
 	leaf.name = "DoorLeaf"
-	leaf.mesh = _unit
-	leaf.scale = size
-	leaf.position = center
-	leaf.material_override = _mat(Color("34434a"))
+	leaf.mesh=Street.mesh_for("Entrance",0)
+	# The imported hinge leaf is authored on the threshold, not at mid-height.
+	leaf.position=Vector3(center.x,0,0)
 	door.add_child(leaf)
-	var handle := MeshInstance3D.new()
-	handle.name = "InteractionHandle"
-	handle.mesh = _unit
-	handle.scale = Vector3(.16,.42,.18)
-	handle.position = Vector3(-size.x+.26,1.13,-.08)
-	handle.material_override = _mat(Color("a5a7a3"))
-	door.add_child(handle)
 	door.set("art_ready",true)
 	# Thin interior finishes on the solid surfaces, without added colliders.
 	var inside := _mat(Color("777d80"))
@@ -146,31 +139,37 @@ func _build_upper_level(inside: Material) -> void:
 	for side in [-1.0,1.0]:
 		_visual("UpperSideFinish",Vector3(side*(ROOM_WIDTH*.5-.018),(UPPER_HEIGHT+ROOM_HEIGHT)*.5,ROOM_DEPTH*.5),Vector3(.025,ROOM_HEIGHT,ROOM_DEPTH),inside)
 
-func dress(district: String, accent: Color, variant: int) -> void:
+func dress(district: String, _accent: Color, variant: int, coffee := false) -> void:
 	if _dressed:
 		return
 	_dressed = true
 	var industrial := district in ["WEST DOCKS","SOUTHWORKS","BRICKWATER"]
 	var office := district in ["GLASSLINE","HORIZON GARDENS"]
-	var counter := _mat(Color("48545b") if office else Color("625248") if industrial else Color("745e53"))
-	# Protected central route from street to the back of the room. Layout
-	# selection is stable and does not consume the city's exterior RNG.
-	for side in [-1.0,1.0]:
-		var x: float = side * 3.55
-		for z in [2.8,6.2,11.0,14.8]:
-			if side < 0.0 and z >= 9.0:
+	# The lifting ramp, vestibule swing and two cross-passages stay clear.
+	for side: float in [-1,1]:
+		for z: float in [2.8,6.2,11.,14.8]:
+			if side<0 and z>=9.:
 				continue
-			var tall := industrial and posmod(variant,2)==0
-			_section("Furnishing",Vector3(x,1.0 if tall else .52,z),Vector3(1.65,2.0 if tall else 1.04,1.45 if office else 1.9),counter)
-			_visual("Worktop",Vector3(x,2.04 if tall else 1.07,z),Vector3(1.72,.10,2.0),_mat(accent.darkened(.52)))
-			_worktop_anchors.append(Vector3(x,2.09 if tall else 1.12,z))
+			var label := "Mill"
+			if not coffee:
+				if industrial:
+					label="Bench" if (z<6 or z>12) else "Files"
+				elif office:
+					label="Workdesk" if side>0 else "Files"
+				elif z>9 or (z==6.2 and variant%2==0):
+					label="Files"
+			var yaw := -side*PI*.5 if label in ["Bench","Workdesk"] else 0.
+			var pos := Vector3(3.55*side,0,z)
+			_fitted(label,pos,yaw,variant%3)
+			if coffee:
+				_worktop_anchors.append(pos+Vector3.UP*1.12)
 	# Low-cost luminous fixtures; a single local light follows the player.
 	for z in [2.3,6.1,10.7,14.5]:
 		_visual("CeilingFixture",Vector3(0,ROOM_HEIGHT-.13,z),Vector3(3.0,.12,.42),_mat(Color("d8dad2"),true))
 
 	for z in [2.8,6.2,10.0,13.0]:
 		_visual("UpperFixture",Vector3(0,UPPER_HEIGHT-.13,z),Vector3(3.0,.12,.42),_mat(Color("d8dad2"),true))
-		_section("UpperWorkstation",Vector3(3.55,ROOM_HEIGHT+.52,z),Vector3(1.65,1.04,1.45),counter)
+		_fitted("Workdesk" if office or z<8 else "Files",Vector3(3.55,ROOM_HEIGHT,z),-PI*.5,variant%3)
 	_flush_interior_visuals()
 
 ## Original shop dressing, with the same collision-first streamed shell.
@@ -584,6 +583,25 @@ func _add_mass_occluder(label: String, at: Vector3, size: Vector3) -> void:
 func get_interior_batch_stats() -> Dictionary:
 	return {"batches":_interior_batches,"instances":_interior_instances}
 
+func _fitted(label: String, bottom: Vector3, yaw: float, variant: int) -> void:
+	var mesh := Street.mesh_for(label,variant)
+	var bounds := mesh.get_aabb()
+	var pose := Transform3D(Basis(Vector3.UP,yaw),bottom)
+	var solid := CollisionShape3D.new()
+	var size:=bounds.size
+	if not _shapes.has(size):
+		var box:=BoxShape3D.new()
+		box.size=size
+		_shapes[size]=box
+	solid.shape=_shapes[size]
+	solid.transform=pose.translated_local(bounds.get_center())
+	solid.name=label+"Collision"
+	add_child(solid,true)
+	var key: String=label+str(variant)+str(bottom.y>=ROOM_HEIGHT)
+	if not _pending_visuals.has(key):
+		_pending_visuals[key]={"mesh":mesh,"material":null,"transforms":[]}
+	_pending_visuals[key].transforms.append(pose)
+
 func _flush_interior_visuals() -> void:
 	# Local-space per-material batches are owned by this streamed lot.
 	# Keep the real collision shapes, moving door, and exterior meshes
@@ -593,7 +611,7 @@ func _flush_interior_visuals() -> void:
 		var transforms: Array = bucket["transforms"]
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = _unit
+		batch.mesh = bucket.get("mesh",_unit)
 		batch.instance_count = transforms.size()
 		var upload_started := StreamProfile.begin()
 		if _bulk_interior_upload:

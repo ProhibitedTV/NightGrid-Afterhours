@@ -16,8 +16,28 @@ var _materials := {}
 var _ground := ShaderMaterial.new()
 var _indices := PackedInt32Array()
 var stats := {}
+# The same centimetre data and diagonal used for the visible terrain.
+# All-seabed tiles are omitted by the relief baker.
+const SEA = -1.15
+var _beds := {}
+func surface_y(at: Vector3) -> float:
+	var cell := Vector2i(floori(at.x/(STEP*CELLS)),floori(at.z/(STEP*CELLS)))
+	if not _beds.has(cell):
+		return -3.8
+	var h: PackedFloat32Array = _beds[cell]
+	var u := clampf(at.x/STEP-cell.x*CELLS,0.0,CELLS)
+	var v := clampf(at.z/STEP-cell.y*CELLS,0.0,CELLS)
+	var x := mini(floori(u),CELLS-1)
+	var z := mini(floori(v),CELLS-1)
+	u -= x
+	v -= z
+	var a := x+z*SIDE
+	if u+v<1.0:
+		return STEP*(h[a]*(1-u-v)+h[a+1]*u+h[a+SIDE]*v)
+	return STEP*(h[a+SIDE+1]*(u+v-1)+h[a+1]*(1-v)+h[a+SIDE]*(1-u))
 
-func build(revision: String) -> void:
+
+func build(revision: String, sites: Dictionary = {}) -> void:
 	var start := Time.get_ticks_msec()
 	var file := FileAccess.open(PATH+"relief.bin",FileAccess.READ)
 	if file == null or file.get_buffer(4).get_string_from_ascii() != "MBR2" or file.get_buffer(16).get_string_from_ascii()!=revision:
@@ -59,14 +79,37 @@ func build(revision: String) -> void:
 		var kind := data.decode_u32(offset)
 		var count := data.decode_u32(offset+4)
 		offset += 8
-		totals[kind] += count
 		var end := offset+count*48
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.mesh = _models[kind]
-		batch.instance_count = count
-		batch.buffer = data.slice(offset,end).to_float32_array()
+		var rows := data.slice(offset,end).to_float32_array()
 		offset = end
+		# MultiMesh stands are spatially binned. Reject whole batches from
+		# the pad check first and preserve all remote planting transforms.
+		var town := Vector3.INF
+		for center: Vector3 in sites.values():
+			if absf(rows[3]-center.x)<238 and absf(rows[11]-center.z)<238:
+				town=center
+				break
+		if town.is_finite():
+			var written := 0
+			for k in count:
+				var dx := absf(rows[k*12+3]-town.x)
+				var dz := absf(rows[k*12+11]-town.z)
+				if maxf(dx,dz)<56.5 and minf(dx,dz)<25:
+					continue
+				if written!=k:
+					for j in 12:
+						rows[written*12+j]=rows[k*12+j]
+				written+=1
+			rows.resize(written*12)
+			count=written
+		if count==0:
+			continue
+		totals[kind] += count
+		batch.instance_count = count
+		batch.buffer = rows
 		var view := MultiMeshInstance3D.new()
 		view.multimesh = batch
 		view.visibility_range_end = RANGES[kind]
@@ -104,6 +147,7 @@ func _tile(data: PackedByteArray,start: int) -> void:
 	values[Mesh.ARRAY_NORMAL] = normals
 	values[Mesh.ARRAY_TEX_UV] = masks
 	values[Mesh.ARRAY_INDEX] = _indices
+	_beds[Vector2i(roundi(x/(STEP*CELLS)),roundi(z/(STEP*CELLS)))] = heights
 	var patch := ArrayMesh.new()
 	patch.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,values)
 	var view := MeshInstance3D.new()

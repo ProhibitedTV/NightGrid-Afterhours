@@ -64,7 +64,7 @@ PALETTE = {
     "CabinLeather": ((0.095, 0.107, 0.124), 0.0, 0.79),
     "SatinAlloy": ((0.45, 0.51, 0.54), 0.89, 0.30),
     "TireRubber": ((0.016, 0.018, 0.021), 0.0, 0.94),
-    "BrakeRotor": ((0.35, 0.38, 0.41), 0.86, 0.50),
+    "BrakeRotor": ((0.11, 0.13, 0.14), 0.82, 0.55),
     "BrakeCaliper": ((0.56, 0.20, 0.050), 0.48, 0.41),
     "Glazing": ((0.12, 0.24, 0.27), 0.0, 0.11),
     "LightWhite": ((0.67, 0.85, 0.94), 0.0, 0.17),
@@ -325,20 +325,26 @@ def tire_and_brake(name,sign,axle,high=False):
          "SatinAlloy",high,(0,math.pi/2,0))
     # Rotor is recessed under the sculpted spoke plane.
     bpy.ops.mesh.primitive_cylinder_add(
-        vertices=40 if high else 24,radius=.246,depth=.025,
+        vertices=40 if high else 24,radius=.194,depth=.025,
         location=(x-sign*.035,WHEEL_Y,axle),rotation=(0,math.pi/2,0))
     attach(bpy.context.object,name+"_Rotor","BrakeRotor")
     bpy.ops.mesh.primitive_cylinder_add(
         vertices=40 if high else 24,radius=.092,depth=.135,
         location=at,rotation=(0,math.pi/2,0))
     attach(bpy.context.object,name+"_Hub","SatinAlloy")
-    count=10 if high else 7
+    count=12 if high else 9
     for n in range(count):
         t=2*math.pi*n/count
-        inner=(x+sign*.095,WHEEL_Y+.073*math.sin(t),axle+.073*math.cos(t))
-        outer=(x+sign*.090,WHEEL_Y+.228*math.sin(t),axle+.228*math.cos(t))
-        beam(name+"_Spoke"+str(n),inner,outer,.013 if high else .016,
-             "SatinAlloy",high)
+        verts=[]
+        for radius,twist,depth,fraction in ((.066,.0,.062,.137),(.152,.10,.082,.106),(.233,.235,.095,.063)):
+            for k,back in ((-1,0),(1,0),(1,.025),(-1,.025)):
+                phi=t+twist+fraction*k
+                verts.append((x+sign*(depth-back),WHEEL_Y+radius*math.sin(phi),axle+radius*math.cos(phi)))
+        faces=[(j+i,j+(i+1)%4,j+4+(i+1)%4,j+4+i) for i in range(4) for j in (0,4)]
+        if sign<0:
+            faces=[face[::-1] for face in faces]
+        mesh(name+"_Spoke"+str(n),verts,faces,"SatinAlloy",smooth=False)
+    ring(name+"_HubTrim",(x+sign*.072,WHEEL_Y,axle),.062,.006,"VesperCopper",high,(0,math.pi/2,0))
     box(name+"_Caliper",(x-sign*.041,WHEEL_Y+.12,axle-.19),
         (.105,.10,.090),"BrakeCaliper",.012,high)
 
@@ -483,7 +489,8 @@ def build_geometry(col,high,socket_prefix=''):
     for index,offset in enumerate((-.44,-.25,.25,.44)):
         box("RearDiffuserFin"+str(index),(offset,.340,2.232),
             (.013,.108,.096),"DarkComposite",.005,high)
-    box("Underbody",(0,.33,0),(1.55,.14,3.92),
+    rear_headrests(high)
+    box("Underbody",(0,.33,0),(1.28,.14,3.92),
         "DarkComposite",.035,high)
     for side,label in ((-1,"L"),(1,"R")):
         for z,axle_label in zip(AXLES,("F","R")):
@@ -491,7 +498,7 @@ def build_geometry(col,high,socket_prefix=''):
             mesh("ArchInnerLip"+axle_label+label,arch.positions,arch.faces,
                  "DarkComposite")
     for side,name in ((-1,"L"),(1,"R")):
-        box("Sill"+name,(side*.722,.293,0.0),(.086,.096,1.53),"DarkComposite",.025,high)
+        box("Sill"+name,(side*.705,.293,0.0),(.086,.066,1.53),"DarkComposite",.025,high)
         # Inner construction and door-card visual make the convertible's
         # side panels read as manufactured assemblies rather than paper shells.
         box("DoorInnerStructuralRib"+name,(side*.681,.575,-.05),
@@ -606,6 +613,66 @@ def render_views(camera, output_dir, prefix=''):
         bpy.ops.render.render(write_still=True)
 
 
+def pressed_panels(col):
+    """Sweep the previously vertical ends around the wheels, retain every pivot."""
+    bpy.context.view_layer.update()
+    for obj in col.objects:
+        if obj.type!="MESH" or obj.name.startswith(("Wheel","ArchInner","Underbody")):
+            continue
+        world=obj.matrix_world
+        inv=world.inverted()
+        for vertex in obj.data.vertices:
+            x,y,z=world @ vertex.co
+            def smooth(t):
+                t=max(0,min(t,1))
+                return t*t*(3-2*t)
+            front=smooth((-z-1.83)/.36)
+            rear=smooth((z-1.84)/.36)
+            wrap=(x/.76)**2
+            # The inner grille is already bowed and must return to the nose.
+            z+=front*(.148*wrap+.18*(y-.44)**2)-rear*(.10*wrap+.08*(y-.49)**2)
+            y-=front*.084*smooth((y-.52)/.28)*(1-.48*wrap)
+            vertex.co=inv @ Vector((x,y,z))
+        obj.data.update()
+
+
+def rear_headrests(high):
+    # Rolled fairings taper to a flush trailing edge behind the hoops.
+    for s in (-1,1):
+        verts=[];faces=[]
+        length=30 if high else 12
+        n=24 if high else 10
+        for j in range(length+1):
+            t=j/length
+            z=.88+t*1.028
+            width,_=width_shoulder(z)
+            for i in range(n+1):
+                u=2*i/n-1
+                x=s*(.413+.016*t)+u*.278*(1-.44*t)
+                y=body_surface_point(z,x/width)[1]
+                y+=.158*(1-u*u)**2*(1-t)**2*(1+1.21*t)-.008
+                verts.append((x,y,z))
+                if i and j:
+                    k=len(verts)-1
+                    faces.append((k-n-2,k-1,k,k-n-1))
+        add_manufactured_thickness(mesh("HoopFairing"+str(s),verts,faces,"VesperPetrolBlue"),high)
+
+
+def batch_export_parts(col):
+    # Join rigid, modifier-free runs only after the unjoined .blend is saved.
+    for prefix in (["CopperSurround","Louver"]+
+                   ["HeadLamp"+side+"_DRL" for side in ("Left","Right")]+
+                   ["Wheel"+axle+side+"_Spoke" for axle in "FR" for side in "LR"]):
+        group=[ob for ob in col.objects if ob.type=="MESH" and
+               ob.name.startswith(prefix) and len(ob.modifiers)==0]
+        if len(group)>1:
+            bpy.ops.object.select_all(action='DESELECT')
+            for ob in group:
+                ob.select_set(True)
+            bpy.context.view_layer.objects.active=group[0]
+            bpy.ops.object.join()
+
+
 def build(output_dir:Path,preview=True):
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
@@ -620,6 +687,8 @@ def build(output_dir:Path,preview=True):
     # LOD1 begins with the same semantic parts and reduces complexity through
     # a decimation modifier for mesh-only components (do not modify socket empties).
     build_geometry(low1,False,'LOD1_')
+    for col in (high,low0,low1):
+        pressed_panels(col)
     # Require proper independent double-sided sheet geometry, not simply
     # accepting paper-thin body geometry because the render happens to look good.
     sheet_layers={}
@@ -650,6 +719,7 @@ def build(output_dir:Path,preview=True):
     output_dir.mkdir(parents=True,exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(output_dir/"vesper_v2_master.blend"),compress=True)
     def export(selected_col,filename):
+        batch_export_parts(selected_col)
         bpy.ops.object.select_all(action="DESELECT")
         for obj in selected_col.objects:
             obj.select_set(True)
@@ -675,7 +745,7 @@ def build(output_dir:Path,preview=True):
         render_views(camera,output_dir)
     manifest={
         "id":"nightgrid.vesper_v2.original_roadster",
-        "status":"design_study_nonplayable_not_aaa_approved",
+        "status":"cascadia_playtest_roof_stowed",
         "source":"tools/vehicles/author_vesper_v2_blender.py",
         "blender":bpy.app.version_string,
         "unit":"metre","up":"+Y","forward":"-Z",

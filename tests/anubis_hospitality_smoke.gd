@@ -50,7 +50,7 @@ func _verify() -> void:
 				_fail("Rejected or unknown hospitality asset")
 				return
 			var bounds: AABB = view.transform * view.mesh.get_aabb()
-			var bottom := .915 if asset in ["cup","plates-fallback"] else 1.885
+			var bottom := .915 if asset in ["cup","plates-fallback"] else 1.05
 			if absf(bounds.position.y-bottom)>.002 or not bounds.position.is_finite() or bounds.size.length()<=.001:
 				_fail("Floating or invalid prop "+asset)
 				return

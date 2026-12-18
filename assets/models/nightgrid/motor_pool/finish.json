@@ -1,0 +1,14 @@
+{
+  "author": "NightGrid Afterhours",
+  "source": "tools/art/author_fleet_finish.py",
+  "font": "DejaVuSansCondensed-Bold",
+  "license": "assets/art/synaxis/DejaVu-LICENSE.txt",
+  "files": {
+    "finish.glb": "059f081c0eb475b54c12c671c045b7e56023d9b3d2a92ed51b6213933156a873",
+    "registrations.png": "6af7572c30e62b89b7254afa9e8b725136972c7cf6b9a469c4997f1d2fb976ae",
+    "kestrel_s6_ink.png": "b461400bbf723bc00717e3873a5988e48024d9eb062f8ede87ae600fc07ecd59",
+    "kite_rs_ink.png": "ff010d2d305daaa908038bcc974fbb18d2a6dc1070debaeda520bd291f32cd52",
+    "relay_c8_ink.png": "b7c9c8e2d27662f9bdb6be1c57a32c4fd35a046c76e19df7cc6bb6d81aed8354",
+    "tor_t4_ink.png": "38812c6113edf5015ed329a27a574e0be55ae54b78ae643dc43a5ac641e60496"
+  }
+}

@@ -672,7 +672,8 @@ func _update_lights(occupied: bool, braking: bool, reverse: bool) -> void:
 	var tail_ok := _damage.y <= 0.75
 	var stop_on := occupied and braking and tail_ok
 	var reverse_on := occupied and reverse and tail_ok
-	_head.material_override = _shared["BrokenLamp" if _damage.x > 0.71 else ("Headlamp" if head_on else "HeadIdle")]
+	var running := occupied and _shell.has_node("FinishPack")
+	_head.material_override = _shared["BrokenLamp" if _damage.x > 0.71 else ("Headlamp" if head_on or running else "HeadIdle")]
 	_projectors.material_override = _shared["BrokenLamp" if _damage.x > 0.71 else ("ProjectorOn" if head_on else "ProjectorOptic")]
 	_tail.material_override = _shared["BrokenLamp" if not tail_ok else (
 		"Braking" if stop_on else ("Taillamp" if night_running else "TailIdle"))]
@@ -801,6 +802,10 @@ func toggle_near_door(point: Vector3, ignore: RID) -> bool:
 	door["target"] = 1.0 - float(door["target"])
 	door["hold"] = -1.0
 	return true
+
+func access_clear(point: Vector3, ignore: RID) -> bool:
+	var index := _door_index(point,true)
+	return index>=0 and _can_swing(_doors[index],ignore)
 
 func cycle_access_door(point: Vector3, leaving: bool, ignore: RID) -> void:
 	var index := _door_index(point, true)

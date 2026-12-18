@@ -1,24 +1,29 @@
 param(
-    [ValidateSet('export','audit','time','road','capture','fleet','proving','recall','habitat','restore','boot')]
+    [ValidateSet('export','audit','time','road','cockpit','capture','fleet','proving','recall','habitat','restore','boot')]
     [string]$Mode='audit',
     [string]$Godot='godot',
+    [ValidateSet('build','coachwork','driver','city')][string]$BuildFolder='build',
+    [switch]$SimulationOnly,
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Run='first'
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 Set-Location $root
 $base=Join-Path $root 'qa-output/cascadia'
-$build=Join-Path $base 'build/Cascadia.exe'
+$folder=Join-Path $base $BuildFolder
+if ($BuildFolder -eq 'city') {$folder=Join-Path $root 'qa-output/city/Cascadia'}
+$build=Join-Path $folder 'Cascadia.exe'
 $out=Join-Path $base $Run
-New-Item -ItemType Directory -Force -Path "$base/build",$out | Out-Null
+New-Item -ItemType Directory -Force -Path $folder,$out | Out-Null
 New-Item -ItemType File -Force -Path "$base/.gdignore" | Out-Null
 if ($Mode -eq 'export') {
     # asset_refinement is intentionally .gdignored. Ship precisely its source
     # JSON as a non-resource, only via the Assembly preset.
     Copy-Item tools/asset_refinement/regional_concept.json cascadia_region.json
     & $Godot --headless --path . --export-release 'Cascadia Assembly' $build *> "$base/export.log"
-    if ($LASTEXITCODE -or !(Test-Path "$base/build/Cascadia.pck")) {throw "See $base/export.log"}
-    Get-FileHash "$base/build/Cascadia.*"
+    if ($LASTEXITCODE -or !(Test-Path "$folder/Cascadia.pck")) {throw "See $base/export.log"}
+    if ($BuildFolder -eq 'city') {Copy-Item -LiteralPath "$PSScriptRoot/Play Motor Pool.cmd" -Destination "$folder/Play Cascadia.cmd"}
+    Get-FileHash "$folder/Cascadia.*"
     exit
 }
 $env:APPDATA=Join-Path $out 'roaming'
@@ -29,13 +34,17 @@ $env:CASCADIA_MODE=$Mode
 $env:CASCADIA_OUT=$out
 $log=Join-Path $out "$Mode.log"
 $options=@('--audio-driver','Dummy','--log-file',('"{0}"' -f $log))
-if ($Mode -in 'proving','recall') {
-    $options+=@('--headless','--fixed-fps','60','--quit-after','3000')
+if ($SimulationOnly -and $Mode -notin 'time','road','restore') {throw 'SimulationOnly supports time, road or restore'}
+if ($SimulationOnly) {
+    Write-Host 'Fixed-step simulation only. Discard frame times for performance comparisons.'
+    $options+=@('--headless','--fixed-fps','60','--quit-after','12400')
+} elseif ($Mode -in 'proving','recall') {
+    $options+=@('--headless','--fixed-fps','60','--quit-after','4200')
 } elseif ($Mode -eq 'audit') {
-    $options+=@('--headless','--quit-after','150')
+    $options+=@('--headless','--fixed-fps','60','--quit-after','420')
 } else {
     $busy=Get-CimInstance Win32_Process | Where-Object {
-        $_.Name -match 'halo|blender|godot|unreal|tag_test|MCC|sapien|eldorado|obs64|reach|campalpha|Cascadia' -and $_.CommandLine -notmatch '--headless'
+        $_.Name -match 'halo|blender|godot|unreal|tag_test|MCC|sapien|eldorado|obs64|reach|campalpha|Cascadia|NightGrid-Afterhours' -and $_.CommandLine -notmatch '--headless'
     }
     if ((Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'python|ffmpeg|cmd.exe' -and $_.CommandLine -match 'camp.?alpha|halo|render' })) {throw 'Conflicting render detected'}
     if ($busy) {throw "Other renderer active: $($busy.Name)"}
@@ -47,6 +56,7 @@ if ($Mode -eq 'boot') {
 $proc=Start-Process -FilePath $build -ArgumentList $options -WindowStyle Hidden -PassThru
 if (!$proc.WaitForExit(270000)) {throw "Verify manually, timeout PID $($proc.Id)"}
 Get-Content $log -Tail 18
-$expect=@{fleet='FLEET PASS';proving='PROVING PASS';recall='RECALL PASS';habitat='HABITAT PASS';boot='BOOT PASS';audit='failures=0';time='DRIVE SAVE PASS';road='DRIVE SAVE PASS';capture='DRIVE SAVE PASS';restore='RESTORE PASS'}
+$expect=@{fleet='FLEET PASS';proving='PROVING PASS';recall='RECALL PASS';habitat='HABITAT PASS';boot='BOOT PASS';audit='AUDIT pairs=42 directed=16';time='DRIVE SAVE PASS';road='DRIVE SAVE PASS';cockpit='DRIVE SAVE PASS';capture='DRIVE SAVE PASS';restore='RESTORE PASS'}
 if (!(Select-String -Path $log -SimpleMatch $expect[$Mode])) {throw "Missing acceptance marker in $log"}
+if ($Mode -eq 'audit' -and !(Select-String -Path $log -Pattern '^AUDIT .*failures=0 ')){throw 'Road audit incomplete'}
 if ($proc.ExitCode -ne 0 -or (Select-String -Path $log -Pattern 'SCRIPT ERROR:|^ERROR:')) {throw "Check $log"}

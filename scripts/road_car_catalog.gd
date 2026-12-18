@@ -8,14 +8,27 @@ const KITE = "kite_rs"
 const LX = "regent_lx"
 const TOR = "tor_t4"
 const RELAY = "relay_c8"
-# Assembly-only loan fleet. Order is showroom order, never save identity.
+# Separate physical cars. The twelve legacy indexes, including the earlier
+# Kestrel and Cinder variants, keep their title and garage meaning.
+# X/Z road shoulder, heading in radians. A vehicle faces down its own lane.
+const CITY_BAYS = {
+	KITE: Vector3(5,34,0), V2: Vector3(5,-18,0), R9: Vector3(-5,18,PI),
+	LX: Vector3(-53,-35,0), S6: Vector3(-5,-27,PI), TOR: Vector3(63,-27,0),
+	RELAY: Vector3(-63,26,PI),
+}
+# Old saves can already have a parked car or player in a new space.
+const SPARES = [Vector3(53,18,PI),Vector3(-53,34,0),Vector3(5,-43,0),
+	Vector3(-5,42,PI),Vector3(-63,-43,PI),Vector3(63,76,0),Vector3(-5,76,PI),
+	Vector3(5,-76,0),Vector3(121,26,0),Vector3(-121,18,PI),Vector3(111,-43,PI),
+	Vector3(121,-35,0),Vector3(-111,-27,0),Vector3(-111,34,0)]
+# Shared vehicle definitions. Order is showroom order, never save identity.
 const POOL = {
-	KITE: ["City hatch", "ffad36", 9.0, 1.14, "Short wheelbase and a tight turning circle"],
-	V2: ["Open roadster", "158c9e", 13.0, 1.07, "Quick steering and an open cockpit"],
-	R9: ["Supercar", "c51b36", 17.0, 1.0, "Wide track and the strongest launch"],
-	LX: ["Executive saloon", "635789", 21.0, .84, "Long wheelbase for sweeping bends"],
-	S6: ["Service wagon", "4f8f6f", -9.0, .87, "Stable and predictable in the rain"],
-	TOR: ["Trail pickup", "bd5732", -13.0, .69, "Raised sills and a heavy chassis"],
+	KITE: ["City hatch", "f98617", 9.0, 1.14, "Short wheelbase and a tight turning circle"],
+	V2: ["Open roadster", "0b6574", 13.0, 1.07, "Quick steering and an open cockpit"],
+	R9: ["Supercar", "af0e25", 17.0, 1.0, "Wide track and the strongest launch"],
+	LX: ["Executive saloon", "433452", 21.0, .84, "Long wheelbase for sweeping bends"],
+	S6: ["Service wagon", "16483f", -9.0, .87, "Stable and predictable in the rain"],
+	TOR: ["Trail pickup", "b64b1f", -13.0, .69, "Raised sills and a heavy chassis"],
 	RELAY: ["Panel van", "b8c4cc", -17.0, .74, "Long braking distances and high body roll"],
 }
 const Economy = preload("res://scripts/economy.gd")
@@ -44,7 +57,7 @@ const DATA = {
 	V2: {"name":"Vesper V2","top":60.0,"accel":8.25,"brake":11.25,"turn":.54,"grip":11.2,"mass":1320.0,
 		"body":Vector3(2.01,1.35,4.52),"tire":.365,"axles":Vector2(-1.38,1.33),"seat":Vector3(-.40,-1.06,.15)},
 	S6: {"name":"Kestrel S6","top":48.0,"accel":5.3,"brake":9.7,"turn":.52,"grip":9.45,"mass":1740.0,
-		"body":Vector3(2.20,1.69,4.70),"tire":.365,"axles":Vector2(-1.4,1.43),"seat":Vector3(-.52,-.846,-.43)},
+		"body":Vector3(2.20,1.77,4.70),"tire":.365,"axles":Vector2(-1.4,1.43),"seat":Vector3(-.52,-.846,-.18)},
 	R9: {"name": "Cinder R9", "top": 79.0, "accel": 13.7, "brake": 17.5, "turn": 1.73,
 		"grip": 14.5, "mass": 1460.0, "body": Vector3(2.03, 1.31, 4.66), "tire": 0.358,
 		"axles": Vector2(-1.43, 1.44), "track": 0.858, "seat": Vector3(-0.41, -0.91, -0.26)},

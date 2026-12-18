@@ -1,0 +1,29 @@
+{
+  "source": "tools/art/author_high_street.py",
+  "author": "NightGrid Afterhours",
+  "units": "metres",
+  "glb_sha256": "fbc0d42c9579235dab4ab8d660b191969be65910e5b9eb969c07193a8f88190e",
+  "triangles": {
+    "Till": 3004,
+    "Table": 468,
+    "Seat": 528,
+    "Pendant": 420,
+    "Backbar": 4732,
+    "Coffer": 1852,
+    "Mill": 540,
+    "Files": 880,
+    "Workdesk": 672,
+    "Transom": 484,
+    "Entrance": 852,
+    "Market": 6148,
+    "Cot": 768,
+    "TreePit": 708,
+    "Stall": 3368,
+    "Bench": 1496,
+    "BenchSeat": 992,
+    "Lodge": 6690,
+    "Arcade": 10284,
+    "Foundry": 9104
+  },
+  "surfaces": "Existing Crane & Gear brick, roof and metal, and the shared concrete library."
+}

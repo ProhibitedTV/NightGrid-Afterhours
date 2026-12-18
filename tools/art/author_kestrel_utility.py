@@ -83,22 +83,36 @@ def body_mesh():
             skin(body[PAINT],[bonnet(a,u) for u in across],[bonnet(b,u) for u in across],(0,1,0))
     for z,facing in ((-2.35,-1),(2.35,1)):
         front = facing < 0
+        # Terminate every flank rail at its exact station. Carry the bonnet
+        # crown progressively into the stamped nose and tail panel.
+        boundary = section(z,1)
+        height = boundary[-1][1]-FLOOR
+        def end_row(u):
+            crown = bonnet(z,u)[1] - boundary[-1][1]
+            row = []
+            for width,y,_ in boundary:
+                t = (y-FLOOR)/height
+                row.append((u*width,y+crown*t,z-facing*.039*(1.-t)*(1.-abs(u)**3)))
+            return row
         for a,b in zip(across,across[1:]):
-            p,q = bonnet(z,a),bonnet(z,b)
-            for bottom,top,channel in ((0.,.36,GRILLE),(.36,.75,PAINT),(.75,1.,PAINT)):
-                def edge(vertex,v):
-                    x,y,z = vertex
-                    return (x*(.94+.06*v), FLOOR+(y-FLOOR)*v,
-                            z-facing*.074*(1.-v)*(1.-abs(x)))
-                quad(body[channel],edge(p,bottom),edge(q,bottom),edge(q,top),edge(p,top),(0,0,facing))
+            left,right = end_row(a),end_row(b)
+            skin(body[GRILLE],left[:2],right[:2],(0,0,facing))
+            skin(body[PAINT],left[1:],right[1:],(0,0,facing))
         if front:
             for x in (-.623,.623):
                 rectangular_panel(body[DARK],x-.076,x+.076,.358,.497,-2.352,-1,.021)
             rectangular_panel(body[TITANIUM],-.676,.676,.318,.351,-2.356,-1,.012)
-            rectangular_panel(body[GRILLE],-.431,.431,.548,.737,-2.36,-1,.036)
+            rectangular_panel(body[GRILLE],-.426,.426,.548,.742,-2.355,-1,.035)
             for i in range(5):
-                y = .568+.031*i
-                rectangular_panel(body[DARK],-.407,.407,y,y+.007,-2.367,-1,.003)
+                y = .564+.036*i
+                def slat(x):
+                    return [(x,y+t,-2.35-d) for t,d in
+                            ((-.012,.005),(.001,.034),(.007,.036),(.013,.006))]
+                skin(body[DARK],slat(-.413),slat(.413),(0,.24,-1))
+            # Bridge the badge spine onto the leading edge of the vanes.
+            for side in (-1,1):
+                tube(body[TITANIUM],(0,.612,-2.391),(side*.064,.692,-2.391),.009,8)
+                tube(body[GRILLE],(side*.216,.556,-2.36),(side*.216,.733,-2.36),.008,8)
         else:
             rectangular_panel(body[GRILLE],-.282,.282,.405,.598,2.36,1,.035)
             rectangular_panel(body[TITANIUM],-.233,.233,.445,.555,2.365,1,.024)
@@ -115,10 +129,6 @@ def body_mesh():
                 frame = max(abs(a),abs(b)) == 1. or low == 0. or high == 1.
                 m = PAINT if frame else GLASS
                 quad(body[m],glass(a,low),glass(b,low),glass(b,high),glass(a,high),(0,.44,facing))
-        if facing < 0:
-            for a,b in ((-.71,-.24),(-.03,.55)):
-                p,q = [tuple(v+off for v,off in zip(glass(u,.205),(0.,.004,-.012))) for u in (a,b)]
-                tube(body[DARK],p,q,.007,6)
     for side in (-1,1):
         for a,b,mat in ((-1.17,-.920,PAINT),(.584,.684,PAINT),(.684,1.253,GLASS),
                         (1.253,1.335,PAINT),(1.335,1.982,GLASS),(1.982,2.35,PAINT)):
@@ -160,8 +170,8 @@ def door_mesh(side):
         outer = section(z,side)[1:]
         inner = [(x-side*.064,y,z) for x,y,z in outer]
         skin(part[SEAM],outer,inner,(0,0,direction))
-    tube(part[DARK],(side*.972,1.017,-.812),(side*1.116,1.094,-.742),.025,10)
-    tube(part[GRILLE],(side*1.068,1.102,-.74),(side*1.217,1.102,-.74),.069,16)
+    tube(part[DARK],(side*.973,1.004,-.853),(side*1.069,1.056,-.91),.032,12)
+    tube(part[GRILLE],(side*1.069,1.056,-.91),(side*1.137,1.172,-.954),.021,12)
     tube(part[GRILLE],(side*1.020,.912,.303),(side*1.024,.912,.451),.010,10)
     return part
 
@@ -176,11 +186,6 @@ def cockpit():
             p,q = ([(x+k,.468,z+.163),(x+k,.951,z+.201),(x+k,1.067,z+.286),
                     (x+k,1.052,z+.327),(x+k,.503,z+.246)] for k in (-.221,.221))
             skin(part[SEAT],p,q,(0,0,-1))
-    for a,b in zip((-.82,-.61,-.31,0.,.31,.61),(-.61,-.31,0.,.31,.61,.82)):
-        quad(part[GRILLE],(a,.997,-1.120),(b,.997,-1.120),(b,.890,-.826),(a,.890,-.826),(0,1,0))
-    points = [(-.52+.171*cos(i*pi/12),.923+.174*sin(i*pi/12),-.778+.038*sin(i*pi/12)) for i in range(25)]
-    for a,b in zip(points,points[1:]):
-        tube(part[DARK],a,b,.018,7)
     return part
 
 
@@ -190,11 +195,32 @@ def lamps(front, side):
     z,d = (-2.350,-1) if front else (2.351,1)
     y = .661 if front else .734
     w,h = (.152,.092) if front else (.125,.103)
-    rectangular_panel(part[GRILLE],x-w,x+w,y-h,y+h,z,d,.041)
-    rectangular_panel(part[ALLOY],x-w+.021,x+w-.021,y-h+.019,y+h-.019,z+d*.007,d,.025)
-    rectangular_panel(part[HEAD if front else TAIL],x-w+.044,x+w-.044,y-.033,y+.037,z+d*.013,d,.020)
+    def surround(width,height,r,offset):
+        row = []
+        for index,(sx,sy) in enumerate(((1,1),(-1,1),(-1,-1),(1,-1))):
+            for j in range(5):
+                angle = pi*.5*(index+j/4.)
+                row.append((x+sx*(width-r)+r*cos(angle),y+sy*(height-r)+r*sin(angle),z+d*offset))
+        return row+[row[0]]
+    rings = [surround(w+dw,h+dw,r,t) for dw,r,t in
+             ((.008,.041,-.026),(.001,.037,.014),(-.009,.030,.025),(-.016,.026,.026),(-.026,.022,.004))]
+    for j,mat in enumerate((DARK,GRILLE,TITANIUM,SEAM)):
+        skin(part[mat],rings[j],rings[j+1],(0,0,d))
+    part[GRILLE].face(rings[-1][:-1],(0,0,d))
     if front:
-        rectangular_panel(part[REFLECTOR],x-.086,x+.086,y-.063,y-.046,z+d*.015,d,.006)
+        # Two projector barrels, turned aluminium land and a convex centre.
+        for cx in (x-.059,x+.059):
+            def ring(r,t):
+                return [(cx+cos(k*pi/10)*r,y+.001+sin(k*pi/10)*r,z+d*t) for k in range(21)]
+            radii = ((.051,.004),(.046,.024),(.041,.026),(.037,.012),(.029,.014),(.021,.018))
+            for j,mat in enumerate((SEAM,ALLOY,TITANIUM,DARK,HEAD)):
+                skin(part[mat],ring(*radii[j]),ring(*radii[j+1]),(0,0,d))
+            part[HEAD].face(ring(.021,.018)[:-1],(0,0,d))
+        rectangular_panel(part[HEAD],x-.109,x+.109,y+.053,y+.063,z+d*.021,d,.004)
+        rectangular_panel(part[REFLECTOR],x-.109,x+.109,y-.063,y-.052,z+d*.021,d,.004)
+    else:
+        for row in (-.02,.006,.032):
+            rectangular_panel(part[TAIL],x-.085,x+.085,y+row-.008,y+row+.008,z+d*.018,d,.005)
     if not front:
         rectangular_panel(part[REVERSE],x-.051,x+.051,y-.073,y-.044,z+d*.012,d,.006)
         rectangular_panel(part[REFLECTOR],x-.058,x+.058,y+.050,y+.074,z+d*.012,d,.006)
