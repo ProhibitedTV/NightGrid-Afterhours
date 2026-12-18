@@ -746,6 +746,8 @@ func _render() -> void:
 			_button(col, "resume", "Resume game", "resume")
 			if _pause_opening_goal.is_empty():
 				_section_heading(col, "WORLD")
+				if is_instance_valid(_world) and _world.has_method("can_compose") and _world.call("can_compose"):
+					_button(col, "daylight", "Photo / Video Mode", "daylight")
 				_button(col, "map", "City atlas", "map")
 				if is_instance_valid(_world) and is_instance_valid(_world.get("fleet_directory")):
 					_button(col, "street_fleet", "Find a car", "street_fleet")
@@ -1651,7 +1653,7 @@ func _choice(action: String, native_press_sound: bool = false) -> void:
 			open_controls()
 		"map":
 			open_map()
-		"street_fleet", "journal", "inventory", "skate_equip", "skate_route", "slip_route":
+		"daylight", "street_fleet", "journal", "inventory", "skate_equip", "skate_route", "slip_route":
 			action_requested.emit(action)
 		"restart_courier", "abandon_story", "home_waypoint", "garage_waypoint", "story_waypoint", "synaxis_waypoint", "cal_waypoint", "music_waypoint", "busking_waypoint":
 			action_requested.emit(action)

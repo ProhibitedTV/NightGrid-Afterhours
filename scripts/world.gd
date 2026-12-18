@@ -234,6 +234,9 @@ var rail: Node3D
 var venue_system: Node3D
 var civic_services: Node3D
 var interiors: Node3D
+const Daylight = preload("res://scripts/daylight_camera.gd")
+var _daylight: Daylight
+var _camera_path := Daylight.Take.new()
 var game_menu: CanvasLayer
 var _arcade_layer: CanvasLayer
 var _arcade_best: Dictionary = {}
@@ -331,7 +334,8 @@ func _ready() -> void:
 	_camera_probe.margin = 0.02
 	_camera_probe.collision_mask = 1
 	_camera_ray.collision_mask = 1
-	GameInput.install()
+	_camera_path.read_file()
+	GameInput.install(_camera_path.shortcut)
 	AudioMix.ensure()
 	session = get_node("/root/GameSession")
 	# Explicit opt-in only; require a digest-verified external candidate.
@@ -586,7 +590,26 @@ func _build_world_audio() -> void:
 	world_audio.call("set_preferences", float(options.get("ambience_volume", 0.65)),
 		float(options.get("sfx_volume", 0.75)))
 
+func can_compose() -> bool:
+	return not assembly and not _capturing_evidence and not charging_active() and (harbor == null or not harbor.active()) and not is_instance_valid(_opening_office) and not is_instance_valid(_daylight) \
+		and is_instance_valid(player) and is_instance_valid(camera) and is_instance_valid(game_menu) \
+		and _active_station_lift == null and current_transit == null and is_instance_valid(venue_panel) and not venue_panel.visible \
+		and not is_instance_valid(_arcade_layer) and is_instance_valid(equipment_wheel) and not equipment_wheel.visible \
+		and (not get_tree().paused or game_menu.get("screen") == "pause")
+
+func _open_daylight() -> void:
+	if not can_compose():
+		return
+	var title := "CAR" if current_car != null else ("FOUNDRY" if skate.riding else "ON FOOT")
+	_daylight = Daylight.new()
+	add_child(_daylight)
+	if not _daylight.begin(_actor(), camera, game_menu, _camera_path, title):
+		_daylight.queue_free()
+
 func _on_menu_action(action: String) -> void:
+	if action == "daylight":
+		_open_daylight()
+		return
 	if action.begins_with("lift_floor_"):
 		var suffix := action.trim_prefix("lift_floor_")
 		if suffix.is_valid_int() and is_instance_valid(_opening_office) and not game_menu.call("is_open"):
@@ -1270,6 +1293,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("interact"):
 			_opening_interact()
 		return
+	if event.is_action_pressed("photo_mode"):
+		_open_daylight()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("game_pause"):
 		if venue_panel.visible:
 			_close_venue()
@@ -1538,6 +1565,8 @@ func _process(delta: float) -> void:
 				game_menu.call("open_restroom",restroom)
 		return
 	var actor := _actor()
+	if is_instance_valid(_daylight) and _daylight.subject != actor:
+		_daylight.finish()
 	if current_car != null and current_car.get("model_id") != "":
 		current_car.set("road_wetness", day_night.call("surface_film"))
 		current_car.get("hero_visual").call("set_lighting_hour", float(day_night.get("hour")))

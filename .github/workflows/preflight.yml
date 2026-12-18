@@ -592,6 +592,12 @@ jobs:
             godot --headless --path . --check-only --script "res://$script" 2>&1 | tee "$RUNNER_TEMP/department-tool-parse.log"
             if grep -Eq 'SCRIPT ERROR:|Parse Error:|ERROR:' "$RUNNER_TEMP/department-tool-parse.log"; then exit 1; fi
           done
+      - name: Verify Daylight camera lifecycle and Foundry path
+        run: |
+          set -o pipefail
+          timeout 30s godot --headless --path . --fixed-fps 60 --script res://tests/daylight_smoke.gd 2>&1 | tee /tmp/nightgrid-daylight.log
+          grep -q '^DAYLIGHT PASS' /tmp/nightgrid-daylight.log
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:' /tmp/nightgrid-daylight.log; then exit 1; fi
       - name: Validate F10 real-frame evidence exporter, camera pose and paired metrics JSON
         run: godot --headless --path . --script res://tests/playtest_evidence_smoke.gd
       - name: Validate automatic local playtest logs and F7 incident markers

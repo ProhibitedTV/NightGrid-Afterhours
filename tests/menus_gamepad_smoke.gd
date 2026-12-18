@@ -702,6 +702,21 @@ func _verify() -> void:
 	if not paused or str(menu.get("screen")) != "pause":
 		_fail("Start did not open controller pause menu")
 		return
+	var compose_button: Button = menu.call("get_buttons").get("daylight")
+	if not compose_button:
+		_fail("Missing campaign photo action")
+		return
+	compose_button.grab_focus()
+	var before_photo: Dictionary = world.call("_capture_snapshot")
+	compose_button.pressed.emit()
+	var photo: Node = world.get("_daylight")
+	if not photo or not paused or menu.visible or world.get_node("HUD").visible:
+		_fail("Photo composition did not take over the paused viewport")
+		return
+	photo.call("finish")
+	if not paused or not menu.visible or root.gui_get_focus_owner() != compose_button or world.call("_capture_snapshot") != before_photo:
+		_fail("Photo exit lost menu focus or changed the game snapshot")
+		return
 	menu.call("hide_for_game")
 	if paused or menu.call("is_open"):
 		_fail("Game cannot resume from controller pause")
