@@ -2,7 +2,6 @@ extends SceneTree
 ## Offline review. Save selected as-built mesh buffers and transforms in
 ## a private directory for Blender without attempting renderer readback.
 const Street = preload("res://scripts/high_street.gd")
-const OUT = "res://qa-output/city/review"
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -16,7 +15,8 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	var network = game.get_node("MorrowBayPerimeter/Cascadia")
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	var output_directory := ProjectSettings.globalize_path("res://").path_join("qa-output/city/review")
+	DirAccess.make_dir_recursive_absolute(output_directory)
 	var sources := {}
 	for label in ["Arcade","Lodge","Foundry","Stall","TreePit","Table","Seat","BenchSeat"]:
 		for variant in 3:
@@ -26,7 +26,7 @@ func _run() -> void:
 	var bays: PackedVector3Array=network.graph.roads[0].line
 	var pier: Vector3=bays[257]
 	var town: Vector3=network.graph.sites["saltmere"]
-	var file:=FileAccess.open(OUT+"/civil.bin",FileAccess.WRITE)
+	var file:=FileAccess.open(output_directory.path_join("civil.bin"),FileAccess.WRITE)
 	for node in network.find_children("*","MeshInstance3D",true,false):
 		var mesh: Mesh = node.mesh
 		var loc: Vector3 = node.global_position
@@ -54,7 +54,7 @@ func _run() -> void:
 		var loc:=sign_node.global_position
 		if loc.distance_to(town)<70:
 			info.append(["Lettering",loc.x,loc.y,loc.z,sign_node.global_rotation.y,sign_node.font_size*sign_node.pixel_size,sign_node.text])
-	var doc:=FileAccess.open(OUT+"/civil.json",FileAccess.WRITE)
+	var doc:=FileAccess.open(output_directory.path_join("civil.json"),FileAccess.WRITE)
 	doc.store_string(JSON.stringify({"objects":info,"pier":[pier.x,pier.y,pier.z],"town":[town.x,town.y,town.z]}))
 	doc.close()
 	print("CIVIL DATA PASS ",info.size()," instances")
