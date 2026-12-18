@@ -1,6 +1,6 @@
 # North Slip campaign playtest
 
-This local wave pass builds on Cascadia preview 2 at 950ee3b8, including main bb780da6, Relay, North Slip and Daylight. Use a complete checkout with Godot 4.8 imports. The isolated development checkout used sparse checkout to conserve disk. Restore it with `git -c safe.directory=C:/Users/RhythmicCarnage/.codex/worktrees/d692/NightGrid-Afterhours sparse-checkout disable` only after freeing space.
+This local wave pass builds on Cascadia preview 2 at 950ee3b8, including main bb780da6, Relay, North Slip and Daylight. Use a complete checkout with Godot 4.8 imports. The isolated development checkout used sparse checkout to conserve disk. Restore it with `git sparse-checkout disable` only after freeing space.
 
 ## Route
 
