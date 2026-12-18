@@ -444,7 +444,7 @@ func _service_bay(room: Node3D, _accent: Color, kind: String) -> void:
 		Street.put(room,"BenchSeat",Vector3(side*5.41,0,5.73),PI)
 
 func _stock_bar(room: Node3D) -> void:
-	var flight := preload("res://assets/bar/tide_marks.glb")
+	var flight := preload("res://assets/bar/tide_marks_original.glb")
 	for side: float in [-1, 1]:
 		# Till stone and front lip of the low Backbar shelf, clear of the
 		# existing stock. No new collision in the counter or exit aisle.

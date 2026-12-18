@@ -45,4 +45,4 @@ Other passing local checks were `venues_smoke`, `playtest_geometry_smoke`, `atom
 
 ## Audio and assets
 
-The existing venue soundscape, host interactions and normal steps remain in place. `bar.order`, `bar.stage` and `bar.wake` are temporary caption-only events. Order feedback is a local one-shot per payment, stage feedback uses the status HUD and recovery notice, and the wake notice takes priority at the destination. No new spoken lines, jingles, loops or recordings. Any future recorded cues go through Anubis studio review. See [bottle source and license](../../assets/bar/CREDITS.md) for the adapted mesh and fictional labels.
+The existing venue soundscape, host interactions and normal steps remain in place. `bar.order`, `bar.stage` and `bar.wake` are temporary caption-only events. Order feedback is a local one-shot per payment, stage feedback uses the status HUD and recovery notice, and the wake notice takes priority at the destination. No new spoken lines, jingles, loops or recordings. Any future recorded cues go through Anubis studio review. See [original bottle provenance](../../assets/bar/CREDITS.md) for the model and its reproducible authoring source.
