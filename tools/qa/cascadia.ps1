@@ -2,23 +2,24 @@ param(
     [ValidateSet('export','audit','time','road','capture','fleet','proving','recall','habitat','restore','boot')]
     [string]$Mode='audit',
     [string]$Godot='godot',
+    [ValidateSet('build','coachwork')][string]$BuildFolder='build',
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Run='first'
 )
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 Set-Location $root
 $base=Join-Path $root 'qa-output/cascadia'
-$build=Join-Path $base 'build/Cascadia.exe'
+$build=Join-Path $base "$BuildFolder/Cascadia.exe"
 $out=Join-Path $base $Run
-New-Item -ItemType Directory -Force -Path "$base/build",$out | Out-Null
+New-Item -ItemType Directory -Force -Path "$base/$BuildFolder",$out | Out-Null
 New-Item -ItemType File -Force -Path "$base/.gdignore" | Out-Null
 if ($Mode -eq 'export') {
     # asset_refinement is intentionally .gdignored. Ship precisely its source
     # JSON as a non-resource, only via the Assembly preset.
     Copy-Item tools/asset_refinement/regional_concept.json cascadia_region.json
     & $Godot --headless --path . --export-release 'Cascadia Assembly' $build *> "$base/export.log"
-    if ($LASTEXITCODE -or !(Test-Path "$base/build/Cascadia.pck")) {throw "See $base/export.log"}
-    Get-FileHash "$base/build/Cascadia.*"
+    if ($LASTEXITCODE -or !(Test-Path "$base/$BuildFolder/Cascadia.pck")) {throw "See $base/export.log"}
+    Get-FileHash "$base/$BuildFolder/Cascadia.*"
     exit
 }
 $env:APPDATA=Join-Path $out 'roaming'

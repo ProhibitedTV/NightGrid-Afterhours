@@ -44,6 +44,14 @@ def main():
             verify(path, ("Commercial", "Rally"), 12000)
         else:
             verify(path, RIG + ("DoorSkinL", "DoorSkinR"), 48000)
+    trim = json.loads((pool / "finish.json").read_text(encoding="utf-8"))
+    for name, sha in trim["files"].items():
+        asset = pool / name
+        if hashlib.sha256(asset.read_bytes()).hexdigest() != sha:
+            raise ValueError(f"{name} differs from the finish manifest")
+        if name.endswith(".png") and "mipmaps/generate=true" not in Path(str(asset)+".import").read_text():
+            raise ValueError(f"{name} needs mipmaps")
+    verify(pool / "finish.glb", (*BODIES,"kestrel_s6","vesper_v2","cinder_r9"), 14000)
     for family, stem, limit in (("kestrel_s6_utility", "kestrel_s6_utility", 8000),
                                 ("vesper_v2", "vesper_v2_lod0", 32000)):
         path = ROOT / family / (stem + ".glb")

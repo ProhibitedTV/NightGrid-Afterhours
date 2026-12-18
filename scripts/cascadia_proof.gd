@@ -446,6 +446,13 @@ func _fleet(mode: String, restored: bool) -> void:
 			print("POOL ",pool.index," ",pool.visible," here=",car.global_position," model=",car.get("model_id")," msg=",world.get("message"))
 			_fail("Exchange failed "+id)
 			return
+		var finish := car.get_node_or_null("RoadCarVisual/Coachwork/FinishPack") as MeshInstance3D
+		if not finish or not finish.mesh or not finish.mesh.get_surface_count():
+			_fail("Missing fitted hardware "+id)
+			return
+		if id!="cinder_r9" and not car.has_node("RoadCarVisual/RoadContactOcclusion"):
+			_fail("No supported contact patch "+id)
+			return
 		var rig: Skeleton3D = world.player.visual.skeleton
 		for bone in rig.get_bone_count():
 			if "head" in rig.get_bone_name(bone).to_lower():
@@ -465,15 +472,16 @@ func _fleet(mode: String, restored: bool) -> void:
 			_fail("Snapshot "+id)
 			return
 		if mode=="fleet":
-			for front in [true,false]:
-				world.day_night.set_hour(15.3 if front else 19.52)
+			for view in ["front","rear","night"]:
+				var front: bool = view!="rear"
+				world.day_night.set_hour(22.25 if view=="night" else (15.3 if front else 19.52))
 				var dimensions: Vector3 = car.get("specification").body
 				var offset := Vector3(-.765,.235,-.92) if front else Vector3(.68,.25,.97)
 				camera.global_position = car.to_global(offset*(dimensions.z*1.06))
 				camera.look_at(car.to_global(Vector3.UP*(dimensions.y*.48-.825)))
 				for tick in 12:
 					await get_tree().physics_frame
-				await _still(id+("-front" if front else "-rear"))
+				await _still(id+"-"+view)
 				print("REVIEW ",id," ",world.day_night.hour," VRAM=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
 		else:
 			await _press(KEY_E)
@@ -515,6 +523,28 @@ func _fleet(mode: String, restored: bool) -> void:
 			return
 		print("PROVING PASS")
 	else:
+		# Test the game weather transition, including the normal film ramp.
+		world.day_night.set_hour(22.25)
+		if not world.day_night.set_weather("rain"):
+			_fail("Rain preset unavailable")
+			return
+		for tick in 135:
+			await get_tree().physics_frame
+		for id in cars:
+			await _press(KEY_F1)
+			await _press(KEY_DOWN)
+			await _press(KEY_ENTER)
+			for tick in 10:
+				await get_tree().physics_frame
+			car = world.current_car
+			if car.model_id!=id or car.road_wetness<.70 or car.hero_visual.get_motion_state().live_beams!=2:
+				_fail("Wet headlight check "+str(id))
+				return
+			var bounds: Vector3 = car.specification.body
+			camera.global_position = car.to_global(Vector3(.93,.136,-.85)*bounds.z*1.08)
+			camera.look_at(car.to_global(Vector3(0,bounds.y*.44-.825,-.24)))
+			await _still(id+"-rain")
+			print("WET ",id," film=",car.road_wetness)
 		print("FLEET PASS")
 	get_tree().quit()
 

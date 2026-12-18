@@ -2820,6 +2820,7 @@ func _spawn_traffic() -> void:
 			car.rotation.y = PI
 			car.set_meta("vehicle_id","loan:"+key)
 			car.set_meta("loan",key)
+			load("res://scripts/fleet_finishes.gd").mount(car.get("hero_visual"),key)
 			car.set_meta("claimed",true)
 			cars.append(car)
 

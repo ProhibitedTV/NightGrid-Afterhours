@@ -672,7 +672,8 @@ func _update_lights(occupied: bool, braking: bool, reverse: bool) -> void:
 	var tail_ok := _damage.y <= 0.75
 	var stop_on := occupied and braking and tail_ok
 	var reverse_on := occupied and reverse and tail_ok
-	_head.material_override = _shared["BrokenLamp" if _damage.x > 0.71 else ("Headlamp" if head_on else "HeadIdle")]
+	var running := occupied and _shell.has_node("FinishPack")
+	_head.material_override = _shared["BrokenLamp" if _damage.x > 0.71 else ("Headlamp" if head_on or running else "HeadIdle")]
 	_projectors.material_override = _shared["BrokenLamp" if _damage.x > 0.71 else ("ProjectorOn" if head_on else "ProjectorOptic")]
 	_tail.material_override = _shared["BrokenLamp" if not tail_ok else (
 		"Braking" if stop_on else ("Taillamp" if night_running else "TailIdle"))]

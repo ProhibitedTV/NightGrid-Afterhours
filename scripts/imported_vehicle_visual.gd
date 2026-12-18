@@ -67,9 +67,15 @@ func _ready() -> void:
 		_mount_wheel(_shell.get_node(NodePath(station)), parts)
 	for side in ["L", "R"]:
 		_mount_door(side, parts)
-		var beam := _spot("Headlamp" + side, 29.0, 33.0, -0.101)
+		var beam := _spot("Headlamp" + side, 30.0, 36.0, -0.148)
+		# The roadster's lamps are recessed into the bonnet. Start the
+		# unshadowed road cone beyond the nose to avoid lighting the hood.
+		if _id==Cars.V2:
+			beam.position.z = -2.252
 		beam.light_color = Color("e4eeff")
-		beam.light_energy = 2.5 if _id == Cars.S6 else 2.9
+		beam.light_energy = 6.7 if _id in [Cars.S6,Cars.RELAY] else 7.6
+		beam.spot_attenuation = 1.29
+		beam.rotation.y = -signf(beam.position.x)*.043
 		_headlights.append(beam)
 		if _id == Cars.V2:
 			_add_reverse_optic(_shell.get_node("Taillamp" + side))
@@ -84,16 +90,17 @@ func _load_finishes() -> void:
 	if not _finishes.has("glass"):
 		var glass := ShaderMaterial.new()
 		glass.shader = Glass
+		glass.set_shader_parameter("privacy_tint",.115)
 		glass.set_shader_parameter("rain_beads", Beads)
 		_finishes["glass"] = glass
 		var subdued := StandardMaterial3D.new()
-		subdued.albedo_color = Color("566879")
+		subdued.albedo_color = Color("27353f")
 		subdued.roughness = .32
 		_finishes["off"] = subdued
 		_finishes["white"] = _emissive(Color("e6f0ff"), 2.2)
-		_finishes["drl"] = _emissive(Color("c8dcec"), .8)
-		_finishes["red"] = _emissive(Color("a62131"), .5)
-		_finishes["brake"] = _emissive(Color("ed3038"), 2.4)
+		_finishes["drl"] = _emissive(Color("e3f4ff"), 2.4)
+		_finishes["red"] = _emissive(Color("d7111e"), 1.45)
+		_finishes["brake"] = _emissive(Color("ff201e"), 4.35)
 		_finishes["amber"] = _emissive(Color("f6a13c"), 1.55)
 		var amber := StandardMaterial3D.new()
 		amber.albedo_color = Color("754321")
@@ -251,19 +258,68 @@ func update_motion(speed: float, steer: float, braking: bool, occupied: bool,
 func _closed(door: Dictionary) -> bool:
 	return door.target == 0.0 and door.motion == 0.0
 
-func sample_suspension(rid: RID, active: bool, delta: float, _speed: float, _wet: float, _ground: bool) -> void:
-	if not active:
-		if not _parked:
-			reset_suspension()
+# Reuse the four suspension hits for underbody occlusion. A stationary
+# vehicle samples once after it settles or changes parking bays.
+var _shade: MeshInstance3D
+var _rest_at := Vector3.INF
+var _rest_yaw := INF
+
+func _ground_patch(hits: PackedVector3Array) -> void:
+	if _shade != null:
+		_shade.hide()
+	if hits.size()!=4:
 		return
+	var across := (hits[1]-hits[0]+hits[3]-hits[2])*.5
+	var along := (hits[2]-hits[0]+hits[3]-hits[1])*.5
+	var up := along.cross(across).normalized()
+	var centre := (hits[0]+hits[1]+hits[2]+hits[3])*.25
+	if up.y<.97:
+		return
+	for point in hits:
+		if absf((point-centre).dot(up))>.012:
+			return
+	if not _shade:
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(_spec.body.x*1.02,_spec.body.z*.88)
+		var material := ShaderMaterial.new()
+		material.shader = preload("res://shaders/vehicle_contact_shadow.gdshader")
+		plane.material = material
+		_shade = MeshInstance3D.new()
+		_shade.name = "RoadContactOcclusion"
+		_shade.mesh = plane
+		_shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_shade)
+	var axis := across.normalized()
+	_shade.global_transform = Transform3D(Basis(axis,up,axis.cross(up)),centre+up*.013)
+	_shade.show()
+
+func sample_suspension(rid: RID, active: bool, delta: float, _speed: float, _wet: float, grounded: bool) -> void:
+	if not grounded:
+		if _shade:
+			_shade.hide()
+		_rest_at = Vector3.INF
+		reset_suspension()
+		return
+	if not active:
+		if _rest_at.distance_squared_to(global_position)<.0001 and is_equal_approx(_rest_yaw,global_rotation.y):
+			return
+		_rest_at = global_position
+		_rest_yaw = global_rotation.y
+	else:
+		_rest_at = Vector3.INF
+	var hits := PackedVector3Array()
 	var space := get_world_3d().direct_space_state
 	for i in 4:
 		var wheel := _knuckles[i]
 		var foot := wheel.global_position - Vector3.UP*(float(_spec.tire)+_stroke[i])
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(foot+Vector3.UP*.19,foot-Vector3.UP*.19,1,[rid]))
-		var offset := clampf(float(hit.position.y)-foot.y,-.065,.018) if not hit.is_empty() else -.06
-		_stroke[i] = lerpf(_stroke[i],offset,1-exp(-18*delta))
-		wheel.position.y = _ride[i]+_stroke[i]
+		if not hit.is_empty() and hit.collider is StaticBody3D and hit.normal.y>.91:
+			hits.append(hit.position)
+		if active:
+			var offset := clampf(float(hit.position.y)-foot.y,-.065,.018) if not hit.is_empty() else -.06
+			_stroke[i] = lerpf(_stroke[i],offset,1-exp(-18*delta))
+			wheel.position.y = _ride[i]+_stroke[i]
+	_ground_patch(hits)
 
 func reset_suspension() -> void:
 	for i in 4:
@@ -279,7 +335,8 @@ func _lights(speed: float, braking: bool, occupied: bool) -> void:
 	var reverse_on := rear_ok and speed < -.35
 	var stop_on := rear_ok and braking
 	var tail_on := rear_ok and _night
-	var state := int(head_on) | (int(tail_on) << 1) | (int(stop_on) << 2) | (int(reverse_on) << 3) | (int(occupied) << 4)
+	var guide_ok := occupied and _damage.x < .75
+	var state := int(head_on) | (int(tail_on) << 1) | (int(stop_on) << 2) | (int(reverse_on) << 3) | (int(guide_ok) << 4)
 	if state == _lamp_state:
 		return
 	_lamp_state = state
@@ -288,7 +345,7 @@ func _lights(speed: float, braking: bool, occupied: bool) -> void:
 	for part in _projectors:
 		part.material_override = _finishes["white" if head_on else "off"]
 	for part in _guides:
-		part.material_override = _finishes["drl" if occupied else "off"]
+		part.material_override = _finishes["drl" if guide_ok else "off"]
 	for part in _tail:
 		part.material_override = _finishes["brake" if stop_on else ("red" if tail_on else "off")]
 	for part in _reverse:

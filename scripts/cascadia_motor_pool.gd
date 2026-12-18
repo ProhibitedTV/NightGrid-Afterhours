@@ -173,6 +173,7 @@ func _present() -> void:
 	else:
 		preview.call("configure",id,color)
 	studio.add_child(preview)
+	load("res://scripts/fleet_finishes.gd").mount(preview,id)
 	angle = -.81
 	queue_redraw()
 
