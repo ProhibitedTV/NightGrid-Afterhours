@@ -167,6 +167,8 @@ var hud_label: Label
 var hud_objective: Label
 var hud_navigation: Label
 var weapons = Arsenal.new()
+const CrewStreet = preload("res://scripts/crew_street.gd")
+var crews: CrewStreet
 var weapon_aiming := false
 var _fire_held := true
 var _hit_feedback := 0.0
@@ -370,6 +372,8 @@ func _ready() -> void:
 	_build_world_systems()
 	_create_player()
 	if not assembly:
+		crews = CrewStreet.new()
+		crews.install(self)
 		skate.setup(self)
 		player.set("skate",skate)
 		if city_perimeter.has_node("NorthSlip"):
@@ -1227,7 +1231,7 @@ func _input(event: InputEvent) -> void:
 		gamepad_active = false
 	if game_menu != null and game_menu.call("is_open"):
 		return
-	if _wardrobe_panel and venue_panel.visible:
+	if (_wardrobe_panel or (crews != null and crews.panel)) and venue_panel.visible:
 		# Route venue shortcuts before GUI focus can consume controller A.
 		if event is InputEventKey and event.echo:
 			get_viewport().set_input_as_handled()
@@ -1240,6 +1244,8 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("game_back"):
 			_close_venue()
 			get_viewport().set_input_as_handled()
+			return
+		if not _wardrobe_panel:
 			return
 		if event.is_action_pressed("interior_toggle") or event.is_action_pressed("transit_toggle"):
 			_cycle_wardrobe_category(-1 if event.is_action_pressed("interior_toggle") else 1)
@@ -1653,7 +1659,9 @@ func _process(delta: float) -> void:
 		civic_services.call("set_hour", float(day_night.get("hour")))
 	if venue_panel.visible:
 		var menu_position: Vector3
-		if is_instance_valid(_vending_machine):
+		if crews != null and crews.panel:
+			menu_position = crews.members[0].global_position
+		elif is_instance_valid(_vending_machine):
 			menu_position = _vending_machine.global_position if city_details.call("nearby_vending",player.global_position) == _vending_machine else Vector3.INF
 		elif _wardrobe_panel:
 			var wardrobe_lot:Node3D=city_details.call("nearby_walk_in",player.global_position)
@@ -1714,6 +1722,8 @@ func _physics_process(delta: float) -> void:
 	StreamProfile.accumulate(started, "world_pedestrians")
 	started = StreamProfile.begin()
 	_update_combat(delta)
+	if crews != null:
+		crews.tick(delta,actor.global_position,not indoors and current_transit == null and (harbor == null or not harbor.active()))
 	_update_freight(delta)
 	_update_taxi(delta)
 	_update_taxi_waiting_rider(delta)
@@ -2670,6 +2680,8 @@ func _reset_pursuit_runtime() -> void:
 	police_cooldown = 0.0
 
 func _respawn() -> void:
+	if crews != null:
+		crews.retreat()
 	if harbor!=null and harbor.active():
 		harbor._on_foot()
 	skate.stop()
@@ -3092,6 +3104,8 @@ func charging_active() -> bool:
 # All player-facing save paths use this same live location/entitlement gate.
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
+	if crews != null and not crews.ledger.contest.is_empty():
+		return {"allowed":false,"reason":"Finish or leave the turf contest before saving."}
 	if charging_active():
 		return {"allowed":false,"reason":"Finish charging before saving."}
 	if assembly and current_car != null:
@@ -3213,6 +3227,8 @@ func _capture_snapshot() -> Dictionary:
 		"civic_patrol_service": civic_patrol_service.snapshot(),
 		"wanted_last_known": [wanted.last_known.x, wanted.last_known.y, wanted.last_known.z] if Wanted.stars(heat) > 0 and wanted.last_known.is_finite() else []
 	}
+	if crews != null:
+		state["turf"] = crews.ledger.snapshot()
 	if not street.is_empty():
 		state["city_fleet"] = street
 		if current_car != null and current_car.has_meta("city_model"):
@@ -3373,6 +3389,8 @@ func _apply_snapshot(data: Dictionary) -> void:
 				venue_job_completed.append(valid_id)
 	ration_packs = clampi(int(data.get("ration_packs", 0)), 0, 99)
 	consumable_inventory = Consumables.restore(data.get("consumables",{}))
+	if crews != null:
+		crews.restore(data)
 	player.call("restore_stamina",data.get("stamina",100.0))
 	civic_job_active = str(data.get("civic_job_active", ""))
 	if civic_services.call("order_by_id", civic_job_active).is_empty():
@@ -3789,6 +3807,9 @@ func _toggle_interaction() -> void:
 			return
 	var shop: Dictionary = venue_system.call("nearest_venue", player.global_position)
 	var service: Dictionary = civic_services.call("nearest_site", player.global_position)
+	if shop.is_empty() and service.is_empty() and crews != null and crews.can_talk():
+		crews.talk()
+		return
 	if shop.is_empty() and service.is_empty() and is_instance_valid(pedestrians) and weapons.equipped=="holstered":
 		var contact:Dictionary=pedestrians.call("nearby_contact")
 		if not contact.is_empty():
@@ -4388,6 +4409,8 @@ func _show_venue_dialogue() -> void:
 		venue_service_button.call_deferred("grab_focus")
 
 func _close_venue() -> void:
+	if crews != null:
+		crews.panel = false
 	_investigation_open = false
 	_investigation_feedback = ""
 	_technical_case_open = false
@@ -4581,6 +4604,9 @@ func _preview_clothing(id:String) -> bool:
 	return visual.call("set_look",id,{})
 
 func _update_venue_panel() -> void:
+	if crews != null and crews.panel:
+		crews.refresh()
+		return
 	if is_instance_valid(contact_caption) and (venue_selected_id != "lantern_cup" or not interiors.call("is_inside")):
 		contact_caption.call("clear")
 	if _tenancy_panel:
@@ -4868,6 +4894,9 @@ func _mara_context() -> Dictionary:
 	}
 
 func _venue_action(option: int) -> void:
+	if crews != null and crews.panel:
+		crews.action(option)
+		return
 	if _tenancy_panel:
 		var lot: Node3D = city_details.call("nearby_walk_in",player.global_position)
 		if not venue_panel.visible or not is_instance_valid(lot) or lot.get("home_id") != StarterHome.ID or not lot.call("doorway_reachable",player.global_position) or current_car != null or current_transit != null:
@@ -5628,7 +5657,7 @@ func _update_hud() -> void:
 	hud_health.value = health
 	hud_stamina.value = float(player.get("stamina"))
 	if show_hud_inventory:
-		hud_label.text += "\n%d deliveries  ·  %d supplies  ·  %d snacks" % [deliveries, ration_packs, Consumables.count(consumable_inventory)]
+		hud_label.text += "\n%d deliveries  ·  %d supplies  ·  %d packed" % [deliveries, ration_packs, Consumables.count(consumable_inventory)]
 	hud_objective.text = ("%s  /  %dm" % [mission, distance]) if courier_mission.mission_active() else "QUOTADROP / OFF DUTY"
 	if courier_mission.gig_economy and courier_mission.mission_active() and current_car == null and current_transit == null and not interiors.call("is_inside") and player.global_position.distance_to(mission_position) < CourierMission.RADIUS:
 		hud_objective.text += "  /  " + ("X" if gamepad_active else "G") + (" HAND OFF" if carrying else " COLLECT ORDER")
@@ -5636,6 +5665,10 @@ func _update_hud() -> void:
 	hud_navigation.visible = navigation_waypoint != null
 	hud_navigation.text = navigation_text() if navigation_waypoint != null else ""
 	var jobs: Array[String] = []
+	if crews != null:
+		var crew_goal := crews.objective()
+		if not crew_goal.is_empty():
+			jobs.append(crew_goal)
 	if _driving_trial.active and current_car!=null:
 		jobs.append(_driving_trial.status(Vector2(current_car.global_position.x,current_car.global_position.z)))
 	if courier_mission.gig_economy and not progression.owns_home():
@@ -5769,13 +5802,19 @@ func _update_hud() -> void:
 			prompts.append("%s  Vending machine" % interact_key)
 		if _cal_pickup_reachable():
 			prompts.append("%s  Collect Cal\u0027s prepaid gift" % interact_key)
+		var trader_near := crews != null and crews.can_talk()
+		if trader_near:
+			prompts.append(interact_key+"  Talk • "+crews.Ledger.SITES[crews.district].name)
 		if prompts.is_empty() and is_instance_valid(pedestrians) and weapons.equipped=="holstered":
 			var contact:Dictionary=pedestrians.call("nearby_contact")
 			if not contact.is_empty():
 				prompts.append("%s  Talk to %s" % [interact_key,str(contact["name"])])
 		var nearby := _nearby_drivable_car()
 		if nearby != null and nearby.has_meta("city_model"):
-			prompts.append(("Y  Enter %s   •   X  Door" if gamepad_active else "E  Enter %s   •   G  Door") % nearby.call("display_name"))
+			var enter_hint := ("Y  Enter %s" if gamepad_active else "E  Enter %s") % nearby.call("display_name")
+			if not trader_near:
+				enter_hint += "   •   X  Door" if gamepad_active else "   •   G  Door"
+			prompts.append(enter_hint)
 		if not show_control_hints:
 			if nearby!=null and not nearby.has_meta("city_model"):
 				prompts.append("Y Enter vehicle" if gamepad_active else "E Enter vehicle")
@@ -5825,6 +5864,9 @@ func set_navigation_waypoint(point: Vector2, snap_to_pin: bool = true) -> Vector
 	var selected := point
 	var distance := Nav.SNAP_RADIUS
 	var candidates: Array[Vector2] = []
+	if crews != null:
+		for district in CrewStreet.Ledger.SITES:
+			candidates.append(CrewStreet.Ledger.pin(district))
 	for pin in venue_system.call("get_map_pins"):
 		var p: Vector3 = venue_system.call("venue_position", str(pin["id"]))
 		candidates.append(Vector2(p.x, p.z))
@@ -5951,7 +5993,8 @@ func _fire_weapon() -> bool:
 	var view_start := camera.project_ray_origin(screen_center)
 	var view_end := view_start + camera.project_ray_normal(screen_center) * float(spec["reach"])
 	var ignore: Array[RID] = [player.get_rid()]
-	var query := PhysicsRayQueryParameters3D.create(view_start, view_end, 1, ignore)
+	var mask := 1 | CrewStreet.Member.TARGET
+	var query := PhysicsRayQueryParameters3D.create(view_start, view_end, mask, ignore)
 	var space := get_world_3d().direct_space_state
 	var camera_hit := space.intersect_ray(query)
 	var target: Vector3 = camera_hit.get("position", view_end)
@@ -5960,7 +6003,7 @@ func _fire_weapon() -> bool:
 		pedestrians.call("react_to_incident", origin, 22.0, ignore, true)
 	var direction := origin.direction_to(target)
 	var endpoint := origin + direction * minf(origin.distance_to(target) + 0.05, float(spec["reach"]))
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(origin, endpoint, 1, ignore))
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(origin, endpoint, mask, ignore))
 	var shot_sight := _witness_at(origin)
 	var hit_police := false
 	if not hit.is_empty():
@@ -6003,6 +6046,10 @@ func navigation_text() -> String:
 	var destination: Vector2 = navigation_waypoint
 	var origin := _navigation_origin()
 	var label := city_details.call("get_district_at", Vector3(destination.x, 0.0, destination.y)) as String
+	if crews != null:
+		for district in CrewStreet.Ledger.SITES:
+			if destination.distance_to(CrewStreet.Ledger.pin(district)) < .1:
+				label = CrewStreet.Ledger.SITES[district].name
 	for pin in venue_system.call("get_map_pins"):
 		var p: Vector3 = venue_system.call("venue_position", str(pin["id"]))
 		if destination.distance_to(Vector2(p.x, p.z)) < 0.1:
@@ -6088,6 +6135,8 @@ func _map_state(include_station_directory: bool) -> Dictionary:
 		state["tideway"] = city_perimeter.get("tideway_line")
 	if include_station_directory:
 		state["police_stations"] = dispatch.catalog()
+		if crews != null:
+			state["turf"] = crews.ledger
 	return state
 
 func _synaxis_contact_objective() -> String:

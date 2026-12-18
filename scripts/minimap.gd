@@ -90,6 +90,18 @@ func _draw() -> void:
 		draw_line(Vector2(inset,p), Vector2(side-inset,p), Color("46566e"), 4.0)
 	if is_instance_valid(world_node):
 		var state: Dictionary = world_node.call("get_map_state")
+		if interactive and state.has("turf"):
+			var turf = state.turf
+			for area in turf.SITES:
+				var bounds: Rect2 = turf.DISTRICTS[area]
+				var box := Rect2(_to_map(bounds.position,side,scale),bounds.size*scale)
+				var dye: Color = turf.CREWS[turf.owner(area)].color
+				draw_rect(box,Color(dye,.23))
+				draw_rect(box,dye,false,1.5)
+				if turf.contest == area:
+					for i in 14:
+						var y := box.position.y+box.size.y*(i+.5)/14
+						draw_dashed_line(Vector2(box.position.x,y),Vector2(box.end.x,y),Color("ff9682"),2,5)
 		if state.has("tideway"):
 			var path := PackedVector2Array()
 			for p: Vector2 in state["tideway"]:
@@ -176,6 +188,14 @@ func _draw() -> void:
 			draw_circle(pin,7.,Color("082624"))
 			draw_arc(pin,6.5,0,TAU,16,Color("5de8c4"),1.4,true)
 			draw_polyline(PackedVector2Array([pin+Vector2(2,-5),pin+Vector2(-2,0),pin+Vector2(2,0),pin+Vector2(-2,5)]),Color.WHITE,1.8,true)
+		if interactive and state.has("turf"):
+			var turf = state.turf
+			for area in turf.SITES:
+				var crew: Dictionary = turf.CREWS[turf.owner(area)]
+				var point := _to_map(turf.pin(area),side,scale)
+				draw_circle(point,10.0,Color("101821"))
+				draw_arc(point,10.0,0,TAU,24,crew.color,2,true)
+				draw_string(ThemeDB.fallback_font,point+Vector2(-10,5),crew.mark,HORIZONTAL_ALIGNMENT_CENTER,20,16,crew.color)
 		if bool(state.get("waypoint_active", false)):
 			var destination: Vector2 = state["waypoint"]
 			var target_pin := _to_map(destination, side, scale)
