@@ -36,6 +36,8 @@ func _check_occluder_pilot() -> bool:
 	var opaque := Lot.new()
 	var glass := Lot.new()
 	var baseline := Lot.new()
+	opaque.set("_quay_culling",false)
+	baseline.set("_quay_culling",false)
 	opaque.set("_opaque_occlusion_pilot", true)
 	glass.set("_opaque_occlusion_pilot", true)
 	baseline.set("_opaque_occlusion_pilot", false)
@@ -59,7 +61,31 @@ func _check_occluder_pilot() -> bool:
 	baseline.free()
 	return valid
 
+func _check_quay_sides() -> bool:
+	for kind in ["CONCRETE","GLASS"]:
+		var lot := Lot.new()
+		lot.set("_opaque_occlusion_pilot",false)
+		lot.set("_quay_culling",true)
+		lot.configure(16.0,24.0,23.0,Color("777777"),kind)
+		var blockers := lot.find_children("*","OccluderInstance3D",false,false)
+		var ok := blockers.size() == (4 if kind == "CONCRETE" else 0)
+		for blocker: OccluderInstance3D in blockers:
+			var contained := false
+			for collision: CollisionShape3D in lot.find_children("*","CollisionShape3D",false,false):
+				if not collision.shape is BoxShape3D or collision.position != blocker.position:
+					continue
+				var size := (blocker.occluder as BoxOccluder3D).size
+				if (collision.shape.size-size).is_equal_approx(Vector3.ONE*.2):
+					contained = true
+			ok = ok and contained
+		lot.free()
+		if not ok:
+			return false
+	return true
+
 func _verify() -> void:
+	if not check(_check_quay_sides(),"Tideway blockers require fully opaque inset solids"):
+		return
 	if not check(_check_occluder_pilot(), "opaque parcel occluders stay inside solid geometry and exclude glass"):
 		return
 	if not check(_check_interior_upload(), "scalar and bulk interior submission parity"):

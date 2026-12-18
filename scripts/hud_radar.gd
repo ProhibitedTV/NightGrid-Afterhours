@@ -9,6 +9,7 @@ const GroundLayout=preload("res://scripts/synaxis_ground_layout.gd")
 const RANGE_METRES = 116.0
 const BORDER = 9.0
 var world_node: Node3D
+var regional_sections: Array = []
 var _redraw_clock := 1.0
 var _center := Vector2.ZERO
 var _radius := 0.0
@@ -144,6 +145,16 @@ func _draw() -> void:
 			_segment(Vector2(x,-extent), Vector2(x,extent), Color("52616e"), 4.0)
 			_segment(Vector2(-extent,x), Vector2(extent,x), Color("52616e"), 4.0)
 		_segment(Vector2(-223,-58), Vector2(241,-58), Color("47787d"), 2.0)
+		for section: Array in regional_sections:
+			if not (section[0] as Rect2).has_point(_origin):
+				continue
+			var highway: PackedVector2Array = section[1]
+			for i in highway.size()-1:
+				_segment(highway[i],highway[i+1],Color("79bda9"),6.0)
+		if state.has("tideway") and _origin.y < -extent+RANGE_METRES:
+			var pier: PackedVector2Array = state["tideway"]
+			for i in range(pier.size()-1):
+				_segment(pier[i],pier[i+1],Color("789e9c"),4.0)
 		var closures: Dictionary = state.get("road_restrictions", {})
 		for record in closures.values():
 			var edge := Nav.closure_segment(record)

@@ -8,6 +8,7 @@ const HorizonFern = preload("res://scripts/horizon_fern_hero.gd")
 const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
 const Botanical = preload("res://scripts/botanical_bank.gd")
 var imported_botanicals := false
+var regional_canopy: Mesh
 # Opt-in district trial, separate from the full-city botanical bank.
 var glassline_landscape := false
 var synaxis_campus_preview := false
@@ -45,10 +46,12 @@ func generate() -> void:
 		return
 	_initialized = true
 	spatial_batches = spatial_batches or "--flora-spatial-batches" in OS.get_cmdline_user_args()
-	imported_botanicals = imported_botanicals or "--botanical-bank" in OS.get_cmdline_user_args()
+	imported_botanicals = imported_botanicals or "--botanical-bank" in OS.get_cmdline_user_args() or regional_canopy != null
 	glassline_landscape = glassline_landscape or "--glassline-landscape" in OS.get_cmdline_user_args()
 	_rng.seed = int(SEED) ^ world_seed
 	_prepare_resources()
+	if regional_canopy != null:
+		_botanical_meshes["regional"] = [regional_canopy,regional_canopy]
 	for ix in range(-GRID_RADIUS, GRID_RADIUS):
 		for iz in range(-GRID_RADIUS, GRID_RADIUS):
 			var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
@@ -187,7 +190,7 @@ func _flush_botanical() -> void:
 		for pose: Transform3D in poses:
 			bounds = bounds.merge(pose * local_bounds)
 		var buffer := RenderBatchOwner.pack_transforms(poses)
-		for lod in [0, 1]:
+		for lod in ([0] if species=="regional" else [0,1]):
 			var batch := MultiMesh.new()
 			batch.transform_format = MultiMesh.TRANSFORM_3D
 			batch.mesh = meshes[lod]
@@ -197,7 +200,9 @@ func _flush_botanical() -> void:
 			var view := MultiMeshInstance3D.new()
 			view.name = "Botanical_%s_L%d" % [key.replace(":", "_"), lod]
 			view.multimesh = batch
-			if lod == 0:
+			if species=="regional":
+				view.visibility_range_end = 485.0
+			elif lod == 0:
 				view.visibility_range_end = 95.0
 			else:
 				view.visibility_range_begin = 95.0
@@ -237,6 +242,8 @@ func _trunk_collision(at: Vector3, height: float) -> void:
 func _tree(at: Vector3, species: String, size_factor: float, street: bool = false) -> void:
 	var trunk_height := 3.2 * size_factor
 	var model: String = {"DATE_PALM": "date_palm", "FAN_PALM": "fan_palm", PINE: "cypress", GINKGO: "coast_oak", PLUM: "coast_oak", FICUS: "coast_oak"}.get(species, "coast_oak")
+	if street and regional_canopy != null and model in ["coast_oak","cypress"]:
+		model = "regional"
 	var imported := _queue_botanical(model, at, size_factor)
 	if not imported:
 		_push("TRUNK", "BARK", at + Vector3.UP * trunk_height * 0.5, Vector3(size_factor, trunk_height, size_factor))

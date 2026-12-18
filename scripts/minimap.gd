@@ -8,9 +8,12 @@ var cursor := Vector2.ZERO
 signal destination_changed
 var _redraw_clock := 1.0
 const CITY_SPAN = 560.0
+var _span := CITY_SPAN
 const GRID_RADIUS = 4
 
 func _ready() -> void:
+	if "--tideway-pilot" in OS.get_cmdline_user_args():
+		_span = 720.0
 	if interactive:
 		focus_mode = Control.FOCUS_ALL
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -28,7 +31,7 @@ func _gui_input(event: InputEvent) -> void:
 			var side := minf(size.x, size.y)
 			if side > 0.0 and Rect2(Vector2.ZERO, Vector2(side, side)).has_point(event.position):
 				grab_focus()
-				var point: Vector2 = ((event as InputEventMouseButton).position - Vector2.ONE * side * 0.5) * CITY_SPAN / side
+				var point: Vector2 = ((event as InputEventMouseButton).position - Vector2.ONE * side * 0.5) * _span / side
 				cursor = Nav.clamp_point(point)
 				_place()
 				accept_event()
@@ -79,13 +82,19 @@ func _draw() -> void:
 	if side <= 0.0:
 		return
 	draw_rect(Rect2(Vector2.ZERO, Vector2(side, side)), Color(0.04, 0.065, 0.11, 0.88), true)
-	var scale := side / CITY_SPAN
+	var scale := side / _span
 	for i in range(-GRID_RADIUS, GRID_RADIUS + 1):
 		var p := side / 2.0 + float(i) * 58.0 * scale
-		draw_line(Vector2(p, 0.0), Vector2(p, side), Color("46566e"), 4.0)
-		draw_line(Vector2(0.0, p), Vector2(side, p), Color("46566e"), 4.0)
+		var inset := side*.5 - GRID_RADIUS*58.0*scale if _span > CITY_SPAN else 0.0
+		draw_line(Vector2(p,inset), Vector2(p,side-inset), Color("46566e"), 4.0)
+		draw_line(Vector2(inset,p), Vector2(side-inset,p), Color("46566e"), 4.0)
 	if is_instance_valid(world_node):
 		var state: Dictionary = world_node.call("get_map_state")
+		if state.has("tideway"):
+			var path := PackedVector2Array()
+			for p: Vector2 in state["tideway"]:
+				path.append(_to_map(p,side,scale))
+			draw_polyline(path,Color("789e9c"),3.0,true)
 		# Fixed M-Line corridor over the city; station squares and bus-stop
 		# dots complement venue/social pins in the large pause-menu atlas.
 		var rail_tint := Color("7fcfd5")

@@ -1,0 +1,311 @@
+extends Node
+## Only started in the export harness's isolated profile.
+const Graph = preload("res://scripts/cascadia_graph.gd")
+var tour: Control
+var graph: Graph
+var car: CharacterBody3D
+var output: String
+var wall := PackedFloat64Array()
+var engine := PackedFloat64Array()
+var xs := PackedFloat32Array()
+var last := 0
+var driving := false
+
+func run(controller: Control,restored: bool) -> void:
+	tour = controller
+	graph = tour.graph
+	car = tour.world.current_car
+	output = OS.get_environment("CASCADIA_OUT")+"/"
+	var mode := OS.get_environment("CASCADIA_MODE")
+	for i in 45:
+		await get_tree().physics_frame
+	if car == null or not car.is_on_floor():
+		_fail("No occupied grounded car")
+		return
+	print("PROOF ",mode," start=",car.global_position," renderer=",RenderingServer.get_current_rendering_method()," adapter=",RenderingServer.get_video_adapter_name()," viewport=",get_viewport().size," ticks=",Engine.physics_ticks_per_second)
+	if mode == "habitat":
+		await _habitat_views()
+		return
+	if mode == "boot":
+		print("BOOT PASS")
+		get_tree().quit()
+		return
+	if mode == "audit":
+		var habitat := tour.world.get_node("MorrowBayPerimeter/Cascadia/Habitat") as Node3D
+		if habitat.stats.is_empty() or habitat.stats.counts.size()!=12 or 0 in habitat.stats.counts:
+			_fail("Missing survey data or habitat meshes")
+			return
+		_audit()
+		return
+	if mode == "restore":
+		if not restored or car.global_position.distance_to(graph.sites[Graph.PORT]) > 15:
+			_fail("Arrival did not restore")
+			return
+		print("RESTORE PASS ",car.global_position)
+		if DisplayServer.get_name() != "headless":
+			await _still("restored")
+		tour.world.call("_toggle_car")
+		for tick in 12:
+			await get_tree().physics_frame
+		if tour.world.current_car != null or not tour.world.player.is_on_floor():
+			_fail("No supported exit at port")
+			return
+		if DisplayServer.get_name() != "headless":
+			await _still("on-foot")
+		tour.world.call("_toggle_car")
+		if tour.world.current_car != car:
+			_fail("Could not re-enter")
+			return
+		print("PORT EXIT AND REENTRY PASS")
+		get_tree().quit()
+		return
+	if restored or car.global_position.x > 235:
+		_fail("Expected fresh run")
+		return
+	if mode == "capture":
+		await _still("departure")
+		await _map("atlas-start")
+	await _drive(mode)
+
+func _audit() -> void:
+	var routes := 0
+	var directed := 0
+	var bad := 0
+	var rays := 0
+	var clearance := 0
+	var grade := 0.0
+	var max_seam := 0.0
+	var turns := 0
+	var space := car.get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.35,2.1,5.8)
+	query.shape = box
+	query.collision_mask = 1
+	for a: String in graph.sites:
+		for b: String in graph.sites:
+			if a==b:
+				continue
+			var path := graph.route(a,b)
+			var current := a
+			for id in path:
+				var edge := graph.roads[id]
+				if current not in [edge.a,edge.b]:
+					_fail("Broken path")
+					return
+				current = edge.b if current == edge.a else edge.a
+			if current == b:
+				routes += 1
+				if path.size() == 1:
+					directed += 1
+	# Sweep a 12 m radius inside each non-city apron. The real vehicle is
+	# still required for the showcase. These are static turning envelopes.
+	for id: String in graph.sites:
+		if id == Graph.HOME:
+			continue
+		for i in 72:
+			var theta := TAU*i/72
+			var p: Vector3 = graph.sites[id]+Vector3.RIGHT.rotated(Vector3.UP,theta)*12
+			query.transform = Transform3D(Basis(Vector3.UP,theta),p+Vector3.UP*1.29)
+			if not space.intersect_shape(query,1).is_empty():
+				bad += 1
+			turns += 1
+	for road in graph.roads:
+		var line: PackedVector3Array = road.line
+		var initial := bad
+		for i in range(-2,line.size()+2):
+			var k := clampi(i,0,line.size()-1)
+			var r := graph.right(line,k)
+			var f := Vector3.UP.cross(r)
+			var p := line[k]+f*float(i-k)*3
+			if i > 0 and i < line.size():
+				grade = maxf(grade,absf(p.y-line[i-1].y)/Graph.xy(p-line[i-1]).length())
+			for lane: float in [-2.28,2.28]:
+				var center := p+r*lane
+				query.transform = Transform3D(Basis.looking_at(f),center+Vector3.UP*1.29)
+				var obstacles := space.intersect_shape(query,1)
+				clearance += 1
+				if not obstacles.is_empty():
+					if bad < 8:
+						print("BLOCK ",center," ",obstacles[0].collider.get_path())
+					bad += 1
+				for wheel: float in [-.89,.89]:
+					var tire := center+r*wheel
+					var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(tire+Vector3.UP*.4,tire-Vector3.UP*.4,1))
+					rays += 1
+					if hit.is_empty() or hit.normal.y < .98:
+						if bad < 8:
+							print("MISS ",tire,hit)
+						bad += 1
+					else:
+						max_seam = maxf(max_seam,absf(hit.position.y-p.y))
+		print("LINK ",road.a," <> ",road.b," metres=",road.length," problems=",bad-initial)
+	var terrain := 0
+	for hill in graph.hills:
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(hill+Vector3.UP*3,hill-Vector3.UP*5,1))
+		if not hit.is_empty() and hit.collider.get_parent().name=="Habitat" and absf(hit.position.y-hill.y)<3.0:
+			terrain += 1
+	print("AUDIT pairs=",routes," directed=",directed," grade=",grade," max_vertical_error=",max_seam," rays=",rays," envelopes=",clearance," failures=",bad," turn_samples=",turns," terrain=",terrain)
+	get_tree().quit(0 if routes==42 and directed==16 and bad==0 and grade<.065 and max_seam<.03 and terrain==graph.hills.size() else 1)
+
+func _process(delta: float) -> void:
+	if driving:
+		var now := Time.get_ticks_usec()
+		if last != 0:
+			wall.append((now-last)*.001)
+			engine.append(delta*1000)
+			xs.append(car.global_position.x)
+		last = now
+
+func _drive(mode: String) -> void:
+	var line: PackedVector3Array = graph.roads[0].line
+	var i := 0
+	var phase := 0
+	var grounded := 0
+	var error := 0.0
+	var max_offset := 0.0
+	var start := Time.get_ticks_msec()
+	var finish: Vector3 = graph.sites[Graph.PORT]
+	driving = mode == "time"
+	for tick in 11000:
+		await get_tree().physics_frame
+		var p := car.global_position
+		while i < line.size()-1 and line[i+1].x < p.x:
+			i += 1
+		var to := mini(i+3,line.size()-1)
+		var goal := line[to]+graph.right(line,to)*2.25
+		if to == line.size()-1:
+			goal = finish+Vector3.BACK*2.25
+		var d := goal-p
+		var yaw := atan2(-d.x,-d.z)
+		var turn := clampf(wrapf(yaw-car.rotation.y,-PI,PI)*3.6,-1,1)
+		_axis("move_left",turn)
+		_axis("move_right",-turn)
+		var remaining := finish.x-p.x
+		_axis("drive_accelerate",1 if remaining>18 else 0)
+		_axis("drive_brake",1 if remaining<=18 else 0)
+		if car.is_on_floor():
+			grounded += 1
+		if p.x > line[0].x and p.x < line[-1].x:
+			max_offset = maxf(max_offset,absf((p-line[i]).dot(graph.right(line,i))-2.25))
+		if tick%60 == 0:
+			tour.refresh()
+			error = maxf(error,((tour.marker-tour.ORIGIN)/tour.SCALE).distance_to(Graph.xy(p)))
+		if tick%600 == 0:
+			print("DRIVE ",tick," ",p," kph=",car.speed_kph()," hp=",car.condition)
+		if mode == "capture":
+			if phase==0 and p.x > 760:
+				await _still("span")
+				phase += 1
+			elif phase==1 and p.x > 1690:
+				await _map("atlas-span")
+				phase += 1
+			elif phase==2 and p.x > 3260:
+				await _still("port")
+				phase += 1
+		if remaining<18 and absf(car.speed)<.1:
+			driving = false
+			for action in ["move_left","move_right","drive_accelerate","drive_brake"]:
+				Input.action_release(action)
+			print("ARRIVAL ",p," ticks=",tick+1," grounded=",grounded," wall_ms=",Time.get_ticks_msec()-start," lateral_m=",max_offset," marker_m=",error," condition=",car.condition)
+			if mode == "time":
+				var trace := FileAccess.open(output+"frames.csv",FileAccess.WRITE)
+				trace.store_line("frame,x,wall_ms,engine_ms")
+				for j in wall.size():
+					trace.store_line("%d,%.3f,%.3f,%.3f" % [j,xs[j],wall[j],engine[j]])
+				trace.close()
+			var save_key := InputEventKey.new()
+			save_key.physical_keycode = KEY_F5
+			save_key.keycode = KEY_F5
+			save_key.pressed = true
+			Input.parse_input_event(save_key)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var saved: Dictionary = tour.world.session.read_snapshot()
+			if p.distance_to(finish)>15 or max_offset>1.6 or error>.01 or car.condition<99 or saved.is_empty() or int(saved.occupied_car)!=0:
+				_fail("Drive/save")
+				return
+			if mode == "capture":
+				for frame in 15:
+					await get_tree().physics_frame
+				await _still("arrival")
+				await _map("atlas-arrival")
+			print("DRIVE SAVE PASS")
+			get_tree().quit()
+			return
+		if tick > 200 and remaining > 18 and absf(car.speed)<.3:
+			break
+	for contact in car.get_slide_collision_count():
+		var collision := car.get_slide_collision(contact)
+		print("CONTACT ",collision.get_collider().get_path()," normal=",collision.get_normal())
+	_fail("Drive failed "+str(car.global_position))
+
+func _axis(action: String,value: float) -> void:
+	if value > 0:
+		Input.action_press(action,value)
+	else:
+		Input.action_release(action)
+
+func _map(label: String) -> void:
+	for opened in [true,false]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_M
+		key.physical_keycode = KEY_M
+		key.pressed = true
+		Input.parse_input_event(key)
+		await get_tree().process_frame
+		var release := key.duplicate() as InputEventKey
+		release.pressed = false
+		Input.parse_input_event(release)
+		await get_tree().process_frame
+		if tour.opened != opened:
+			_fail("Map key failed")
+			return
+		if opened:
+			await _still(label)
+
+func _still(label: String) -> void:
+	for i in 4:
+		await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	print("STILL ",label," ",car.global_position," ",image.save_png(output+label+".png"))
+
+# Fixed-station landscape review only. Never used in drive or timing mode.
+func _habitat_views() -> void:
+	var world: Node3D = tour.world
+	world.day_night.paused = true
+	for spec in [
+		["departure",0,-1,17.35,.0,.21],
+		["foreshore",0,.019,16.2,-.44,.19],
+		["sound",0,.164,17.55,.28,.26],
+		["inlet",0,.805,16.8,-.14,.255],
+		["freight",0,.961,18.76,.0,.21],
+		["north",1,.865,15.8,.03,.21],
+		["redwood",1,.989,17.55,.0,.21],
+		["saltmere",2,.946,17.8,.45,.24],
+		["pass",6,.36,16.4,.08,.195],
+		["orchard",5,.925,17.65,-.13,.21],
+		["bank",0,.023,17.6,-1.29,.24]]:
+		var line: PackedVector3Array = graph.roads[spec[1]].line
+		var i := roundi(float(spec[2])*(line.size()-1))
+		if i >= 0:
+			var right := Graph.right(line,i)
+			var f := Vector3.UP.cross(right)
+			car.global_position = line[i]+right*2.25+Vector3.UP*.88
+			car.rotation.y = atan2(-f.x,-f.z)
+		world.day_night.set_hour(float(spec[3]))
+		world.yaw = car.rotation.y+float(spec[4])
+		world.pitch = float(spec[5])
+		world._snap_camera()
+		for frame in 40:
+			await get_tree().physics_frame
+		tour.refresh()
+		world._snap_camera()
+		print("VIEW ",spec[0]," hour=",world.day_night.hour," camera=",world.camera.global_position," calls=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," VRAM=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+		await _still(spec[0])
+	print("HABITAT PASS")
+	get_tree().quit()
+
+func _fail(reason: String) -> void:
+	push_error(reason)
+	get_tree().quit(1)

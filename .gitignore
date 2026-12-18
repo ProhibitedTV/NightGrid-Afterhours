@@ -37,3 +37,6 @@ __pycache__/
 
 # Local native campus bundle; review only, never ship or commit.
 /campus_native_review/
+
+# Staged from the canonical regional concept by the Assembly exporter.
+/cascadia_region.json

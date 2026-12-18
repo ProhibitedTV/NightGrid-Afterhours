@@ -212,6 +212,8 @@ const BUSKING_SITES=["moon_noodles","copper_cup"]
 var _music_session_site:=""
 const Instruments=preload("res://scripts/instrument_catalog.gd")
 var city_perimeter: Node3D
+var assembly_area := ""
+var assembly := OS.has_feature("cascadia_assembly") or "--cascadia-assembly" in OS.get_cmdline_user_args()
 var flora: Node3D
 var day_night: Node
 var street_lights: Node3D
@@ -310,7 +312,9 @@ var notification_time := 8.0
 var police_cooldown := 4.0
 
 func _ready() -> void:
-	if "--opaque-parcel-occlusion" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
+	const TidewayPilot = preload("res://scripts/tideway_alignment.gd")
+	if DisplayServer.get_name() != "headless" and (
+			"--opaque-parcel-occlusion" in OS.get_cmdline_user_args() or TidewayPilot.parcel_culling()):
 		get_tree().root.use_occlusion_culling = true
 	var clearance_ball := SphereShape3D.new()
 	clearance_ball.radius = 0.30
@@ -381,6 +385,11 @@ func _ready() -> void:
 	dialogue_director.connect("line_ended",_on_stanky_story_line_ended)
 	for line in StreetSatire.LINES:
 		dialogue_director.call("prewarm",str(line["id"]))
+	if assembly:
+		if not session.get("boot_menu_shown"):
+			session.call("prepare_load")
+		session.set("boot_menu_shown",true)
+		session.set("opening_pending",false)
 	var restore: Dictionary = session.call("take_pending_restore")
 	if restore.is_empty():
 		_refresh_courier_target()
@@ -395,6 +404,11 @@ func _ready() -> void:
 	elif DisplayServer.get_name() != "headless" and not bool(session.get("boot_menu_shown")):
 		session.set("boot_menu_shown", true)
 		game_menu.call("open_title")
+	if assembly:
+		var tour := preload("res://scripts/cascadia_tour.gd").new()
+		tour.name = "Assembly"
+		add_child(tour)
+		tour.start(not restore.is_empty())
 	_log_playtest("world_ready", {"restored": not restore.is_empty()})
 
 func _resume_restored_actor_after_collision_sync(actor: CharacterBody3D) -> void:
@@ -1461,6 +1475,7 @@ func _process(delta: float) -> void:
 	if current_car != null and current_car.get("model_id") == RoadCars.R9:
 		current_car.set("road_wetness", day_night.call("surface_film"))
 		current_car.get("hero_visual").call("set_lighting_hour", float(day_night.get("hour")))
+	var tick_start := StreamProfile.begin()
 	var stream_snapshot: Dictionary = city_details.call("get_frame_streaming_stats")
 	frame_time_recorder.sample_frame(delta, stream_snapshot, actor.global_position, current_car != null)
 	playtest_logger.sample_frame(delta, stream_snapshot, actor.global_position,
@@ -1574,8 +1589,10 @@ func _process(delta: float) -> void:
 	if _hud_update_clock >= 0.1:
 		_hud_update_clock = 0.0
 		_update_hud()
+	StreamProfile.accumulate(tick_start,"tideway_world")
 
 func _physics_process(delta: float) -> void:
+	var tick_start := StreamProfile.begin()
 	# Gameplay mission/heat/damage timers are fixed-tick, not render-tick.
 	if not is_instance_valid(player):
 		return
@@ -1610,7 +1627,7 @@ func _physics_process(delta: float) -> void:
 	_update_taxi_waiting_rider(delta)
 	if not courier_mission.gig_economy and not indoors and current_transit == null and actor.global_position.distance_to(mission_position) < CourierMission.RADIUS:
 		_advance_mission()
-	if (actor.global_position.y < -15.0 or not indoors and
+	if (actor.global_position.y < -15.0 or not assembly and not indoors and
 			(absf(actor.global_position.x) > 390.0 or absf(actor.global_position.z) > 390.0)):
 		_respawn()
 	_update_driving_trial(delta)
@@ -1630,6 +1647,7 @@ func _physics_process(delta: float) -> void:
 		_respawn()
 	if notification_time > 0.0:
 		notification_time -= delta
+	StreamProfile.accumulate(tick_start,"tideway_physics")
 
 func _toggle_driving_trial()->void:
 	if _driving_trial.active:
@@ -2171,7 +2189,7 @@ func _clear_car_exit(car: CharacterBody3D) -> Vector3:
 	var capsule := (player.get_node("CollisionShape3D") as CollisionShape3D).shape as CapsuleShape3D
 	var collider := car.get_node("CollisionShape3D") as CollisionShape3D
 	var body := collider.shape as BoxShape3D
-	var threshold_y := collider.global_position.y - body.size.y * .5
+	var threshold_y := collider.global_position.y - body.size.y * .5 - (.16 if assembly else 0.0)
 	var clearance := PhysicsShapeQueryParameters3D.new()
 	clearance.shape = capsule
 	clearance.collision_mask = 1
@@ -2649,6 +2667,9 @@ func _build_world_systems() -> void:
 	# Geography and botanical infill use one permanent layout.
 	flora = FloraScript.new()
 	flora.name = "CityFlora"
+	if assembly:
+		var landscape := city_perimeter.get_node("Cascadia/Habitat")
+		flora.set("regional_canopy",landscape.call("street_canopy"))
 	if _campus_preview!=null:
 		flora.set("synaxis_campus_preview",true)
 	add_child(flora)
@@ -2714,6 +2735,8 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	var car := CharacterBody3D.new()
 	car.name = "PoliceCruiser" if police else "StreetVehicle"
 	car.set_script(CarScript)
+	if assembly:
+		car.safe_margin = .006
 	car.position = where
 	car.set("is_police", police)
 	if police:
@@ -2737,8 +2760,26 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 		hero.name = "KestrelS6HeroVisual"
 		hero.configure(color, police)
 		car.add_child(hero)
+	if assembly:
+		_fit_assembly_running_gear(car,hitbox,shape)
 	add_child(car)
 	return car
+
+func _fit_assembly_running_gear(car: CharacterBody3D,body: CollisionShape3D,box: BoxShape3D) -> void:
+	# A pavement-level, square bumper can hook internal triangle edges.
+	# Keep roof and side envelope, lift the sill, and let the rounded
+	# contact patches cross deck joints. No impact filtering or speed change.
+	var bottom := body.position.y-box.size.y*.5
+	var tire := SphereShape3D.new()
+	tire.radius = .31
+	for side: float in [-1,1]:
+		for axle: float in [-1,1]:
+			var wheel := CollisionShape3D.new()
+			wheel.shape = tire
+			wheel.position = Vector3(side*(box.size.x*.5-tire.radius),bottom+tire.radius,axle*box.size.z*.295)
+			car.add_child(wheel)
+	box.size.y -= .16
+	body.position.y += .08
 
 func _spawn_traffic() -> void:
 	var parked := [
@@ -2846,6 +2887,9 @@ func _transit_sound(kind: String) -> String:
 # All player-facing save paths use this same live location/entitlement gate.
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
+	if assembly and current_car != null:
+		var parked := absf(float(current_car.get("speed"))) < .35 and current_car.is_on_floor()
+		return {"allowed":parked,"reason":"Stop on solid pavement to save this drive."}
 	if _campus_preview!=null:
 		return {"allowed":false,"reason":"Synaxis campus review: saves disabled."}
 	if is_instance_valid(_opening_office):
@@ -2873,7 +2917,7 @@ func _save_game() -> bool:
 		_log_playtest("save_blocked", {"reason": message})
 	elif bool(session.call("save_snapshot", _capture_snapshot())):
 		success = true
-		message = "Progress saved at Lantern Court."
+		message = "Cascadia drive saved." if assembly else "Progress saved at Lantern Court."
 		if game_menu != null:
 			game_menu.call("set_has_save", true)
 		_log_playtest("save_success", {"layout_id": "morrow-bay"})
@@ -3124,7 +3168,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 	_refresh_courier_target()
 	_snap_camera()
 	_log_playtest("save_restored", {"layout_id": "morrow-bay"})
-	_notify("Save loaded. Morrow Bay restored.")
+	_notify("Cascadia drive restored." if assembly else "Save loaded. Morrow Bay restored.")
 
 func _parking_guard_near() -> bool:
 	if current_car!=null or current_transit!=null or interiors.call("is_inside"):
@@ -3635,7 +3679,7 @@ func _recover_garage_vehicle(garage: Node3D,index: int) -> void:
 	var collider := car.get_node("CollisionShape3D") as CollisionShape3D
 	var box := collider.shape as BoxShape3D
 	var bay: Vector3 = garage.call("bay_point",index)
-	var target := bay + Vector3.UP*(box.size.y*.5-collider.position.y+.05)
+	var target := bay + Vector3.UP*(box.size.y*.5-collider.position.y+.05+(.16 if assembly else 0.0))
 	var query := PhysicsShapeQueryParameters3D.new()
 	var clearance := BoxShape3D.new()
 	clearance.size = box.size + Vector3(.45,0,.45)
@@ -5313,6 +5357,8 @@ func _update_hud() -> void:
 			int(stream["loaded_blocks"]), int(stream["total_blocks"]), int(stream["loaded_buildings"]), indoor_count,
 			int(stream.get("pending_blocks", 0)), float(stream.get("last_build_usec", 0)) / 1000.0,
 			float(stream.get("peak_build_usec", 0)) / 1000.0, capture_status]
+	if not assembly_area.is_empty():
+		local_name = assembly_area
 	hud_location.text = "%s   /   %s" % [local_name, clock]
 	hud_label.text = "$%d  ·  %s\nHealth %d  ·  Stamina %d" % [cash, vehicle_text, ceili(health), ceili(float(player.get("stamina")))]
 	hud_health.value = health
@@ -5352,6 +5398,9 @@ func _update_hud() -> void:
 	hud_notice.text = message
 	hud_notice_card.visible = not message.is_empty()
 	var quest_tracker := hud_objective.get_parent().get_parent() as Control
+	if assembly:
+		quest_tracker.visible = assembly_area.is_empty()
+		hud_jobs.visible = hud_jobs.visible and assembly_area.is_empty()
 	var notice_top := quest_tracker.offset_top+maxf(92.0,quest_tracker.get_combined_minimum_size().y)+12.0
 	hud_notice_card.offset_top=notice_top
 	hud_notice_card.offset_bottom=notice_top+68.0
@@ -5660,7 +5709,11 @@ func _navigation_route(origin: Vector2) -> Dictionary:
 		_route_origin = origin
 		_route_target = target
 		_route_revision = road_restrictions.revision
-		_route_cache = road_restrictions.plan(origin, target)
+		const Tideway = preload("res://scripts/tideway_alignment.gd")
+		if city_perimeter != null and city_perimeter.get("tideway_enabled") and origin.y < Tideway.MOUTH_Z:
+			_route_cache = Tideway.return_route(origin, target, road_restrictions)
+		else:
+			_route_cache = road_restrictions.plan(origin, target)
 	return _route_cache
 
 func navigation_text() -> String:
@@ -5745,6 +5798,8 @@ func _map_state(include_station_directory: bool) -> Dictionary:
 		"civic_quest_active": not civic_job_active.is_empty(),
 		"civic_quest": Vector2(civic_quest.x, civic_quest.z)
 	}
+	if city_perimeter != null and city_perimeter.get("tideway_enabled"):
+		state["tideway"] = city_perimeter.get("tideway_line")
 	if include_station_directory:
 		state["police_stations"] = dispatch.catalog()
 	return state

@@ -44,9 +44,15 @@ func _measure(node: Node) -> void:
 		var mesh_node := node as MeshInstance3D
 		if mesh_node.mesh != null:
 			_art_stats["source_meshes"] += 1
+			# Imported glTF surfaces already store their vertex counts. Avoid
+			# requesting vertex, UV and index buffers during parcel activation.
+			var imported := mesh_node.mesh as ArrayMesh
 			for s in range(mesh_node.mesh.get_surface_count()):
 				_art_stats["source_surfaces"] += 1
-				_art_stats["source_vertices"] += (mesh_node.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+				if imported != null:
+					_art_stats["source_vertices"] += imported.surface_get_array_len(s)
+				else:
+					_art_stats["source_vertices"] += (mesh_node.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 				var material := mesh_node.mesh.surface_get_material(s) as StandardMaterial3D
 				if material == null:
 					continue

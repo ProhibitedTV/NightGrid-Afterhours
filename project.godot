@@ -3,6 +3,9 @@ config_version=5
 
 [application]
 config/name="NIGHTGRID: AFTERHOURS"
+config/name.cascadia_assembly="Cascadia Assembly"
+config/use_custom_user_dir.cascadia_assembly=true
+config/custom_user_dir_name.cascadia_assembly="NightGrid/CascadiaAssembly"
 run/main_scene="res://scenes/studio_intro.tscn"
 # Rendering is not capped by fixed-step physics.
 run/max_fps=0

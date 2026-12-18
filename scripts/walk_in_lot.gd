@@ -42,6 +42,7 @@ var door: AnimatableBody3D
 var _lamp: OmniLight3D
 var _pending_visuals: Dictionary = {}
 var _opaque_occlusion_pilot := "--opaque-parcel-occlusion" in OS.get_cmdline_user_args()
+var _quay_culling := preload("res://scripts/tideway_alignment.gd").parcel_culling()
 var _opaque_exterior := false
 # Independent native A/B switch: exterior batching may be tested separately.
 var _bulk_interior_upload := "--bulk-interior-instances" in OS.get_cmdline_user_args()
@@ -558,7 +559,13 @@ func _section(label: String, at: Vector3, size: Vector3, material: Material, ang
 	_visual(label,at,size,material,angle)
 	# Only proven opaque, stationary solid masses. Never cover the doorway,
 	# glass façades, furnished rooms, ramps, or moving door leaf.
-	if _opaque_occlusion_pilot and _opaque_exterior and label in ["RearMass", "UpperMass"] and angle == 0.0:
+	# Looking inland from the harbor, the near side returns also hide the
+	# district beyond. Use only actual opaque shell volumes, in lot space.
+	if not _opaque_exterior or angle != 0.0:
+		return
+	if (_opaque_occlusion_pilot or _quay_culling) and label in ["RearMass","UpperMass"]:
+		_add_mass_occluder(label, at, size)
+	elif _quay_culling and label == "SideMass":
 		_add_mass_occluder(label, at, size)
 
 func _add_mass_occluder(label: String, at: Vector3, size: Vector3) -> void:
