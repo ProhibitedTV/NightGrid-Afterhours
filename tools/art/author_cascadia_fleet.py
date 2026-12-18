@@ -129,6 +129,79 @@ def folded_arch(batch,profile,axle,s,flank,tall):
         skin(batch[GRILLE if tall else PAINT],l[2:],r[2:],(s,.2,0))
 
 
+def radiator(batch,p,y,h):
+    """Cast intake border, recessed grille and louvres share the nose sweep."""
+    w=p.width
+    saloon=p.key=="regent_lx"
+    hatch=p.key=="kite_rs"
+    van=p.key=="relay_c8"
+    truck=p.key=="tor_t4"
+    width=w*(.685 if saloon else (.572 if hatch else .675))
+    # Matched sections eliminate seams between the trim and sloping throat.
+    def ring(layer):
+        extra,depth=layer
+        ex=width+extra
+        ey=h*.5+extra
+        nodes=[]
+        for i,(sx,sy) in enumerate(((1,1),(-1,1),(-1,-1),(1,-1))):
+            r=min(.046,ey*.48)
+            for a in span(i*pi*.5,(i+1)*pi*.5,6):
+                x=(ex-r)*sx+cos(a)*r
+                v=(ey-r)*sy+sin(a)*r
+                nodes.append((x,v))
+        result=[]
+        for a,b in pairs(nodes+[nodes[0]]):
+            n=28 if abs(b[0]-a[0])>.4 else 1
+            for k in range(n):
+                x=a[0]+(b[0]-a[0])*k/n
+                v=a[1]+(b[1]-a[1])*k/n
+                tilt=(.45 if hatch else (-.39 if saloon else 0.))*(v/width)
+                result.append((x*(1+tilt),v+y,-p.half-depth))
+        return result
+    # Keep the segmentation identical through each return.
+    layers=[(.036,-.002),(.022,.054),(.012,.063),(.004,.060),(-.014,.011)]
+    for j,(a,b) in enumerate(pairs(layers)):
+        l,r=ring(a),ring(b)
+        assert len(l)==len(r)
+        mat=(PAINT if not truck else FORGED,ALLOY if saloon else FORGED,
+             TITANIUM if not hatch else GRILLE,DARK)[j]
+        for i in range(len(l)):
+            quad(batch[mat],l[i-1],l[i],r[i],r[i-1],(0,0,-1))
+    contour(batch[HEAD_SEAL],0,y,-p.half-.009,width*2+.017,h+.012,.038,-1)
+    if hatch:
+        pitch=.037
+        for j in range(-1,2):
+            for i in range(-12,13):
+                x=(i+.5*(j%2))*pitch
+                cy=y+j*.032
+                for a,b in pairs(span(pi/6,pi/6+2*pi,6)):
+                    def cell(t):
+                        return [(x+cos(t)*r,cy+sin(t)*r,-p.half-d)
+                                for r,d in ((.021,.029),(.018,.029),(.017,.01))]
+                    skin(batch[FORGED],cell(a),cell(b),(-cos((a+b)/2),-sin((a+b)/2),-.55))
+    elif saloon:
+        for x in span(-width+.076,width-.076,21):
+            def bar(t):
+                u=x*(1-.39*t/width)
+                return [(u+dx,y+t,-p.half-d) for dx,d in
+                        ((-.011,.011),(-.005,.033),(.004,.037),(.011,.012))]
+            lower,upper=bar(-h*.424),bar(h*.424)
+            for j,channel in enumerate((GRILLE,TITANIUM,GRILLE)):
+                skin(batch[channel],lower[j:j+2],upper[j:j+2],(0,0,-1))
+    else:
+        for dy in span(-h*.36,h*.36,4 if van else 7):
+            for a,b in pairs(span(-width+.04,width-.04,28)):
+                def fin(x):
+                    return [(x,y+dy+t,-p.half-d) for t,d in
+                            ((-.014,.011),(.004,.036),(.009,.036),(.015,.011))]
+                skin(batch[FORGED if truck else TITANIUM],fin(a),fin(b),(0,.31,-1))
+        if truck:
+            for x in span(-.54,.54,7):
+                contour(batch[DARK],x,y,-p.half-.039,.035,h*.91,.009,-1)
+
+
+
+
 def author(p):
     m, left, right = channels(),channels(),channels()
     parts = {}
@@ -268,8 +341,22 @@ def author(p):
             trim(m[SEAM],pts,.0045)
             trim(door[SEAM],[pts[-1],rail(z,s,1)],.012)
             skin(door[DARK],pts,[(x-.076*s,y,k) for x,y,k in pts],(0,0,1 if z==end else -1))
-        skin(door[SEAT],[(x-s*.076,y,k) for x,y,k in flank(start,s)[2:]],
-             [(x-s*.076,y,k) for x,y,k in flank(end,s)[2:]],(-s,0,0))
+        # Form the belt pad and door lining against the shoulder. Continue
+        # the inner return forward under the fixed quarter glass on the van.
+        for z,t in pairs(span(a,end,24)):
+            for lo,hi in pairs(sorted(set([z,t]+([start] if z<start<t else [])))):
+                inside=door if lo>=start else m
+                def lining(k):
+                    x,y,_=flank(k,s)[-1]
+                    return [(x-s*dx,y+dy,k) for dx,dy in ((0,0),(.013,.008),(.06,.005),(.084,-.013),
+                        (.09,-.043),(.088,-.068),(.083,-.078),(.062,-.086),(.042,-.116),(.019,-.28))]
+                u,v=lining(lo),lining(hi)
+                skin(inside[GRILLE],u[:3],v[:3],(0,1,0))
+                skin(inside[SEAT],u[2:6],v[2:6],(-s,.36,0))
+                skin(inside[TITANIUM if limo else DARK],u[5:8],v[5:8],(-s,0,0))
+                skin(inside[GRILLE],u[7:],v[7:],(-s,0,0))
+        skin(door[SEAT],[(x-s*.076,y,k) for x,y,k in flank(start,s)[2:-3]],
+             [(x-s*.076,y,k) for x,y,k in flank(end,s)[2:-3]],(-s,0,0))
         def handle(group,z):
             x,y,_=flank(z,s)[6]
             trim(group[TITANIUM],[(x,y,z-.13),(x+.029*s,y,z-.107),(x+.03*s,y,z+.048),(x,y,z+.065)],.013)
@@ -283,17 +370,16 @@ def author(p):
             trim(m[SEAM],[rail(1.032,s,v) for v in span(0,1,6)],.009)
         if tall:
             trim(m[TITANIUM],[(s*(w-.25),roof(k,.76)[1],k) for k in span(b,c,22)],.024)
-        # Cast mirror support and curved mirror cap.
+        # Support the moving mirror cup on the actual door skin. The tall
+        # van carries a forward arm to clear the standing-height sill.
         loc=top(start+.112,s)
-        x,y,z=s*(w+.083),loc[1]+.105,start+.131
-        tube(door[GRILLE],loc,(x,y,z),.023,10)
-        for j,k in pairs(span(-1,1,12)):
-            def mirror(t):
-                rad=sqrt(max(0,1-t*t))
-                return [(x+t*.126,y+.066*rad*cos(u),z+.075*rad*sin(u)) for u in span(0,2*pi,14)]
-            for one,two,three,four in zip(mirror(j),mirror(j)[1:],mirror(k)[1:],mirror(k)):
-                normal=((j+k)*.5,(one[1]+three[1])*.5-y,(one[2]+three[2])*.5-z)
-                quad(door[ALLOY if normal[2]>.026 else DARK],one,two,three,four,normal)
+        y={"kite_rs":1.026,"regent_lx":1.077,"tor_t4":1.343,"relay_c8":1.571}[p.key]
+        target=(s*(w+.083),y,start+.131 if not van else -1.333)
+        joint=(s*(w+.041),loc[1]+.089,loc[2])
+        tube(door[GRILLE],loc,joint,.032,12)
+        tube(door[GRILLE],joint,target,.019,12)
+        if van:
+            tube(door[GRILLE],(s*.973,1.141,-1.246),target,.014,10)
 
     # Undertray, scuttle, trimmed seats, bolsters and head restraints.
     for y,normal,z1,z2 in ((p.sill,-1,-half,half),(p.sill+.105,1,a,d),(p.belt-.047,1,a,start+.23)):
@@ -324,16 +410,7 @@ def author(p):
             bezel(HEAD_SEAL,0,light_y,.003,1.35*w,.113,.051)
             gh=light_y-p.sill-.263
             gy=p.sill+.151+gh*.5
-            bezel(HEAD_SEAL,0,gy,.006,1.43*w,gh,.069)
-            if limo:
-                for x in span(-.612,.612,31):
-                    bezel(TITANIUM,x,gy,.012,.012,gh*.89,.005)
-            else:
-                for y0 in span(gy-gh*.38,gy+gh*.38,3 if van else 5):
-                    bezel(TITANIUM,0,y0,.009,1.31*w,.023 if van else .011,.005)
-            if truck:
-                for x in span(-.62,.62,8):
-                    bezel(DARK,x,gy,.012,.048,gh,.018)
+            radiator(m,p,gy,gh)
             bezel(ALLOY,0,light_y,.009,.113,.034,.012)
         else:
             bezel(SEAM,0,light_y,.004,1.43*w,.118,.045)
@@ -406,15 +483,6 @@ def author(p):
                 isolated=channels()
                 isolated[ch],m[ch]=m[ch],isolated[ch]
                 parts[key+"_"+tag]=sheet(isolated,p)
-    # Visible cabin hard points. The column leans back from the scuttle.
-    hub=(-w*.476,p.belt-.043,seat_z-.358)
-    wheel=[(hub[0]+.16*cos(q),hub[1]+.157*sin(q),hub[2]-.036*sin(q)) for q in span(0,2*pi,26)]
-    trim(m[DARK],wheel,.015)
-    for j in (1,12,19):
-        tube(m[TITANIUM],hub,wheel[j],.017,8)
-    tube(m[GRILLE],hub,(hub[0],hub[1]-.132,hub[2]-.245),.048,12)
-    quad(m[SEAT],(-w+.13,p.belt-.05,start+.23),(w-.13,p.belt-.05,start+.23),
-         (w-.13,p.belt-.25,start+.23),(-w+.13,p.belt-.25,start+.23),(0,0,1))
     if limo or p.key=="kite_rs":
         for x in (-.416,.416):
             tube(m[SEAT],(x-.181,p.belt-.018,1.004),(x+.181,p.belt-.018,1.004),.124,12)
@@ -502,13 +570,6 @@ def author(p):
                 return [(x+dx*s,y+dy,z) for dx,dy in
                         ((-.006,-.066),(.007,-.054),(.006,-.043),(-.003,-.037))]
             skin(band[TITANIUM if limo else GRILLE],line(lo),line(hi),(s,0,0))
-        # Wiper arm with a swept rubber blade at the base of the windscreen.
-        def blade_point(u,v):
-            foot,head=top(a,u),roof(b,u)
-            return (foot[0]*(1-v)+head[0]*v,foot[1]*(1-v)+head[1]*v+.016,
-                    a+(b-a)*v-.024)
-        trim(m[DARK],[blade_point(s*.20,.032),blade_point(s*.53,.121)],.011)
-        trim(m[DARK],[blade_point(s*u,.093+u*.044) for u in span(.125,.907,7)],.009)
     # Distinct lower air paths and a central bridge between them.
     for s in (-1,1):
         for j in range(3):

@@ -1,8 +1,8 @@
 param(
-    [ValidateSet('export','audit','time','road','capture','fleet','proving','recall','habitat','restore','boot')]
+    [ValidateSet('export','audit','time','road','cockpit','capture','fleet','proving','recall','habitat','restore','boot')]
     [string]$Mode='audit',
     [string]$Godot='godot',
-    [ValidateSet('build','coachwork')][string]$BuildFolder='build',
+    [ValidateSet('build','coachwork','driver')][string]$BuildFolder='build',
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Run='first'
 )
 $ErrorActionPreference='Stop'
@@ -31,7 +31,7 @@ $env:CASCADIA_OUT=$out
 $log=Join-Path $out "$Mode.log"
 $options=@('--audio-driver','Dummy','--log-file',('"{0}"' -f $log))
 if ($Mode -in 'proving','recall') {
-    $options+=@('--headless','--fixed-fps','60','--quit-after','3000')
+    $options+=@('--headless','--fixed-fps','60','--quit-after','4200')
 } elseif ($Mode -eq 'audit') {
     $options+=@('--headless','--quit-after','150')
 } else {
@@ -48,6 +48,6 @@ if ($Mode -eq 'boot') {
 $proc=Start-Process -FilePath $build -ArgumentList $options -WindowStyle Hidden -PassThru
 if (!$proc.WaitForExit(270000)) {throw "Verify manually, timeout PID $($proc.Id)"}
 Get-Content $log -Tail 18
-$expect=@{fleet='FLEET PASS';proving='PROVING PASS';recall='RECALL PASS';habitat='HABITAT PASS';boot='BOOT PASS';audit='failures=0';time='DRIVE SAVE PASS';road='DRIVE SAVE PASS';capture='DRIVE SAVE PASS';restore='RESTORE PASS'}
+$expect=@{fleet='FLEET PASS';proving='PROVING PASS';recall='RECALL PASS';habitat='HABITAT PASS';boot='BOOT PASS';audit='failures=0';time='DRIVE SAVE PASS';road='DRIVE SAVE PASS';cockpit='DRIVE SAVE PASS';capture='DRIVE SAVE PASS';restore='RESTORE PASS'}
 if (!(Select-String -Path $log -SimpleMatch $expect[$Mode])) {throw "Missing acceptance marker in $log"}
 if ($proc.ExitCode -ne 0 -or (Select-String -Path $log -Pattern 'SCRIPT ERROR:|^ERROR:')) {throw "Check $log"}

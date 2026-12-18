@@ -30,6 +30,7 @@ var _siren: AudioStreamPlayer3D
 var speed := 0.0
 var condition := 100.0
 var model_id := ""
+var driver_station: Node3D
 var specification: Dictionary = {}
 var damage_zones := Vector4.ZERO
 var road_wetness := 0.0
@@ -168,6 +169,8 @@ func _physics_process(delta: float) -> void:
 				loads.x = (measured_speed - speed_before) / delta
 				loads.y = -angle_difference(yaw_before, rotation.y) / delta * measured_speed
 			hero_visual.call("update_motion", speed, visual_steer, braking, occupied, throttle, road_wetness, delta, rolling_distance, loads)
+			if driver_station != null:
+				driver_station.call("tick",speed,braking,occupied,hero_visual.get("_night"),road_wetness,delta)
 			hero_visual.call("sample_suspension", get_rid(), occupied and is_on_floor(), delta,
 				rolling_distance / delta if delta > 0.0 else 0.0, road_wetness, is_on_floor())
 

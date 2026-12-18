@@ -19,7 +19,7 @@ def verify(path, nodes, triangles):
     info = inspect(path, max_triangles=triangles, required_nodes=nodes)
     if not path.with_suffix(".glb.import").exists():
         raise ValueError(f"Missing Godot import for {path.name}")
-    if path.stem in AXLES:
+    if path.parent.name != 'driver' and path.stem in AXLES:
         front, rear, tire = AXLES[path.stem]
         scene, _ = _load_asset(path)
         sockets = {node["name"]: node.get("translation") for node in scene["nodes"]}
@@ -44,6 +44,19 @@ def main():
             verify(path, ("Commercial", "Rally"), 12000)
         else:
             verify(path, RIG + ("DoorSkinL", "DoorSkinR"), 48000)
+    driver = ROOT / "driver"
+    inventory = json.loads((driver / "source.json").read_text(encoding="utf-8"))["files"]
+    for model in (*BODIES, "kestrel_s6", "cinder_r9", "vesper_v2"):
+        verify(driver / (model + ".glb"), ("Fascia", "Handwheel", "MirrorL", "MirrorR", "Blade",
+                                          "Eye", "ScreenFoot", "Header"), 19000)
+        if model + ".glb" not in inventory:
+            raise ValueError(f"{model} missing from driver manifest")
+    for name, digest in inventory.items():
+        asset = driver / name
+        if hashlib.sha256(asset.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"{name} differs from driver manifest")
+        if name.endswith(".png") and "mipmaps/generate=true" not in Path(str(asset)+".import").read_text():
+            raise ValueError(f"{name} needs mipmaps")
     trim = json.loads((pool / "finish.json").read_text(encoding="utf-8"))
     for name, sha in trim["files"].items():
         asset = pool / name

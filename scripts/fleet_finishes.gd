@@ -55,3 +55,4 @@ static func mount(visual: Node3D, id: String) -> void:
 					material.set_shader_parameter("has_signwriting",true)
 				_paints[id] = material
 			instance.set_surface_override_material(i,_paints[id])
+	preload("res://scripts/driver_station.gd").new().fit(visual,id)

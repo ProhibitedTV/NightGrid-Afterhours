@@ -65,7 +65,7 @@ func run(controller: Control,restored: bool) -> void:
 	if restored or car.global_position.x > 235:
 		_fail("Expected fresh run")
 		return
-	if mode == "road":
+	if mode in ["road","cockpit"]:
 		await _press(KEY_F1)
 		await _press(KEY_ENTER)
 		for tick in 14:
@@ -73,6 +73,13 @@ func run(controller: Control,restored: bool) -> void:
 		car = tour.world.current_car
 		if car.get("model_id") != "kite_rs":
 			_fail("Expected the hatchback")
+			return
+	if mode == "cockpit":
+		await _press(KEY_V)
+		for frame in 12:
+			await get_tree().physics_frame
+		if not tour.world._cockpit_camera_active:
+			_fail("Expected the driver view")
 			return
 	if mode == "capture":
 		await _still("departure")
@@ -178,9 +185,9 @@ func _drive(mode: String) -> void:
 	var max_offset := 0.0
 	var start := Time.get_ticks_msec()
 	var finish: Vector3 = graph.sites[Graph.PORT]
-	var road_test := mode=="road"
+	var road_test := mode in ["road","cockpit"]
 	var stopping := false
-	driving = mode in ["time","road"]
+	driving = mode in ["time","road","cockpit"]
 	for tick in 11000:
 		await get_tree().physics_frame
 		var p := car.global_position
@@ -230,7 +237,9 @@ func _drive(mode: String) -> void:
 			for action in ["move_left","move_right","drive_accelerate","drive_brake"]:
 				Input.action_release(action)
 			print("ARRIVAL ",p," ticks=",tick+1," grounded=",grounded," wall_ms=",Time.get_ticks_msec()-start," lateral_m=",max_offset," marker_m=",error," condition=",car.condition)
-			if mode in ["time","road"]:
+			if mode == "cockpit":
+				print("DRIVER MIRROR frames=",car.driver_station.mirror_frames)
+			if mode in ["time","road","cockpit"]:
 				var trace := FileAccess.open(output+"frames.csv",FileAccess.WRITE)
 				trace.store_line("frame,x,wall_ms,engine_ms")
 				for j in wall.size():
@@ -362,7 +371,7 @@ func _fleet(mode: String, restored: bool) -> void:
 		await _press(KEY_E)
 		for i in 14:
 			await get_tree().physics_frame
-		if world.current_car != null or not world.player.is_on_floor():
+		if world.current_car != null or not world.player.is_on_floor() or car.driver_station.first_person or not world.player.visual.visible:
 			_fail("Exit after restore")
 			return
 		await _press(KEY_E)
@@ -472,6 +481,27 @@ func _fleet(mode: String, restored: bool) -> void:
 			_fail("Snapshot "+id)
 			return
 		if mode=="fleet":
+			world.day_night.set_hour(15.3)
+			world.camera.make_current()
+			await _press(KEY_V,JOY_BUTTON_DPAD_LEFT if pad else -1)
+			for tick in 8:
+				await get_tree().physics_frame
+			if not world._cockpit_camera_active or not car.driver_station.first_person:
+				_fail("Driver camera "+id)
+				return
+			await _still(id+"-cabin")
+			world.day_night.set_hour(22.25)
+			for tick in 16:
+				await get_tree().physics_frame
+			await _still(id+"-dash")
+			if car.driver_station.mirror_frames<1:
+				_fail("No mirror update for "+id)
+				return
+			await _press(KEY_V)
+			if car.driver_station.first_person or not world.player.visual.visible:
+				_fail("Chase restore "+id)
+				return
+			camera.make_current()
 			for view in ["front","rear","night"]:
 				var front: bool = view!="rear"
 				world.day_night.set_hour(22.25 if view=="night" else (15.3 if front else 19.52))
@@ -484,21 +514,31 @@ func _fleet(mode: String, restored: bool) -> void:
 				await _still(id+"-"+view)
 				print("REVIEW ",id," ",world.day_night.hour," VRAM=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
 		else:
+			await _press(KEY_V,JOY_BUTTON_DPAD_LEFT if pad else -1)
+			if not car.driver_station.first_person or world.player.visual.visible:
+				_fail("Cabin toggle "+id)
+				return
 			await _press(KEY_E)
 			for i in 14:
 				await get_tree().physics_frame
-			if world.current_car != null or not world.player.is_on_floor():
+			if world.current_car != null or not world.player.is_on_floor() or car.driver_station.first_person or not world.player.visual.visible:
 				_fail("Grounded exit "+id)
 				return
 			await _press(KEY_E)
 			if world.current_car!=car:
 				_fail("Reenter "+id)
 				return
+			await _press(KEY_V)
 			Input.action_press("drive_accelerate")
 			for tick in 120:
 				await get_tree().physics_frame
 			Input.action_release("drive_accelerate")
 			var top: float = car.speed
+			var display: Vector4 = car.driver_station.readout
+			print("DISPLAY ",id," km/h RPM gear minute=",display)
+			if absf(top*3.6-display.x)>2.0 or display.y<=850 or display.z<1 or display.z>9:
+				_fail("Instruments under load "+id)
+				return
 			var brake_point := car.global_position
 			Input.action_press("drive_brake")
 			for tick in 180:
@@ -509,6 +549,23 @@ func _fleet(mode: String, restored: bool) -> void:
 			print("TEST ",id," 120_ticks_mps=",top," brake_m=",car.global_position.distance_to(brake_point)," condition=",car.condition)
 			if top<5 or absf(car.speed)>.1 or car.condition<99:
 				_fail("Acceleration/braking "+id)
+				return
+			Input.action_press("drive_reverse")
+			for tick in 28:
+				await get_tree().physics_frame
+			Input.action_release("drive_reverse")
+			if car.speed>=-.18 or car.driver_station.readout.z!=10:
+				_fail("Reverse indicator "+id)
+				return
+			Input.action_press("drive_brake")
+			for tick in 90:
+				await get_tree().physics_frame
+				if absf(car.speed)<.01:
+					break
+			Input.action_release("drive_brake")
+			await _press(KEY_V)
+			if car.driver_station.first_person or car.driver_station._feed!=null:
+				_fail("Driver mirror still active "+id)
 				return
 			car.global_transform = here
 			car.velocity = Vector3.ZERO
@@ -544,7 +601,26 @@ func _fleet(mode: String, restored: bool) -> void:
 			camera.global_position = car.to_global(Vector3(.93,.136,-.85)*bounds.z*1.08)
 			camera.look_at(car.to_global(Vector3(0,bounds.y*.44-.825,-.24)))
 			await _still(id+"-rain")
+			world.camera.make_current()
+			await _press(KEY_V)
+			for step in 75:
+				await get_tree().physics_frame
+				if car.driver_station.sweep>.48:
+					break
+			if car.driver_station.sweep<=.48:
+				_fail("Wiper parked in rain "+str(id))
+				return
+			await _still(id+"-sweep")
+			await _press(KEY_V)
+			camera.make_current()
 			print("WET ",id," film=",car.road_wetness)
+		world.camera.make_current()
+		await _press(KEY_V)
+		Input.action_press("drive_accelerate")
+		for tick in 128:
+			await get_tree().physics_frame
+		Input.action_release("drive_accelerate")
+		await _still(str(car.model_id)+"-drive")
 		print("FLEET PASS")
 	get_tree().quit()
 

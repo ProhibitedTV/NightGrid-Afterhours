@@ -158,6 +158,8 @@ var camera: Camera3D
 var _cinder_cockpit := false
 var _cockpit_look := Vector2.ZERO
 var _cockpit_camera_active := false
+var _driver_view_station: Node3D
+var _rider_was_visible := true
 var marker: Node3D
 var marker_light: OmniLight3D
 var hud_label: Label
@@ -2017,7 +2019,7 @@ func _camera_clearance(focus: Vector3, target: Vector3) -> Vector3:
 	return focus + motion.normalized() * maxf(0.0, focus.distance_to(hit) - 0.30)
 
 func _can_use_cinder_view() -> bool:
-	return is_instance_valid(current_car) and current_car.get("model_id") == RoadCars.R9
+	return is_instance_valid(current_car) and (current_car.get("model_id") == RoadCars.R9 or current_car.get("driver_station") != null)
 
 func _adjust_cockpit_look(amount: Vector2) -> void:
 	_cockpit_look.x = clampf(_cockpit_look.x + amount.x, -.60, .60)
@@ -2030,7 +2032,7 @@ func _toggle_cinder_view() -> void:
 	_cockpit_look = Vector2.ZERO
 	# Switch modes without sweeping the chase camera through the car.
 	_snap_camera()
-	_notify("Cinder cockpit view." if _cinder_cockpit else "Chase camera.")
+	_notify(str(current_car.call("display_name"))+" driver view." if _cinder_cockpit else "Chase camera.")
 
 func _update_camera(delta: float, teleport: bool = false) -> void:
 	if camera == null or not is_instance_valid(player):
@@ -2050,6 +2052,31 @@ func _update_camera(delta: float, teleport: bool = false) -> void:
 		camera.global_position=_camera_clearance(focus,focus+offset)
 		if camera.global_position.distance_squared_to(focus)>.001:
 			camera.look_at(focus,Vector3.UP)
+		return
+	# Only the test fleet carries eye and panel hardpoints. Keep the stock
+	# Cinder's central camera intact. Restore the rider on every mode switch.
+	var station: Node3D
+	if _cinder_cockpit and _can_use_cinder_view():
+		station = current_car.get("driver_station")
+	if station != _driver_view_station:
+		var rider := player.get("visual") as Node3D
+		if is_instance_valid(_driver_view_station):
+			_driver_view_station.call("camera_mode",false)
+			if rider:
+				rider.visible = _rider_was_visible
+		_driver_view_station = station
+		if station:
+			station.call("camera_mode",true)
+			if rider:
+				_rider_was_visible = rider.visible
+				rider.hide()
+	if station:
+		var anchor := station.get("eye") as Node3D
+		camera.global_position = anchor.global_position
+		camera.global_basis = anchor.global_basis.orthonormalized()*Basis.from_euler(Vector3(-.25-_cockpit_look.y,_cockpit_look.x,0))
+		camera.fov = 67.0
+		camera.near = .032
+		_cockpit_camera_active = true
 		return
 	if _cinder_cockpit and _can_use_cinder_view():
 		var coach := current_car.get_node("RoadCarVisual/Coachwork") as Node3D
@@ -5456,7 +5483,8 @@ func _update_hud() -> void:
 	var utility := "Start Pause  •  View Map" if gamepad_active else "Esc Pause  •  M Map  •  Tab Journal"
 	var repair := _repair_storefront()
 	if current_car != null:
-		prompts.append(("RT/LT Drive  •  B Brake  •  Y Exit" if gamepad_active else "W/S Drive  •  Space Brake  •  E Exit") if show_control_hints else ("Y Exit vehicle" if gamepad_active else "E Exit vehicle"))
+		if _driver_view_station==null:
+			prompts.append(("RT/LT Drive  •  B Brake  •  Y Exit" if gamepad_active else "W/S Drive  •  Space Brake  •  E Exit") if show_control_hints else ("Y Exit vehicle" if gamepad_active else "E Exit vehicle"))
 		if _taxi_interaction_available() and not _driving_trial.active and not _freight.active:
 			var taxi_at:=Vector2(current_car.global_position.x,current_car.global_position.z)
 			prompts.append("%s %s"%[interact_key,("Complete fare" if TaxiJob.near(taxi_at,_taxi.route["drop"]) else "Cancel fare") if _taxi.active else "Pick up passenger / stop"])
@@ -5467,7 +5495,7 @@ func _update_hud() -> void:
 			prompts.append("%s Abandon circuit"%interact_key)
 		elif not _taxi.active and not _freight.active and DrivingTrial.near_start(Vector2(current_car.global_position.x,current_car.global_position.z)):
 			prompts.append("%s %s / stop to start"%[interact_key,DrivingTrial.name_for(DrivingTrial.course_at(Vector2(current_car.global_position.x,current_car.global_position.z)))])
-		if is_instance_valid(nightgrid_fm) and show_control_hints:
+		if _driver_view_station==null and is_instance_valid(nightgrid_fm) and show_control_hints:
 			prompts.append("D-pad → Radio  •  ↑ Next" if gamepad_active else "B Radio  •  N Next")
 	elif current_transit != null:
 		prompts.append("RB Leave at next stop" if gamepad_active else "F Leave at next stop")
@@ -5552,7 +5580,7 @@ func _update_hud() -> void:
 			prompts.append("Y Vehicle  •  RB Transit  •  X Interact" if gamepad_active else "E Vehicle  •  F Transit  •  G Interact")
 	if _can_use_weapon() and (show_control_hints or weapons.equipped != "holstered"):
 		prompts.append("D-pad ← Cycle • R3 Equipment" if gamepad_active else "Q Cycle • C Equipment")
-	if show_control_hints:
+	if show_control_hints and _driver_view_station==null:
 		prompts.append(utility)
 	hud_prompt.text = "\n".join(prompts)
 	hud_prompt_card.visible = not venue_panel.visible and not prompts.is_empty()

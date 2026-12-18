@@ -126,7 +126,7 @@ func _draw() -> void:
 		draw_rect(Rect2(686,21,548,74),Color("081625ed"))
 		draw_rect(Rect2(686,21,5,74),AQUA)
 		_label(Vector2(710,52),hint,22)
-		_label(Vector2(710,80),"M   ATLAS     /     F1 • RS   MOTOR POOL     /     F5   SAVE",16,AQUA)
+		_label(Vector2(710,80),"M   ATLAS    /    F1 • RS   POOL    /    V • ◀   VIEW    /    F5   SAVE",16,AQUA)
 		return
 	draw_rect(Rect2(0,0,1920,1080),Color("0e2d42"))
 	for shore in graph.shores:

@@ -44,7 +44,7 @@ const DATA = {
 	V2: {"name":"Vesper V2","top":60.0,"accel":8.25,"brake":11.25,"turn":.54,"grip":11.2,"mass":1320.0,
 		"body":Vector3(2.01,1.35,4.52),"tire":.365,"axles":Vector2(-1.38,1.33),"seat":Vector3(-.40,-1.06,.15)},
 	S6: {"name":"Kestrel S6","top":48.0,"accel":5.3,"brake":9.7,"turn":.52,"grip":9.45,"mass":1740.0,
-		"body":Vector3(2.20,1.77,4.70),"tire":.365,"axles":Vector2(-1.4,1.43),"seat":Vector3(-.52,-.846,-.43)},
+		"body":Vector3(2.20,1.77,4.70),"tire":.365,"axles":Vector2(-1.4,1.43),"seat":Vector3(-.52,-.846,-.18)},
 	R9: {"name": "Cinder R9", "top": 79.0, "accel": 13.7, "brake": 17.5, "turn": 1.73,
 		"grip": 14.5, "mass": 1460.0, "body": Vector3(2.03, 1.31, 4.66), "tire": 0.358,
 		"axles": Vector2(-1.43, 1.44), "track": 0.858, "seat": Vector3(-0.41, -0.91, -0.26)},
