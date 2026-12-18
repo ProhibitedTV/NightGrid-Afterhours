@@ -1,6 +1,6 @@
 extends Control
-## Assembly only. A paused showroom never moves a car while browsing.
-## Commit two checked transforms on the next physics tick after confirmation.
+## The campaign directory can only set waypoints. Assembly also supports
+## a clearance-checked loan exchange on the next physics tick.
 const Cars = preload("res://scripts/road_car_catalog.gd")
 const ICE = Color("7cf4d8")
 const PAPER = Color("f2f1e9")
@@ -14,9 +14,15 @@ var preview: Node3D
 var lens: Camera3D
 var angle := 0.0
 var pool := {}
+var directory := false
+var _marked: CharacterBody3D
+var _pin := Vector2.ZERO
 
 func setup(city: Node3D) -> void:
 	world = city
+	directory = not city.assembly
+	if directory:
+		pool = city.city_fleet
 	for car in world.cars:
 		if car.has_meta("loan"):
 			pool[car.get_meta("loan")] = car
@@ -27,6 +33,38 @@ func setup(city: Node3D) -> void:
 	set_process(false)
 	set_physics_process(false)
 
+func open_directory() -> void:
+	if not directory or visible or get_tree().paused or world.game_menu.is_open() or is_instance_valid(world._opening_office):
+		return
+	if world.venue_panel.visible or world.equipment_wheel.visible or world.current_transit != null:
+		return
+	if world._taxi.active or world._freight.active or world._driving_trial.active or world._vehicle_job_waypoint_owner!="":
+		world._notify("Finish the current vehicle job before routing to a car.")
+		return
+	get_tree().paused = true
+	show()
+	_build_studio()
+	_present()
+	set_process(true)
+
+func _route_to_car() -> void:
+	var id: String = Cars.POOL.keys()[index]
+	var car: CharacterBody3D = pool[id]
+	_close()
+	if car==world.current_car:
+		world._notify("Already driving the "+car.display_name()+".")
+		return
+	var point := car.global_position
+	_marked = car
+	_pin = world.set_navigation_waypoint(Vector2(point.x,point.z),false)
+	world._notify(car.display_name()+" marked on your map. Approach on foot to enter.")
+
+func arrived(car: CharacterBody3D) -> void:
+	if _marked==car:
+		if world.navigation_waypoint==_pin and world._vehicle_job_waypoint_owner.is_empty():
+			world.clear_navigation_waypoint()
+		_marked = null
+
 func _can_change() -> bool:
 	var driver: CharacterBody3D = world.current_car
 	return driver != null and driver.is_on_floor() and absf(driver.get("speed")) < .15 \
@@ -36,8 +74,13 @@ func _can_change() -> bool:
 
 func _input(event: InputEvent) -> void:
 	var hotkey: bool = (event is InputEventKey and event.keycode == KEY_F1 and event.pressed and not event.echo) \
-		or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_RIGHT_STICK and event.pressed)
+		or (not directory and event is InputEventJoypadButton and event.button_index == JOY_BUTTON_RIGHT_STICK and event.pressed)
 	if not visible:
+		if directory:
+			if hotkey and not get_tree().paused:
+				get_viewport().set_input_as_handled()
+				open_directory()
+			return
 		if not hotkey or get_tree().paused or get_parent().opened or world.current_car == null:
 			return
 		get_viewport().set_input_as_handled()
@@ -54,11 +97,14 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed("ui_cancel") or hotkey or event.is_action_pressed("game_pause"):
 		_close()
-	elif event.is_action_pressed("interact"):
+	elif not directory and event.is_action_pressed("interact"):
 		pending = "starter"
 		_close()
 		set_physics_process(true)
 	elif event.is_action_pressed("ui_accept"):
+		if directory:
+			_route_to_car()
+			return
 		pending = Cars.POOL.keys()[index]
 		_close()
 		set_physics_process(true)
@@ -195,8 +241,8 @@ func _draw() -> void:
 	draw_rect(Rect2(0,0,1920,1080),Color("06101bee"))
 	draw_rect(Rect2(94,80,1732,920),Color("111f30"))
 	draw_rect(Rect2(94,80,1732,5),ICE)
-	_text(Vector2(152,162),"CASCADIA    /    MOTOR POOL",35)
-	_text(Vector2(1378,158),"IRONHAVEN     •     TEST FLEET      %02d / 07" % (index+1),19,ICE)
+	_text(Vector2(152,162),"MORROW BAY    /    FIND A CAR" if directory else "CASCADIA    /    MOTOR POOL",35)
+	_text(Vector2(1378,158),("STREET DIRECTORY      %02d / 07" if directory else "IRONHAVEN     •     TEST FLEET      %02d / 07") % (index+1),19,ICE)
 	for i in pool.size():
 		var key: String = Cars.POOL.keys()[i]
 		var y := 222+i*92
@@ -220,5 +266,12 @@ func _draw() -> void:
 		_text(Vector2(670+i*220,798),["LIMIT","LAUNCH","MASS","LENGTH","CONDITION"][i],16,DIM)
 		_text(Vector2(670+i*220,840),values[i],27,ICE)
 	draw_line(Vector2(150,898),Vector2(1760,898),Color("3a5567"),2)
+	if directory:
+		var point: Vector3 = pool[id].global_position
+		var at: Vector3 = world._actor().global_position
+		var district: String = world.city_details.get_district_at(point)
+		_text(Vector2(150,956),"↑ ↓   Choose       ← →   Rotate       ENTER / A   Set waypoint       ESC / B   Back",23)
+		_text(Vector2(1230,954),"%s   /   %d m" % [district,roundi(at.distance_to(point))],21,GOLD)
+		return
 	_text(Vector2(150,956),"↑ ↓   Choose       ← →   Rotate       ENTER / A   Exchange vehicles       ESC / B   Back",23)
 	_text(Vector2(1314,954),"G / X   Return to starter car",21,GOLD)

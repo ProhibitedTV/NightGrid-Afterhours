@@ -8,7 +8,20 @@ const KITE = "kite_rs"
 const LX = "regent_lx"
 const TOR = "tor_t4"
 const RELAY = "relay_c8"
-# Assembly-only loan fleet. Order is showroom order, never save identity.
+# Separate physical cars. The twelve legacy indexes, including the earlier
+# Kestrel and Cinder variants, keep their title and garage meaning.
+# X/Z road shoulder, heading in radians. A vehicle faces down its own lane.
+const CITY_BAYS = {
+	KITE: Vector3(5,34,0), V2: Vector3(5,-18,0), R9: Vector3(-5,18,PI),
+	LX: Vector3(-53,-35,0), S6: Vector3(-5,-27,PI), TOR: Vector3(63,-27,0),
+	RELAY: Vector3(-63,26,PI),
+}
+# Old saves can already have a parked car or player in a new space.
+const SPARES = [Vector3(53,18,PI),Vector3(-53,34,0),Vector3(5,-43,0),
+	Vector3(-5,42,PI),Vector3(-63,-43,PI),Vector3(63,76,0),Vector3(-5,76,PI),
+	Vector3(5,-76,0),Vector3(121,26,0),Vector3(-121,18,PI),Vector3(111,-43,PI),
+	Vector3(121,-35,0),Vector3(-111,-27,0),Vector3(-111,34,0)]
+# Shared vehicle definitions. Order is showroom order, never save identity.
 const POOL = {
 	KITE: ["City hatch", "f98617", 9.0, 1.14, "Short wheelbase and a tight turning circle"],
 	V2: ["Open roadster", "0b6574", 13.0, 1.07, "Quick steering and an open cockpit"],

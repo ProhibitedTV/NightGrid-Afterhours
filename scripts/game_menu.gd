@@ -741,6 +741,8 @@ func _render() -> void:
 			if _pause_opening_goal.is_empty():
 				_section_heading(col, "WORLD")
 				_button(col, "map", "City atlas", "map")
+				if is_instance_valid(_world) and is_instance_valid(_world.get("fleet_directory")):
+					_button(col, "street_fleet", "Find a car", "street_fleet")
 				_button(col, "journal", "Mission journal", "journal")
 				_button(col, "phone", "Smartphone", "phone", is_instance_valid(_world) and bool(_world.call("phone_available")))
 				_button(col, "inventory", "Player & inventory", "inventory")
@@ -1634,7 +1636,7 @@ func _choice(action: String, native_press_sound: bool = false) -> void:
 			open_controls()
 		"map":
 			open_map()
-		"journal", "inventory":
+		"street_fleet", "journal", "inventory":
 			action_requested.emit(action)
 		"restart_courier", "abandon_story", "home_waypoint", "garage_waypoint", "story_waypoint", "synaxis_waypoint", "cal_waypoint", "music_waypoint", "busking_waypoint":
 			action_requested.emit(action)

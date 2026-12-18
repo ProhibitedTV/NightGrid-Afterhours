@@ -803,6 +803,10 @@ func toggle_near_door(point: Vector3, ignore: RID) -> bool:
 	door["hold"] = -1.0
 	return true
 
+func access_clear(point: Vector3, ignore: RID) -> bool:
+	var index := _door_index(point,true)
+	return index>=0 and _can_swing(_doors[index],ignore)
+
 func cycle_access_door(point: Vector3, leaving: bool, ignore: RID) -> void:
 	var index := _door_index(point, true)
 	if index < 0 or not _can_swing(_doors[index], ignore):

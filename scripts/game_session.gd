@@ -71,6 +71,29 @@ func is_valid_snapshot(value: Variant) -> bool:
 		return false
 	if not data["cars"] is Array or not data["traffic"] is Dictionary or not data["rail"] is Dictionary:
 		return false
+	if data.has("city_fleet") or data.has("city_driver"):
+		var models: Dictionary = preload("res://scripts/road_car_catalog.gd").CITY_BAYS
+		if assembly_slot or not data.get("city_fleet") is Dictionary:
+			return false
+		var street: Dictionary = data.city_fleet
+		if street.size()!=models.size():
+			return false
+		for model in street:
+			var car: Variant = street[model]
+			if not models.has(model) or not car is Dictionary or not _valid_position(car.get("position")):
+				return false
+			if not _finite_number(car.get("yaw")) or not _finite_number(car.get("condition")) or not car.get("claimed") is bool:
+				return false
+			if car.condition<18 or car.condition>100:
+				return false
+			if car.has("damage"):
+				if not car.damage is Array or car.damage.size()!=4:
+					return false
+				for zone in car.damage:
+					if not _finite_number(zone) or zone<0 or zone>1:
+						return false
+		if data.has("city_driver") and (not street.has(data.city_driver) or data.get("occupied_car")!=-1 or data.get("transit_kind","")!=""):
+			return false
 	if data.has("motor_pool") or data.has("driving_loan"):
 		if not assembly_slot or not data.get("motor_pool") is Dictionary:
 			return false

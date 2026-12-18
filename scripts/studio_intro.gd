@@ -25,6 +25,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(queue_redraw)
+	# Opt-in replay attaches only inside the private local QA directory.
+	# The intro, title, and campaign still use their ordinary handoff.
+	if auto_handoff and "--verify-campaign-fleet" in OS.get_cmdline_user_args() \
+			and OS.get_user_data_dir().replace("\\","/").to_lower().contains("/qa-output/campaign/"):
+		load("res://tests/campaign_fleet_smoke.gd").verify(get_tree())
 	# Explicit diagnostic mode. No world creation, saves, or normal intro handoff.
 	if auto_handoff and "--verify-public-pck" in OS.get_cmdline_user_args():
 		set_process(false)

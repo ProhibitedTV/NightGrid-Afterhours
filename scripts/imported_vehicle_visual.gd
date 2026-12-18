@@ -387,6 +387,9 @@ func toggle_near_door(point: Vector3, ignore: RID) -> bool:
 	door["hold"] = -1.0
 	return true
 
+func access_clear(point: Vector3, ignore: RID) -> bool:
+	return _can_swing(_door_nearest(point),ignore)
+
 func cycle_access_door(point: Vector3, leaving: bool, ignore: RID) -> void:
 	var door := _door_nearest(point)
 	if _can_swing(door, ignore):

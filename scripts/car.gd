@@ -49,7 +49,7 @@ func display_name() -> String:
 
 func driving_seat() -> Vector3:
 	# The seat offset is the animated rider's root, not the hip bone.
-	if has_meta("loan") and model_id == RoadCars.R9:
+	if driver_station != null and model_id == RoadCars.R9:
 		return Vector3(-.41,-1.156,-.10)
 	return specification.get("seat", Vector3(-0.52, -0.23, -0.43))
 
@@ -128,7 +128,7 @@ func _physics_process(delta: float) -> void:
 		var steering := Input.get_axis("move_left", "move_right")
 		visual_steer = steering
 		braking = Input.is_action_pressed("drive_brake") or (throttle < 0.0 and speed > 0.25)
-		if has_meta("loan"):
+		if driver_station != null:
 			braking = Input.is_action_pressed("drive_brake") or throttle * speed < -.06
 			visual_steer = _drive_loaner(throttle,steering,delta)
 		elif specification.is_empty():
@@ -174,7 +174,7 @@ func _physics_process(delta: float) -> void:
 			hero_visual.call("sample_suspension", get_rid(), occupied and is_on_floor(), delta,
 				rolling_distance / delta if delta > 0.0 else 0.0, road_wetness, is_on_floor())
 
-# The Assembly pool uses a single-track steering model. Inputs are rack
+# The city fleet and Assembly use a single-track steering model. Inputs are rack
 # requests, not heading deltas. Lateral force and braking share a grip limit.
 var _rack := 0.0
 var _yaw_rate := 0.0
