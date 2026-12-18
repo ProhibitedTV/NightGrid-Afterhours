@@ -1,7 +1,7 @@
 {
   "kite_rs": {
-    "sha256": "851897200721706b93bc448f1fafb8da7a74341d707acb99da201993c04a8ceb",
-    "triangles": 34860,
+    "sha256": "9d85a17f82d15aded9b4eb40462d3bd64d6b967c1d239796ea0ddbc67b7734d4",
+    "triangles": 34824,
     "sockets": {
       "WheelFL": [
         -0.742,
@@ -81,8 +81,8 @@
     ]
   },
   "regent_lx": {
-    "sha256": "c37f2c281143eaa2119664390bc70b437247ba70ff2341d4a3a37a713da9deb9",
-    "triangles": 31034,
+    "sha256": "8f001f272b7eacd6329f212d2a35358d29c1b3ee357ef987a1bacbd8ba9723ea",
+    "triangles": 30998,
     "sockets": {
       "WheelFL": [
         -0.825,
@@ -162,8 +162,8 @@
     ]
   },
   "tor_t4": {
-    "sha256": "a91458032bd3c83f61e74dd0b9f1b862e7661939d191637c0cb0f63c8664420f",
-    "triangles": 33062,
+    "sha256": "939156cca8c14ac2863127729b3f756c7b8fe0e9eb6ec2065a922792eae02b45",
+    "triangles": 33026,
     "sockets": {
       "WheelFL": [
         -0.9069999999999999,
@@ -243,8 +243,8 @@
     ]
   },
   "relay_c8": {
-    "sha256": "2b3bf9ed82c465d8f9af499227486e5944c18467a3afb56db47d9861a45b35ec",
-    "triangles": 38616,
+    "sha256": "4df8296a6d7af341463b8dbe08bb75a63fe0a16244aa86385727158c795449a7",
+    "triangles": 38288,
     "sockets": {
       "WheelFL": [
         -0.8749999999999999,

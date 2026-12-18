@@ -44,6 +44,21 @@ def main():
             verify(path, ("Commercial", "Rally"), 12000)
         else:
             verify(path, RIG + ("DoorSkinL", "DoorSkinR"), 48000)
+    rubber = json.loads((pool / "rubber.json").read_text(encoding="utf-8"))
+    if hashlib.sha256((pool / "rubber.png").read_bytes()).hexdigest() != rubber["sha256"]:
+        raise ValueError("Incorrect tire relief texture")
+    if "mipmaps/generate=true" not in (pool / "rubber.png.import").read_text():
+        raise ValueError("Tire details require mipmaps")
+    rear = pool / "rear_hardware.glb"
+    manifest = json.loads((pool / "rear_hardware.json").read_text(encoding="utf-8"))
+    if hashlib.sha256(rear.read_bytes()).hexdigest() != manifest["sha256"]:
+        raise ValueError("Rear panel digest mismatch")
+    verify(rear, (*BODIES, "cinder_r9", "vesper_v2", "kestrel_s6"), 12000)
+    scene, _ = _load_asset(rear)
+    for mesh in scene["meshes"]:
+        names = [scene["materials"][p["material"]]["name"] for p in mesh["primitives"]]
+        if names.count("StopRail") != 1:
+            raise ValueError("Each rear assembly needs exactly one stop-light channel")
     driver = ROOT / "driver"
     inventory = json.loads((driver / "source.json").read_text(encoding="utf-8"))["files"]
     for model in (*BODIES, "kestrel_s6", "cinder_r9", "vesper_v2"):

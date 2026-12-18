@@ -476,9 +476,9 @@ def author(p):
                     bezel(TAIL,s*.238,y,.009,.427,.018,.008)
                 bezel(REFLECTOR,x+.145*s,y+tilt*.145*s,.023,.026,.076,.012,tilt)
             if not front and not van:
-                bezel(GRILLE,x,p.sill+.21,.009,.21,.101,.047)
-                bezel(TITANIUM,x,p.sill+.21,.012,.157,.063,.031)
-                bezel(SEAM,x,p.sill+.21,.014,.133,.047,.023)
+                bezel(GRILLE,x,p.sill+.246,.009,.21,.086,.042)
+                bezel(TITANIUM,x,p.sill+.246,.012,.169,.058,.027)
+                bezel(SEAM,x,p.sill+.246,.014,.142,.041,.019)
             for tag,ch in (("Guide",HEAD if front else TAIL),("DRL" if front else "Reverse",REVERSE),("Indicator",REFLECTOR)):
                 isolated=channels()
                 isolated[ch],m[ch]=m[ch],isolated[ch]
@@ -516,8 +516,8 @@ def author(p):
         for u,v in pairs(span(-.952,.952,22)):
             skin(m[DARK],blade(u)[:3],blade(v)[:3],(0,1,0))
             skin(m[GRILLE],blade(u)[2:],blade(v)[2:],(0,-.6,1))
-    # A deep return on each end: segmented bumper surface wraps into the flanks.
-    for sign in (-1,1):
+    # The rear return now lives in the separate fitted bumper assembly.
+    for sign in (-1,):
         z=sign*half
         height=p.sill+.091
         x0=flank(z,1)[2][0]
@@ -534,7 +534,7 @@ def author(p):
             skin(m[DARK],A[3:],B[3:],(0,1,sign))
         for s in (-1,1):
             m[GRILLE].face(valance(s),(s,0,0))
-            for k in (range(3) if front and not van else []):
+            for k in (range(3) if not van else []):
                 q=flank(z-sign*(.163+.051*k),s)
                 trim(m[DARK],[q[4],q[5],q[6]],.012)
     # Louvred charge inlets sit on the actual contoured hood.

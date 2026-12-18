@@ -1,6 +1,7 @@
 extends RefCounted
-## Motor pool only. All hardware lives in the spring-mounted coachwork space.
+## Shared by the city fleet and Assembly. All hardware lives in the spring-mounted coachwork space.
 const Parts = preload("res://assets/models/nightgrid/motor_pool/finish.glb")
+const Rear = preload("res://assets/models/nightgrid/motor_pool/rear_hardware.glb")
 const Plates = preload("res://assets/models/nightgrid/motor_pool/registrations.png")
 const Paint = preload("res://shaders/vehicle_paint.gdshader")
 const Cars = preload("res://scripts/road_car_catalog.gd")
@@ -12,6 +13,40 @@ const Graphics = {
 }
 static var _library := {}
 static var _paints := {}
+static var _rear := {}
+static var _stop_on: StandardMaterial3D
+static var _stop_off: StandardMaterial3D
+
+const Rubber = preload("res://shaders/fleet_rubber.gdshader")
+const Relief = preload("res://assets/models/nightgrid/motor_pool/rubber.png")
+static var _rubber := {}
+
+static func _fit_wheels(visual: Node3D, id: String) -> void:
+	var work := id in [Cars.S6,Cars.TOR,Cars.RELAY]
+	var size := Vector2(.359,.147)
+	if id==Cars.V2:
+		size = Vector2(.365,.102)
+	elif id in [Cars.LX,Cars.R9]:
+		size = Vector2(.359,.143)
+	var key := Vector3(size.x,size.y,float(work))
+	if not _rubber.has(key):
+		var material := ShaderMaterial.new()
+		material.shader = Rubber
+		material.set_shader_parameter("relief",Relief)
+		material.set_shader_parameter("pattern",float(work))
+		material.set_shader_parameter("dimensions",size)
+		_rubber[key] = material
+	# The Vesper master exports in chassis coordinates. The other wheel
+	# libraries pivot at zero. Keep the texture on the spinning local mesh.
+	for piece: MeshInstance3D in visual.find_children("*","MeshInstance3D",true,false):
+		if piece.mesh==null:
+			continue
+		for slot in piece.mesh.get_surface_count():
+			var source := piece.mesh.surface_get_material(slot)
+			if source and source.resource_name in ["Tire","TireRubber"]:
+				piece.set_surface_override_material(slot,_rubber[key])
+				if id==Cars.V2:
+					piece.set_instance_shader_parameter("rubber_center",piece.mesh.get_aabb().get_center())
 
 static func mount(visual: Node3D, id: String) -> void:
 	if _library.is_empty():
@@ -28,11 +63,34 @@ static func mount(visual: Node3D, id: String) -> void:
 					mesh.surface_set_material(i,tag)
 			_library[str(child.name)] = mesh
 		all.free()
+		var hardware := Rear.instantiate()
+		for piece: MeshInstance3D in hardware.get_children():
+			_rear[str(piece.name)] = piece.mesh
+		hardware.free()
+		_stop_off = StandardMaterial3D.new()
+		_stop_off.albedo_color = Color("6b0e15")
+		_stop_off.roughness = .18
+		_stop_off.clearcoat_enabled = true
+		_stop_on = _stop_off.duplicate()
+		_stop_on.emission_enabled = true
+		_stop_on.emission = Color("ff1e0f")
+		_stop_on.emission_energy_multiplier = 4.6
 	var body: Node3D = visual.get_node("Coachwork")
 	var trim := MeshInstance3D.new()
 	trim.name = "FinishPack"
 	trim.mesh = _library[id]
 	body.add_child(trim)
+	var panel := MeshInstance3D.new()
+	panel.name = "RearHardware"
+	panel.mesh = _rear[id]
+	body.add_child(panel)
+	var optic := -1
+	for i in panel.mesh.get_surface_count():
+		if panel.mesh.surface_get_material(i).resource_name=="StopRail":
+			optic = i
+			panel.set_surface_override_material(i,_stop_off)
+			break
+	assert(optic>=0,"Missing brake rail on "+id)
 	if id==Cars.R9:
 		for side in ["Left","Right"]:
 			var light := body.get_node_or_null("Key"+side+"Beam") as SpotLight3D
@@ -55,4 +113,7 @@ static func mount(visual: Node3D, id: String) -> void:
 					material.set_shader_parameter("has_signwriting",true)
 				_paints[id] = material
 			instance.set_surface_override_material(i,_paints[id])
-	preload("res://scripts/driver_station.gd").new().fit(visual,id)
+	var station := preload("res://scripts/driver_station.gd").new()
+	station.fit(visual,id)
+	station.fit_stop(panel,optic,_stop_on,_stop_off)
+	_fit_wheels(visual,id)

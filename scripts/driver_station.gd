@@ -34,6 +34,18 @@ var _knuckles: Array[Node3D]
 var readout := Vector4.ZERO
 var sweep := 0.0
 var first_person := false
+var _car: CharacterBody3D
+var _rail: MeshInstance3D
+var _optic := -1
+var _lit: Material
+var _unlit: Material
+var stop_active := false
+
+func fit_stop(panel: MeshInstance3D,index: int,on: Material,off: Material) -> void:
+	_rail = panel
+	_optic = index
+	_lit = on
+	_unlit = off
 
 func fit(rig: Node3D, id: String) -> void:
 	_model = id
@@ -81,6 +93,7 @@ func fit(rig: Node3D, id: String) -> void:
 					part.hide()
 	var actor := rig.get_parent()
 	if actor is CharacterBody3D:
+		_car = actor
 		_clock = actor.get_parent().get("day_night")
 		actor.set("driver_station",self)
 	var variants := {}
@@ -228,6 +241,11 @@ func tick(speed: float, brake: bool, occupied: bool, night: bool, film: float, d
 		return
 	if first_person:
 		_refresh_feed(dt)
+	var damage: Vector4 = _car.get("damage_zones")
+	var lit := occupied and brake and damage.y < .75
+	if lit != stop_active and _optic >= 0:
+		stop_active = lit
+		_rail.set_surface_override_material(_optic,_lit if lit else _unlit)
 	var change := occupied!=_powered
 	_powered=occupied
 	if not occupied:
