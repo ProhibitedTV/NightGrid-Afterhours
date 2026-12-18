@@ -1,5 +1,6 @@
 .godot/
 /qa-output/cascadia/people/
+/.bar-qa/
 .import/
 *.tmp
 .DS_Store

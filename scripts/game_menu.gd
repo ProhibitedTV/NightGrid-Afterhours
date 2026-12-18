@@ -45,7 +45,7 @@ const DEFAULT_SETTINGS = {
 	"ao_enabled": true, "fog_enabled": true, "ssil_enabled": false,
 	"render_quality": "high", "render_overrides": {},
 	"vsync_enabled": true, "show_fps": false,
-	"show_control_hints": true, "show_hud_inventory": true, "title_motion": true
+	"show_control_hints": true, "show_hud_inventory": true, "title_motion": true, "bar_blur": true
 }
 const HELP_SECTIONS = [
 	{"title": "ON FOOT", "keyboard": "WASD move · Mouse look · Shift sprint · Space jump",
@@ -407,7 +407,7 @@ func _normalize(legacy_graphics: bool = false) -> void:
 	settings["radio_on"] = bool(settings.get("radio_on", true))
 	settings["mouse_sensitivity"] = clampf(float(settings.get("mouse_sensitivity", 0.0032)), 0.001, 0.010)
 	settings["stick_sensitivity"] = clampf(float(settings.get("stick_sensitivity", 2.6)), 0.5, 5.0)
-	for key in ["invert_look_y", "vsync_enabled", "show_fps", "show_control_hints", "show_hud_inventory", "title_motion"]:
+	for key in ["invert_look_y", "vsync_enabled", "show_fps", "show_control_hints", "show_hud_inventory", "title_motion", "bar_blur"]:
 		settings[key] = bool(settings.get(key, DEFAULT_SETTINGS[key]))
 	RenderQuality.normalize(settings, legacy_graphics)
 
@@ -793,6 +793,7 @@ func _render() -> void:
 			_check(col, "SHOW GENERAL CONTROL REMINDERS", "show_control_hints")
 			_check(col, "SHOW INVENTORY COUNTS IN HUD", "show_hud_inventory")
 			_check(col, "ANIMATED TITLE BACKGROUND", "title_motion")
+			_check(col, "DRINK EFFECTS / CAMERA BLUR", "bar_blur")
 			_label(col, "Nearby actions, navigation and health remain visible. Review controls and status from the pause menu.", 14, Ui.MUTED)
 			_divider(col)
 			_label(col, "DISPLAY & PERFORMANCE", 16, Ui.AMBER)

@@ -443,7 +443,20 @@ func _service_bay(room: Node3D, _accent: Color, kind: String) -> void:
 			Street.put(room,"Bench",Vector3(side*6.75,0,1.46),-side*PI*.5)
 		Street.put(room,"BenchSeat",Vector3(side*5.41,0,5.73),PI)
 
+func _stock_bar(room: Node3D) -> void:
+	var flight := preload("res://assets/bar/tide_marks.glb")
+	for side: float in [-1, 1]:
+		# Till stone and front lip of the low Backbar shelf, clear of the
+		# existing stock. No new collision in the counter or exit aisle.
+		for at in [Vector3(side*.84, 1.05, -5.42), Vector3(side*5.71, 1.049, -8.10)]:
+			var bottles: Node3D = flight.instantiate()
+			bottles.name = "TideMarks"
+			bottles.position = at
+			room.add_child(bottles, true)
+
 func _lounge(room: Node3D, _accent: Color, kind: String) -> void:
+	if kind == "BAR":
+		_stock_bar(room)
 	var style:=posmod(active_id.hash(),3)
 	for side: float in [-1,1]:
 		Street.put(room,"Backbar",Vector3(side*5.71,0,-8.31),.0,style)
