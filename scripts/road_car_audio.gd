@@ -14,6 +14,7 @@ const LATCH = preload("res://assets/audio/road_cars/door_latch.wav")
 const RATIOS = [460.0, 298.0, 219.0, 172.0, 139.0, 111.0] # RPM per m/s
 const SILENT = -80.0
 
+var motor_pitch := 1.0
 var _engine: Array[AudioStreamPlayer3D] = []
 var _asphalt: AudioStreamPlayer3D
 var _spray: AudioStreamPlayer3D
@@ -87,9 +88,9 @@ func _mix_engine(speed: float, reversing: bool, occupied: bool, delta: float, sm
 	level -= _shift * 31.0
 	var mid := smoothstep(1120.0, 2790.0, _rpm)
 	var high := smoothstep(3620.0, 5650.0, _rpm)
-	_mix(_engine[0], level - 4.0 + _db(1.0 - mid) if occupied else SILENT, _rpm / 850.0, delta, smoothing)
-	_mix(_engine[1], level + _db(mid * (1.0 - high)) if occupied else SILENT, _rpm / 3590.0, delta, smoothing)
-	_mix(_engine[2], level + 2.0 + _db(high) if occupied else SILENT, _rpm / 4830.0, delta, smoothing)
+	_mix(_engine[0], level - 4.0 + _db(1.0 - mid) if occupied else SILENT, motor_pitch * _rpm / 850.0, delta, smoothing)
+	_mix(_engine[1], level + _db(mid * (1.0 - high)) if occupied else SILENT, motor_pitch * _rpm / 3590.0, delta, smoothing)
+	_mix(_engine[2], level + 2.0 + _db(high) if occupied else SILENT, motor_pitch * _rpm / 4830.0, delta, smoothing)
 
 
 ## Read-only dashboard telemetry; shares the actual engine-audio state.

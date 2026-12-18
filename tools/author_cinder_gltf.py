@@ -48,7 +48,7 @@ class Surface:
         self.face(points, [(p[0], p[1]) for p in points])
 
 
-def write_model(directory, stem, meshes, materials, sockets, generator, image, *, pivots=None):
+def write_model(directory, stem, meshes, materials, sockets, generator, image=None, *, pivots=None, binary=False):
     payload = bytearray()
     accessors, views = [], []
 
@@ -92,6 +92,17 @@ def write_model(directory, stem, meshes, materials, sockets, generator, image, *
              "meshes": records, "materials": materials, "buffers": [{"uri": stem+".bin", "byteLength": len(payload)}],
              "bufferViews": views, "accessors": accessors, "textures": [{"source": 0}],
              "images": [{"uri": image}]}
+    if binary:
+        if image is not None:
+            raise ValueError("Fleet GLBs use the runtime paint library")
+        del model["buffers"][0]["uri"], model["textures"], model["images"]
+        header = json.dumps(model, separators=(",", ":")).encode()
+        header += b" " * (-len(header) % 4)
+        payload.extend(b"\0" * (-len(payload) % 4))
+        packed = struct.pack("<4sIII4s", b"glTF", 2, 28+len(header)+len(payload), len(header), b"JSON")
+        packed += header + struct.pack("<I4s", len(payload), b"BIN\0") + payload
+        (directory / (stem+".glb")).write_bytes(packed)
+        return totals
     (directory / (stem+".bin")).write_bytes(payload)
     (directory / (stem+".gltf")).write_text(json.dumps(model,separators=(",",":"))+"\n",encoding="utf-8",newline="\n")
     return totals

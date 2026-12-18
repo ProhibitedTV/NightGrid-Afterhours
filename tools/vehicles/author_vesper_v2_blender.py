@@ -425,10 +425,51 @@ def build_geometry(col,high,socket_prefix=''):
         mesh("RearSculptedFascia",rear.positions,rear.faces,"VesperPetrolBlue"),
         high,thickness=.005)
     # Dark manufactured inner bumper structure (not an opaque replacement shell).
-    box("FrontInlet",(0,.413,-2.253),(.94,.135,.014),
-        "DarkComposite",.012,high)
-    box("FrontInletCopperLip",(0,.503,-2.235),(1.00,.010,.018),
-        "VesperCopper",.004,high)
+    # Bow the radiator surround with the bumper. Inset slats return into
+    # a dark throat and the brightwork follows the aperture around its ends.
+    def nose(x, y, over):
+        depth=.072*math.sin(math.pi*(y-.26)/.488)*(1-.46*abs(x/.70)**1.5)
+        return (x,y,-2.18-depth-over)
+    n=48 if high else 30
+    rim=[]
+    for j in range(n):
+        a=j*2*math.pi/n
+        def squircle(t):
+            return math.copysign(abs(t)**.52,t)
+        rim.append(nose(.533*squircle(math.cos(a)),.484+.12*squircle(math.sin(a)),.019))
+    for j in range(n):
+        beam("CopperSurround%02d"%j,rim[j],rim[(j+1)%n],.007,"VesperCopper",high)
+    rings=[(0,.484,-2.26)]
+    faces=[]
+    for i in range(1,7):
+        for j,(x,y,_) in enumerate(rim):
+            rings.append(nose(x*i/6,.484+(y-.484)*i/6,.009))
+            k=(j+1)%n
+            u=1+(i-1)*n
+            faces.append((0,u+k,u+j) if i==1 else (u+j-n,u+k-n,u+k,u+j))
+    mesh("RecessedIntake",rings,faces,"DarkComposite")
+    for line in range(5):
+        yy=.413+line*.036
+        for j in range(8):
+            beam("Louver%d_%d"%(line,j),nose((j-4)*.121,yy,.015),
+                 nose((j-3)*.121,yy,.015),.006,"SatinAlloy",high)
+    # Close both bumper returns between the spline and the rolled fender.
+    from vehicle_body_surface import side_surface_point
+    for face,skin,z in (("Nose",front,-2.18),("Tail",rear,2.18)):
+        stride=59 if high else 29
+        rows=18 if high else 10
+        for sign in (-1,1):
+            pts=[]
+            groups=[]
+            for j in range(rows+1):
+                edge=skin.positions[j*stride+(stride-1 if sign>0 else 0)]
+                pts.extend([edge,side_surface_point(z,sign,j/rows)])
+                if j:
+                    a=2*j
+                    cells=(a-2,a-1,a+1,a) if j!=rows else (a-2,a-1,a)
+                    groups.append(cells if (z*sign<0) else tuple(reversed(cells)))
+            add_manufactured_thickness(mesh(face+"Return"+str(sign),pts,groups,"VesperPetrolBlue"),
+                                      high,thickness=.005)
     # Inset rear valance follows the authored rear-bumper skin; do not use
     # a floating rectangular grille pasted over an otherwise blank tail.
     valance_faces=rear.faces[:(58 if high else 28)*(6 if high else 3)]
@@ -450,14 +491,14 @@ def build_geometry(col,high,socket_prefix=''):
             mesh("ArchInnerLip"+axle_label+label,arch.positions,arch.faces,
                  "DarkComposite")
     for side,name in ((-1,"L"),(1,"R")):
-        box("Sill"+name,(side*.77,.33,0.0),(.12,.10,1.53),"DarkComposite",.025,high)
+        box("Sill"+name,(side*.722,.293,0.0),(.086,.096,1.53),"DarkComposite",.025,high)
         # Inner construction and door-card visual make the convertible's
         # side panels read as manufactured assemblies rather than paper shells.
-        box("DoorInnerStructuralRib"+name,(side*.746,.575,-.05),
+        box("DoorInnerStructuralRib"+name,(side*.681,.575,-.05),
             (.046,.43,1.32),"DarkComposite",.018,high)
-        box("DoorInteriorCard"+name,(side*.718,.760,-.12),
+        box("DoorInteriorCard"+name,(side*.669,.760,-.12),
             (.019,.19,1.12),"CabinLeather",.012,high)
-        box("DoorInteriorGrip"+name,(side*.697,.810,-.28),
+        box("DoorInteriorGrip"+name,(side*.649,.810,-.28),
             (.024,.030,.265),"VesperCopper",.005,high)
         box("DoorHandlePocket"+name,(side*.845,.862,-.17),
             (.018,.035,.18),"DarkComposite",.008,high)
@@ -466,6 +507,11 @@ def build_geometry(col,high,socket_prefix=''):
         # Real forward aero blade, but no R9 body asset reuse.
         box("FrontLowerBlade"+name,(side*.62,.334,-2.166),(.245,.024,.125),
             "DarkComposite",.006,high)
+        beam("DoorMirrorStalk"+name,(side*.827,.878,-.506),(side*.942,.983,-.534),.018,"DarkComposite",high)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=10,
+                                            location=(side*.976,.996,-.534))
+        cap=attach(bpy.context.object,"DoorMirrorCap"+name,"VesperPetrolBlue")
+        cap.scale=(.115,.054,.069)
         lamp("HeadLamp"+name,side*.622,-1.93,.83,"LightWhite",high)
         lamp("TailLamp"+name,side*.58,2.13,.69,"LightRed",high,rear=True)
     # Cabin: actually open above its side rails, not a painted roof.

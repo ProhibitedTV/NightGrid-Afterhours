@@ -47,6 +47,9 @@ func display_name() -> String:
 	return str(specification.get("name", "Kestrel S6"))
 
 func driving_seat() -> Vector3:
+	# The seat offset is the animated rider's root, not the hip bone.
+	if has_meta("loan") and model_id == RoadCars.R9:
+		return Vector3(-.41,-1.156,-.10)
 	return specification.get("seat", Vector3(-0.52, -0.23, -0.43))
 
 func toggle_near_door(point: Vector3, ignore: RID = RID()) -> bool:
@@ -124,7 +127,10 @@ func _physics_process(delta: float) -> void:
 		var steering := Input.get_axis("move_left", "move_right")
 		visual_steer = steering
 		braking = Input.is_action_pressed("drive_brake") or (throttle < 0.0 and speed > 0.25)
-		if specification.is_empty():
+		if has_meta("loan"):
+			braking = Input.is_action_pressed("drive_brake") or throttle * speed < -.06
+			visual_steer = _drive_loaner(throttle,steering,delta)
+		elif specification.is_empty():
 			_drive_legacy(throttle, steering, delta)
 		else:
 			_drive_road_car(throttle, steering, delta)
@@ -164,6 +170,51 @@ func _physics_process(delta: float) -> void:
 			hero_visual.call("update_motion", speed, visual_steer, braking, occupied, throttle, road_wetness, delta, rolling_distance, loads)
 			hero_visual.call("sample_suspension", get_rid(), occupied and is_on_floor(), delta,
 				rolling_distance / delta if delta > 0.0 else 0.0, road_wetness, is_on_floor())
+
+# The Assembly pool uses a single-track steering model. Inputs are rack
+# requests, not heading deltas. Lateral force and braking share a grip limit.
+var _rack := 0.0
+var _yaw_rate := 0.0
+
+func _drive_loaner(throttle: float, steering: float, delta: float) -> float:
+	var v := absf(speed)
+	var integrity := smoothstep(18, 100, condition)
+	var limit := float(specification.top) * lerpf(.5, 1, integrity)
+	var wet := clampf(road_wetness,0,1)
+	var grip := float(specification.grip) * (1.0 - wet * (.17 if model_id == RoadCars.S6 else .27))
+	var brake := float(specification.brake) * (1.0 - wet * .24)
+	var slowing := throttle*speed < -.06
+	var handbrake := Input.is_action_pressed("drive_brake")
+	var acceleration := float(specification.accel)
+	var top_fraction := v / limit
+	var drive := minf(acceleration,grip)*integrity
+	if handbrake or slowing:
+		speed = move_toward(speed,0.0,brake*(1.0 if handbrake else absf(throttle))*delta)
+	elif absf(throttle) > .01:
+		# Lower gears are traction limited. Above base speed power and drag
+		# progressively dominate, even while the pedal stays down.
+		var taper := maxf(.12,1.0-pow(top_fraction,2.4))
+		var power := drive*minf(1.0,limit*.42/maxf(v,1.0))*taper
+		if throttle<0:
+			power = minf(3.25,drive)
+		var goal := limit if throttle>0 else -7.5
+		speed = move_toward(speed,goal,power*absf(throttle)*delta)
+	else:
+		speed = move_toward(speed,0.0,(.67+v*v*.00083)*delta)
+	var axles: Vector2 = specification.axles
+	var wheelbase := axles.y-axles.x
+	var lock := .37 if model_id == RoadCars.R9 else float(specification.turn)
+	var rate := 4.6*2.6/wheelbase
+	var pull := clampf(damage_zones.z-damage_zones.w,-.65,.65)*.13
+	_rack = move_toward(_rack,clampf(steering+pull,-1,1),delta*rate*(1.45 if absf(steering)<absf(_rack) else 1.0))
+	var available := grip*(.59 if handbrake else (.75 if slowing else 1.0))
+	var angle := _rack*minf(lock,atan(available*wheelbase/maxf(speed*speed,1.0)))
+	var target := speed*tan(angle)/wheelbase
+	_yaw_rate = lerpf(_yaw_rate,target,1-exp(-delta*15.0*1450.0/float(specification.mass)))
+	if absf(speed)<.04:
+		_yaw_rate = 0
+	rotation.y -= _yaw_rate*delta
+	return angle/lock
 
 func _drive_legacy(throttle: float, steering: float, delta: float) -> void:
 	if throttle > 0.0:
@@ -309,7 +360,10 @@ func restore_damage(saved: Variant) -> void:
 		hero_visual.call("close_doors_immediate")
 		hero_visual.call("reset_body_pose")
 		hero_visual.call("reset_suspension")
-		hero_visual.call("reset_instrument_cluster")
+		if hero_visual.has_method("reset_instrument_cluster"):
+			hero_visual.call("reset_instrument_cluster")
+		_rack = 0.0
+		_yaw_rate = 0.0
 	CrashFX.sync_smoke(self, condition, damage_zones)
 
 func repair() -> void:
