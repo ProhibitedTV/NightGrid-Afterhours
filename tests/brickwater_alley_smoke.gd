@@ -104,6 +104,17 @@ func _verify()->void:
 				return
 	if not _check(pipe_parts == 24 and authored.get_node("CabinetFeedCollision").get_child_count() == 2, "selected pipe pieces and fitted cabinet feed contact"):
 		return
+	var grounding := authored.get_node_or_null("GroundedPropContact") as MeshInstance3D
+	if not _check(grounding != null and grounding.mesh is ArrayMesh and grounding.mesh.get_surface_count() == 1 and grounding.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "one batched grounding mesh, not separate shadow lights"):
+		return
+	var contact_arrays := grounding.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = contact_arrays[Mesh.ARRAY_VERTEX]
+	# Seven distinct ground props plus base return crate and sealed carton.
+	if not _check(int(grounding.get_meta("grounded_prop_count")) == 9 and vertices.size() == 54 and grounding.get_child_count() == 0, "one footprint per floor prop, no floating stack footprints"):
+		return
+	for vertex in vertices:
+		if not _check(absf(vertex.y - Alley.FLOOR_Y - 0.006) < 0.0001 and vertex.x >= float(alley.get("left_wall")) + 0.040 and vertex.x <= float(alley.get("right_wall")) - 0.040 and vertex.z >= -12.0 and vertex.z <= 8.0, "ground contact stays on the actual slab"):
+			return
 	var stock := authored.get_node("StackedReturns0") as StaticBody3D
 	for index in range(3):
 		var crate := authored.get_node("StackedReturns%d" % index) as StaticBody3D

@@ -8,6 +8,8 @@ const TRUCK = preload("res://assets/models/polyhaven/hand_truck/hand_truck.gltf"
 const SCONCE = preload("res://assets/models/polyhaven/industrial_caged_sconce/industrial_caged_sconce.gltf")
 const PIPES = preload("res://assets/models/polyhaven/modular_pipes/modular_pipes.gltf")
 static var _mesh_cache: Dictionary = {}
+const CONTACT_SHADER = preload("res://shaders/vehicle_contact_shadow.gdshader")
+static var _contact_material: ShaderMaterial
 var left_wall: float
 var right_wall: float
 var floor_y: float
@@ -48,6 +50,50 @@ func _ready() -> void:
 		_part("ServiceMain", PIPES, "pipe_200cm_metal", Vector3(right_wall - 0.105, 3.65, -7.0 + 2.0 * i), Vector3(PI * 0.5, 0, 0))
 	_service_feeds()
 	_install_candidate_props()
+	_install_ground_contact()
+
+# Wall-side props need a contact cue even under shadowless practicals.
+# Batch the footprints into one mesh, matching the actual installed bounds
+# after candidate selection. No new lights, collision, scripts or per-frame work.
+func _install_ground_contact() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := 0
+	for child in get_children():
+		var body := child as StaticBody3D
+		if body == null or absf(body.position.y - floor_y) > 0.001:
+			continue
+		var collider := body.get_node_or_null("BoundsCollider") as CollisionShape3D
+		if collider == null or not collider.shape is BoxShape3D:
+			continue
+		var bounds := (collider.shape as BoxShape3D).size
+		var half_x := bounds.x * 0.5 + 0.065
+		var half_z := bounds.z * 0.5 + 0.065
+		var local_center := Vector3(collider.position.x, 0.006, collider.position.z)
+		var corners := [Vector3(-half_x, 0, -half_z), Vector3(half_x, 0, -half_z), Vector3(half_x, 0, half_z), Vector3(-half_x, 0, half_z)]
+		var uvs := [Vector2(0,0), Vector2(1,0), Vector2(1,1), Vector2(0,1)]
+		for index in [0,1,2,0,2,3]:
+			var at: Vector3 = body.transform * (local_center + corners[index])
+			# Avoid reaching into masonry or outside the flat walkable slab.
+			at.x = clampf(at.x, left_wall + 0.041, right_wall - 0.041)
+			at.z = clampf(at.z, -11.99, 7.99)
+			tool.set_uv(uvs[index])
+			tool.add_vertex(at)
+		count += 1
+	if count == 0:
+		return
+	var contact := MeshInstance3D.new()
+	contact.name = "GroundedPropContact"
+	contact.mesh = tool.commit()
+	if _contact_material == null:
+		_contact_material = ShaderMaterial.new()
+		_contact_material.shader = CONTACT_SHADER
+	contact.material_override = _contact_material
+	contact.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	contact.visibility_range_end = 28.0
+	contact.visibility_range_end_margin = 4.0
+	contact.set_meta("grounded_prop_count", count)
+	add_child(contact)
 
 func _service_feeds() -> void:
 	# Two narrow supplies beside the existing meter cabinet. The horizontal
