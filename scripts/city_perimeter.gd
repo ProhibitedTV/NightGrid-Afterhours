@@ -8,6 +8,7 @@ const EDGE = WorldPlan.GRID_RADIUS * WorldPlan.BLOCK_SIZE + 13.5
 const SPAN = 492.0
 const ROAD_STEP = WorldPlan.BLOCK_SIZE
 const CRANE_SCENE = preload("res://assets/models/nightgrid/harbor_crane/harbor_crane.gltf")
+const SlipBasin = preload("res://scripts/slip_basin.gd")
 const HarborShader = preload("res://shaders/harbor_water.gdshader")
 var _harbor_material: ShaderMaterial
 # Off by default: preserve canonical geography and existing regression tests.
@@ -36,6 +37,10 @@ func _ready() -> void:
 	_build_port_infrastructure()
 	_build_physical_edges()
 	_build_road_terminals()
+	if not tideway_enabled:
+		var launch:=preload("res://scripts/north_slip_dock.gd").new()
+		launch.name="NorthSlip"
+		add_child(launch)
 	if ridge_pilot_enabled:
 		_build_ridge_pilot()
 	if tideway_enabled:
@@ -131,9 +136,9 @@ func _build_seawater() -> void:
 	# rather than sitting over concrete or disappearing into the world void.
 	# Partition the L-shaped harbor at z=-246 instead of overlapping two
 	# coplanar planes across the northwest corner (depth fighting).
-	_water("NorthQuay_OpenHarbor", Vector3(-85.0, -0.56, -658.0),
+	_water("NorthQuay_OpenHarbor", Vector3(-85.0, SlipBasin.SEA, -658.0),
 		Vector2(1970.0, 824.0))
-	_water("WestDocks_OpenHarbor", Vector3(-658.0, -0.56, 327.0),
+	_water("WestDocks_OpenHarbor", Vector3(-658.0, SlipBasin.SEA, 327.0),
 		Vector2(824.0, 1146.0))
 	# Breakwater foam and tidelines make the transition readable at street
 	# level; avoid expensive per-frame wave meshes or screen-space reflections.

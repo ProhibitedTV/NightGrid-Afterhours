@@ -50,6 +50,8 @@ const DEFAULT_SETTINGS = {
 const HELP_SECTIONS = [
 	{"title": "ON FOOT", "keyboard": "WASD move · Mouse look · Shift sprint · Space jump",
 		"pad": "Left stick move · Right stick look · L3 sprint · A jump"},
+	{"title": "NORTH SLIP", "keyboard": "E board / leave · G ladder / recall · WASD swim / helm · Space brake / catch · H rescue",
+		"pad": "Y board / leave · X ladder / recall · LS swim / steer · RT/LT power · B brake · A catch · LB rescue"},
 	{"title": "FOUNDRY SKATE", "keyboard": "Inventory routes to park · G loan/retry · K board · W push · A/D carve · S brake · Space ollie",
 		"pad": "Inventory routes to park · X loan/retry · D-pad Right board · Left stick ride/brake · A ollie"},
 	{"title": "WEAPONS / ON FOOT", "keyboard": "Q cycle · C equipment wheel · Hold RMB aim · LMB fire · Z reload",
@@ -747,6 +749,8 @@ func _render() -> void:
 				_button(col, "map", "City atlas", "map")
 				if is_instance_valid(_world) and is_instance_valid(_world.get("fleet_directory")):
 					_button(col, "street_fleet", "Find a car", "street_fleet")
+				if is_instance_valid(_world) and _world.get("harbor")!=null:
+					_button(col,"slip_route","North Slip   /   Swim, surf & borrow boats","slip_route")
 				_button(col, "journal", "Mission journal", "journal")
 				_button(col, "phone", "Smartphone", "phone", is_instance_valid(_world) and bool(_world.call("phone_available")))
 				_button(col, "inventory", "Player & inventory", "inventory")
@@ -1647,7 +1651,7 @@ func _choice(action: String, native_press_sound: bool = false) -> void:
 			open_controls()
 		"map":
 			open_map()
-		"street_fleet", "journal", "inventory", "skate_equip", "skate_route":
+		"street_fleet", "journal", "inventory", "skate_equip", "skate_route", "slip_route":
 			action_requested.emit(action)
 		"restart_courier", "abandon_story", "home_waypoint", "garage_waypoint", "story_waypoint", "synaxis_waypoint", "cal_waypoint", "music_waypoint", "busking_waypoint":
 			action_requested.emit(action)
