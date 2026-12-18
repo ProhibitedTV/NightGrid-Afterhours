@@ -706,6 +706,8 @@ func _verify() -> void:
 	if not compose_button:
 		_fail("Missing campaign photo action")
 		return
+	# The venue fixture teleports the player; synchronize the camera before composing.
+	world.call("_snap_camera")
 	compose_button.grab_focus()
 	var before_photo: Dictionary = world.call("_capture_snapshot")
 	compose_button.pressed.emit()
