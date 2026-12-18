@@ -129,6 +129,7 @@ var _sale_quote_id := ""
 var _sale_quote_amount := 0
 
 var rng := RandomNumberGenerator.new()
+var skate=preload("res://scripts/foundry_skate.gd").new()
 var player: CharacterBody3D
 var current_car: CharacterBody3D
 var cars: Array[CharacterBody3D] = []
@@ -366,6 +367,11 @@ func _ready() -> void:
 	_build_city_perimeter()
 	_build_world_systems()
 	_create_player()
+	if not assembly:
+		skate.setup(self)
+		player.set("skate",skate)
+	else:
+		add_child(skate)
 	_spawn_traffic()
 	_build_transport()
 	_register_police_stations()
@@ -751,6 +757,17 @@ func _on_menu_action(action: String) -> void:
 			_new_game()
 		"journal":
 			game_menu.call("open_journal", _journal_context())
+		"skate_route":
+			if not assembly:
+				var start: Vector3=skate.to_global(skate.START)
+				set_navigation_waypoint(Vector2(start.x,start.z))
+				game_menu.hide_for_game()
+				_notify("Foundry Commons   /   G or X at the west end of the skate strip.")
+		"skate_equip":
+			if not assembly and skate.stage==3:
+				skate.stop()
+				skate.equipped=not skate.equipped
+				game_menu.call("open_inventory",_journal_context())
 		"inventory":
 			game_menu.call("open_inventory", _journal_context())
 		"restart_courier":
@@ -1129,6 +1146,8 @@ func _journal_context() -> Dictionary:
 		"investigation": investigation.case_review(progression),
 		"cash": cash, "health": health, "heat": heat,
 		"stamina": float(player.get("stamina")),
+		"skate_info": "" if assembly else skate.inventory(),
+		"skate_owned": skate.stage==3, "skate_equipped": skate.equipped,
 		"consumables": consumable_inventory.duplicate(true),
 		"owned_vehicles": _owned_vehicle_text(),
 		"home_owned": progression.owns_home(),
@@ -1273,6 +1292,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_venue_action(3)
 		elif event.is_action_pressed("interact"):
 			_close_venue()
+	elif event.is_action_pressed("skate_toggle") and not assembly and current_car==null and current_transit==null:
+		skate.toggle()
+	elif event.is_action_pressed("interact") and not assembly and skate.can_start():
+		skate.begin()
 	elif event.is_action_pressed("weapon_wheel") and _can_use_weapon():
 		_open_equipment_wheel()
 	elif event.is_action_pressed("vehicle_view") and _can_use_cinder_view():
@@ -1515,6 +1538,8 @@ func _process(delta: float) -> void:
 	var interior_kind := ""
 	var physical_room: Node3D = city_details.call("nearby_walk_in",actor.global_position) if not indoors and current_car == null and current_transit == null else null
 	var in_physical_room := is_instance_valid(physical_room) and bool(physical_room.call("contains",actor.global_position))
+	if skate.riding and (indoors or in_workshop or in_physical_room or player.get("input_blocked") or player.get("driving")):
+		skate.stop()
 	if in_physical_room:
 		interior_id = str(physical_room.get("physical_venue_id"))
 		interior_kind = str((venue_system.call("venue_by_id",interior_id) as Dictionary).get("kind",""))
@@ -1527,6 +1552,7 @@ func _process(delta: float) -> void:
 		nightgrid_fm.call("set_chapter_context", false)
 		nightgrid_fm.call("update_listener", actor.global_position, current_car != null, interior_id, interior_kind, current_transit != null)
 	if is_instance_valid(world_audio):
+		world_audio.set("skate_rolling",skate.riding)
 		world_audio.call("set_room_kind", "WORKSHOP" if in_workshop else interior_kind)
 		world_audio.call("set_doorway_leak", repair.doorway_leak(actor.global_position) if in_workshop else 0.0)
 		var street_position: Vector3 = interiors.get("exterior_position") if indoors else actor.global_position
@@ -2149,6 +2175,7 @@ func _nearby_drivable_car() -> CharacterBody3D:
 	return nearest
 
 func _toggle_car() -> void:
+	skate.stop()
 	if venue_panel != null and venue_panel.visible:
 		_close_venue()
 	if current_transit != null:
@@ -2599,6 +2626,7 @@ func _reset_pursuit_runtime() -> void:
 	police_cooldown = 0.0
 
 func _respawn() -> void:
+	skate.stop()
 	if is_instance_valid(_taxi_rider):
 		_taxi_rider.call("hide_rider")
 	_cancel_taxi()
@@ -2939,6 +2967,7 @@ func _build_transport() -> void:
 	add_child(rail)
 
 func _toggle_transit() -> void:
+	skate.stop()
 	if current_car != null:
 		_notify("Park and exit your car before boarding transit.")
 		return
@@ -3120,7 +3149,7 @@ func _capture_snapshot() -> Dictionary:
 		"venue_job_active": venue_job_active, "venue_job_completed": venue_job_completed.duplicate(),
 		"civic_job_active": civic_job_active, "civic_job_completed": civic_job_completed.duplicate(),
 		"civic_intel": civic_intel.duplicate(), "ration_packs": ration_packs,
-		"consumables": consumable_inventory.duplicate(), "stamina": player.get("stamina"),
+		"skate": skate.snapshot(), "consumables": consumable_inventory.duplicate(), "stamina": player.get("stamina"),
 		"interior": interiors.call("snapshot"), "arcade_best": _arcade_best.duplicate(),
 		"navigation_waypoint": [] if navigation_waypoint == null or not _vehicle_job_waypoint_owner.is_empty() else [navigation_waypoint.x, navigation_waypoint.y],
 		"weapons": weapons.snapshot(),
@@ -3151,6 +3180,7 @@ func _capture_snapshot() -> Dictionary:
 	return state
 
 func _apply_snapshot(data: Dictionary) -> void:
+	skate.restore(data.get("skate",{}))
 	if is_instance_valid(_taxi_rider):
 		_taxi_rider.call("hide_rider")
 	_cancel_taxi()
@@ -3418,6 +3448,7 @@ func _close_arcade() -> void:
 	_fire_held = true
 
 func _toggle_interior() -> void:
+	skate.stop()
 	if interiors.call("is_inside"):
 		if not interiors.call("exit_reachable", player.global_position):
 			_notify("Return to the glowing doorway, then press H to leave.")
@@ -3509,6 +3540,7 @@ func _toggle_interior() -> void:
 	_notify("Inside %s. Approach the service counter with G; H exits at the doorway." % str(site["name"]))
 
 func _toggle_interaction() -> void:
+	skate.stop()
 	if venue_panel.visible:
 		_close_venue()
 		return
@@ -5482,7 +5514,7 @@ func _update_hud() -> void:
 	var landmark: String = city_details.call("get_nearby_landmark", outdoors)
 	var local_name := district if landmark.is_empty() else "%s / %s" % [district, landmark]
 	var clock: String = day_night.call("clock_string")
-	var vehicle_text := "ON FOOT"
+	var vehicle_text := "SKATING" if skate.riding else "ON FOOT"
 	hud_drive_card.visible = current_car != null and not venue_panel.visible
 	if current_car != null:
 		vehicle_text = "DRIVING"
@@ -5589,6 +5621,8 @@ func _update_hud() -> void:
 			prompts.append("D-pad → Radio  •  ↑ Next" if gamepad_active else "B Radio  •  N Next")
 	elif current_transit != null:
 		prompts.append("RB Leave at next stop" if gamepad_active else "F Leave at next stop")
+	elif not assembly and (skate.riding or skate.can_start()):
+		prompts.append(skate.prompt(gamepad_active))
 	elif _parking_guard_near():
 		prompts.append("%s  Talk to Marcus Vale  •  Synaxis security" % interact_key)
 	elif repair != null and repair.door_reachable(player.global_position):
@@ -5784,7 +5818,7 @@ func suspend_weapon() -> void:
 		_reticle.hide()
 
 func _can_use_weapon() -> bool:
-	return is_instance_valid(player) and is_instance_valid(venue_panel) and not venue_panel.visible and current_car == null and current_transit == null and not interiors.call("is_inside") and not get_tree().paused and (game_menu == null or not game_menu.call("is_open"))
+	return not skate.riding and is_instance_valid(player) and is_instance_valid(venue_panel) and not venue_panel.visible and current_car == null and current_transit == null and not interiors.call("is_inside") and not get_tree().paused and (game_menu == null or not game_menu.call("is_open"))
 
 func _play_weapon_sound(kind: String) -> void:
 	player.call("play_visual_action", &"reload" if kind == "RELOAD" else &"fire")

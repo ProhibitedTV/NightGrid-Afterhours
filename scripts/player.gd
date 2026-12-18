@@ -21,6 +21,7 @@ var driving := false:
 		driving = value
 		if not driving and is_instance_valid(visual) and visual.get_parent() != self:
 			visual.call("return_to_player", self)
+var skate
 var input_blocked := false
 var weapon_aiming := false
 var visual: Node3D
@@ -74,6 +75,10 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		if driving:
 			tick_stamina(delta,false,false,false)
+		return
+	if skate!=null and skate.riding:
+		tick_stamina(delta,false,false,false)
+		skate.step(delta)
 		return
 	var axes := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var move_direction := Vector3(axes.x, 0.0, axes.y).rotated(Vector3.UP, camera_yaw)

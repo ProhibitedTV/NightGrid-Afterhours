@@ -50,6 +50,8 @@ const DEFAULT_SETTINGS = {
 const HELP_SECTIONS = [
 	{"title": "ON FOOT", "keyboard": "WASD move · Mouse look · Shift sprint · Space jump",
 		"pad": "Left stick move · Right stick look · L3 sprint · A jump"},
+	{"title": "FOUNDRY SKATE", "keyboard": "Inventory routes to park · G loan/retry · K board · W push · A/D carve · S brake · Space ollie",
+		"pad": "Inventory routes to park · X loan/retry · D-pad Right board · Left stick ride/brake · A ollie"},
 	{"title": "WEAPONS / ON FOOT", "keyboard": "Q cycle · C equipment wheel · Hold RMB aim · LMB fire · Z reload",
 		"pad": "D-pad Left cycle · R3 equipment wheel · LT aim · RT fire · D-pad Up reload"},
 	{"title": "WORLD ACTIONS", "keyboard": "E vehicle · F bus/train · H enter/exit shop · G interact · R supplies",
@@ -1113,6 +1115,13 @@ func _render_inventory(col: VBoxContainer) -> void:
 	_value_row(col, "Cash", "$%d" % int(_journal_data.get("cash", 0)), Ui.ACCENT)
 	_value_row(col, "Bitcoin wallet", "%d sats" % int(_journal_data.get("bitcoin_sats", 0)))
 	_value_row(col, "Police heat", "%.1f" % float(_journal_data.get("heat", 0)))
+	if not str(_journal_data.get("skate_info","")).is_empty():
+		_section_heading(col,"FOUNDRY COMMONS   /   SKATE")
+		_label(col,_journal_data.skate_info,16,Ui.ACCENT)
+		if _journal_data.skate_owned:
+			_button(col,"skate_equip","Unequip Switchback" if _journal_data.skate_equipped else "Equip Switchback","skate_equip")
+		else:
+			_button(col,"skate_route","Route to skatepark   /   Loan board available","skate_route")
 	_section_heading(col, "CARRIED SUPPLIES")
 	var carried: Dictionary = _journal_data.get("consumables", {})
 	_value_row(col, "Pack capacity", "%d / %d" % [Consumables.count(carried), Consumables.MAX_ITEMS])
@@ -1636,7 +1645,7 @@ func _choice(action: String, native_press_sound: bool = false) -> void:
 			open_controls()
 		"map":
 			open_map()
-		"street_fleet", "journal", "inventory":
+		"street_fleet", "journal", "inventory", "skate_equip", "skate_route":
 			action_requested.emit(action)
 		"restart_courier", "abandon_story", "home_waypoint", "garage_waypoint", "story_waypoint", "synaxis_waypoint", "cal_waypoint", "music_waypoint", "busking_waypoint":
 			action_requested.emit(action)

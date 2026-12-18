@@ -51,6 +51,7 @@ var _step_speed := 0.0
 var _step_surface := "CONCRETE"
 var _step_bank := {}
 var _beds: Dictionary = {}
+var skate_rolling := false
 var _footsteps: AudioStreamPlayer3D
 var _events: Array[AudioStreamPlayer3D] = []
 var _event_cursor := 0
@@ -209,6 +210,9 @@ func update_context(actor_position: Vector3, foot_position: Vector3,
 	var displacement := Vector2(foot_position.x - _last_foot.x,
 		foot_position.z - _last_foot.z).length()
 	_last_foot = foot_position
+	if skate_rolling:
+		_travel=0.
+		return
 	if not _grounded or not _moving_on_foot or displacement >= 3.0:
 		# Teleports, respawns and blocked walks produce no false footsteps.
 		_travel = 0.0
