@@ -23,6 +23,8 @@ var _skeleton: Skeleton3D
 var _player: AnimationPlayer
 var _clothing: MeshInstance3D
 var _variants: Array[BaseMaterial3D] = []
+var _resident_jacket := false
+const FABRIC_TINTS = [Color.WHITE, Color("b8c9df"), Color("dbb7a1"), Color("a3a0ae"), Color("b3ced0"), Color("c8a9bb")]
 var _valid := false
 var _walking := false
 var _measured_speed := 0.0
@@ -140,7 +142,16 @@ func _apply_street_surface() -> void:
 				material.metallic_specular = 0.18
 				material.normal_scale = 0.55
 				_street_surface_by_source[source] = material
-			model.set_surface_override_material(surface, _street_surface_by_source[source])
+			var finish: BaseMaterial3D = _street_surface_by_source[source]
+			model.set_surface_override_material(surface, finish)
+			if _model.resource_path.begins_with("res://assets/models/nightgrid/residents/") and source.resource_name in ["Techwear jacket","Suit jacket"]:
+				_clothing = model
+				clothing_surface = surface
+				_resident_jacket = true
+
+func set_resident_finish(identity: int) -> void:
+	if _resident_jacket and not _variants.is_empty():
+		_clothing.set_surface_override_material(clothing_surface,_variants[posmod(identity,_variants.size())])
 
 func _build_variants() -> void:
 	if not is_instance_valid(_clothing) or _clothing.mesh==null or clothing_surface<0 or clothing_surface>=_clothing.mesh.get_surface_count():
@@ -151,9 +162,9 @@ func _build_variants() -> void:
 	if _materials_by_source.has(original):
 		_variants.assign(_materials_by_source[original])
 		return
-	for tint: Color in PALETTE:
+	for tint: Color in (FABRIC_TINTS if _resident_jacket else PALETTE):
 		var material := original.duplicate() as BaseMaterial3D
-		material.albedo_color = tint
+		material.albedo_color = original.albedo_color * tint if _resident_jacket else tint
 		_variants.append(material)
 	_materials_by_source[original] = _variants
 
@@ -162,7 +173,7 @@ func is_pedestrian_visual_ready() -> bool:
 
 func set_pedestrian_style(style: int) -> void:
 	_style = posmod(style,PALETTE.size())
-	if _variants.size()==PALETTE.size():
+	if not _resident_jacket and _variants.size()==PALETTE.size():
 		_clothing.set_surface_override_material(clothing_surface,_variants[_style])
 
 func set_locomotion(speed: float) -> void:

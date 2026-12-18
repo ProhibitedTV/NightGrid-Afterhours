@@ -1,7 +1,7 @@
 extends Node3D
 ## One retained stage visual, no audio, physics or progression ownership.
 const Visual=preload("res://scripts/pedestrian_rig_visual.gd")
-const Model=preload("res://assets/models/nightgrid/pedestrians/hiker.glb")
+const Cast = preload("res://scripts/resident_cast.gd")
 const Art=preload("res://scripts/instrument_art.gd")
 static var _stand_meshes: Dictionary = {}
 static var _stand_material: StandardMaterial3D
@@ -12,7 +12,7 @@ func _ready()->void:
 	_rig=Visual.new()
 	_rig.name="PerformerRig"
 	_rig.rotation.y=PI
-	_rig.call("set_pedestrian_model",Model)
+	_rig.call("set_pedestrian_model",Cast.MODELS[Cast.AGENT])
 	add_child(_rig)
 	Art.place(self,"portable_synth",Vector3(0,1.04,-.48),Vector3(-90,180,0),24.0)
 	_stand(Vector3(0,.49,-.48),Vector3(.09,.98,.09))

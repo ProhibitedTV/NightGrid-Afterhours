@@ -1,7 +1,6 @@
 extends Node3D
-## Bounded, original human-scale placeholder replacement for the player and
-## generic shopkeepers. A readable clothed figure with articulated limb rigs,
-## not a rectangle mannequin. Art-final PBR/skinned mesh is still outstanding.
+## Service actors use either approved private rigs or public Blender residents.
+## The legacy PLAYER branch is unused by world.gd, which owns CourierVisual.
 const CharacterBank = preload("res://scripts/character_bank.gd")
 static var _shared_mats: Dictionary = {}
 var _imported_host: Node3D
@@ -47,6 +46,12 @@ func set_locomotion(speed: float) -> void:
 
 func _ready() -> void:
 	_imported_host = CharacterBank.install_standing_host(self, role, palette_index)
+	if not is_instance_valid(_imported_host) and role != "PLAYER":
+		var rig := preload("res://scripts/pedestrian_rig_visual.gd").new()
+		rig.name = "ResidentVisual"
+		rig.set_pedestrian_model(preload("res://scripts/resident_cast.gd").host(role, palette_index))
+		add_child(rig)
+		_imported_host = rig
 	if is_instance_valid(_imported_host):
 		# The imported rig owns bounded animation. Do not construct or animate
 		# a hidden primitive duplicate. Parent transforms and interactions stay put.

@@ -6,12 +6,7 @@ const CourierVisual = preload("res://scripts/courier_visual.gd")
 const PedestrianDirector = preload("res://scripts/pedestrian_director.gd")
 const PedestrianRoutes = preload("res://scripts/pedestrian_routes.gd")
 const CharacterBank = preload("res://scripts/character_bank.gd")
-const PEDESTRIAN_MODELS = [
-	"res://assets/models/nightgrid/pedestrians/casual-walker.glb",
-	"res://assets/models/nightgrid/pedestrians/dog-walker.glb",
-	"res://assets/models/nightgrid/pedestrians/road-worker.glb",
-	"res://assets/models/nightgrid/pedestrians/hiker.glb",
-]
+const Residents = preload("res://scripts/resident_cast.gd")
 const CarScript = preload("res://scripts/car.gd")
 const KestrelVisual = preload("res://scripts/kestrel_s6_visual.gd")
 const RoadCars = preload("res://scripts/road_car_catalog.gd")
@@ -389,8 +384,7 @@ func _ready() -> void:
 	_configure_ambient_civic()
 	_build_routine_patrols()
 	_create_camera()
-	if "--living-streets" in OS.get_cmdline_user_args():
-		enable_living_streets()
+	enable_living_streets()
 	_create_marker()
 	_create_trial_beacon()
 	_build_hud()
@@ -1995,14 +1989,7 @@ func _actor() -> Node3D:
 	return current_car if current_car != null else player
 
 func _default_street_models() -> Array[PackedScene]:
-	var models: Array[PackedScene] = []
-	for path in PEDESTRIAN_MODELS:
-		var model := load(path) as PackedScene
-		if model == null:
-			models.clear()
-			return models
-		models.append(model)
-	return models
+	return Residents.MODELS
 
 func enable_living_streets() -> bool:
 	if is_instance_valid(pedestrians):
@@ -3278,12 +3265,11 @@ func _apply_snapshot(data: Dictionary) -> void:
 	# Geometry is reconstructed from the permanent city layout.
 	if is_instance_valid(nightgrid_fm):
 		nightgrid_fm.call("restore", data.get("nightgrid_radio", {}))
-	# A saved active favor is explicit prior opt-in; do not strand the job
-	# when the next launch omits --living-streets.
+	# Retry a failed initial pool admission for a saved active favor.
 	if progression.cal_quest in [1,2] and not is_instance_valid(pedestrians):
 		enable_living_streets()
 	if is_instance_valid(pedestrians):
-		pedestrians.call("restore", data.get("sidewalk_population", {}))
+		pedestrians.call("restore_world", data.get("sidewalk_population", {}))
 	_vehicle_job_waypoint_owner = ""
 	navigation_waypoint = Nav.decode(data.get("navigation_waypoint", []))
 	# No live closures are saved until physical scene/traffic integration.
@@ -6141,7 +6127,7 @@ func _cal_objective()->String:
 		1: return "COMPATIBILITY PATCH / Collect prepaid gift at Moon Noodles"
 		2:
 			if not is_instance_valid(pedestrians):
-				return "COMPATIBILITY PATCH / Living Streets unavailable; relaunch with --living-streets"
+				return "COMPATIBILITY PATCH / Living Streets unavailable; check resident imports"
 			if not pedestrians.call("cal_is_live"):
 				return "COMPATIBILITY PATCH / Cal's neighborhood; approach from 35–95m with the sidewalk out of view"
 			return "COMPATIBILITY PATCH / Return heat sink to Cal Mercer"

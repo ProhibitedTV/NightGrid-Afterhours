@@ -34,9 +34,9 @@ func _verify() -> void:
 	game.set_process_input(false)
 	clock.set("paused", true)
 	clock.call("set_hour", 12.0)
-	_expect(game.get("pedestrians") == null, "Legacy launch stays opt-out")
+	_expect(is_instance_valid(game.get("pedestrians")), "Normal launch must populate Morrow Bay")
 	if not game.call("enable_living_streets"):
-		_expect(false, "Real four-model pool could not initialize")
+		_expect(false, "Real six-model pool could not initialize")
 		quit(1)
 		return
 	var director: Node3D = game.get("pedestrians")
@@ -55,6 +55,12 @@ func _verify() -> void:
 	_expect(active.size() == int(stream["pedestrian_reservations"]), "Each actor must own exactly one retained parcel")
 	if not active.is_empty():
 		await _check_witness(director, camera, active)
+	var warm_phases: Dictionary = director.call("snapshot")
+	_expect(not warm_phases.is_empty() and director.call("restore_world",warm_phases) and
+		director.call("snapshot") == warm_phases and director.call("active_positions").is_empty() and
+		city.call("get_streaming_stats")["pedestrian_reservations"] == 0,
+		"Warm load restores exact phases and drops prior physics and parcel leases")
+	await _ticks(75)
 	var interiors: Node3D = game.get("interiors")
 	var venues: Node3D = game.get("venue_system")
 	var cafe: Dictionary = venues.call("venue_by_id", "lantern_cup")
@@ -111,10 +117,17 @@ func _check_imports(director: Node3D) -> void:
 		var model := child as MeshInstance3D
 		if model.skin == null:
 			continue
-		var material := model.get_active_material(0) as BaseMaterial3D
-		_expect(material != null and material.albedo_texture != null and material.normal_texture != null and
-			material.roughness_texture != null and material.metallic_texture == null and is_zero_approx(material.metallic),
-			"Imported civilian surface preserves color, roughness and normals as a dielectric material")
+		var skin := model.get_active_material(0) as BaseMaterial3D
+		_expect(skin != null and skin.albedo_texture != null and skin.roughness_texture != null,
+			"Missing skin color or roughness map")
+		var garment_normal := false
+		for i in model.mesh.get_surface_count():
+			var surface := model.get_active_material(i) as BaseMaterial3D
+			_expect(surface != null and surface.metallic_texture == null and is_zero_approx(surface.metallic),
+				"Missing dielectric civilian material")
+			if surface != null and surface.albedo_texture != null and surface.normal_texture != null:
+				garment_normal = true
+		_expect(garment_normal, "Missing fabric normals")
 		imported += 1
 	_expect(imported == 12, "Each of the twelve bounded slots owns one weighted authored mesh")
 

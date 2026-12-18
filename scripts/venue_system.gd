@@ -12,7 +12,8 @@ var _static_room_performer:Node3D
 var _daddy_stanky:Node3D
 var _stanky_show_active:=false
 const MusicVisual=preload("res://scripts/pedestrian_rig_visual.gd")
-const MusicianModel=preload("res://assets/models/nightgrid/pedestrians/casual-walker.glb")
+const Cast = preload("res://scripts/resident_cast.gd")
+const FRONTAGE_TOP = .19 + .09 * .5
 var _blue_hour_performer:Node3D
 var _blue_hour_rig:Node3D
 var _band_flyers:Dictionary={}
@@ -280,8 +281,7 @@ func _build_venue(venue: Dictionary) -> void:
 			_build_bar(front, accent, neon)
 		"CLUB":
 			_build_club(front, accent, neon)
-	# District atmosphere: restrained silhouettes, scratched tile and tiny
-	# pieces of lived-in furniture. All art is original primitive geometry.
+	# Street furniture and non-colliding patrons share the frontage.
 	_box(front, Vector3(-3.75, 0.24, -1.55), Vector3(0.65, 0.14, 0.64), Color("6d7784"))
 	_box(front, Vector3(3.7, 0.24, -1.55), Vector3(0.64, 0.14, 0.65), Color("6d7784"))
 	var patrons: Array[Node3D] = []
@@ -291,7 +291,7 @@ func _build_venue(venue: Dictionary) -> void:
 		if venue_id=="static_room" and i<2:
 			patron=_build_stanky_friend(front,Vector3(x,.3,-2.1),i)
 		else:
-			patron=_build_patron(front,Vector3(x,.3,-2.1),kind,i)
+			patron=_build_patron(front,Vector3(x,.3,-2.1),venue_id,i)
 		patrons.append(patron)
 	_patrons[venue_id] = patrons
 	var audio := AudioStreamPlayer3D.new()
@@ -429,15 +429,28 @@ func _build_club(root: Node3D, accent: Color, neon: StandardMaterial3D) -> void:
 		_box(root, Vector3(x, 1.08, -2.0), Vector3(1.3, 0.08, 0.20), Color("d9b2cc"))
 	_box(root, Vector3(0.0, 0.27, -2.0), Vector3(3.4, 0.14, 1.25), Color("58566c"))
 
-func _build_patron(parent: Node3D, at: Vector3, kind: String, index: int) -> Node3D:
+func _build_patron(parent: Node3D, at: Vector3, venue_id: String, index: int) -> Node3D:
 	var patron := Node3D.new()
 	patron.position = at
 	parent.add_child(patron)
-	var coat := Color("354052") if index % 2 == 0 else Color("5a4354")
-	_box(patron, Vector3(0.0, 0.92, 0.0), Vector3(0.49, 1.0, 0.33), coat)
-	_box(patron, Vector3(0.0, 1.56, 0.0), Vector3(0.39, 0.38, 0.36), Color("c6a08b"))
-	if kind == "CLUB":
-		_box(patron, Vector3(0.0, 0.98, -0.19), Vector3(0.38, 0.10, 0.07), KIND_COLOR[kind])
+	var rig := MusicVisual.new()
+	rig.name = "CharacterRig"
+	rig.rotation.y = PI
+	var style := posmod(venue_id.hash()+index,Cast.MODELS.size())
+	if venue_id == "static_room":
+		style = Cast.SURVEYOR
+	elif venue_id == "blue_hour":
+		style = [Cast.AGENT,Cast.TECH,Cast.DISPATCH][index]
+	elif venue_id == "lantern_cup":
+		style = Cast.CLERK
+	rig.set_pedestrian_model(Cast.MODELS[style])
+	patron.add_child(rig)
+	# Keep the witness anchor while placing boots on the .235 m tiled pad.
+	rig.position.y = FRONTAGE_TOP - at.y
+	rig.rotation.y += -.23 if index%2 else .23
+	rig.set_resident_finish(venue_id.hash()+7*index)
+	rig.reset_pedestrian_visual()
+	rig.set_process(false)
 	return patron
 
 func _make_label(parent: Node3D, contents: String, at: Vector3, color: Color, point_size: int) -> Label3D:
@@ -518,15 +531,14 @@ func _refresh() -> void:
 			label.modulate = tint
 			_last_lighting_writes += 1
 		var patrons: Array = _patrons[venue_id]
+		var animate := open_now and venue_position(venue_id).distance_squared_to(_focus)<24.0*24.0
 		for patron in patrons:
 			var actor := patron as Node3D
 			if actor.visible != open_now:
 				actor.visible = open_now
-			if venue_id=="static_room" and patron.has_meta("stanky_friend"):
-				var visual:Node3D=patron.get_node("CharacterRig")
-				var active := open_now and venue_position(venue_id).distance_squared_to(_focus)<24.0*24.0
-				if visual.is_processing() != active:
-					visual.set_process(active)
+			var visual:Node3D=patron.get_node("CharacterRig")
+			if visual.is_processing() != animate:
+				visual.set_process(animate)
 		var sound_position := venue_position(venue_id)
 		var sound_distance := Vector2(sound_position.x - _focus.x, sound_position.z - _focus.z).length()
 		var nearby_audio := open_now and sound_distance < 26.0
@@ -611,7 +623,7 @@ func _refresh_blue_hour_performer()->void:
 		_blue_hour_rig=MusicVisual.new()
 		_blue_hour_rig.name="PerformerRig"
 		_blue_hour_rig.rotation.y=PI
-		_blue_hour_rig.call("set_pedestrian_model",MusicianModel)
+		_blue_hour_rig.call("set_pedestrian_model",Cast.MODELS[Cast.CLERK])
 		_blue_hour_performer.add_child(_blue_hour_rig)
 		_box(_blue_hour_performer,Vector3(0,.48,-.48),Vector3(.10,.96,.10),Color("343846"),"METAL")
 		_box(_blue_hour_performer,Vector3(0,.98,-.48),Vector3(.62,.06,.36),Color("343846"),"METAL")
@@ -672,7 +684,7 @@ func _refresh_daddy_stanky() -> void:
 		_daddy_stanky.name = "DaddyStanky"
 		_daddy_stanky.position = Vector3(2.15,.24,-1.3)
 		_daddy_stanky.rotation.y = PI
-		_daddy_stanky.call("set_pedestrian_model",MusicianModel)
+		_daddy_stanky.call("set_pedestrian_model",Cast.MODELS[Cast.DISPATCH])
 		front.add_child(_daddy_stanky)
 		_daddy_stanky.call("set_pedestrian_style",4)
 	_daddy_stanky.visible = active
@@ -789,9 +801,11 @@ func _build_stanky_friend(parent:Node3D,at:Vector3,index:int) -> Node3D:
 	var visual:=MusicVisual.new()
 	visual.name="CharacterRig"
 	visual.rotation.y=PI
-	visual.call("set_pedestrian_model",MusicianModel)
+	visual.call("set_pedestrian_model",Cast.MODELS[Cast.TECH if identity=="rc" else Cast.RIGGER])
 	friend.add_child(visual)
-	visual.call("set_pedestrian_style",2 if identity=="rc" else 5)
+	visual.position.y = FRONTAGE_TOP - at.y
+	visual.reset_pedestrian_visual()
+	visual.set_resident_finish(identity.hash())
 	if identity=="boon":
 		# Interim silhouette only, not a replacement for an authored mesh.
 		visual.scale=Vector3(.89,1.03,.89)
