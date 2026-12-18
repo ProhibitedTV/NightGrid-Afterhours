@@ -1,8 +1,7 @@
 extends Node3D
 const Street = preload("res://scripts/high_street.gd")
 const Rig = preload("res://scripts/pedestrian_rig_visual.gd")
-const Clerk = preload("res://assets/models/nightgrid/pedestrians/casual-walker.glb")
-const Worker = preload("res://assets/models/nightgrid/pedestrians/road-worker.glb")
+const Cast = preload("res://scripts/resident_cast.gd")
 const AudioMix = preload("res://scripts/audio_mix.gd")
 ## One active, enterable room at a time. Exterior address/quest identity is
 ## authored; transient geometry is allocated on entry and freed on exit.
@@ -278,7 +277,7 @@ func _build_room(site: Dictionary) -> void:
 			host.call("configure",posmod(active_id.hash(),6),kind)
 		else:
 			host=Rig.new()
-			host.call("set_pedestrian_model",Worker if kind in ["WAREHOUSE","UTILITY","GARAGE","FIRE"] else Clerk)
+			host.call("set_pedestrian_model",Cast.host(kind,active_id.hash()))
 		host.name="ContactHumanoid"
 		host.position=Vector3(0,.58 if kind=="CLUB" else .0,-7.0)
 		room.add_child(host)

@@ -83,6 +83,9 @@ func _process(delta: float) -> void:
 	var blink_open := clampf(absf(blink_time - 1.87) / 0.11, 0.07, 1.0)
 	_blink.scale.y = blink_open
 	_second_blink.scale.y = blink_open
+	_animate_activity(t)
+
+func _animate_activity(t: float) -> void:
 	_last_activity = activity
 	if _right_hand != null:
 		var lift := 0.0
@@ -97,7 +100,7 @@ func _process(delta: float) -> void:
 				lift = sin(t * 1.14) * 0.025
 		_right_hand.position.y = -0.40 + lift
 		_right_hand.rotation.x = lift * 0.68
-		if _cup != null:
+		if _cup != null and _cup.get_parent() == _right_hand:
 			_cup.position.y = -0.27 + lift
 
 func _mat(kind: String, color: Color) -> StandardMaterial3D:

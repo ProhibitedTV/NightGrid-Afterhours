@@ -1,0 +1,44 @@
+{
+  "rigger": {
+    "source": "morrow_courier",
+    "source_sha256": "bea46cabc9cf7389aee3d304e6fb42fd81fb669e6957a8f2df59e22a023e906c",
+    "triangles": 19355,
+    "morph_vertices": 631,
+    "sha256": "85ea6f5d094d69865075e0c43f7e905e17209937372ce514fd7776de5c8dbbcf"
+  },
+  "technician": {
+    "source": "eli_brooks",
+    "source_sha256": "66a6ba7cd8cadbfc281370397da8cad9c60c9aa78200f07e2071f3fb871dd9f7",
+    "triangles": 19189,
+    "morph_vertices": 491,
+    "sha256": "03fe68ab2a32ac3a08dfcf2e95fcb8aa830849e38d8f88c22eaf566ce2fedf0c"
+  },
+  "clerk": {
+    "source": "nina_bell",
+    "source_sha256": "dfea7a339a2e1392b14da177b5f019606a09415944b3e8b4912461222af20df6",
+    "triangles": 22027,
+    "morph_vertices": 583,
+    "sha256": "a52012bc7e2215b522e19cc2624eef21757a6a56b83a2d5850b2a872ced74da5"
+  },
+  "surveyor": {
+    "source": "owen_pike",
+    "source_sha256": "95892b7fc792b65d7ae4d3b167ae99ad6dda20cd8d5c801ea0d42b7fd9d6aa0d",
+    "triangles": 22499,
+    "morph_vertices": 490,
+    "sha256": "24454551257cfc798e176b11453afd55ee61b0258e8ed519f2a50437f5cb5cfc"
+  },
+  "agent": {
+    "source": "nina_bell",
+    "source_sha256": "dfea7a339a2e1392b14da177b5f019606a09415944b3e8b4912461222af20df6",
+    "triangles": 22028,
+    "morph_vertices": 529,
+    "sha256": "f9ae7408f768a69b8db4428dbaf8c0f5484aa26c40c8eea838606b8316044c55"
+  },
+  "dispatcher": {
+    "source": "mika_torres",
+    "source_sha256": "9c647f4b320e3f553198e8557834196f3a30fde1c57fa43d581391d6d55cfe4e",
+    "triangles": 22393,
+    "morph_vertices": 633,
+    "sha256": "c7be7f17dd7fd5302df8540fa838629a7cf6d3b74ad3823912a5fee5585a4166"
+  }
+}

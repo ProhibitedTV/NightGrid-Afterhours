@@ -1,7 +1,7 @@
 extends Node3D
 ## Daytime acoustic residency; physical visual only, no economy or audio lease.
 const Visual=preload("res://scripts/pedestrian_rig_visual.gd")
-const Model=preload("res://assets/models/nightgrid/pedestrians/casual-walker.glb")
+const Cast = preload("res://scripts/resident_cast.gd")
 const Art=preload("res://scripts/instrument_art.gd")
 var _rig:Node3D
 var _active:=false
@@ -10,7 +10,7 @@ func _ready()->void:
 	_rig=Visual.new()
 	_rig.name="PerformerRig"
 	_rig.rotation.y=PI
-	_rig.call("set_pedestrian_model",Model)
+	_rig.call("set_pedestrian_model",Cast.MODELS[Cast.TECH])
 	add_child(_rig)
 	# Mesh origin is the soundboard; tilt the neck toward the fretting hand.
 	Art.place(_rig,"acoustic_guitar",Vector3(-.09,1.08,.28),Vector3(0,0,-65),24.0)

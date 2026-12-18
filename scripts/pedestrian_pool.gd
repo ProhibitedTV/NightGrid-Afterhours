@@ -141,6 +141,8 @@ func activate(population, id: String, ground_y: float, allowed: Callable) -> boo
 			_visuals[i].call("reset_pedestrian_visual")
 		_visuals[i].position.y = maxf(0.0, SIDEWALK_RENDER_TOP - ground_y - 0.02)
 		body.show()
+		if _visuals[i].has_method("set_resident_finish"):
+			_visuals[i].call("set_resident_finish",id.hash())
 		if _visuals[i].has_method("set_pedestrian_style"):
 			_visuals[i].call("set_pedestrian_style",sample["style"])
 		return true
