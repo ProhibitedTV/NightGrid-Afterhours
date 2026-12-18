@@ -15,10 +15,10 @@ static func dress(room: Node3D, kind: String) -> void:
 	var group := Node3D.new()
 	group.name = "AnubisHospitality"
 	room.add_child(group)
-	# Existing counter top: y=1.885, 4.45 x 1.40 m. Keep the central host sightline clear.
+	# Existing counter top: y=1.05, 4.44 x 1.17 m. Keep the central host sightline clear.
 	if kind == "CAFE":
-		Baked.place(group,"Espresso",ESPRESSO,"espresso",Vector3(.78,.53,.58),Vector3(-1.45,1.885,-5.72))
-		_place_appliance(group,"Grinder","grinder",Vector3(1.45,1.885,-5.72))
+		Baked.place(group,"Espresso",ESPRESSO,"espresso",Vector3(.78,.53,.58),Vector3(-1.45,1.05,-5.72))
+		_place_appliance(group,"Grinder","grinder",Vector3(1.45,1.05,-5.72))
 		# Existing table tops: y=.915. Six tables, separated cups and plate stacks.
 		var i := 0
 		for x in [-5.1,5.1]:
@@ -27,8 +27,8 @@ static func dress(room: Node3D, kind: String) -> void:
 				_place_plates(group,"Plates%d"%i,Vector3(x+.36,.915,z))
 				i += 1
 	else:
-		_place_appliance(group,"Taps","taps",Vector3(-1.45,1.885,-5.72))
-		Baked.place(group,"Shaker",SHAKER,"shaker",Vector3(.12,.28,.12),Vector3(1.45,1.885,-5.72))
+		_place_appliance(group,"Taps","taps",Vector3(-1.45,1.05,-5.72))
+		Baked.place(group,"Shaker",SHAKER,"shaker",Vector3(.12,.28,.12),Vector3(1.45,1.05,-5.72))
 
 ## Actual physical Helix lot. Reuse its six authored support surfaces, not the
 ## remote-room coordinates. Appliances and cups never add new obstacles.

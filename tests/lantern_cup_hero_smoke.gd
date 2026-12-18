@@ -144,5 +144,38 @@ func _check() -> void:
 	if (rooms.get("_room") as Node3D).get_node_or_null("LanternCupHero") != null:
 		_fail("Hero café incorrectly leaked into a different venue")
 		return
+	# The second site has its own shop fit-out. Check the actual physics
+	# aisle, the host-side service top and disposal on return to the street.
+	await physics_frame
+	var copper := rooms.get("_room") as Node3D
+	var till := copper.get_node_or_null("Till/Model") as MeshInstance3D
+	if till==null or absf(till.mesh.get_aabb().end.y-1.05)>.002 or not copper.has_node("Coffer/Model"):
+		_fail("Copper Cup service counter or ceiling lost its fitted mesh")
+		return
+	var space := world.get_world_3d().direct_space_state
+	var probe := PhysicsShapeQueryParameters3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.height=1.83
+	capsule.radius=.37
+	probe.shape=capsule
+	probe.exclude=[player.get_rid()]
+	probe.collision_mask=1
+	for j in 23:
+		var point:=copper.global_position+Vector3(0,0,7.25-j*.5)
+		probe.transform=Transform3D(Basis.IDENTITY,point+Vector3.UP*.98)
+		var hit:=space.intersect_ray(PhysicsRayQueryParameters3D.create(point+Vector3.UP*.32,point-Vector3.UP*.14,1,probe.exclude))
+		if hit.is_empty() or not space.intersect_shape(probe,1).is_empty():
+			_fail("No clear route to the counter at "+str(point))
+			return
+	player.global_position=rooms.call("get_entry_point")
+	world.call("_toggle_interior")
+	await process_frame
+	await process_frame
+	if is_instance_valid(copper) or rooms.call("is_inside"):
+		_fail("Copper Cup did not release its interior on exit")
+		return
+	world.queue_free()
+	await process_frame
+	await process_frame
 	print("LANTERN_CUP_HERO_SMOKE PASS: ", counts, " / saved intel & purchase valid")
 	quit(0)

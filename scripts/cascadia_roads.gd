@@ -8,11 +8,12 @@ const Warehouse = preload("res://scripts/crane_gear_warehouse.gd")
 const W = Graph.HALF
 var graph := Graph.new()
 var _finishes := {}
+var promenades := preload("res://scripts/arrival_walkers.gd").new()
 
 func _ready() -> void:
 	var paving := get_node("../../PhotoRoadNetwork/DryPhotographicAsphalt") as MeshInstance3D
 	_finishes = {
-		ROAD:paving.material_override, CONCRETE:Materials.surface("CONCRETE",Color("78878c")),
+		WALK:Materials.surface("PHOTO_SIDEWALK",Color("c3bdae")), ROAD:paving.material_override, CONCRETE:Materials.surface("CONCRETE",Color("78878c")),
 		STEEL:Materials.surface("METAL",Color("344954")), SIGNAL:Materials.surface("METAL",Color("d85537")),
 		INK:Materials.surface("CONCRETE",Color("ecead9")), GOLD:Materials.surface("CONCRETE",Color("ffc350")),
 		LIGHT:_lens("ffdb95"),MAST:_lens("65f3db")}
@@ -22,6 +23,8 @@ func _ready() -> void:
 	for id: String in graph.sites:
 		if id != Graph.HOME:
 			_terminal(id)
+	promenades.name="FrontageWalkers"
+	add_child(promenades)
 
 func _lens(tint: String) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -72,18 +75,102 @@ func _finish(label: String) -> void:
 	_batches.clear()
 
 func _terrain() -> void:
-	var habitat := Habitat.new()
+	habitat = Habitat.new()
 	habitat.name = "Habitat"
 	add_child(habitat)
-	habitat.build(graph.revision)
+	habitat.build(graph.revision,graph.sites)
 
 func _stripe(p: Vector3,q: Vector3,r: Vector3,s: Vector3,x: float,key: String) -> void:
 	var h := UP*.028
 	_quad(key,p+r*(x-.072)+h,q+s*(x-.072)+h,q+s*(x+.072)+h,p+r*(x+.072)+h,UP)
 
+# [start, end) deck intervals. Keep short shoals inside a continuous
+# crossing, but never extend a cable fan onto either land approach.
+var crossings: Array = []
+var tower_stations: Array = []
+var bank_returns := PackedInt32Array()
+var habitat: Habitat
+
+func _spans(line: PackedVector3Array) -> Array[Vector2i]:
+	var spans: Array[Vector2i] = []
+	var low := -1
+	var last := -1
+	for i in line.size():
+		if habitat.surface_y(line[i])<Habitat.SEA:
+			if low<0:
+				low=i
+			last=i
+		elif low>=0 and (i-last)>2:
+			if last-low>=5:
+				spans.append(Vector2i(maxi(0,low-1),mini(line.size()-1,last+1)))
+			low=-1
+	if low>=0 and last-low>=5:
+		spans.append(Vector2i(maxi(0,low-1),mini(line.size()-1,last+1)))
+	return spans
+
+func _navigation_pair(line: PackedVector3Array, span: Vector2i) -> PackedInt32Array:
+	# A single navigation opening. Reserve the central 160 m without
+	# intermediate bents. Check both tower legs and both banks of stays.
+	var mid := (span.x+span.y)/2
+	if span.y-span.x<84:
+		return PackedInt32Array()
+	for off in 24:
+		for sign_x in [1,-1]:
+			var center: int = mid+off*sign_x
+			if center-34<span.x or center+34>=span.y:
+				continue
+			var clear := true
+			for i in range(center-32,center+33):
+				var r := Graph.right(line,i)
+				for x in [-9,0,9]:
+					if habitat.surface_y(line[i]+r*x)>=Habitat.SEA-.4:
+						clear=false
+						break
+				if not clear:
+					break
+			if clear:
+				return PackedInt32Array([center-16,center+16])
+	return PackedInt32Array()
+
+func _shoulder(p: Vector3,q: Vector3,r: Vector3,s: Vector3,i: int) -> void:
+	# Roll the asphalt edge into graded fill. The toe follows the actual bank.
+	var a := p+r*W
+	var b := q+s*W
+	var c := q+s*9.4
+	var d := p+r*9.4
+	c.y = minf(b.y-.22,habitat.surface_y(c)-.15)
+	d.y = minf(a.y-.22,habitat.surface_y(d)-.15)
+	_quad(CONCRETE,a,b,c,d,r+UP)
+	# Galvanized folded rail and delineators instead of a sealed concrete
+	# channel through every forest. Posts are behind the traffic face.
+	var profile := [Vector2(.04,.50),Vector2(-.07,.59),Vector2(.0,.69),Vector2(-.07,.78),Vector2(.05,.84)]
+	for k in 4:
+		var low: Vector2 = profile[k]
+		var high: Vector2 = profile[k+1]
+		_quad(STEEL,a+r*low.x+UP*low.y,b+s*low.x+UP*low.y,b+s*high.x+UP*high.y,a+r*high.x+UP*high.y,-r)
+	_girder(STEEL,a+r*.099-UP*.27,a+r*.099+UP*.814,.083,.07)
+	if i%4==0:
+		_girder(INK,a+r*.096+UP*.79,a+r*.096+UP*1.12,.058,.062)
+		_girder(GOLD,a+r*.096+UP*1.01,a+r*.096+UP*1.086,.063,.069)
+
+func _abutment(p: Vector3,r: Vector3,f: Vector3) -> void:
+	_girder(CONCRETE,p-r*W-UP*1.3,p+r*W-UP*1.3,.86,1.24)
+	for sign_x in [-1,1]:
+		var at: Vector3 = p+r*W*sign_x-UP*1.11
+		_girder(CONCRETE,at,at+f*5+r*sign_x*2.3,.22,1.10)
+
 func _corridor(road: Dictionary) -> void:
 	var line: PackedVector3Array = road.line
-	var bridge: bool = road.kind in ["north-bridge","bay-crossing"]
+	var spans := _spans(line)
+	crossings.append(spans)
+	var towers := PackedInt32Array()
+	if road.kind in ["north-bridge","bay-crossing"]:
+		for span in spans:
+			towers = _navigation_pair(line,span)
+			if not towers.is_empty():
+				break
+	tower_stations.append(towers)
+	print("CROSSING ",road.a," / ",road.b," spans=",spans," pylons=",towers)
 	var main: bool = road.kind == "bay-crossing"
 	for first in range(0,line.size()-1,64):
 		_begin([ROAD,CONCRETE,INK,GOLD,STEEL,SIGNAL,LIGHT,MAST])
@@ -94,6 +181,23 @@ func _corridor(road: Dictionary) -> void:
 			var s := graph.right(line,i+1)
 			var f := UP.cross(r)
 			var t := float(i)/(line.size()-1)
+			var bridge := false
+			var bent := false
+			# A single wet sample at a city threshold is a capped earth
+			# approach. Close its end against the existing quay wall.
+			if i==0 and spans.is_empty() and habitat.surface_y(p)<Habitat.SEA and habitat.surface_y(q)>=Habitat.SEA:
+				bank_returns.append(crossings.size()-1)
+				_abutment(p,r,f)
+			for span in spans:
+				if i>=span.x and i<span.y:
+					bridge=true
+					var in_channel := not towers.is_empty() and i>=towers[0]-14 and i<=towers[1]+14
+					bent = (i-span.x)%9==5 and not in_channel
+					if i==span.x and i>0:
+						_abutment(p,r,-f)
+					if i==span.y-1 and i<line.size()-2:
+						_abutment(q,s,f)
+					break
 			var a := p-r*W
 			var b := q-s*W
 			var c := q+s*W
@@ -107,17 +211,18 @@ func _corridor(road: Dictionary) -> void:
 			for side: float in [-1,1]:
 				var left := r*side
 				var right := s*side
-				_parapet(p+left*W,q+right*W,left,right)
+				if bridge:
+					_parapet(p+left*W,q+right*W,left,right)
+				else:
+					_shoulder(p,q,left,right,i)
 				_stripe(p,q,r,s,side*4.32,INK)
 				_stripe(p,q,r,s,side*.15,GOLD)
-				if not bridge:
-					_quad(CONCRETE,p+left*W,q+right*W,Vector3(q.x,-1,q.z)+right*14,Vector3(p.x,-1,p.z)+left*14,left)
-				if bridge and i%10 == 0:
+				if bent:
 					var pier := p+left*3.9
 					_girder(CONCRETE,Vector3(pier.x,-5,pier.z),pier-UP*.55,.85,.85)
 					_girder(CONCRETE,p-UP*.9,p+left*W-UP*.9,.75,.35)
 				if i% (7 if main else 14) == 3 and (main or side > 0):
-					var foot := p+left*(W-.13)+UP
+					var foot := p+left*(W-.13)+UP*(1.0 if bridge else -.09)
 					var tip := foot+UP*5.55
 					_girder(STEEL,foot,tip,.085,.085)
 					_girder(STEEL,tip,tip-left*2.3,.085,.085)
@@ -126,7 +231,7 @@ func _corridor(road: Dictionary) -> void:
 						_light(tip-left*2-UP*.24)
 			if bridge:
 				_quad(CONCRETE,p-r*W-UP*.62,q-s*W-UP*.62,q+s*W-UP*.62,p+r*W-UP*.62,-UP)
-				if i%48 == 24 and t>.045 and t<.955:
+				if i in towers:
 					_tower(p,r,line,i)
 			if i == 9 or i == line.size()-16 or (main and i%140 == 70):
 				_board(p,f,graph.names[road.b],line[-1].distance_to(p))
@@ -146,11 +251,12 @@ func _tower(p: Vector3,r: Vector3,line: PackedVector3Array,index: int) -> void:
 		_girder(CONCRETE,Vector3(base.x,-5,base.z),base+UP*1.2,1.5,1.5)
 		_girder(SIGNAL,base,head,.86,.72)
 		_girder(MAST,head-UP*.15,head+UP*.4,.5,.5)
+		_girder(CONCRETE,p-UP*.96,base-UP*.96,.93,.5)
 		for j in range(1,6):
 			for dir: float in [-1,1]:
 				var step := p.distance_to(line[index+1])
 				# Match stays to the actual curved deck at each attachment.
-				var k := clampi(index+roundi(dir*j*14.0/step),0,line.size()-1)
+				var k := clampi(index+roundi(dir*j*15.0/step),0,line.size()-1)
 				var tie := line[k]+graph.right(line,k)*side*(W-.12)+UP
 				_girder(STEEL,head-UP*(6-j),tie,.058,.058)
 	for h: float in [10,27]:
@@ -187,8 +293,119 @@ func _board(p: Vector3,f: Vector3,title: String,meters: float) -> void:
 	text.visibility_range_end = 155
 	add_child(text)
 
+const Street = preload("res://scripts/high_street.gd")
+# Open fronts face a continuous public pavement. Keep the original junction
+# throat and turning circle clear and give each town a different street wall.
+const FRONTS = {
+	"redwood-heights":[[Vector3.FORWARD,"Lodge","RANGER STATION","TRAIL SUPPLY","TIMBER HOUSE"],
+		[Vector3.LEFT,"Arcade","COFFEE","TOWN HALL","OUTFITTERS"]],
+	"saltmere":[[Vector3.BACK,"Arcade","FISH MARKET","TIDE OFFICE","NET LOFT"],
+		[Vector3.LEFT,"Lodge","COLD STORE","SMOKEHOUSE","INN"]],
+	"ashford":[[Vector3.FORWARD,"Arcade","READING ROOM","CAMPUS BOOKS","PRINT SHOP"],
+		[Vector3.LEFT,"Foundry","STUDIOS","WEST HALL","RECORDS"]],
+	"silica-valley":[[Vector3.RIGHT,"Foundry","LAB 04","NIGHT CLINIC","DATA WORKS"],
+		[Vector3.BACK,"Arcade","COFFEE BAR","TRANSIT OFFICE","GALLERIA"]],
+	"delta-junction":[[Vector3.FORWARD,"Foundry","MACHINE SHOP","UNION HALL","PARTS DEPOT"],
+		[Vector3.RIGHT,"Lodge","ROADHOUSE","FREIGHT DESK","MOTOR INN"]]
+}
+
+func _pave(p: Vector3,f: Vector3,s: Vector3,a: float,b: float,u: float,v: float) -> void:
+	var x := p+s*a+f*u
+	var y := p+s*b+f*u
+	var z := p+s*b+f*v
+	var w := p+s*a+f*v
+	var rise := UP*.109
+	_quad(WALK,x+rise,y+rise,z+rise,w+rise,UP)
+	# A broad, continuous bevel ties the dropped curb to the carriageway.
+	# Omit the return on the square corner infill.
+	if u<24. and absf(b-a)>6.:
+		_quad(WALK,x-f*1.46+UP*.003,y-f*1.46+UP*.003,y+rise,x+rise,UP)
+	for pair in [[x,y,-f],[y,z,s],[z,w,f],[w,x,-s]]:
+		var l: Vector3=pair[0]
+		var r: Vector3=pair[1]
+		_quad(CONCRETE,l-UP*.79,r-UP*.79,r+rise,l+rise,pair[2])
+
+func _shop(at: Vector3,f: Vector3,model: String,caption: String,tint: int) -> void:
+	var yaw := atan2(-f.x,-f.z)
+	var block := Street.put(self,model,at,yaw,tint)
+	_sign(caption,at-f*4.978+UP*3.678,yaw)
+	# A ceiling-mounted storefront pool for the arcade under the canopy.
+	Street.spot(block,Vector3(-1.70,3.37,3.86),Color("ffc68c"),.91)
+
+func _public_edge(id: String,row: Array,p: Vector3,f: Vector3,s: Vector3) -> void:
+	# One furniture strip facing the square, outside the through footway.
+	var yaw := atan2(-f.x,-f.z)
+	var curb := p+f*22.58+UP*.109
+	var planting := [-17.,-5.,6.,17.] if id in ["redwood-heights","ashford"] else [-16.,16.]
+	if id=="delta-junction" and row[1]=="Foundry":
+		planting=[]
+	for offset: float in planting:
+		var pit := Street.put(self,"TreePit",curb+s*offset,yaw)
+		var crown := MeshInstance3D.new()
+		crown.mesh=habitat.street_canopy()
+		crown.position=UP*.475
+		crown.scale=Vector3.ONE*(1.15 if id=="redwood-heights" else .93)
+		crown.rotation.y=PI*.5*signf(offset)
+		crown.visibility_range_end=320
+		crown.visibility_range_end_margin=24
+		pit.add_child(crown)
+	for offset: float in [-10.,10.]:
+		var seat := curb+s*offset
+		if id=="saltmere" and row[1]=="Arcade":
+			Street.put(self,"Stall",seat,yaw,0 if offset>0 else 1)
+		elif row[2] in ["COFFEE","READING ROOM","COFFEE BAR","ROADHOUSE"] and offset<0:
+			Street.put(self,"Table",seat,yaw)
+			for sign_x in [-1.,1.]:
+				Street.put(self,"Seat",seat+s*sign_x*1.17,yaw-sign_x*PI*.5,1)
+		else:
+			Street.put(self,"BenchSeat",seat,yaw)
+
+func _square(id: String,p: Vector3) -> void:
+	promenades.routes[id]=[]
+	if id==Graph.PORT:
+		# Walkable east and west aprons behind the dispatch lane. Keep the
+		# north lot for the motor pool, and the through road open to Silica.
+		for side in [-1,1]:
+			var x := float(side)
+			_pave(p,Vector3.BACK,Vector3.RIGHT,x*5.81,x*25.85,21.25,29.5)
+			promenades.routes[id].append([p+Vector3(x*8,.116,23.67),p+Vector3(x*21.6,.116,23.67)])
+			_shop(p+Vector3(x*17.21,.022,32.1),Vector3.BACK,"Foundry","PORT DISPATCH" if side>0 else "SHIFT CANTEEN",int(side+1))
+		return
+	for row in FRONTS[id]:
+		var f: Vector3=row[0]
+		var s := f.cross(UP)
+		_pave(p,f,s,-21,21,21,28.6)
+		var line := p+f*24.45+UP*.116
+		promenades.routes[id].append([line-s*17.3,line+s*17.3])
+		for j in 3:
+			var nameplate: String=row[2+j]
+			var profile: String=row[1]
+			# Break the roofline with a civic corner and vary the heights
+			# of the two shoulders around the central address.
+			if j==2:
+				profile="Arcade" if profile!="Arcade" else ("Foundry" if id in ["ashford","silica-valley"] else "Lodge")
+			elif j==0 and profile=="Foundry" and id!="delta-junction":
+				profile="Lodge"
+			var pos := p+f*(31.2 if j!=1 else 31.5)+s*((j-1)*14.28)+UP*.021
+			_shop(pos,f,profile,nameplate,(j+id.length())%3)
+		_public_edge(id,row,p,f,s)
+		# Secondary roofline set back across a rear service lane.
+		var inner: String = "Lodge" if id=="redwood-heights" else "Foundry"
+		for flank in [-1,1]:
+			Street.put(self,inner,p+f*46.5+s*flank*10.5-UP*.55,atan2(-f.x,-f.z),1)
+	var a: Vector3=FRONTS[id][0][0]
+	var b: Vector3=FRONTS[id][1][0]
+	_pave(p,a,b,21,26,21,26)
+
+func _crosswalk(p: Vector3,f: Vector3) -> void:
+	var side := f.cross(UP)
+	for k in range(-6,7):
+		var a := p+f*19.1+side*k*.83+UP*.036
+		var b := a+f*2.1
+		_quad(INK,a-side*.212,b-side*.212,b+side*.212,a+side*.212,UP)
+
 func _terminal(id: String) -> void:
-	_begin([ROAD,CONCRETE,INK,GOLD,STEEL,SIGNAL,LIGHT,MAST])
+	_begin([WALK,ROAD,CONCRETE,INK,GOLD,STEEL,SIGNAL,LIGHT,MAST])
 	var p: Vector3 = graph.sites[id]+UP*.008
 	var half := Graph.APRON
 	var x := Vector3.RIGHT*half
@@ -204,8 +421,11 @@ func _terminal(id: String) -> void:
 		var side := f.cross(UP)
 		var edge := p+f*half
 		if dirs.has(f):
-			_parapet(edge-side*half,edge-side*W,f)
-			_parapet(edge+side*W,edge+side*half,f)
+			_crosswalk(p,f)
+			if id!=Graph.PORT:
+				# Keep all four corners of the Ironhaven exchange clear.
+				for hand in [-1,1]:
+					_pave(p,f,side,hand*W,hand*20.98,21.25,26.0)
 			_stripe(edge-f*4-side*4,edge-f*4,f,f,0,INK)
 			for k in 4:
 				var start := edge-f*(k*4.0)
@@ -219,14 +439,21 @@ func _terminal(id: String) -> void:
 					_stripe(prev,point,right,right,0,INK)
 					prev = point
 		else:
-			_parapet(edge-side*half,edge+side*half,f)
+			if id==Graph.PORT or not FRONTS[id].any(func(row): return row[0]==f):
+				_parapet(edge-side*half,edge+side*half,f)
 		var beacon := edge+side*17
+		if not dirs.has(f):
+			continue
 		_girder(SIGNAL,beacon,beacon+UP*10,.24,.24)
 		_girder(LIGHT,beacon+UP*8,beacon+UP*10,.27,.27)
 		_light(beacon-f*2+UP*6)
-	_girder(STEEL,p+Vector3(8,5,25),p+Vector3(22,5,25),.12,.9)
-	_girder(STEEL,p+Vector3(15,0,25),p+Vector3(15,5,25),.16,.16)
-	_sign(graph.names[id].to_upper(),p+Vector3(15,5,24.85),PI)
+	_square(id,p)
+	var entry: Vector3 = dirs.keys()[0]
+	var sidepost := entry.cross(UP)
+	var foot := p+entry*24+sidepost*10
+	_girder(STEEL,foot,foot+UP*4.7,.095,.095)
+	_girder(STEEL,foot+UP*4.63-sidepost*3.2,foot+UP*4.63+sidepost*3.2,.125,.75)
+	_sign(graph.names[id].to_upper(),foot+entry*.142+UP*4.65,atan2(entry.x,entry.z))
 	_place_identity(id,p)
 	if id == Graph.PORT:
 		for i in 3:
@@ -239,7 +466,7 @@ func _place_identity(id: String,p: Vector3) -> void:
 	# Industrial landmarks sit behind the parapets. Habitat owns every stand.
 	match id:
 		Graph.PORT:
-			for x: float in [-119,-96,-73,-50,-27,28,51,74]:
+			for x: float in [-119,-96,-73,-50,51,74]:
 				_warehouse(p+Vector3(x,-.55,37),0.0)
 			_warehouse(p+Vector3(38,-.55,-33),PI)
 			get_parent().call("_gantry","EastFreight",p+Vector3(65,-.71,-49),41)
@@ -264,10 +491,10 @@ func _place_identity(id: String,p: Vector3) -> void:
 			return
 		"delta-junction":
 			get_parent().call("_gantry","RiverFreight",p+Vector3(39,-.71,32),38)
-			_warehouse(p+Vector3(-32,-.55,-38),PI)
+			_warehouse(p+Vector3(-38,-.55,36),0)
 			return
 		"saltmere":
-			_warehouse(p+Vector3(-41,-.55,28),PI*.5)
+			_warehouse(p+Vector3(-46,-.55,38),PI*.5)
 
 func _warehouse(at: Vector3,yaw: float) -> void:
 	var building := Warehouse.new()

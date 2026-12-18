@@ -46,8 +46,8 @@ func _verify() -> void:
 		_fail("Entering club sends camera across distant off-map interior space")
 		return
 	var contact := (rooms.get("_room") as Node3D).get_node_or_null("ContactHumanoid")
-	if contact == null or int(contact.call("get_visual_stats")["articulated_limbs"]) != 4:
-		_fail("Club still shows generic three-box rectangle contact")
+	if contact == null or not contact.has_method("is_pedestrian_visual_ready") or not contact.call("is_pedestrian_visual_ready"):
+		_fail("Club has no live skinned and animated staff rig")
 		return
 	# Save/restore inside the club must reconstruct the same camera destination,
 	# not interpolate through 800m of empty map.

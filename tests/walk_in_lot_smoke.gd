@@ -56,6 +56,14 @@ func _check_occluder_pilot() -> bool:
 		var box := instance.occluder as BoxOccluder3D
 		valid = valid and instance.position == solid.position and box.size.is_equal_approx(solid.scale - Vector3.ONE * .20) and label in ["RearMass", "UpperMass"]
 	valid = valid and opaque.find_children("*", "CollisionShape3D", true, false).size() == baseline.find_children("*", "CollisionShape3D", true, false).size()
+	# Test actual imported extents against the moving solid. The hinge
+	# rotates both, so a local mismatch is also a mismatch when open.
+	var leaf := baseline.get_node("EntryDoor/DoorLeaf") as MeshInstance3D
+	var collider := baseline.door.get_child(0) as CollisionShape3D
+	var bounds := leaf.transform * leaf.mesh.get_aabb()
+	var size := (collider.shape as BoxShape3D).size
+	valid = valid and absf(bounds.position.y)<.003 and absf(bounds.end.y-size.y)<.003
+	valid = valid and absf(bounds.size.x-size.x)<.003 and absf(bounds.get_center().x-collider.position.x)<.003
 	opaque.free()
 	glass.free()
 	baseline.free()

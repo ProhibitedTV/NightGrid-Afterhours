@@ -16,6 +16,7 @@ var marker := Vector2.ZERO
 var heading := 0.0
 var hint := ""
 var _elapsed := 0.0
+var water_runs := {}
 var motor_pool := preload("res://scripts/cascadia_motor_pool.gd").new()
 
 func start(restored: bool) -> void:
@@ -28,12 +29,20 @@ func start(restored: bool) -> void:
 	world.add_child(layer)
 	reparent(layer,false)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var network: Node3D = world.get_node("MorrowBayPerimeter/Cascadia")
 	for road in graph.roads:
 		var poly := PackedVector2Array()
 		var line: PackedVector3Array = road.line
 		for i in range(0,line.size(),6):
 			poly.append(project(line[i]))
 		poly.append(project(line[-1]))
+		water_runs[linework.size()]=[]
+		for span: Vector2i in network.crossings[linework.size()]:
+			var crossing:=PackedVector2Array()
+			for j in range(span.x,span.y,4):
+				crossing.append(project(line[j]))
+			crossing.append(project(line[span.y]))
+			water_runs[linework.size()].append(crossing)
 		linework.append(poly)
 		# Keep radar work bounded by nearby 160 m sections.
 		var chunks: Array = world.get("minimap").get("regional_sections")
@@ -153,9 +162,13 @@ func _draw() -> void:
 	for i in linework.size():
 		var points := linework[i]
 		draw_polyline(points,INK,11,true)
-		draw_polyline(points,AQUA if i in route else (AMBER if i<2 else Color("c4d6cc")),5,true)
-		if i<2:
-			_label(points[points.size()/2]+Vector2(14,-13),"BAY CROSSING" if i==0 else "NORTH BRIDGE",16,AMBER)
+		draw_polyline(points,AQUA if i in route else Color("c4d6cc"),5,true)
+		for crossing: PackedVector2Array in water_runs[i]:
+			draw_polyline(crossing,AMBER,8,true)
+			if i in route:
+				draw_polyline(crossing,AQUA,4,true)
+			var title: String = {"bay-crossing":"BAY CROSSING","north-bridge":"NORTH BRIDGE"}.get(graph.roads[i].kind,"VIADUCT")
+			_label(crossing[crossing.size()/2]+Vector2(13,-12),title,15,AMBER)
 	for key: String in graph.sites:
 		var p := project(graph.sites[key])
 		draw_circle(p,11,INK)

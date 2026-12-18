@@ -18,11 +18,11 @@ static func dress(room: Node3D, kind: String) -> void:
 		_place(group,"Compressor","compressor",Vector3(.95,.88,.65),Vector3(-5.2,0,-7.75),true)
 		_place(group,"Chest","chest",Vector3(.95,1.13,.65),Vector3(5.2,0,-7.75),true)
 		_place(group,"Tires","tires",Vector3(.78,.93,.78),Vector3(6.65,0,-7.25),true)
-		# Existing service workbench has a top at y=1.805.
-		_place(group,"Welder","welder",Vector3(.52,.48,.42),Vector3(-5.3,1.805,-4.6))
+		# Existing service workbench has a top at y=1.0.
+		_place(group,"Welder","welder",Vector3(.52,.48,.42),Vector3(-5.3,1.0,-4.6))
 	else:
 		_place(group,"Cabinet","cabinet",Vector3(.96,1.85,.55),Vector3(-5.3,0,-7.75),true)
-		_place(group,"Junction","junction",Vector3(.45,.56,.24),Vector3(5.3,1.805,-4.6))
+		_place(group,"Junction","junction",Vector3(.45,.56,.24),Vector3(5.3,1.0,-4.6))
 
 static func _material(tint: String) -> StandardMaterial3D:
 	if not _materials.has(tint):

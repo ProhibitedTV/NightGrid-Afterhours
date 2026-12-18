@@ -38,7 +38,7 @@ func run(controller: Control,restored: bool) -> void:
 		if habitat.stats.is_empty() or habitat.stats.counts.size()!=12 or 0 in habitat.stats.counts:
 			_fail("Missing survey data or habitat meshes")
 			return
-		_audit()
+		await _audit()
 		return
 	if mode == "restore":
 		if not restored or car.global_position.distance_to(graph.sites[Graph.PORT]) > 15:
@@ -85,6 +85,83 @@ func run(controller: Control,restored: bool) -> void:
 		await _still("departure")
 		await _map("atlas-start")
 	await _drive(mode)
+
+func _street_audit(space: PhysicsDirectSpaceState3D) -> int:
+	var network = tour.world.get_node("MorrowBayPerimeter/Cascadia")
+	var habitat = network.habitat
+	var bad := 0
+	var tower_count := 0
+	var segments := 0
+	var strips := 0
+	var samples := 0
+	var water := 0
+	# Independent coverage checks against the actual terrain triangles.
+	for index in graph.roads.size():
+		var line: PackedVector3Array = graph.roads[index].line
+		var spans: Array = network.crossings[index]
+		segments += spans.size()
+		for i in line.size():
+			if habitat.surface_y(line[i]) >= habitat.SEA:
+				continue
+			water += 1
+			var bridged: bool = i==0 and index in network.bank_returns
+			for span: Vector2i in spans:
+				bridged = bridged or (i >= span.x and i <= span.y)
+			if not bridged:
+				bad += 1
+		for station: int in network.tower_stations[index]:
+			tower_count += 1
+			for i in range(station-16,station+17):
+				for lateral: float in [-6.7,0.,6.7]:
+					if habitat.surface_y(line[i]+graph.right(line,i)*lateral) >= habitat.SEA:
+						bad += 1
+	var body := PhysicsShapeQueryParameters3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = .32
+	capsule.height = 1.8
+	body.shape = capsule
+	body.collision_mask = 1
+	var walkers = network.promenades
+	for key: String in walkers.routes:
+		for strip: Array in walkers.routes[key]:
+			strips += 1
+			for i in 33:
+				var pos: Vector3 = strip[0].lerp(strip[1],float(i)/32)
+				var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(pos+Vector3.UP*.3,pos-Vector3.UP*.3,1))
+				body.transform = Transform3D(Basis.IDENTITY,pos+Vector3.UP*.95)
+				if ground.is_empty() or absf(ground.position.y-pos.y)>.024 or ground.normal.y<.98 or not space.intersect_shape(body,1).is_empty():
+					if bad < 6:
+						print("BLOCKED WALK ",key," ",pos)
+					bad += 1
+				samples += 1
+	# Exercise normal activation, both physical actors and release on departure.
+	var camera := tour.world.camera as Camera3D
+	var original := camera.global_transform
+	camera.set_process(false)
+	var origin: Vector3 = walkers.routes["redwood-heights"][0][0]
+	var starts: Array[Vector3] = []
+	for tick in 95:
+		camera.global_position = origin+Vector3.UP*2
+		await get_tree().physics_frame
+		if tick == 34:
+			for person: CharacterBody3D in walkers.people:
+				starts.append(person.global_position)
+	for i in walkers.people.size():
+		var person: CharacterBody3D = walkers.people[i]
+		if not person.is_on_floor() or not person.visible or starts[i].distance_to(person.global_position)<.82:
+			print("INACTIVE WALKER ",i," ",walkers.active," ",person.global_position)
+			bad += 1
+	camera.global_transform = original
+	camera.set_process(true)
+	for tick in 29:
+		await get_tree().physics_frame
+	for person: CharacterBody3D in walkers.people:
+		if person.visible or person.collision_layer!=0:
+			bad += 1
+	print("STREET spans=",segments," bank_returns=",network.bank_returns," wet_samples=",water," towers=",tower_count," paths=",strips," clearances=",samples," walkers=",walkers.people.size()," failures=",bad)
+	if segments!=3 or network.bank_returns!=PackedInt32Array([2]) or tower_count!=4 or strips!=12 or walkers.people.size()!=2:
+		bad += 1
+	return bad
 
 func _audit() -> void:
 	var routes := 0
@@ -164,6 +241,7 @@ func _audit() -> void:
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(hill+Vector3.UP*3,hill-Vector3.UP*5,1))
 		if not hit.is_empty() and hit.collider.get_parent().name=="Habitat" and absf(hit.position.y-hill.y)<3.0:
 			terrain += 1
+	bad += await _street_audit(space)
 	print("AUDIT pairs=",routes," directed=",directed," grade=",grade," max_vertical_error=",max_seam," rays=",rays," envelopes=",clearance," failures=",bad," turn_samples=",turns," terrain=",terrain)
 	get_tree().quit(0 if routes==42 and directed==16 and bad==0 and grade<.065 and max_seam<.03 and terrain==graph.hills.size() else 1)
 
@@ -316,6 +394,7 @@ func _habitat_views() -> void:
 		["redwood",1,.989,17.55,.0,.21],
 		["saltmere",2,.946,17.8,.45,.24],
 		["pass",6,.36,16.4,.08,.195],
+		["viaduct",5,.58,17.4,.14,.2],
 		["orchard",5,.925,17.65,-.13,.21],
 		["bank",0,.023,17.6,-1.29,.24]]:
 		var line: PackedVector3Array = graph.roads[spec[1]].line
