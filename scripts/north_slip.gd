@@ -5,7 +5,7 @@ const Boat=preload("res://scripts/slip_craft.gd")
 const Dock=preload("res://scripts/north_slip_dock.gd")
 const Models=preload("res://assets/models/nightgrid/north_slip/north_slip.glb")
 const Mix=preload("res://scripts/audio_mix.gd")
-const WATER=preload("res://shaders/north_slip_break.gdshader")
+const WAKE=preload("res://shaders/slip_wake.gdshader")
 var world
 var rider: CharacterBody3D
 var basin:=Bay.new()
@@ -15,7 +15,7 @@ var craft: Boat
 var wet:=false
 var swimming:=false
 var _stroke
-var wave:=MeshInstance3D.new()
+var water: ShaderMaterial
 var foam: Array[MeshInstance3D]=[]
 var _life:=PackedFloat32Array()
 var emitted:=0
@@ -47,26 +47,18 @@ func setup(game) -> void:
 		_moorings.append(boat)
 		add_child(boat)
 	models.free()
-	var panel:=PlaneMesh.new()
-	panel.size=Bay.EXTENT*2.
-	panel.subdivide_width=39
-	panel.subdivide_depth=39
-	var shader:=ShaderMaterial.new()
-	shader.shader=WATER
-	shader.set_shader_parameter("extent",Bay.EXTENT)
-	wave.mesh=panel
-	wave.material_override=shader
-	wave.extra_cull_margin=1.
-	wave.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(wave)
-	var ripple:=TorusMesh.new()
-	ripple.rings=16
-	ripple.ring_segments=4
-	ripple.inner_radius=.226
-	ripple.outer_radius=.269
-	var white:=StandardMaterial3D.new()
-	white.albedo_color=Color("a5ded9")
-	ripple.material=white
+	# Update before the player's fixed step, even on a multi-tick render frame.
+	process_physics_priority=rider.process_physics_priority-1
+	water=game.city_perimeter.get_node("NorthQuay_OpenHarbor").material_override
+	water.set_shader_parameter("pilot",true)
+	water.set_shader_parameter("swell",Bay.SWELL)
+	water.set_shader_parameter("crossing",Bay.CROSS)
+	water.set_shader_parameter("chop",Bay.CHOP)
+	var ripple:=PlaneMesh.new()
+	ripple.size=Vector2.ONE
+	var froth:=ShaderMaterial.new()
+	froth.shader=WAKE
+	ripple.material=froth
 	for i in 24:
 		var particle:=MeshInstance3D.new()
 		particle.mesh=ripple
@@ -108,27 +100,29 @@ func _physics_process(dt: float) -> void:
 			if boat.fits(at,Basis(Vector3.UP,pose[2])):
 				boat.park(at,pose[2])
 		_pending.clear()
-	if rider.global_position.z> -155. and not active() and _life.count(0.)==_life.size():
-		wave.hide()
-		return
 	basin.advance(dt)
+	water.set_shader_parameter("elapsed",basin.time)
+	if rider.global_position.z> -155. and not active() and _life.count(0.)==_life.size():
+		return
 	for boat: Boat in _moorings:
 		if boat!=craft:
-			var lift:=basin.lift(boat.position)
-			if lift>0. or boat.position.y!=Bay.SEA:
-				boat.position.y=Bay.SEA+lift
-	wave.position=basin.crest+Vector3.UP*.006
-	wave.visible=basin.amplitude>.013
-	wave.material_override.set_shader_parameter("amplitude",basin.amplitude)
+			if boat.position.distance_squared_to(rider.position)<180.*180.:
+				boat.afloat(basin)
 	for i in foam.size():
 		if _life[i]<=0.:
 			continue
 		_life[i]=maxf(.0,_life[i]-dt)
 		var ring:=foam[i]
 		ring.visible=_life[i]>0.
-		ring.position.y=Bay.SEA+basin.lift(ring.position)+.021
-		var size: float=(1.5-_life[i])*ring.get_meta("width")
-		ring.scale=Vector3(size,.7*_life[i],size*.56)
+		if not ring.visible:
+			continue
+		var age:=1.-_life[i]/1.22
+		var width: float=ring.get_meta("width")
+		var drift: Vector3=ring.get_meta("drift")
+		ring.position+=drift*dt
+		ring.position.y=Bay.SEA+basin.lift(ring.position)+.035
+		ring.set_instance_shader_parameter("age",age)
+		ring.scale=Vector3(width*(.46+age),1.,width*.57)
 
 func _wake(dt: float,amount: float) -> void:
 	var motor:=craft!=null and craft.id!="surf"
@@ -157,7 +151,12 @@ func _wake(dt: float,amount: float) -> void:
 		at=craft.global_position+craft.global_basis.z*(craft.spec.size.z*.49)
 	var slot:=emitted%foam.size()
 	foam[slot].set_meta("width",width)
-	foam[slot].position=at
+	var side:=1. if emitted%2==0 else -1.
+	var heading:=craft.global_basis.z if craft!=null else -rider.velocity.normalized()
+	var lateral:=Vector3.UP.cross(heading)*side
+	foam[slot].position=at+lateral*width*.14
+	foam[slot].rotation.y=atan2(heading.x,heading.z)+side*.41
+	foam[slot].set_meta("drift",lateral*width*.38)
 	_life[slot]=1.22
 	emitted+=1
 
@@ -214,6 +213,7 @@ func _on_foot() -> void:
 		if rider.visual.get_parent()!=rider:
 			rider.visual.return_to_player(rider)
 		craft.park(Vector3(craft.position.x,Bay.SEA,craft.position.z),craft.rotation.y)
+		craft.afloat(basin)
 		craft=null
 	rider.collision_mask=_mask
 	rider.collision_layer=_layer
@@ -249,6 +249,7 @@ func _board(boat: Boat) -> void:
 	swimming=false
 	wet=false
 	craft=boat
+	boat.depart()
 	rider.collision_layer=0
 	rider.collision_mask=0
 	rider.velocity=Vector3.ZERO
@@ -261,7 +262,7 @@ func _board(boat: Boat) -> void:
 	world.pitch=.35
 	rider.reset_physics_interpolation()
 	world._snap_camera()
-	world._notify(boat.spec.title+"   •   "+("Paddle clear of the pier, then north. Pop up on white water." if boat.id=="surf" else "Slow down to leave the helm."))
+	world._notify(boat.spec.title+"   •   "+("Paddle northeast past the calm water. Turn south to catch a crest." if boat.id=="surf" else "Slow down to leave the helm."))
 
 func _leave(wipe:=false) -> void:
 	if not wipe and absf(craft.speed)>1.65:
@@ -275,8 +276,8 @@ func _leave(wipe:=false) -> void:
 			return
 	for s: float in [1.,-1.]:
 		var exit: Vector3=p+craft.global_basis.x*s*(craft.spec.size.x*.5+1.03)
-		exit.y=Bay.SEA-.11
-		if Bay.depth(exit)>1.35 and _clear(exit):
+		exit.y=Bay.SEA+basin.lift(exit)-.11
+		if Bay.depth(exit)+basin.lift(exit)>1.35 and _clear(exit):
 			_exit_at(exit)
 			wet=true
 			swimming=true
@@ -325,7 +326,19 @@ func _prone(dt: float,power: float) -> void:
 		rider.visual.position=-rider.visual.basis.y*.91
 
 func catchable() -> bool:
-	return craft!=null and craft.id=="surf" and not craft.riding and craft.speed>1. and -craft.global_basis.z.dot(Vector3.FORWARD)>.72 and basin.lift(craft.position)>.31
+	if craft==null or craft.id!="surf" or craft.riding:
+		return false
+	basin.sample(craft.position,craft.face)
+	return Bay.takeoff(craft.face,-craft.global_basis.z,craft.speed)
+
+func _surf_hint() -> String:
+	if catchable():
+		return "CATCH NOW"
+	if craft.face.exposure<=.48:
+		return "Paddle offshore • NE of ramp" if craft.position.z> -300. else "Find swell between piers"
+	if (-craft.global_basis.z).dot(craft.face.direction)<.55:
+		return "Turn south toward shore"
+	return "Paddle with the next crest"
 
 func _pilot(dt: float,axis: Vector2) -> void:
 	var surf:=craft.id=="surf"
@@ -344,14 +357,14 @@ func _pilot(dt: float,axis: Vector2) -> void:
 			_stroke.active=false
 			world._notify("On the face   •   carve inside the white water.")
 		else:
-			world._notify("Paddle north on the break. Wait for the crest.")
+			world._notify("Missed it • paddle south with the next white crest.")
 	var hits:=craft.contacts
 	craft.drive(dt,basin,clampf(throttle,-1.,1.),axis.x,brake)
 	rider.velocity=craft.velocity
 	rider.global_position=craft.global_position+Vector3.UP
 	if surf:
 		if craft.riding:
-			if basin.lift(craft.global_position)<.13 or -craft.global_basis.z.dot(Vector3.FORWARD)<.36 or hits!=craft.contacts:
+			if craft.face.exposure<.24 or craft.face.phase<-.9 or craft.face.phase>1.68 or hits!=craft.contacts or is_zero_approx(craft.speed):
 				_leave(true)
 				return
 			world.skate.stance.turn=axis.x
@@ -390,7 +403,9 @@ func step(dt: float) -> bool:
 	var axis:=Input.get_vector("move_left","move_right","move_forward","move_backward")
 	var dir:=Vector3(axis.x,0,axis.y).rotated(Vector3.UP,world.yaw)
 	var water:=Bay.SEA+basin.lift(p)
-	swimming=depth>1.14 and p.y<water+.48
+	# Separate entry/exit thresholds prevent chatter on the sloping apron.
+	var immersed:=depth+water-Bay.SEA
+	swimming=immersed>(1.04 if swimming else 1.23) and (swimming or p.y<water+.48)
 	var motion:=dir*(3.18 if swimming else 2.26)
 	var vertical:=clampf((water-.143-p.y)*9.,-4.3,5.) if swimming else maxf(-6.,minf(0.,rider.velocity.y)-24.*dt)
 	rider.velocity=Vector3(motion.x,vertical,motion.z)
@@ -413,8 +428,8 @@ func prompt(pad: bool) -> String:
 	if craft!=null:
 		if craft.id=="surf":
 			if craft.riding:
-				return "SURF   •   Carve on the crest   •   "+("A" if pad else "Space")+" bail   •   "+rescue
-			return ("CATCH NOW" if catchable() else "Paddle north   •   aim 10 m off pier")+"   •   "+("LS paddle   A stand" if pad else "W paddle   A/D turn   Space stand")+"   •   "+board+" leave   •   "+rescue
+				return "SURF   •   Carve   •   "+("LS back" if pad else "S")+" stall   •   "+("A" if pad else "Space")+" bail   •   "+rescue
+			return _surf_hint()+"   •   "+("LS paddle   A stand" if pad else "W paddle   A/D turn   Space stand")+"   •   "+board+" leave   •   "+rescue
 		return craft.spec.title+"   %d km/h   •   "%roundi(absf(craft.speed)*3.6)+("RT/LT   LS turn   B brake" if pad else "W/S   A/D turn   Space brake")+"   •   "+board+" exit   •   "+rescue
 	if ladder()!=0.:
 		return ("X" if pad else "G")+" climb dock ladder   •   "+rescue

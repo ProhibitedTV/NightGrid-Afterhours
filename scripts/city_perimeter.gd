@@ -120,6 +120,12 @@ func _water(name_value: String, center: Vector3, surface_size: Vector2) -> void:
 	plane.size = surface_size
 	plane.subdivide_width = 6
 	plane.subdivide_depth = 6
+	if name_value == "NorthQuay_OpenHarbor" and not tideway_enabled:
+		# The shader redistributes the interior rows into the pilot basin.
+		# Keep the outer vertices and the west seam at their original datum.
+		plane.subdivide_width = 255
+		plane.subdivide_depth = 287
+		sea.extra_cull_margin = 1.4
 	sea.mesh = plane
 	sea.position = center
 	if _harbor_material == null:
@@ -140,18 +146,7 @@ func _build_seawater() -> void:
 		Vector2(1970.0, 824.0))
 	_water("WestDocks_OpenHarbor", Vector3(-658.0, SlipBasin.SEA, 327.0),
 		Vector2(824.0, 1146.0))
-	# Breakwater foam and tidelines make the transition readable at street
-	# level; avoid expensive per-frame wave meshes or screen-space reflections.
-	for index in range(12):
-		var t := float(index) / 11.0
-		var x := lerpf(-245.0, 245.0, t)
-		var z := lerpf(-245.0, 245.0, t)
-		_box("NorthQuay_Tideline_%02d" % index,
-			Vector3(x, -0.51, -249.2 - float(index % 3) * 0.7),
-			Vector3(31.0, 0.018, 0.17), "WET", Color("517f84"))
-		_box("WestDocks_Tideline_%02d" % index,
-			Vector3(-249.3 - float(index % 3) * 0.7, -0.51, z),
-			Vector3(0.17, 0.018, 31.0), "WET", Color("517f84"))
+	# Tidelines are shaded continuously in world space on the water itself.
 
 func _elevation(x: float, z: float) -> float:
 	var ratio := clampf((x - EDGE) / 490.0, 0.0, 1.0)
