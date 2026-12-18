@@ -1,0 +1,185 @@
+extends Node3D
+## Permanent Assembly-only landscape. The road survey and dressing are baked
+## together offline. No simulation tick, runtime scatter or tile I/O on travel.
+const PATH := "res://assets/models/cascadia/"
+const Bank = preload("res://scripts/botanical_bank.gd")
+const SPECIES := ["grass_medium_01_3","grass_medium_01_4","grass_medium_01_7",
+	"shrub_03_0","shrub_03_2","namaqualand_boulder_05_0","coast_land_rocks_04_0",
+	"fir_sapling_0","cypress","tree_small_02_0","date_palm","shrub_01_0"]
+const RANGES := [170,170,170,225,225,322,445,390,505,488,465,235]
+const STEP := 7.5
+const CELLS := 32
+const SIDE := CELLS+1
+const COUNT := SIDE*SIDE
+var _models: Array[Mesh] = []
+var _materials := {}
+var _ground := ShaderMaterial.new()
+var _indices := PackedInt32Array()
+var stats := {}
+
+func build(revision: String) -> void:
+	var start := Time.get_ticks_msec()
+	var file := FileAccess.open(PATH+"relief.bin",FileAccess.READ)
+	if file == null or file.get_buffer(4).get_string_from_ascii() != "MBR2" or file.get_buffer(16).get_string_from_ascii()!=revision:
+		push_error("Mismatched Cascadia survey. Rebuild the habitat data.")
+		return
+	var length := file.get_32()
+	var data := file.get_buffer(file.get_length()-file.get_position()).decompress(length,FileAccess.COMPRESSION_DEFLATE)
+	if data.size()!=length:
+		push_error("Invalid relief data")
+		return
+	var tiles := data.decode_u32(0)
+	var stands := data.decode_u32(4)
+	var width := data.decode_u32(8)
+	var height := data.decode_u32(12)
+	var offset := 16+width*height
+	var seabed := Image.create_from_data(width,height,false,Image.FORMAT_R8,data.slice(16,offset))
+	var sea := get_node("../../CascadiaBay") as MeshInstance3D
+	var water := ShaderMaterial.new()
+	water.shader = preload("res://shaders/cascadia_bay.gdshader")
+	water.set_shader_parameter("shelf",ImageTexture.create_from_image(seabed))
+	sea.material_override = water
+	_ground.shader = preload("res://shaders/cascadia_land.gdshader")
+	for entry in [["meadow","aerial_grass_rock"],["shingle","rocky_trail"],["scarp","rock_face_03"]]:
+		_maps(_ground,entry[0],entry[1])
+	for j in CELLS:
+		for i in CELLS:
+			var a := j*SIDE+i
+			_indices.append_array(PackedInt32Array([a,a+1,a+SIDE,a+1,a+SIDE+1,a+SIDE]))
+	var loaded := Time.get_ticks_msec()
+	for i in tiles:
+		_tile(data,offset)
+		offset += 8+COUNT*6
+	var planted := Time.get_ticks_msec()
+	for i in SPECIES.size():
+		_models.append(_model(i))
+	var totals := PackedInt32Array()
+	totals.resize(SPECIES.size())
+	for i in stands:
+		var kind := data.decode_u32(offset)
+		var count := data.decode_u32(offset+4)
+		offset += 8
+		totals[kind] += count
+		var end := offset+count*48
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = _models[kind]
+		batch.instance_count = count
+		batch.buffer = data.slice(offset,end).to_float32_array()
+		offset = end
+		var view := MultiMeshInstance3D.new()
+		view.multimesh = batch
+		view.visibility_range_end = RANGES[kind]
+		view.visibility_range_end_margin = 12.0
+		if kind < 3:
+			view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(view)
+	assert(offset == length)
+	stats = {"tiles":tiles,"stands":stands,"counts":totals,"load_ms":loaded-start,
+		"terrain_ms":planted-loaded,"plant_ms":Time.get_ticks_msec()-planted}
+	print("CASCADIA LANDSCAPE ",stats)
+
+func _tile(data: PackedByteArray,start: int) -> void:
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var masks := PackedVector2Array()
+	var heights := PackedFloat32Array()
+	points.resize(COUNT)
+	normals.resize(COUNT)
+	masks.resize(COUNT)
+	heights.resize(COUNT)
+	var x := data.decode_float(start)
+	var z := data.decode_float(start+4)
+	var base := start+8
+	for i in COUNT:
+		var at := base+i*6
+		var elevation := float(data.decode_s16(at))*.01
+		heights[i] = elevation/STEP
+		points[i] = Vector3((i%SIDE)*STEP,elevation,floori(float(i)/SIDE)*STEP)
+		normals[i] = Vector3(-data.decode_s8(at+2),40,-data.decode_s8(at+3)).normalized()
+		masks[i] = Vector2(data[at+4],data[at+5])/255.0
+	var values := []
+	values.resize(Mesh.ARRAY_MAX)
+	values[Mesh.ARRAY_VERTEX] = points
+	values[Mesh.ARRAY_NORMAL] = normals
+	values[Mesh.ARRAY_TEX_UV] = masks
+	values[Mesh.ARRAY_INDEX] = _indices
+	var patch := ArrayMesh.new()
+	patch.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,values)
+	var view := MeshInstance3D.new()
+	view.mesh = patch
+	view.material_override = _ground
+	view.position = Vector3(x,0,z)
+	add_child(view)
+	var ground := StaticBody3D.new()
+	ground.position = Vector3(x+STEP*CELLS*.5,0,z+STEP*CELLS*.5)
+	var shape := HeightMapShape3D.new()
+	shape.map_width = SIDE
+	shape.map_depth = SIDE
+	shape.map_data = heights
+	var collider := CollisionShape3D.new()
+	collider.shape = shape
+	collider.scale = Vector3.ONE*STEP
+	ground.add_child(collider)
+	add_child(ground)
+
+func street_canopy() -> Mesh:
+	return _models[9] if _models.size()>9 else null
+
+func _texture(key: String,channel: String) -> Texture2D:
+	var suffix := "_1k.png" if channel=="alpha" else "_1k.jpg"
+	return load(PATH+key+"_"+channel+suffix) as Texture2D
+
+func _maps(material: ShaderMaterial,prefix: String,key: String) -> void:
+	material.set_shader_parameter(prefix+"_color",_texture(key,"diff"))
+	material.set_shader_parameter(prefix+("_normal" if prefix=="leaf" else "_n"),_texture(key,"nor_gl"))
+	material.set_shader_parameter(prefix+"_arm",_texture(key,"arm"))
+
+func _finish(key: String,kind: int) -> Material:
+	if _materials.has(key):
+		return _materials[key]
+	if kind<5 or kind==11 or key.ends_with("leaves"):
+		var leaf := ShaderMaterial.new()
+		leaf.shader = preload("res://shaders/cascadia_leaf.gdshader")
+		_maps(leaf,"leaf",key)
+		leaf.set_shader_parameter("coverage",_texture(key,"alpha"))
+		leaf.set_shader_parameter("reach",404.0 if kind==9 else (154.0 if kind>=3 else 85.0))
+		leaf.set_shader_parameter("is_crown",kind==9)
+		_materials[key] = leaf
+	else:
+		var solid := StandardMaterial3D.new()
+		solid.albedo_texture = _texture(key,"diff")
+		solid.normal_enabled = true
+		solid.normal_texture = _texture(key,"nor_gl")
+		solid.roughness_texture = _texture(key,"arm")
+		solid.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		solid.ao_enabled = true
+		solid.ao_texture = solid.roughness_texture
+		solid.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		if key.ends_with("twigs"):
+			solid.cull_mode = BaseMaterial3D.CULL_DISABLED
+			solid.albedo_color = Color("789c7a")
+		elif kind in [5,6]:
+			solid.albedo_color = Color("adbbc4")
+		_materials[key] = solid
+	return _materials[key]
+
+func _model(kind: int) -> Mesh:
+	var id: String = SPECIES[kind]
+	if kind in [8,10]:
+		return Bank.mesh_for(id,1)
+	var scene := load(PATH+id+".glb") as PackedScene
+	var root := scene.instantiate()
+	var node := root as MeshInstance3D
+	if node == null:
+		node = root.find_children("*","MeshInstance3D",true,false)[0]
+	var mesh := node.mesh
+	for j in mesh.get_surface_count():
+		var key := id.left(-2)
+		if kind==7:
+			key += "_branches" if j==0 else "_twigs"
+		if kind==9:
+			key += ["_branch","_leaves",""][j]
+		mesh.surface_set_material(j,_finish(key,kind))
+	root.free()
+	return mesh

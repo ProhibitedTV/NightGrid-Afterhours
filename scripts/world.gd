@@ -2667,6 +2667,9 @@ func _build_world_systems() -> void:
 	# Geography and botanical infill use one permanent layout.
 	flora = FloraScript.new()
 	flora.name = "CityFlora"
+	if assembly:
+		var landscape := city_perimeter.get_node("Cascadia/Habitat")
+		flora.set("regional_canopy",landscape.call("street_canopy"))
 	if _campus_preview!=null:
 		flora.set("synaxis_campus_preview",true)
 	add_child(flora)

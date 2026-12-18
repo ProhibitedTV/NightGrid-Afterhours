@@ -100,6 +100,24 @@ func _landscape() -> void:
 		port+Vector2(1960,3630),south+Vector2(1000,-1000),south+Vector2(-180,-970),
 		port+Vector2(-220,2660),port+Vector2(-340,590),port+Vector2(-630,85),
 		port+Vector2(-490,-540),college+Vector2(-950,150)]))
+	# The causeway runs between two fingers of the city shelf. Leave the
+	# dredged navigation span open between the basalt outcrops.
+	var bay: PackedVector3Array = roads[exits[HOME][PORT]].line
+	for spec in [[.042,1,128,106,33],[.092,-1,145,84,24],
+			[.178,1,111,74,41],[.308,-1,135,87,59],
+			[.618,1,173,104,74],[.74,-1,96,49,24]]:
+		var i := roundi(float(spec[0])*bay.size())
+		var side := right(bay,i)*float(spec[1])
+		var heading := Vector3.UP.cross(side)
+		var center := bay[i]+side*float(spec[3])*1.41
+		var island := PackedVector2Array()
+		for j in 32:
+			var a := TAU*j/32.0
+			var taper := 1.0+.11*sin(a*3.0)+.085*cos(a*7.0)
+			var offset := heading*cos(a)*float(spec[2])+side*sin(a)*float(spec[3])
+			island.append(xy(center+offset*taper))
+		shores.append(island)
+		hills.append(Vector3(center.x,float(spec[4]),center.z))
 	for id: String in sites:
 		if id == HOME:
 			continue

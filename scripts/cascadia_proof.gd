@@ -23,11 +23,18 @@ func run(controller: Control,restored: bool) -> void:
 		_fail("No occupied grounded car")
 		return
 	print("PROOF ",mode," start=",car.global_position," renderer=",RenderingServer.get_current_rendering_method()," adapter=",RenderingServer.get_video_adapter_name()," viewport=",get_viewport().size," ticks=",Engine.physics_ticks_per_second)
+	if mode == "habitat":
+		await _habitat_views()
+		return
 	if mode == "boot":
 		print("BOOT PASS")
 		get_tree().quit()
 		return
 	if mode == "audit":
+		var habitat := tour.world.get_node("MorrowBayPerimeter/Cascadia/Habitat") as Node3D
+		if habitat.stats.is_empty() or habitat.stats.counts.size()!=12 or 0 in habitat.stats.counts:
+			_fail("Missing survey data or habitat meshes")
+			return
 		_audit()
 		return
 	if mode == "restore":
@@ -136,7 +143,7 @@ func _audit() -> void:
 	var terrain := 0
 	for hill in graph.hills:
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(hill+Vector3.UP*3,hill-Vector3.UP*5,1))
-		if not hit.is_empty():
+		if not hit.is_empty() and hit.collider.get_parent().name=="Habitat" and absf(hit.position.y-hill.y)<3.0:
 			terrain += 1
 	print("AUDIT pairs=",routes," directed=",directed," grade=",grade," max_vertical_error=",max_seam," rays=",rays," envelopes=",clearance," failures=",bad," turn_samples=",turns," terrain=",terrain)
 	get_tree().quit(0 if routes==42 and directed==16 and bad==0 and grade<.065 and max_seam<.03 and terrain==graph.hills.size() else 1)
@@ -262,6 +269,42 @@ func _still(label: String) -> void:
 		await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	print("STILL ",label," ",car.global_position," ",image.save_png(output+label+".png"))
+
+# Fixed-station landscape review only. Never used in drive or timing mode.
+func _habitat_views() -> void:
+	var world: Node3D = tour.world
+	world.day_night.paused = true
+	for spec in [
+		["departure",0,-1,17.35,.0,.21],
+		["foreshore",0,.019,16.2,-.44,.19],
+		["sound",0,.164,17.55,.28,.26],
+		["inlet",0,.805,16.8,-.14,.255],
+		["freight",0,.961,18.76,.0,.21],
+		["north",1,.865,15.8,.03,.21],
+		["redwood",1,.989,17.55,.0,.21],
+		["saltmere",2,.946,17.8,.45,.24],
+		["pass",6,.36,16.4,.08,.195],
+		["orchard",5,.925,17.65,-.13,.21],
+		["bank",0,.023,17.6,-1.29,.24]]:
+		var line: PackedVector3Array = graph.roads[spec[1]].line
+		var i := roundi(float(spec[2])*(line.size()-1))
+		if i >= 0:
+			var right := Graph.right(line,i)
+			var f := Vector3.UP.cross(right)
+			car.global_position = line[i]+right*2.25+Vector3.UP*.88
+			car.rotation.y = atan2(-f.x,-f.z)
+		world.day_night.set_hour(float(spec[3]))
+		world.yaw = car.rotation.y+float(spec[4])
+		world.pitch = float(spec[5])
+		world._snap_camera()
+		for frame in 40:
+			await get_tree().physics_frame
+		tour.refresh()
+		world._snap_camera()
+		print("VIEW ",spec[0]," hour=",world.day_night.hour," camera=",world.camera.global_position," calls=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," VRAM=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+		await _still(spec[0])
+	print("HABITAT PASS")
+	get_tree().quit()
 
 func _fail(reason: String) -> void:
 	push_error(reason)

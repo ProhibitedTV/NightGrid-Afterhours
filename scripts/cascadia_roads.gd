@@ -1,12 +1,10 @@
 extends "res://scripts/tideway_pier.gd"
 ## Share the quay kit's oriented UV strips, barrier profile and girder stock.
 const Graph = preload("res://scripts/cascadia_graph.gd")
-const LAND := "Shore"
-const RIDGE := "Escarpment"
+const Habitat = preload("res://scripts/cascadia_habitat.gd")
 const MAST := "NavigationLight"
 const UP := Vector3.UP
 const Warehouse = preload("res://scripts/crane_gear_warehouse.gd")
-const Trees = preload("res://scripts/botanical_bank.gd")
 const W := Graph.HALF
 var graph := Graph.new()
 var _finishes := {}
@@ -17,7 +15,6 @@ func _ready() -> void:
 		ROAD:paving.material_override, CONCRETE:Materials.surface("CONCRETE",Color("78878c")),
 		STEEL:Materials.surface("METAL",Color("344954")), SIGNAL:Materials.surface("METAL",Color("d85537")),
 		INK:Materials.surface("CONCRETE",Color("ecead9")), GOLD:Materials.surface("CONCRETE",Color("ffc350")),
-		LAND:_soil("45604d"), RIDGE:_soil("354840"),
 		LIGHT:_lens("ffdb95"),MAST:_lens("65f3db")}
 	_terrain()
 	for road in graph.roads:
@@ -25,12 +22,6 @@ func _ready() -> void:
 	for id: String in graph.sites:
 		if id != Graph.HOME:
 			_terminal(id)
-
-func _soil(tint: String) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(tint)
-	material.roughness = .96
-	return material
 
 func _lens(tint: String) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -81,28 +72,10 @@ func _finish(label: String) -> void:
 	_batches.clear()
 
 func _terrain() -> void:
-	_begin([LAND,RIDGE])
-	_populated[LAND] = true
-	for polygon in graph.shores:
-		var indices := Geometry2D.triangulate_polygon(polygon)
-		var batch: SurfaceTool = _batches[LAND]
-		for i in range(0,indices.size(),3):
-			for j in [0,1,2]:
-				var v := polygon[indices[i+j]]
-				batch.set_normal(UP)
-				batch.set_uv(v/7)
-				batch.add_vertex(Vector3(v.x,-.55,v.y))
-	for hill in graph.hills:
-		for i in 16:
-			var a := Vector3.RIGHT.rotated(UP,TAU*i/16.0)
-			var b := Vector3.RIGHT.rotated(UP,TAU*(i+1)/16.0)
-			var base := Vector3(hill.x,-1,hill.z)
-			var c := base+a*(120+sin(i*5.0)*17)
-			var d := base+b*(120+sin(((i+1)%16)*5.0)*17)
-			_quad(RIDGE,c,d,hill+b*14,hill+a*14,a+b)
-			if i < 8:
-				_quad(RIDGE,hill+a*14,hill+b*14,hill-b*14,hill-a*14,UP)
-	_finish("CoastalShelves")
+	var habitat := Habitat.new()
+	habitat.name = "Habitat"
+	add_child(habitat)
+	habitat.build(graph.revision)
 
 func _stripe(p: Vector3,q: Vector3,r: Vector3,s: Vector3,x: float,key: String) -> void:
 	var h := UP*.028
@@ -263,9 +236,7 @@ func _terminal(id: String) -> void:
 	_finish(id)
 
 func _place_identity(id: String,p: Vector3) -> void:
-	# Behind the solid parapets. Use the actual port and botanical kit for
-	# the near silhouettes, leave the later districts as signed turnarounds.
-	var species := "coast_oak"
+	# Industrial landmarks sit behind the parapets. Habitat owns every stand.
 	match id:
 		Graph.PORT:
 			for x: float in [-119,-96,-73,-50,-27,28,51,74]:
@@ -295,30 +266,8 @@ func _place_identity(id: String,p: Vector3) -> void:
 			get_parent().call("_gantry","RiverFreight",p+Vector3(39,-.71,32),38)
 			_warehouse(p+Vector3(-32,-.55,-38),PI)
 			return
-		"redwood-heights":
-			species = "cypress"
-		"silica-valley":
-			species = "date_palm"
 		"saltmere":
 			_warehouse(p+Vector3(-41,-.55,28),PI*.5)
-			species = "shrub"
-	var mesh := Trees.mesh_for(species,1)
-	if mesh == null:
-		return
-	var grove := MultiMeshInstance3D.new()
-	var trees := MultiMesh.new()
-	trees.transform_format = MultiMesh.TRANSFORM_3D
-	trees.mesh = mesh
-	trees.instance_count = 32
-	for i in trees.instance_count:
-		var x := (32+float(i%8)*5.8)*(-1 if i%16<8 else 1)
-		var z := (31+sin(i*3.7)*8)*(-1 if i<16 else 1)
-		var scale_factor := (1.5 if id=="redwood-heights" else 1.0)+.18*cos(i)
-		trees.set_instance_transform(i,Transform3D(Basis(UP,i*1.27).scaled(Vector3.ONE*scale_factor),Vector3(x,-.55,z)))
-	grove.multimesh = trees
-	grove.position = p
-	grove.visibility_range_end = 460
-	add_child(grove)
 
 func _warehouse(at: Vector3,yaw: float) -> void:
 	var building := Warehouse.new()

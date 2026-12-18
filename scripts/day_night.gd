@@ -12,6 +12,7 @@ var hour: float = START_HOUR
 var day_index:int=0
 const MAX_DAY_INDEX=1000000
 var paused := false
+var regional_air := false
 var _environment: WorldEnvironment
 var _sun: DirectionalLight3D
 var _sky: ProceduralSkyMaterial
@@ -282,6 +283,14 @@ func _apply_atmosphere(light:float) -> void:
 		_sun.light_angular_distance = target_light_angular_distance
 		_last_stable_renderer_writes += 1
 	var target_fog_density := (lerpf(0.0052, 0.0036, light) if experiment else lerpf(0.0085, 0.0045, light)) * SkyboxLibrary.fog_factor(_sky_weather)
+	if regional_air:
+		# Longer sight lines across the bay. Keep weather variation and
+		# leave the city atmosphere unchanged inside the existing boundary.
+		var camera := get_viewport().get_camera_3d()
+		if is_instance_valid(camera):
+			var p := camera.global_position
+			var exposure := smoothstep(215.0,345.0,maxf(absf(p.x),absf(p.z)))
+			target_fog_density *= lerpf(1.0,.34,exposure)
 	if not is_equal_approx(env.fog_density, target_fog_density):
 		env.fog_density = target_fog_density
 		_last_stable_renderer_writes += 1

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('export','audit','time','capture','restore','boot')]
+    [ValidateSet('export','audit','time','capture','habitat','restore','boot')]
     [string]$Mode='audit',
     [string]$Godot='godot',
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Run='first'
@@ -45,6 +45,6 @@ if ($Mode -eq 'boot') {
 $proc=Start-Process -FilePath $build -ArgumentList $options -WindowStyle Hidden -PassThru
 if (!$proc.WaitForExit(270000)) {throw "Verify manually, timeout PID $($proc.Id)"}
 Get-Content $log -Tail 18
-$expect=@{boot='BOOT PASS';audit='failures=0';time='DRIVE SAVE PASS';capture='DRIVE SAVE PASS';restore='RESTORE PASS'}
+$expect=@{habitat='HABITAT PASS';boot='BOOT PASS';audit='failures=0';time='DRIVE SAVE PASS';capture='DRIVE SAVE PASS';restore='RESTORE PASS'}
 if (!(Select-String -Path $log -SimpleMatch $expect[$Mode])) {throw "Missing acceptance marker in $log"}
 if ($proc.ExitCode -ne 0 -or (Select-String -Path $log -Pattern 'SCRIPT ERROR:|^ERROR:')) {throw "Check $log"}

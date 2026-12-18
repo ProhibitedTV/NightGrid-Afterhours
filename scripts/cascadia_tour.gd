@@ -19,6 +19,7 @@ var _elapsed := 0.0
 
 func start(restored: bool) -> void:
 	world = get_parent()
+	world.day_night.regional_air = true
 	graph = world.get_node("MorrowBayPerimeter/Cascadia").graph
 	mouse_filter = MOUSE_FILTER_IGNORE
 	var layer := CanvasLayer.new()
