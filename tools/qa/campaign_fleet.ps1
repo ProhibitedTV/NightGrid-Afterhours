@@ -1,6 +1,7 @@
 param(
     [ValidateSet('export','verify','capture','audit')][string]$Mode='verify',
     [string]$Godot='godot',
+    [switch]$City,
     [ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Run='campaign-replay'
 )
 # Use the ordinary Windows preset. Never dispatch a test into a live save slot.
@@ -8,6 +9,7 @@ $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $qa=Join-Path $root 'qa-output/campaign'
 $build=Join-Path $qa 'build'
+if($City){$build=Join-Path $root 'qa-output/city/Campaign'}
 $exe=Join-Path $build 'NightGrid-Afterhours.exe'
 New-Item -ItemType Directory -Force -Path $build | Out-Null
 New-Item -ItemType File -Force -Path (Join-Path $qa '.gdignore') | Out-Null
