@@ -132,6 +132,8 @@ func is_valid_snapshot(value: Variant) -> bool:
 		return false
 	if data.has("progression") and not ProgressionLedger.valid_snapshot(data["progression"]):
 		return false
+	if not preload("res://scripts/turf_ledger.gd").valid(data):
+		return false
 	if not preload("res://scripts/road_car_catalog.gd").valid_charges(data.get("ev_charges",{})):
 		return false
 	if not preload("res://scripts/slip_basin.gd").valid(data.get("north_slip",{})):
