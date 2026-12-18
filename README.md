@@ -64,6 +64,8 @@ The latest published playtest is **[Beta.8 RC8 — Voices of Morrow Bay](https:/
 | --- | --- |
 | WASD / mouse | Move, drive and look |
 | E / G / H | Vehicle / interact / enter or exit interior |
+| F1 or Pause → Find a car | [Street fleet](docs/CAMPAIGN_FLEET.md) in the campaign development build. Select a car and press Enter / A to mark it on the map. |
+| V / D-pad left | Driver or chase camera in a street fleet vehicle |
 | F | Transit |
 | P / M / Tab | Phone / map / journal |
 | Esc | Pause |

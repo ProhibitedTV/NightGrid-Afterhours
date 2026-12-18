@@ -1,5 +1,7 @@
 # Cascadia motor pool
 
+This page covers the earlier Assembly review. For the current Windows campaign, see [Morrow Bay street fleet](CAMPAIGN_FLEET.md). The campaign directory routes to parked cars. The exchange mechanic described below remains exclusive to Assembly.
+
 The Assembly build opens in the usual Morrow Bay starter. Stop on clear pavement and press **F1** or click the **right stick**. Use up/down to choose and left/right to turn the preview. **Enter / A** exchanges cars, **Esc / B** cancels, **G / X** recalls the starter. Exit and enter on foot with **E / Y**. F5 saves while stopped.
 
 The loaners are physical cars parked along the north edge of the Ironhaven apron. Each exchange leaves the current car in the selected vehicle’s former spot. A swap requires support and clearance at both ends, stopped vehicles in working condition, no heat and no active vehicle job. The showroom pauses the simulation. Its separately lit viewport only exists while browsing.
