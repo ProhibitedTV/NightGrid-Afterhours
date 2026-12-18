@@ -1,5 +1,5 @@
 extends Node3D
-## NIGHTGRID: AFTERHOURS ΓÇö a generated 3D city with an original courier/crime loop.
+## NIGHTGRID: AFTERHOURS — a generated 3D city with an original courier/crime loop.
 
 const PlayerScript = preload("res://scripts/player.gd")
 const CourierVisual = preload("res://scripts/courier_visual.gd")
@@ -685,37 +685,37 @@ func _on_menu_action(action: String) -> void:
 			elif site=="owned:copper_cup":
 				var sequence:int=game_menu.call("consume_owned_sampler_set")
 				if sequence>0 and _busking_reachable("copper_cup") and progression.settle_owned_sampler_set(sequence):
-					_notify("PERSONAL SET / +$14 ΓÇó +4 STREET CRED")
+					_notify("PERSONAL SET / +$14 • +4 STREET CRED")
 				else:
 					_notify("PERSONAL SET / Not settled.")
 			elif site in BUSKING_SITES:
 				var sequence:int=game_menu.call("consume_busking_result")
 				if sequence>0 and _busking_reachable(site) and progression.settle_busking_set(sequence):
-					_notify("BUSKING / SET COMPLETE +$8 ΓÇó +4 STREET CRED")
+					_notify("BUSKING / SET COMPLETE +$8 • +4 STREET CRED")
 				else:
 					_notify("BUSKING / Set not settled.")
 			elif site=="band_encore:blue_hour":
 				var sequence:int=game_menu.call("consume_band_booking","band_encore")
 				if sequence>0 and _blue_hour_set_reachable() and progression.settle_band_encore(sequence):
-					_notify("BLUE HOUR / ENCORE +$120 ΓÇó +12 STREET CRED ΓÇó "+progression.band_merch_summary())
+					_notify("BLUE HOUR / ENCORE +$120 • +12 STREET CRED • "+progression.band_merch_summary())
 				else:
 					_notify("ENCORE / Not settled. Retry the booking.")
 			elif site=="band_showcase:static_room":
 				var sequence:int=game_menu.call("consume_band_booking","band_showcase")
 				if sequence==1 and _band_contact_reachable("static_room") and progression.settle_band_showcase():
-					_notify("STATIC ROOM / SHOWCASE +$480 ΓÇó +45 STREET CRED ΓÇó "+progression.band_merch_summary())
+					_notify("STATIC ROOM / SHOWCASE +$480 • +45 STREET CRED • "+progression.band_merch_summary())
 				else:
 					_notify("SHOWCASE / Not settled. Retry the booking.")
 			elif site=="band_debut:blue_hour":
 				var sequence:int=game_menu.call("consume_band_debut")
 				if sequence==1 and _blue_hour_set_reachable() and progression.settle_band_debut():
-					_notify("BLUE HOUR / TRIO DEBUT +$240 ΓÇó +30 STREET CRED")
+					_notify("BLUE HOUR / TRIO DEBUT +$240 • +30 STREET CRED")
 				else:
 					_notify("TRIO DEBUT / Not settled. Retry the booking.")
 			elif site=="blue_hour":
 				var sequence:int=game_menu.call("consume_blue_hour_result")
 				if sequence>0 and _blue_hour_set_reachable() and progression.settle_blue_hour_set(sequence):
-					_notify("BLUE HOUR / SET COMPLETE +$45 ΓÇó +12 STREET CRED")
+					_notify("BLUE HOUR / SET COMPLETE +$45 • +12 STREET CRED")
 				else:
 					_notify("BLUE HOUR / Set not settled.")
 		"rhythm_cancel":
@@ -797,7 +797,7 @@ func _on_menu_action(action: String) -> void:
 				var launch: Vector3=harbor.Bay.MOUTH
 				set_navigation_waypoint(Vector2(launch.x,launch.z),false)
 				game_menu.hide_for_game()
-				_notify("North Slip ΓÇó Cross the footbridge. Swim ramp on the right, rentals along the pier.")
+				_notify("North Slip • Cross the footbridge. Swim ramp on the right, rentals along the pier.")
 		"skate_route":
 			if not assembly:
 				var start: Vector3=skate.to_global(skate.START)
@@ -1163,7 +1163,7 @@ func _journal_context() -> Dictionary:
 		"synaxis_site": "SYNAXIS HQ / Glassline / Access revoked" if progression.has_receipt(Opening.RECEIPT) else "",
 		"synaxis_contact": _synaxis_contact_objective(),
 		"opening_goal": "QUOTADROP / POD DEPOSIT: $%d of $%d saved" % [mini(cash,StarterHome.move_in_price()),StarterHome.move_in_price()] if courier_mission.gig_economy and not progression.owns_home() else "",
-		"main_objective": ("%s  ΓÇó  STEP %d/%d  ΓÇó  %dm  ΓÇó  $%d" % [objective["title"], objective["step"], objective["total_steps"], remaining, objective["reward"]]) if courier_mission.mission_active() else "QuotaDrop / off duty. Open Morrow OS to resume.",
+		"main_objective": ("%s  •  STEP %d/%d  •  %dm  •  $%d" % [objective["title"], objective["step"], objective["total_steps"], remaining, objective["reward"]]) if courier_mission.mission_active() else "QuotaDrop / off duty. Open Morrow OS to resume.",
 		"courier_can_restart": carrying,
 		"story_objective": story_mission.journal(),
 		"conditioning": courier_mission.conditioning_text(),
@@ -1180,7 +1180,7 @@ func _journal_context() -> Dictionary:
 		"street_cred_sources":progression.street_cred_sources(),"scene_reputation":SceneReputation.summary(SceneReputation.scores(progression)),
 		"music_contact":_music_contact_status(),
 		"instrument_status":progression.instrument_summary(),
-		"busking_status":"STREET MUSIC / Moon Noodles or Copper Cup ΓÇó %d sets completed"%progression.street_activity_runs("busking"),
+		"busking_status":"STREET MUSIC / Moon Noodles or Copper Cup • %d sets completed"%progression.street_activity_runs("busking"),
 		"music_can_navigate":progression.street_cred()>=100 and not progression.has_receipt("venue:soundcheck_pass"),
 		"cal_can_navigate":_cal_target().is_finite(),
 		"civic_job": _civic_job_text(),
@@ -1194,7 +1194,7 @@ func _journal_context() -> Dictionary:
 		"home_owned": progression.owns_home(),
 		"home_can_navigate": progression.has_receipt(StarterHome.ACCESS_RECEIPT),
 		"garage_text": "GARAGE: Two reserved bays / recovery desk" if progression.owns_home() else "GARAGE: Locked services",
-		"home_text": "HOME: %s / %d of %d stored provisions" % [StarterHome.NAME,progression.home_supplies,progression.home_capacity()] if progression.owns_home() else "HOME: Complete MaraΓÇÖs contact mission and pay the move-in cost.",
+		"home_text": "HOME: %s / %d of %d stored provisions" % [StarterHome.NAME,progression.home_supplies,progression.home_capacity()] if progression.owns_home() else "HOME: Complete Mara’s contact mission and pay the move-in cost.",
 		"weapons": weapons.inventory_text(),
 		"dispatch": dispatch.status(),
 		"ambient_civic_open": ambient_civic.open_count(),
@@ -1804,7 +1804,7 @@ func _update_driving_trial(delta:float)->void:
 	_tick_circuit_rival(delta)
 	var outcome:=_driving_trial.tick(delta,at,current_car.get_instance_id(),float(current_car.get("condition")))
 	if outcome=="GATE":
-		_notify("Checkpoint %d / %d ΓÇó pace %+.1fs"%[_driving_trial.index,_driving_trial.gates().size(),_driving_trial.pace_split()])
+		_notify("Checkpoint %d / %d • pace %+.1fs"%[_driving_trial.index,_driving_trial.gates().size(),_driving_trial.pace_split()])
 	elif outcome=="COMPLETE":
 		var course:=_driving_trial.course_id
 		var record:=progression.record_circuit_time(_driving_trial.elapsed,course)
@@ -1861,7 +1861,7 @@ func _freight_interact()->void:
 		var drop:Vector2=_freight.route["drop"]
 		set_navigation_waypoint(drop,false)
 		_vehicle_job_waypoint_owner = "freight"
-		_notify("FREIGHT / %s ΓÇó loaded. Deliver in this vehicle."%_freight.route["name"])
+		_notify("FREIGHT / %s • loaded. Deliver in this vehicle."%_freight.route["name"])
 	else:
 		_notify("Freight / stop a roadworthy vehicle at the loading point.")
 
@@ -1948,7 +1948,7 @@ func _taxi_interact()->void:
 		ambient_caption.call("present",str(_taxi.route["rider"]),str(_taxi.route["request"]))
 		set_navigation_waypoint(_taxi.route["drop"],false)
 		_vehicle_job_waypoint_owner = "taxi"
-		_notify("TAXI / %s ΓÇó passenger fare started"%_taxi.route["name"])
+		_notify("TAXI / %s • passenger fare started"%_taxi.route["name"])
 	else:
 		_notify("Taxi / stop with vehicle condition of at least 50.")
 
@@ -2566,7 +2566,7 @@ func _report_incident(reason: String, at: Vector3, officer: bool) -> void:
 	_log_playtest("wanted_report", {"reason": reason, "officer": officer, "stars": Wanted.stars(heat)})
 	if Wanted.stars(heat) > previous:
 		police_cooldown = minf(police_cooldown, 1.0)
-	_notify("REPORTED ΓÇó %s ΓÇó %d STAR%s" % [reason, Wanted.stars(heat), "" if Wanted.stars(heat) == 1 else "S"])
+	_notify("REPORTED • %s • %d STAR%s" % [reason, Wanted.stars(heat), "" if Wanted.stars(heat) == 1 else "S"])
 	if is_instance_valid(pedestrians) and officer:
 		var ignore: Array[RID] = [player.get_rid()]
 		pedestrians.call("react_to_incident", at, 18.0, ignore)
@@ -2582,7 +2582,7 @@ func _update_wanted(delta: float) -> void:
 		if bool(sight["any"]):
 			_report_incident("THEFT", at, bool(sight["police"]))
 		else:
-			_notify("Vehicle acquired ΓÇó no report")
+			_notify("Vehicle acquired • no report")
 	_sight_clock += delta
 	if _sight_clock >= Wanted.SIGHT_INTERVAL:
 		var elapsed := _sight_clock
@@ -2598,7 +2598,7 @@ func _update_wanted(delta: float) -> void:
 			_log_playtest("wanted_report", {"reason": "BRANDISH", "officer": bool(sight["police"]), "stars": Wanted.stars(heat)})
 			if Wanted.stars(heat) > Wanted.stars(old_heat):
 				police_cooldown = minf(police_cooldown, 1.0)
-				_notify("WEAPON REPORTED ΓÇó police dispatched")
+				_notify("WEAPON REPORTED • police dispatched")
 	heat = wanted.decay(heat, delta)
 	police_cooldown -= delta
 	var tier: int = Wanted.stars(heat)
@@ -3598,7 +3598,7 @@ func _toggle_interior() -> void:
 		else:
 			_notify("Locked residence. Speak to Mara at Lantern Cup first.")
 		return
-	# Migrated caf├⌐ has no remote-room entry. Approach the actual hinge.
+	# Migrated café has no remote-room entry. Approach the actual hinge.
 	if str(venue.get("id","")) == "helix_espresso":
 		venue = {}
 	# Existing named shops keep H at their exact old public anchor. Their
@@ -3606,7 +3606,7 @@ func _toggle_interior() -> void:
 	var legacy_anchor := false
 	if str(venue.get("id", "")) == "insert_coin":
 		if not venue_system.call("is_open", "insert_coin"):
-			_notify("INSERT COIN is closed. Open 14:00ΓÇô03:00.")
+			_notify("INSERT COIN is closed. Open 14:00–03:00.")
 			return
 		legacy_anchor = true
 	if not venue.is_empty() and not legacy_anchor:
@@ -3671,7 +3671,7 @@ func _toggle_interaction() -> void:
 					_notify("Approach a cabinet from the front to play. Practice is free.")
 			return
 		# Mara's collectible, one-time shift note is a real world interaction,
-		# available only beside the flagship caf├⌐ booth. Reuse the already
+		# available only beside the flagship café booth. Reuse the already
 		# persisted civic-intel list; old saves and quest schemas are unchanged.
 		var room_detail: Dictionary = interiors.call("inspect_hero_rumor", player.global_position)
 		if not room_detail.is_empty():
@@ -3723,7 +3723,7 @@ func _toggle_interaction() -> void:
 	var garage: Node3D = city_details.call("starter_garage",player.global_position)
 	if is_instance_valid(garage) and garage.call("desk_reachable",player.global_position):
 		if not progression.owns_home():
-			_notify("Garage services unlock after MaraΓÇÖs contact mission.")
+			_notify("Garage services unlock after Mara’s contact mission.")
 			return
 		_garage_panel = true
 		_show_venue_dialogue()
@@ -3766,7 +3766,7 @@ func _toggle_interaction() -> void:
 			if str(physical_lot.get("home_id")) == StarterHome.ID and physical_lot.call("doorway_reachable", player.global_position) and not physical_lot.call("contains", player.global_position):
 				_save_game()
 				return
-			_notify("Complete MaraΓÇÖs contact mission first.")
+			_notify("Complete Mara’s contact mission first.")
 			return
 		match str(physical_lot.call("home_action",player.global_position)):
 			"rest":
@@ -3878,7 +3878,7 @@ func _garden_trail_interact()->bool:
 		if _garden_trail_mask & (1 << i):
 			count+=1
 	if count==HorizonTrail.STOPS.size() and progression.credit_once(HorizonTrail.RECEIPT,HorizonTrail.REWARD):
-		_notify("HORIZON GARDEN TRAIL COMPLETE / +$25 ΓÇó +10 STREET CRED")
+		_notify("HORIZON GARDEN TRAIL COMPLETE / +$25 • +10 STREET CRED")
 		_log_playtest("garden_trail_complete",{"stops":count})
 	else:
 		_notify("%s (%d/4)"%[note,count])
@@ -4000,7 +4000,7 @@ func _recover_garage_vehicle(garage: Node3D,index: int) -> void:
 	car.rotation.y = 0.0
 	car.velocity = Vector3.ZERO
 	car.set("speed",0.0)
-	_notify("Vehicle returned to its reserved bay." if owned else "Starter Kestrel registered and parked. ItΓÇÖs yours.")
+	_notify("Vehicle returned to its reserved bay." if owned else "Starter Kestrel registered and parked. It’s yours.")
 
 func _owned_vehicle_text() -> String:
 	var names: Array[String] = []
@@ -4164,23 +4164,23 @@ func _update_civic_panel() -> void:
 	venue_label.text = title
 	if venue_service_button != null:
 		venue_service_button.disabled = not opened
-		venue_service_button.text = "1 / A  ┬╖  %s  $%d" % [_civic_service_text(site), int(site["price"])]
+		venue_service_button.text = "1 / A  ·  %s  $%d" % [_civic_service_text(site), int(site["price"])]
 	if venue_job_button != null:
 		var offered: Dictionary = civic_services.call("order_from", civic_selected_id) if civic_job_active.is_empty() else civic_services.call("order_by_id", civic_job_active)
 		var available:bool = not offered.is_empty() and (
 			(not civic_job_active.is_empty() and str(offered["to"]) == civic_selected_id) or
 			(civic_job_active.is_empty() and not civic_job_completed.has(str(offered["id"]))))
 		venue_job_button.disabled = not opened or not available
-		venue_job_button.text = "2 / X  ΓÇó  WORK ORDER"
+		venue_job_button.text = "2 / X  •  WORK ORDER"
 	if venue_talk_button != null and TechnicalContracts.available(civic_selected_id,progression):
 		venue_talk_button.show()
 		venue_talk_button.disabled = not opened
-		venue_talk_button.text = "3 / Y  ΓÇó  DIAGNOSTIC CONTRACT"
+		venue_talk_button.text = "3 / Y  •  DIAGNOSTIC CONTRACT"
 	var lead: Dictionary = investigation.current(progression)
 	if venue_talk_button != null and not lead.is_empty() and lead["site"] == civic_selected_id:
 		venue_talk_button.show()
 		venue_talk_button.disabled = not opened
-		venue_talk_button.text = "3 / Y  ΓÇó  THE PAPER CITY"
+		venue_talk_button.text = "3 / Y  •  THE PAPER CITY"
 
 func _investigation_reachable() -> bool:
 	var lead: Dictionary = investigation.current(progression)
@@ -4204,13 +4204,13 @@ func _update_investigation_panel() -> void:
 		venue_label.text += "\n"+_investigation_feedback
 	venue_service_button.show()
 	venue_service_button.disabled = false
-	venue_service_button.text = "1 / A  ΓÇó  Report conflicting records" if final else "1 / A  ΓÇó  Record lead"
+	venue_service_button.text = "1 / A  •  Report conflicting records" if final else "1 / A  •  Record lead"
 	venue_job_button.show()
 	venue_job_button.disabled = not final
-	venue_job_button.text = "2 / X  ΓÇó  Accuse a specific executive" if final else "2 / X  ΓÇó  No conclusion yet"
+	venue_job_button.text = "2 / X  •  Accuse a specific executive" if final else "2 / X  •  No conclusion yet"
 	venue_talk_button.show()
 	venue_talk_button.disabled = false
-	venue_talk_button.text = "3 / Y  ΓÇó  BACK"
+	venue_talk_button.text = "3 / Y  •  BACK"
 
 func _investigation_action(option: int) -> void:
 	if not _investigation_reachable():
@@ -4252,13 +4252,13 @@ func _update_technical_panel() -> void:
 		venue_label.text += "\n"+_technical_feedback
 	venue_service_button.show()
 	venue_service_button.disabled = false
-	venue_service_button.text = "1 / A  ΓÇó  "+str(job["options"][0])
+	venue_service_button.text = "1 / A  •  "+str(job["options"][0])
 	venue_job_button.show()
 	venue_job_button.disabled = false
-	venue_job_button.text = "2 / X  ΓÇó  "+str(job["options"][1])
+	venue_job_button.text = "2 / X  •  "+str(job["options"][1])
 	venue_talk_button.show()
 	venue_talk_button.disabled = false
-	venue_talk_button.text = "3 / Y  ΓÇó  BACK"
+	venue_talk_button.text = "3 / Y  •  BACK"
 
 func _technical_action(option: int) -> void:
 	if not _technical_reachable():
@@ -4362,7 +4362,7 @@ func _civic_action(option: int) -> void:
 				_notify("No new delivery contract here.")
 				return
 			civic_job_active = str(order["id"])
-			_notify("WORK ORDER: %s ΓÇö %s" % [str(order["title"]), str(order["brief"])])
+			_notify("WORK ORDER: %s — %s" % [str(order["title"]), str(order["brief"])])
 		else:
 			var active: Dictionary = civic_services.call("order_by_id", civic_job_active)
 			if active.is_empty():
@@ -4413,7 +4413,7 @@ func _toggle_drinks() -> void:
 	venue_service_button.grab_focus()
 
 func _show_drinks(venue: Dictionary, open_now: bool) -> void:
-	venue_label.text = "%s  /  %s  ΓÇó  $%d\n%s\n%s" % [
+	venue_label.text = "%s  /  %s  •  $%d\n%s\n%s" % [
 		venue.name, BarState.NAMES[bar.stage], cash,
 		"Choose a house pour. Stronger drinks affect your balance and steering." if open_now else "Service has ended.",
 		"Blackout risk. You may wake up somewhere else." if bar.points >= 1.75 else "Your balance returns gradually."]
@@ -4703,7 +4703,7 @@ func _update_saved_looks() -> void:
 		if button is Button:
 			button.disabled=false
 	_wardrobe_compare_button.show()
-	_wardrobe_compare_button.text="R / Γåô CONFIRM REPLACE" if _look_save_pending else "R / Γåô SAVE CURRENT"
+	_wardrobe_compare_button.text="R / ↓ CONFIRM REPLACE" if _look_save_pending else "R / ↓ SAVE CURRENT"
 	var info:="Empty slot" if look.is_empty() else str(Wardrobe.ITEMS[look["outfit"]]["name"])
 	if not look.is_empty():
 		for slot in Wardrobe.SLOTS:
@@ -4711,13 +4711,13 @@ func _update_saved_looks() -> void:
 				info+=" / "+str(Wardrobe.PIECES[look["slots"][slot]]["name"])
 	venue_label.text="PERSONAL LOOK %d\n%s\n%s" % [_look_index+1,info,"Confirm replacement with your committed look." if _look_save_pending else "Save the look you are wearing or equip this saved combination. No charge."]
 	venue_service_button.show()
-	venue_service_button.text="1 / A  ΓÇó  PREVIOUS"
+	venue_service_button.text="1 / A  •  PREVIOUS"
 	venue_service_button.disabled=_look_index==0
 	venue_job_button.show()
-	venue_job_button.text="2 / X  ΓÇó  NEXT"
+	venue_job_button.text="2 / X  •  NEXT"
 	venue_job_button.disabled=_look_index==ProgressionLedger.LOOK_IDS.size()-1
 	venue_talk_button.show()
-	venue_talk_button.text="3 / Y  ΓÇó  EQUIP LOOK"
+	venue_talk_button.text="3 / Y  •  EQUIP LOOK"
 	venue_talk_button.disabled=look.is_empty() or not preview_ok
 
 func _step_wardrobe(direction:int) -> void:
@@ -4764,20 +4764,20 @@ func _update_venue_panel() -> void:
 		var price := StarterHome.move_in_price()
 		venue_label.text = "LANTERN COURT / CAPSULE TENANCY\nInitial deposit $%d  |  CASH $%d\nStarter rental access. [1 / A] Cancel  [3 / Y] Confirm" % [price,cash]
 		venue_service_button.show()
-		venue_service_button.text = "1 / A  ΓÇó  CANCEL"
+		venue_service_button.text = "1 / A  •  CANCEL"
 		venue_service_button.disabled = false
 		venue_job_button.hide()
 		venue_talk_button.show()
-		venue_talk_button.text = "3 / Y  ΓÇó  PAY POD DEPOSIT"
+		venue_talk_button.text = "3 / Y  •  PAY POD DEPOSIT"
 		venue_talk_button.disabled = cash < price
 		return
 	if _exchange_panel:
 		venue_label.text = "MORROW EXCHANGE / HOME TERMINAL\nUSD $%d  |  BTC %d sats\n$100 buy: +39,200 sats\n40,000 sats sell: +$98\n2%% fee each trade; fictional fixed rate." % [cash,progression.bitcoin_sats]
 		venue_service_button.show()
-		venue_service_button.text = "1 / A  ΓÇó  BUY BTC ($100)"
+		venue_service_button.text = "1 / A  •  BUY BTC ($100)"
 		venue_service_button.disabled = cash < Economy.EXCHANGE_USD or progression.bitcoin_sats > Economy.MAX_SATS-Economy.sats_for_usd(Economy.EXCHANGE_USD-Economy.EXCHANGE_FEE_USD)
 		venue_job_button.show()
-		venue_job_button.text = "2 / X  ΓÇó  SELL BTC (40,000 sats)"
+		venue_job_button.text = "2 / X  •  SELL BTC (40,000 sats)"
 		venue_job_button.disabled = progression.bitcoin_sats < Economy.sats_for_usd(Economy.EXCHANGE_USD) or cash > ProgressionLedger.MAX_CASH-(Economy.EXCHANGE_USD-Economy.EXCHANGE_FEE_USD)
 		venue_talk_button.hide()
 		return
@@ -4801,9 +4801,9 @@ func _update_venue_panel() -> void:
 			venue_service_button.show()
 			venue_job_button.show()
 			venue_talk_button.show()
-			venue_service_button.text="1 / A  ΓÇó  PREVIOUS"
-			venue_job_button.text="2 / X  ΓÇó  NEXT"
-			venue_talk_button.text="3 / Y  ΓÇó  SELECT"
+			venue_service_button.text="1 / A  •  PREVIOUS"
+			venue_job_button.text="2 / X  •  NEXT"
+			venue_talk_button.text="3 / Y  •  SELECT"
 			venue_service_button.disabled=true
 			venue_job_button.disabled=true
 			venue_talk_button.disabled=true
@@ -4819,9 +4819,9 @@ func _update_venue_panel() -> void:
 		if _clothing_retail:
 			preview_ok=bool(player.get_node("Visual").call("set_look",progression.outfit_id,progression.clothing_slots)) if _fitting_compare else _preview_clothing(id)
 		_wardrobe_controls.show()
-		_wardrobe_category_label.text=_wardrobe_category+"  /  "+str(visible_index+1)+" of "+str(visible_ids.size())+("  ΓÇó  DROP "+str(_retail_day%3+1) if _retail_id==ClothingStore.THRIFT else "")
+		_wardrobe_category_label.text=_wardrobe_category+"  /  "+str(visible_index+1)+" of "+str(visible_ids.size())+("  •  DROP "+str(_retail_day%3+1) if _retail_id==ClothingStore.THRIFT else "")
 		_wardrobe_compare_button.visible=_clothing_retail
-		_wardrobe_compare_button.text="R / Γåô  PREVIEW" if _fitting_compare else "R / Γåô  COMPARE"
+		_wardrobe_compare_button.text="R / ↓  PREVIEW" if _fitting_compare else "R / ↓  COMPARE"
 		for button in _wardrobe_controls.get_children():
 			if button is Button and button!=_wardrobe_compare_button:
 				button.disabled=not _wardrobe_quote_id.is_empty()
@@ -4830,23 +4830,23 @@ func _update_venue_panel() -> void:
 		if not _wardrobe_quote_id.is_empty():
 			var cost := "$%d" % price if _wardrobe_tender == "USD" else "%d sats" % Economy.sats_for_usd(price)
 			venue_label.text = "CONFIRM CLOTHING PURCHASE\n%s / %s\nPay %s (%s)\nUSD $%d  |  BTC %d sats\nCosmetic only. Owned permanently." % [item["name"],item["rarity"],cost,_wardrobe_tender,cash,progression.bitcoin_sats]
-			venue_service_button.text = "1 / A  ΓÇó  CANCEL"
+			venue_service_button.text = "1 / A  •  CANCEL"
 			venue_service_button.disabled = false
 			venue_job_button.show()
-			venue_job_button.text = "2 / X  ΓÇó  SWITCH USD / BTC"
+			venue_job_button.text = "2 / X  •  SWITCH USD / BTC"
 			venue_job_button.disabled = false
-			venue_talk_button.text = "3 / Y  ΓÇó  CONFIRM PURCHASE"
+			venue_talk_button.text = "3 / Y  •  CONFIRM PURCHASE"
 			venue_talk_button.disabled = visible_index<0 or not preview_ok or not progression.can_pay(price,_wardrobe_tender) or _clothing_owned(id)
 			return
 		var owned := _clothing_owned(id)
-		venue_label.text = (str(ClothingStore.STORES[_retail_id]["name"])+" / FITTING" if _clothing_retail else "WARDROBE")+"\n%s  ┬╖  %s\n%s   |   CASH $%d\n%s" % [item["name"],item["type"]+" / "+item["rarity"],"EQUIPPED" if _clothing_selected(id) else ("OWNED" if owned else "$%d / %d sats" % [price,Economy.sats_for_usd(price)]),cash,"CURRENT LOOK" if _fitting_compare else ("TRY-ON ONLY ΓÇó Right stick / drag RMB to rotate ΓÇó zoom with stick / wheel" if _clothing_retail else "Wearing: "+str(Wardrobe.ITEMS[progression.outfit_id]["name"]))]
+		venue_label.text = (str(ClothingStore.STORES[_retail_id]["name"])+" / FITTING" if _clothing_retail else "WARDROBE")+"\n%s  ·  %s\n%s   |   CASH $%d\n%s" % [item["name"],item["type"]+" / "+item["rarity"],"EQUIPPED" if _clothing_selected(id) else ("OWNED" if owned else "$%d / %d sats" % [price,Economy.sats_for_usd(price)]),cash,"CURRENT LOOK" if _fitting_compare else ("TRY-ON ONLY • Right stick / drag RMB to rotate • zoom with stick / wheel" if _clothing_retail else "Wearing: "+str(Wardrobe.ITEMS[progression.outfit_id]["name"]))]
 		venue_label.text+="\n"+str(item.get("detail",""))
-		venue_service_button.text = "1 / A  ΓÇó  PREVIOUS"
+		venue_service_button.text = "1 / A  •  PREVIOUS"
 		venue_service_button.disabled = visible_index<=0
 		venue_job_button.show()
-		venue_job_button.text = "2 / X  ΓÇó  NEXT"
+		venue_job_button.text = "2 / X  •  NEXT"
 		venue_job_button.disabled = visible_index>=visible_ids.size()-1
-		venue_talk_button.text = ("3 / Y  ΓÇó  REMOVE / RESTORE" if not Wardrobe.reset_slot(id).is_empty() else "3 / Y  ΓÇó  EQUIP") if owned else "3 / Y  ΓÇó  REVIEW PURCHASE"
+		venue_talk_button.text = ("3 / Y  •  REMOVE / RESTORE" if not Wardrobe.reset_slot(id).is_empty() else "3 / Y  •  EQUIP") if owned else "3 / Y  •  REVIEW PURCHASE"
 		if _clothing_retail and Wardrobe.piece_valid(id) and Wardrobe.PIECES[id]["slot"]=="patch":
 			venue_label.text+="\nBACKPACK ART / "+("CURRENT PATCH" if _fitting_compare else "ROTATE TO INSPECT")
 		venue_talk_button.disabled = not preview_ok or _clothing_selected(id) or (not owned and not progression.can_pay(price,"USD") and not progression.can_pay(price,"BTC"))
@@ -4871,38 +4871,38 @@ func _update_venue_panel() -> void:
 					label = name+" / UNAVAILABLE"
 					disabled = true
 				elif is_instance_valid(garage) and garage.call("parked_at",car.global_position,i):
-					label = name+" / PARKED ΓÇó NO FEE"
+					label = name+" / PARKED • NO FEE"
 					disabled = true
 				else:
 					label = "RECOVER "+name+" $%d"%StarterGarage.RECOVERY_FEE
 					disabled = cash<StarterGarage.RECOVERY_FEE or heat>.01
-			buttons[i].text = "%d / %s  ΓÇó  %s" % [i+1,"A" if i==0 else "X",label]
+			buttons[i].text = "%d / %s  •  %s" % [i+1,"A" if i==0 else "X",label]
 			buttons[i].disabled = disabled
 		venue_talk_button.hide()
 		return
 	if _home_panel:
 		if _storage_upgrade_quote:
-			venue_label.text = "HOME / STORAGE EXPANSION\nCapacity %d ΓåÆ %d provisions\nPrice $%d  |  Cash after $%d\n[1 / A] Cancel  ΓÇó  [3 / Y] Confirm" % [StarterHome.MAX_STORAGE,StarterHome.EXPANDED_STORAGE,StarterHome.STORAGE_UPGRADE_PRICE,cash-StarterHome.STORAGE_UPGRADE_PRICE]
-			venue_service_button.text = "1 / A  ΓÇó  CANCEL"
+			venue_label.text = "HOME / STORAGE EXPANSION\nCapacity %d → %d provisions\nPrice $%d  |  Cash after $%d\n[1 / A] Cancel  •  [3 / Y] Confirm" % [StarterHome.MAX_STORAGE,StarterHome.EXPANDED_STORAGE,StarterHome.STORAGE_UPGRADE_PRICE,cash-StarterHome.STORAGE_UPGRADE_PRICE]
+			venue_service_button.text = "1 / A  •  CANCEL"
 			venue_service_button.disabled = false
 			venue_job_button.hide()
 			venue_talk_button.show()
-			venue_talk_button.text = "3 / Y  ΓÇó  CONFIRM UPGRADE"
+			venue_talk_button.text = "3 / Y  •  CONFIRM UPGRADE"
 			venue_talk_button.disabled = progression.home_storage_expanded or cash < StarterHome.STORAGE_UPGRADE_PRICE
 			return
 		venue_label.text = "HOME STORAGE / %d of %d provisions\nCarrying %d / 99" % [progression.home_supplies,progression.home_capacity(),ration_packs]
-		venue_service_button.text = "1 / A  ΓÇó  STORE ONE"
+		venue_service_button.text = "1 / A  •  STORE ONE"
 		venue_service_button.disabled = ration_packs <= 0 or progression.home_supplies >= progression.home_capacity()
 		venue_job_button.show()
-		venue_job_button.text = "2 / X  ΓÇó  TAKE ONE"
+		venue_job_button.text = "2 / X  •  TAKE ONE"
 		venue_job_button.disabled = ration_packs >= 99 or progression.home_supplies <= 0
 		venue_talk_button.visible = not progression.home_storage_expanded
-		venue_talk_button.text = "3 / Y  ΓÇó  REVIEW UPGRADE $%d" % StarterHome.STORAGE_UPGRADE_PRICE
+		venue_talk_button.text = "3 / Y  •  REVIEW UPGRADE $%d" % StarterHome.STORAGE_UPGRADE_PRICE
 		venue_talk_button.disabled = cash < StarterHome.STORAGE_UPGRADE_PRICE
 		return
 	if is_instance_valid(_vending_machine):
 		var items: Array = _vending_machine.get_meta("items",[])
-		var body := "NIGHTGRID / 24H  ΓÇó  VENDING\nCASH $%d  |  PACK %d/%d\n" % [cash,Consumables.count(consumable_inventory),Consumables.MAX_ITEMS]
+		var body := "NIGHTGRID / 24H  •  VENDING\nCASH $%d  |  PACK %d/%d\n" % [cash,Consumables.count(consumable_inventory),Consumables.MAX_ITEMS]
 		var buttons := [venue_service_button,venue_job_button,venue_talk_button]
 		for i in range(3):
 			var item: Dictionary = Consumables.ITEMS[items[i]]
@@ -4911,43 +4911,43 @@ func _update_venue_panel() -> void:
 			buttons[i].icon = Consumables.PRODUCT_ICONS[items[i]]
 			buttons[i].add_theme_constant_override("icon_max_width",36)
 			buttons[i].disabled = cash < int(item["price"]) or Consumables.count(consumable_inventory) >= Consumables.MAX_ITEMS
-			buttons[i].text = "%d  ΓÇó  BUY $%d" % [i+1,item["price"]]
-		venue_label.text = body+"[G / B] Close  ΓÇó  R / D-pad down: use best snack"
+			buttons[i].text = "%d  •  BUY $%d" % [i+1,item["price"]]
+		venue_label.text = body+"[G / B] Close  •  R / D-pad down: use best snack"
 		return
 	if _repair_panel:
 		if not _sale_quote_id.is_empty():
 			var quoted_car := _title_by_id(_sale_quote_id)
-			venue_label.text = "CONFIRM VEHICLE SALE\n%s / %s\nOffer $%d  |  Cash after $%d\nTitle transfers to dealer. Vehicle stays parked.\n[3 / Y] Confirm  ΓÇó  [1 / A] Cancel" % [RoadCars.TITLES[_sale_quote_id]["name"],_sale_quote_id,_sale_quote_amount,cash+_sale_quote_amount]
-			venue_service_button.text = "1 / A  ΓÇó  CANCEL"
+			venue_label.text = "CONFIRM VEHICLE SALE\n%s / %s\nOffer $%d  |  Cash after $%d\nTitle transfers to dealer. Vehicle stays parked.\n[3 / Y] Confirm  •  [1 / A] Cancel" % [RoadCars.TITLES[_sale_quote_id]["name"],_sale_quote_id,_sale_quote_amount,cash+_sale_quote_amount]
+			venue_service_button.text = "1 / A  •  CANCEL"
 			venue_service_button.disabled = false
 			venue_job_button.hide()
 			venue_talk_button.show()
-			venue_talk_button.text = "3 / Y  ΓÇó  CONFIRM SALE"
+			venue_talk_button.text = "3 / Y  •  CONFIRM SALE"
 			venue_talk_button.disabled = _sale_value(quoted_car) != _sale_quote_amount or _sale_quote_amount > ProgressionLedger.MAX_CASH-cash
 			return
 		if not _title_quote_id.is_empty():
 			var title: Dictionary = RoadCars.TITLES[_title_quote_id]
 			var quoted_car := _title_by_id(_title_quote_id)
 			var condition := "%.0f%%" % float(quoted_car.get("condition")) if is_instance_valid(quoted_car) else "Unavailable"
-			venue_label.text = "CONFIRM VEHICLE TITLE\n%s / %s\nCondition %s   |   Price $%d\nCash $%d  ΓåÆ  $%d\n[2 / X] Confirm  ΓÇó  [1 / A] Cancel" % [title["name"],_title_quote_id,condition,RoadCars.title_price(_title_quote_id),cash,cash-RoadCars.title_price(_title_quote_id)]
-			venue_service_button.text = "1 / A  ΓÇó  CANCEL"
+			venue_label.text = "CONFIRM VEHICLE TITLE\n%s / %s\nCondition %s   |   Price $%d\nCash $%d  →  $%d\n[2 / X] Confirm  •  [1 / A] Cancel" % [title["name"],_title_quote_id,condition,RoadCars.title_price(_title_quote_id),cash,cash-RoadCars.title_price(_title_quote_id)]
+			venue_service_button.text = "1 / A  •  CANCEL"
 			venue_service_button.disabled = false
 			venue_job_button.show()
-			venue_job_button.text = "2 / X  ΓÇó  CONFIRM TITLE"
+			venue_job_button.text = "2 / X  •  CONFIRM TITLE"
 			venue_job_button.disabled = not _title_eligible(quoted_car) or cash < RoadCars.title_price(_title_quote_id)
 			venue_talk_button.hide()
 			return
 		venue_label.text = "NIGHT SHIFT REPAIRS\nLeave the vehicle outside and bring the keys to the counter.\n[1 / A] Repair parked vehicle  $%d\n[G / B] Close   |   CASH $%d" % [BrickwaterRepair.PRICE, cash]
-		venue_service_button.text = "1 / A  ΓÇó  REPAIR"
+		venue_service_button.text = "1 / A  •  REPAIR"
 		venue_service_button.disabled = false
 		var candidate := _nearby_title_candidate()
 		_title_offer_id = str(candidate.get_meta("vehicle_id")) if candidate != null else ""
 		venue_job_button.show()
 		venue_job_button.disabled = candidate == null
-		venue_job_button.text = "2 / X  ΓÇó  REGISTER VEHICLE TITLE"
+		venue_job_button.text = "2 / X  •  REGISTER VEHICLE TITLE"
 		if candidate != null:
 			var title: Dictionary = RoadCars.TITLES[str(candidate.get_meta("vehicle_id"))]
-			venue_job_button.text = "2 / X  ΓÇó  REVIEW %s TITLE  $%d" % [title["name"], RoadCars.title_price(_title_offer_id)]
+			venue_job_button.text = "2 / X  •  REVIEW %s TITLE  $%d" % [title["name"], RoadCars.title_price(_title_offer_id)]
 			venue_job_button.disabled = cash < RoadCars.title_price(_title_offer_id)
 		venue_label.text += "\nTitle desk: bring eligible parked stock to the shop."
 		if progression.owns_home() and not progression.owns_vehicle(StarterGarage.IDS[0]):
@@ -4956,7 +4956,7 @@ func _update_venue_panel() -> void:
 		_sale_offer_id = str(sale.get_meta("vehicle_id")) if sale != null else ""
 		venue_talk_button.visible = sale != null
 		if sale != null:
-			venue_talk_button.text = "3 / Y  ΓÇó  REVIEW SALE  $%d" % _sale_value(sale)
+			venue_talk_button.text = "3 / Y  •  REVIEW SALE  $%d" % _sale_value(sale)
 			venue_talk_button.disabled = _sale_value(sale) > ProgressionLedger.MAX_CASH-cash
 		return
 	if not civic_selected_id.is_empty():
@@ -4971,7 +4971,7 @@ func _update_venue_panel() -> void:
 	var open_now: bool = venue_system.call("is_open", venue_selected_id)
 	_bar_button.visible = str(venue["kind"]) == "BAR" and _at_bar()
 	_bar_button.disabled = not open_now and not _drink_menu
-	_bar_button.text = "F / RB  ΓÇó  SERVICES" if _drink_menu else "F / RB  ΓÇó  DRINKS"
+	_bar_button.text = "F / RB  •  SERVICES" if _drink_menu else "F / RB  •  DRINKS"
 	if _drink_menu:
 		_show_drinks(venue, venue_system.call("is_open", venue_selected_id, day_night.get("hour")))
 		return
@@ -5005,33 +5005,33 @@ func _update_venue_panel() -> void:
 	venue_label.text = body
 	if venue_service_button != null:
 		venue_service_button.disabled = not open_now
-		venue_service_button.text = "1 / A  ΓÇó  SERVICE"
+		venue_service_button.text = "1 / A  •  SERVICE"
 	if venue_job_button != null:
 		var offered: Dictionary = venue_system.call("job_from", venue_selected_id) if venue_job_active.is_empty() else venue_system.call("job_by_id", venue_job_active)
 		var available:bool = not offered.is_empty() and (
 			(not venue_job_active.is_empty() and str(offered["to"]) == venue_selected_id) or
 			(venue_job_active.is_empty() and not venue_job_completed.has(str(offered["id"])) and not progression.has_receipt("venue:"+str(offered["id"])) and venue_system.call("job_unlocked",offered,progression.street_cred())))
 		venue_job_button.disabled = not open_now or not available
-		venue_job_button.text = "2 / X  ┬╖  " + ("Turn in job" if not venue_job_active.is_empty() else "Ask for work")
+		venue_job_button.text = "2 / X  ·  " + ("Turn in job" if not venue_job_active.is_empty() else "Ask for work")
 	if venue_talk_button != null:
 		var music_set:=venue_selected_id=="blue_hour" and progression.has_receipt("venue:soundcheck_pass")
 		var busk:bool=bool(venue_selected_id in BUSKING_SITES and not interiors.call("is_inside"))
 		var recruit:bool=venue_selected_id=="dock_nine" and progression.band_recruit_available("milo") and _band_contact_reachable("dock_nine")
 		venue_talk_button.visible = is_mara or music_set or busk or recruit
 		venue_talk_button.disabled = not is_mara and not (music_set and open_now and _blue_hour_set_reachable()) and not (busk and _busking_reachable(venue_selected_id))
-		venue_talk_button.text="3 / Y  ΓÇó  PLAY OPENING SET" if music_set else (("3 / Y  ΓÇó  MUSIC DESK" if venue_selected_id=="copper_cup" else "3 / Y  ΓÇó  BUSK WITH LOANER SAMPLER") if busk else "3 / Y  ΓÇó  TALK TO MARA")
+		venue_talk_button.text="3 / Y  •  PLAY OPENING SET" if music_set else (("3 / Y  •  MUSIC DESK" if venue_selected_id=="copper_cup" else "3 / Y  •  BUSK WITH LOANER SAMPLER") if busk else "3 / Y  •  TALK TO MARA")
 
 		if music_set and progression.band_debut_available():
-			venue_talk_button.text="3 / Y  ΓÇó  TRIO DEBUT / $240"
+			venue_talk_button.text="3 / Y  •  TRIO DEBUT / $240"
 		elif music_set and progression.band_encore_available():
-			venue_talk_button.text="3 / Y  ΓÇó  TRIO ENCORE / $120"
+			venue_talk_button.text="3 / Y  •  TRIO ENCORE / $120"
 		if venue_selected_id=="static_room" and progression.band_showcase_available():
 			venue_talk_button.show()
 			venue_talk_button.disabled=not _band_contact_reachable("static_room")
-			venue_talk_button.text="3 / Y  ΓÇó  SHOWCASE / $480"
+			venue_talk_button.text="3 / Y  •  SHOWCASE / $480"
 		if recruit:
 			venue_talk_button.disabled=false
-			venue_talk_button.text="3 / Y  ΓÇó  INVITE MILO STATIC"
+			venue_talk_button.text="3 / Y  •  INVITE MILO STATIC"
 
 func _band_contact_reachable(site:String)->bool:
 	if not is_instance_valid(player) or current_car!=null or current_transit!=null or weapons.equipped!="holstered" or not venue_system.call("is_open",site):
@@ -5272,7 +5272,7 @@ func _venue_action(option: int) -> void:
 						mara_dialogue_line = "Mara: I need someone who knows these streets. Finish a courier run, then come tell me how it went."
 						_notify("NIGHT SHIFT CONTACT / New mission")
 					"complete":
-						mara_dialogue_line = "Mara: You made it back. HereΓÇÖs a hundred for the referral. Lantern Court has a sleep pod available. Scrape together the deposit and pay at the entrance. ItΓÇÖs not much, but it locks."
+						mara_dialogue_line = "Mara: You made it back. Here’s a hundred for the referral. Lantern Court has a sleep pod available. Scrape together the deposit and pay at the entrance. It’s not much, but it locks."
 						_notify("NIGHT SHIFT CONTACT COMPLETE +$%d" % StoryMission.REWARD)
 					"blocked":
 						_notify("Wallet full. Speak to Mara again after spending some cash.")
@@ -5317,7 +5317,7 @@ func _venue_action(option: int) -> void:
 				_notify("Build your local reputation first. Requires %d Street Cred."%int(job.get("min_cred",0)))
 				return
 			venue_job_active = str(job["id"])
-			_notify("NEW SIDE JOB: %s ΓÇö %s" % [str(job["title"]), str(job["brief"])])
+			_notify("NEW SIDE JOB: %s — %s" % [str(job["title"]), str(job["brief"])])
 			_play_music_contact_cue(venue_job_active,"brief")
 			if venue_job_active=="soundcheck_pass":
 				var target:=_venue_job_target()
@@ -5347,7 +5347,7 @@ func _venue_action(option: int) -> void:
 			venue_job_completed.append(venue_job_active)
 			_play_music_contact_cue(venue_job_active,"ending")
 			venue_job_active = ""
-			_notify("SIDE JOB COMPLETE +$%d ΓÇó +%d STREET CRED: %s" % [int(contract["reward"]),progression.street_cred()-previous_cred,str(contract["ending"])])
+			_notify("SIDE JOB COMPLETE +$%d • +%d STREET CRED: %s" % [int(contract["reward"]),progression.street_cred()-previous_cred,str(contract["ending"])])
 	_update_venue_panel()
 
 func _venue_job_text() -> String:
@@ -5657,7 +5657,7 @@ func _build_hud() -> void:
 	_wardrobe_controls.hide()
 	dialogue_layout.add_child(_wardrobe_controls)
 	var previous_category:=Button.new()
-	previous_category.text="H / LB  ΓÇ╣"
+	previous_category.text="H / LB  ‹"
 	previous_category.pressed.connect(func()->void: _cycle_wardrobe_category(-1))
 	_wardrobe_controls.add_child(previous_category)
 	_wardrobe_category_label=Label.new()
@@ -5665,7 +5665,7 @@ func _build_hud() -> void:
 	_wardrobe_category_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_wardrobe_controls.add_child(_wardrobe_category_label)
 	var next_category:=Button.new()
-	next_category.text="ΓÇ║  F / RB"
+	next_category.text="›  F / RB"
 	next_category.pressed.connect(func()->void: _cycle_wardrobe_category(1))
 	_wardrobe_controls.add_child(next_category)
 	_wardrobe_compare_button=Button.new()
@@ -5681,19 +5681,19 @@ func _build_hud() -> void:
 	dialogue_layout.add_child(action_row)
 	venue_service_button = Button.new()
 	venue_service_button.name = "ServiceAction"
-	venue_service_button.text = "1 / A  ΓÇó  SERVICE"
+	venue_service_button.text = "1 / A  •  SERVICE"
 	venue_service_button.focus_mode = Control.FOCUS_ALL
 	venue_service_button.pressed.connect(func() -> void: _venue_action(1))
 	action_row.add_child(venue_service_button)
 	venue_job_button = Button.new()
 	venue_job_button.name = "JobAction"
-	venue_job_button.text = "2 / X  ΓÇó  CONTRACT"
+	venue_job_button.text = "2 / X  •  CONTRACT"
 	venue_job_button.focus_mode = Control.FOCUS_ALL
 	venue_job_button.pressed.connect(func() -> void: _venue_action(2))
 	action_row.add_child(venue_job_button)
 	venue_talk_button = Button.new()
 	venue_talk_button.name = "TalkToMara"
-	venue_talk_button.text = "3 / Y  ΓÇó  TALK"
+	venue_talk_button.text = "3 / Y  •  TALK"
 	venue_talk_button.focus_mode = Control.FOCUS_ALL
 	venue_talk_button.visible = false
 	venue_talk_button.pressed.connect(func() -> void: _venue_action(3))
@@ -5705,7 +5705,7 @@ func _build_hud() -> void:
 	action_row.add_child(_bar_button)
 	venue_close_button = Button.new()
 	venue_close_button.name = "CloseDialogue"
-	venue_close_button.text = "G / B  ΓÇó  BACK"
+	venue_close_button.text = "G / B  •  BACK"
 	venue_close_button.focus_mode = Control.FOCUS_ALL
 	venue_close_button.pressed.connect(func() -> void: _close_venue())
 	action_row.add_child(venue_close_button)
@@ -5791,8 +5791,8 @@ func _update_hud() -> void:
 	elif current_transit != null:
 		vehicle_text = {"TRAIN": "M-LINE RIDER", "BUS": "CITY LOOP RIDER", "LIFT": "STATION LIFT"}[transit_kind]
 	var tier: int = Wanted.stars(heat)
-	var wanted_text := "Γÿà".repeat(tier) + "Γÿå".repeat(5 - tier)
-	_wanted_label.text = "%s  ΓÇó  %s" % [wanted.status_text(heat), "%d RESPONSE UNIT%s" % [officers.size(), "" if officers.size() == 1 else "S"]]
+	var wanted_text := "★".repeat(tier) + "☆".repeat(5 - tier)
+	_wanted_label.text = "%s  •  %s" % [wanted.status_text(heat), "%d RESPONSE UNIT%s" % [officers.size(), "" if officers.size() == 1 else "S"]]
 	if tier > 0:
 		_wanted_label.text = wanted_text + "  " + _wanted_label.text + "\n" + dispatch.status()
 	_wanted_label.visible = tier > 0 or weapons.equipped != "holstered"
@@ -5819,11 +5819,11 @@ func _update_hud() -> void:
 	hud_location.text = "%s   /   %s" % [local_name, clock]
 	if bar.stage != BarState.Stage.SOBER:
 		vehicle_text += " / " + BarState.NAMES[bar.stage]
-	hud_label.text = "$%d  ┬╖  %s\nHealth %d  ┬╖  Stamina %d" % [cash, vehicle_text, ceili(health), ceili(float(player.get("stamina")))]
+	hud_label.text = "$%d  ·  %s\nHealth %d  ·  Stamina %d" % [cash, vehicle_text, ceili(health), ceili(float(player.get("stamina")))]
 	hud_health.value = health
 	hud_stamina.value = float(player.get("stamina"))
 	if show_hud_inventory:
-		hud_label.text += "\n%d deliveries  ┬╖  %d supplies  ┬╖  %d snacks" % [deliveries, ration_packs, Consumables.count(consumable_inventory)]
+		hud_label.text += "\n%d deliveries  ·  %d supplies  ·  %d snacks" % [deliveries, ration_packs, Consumables.count(consumable_inventory)]
 	hud_objective.text = ("%s  /  %dm" % [mission, distance]) if courier_mission.mission_active() else "QUOTADROP / OFF DUTY"
 	if courier_mission.gig_economy and courier_mission.mission_active() and current_car == null and current_transit == null and not interiors.call("is_inside") and player.global_position.distance_to(mission_position) < CourierMission.RADIUS:
 		hud_objective.text += "  /  " + ("X" if gamepad_active else "G") + (" HAND OFF" if carrying else " COLLECT ORDER")
@@ -5838,9 +5838,9 @@ func _update_hud() -> void:
 	if story_mission.status != "complete":
 		jobs.append(story_mission.journal())
 	if _taxi.active:
-		jobs.append("TAXI / %s ΓÇó %ds ΓÇó $%d"%[_taxi.route["name"],ceili(TaxiJob.LIMIT-_taxi.elapsed),_taxi.route["reward"]])
+		jobs.append("TAXI / %s • %ds • $%d"%[_taxi.route["name"],ceili(TaxiJob.LIMIT-_taxi.elapsed),_taxi.route["reward"]])
 	if _freight.active:
-		jobs.append("FREIGHT / %s ΓÇó $%d"%[_freight.route["name"],_freight.route["reward"]])
+		jobs.append("FREIGHT / %s • $%d"%[_freight.route["name"],_freight.route["reward"]])
 	if not venue_job_active.is_empty():
 		jobs.append(_venue_job_text())
 	if not civic_job_active.is_empty():
@@ -5867,7 +5867,7 @@ func _update_hud() -> void:
 	var marine_prompt: String=harbor.prompt(gamepad_active) if harbor!=null and current_car==null and current_transit==null else ""
 	var interact_key := "X" if gamepad_active else "G"
 	var enter_key := "LB" if gamepad_active else "H"
-	var utility := "Start Pause  ΓÇó  View Map" if gamepad_active else "Esc Pause  ΓÇó  M Map  ΓÇó  Tab Journal"
+	var utility := "Start Pause  •  View Map" if gamepad_active else "Esc Pause  •  M Map  •  Tab Journal"
 	var repair := _repair_storefront()
 	if current_car != null:
 		if charging!=null:
@@ -5875,7 +5875,7 @@ func _update_hud() -> void:
 			if not tip.is_empty():
 				prompts.append(tip)
 		if _driver_view_station==null:
-			prompts.append(("RT/LT Drive  ΓÇó  B Brake  ΓÇó  Y Exit" if gamepad_active else "W/S Drive  ΓÇó  Space Brake  ΓÇó  E Exit") if show_control_hints else ("Y Exit vehicle" if gamepad_active else "E Exit vehicle"))
+			prompts.append(("RT/LT Drive  •  B Brake  •  Y Exit" if gamepad_active else "W/S Drive  •  Space Brake  •  E Exit") if show_control_hints else ("Y Exit vehicle" if gamepad_active else "E Exit vehicle"))
 		if show_control_hints and _driver_view_station==null and current_car.has_meta("city_model"):
 			prompts.append("D-pad left  Driver view" if gamepad_active else "V  Driver view")
 		if _taxi_interaction_available() and not _driving_trial.active and not _freight.active:
@@ -5889,7 +5889,7 @@ func _update_hud() -> void:
 		elif not _taxi.active and not _freight.active and DrivingTrial.near_start(Vector2(current_car.global_position.x,current_car.global_position.z)):
 			prompts.append("%s %s / stop to start"%[interact_key,DrivingTrial.name_for(DrivingTrial.course_at(Vector2(current_car.global_position.x,current_car.global_position.z)))])
 		if _driver_view_station==null and is_instance_valid(nightgrid_fm) and show_control_hints:
-			prompts.append("D-pad ΓåÆ Radio  ΓÇó  Γåæ Next" if gamepad_active else "B Radio  ΓÇó  N Next")
+			prompts.append("D-pad → Radio  •  ↑ Next" if gamepad_active else "B Radio  •  N Next")
 	elif current_transit != null:
 		prompts.append("RB Leave at next stop" if gamepad_active else "F Leave at next stop")
 	elif not marine_prompt.is_empty():
@@ -5897,9 +5897,9 @@ func _update_hud() -> void:
 	elif not assembly and (skate.riding or skate.can_start()):
 		prompts.append(skate.prompt(gamepad_active))
 	elif _parking_guard_near():
-		prompts.append("%s  Talk to Marcus Vale  ΓÇó  Synaxis security" % interact_key)
+		prompts.append("%s  Talk to Marcus Vale  •  Synaxis security" % interact_key)
 	elif repair != null and repair.door_reachable(player.global_position):
-		prompts.append("%s %s door  ΓÇó  NIGHT SHIFT REPAIRS" % [enter_key, "Close" if repair.door.is_requested_open() else "Open"])
+		prompts.append("%s %s door  •  NIGHT SHIFT REPAIRS" % [enter_key, "Close" if repair.door.is_requested_open() else "Open"])
 		if repair.door.movement_blocked:
 			prompts.append("Step clear of the door swing")
 	elif repair != null and repair.contains(player.global_position):
@@ -5907,7 +5907,7 @@ func _update_hud() -> void:
 	elif interiors.call("is_inside"):
 		var site_id := str(interiors.call("active_site_id"))
 		var room_site: Dictionary = civic_services.call("site_by_id", site_id) if str(interiors.call("active_site_group")) == "CIVIC" else venue_system.call("venue_by_id", site_id)
-		prompts.append("%s  ΓÇó  %s" % [str(room_site.get("name", site_id)), enter_key + " Exit" if interiors.call("exit_reachable", player.global_position) else "Return to front door"])
+		prompts.append("%s  •  %s" % [str(room_site.get("name", site_id)), enter_key + " Exit" if interiors.call("exit_reachable", player.global_position) else "Return to front door"])
 		if site_id == "insert_coin":
 			var cabinet_id := str(interiors.call("arcade_cabinet_near", player.global_position))
 			if not cabinet_id.is_empty():
@@ -5939,11 +5939,11 @@ func _update_hud() -> void:
 		var near: Dictionary = venue_system.call("nearest_venue", player.global_position)
 		if not near.is_empty():
 			var accessible := "OPEN" if venue_system.call("is_open", str(near["id"])) else "CLOSED"
-			prompts.append("%s  %s (%s)   ΓÇó   %s Enter" % [interact_key, str(near["name"]), accessible, enter_key])
+			prompts.append("%s  %s (%s)   •   %s Enter" % [interact_key, str(near["name"]), accessible, enter_key])
 		var nearby_service: Dictionary = civic_services.call("nearest_site", player.global_position)
 		if not nearby_service.is_empty():
 			var availability := "OPEN" if civic_services.call("is_open", str(nearby_service["id"])) else "CLOSED"
-			prompts.append("%s  %s (%s)   ΓÇó   %s Enter" % [interact_key, str(nearby_service["name"]), availability, enter_key])
+			prompts.append("%s  %s (%s)   •   %s Enter" % [interact_key, str(nearby_service["name"]), availability, enter_key])
 		var physical_lot: Node3D = city_details.call("nearby_walk_in",player.global_position)
 		if physical_lot != null and not str(physical_lot.get("home_id")).is_empty():
 			var home_action := str(physical_lot.call("home_action",player.global_position))
@@ -5952,7 +5952,7 @@ func _update_hud() -> void:
 				var save_info := save_availability()
 				prompts.append(interact_key + "  Save progress / " + ("Free hotel check-in" if at_checkin else "Capsule desk") if bool(save_info["allowed"]) else str(save_info["reason"]))
 			else:
-				prompts.append("HOME / " + (interact_key + " " + home_action.capitalize() if progression.owns_home() and not home_action.is_empty() else ("Unit 01" if progression.owns_home() else "Locked ΓÇö tenancy payment required")))
+				prompts.append("HOME / " + (interact_key + " " + home_action.capitalize() if progression.owns_home() and not home_action.is_empty() else ("Unit 01" if progression.owns_home() else "Locked — tenancy payment required")))
 		if physical_lot != null and physical_lot.call("clothing_reachable",player.global_position):
 			prompts.append("%s Browse %s clothing" % [interact_key,ClothingStore.STORES[physical_lot.get("clothing_store_id")]["name"]])
 		if physical_lot != null and physical_lot.call("service_reachable",player.global_position):
@@ -5970,16 +5970,16 @@ func _update_hud() -> void:
 				prompts.append("%s  Talk to %s" % [interact_key,str(contact["name"])])
 		var nearby := _nearby_drivable_car()
 		if nearby != null and nearby.has_meta("city_model"):
-			prompts.append(("Y  Enter %s   ΓÇó   X  Door" if gamepad_active else "E  Enter %s   ΓÇó   G  Door") % nearby.call("display_name"))
+			prompts.append(("Y  Enter %s   •   X  Door" if gamepad_active else "E  Enter %s   •   G  Door") % nearby.call("display_name"))
 		if not show_control_hints:
 			if nearby!=null and not nearby.has_meta("city_model"):
 				prompts.append("Y Enter vehicle" if gamepad_active else "E Enter vehicle")
 			if rail.call("lift_at", player.global_position) != null or bool(rail.call("boardable_from", player.global_position)) or traffic.call("get_boardable_bus", player.global_position) != null:
 				prompts.append("RB Board transit" if gamepad_active else "F Board transit")
 		if prompts.is_empty() and show_control_hints:
-			prompts.append("Y Vehicle  ΓÇó  RB Transit  ΓÇó  X Interact" if gamepad_active else "E Vehicle  ΓÇó  F Transit  ΓÇó  G Interact")
+			prompts.append("Y Vehicle  •  RB Transit  •  X Interact" if gamepad_active else "E Vehicle  •  F Transit  •  G Interact")
 	if _can_use_weapon() and (show_control_hints or weapons.equipped != "holstered"):
-		prompts.append("D-pad ΓåÉ Cycle ΓÇó R3 Equipment" if gamepad_active else "Q Cycle ΓÇó C Equipment")
+		prompts.append("D-pad ← Cycle • R3 Equipment" if gamepad_active else "Q Cycle • C Equipment")
 	if show_control_hints and _driver_view_station==null:
 		prompts.append(utility)
 	hud_prompt.text = "\n".join(prompts)
@@ -6128,7 +6128,7 @@ func _update_weapon_hud() -> void:
 		return
 	_weapon_card.visible = _can_use_weapon() and weapons.equipped != "holstered"
 	if _weapon_card.visible:
-		var help := "LT aim ΓÇó RT fire ΓÇó Γåæ reload" if gamepad_active else "RMB aim ΓÇó LMB fire ΓÇó Z reload"
+		var help := "LT aim • RT fire • ↑ reload" if gamepad_active else "RMB aim • LMB fire • Z reload"
 		_weapon_label.text = weapons.status_text() + "\n" + help
 	_reticle.visible = weapon_aiming and _can_use_weapon()
 	_reticle.set("impact", _hit_feedback > 0.0)
@@ -6165,7 +6165,7 @@ func _fire_weapon() -> bool:
 			_hit_feedback = 0.22
 			hit_police = body in officers or body in routine_patrols
 			if hit_police and float(body.get("condition")) <= 18.0:
-				_notify("PATROL DISABLED ΓÇó police heat remains")
+				_notify("PATROL DISABLED • police heat remains")
 	if hit_police or bool(shot_sight["any"]):
 		_report_incident("SHOT", origin, hit_police or bool(shot_sight["police"]))
 	_log_playtest("weapon_discharge", {"equipment": weapons.equipped, "vehicle_hit": _hit_feedback > 0.0})
@@ -6220,7 +6220,7 @@ func navigation_text() -> String:
 		if destination.distance_to(Vector2(garage.x,garage.z)) < .1:
 			label = StarterGarage.NAME
 	var route := _navigation_route(origin)
-	var line := "WAYPOINT  %s  ΓÇó  %dm direct" % [label, roundi(origin.distance_to(destination))]
+	var line := "WAYPOINT  %s  •  %dm direct" % [label, roundi(origin.distance_to(destination))]
 	if route.is_empty():
 		return line + "\nStreet route unavailable" if not road_restrictions.catalog().is_empty() else line
 	if interiors.call("is_inside"):
@@ -6290,7 +6290,7 @@ func _synaxis_contact_objective() -> String:
 		return ""
 	if progression.synaxis_contact==1:
 		return "A FAMILIAR FACE / Optional: check in with Marcus Vale at the rear Synaxis parking booth."
-	return "CONTACT / Marcus Vale ΓÇö checked in. Rear Synaxis parking booth."
+	return "CONTACT / Marcus Vale — checked in. Rear Synaxis parking booth."
 
 func _cancel_street_interactions()->void:
 	_stop_stanky_show()
@@ -6324,7 +6324,7 @@ func _cal_objective()->String:
 			if not is_instance_valid(pedestrians):
 				return "COMPATIBILITY PATCH / Living Streets unavailable; check resident imports"
 			if not pedestrians.call("cal_is_live"):
-				return "COMPATIBILITY PATCH / Cal's neighborhood; approach from 35ΓÇô95m with the sidewalk out of view"
+				return "COMPATIBILITY PATCH / Cal's neighborhood; approach from 35–95m with the sidewalk out of view"
 			return "COMPATIBILITY PATCH / Return heat sink to Cal Mercer"
 		3: return "COMPATIBILITY PATCH / Completed"
 	return ""
@@ -6346,7 +6346,7 @@ func _resolve_cal_action(allowed:bool)->void:
 		_notify("Unable to advance Compatibility Patch.")
 		return
 	var cue:=StreetSatire.cal_quest_line(action)
-	var reward_notice:="COMPATIBILITY PATCH / Accepted" if action=="accept" else "COMPATIBILITY PATCH / Completed +$85 ΓÇó +%d STREET CRED"%(progression.street_cred()-before_cred)
+	var reward_notice:="COMPATIBILITY PATCH / Accepted" if action=="accept" else "COMPATIBILITY PATCH / Completed +$85 • +%d STREET CRED"%(progression.street_cred()-before_cred)
 	if not is_instance_valid(dialogue_director) or not pedestrians.call("play_cal_quest_line",dialogue_director,id,action,listener,player.get_rid()):
 		_notify(reward_notice+" / "+str(cue["text"]))
 	else:
@@ -6386,7 +6386,7 @@ func _update_cal_navigation(delta:float)->void:
 
 func _music_contact_status()->String:
 	if progression.has_receipt("venue:soundcheck_pass"):
-		return "UNDERGROUND / Rae at Blue Hour: Opening sets available ΓÇó %d completed\n"%progression.street_activity_runs("live_gig")+progression.band_summary()
+		return "UNDERGROUND / Rae at Blue Hour: Opening sets available • %d completed\n"%progression.street_activity_runs("live_gig")+progression.band_summary()
 	if venue_job_active=="soundcheck_pass":
 		return "UNDERGROUND / Deliver Nyx's demo to Blue Hour."
 	if progression.street_cred()>=100:
