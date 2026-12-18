@@ -71,6 +71,19 @@ func is_valid_snapshot(value: Variant) -> bool:
 		return false
 	if not data["cars"] is Array or not data["traffic"] is Dictionary or not data["rail"] is Dictionary:
 		return false
+	if data.has("motor_pool") or data.has("driving_loan"):
+		if not assembly_slot or not data.get("motor_pool") is Dictionary:
+			return false
+		var stock: Dictionary = preload("res://scripts/road_car_catalog.gd").POOL
+		var loans: Dictionary = data.motor_pool
+		for id in loans:
+			var item: Variant = loans[id]
+			if not stock.has(id) or not item is Dictionary or not _valid_position(item.get("position")):
+				return false
+			if not _finite_number(item.get("yaw")) or not _finite_number(item.get("condition")):
+				return false
+		if data.has("driving_loan") and (not loans.has(data.driving_loan) or data.get("occupied_car") != -1):
+			return false
 	if data["cars"].size() > 12:
 		return false
 	for car in data["cars"]:

@@ -1,0 +1,115 @@
+{
+  "family": "kestrel_s6",
+  "author": "NightGrid Afterhours",
+  "units": "metres",
+  "forward": "-Z",
+  "up": "+Y",
+  "source": "tools/art/author_kestrel_utility.py",
+  "triangles": {
+    "UtilityBody": 4456,
+    "ServiceCabin": 660,
+    "DoorSkinL": 728,
+    "HeadLampL_Guide": 6,
+    "HeadLampL_Indicator": 6,
+    "HeadLampL_Housing": 12,
+    "TailLampL_Guide": 6,
+    "TailLampL_Reverse": 6,
+    "TailLampL_Indicator": 6,
+    "TailLampL_Housing": 12,
+    "DoorSkinR": 728,
+    "HeadLampR_Guide": 6,
+    "HeadLampR_Indicator": 6,
+    "HeadLampR_Housing": 12,
+    "TailLampR_Guide": 6,
+    "TailLampR_Reverse": 6,
+    "TailLampR_Indicator": 6,
+    "TailLampR_Housing": 12
+  },
+  "sockets": {
+    "SeatDriver": [
+      -0.52,
+      0.595,
+      -0.43
+    ],
+    "SeatPassenger": [
+      0.52,
+      0.595,
+      -0.43
+    ],
+    "CameraDriver": [
+      -0.52,
+      1.397,
+      -0.64
+    ],
+    "AudioMotor": [
+      0.0,
+      0.49,
+      -1.68
+    ],
+    "HeadlampL": [
+      -0.578,
+      0.661,
+      -2.389
+    ],
+    "HeadlampR": [
+      0.578,
+      0.661,
+      -2.389
+    ],
+    "TaillampL": [
+      -0.788,
+      0.692,
+      2.351
+    ],
+    "TaillampR": [
+      0.788,
+      0.692,
+      2.351
+    ],
+    "DoorHingeL": [
+      -0.982,
+      0.789,
+      -0.92
+    ],
+    "DoorHingeR": [
+      0.982,
+      0.789,
+      -0.92
+    ],
+    "CargoMount": [
+      0.0,
+      0.862,
+      1.965
+    ],
+    "RoofRackMount": [
+      0.0,
+      1.602,
+      1.01
+    ],
+    "WheelFL": [
+      -0.892,
+      0.365,
+      -1.4
+    ],
+    "WheelFR": [
+      0.892,
+      0.365,
+      -1.4
+    ],
+    "WheelRL": [
+      -0.892,
+      0.365,
+      1.43
+    ],
+    "WheelRR": [
+      0.892,
+      0.365,
+      1.43
+    ]
+  },
+  "files": {
+    "kestrel_s6_utility.glb": {
+      "sha256": "655235638ab884e7d90298971c6137d1940c5cc59b7aebafbab0f151ba535146"
+    }
+  }
+}

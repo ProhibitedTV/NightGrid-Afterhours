@@ -395,6 +395,13 @@ func _ready() -> void:
 		_refresh_courier_target()
 	else:
 		_apply_snapshot(restore)
+		if assembly and restore.has("motor_pool"):
+			# After an exchange each bay may be occupied by a different car.
+			# Synchronize the full permutation before ANY member moves.
+			for parked in cars:
+				if parked != current_car and (parked == cars[0] or parked.has_meta("loan")):
+					parked.force_update_transform()
+					_resume_restored_actor_after_collision_sync(parked)
 		if current_transit == null:
 			_resume_restored_actor_after_collision_sync(current_car if current_car != null else player)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -1472,7 +1479,7 @@ func _process(delta: float) -> void:
 				game_menu.call("open_restroom",restroom)
 		return
 	var actor := _actor()
-	if current_car != null and current_car.get("model_id") == RoadCars.R9:
+	if current_car != null and current_car.get("model_id") != "":
 		current_car.set("road_wetness", day_night.call("surface_film"))
 		current_car.get("hero_visual").call("set_lighting_hour", float(day_night.get("hour")))
 	var tick_start := StreamProfile.begin()
@@ -1515,7 +1522,7 @@ func _process(delta: float) -> void:
 			indoors or in_workshop or in_physical_room, district, float(day_night.get("hour")), foot_speed, player.velocity.y)
 		if is_instance_valid(current_car):
 			world_audio.call("set_transport", "CAR", float(current_car.get("speed")), Input.is_action_pressed("drive_brake"),
-				current_car.get("model_id") == RoadCars.R9)
+				current_car.get("model_id") != "")
 		elif transit_kind == "TRAIN":
 			world_audio.call("set_transport", "TRAIN", float(rail.get("speed")), false)
 		elif transit_kind == "BUS" and is_instance_valid(current_transit):
@@ -2130,7 +2137,7 @@ func _toggle_car() -> void:
 		player.set("driving", false)
 		player.call("play_visual_action", &"alight_car")
 		frame_time_recorder.mark_vehicle_stage(exit_trace,"rig_reparent_animation")
-		if current_car.get("model_id") == RoadCars.R9:
+		if current_car.get("model_id") != "":
 			current_car.call("play_access_door", exit_position, true, player.get_rid())
 		else:
 			world_audio.call("play_event", "DOOR", current_car.global_position)
@@ -2155,7 +2162,7 @@ func _toggle_car() -> void:
 		return
 	var entry_trace: int = frame_time_recorder.begin_vehicle_transition("enter",str(nearest.get("model_id")))
 	current_car = nearest
-	if nearest.get("model_id") == RoadCars.R9:
+	if nearest.get("model_id") != "":
 		nearest.call("play_access_door", player.global_position, false, player.get_rid())
 	else:
 		world_audio.call("play_event", "DOOR", nearest.global_position)
@@ -2747,14 +2754,19 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	shape.size = Vector3(2.35, 1.65, 4.7)
 	hitbox.shape = shape
 	car.add_child(hitbox)
-	if model_id == RoadCars.R9:
+	if not model_id.is_empty():
 		car.call("configure_road_car", model_id)
 		shape.size = RoadCars.DATA[model_id]["body"]
 		hitbox.position.y = shape.size.y * .5 + RoadCarVisual.GROUND
-		var supercar := RoadCarVisual.new()
-		supercar.name = "RoadCarVisual"
-		supercar.configure(color)
-		car.add_child(supercar)
+		var rig: Node3D
+		if model_id == RoadCars.R9:
+			rig = RoadCarVisual.new()
+			rig.call("configure",color)
+		else:
+			rig = load("res://scripts/imported_vehicle_visual.gd").new()
+			rig.call("configure",model_id,color)
+		rig.name = "RoadCarVisual"
+		car.add_child(rig)
 	else:
 		var hero := KestrelVisual.new()
 		hero.name = "KestrelS6HeroVisual"
@@ -2777,6 +2789,9 @@ func _fit_assembly_running_gear(car: CharacterBody3D,body: CollisionShape3D,box:
 			var wheel := CollisionShape3D.new()
 			wheel.shape = tire
 			wheel.position = Vector3(side*(box.size.x*.5-tire.radius),bottom+tire.radius,axle*box.size.z*.295)
+			if car.get("model_id") != "" and car.get("model_id") != RoadCars.R9:
+				var axles: Vector2 = car.get("specification").axles
+				wheel.position.z = axles.x if axle<0 else axles.y
 			car.add_child(wheel)
 	box.size.y -= .16
 	body.position.y += .08
@@ -2797,6 +2812,16 @@ func _spawn_traffic() -> void:
 		car.rotation.y = PI if i % 2 == 1 else 0.0
 		car.set_meta("vehicle_id", RoadCars.PARKED_IDS[i])
 		cars.append(car)
+	if assembly:
+		var port: Vector3 = city_perimeter.get_node("Cascadia").graph.sites["ironhaven"]
+		for key: String in RoadCars.POOL:
+			var stock: Array = RoadCars.POOL[key]
+			var car := _create_car(port+Vector3(stock[2],.86,-21),Color(stock[1]),false,key)
+			car.rotation.y = PI
+			car.set_meta("vehicle_id","loan:"+key)
+			car.set_meta("loan",key)
+			car.set_meta("claimed",true)
+			cars.append(car)
 
 func _build_transport() -> void:
 	signal_controller = TrafficSignalsScript.new()
@@ -2952,6 +2977,7 @@ func _new_game() -> void:
 
 func _capture_snapshot() -> Dictionary:
 	var stored_cars := []
+	var loans := {}
 	for car in cars:
 		var saved := {
 			"position": [car.global_position.x, car.global_position.y, car.global_position.z],
@@ -2963,7 +2989,10 @@ func _capture_snapshot() -> Dictionary:
 		if car.get("model_id") == RoadCars.R9 or car.get("damage_zones") != Vector4.ZERO:
 			var zones: Vector4 = car.get("damage_zones")
 			saved["damage"] = [zones.x, zones.y, zones.z, zones.w]
-		stored_cars.append(saved)
+		if car.has_meta("loan"):
+			loans[car.get_meta("loan")] = saved
+		else:
+			stored_cars.append(saved)
 	var aboard_id := ""
 	if transit_kind == "BUS" and current_transit != null:
 		aboard_id = str(current_transit.get("vehicle_id"))
@@ -2994,6 +3023,11 @@ func _capture_snapshot() -> Dictionary:
 		"civic_patrol_service": civic_patrol_service.snapshot(),
 		"wanted_last_known": [wanted.last_known.x, wanted.last_known.y, wanted.last_known.z] if Wanted.stars(heat) > 0 and wanted.last_known.is_finite() else []
 	}
+	if assembly:
+		state["motor_pool"] = loans
+		if current_car != null and current_car.has_meta("loan"):
+			state["occupied_car"] = -1
+			state["driving_loan"] = current_car.get_meta("loan")
 	if is_instance_valid(pedestrians):
 		var street_state: Dictionary = pedestrians.call("snapshot")
 		if not street_state.is_empty():
@@ -3073,9 +3107,21 @@ func _apply_snapshot(data: Dictionary) -> void:
 	var position_data: Array = data["player_position"]
 	player.global_position = Vector3(float(position_data[0]), float(position_data[1]), float(position_data[2]))
 	var saved_cars: Array = data.get("cars", [])
-	for i in range(mini(saved_cars.size(), cars.size())):
-		var info: Dictionary = saved_cars[i]
+	var selected := int(data.get("occupied_car", -1))
+	for i in cars.size():
 		var c: CharacterBody3D = cars[i]
+		var info: Dictionary
+		if c.has_meta("loan"):
+			var key: String = c.get_meta("loan")
+			if not data.get("motor_pool",{}).has(key):
+				continue
+			info = data.motor_pool[key]
+			if data.get("driving_loan","") == key:
+				selected = i
+		elif i < saved_cars.size():
+			info = saved_cars[i]
+		else:
+			continue
 		var pos: Array = info.get("position", [])
 		if pos.size() == 3:
 			c.global_position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
@@ -3086,7 +3132,6 @@ func _apply_snapshot(data: Dictionary) -> void:
 			c.set_meta("claimed", true)
 		elif c.has_meta("claimed"):
 			c.remove_meta("claimed")
-	var selected := int(data.get("occupied_car", -1))
 	if selected >= 0 and selected < cars.size():
 		current_car = cars[selected]
 		current_car.set("occupied", true)

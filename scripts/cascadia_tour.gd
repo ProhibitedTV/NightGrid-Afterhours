@@ -16,6 +16,7 @@ var marker := Vector2.ZERO
 var heading := 0.0
 var hint := ""
 var _elapsed := 0.0
+var motor_pool := preload("res://scripts/cascadia_motor_pool.gd").new()
 
 func start(restored: bool) -> void:
 	world = get_parent()
@@ -54,6 +55,8 @@ func start(restored: bool) -> void:
 		world.set("yaw",car.rotation.y)
 		world.set("pitch",.21)
 		world.call("_snap_camera")
+	add_child(motor_pool)
+	motor_pool.setup(world)
 	refresh()
 	print("CASCADIA ",graph.revision," restored=",restored," at=",actor().global_position," slot=",world.get("session").call("active_save_path")," profile=",OS.get_user_data_dir())
 	if OS.get_environment("CASCADIA_QA") == "isolated" and OS.get_user_data_dir().replace("\\","/").to_lower().contains("/qa-output/cascadia/"):
@@ -123,7 +126,7 @@ func _draw() -> void:
 		draw_rect(Rect2(686,21,548,74),Color("081625ed"))
 		draw_rect(Rect2(686,21,5,74),AQUA)
 		_label(Vector2(710,52),hint,22)
-		_label(Vector2(710,80),"M    STATE ATLAS       /       F5    SAVE WHEN STOPPED",16,AQUA)
+		_label(Vector2(710,80),"M   ATLAS     /     F1 • RS   MOTOR POOL     /     F5   SAVE",16,AQUA)
 		return
 	draw_rect(Rect2(0,0,1920,1080),Color("0e2d42"))
 	for shore in graph.shores:

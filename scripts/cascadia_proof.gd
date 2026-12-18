@@ -23,6 +23,9 @@ func run(controller: Control,restored: bool) -> void:
 		_fail("No occupied grounded car")
 		return
 	print("PROOF ",mode," start=",car.global_position," renderer=",RenderingServer.get_current_rendering_method()," adapter=",RenderingServer.get_video_adapter_name()," viewport=",get_viewport().size," ticks=",Engine.physics_ticks_per_second)
+	if mode in ["fleet","proving","recall"]:
+		await _fleet(mode,restored)
+		return
 	if mode == "habitat":
 		await _habitat_views()
 		return
@@ -62,6 +65,15 @@ func run(controller: Control,restored: bool) -> void:
 	if restored or car.global_position.x > 235:
 		_fail("Expected fresh run")
 		return
+	if mode == "road":
+		await _press(KEY_F1)
+		await _press(KEY_ENTER)
+		for tick in 14:
+			await get_tree().physics_frame
+		car = tour.world.current_car
+		if car.get("model_id") != "kite_rs":
+			_fail("Expected the hatchback")
+			return
 	if mode == "capture":
 		await _still("departure")
 		await _map("atlas-start")
@@ -166,7 +178,9 @@ func _drive(mode: String) -> void:
 	var max_offset := 0.0
 	var start := Time.get_ticks_msec()
 	var finish: Vector3 = graph.sites[Graph.PORT]
-	driving = mode == "time"
+	var road_test := mode=="road"
+	var stopping := false
+	driving = mode in ["time","road"]
 	for tick in 11000:
 		await get_tree().physics_frame
 		var p := car.global_position
@@ -182,8 +196,16 @@ func _drive(mode: String) -> void:
 		_axis("move_left",turn)
 		_axis("move_right",-turn)
 		var remaining := finish.x-p.x
-		_axis("drive_accelerate",1 if remaining>18 else 0)
-		_axis("drive_brake",1 if remaining<=18 else 0)
+		if road_test:
+			# Ordinary inputs, cruising at ~115 km/h. Stop with the
+			# hatchback's service brakes, taking surface film into account.
+			var decel := 9.5*(1.0-.24*float(car.road_wetness))
+			stopping = stopping or remaining <= car.speed*car.speed/(2.0*decel)+2.0
+			_axis("drive_accelerate",0 if stopping else clampf((32.0-car.speed)*2.0,0,1))
+			_axis("drive_brake",1 if stopping else 0)
+		else:
+			_axis("drive_accelerate",1 if remaining>18 else 0)
+			_axis("drive_brake",1 if remaining<=18 else 0)
 		if car.is_on_floor():
 			grounded += 1
 		if p.x > line[0].x and p.x < line[-1].x:
@@ -208,7 +230,7 @@ func _drive(mode: String) -> void:
 			for action in ["move_left","move_right","drive_accelerate","drive_brake"]:
 				Input.action_release(action)
 			print("ARRIVAL ",p," ticks=",tick+1," grounded=",grounded," wall_ms=",Time.get_ticks_msec()-start," lateral_m=",max_offset," marker_m=",error," condition=",car.condition)
-			if mode == "time":
+			if mode in ["time","road"]:
 				var trace := FileAccess.open(output+"frames.csv",FileAccess.WRITE)
 				trace.store_line("frame,x,wall_ms,engine_ms")
 				for j in wall.size():
@@ -222,7 +244,8 @@ func _drive(mode: String) -> void:
 			await get_tree().process_frame
 			await get_tree().process_frame
 			var saved: Dictionary = tour.world.session.read_snapshot()
-			if p.distance_to(finish)>15 or max_offset>1.6 or error>.01 or car.condition<99 or saved.is_empty() or int(saved.occupied_car)!=0:
+			var identity_ok: bool = saved.get("driving_loan")=="kite_rs" if road_test else saved.get("occupied_car")==0
+			if p.distance_to(finish)>15 or max_offset>1.6 or error>.01 or car.condition<99 or not identity_ok:
 				_fail("Drive/save")
 				return
 			if mode == "capture":
@@ -304,6 +327,195 @@ func _habitat_views() -> void:
 		print("VIEW ",spec[0]," hour=",world.day_night.hour," camera=",world.camera.global_position," calls=",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," primitives=",Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)," VRAM=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
 		await _still(spec[0])
 	print("HABITAT PASS")
+	get_tree().quit()
+
+func _press(key: Key, pad := -1) -> void:
+	for down in [true,false]:
+		if pad >= 0:
+			var button := InputEventJoypadButton.new()
+			button.button_index = pad as JoyButton
+			button.pressed = down
+			Input.parse_input_event(button)
+		else:
+			var event := InputEventKey.new()
+			event.keycode = key
+			event.physical_keycode = key
+			event.pressed = down
+			Input.parse_input_event(event)
+		await get_tree().process_frame
+
+func _fleet(mode: String, restored: bool) -> void:
+	var pool: Control = tour.motor_pool
+	var world: Node3D = tour.world
+	var cars := preload("res://scripts/road_car_catalog.gd").POOL.keys()
+	if mode == "recall":
+		if not restored or car.get("model_id") != cars[-1] or not car.get("occupied"):
+			_fail("Loan identity on restore")
+			return
+		var snapshot: Dictionary = world.session.read_snapshot()
+		for id: String in ["starter"]+cars:
+			var stored: Array = snapshot.cars[0].position if id=="starter" else snapshot.motor_pool[id].position
+			var vehicle: CharacterBody3D = world.cars[0] if id=="starter" else pool.pool[id]
+			if not vehicle.is_on_floor() or vehicle.global_position.distance_to(Vector3(stored[0],stored[1],stored[2]))>.15:
+				_fail("Displaced on load "+id+" "+str(vehicle.global_position))
+				return
+		await _press(KEY_E)
+		for i in 14:
+			await get_tree().physics_frame
+		if world.current_car != null or not world.player.is_on_floor():
+			_fail("Exit after restore")
+			return
+		await _press(KEY_E)
+		if world.current_car != car:
+			_fail("Re-entry after restore")
+			return
+		await _press(KEY_F1)
+		var starter: CharacterBody3D = world.cars[0]
+		print("RECALL check visible=",pool.visible," floor=",starter.is_on_floor()," pos=",starter.global_position," ready=",pool._can_change()," fits=",pool._fits(starter,car)," parked=",pool._fits(car,starter)," health=",starter.condition)
+		await _press(KEY_G)
+		for tick in 6:
+			await get_tree().physics_frame
+		if world.current_car!=world.cars[0] or not world.cars[0].is_on_floor():
+			print("RECALL current=",world.current_car," starter=",starter," floor=",starter.is_on_floor()," visible=",pool.visible," pending=",pool.pending)
+			_fail("Return starter")
+			return
+		print("RECALL PASS ",car.get("model_id")," returned starter at ",world.current_car.global_position)
+		get_tree().quit()
+		return
+	if restored or pool.pool.size()!=7 or world.cars.size()!=19:
+		_fail("Use a fresh QA profile with the complete fleet")
+		return
+	world.day_night.paused = true
+	world.day_night.set_hour(16.15)
+	var here := car.global_transform
+	var camera: Camera3D
+	if mode=="proving":
+		# A close neighbour must prevent a swap without moving either car.
+		# The short hatch fits 4.48 m ahead of the starter, but overlaps
+		# the longer van's nose. Wait for the physics server to sync it.
+		var obstruction: CharacterBody3D = pool.pool[cars[0]]
+		var parked := obstruction.global_transform
+		obstruction.global_transform = here.translated_local(Vector3(0,0,-4.48))
+		for i in 4:
+			await get_tree().physics_frame
+		if pool._fits(pool.pool[cars[-1]],car):
+			_fail("Exchange through neighbour")
+			return
+		await _press(KEY_F1)
+		await _press(KEY_UP)
+		await _press(KEY_ENTER)
+		for i in 4:
+			await get_tree().physics_frame
+		if world.current_car != car or pool.pool[cars[-1]].global_position.distance_to(here.origin)<100:
+			_fail("Blocked exchange moved a car")
+			return
+		obstruction.global_transform = parked
+		for i in 4:
+			await get_tree().physics_frame
+		var legacy: Dictionary = world._capture_snapshot()
+		legacy.erase("motor_pool")
+		if not world.session.is_valid_snapshot(world.session.make_snapshot(legacy)):
+			_fail("Pre-fleet Assembly save")
+			return
+		await _press(KEY_F1)
+		await _press(KEY_DOWN)
+		await _press(KEY_ESCAPE)
+		if pool.visible or world.current_car != car or car.global_position.distance_to(here.origin)>.05:
+			_fail("Cancel changed the world")
+			return
+	if mode=="fleet":
+		camera = Camera3D.new()
+		camera.fov = 39
+		world.add_child(camera)
+		camera.make_current()
+	for id: String in cars:
+		var pad: bool = id == cars[1]
+		await _press(KEY_F1,JOY_BUTTON_RIGHT_STICK if pad else -1)
+		if not pool.visible:
+			_fail("Showroom did not open for "+id)
+			return
+		if id!=cars[0]:
+			await _press(KEY_DOWN,JOY_BUTTON_DPAD_DOWN if pad else -1)
+		if mode=="fleet" and id==cars[1]:
+			await _still("showroom")
+		await _press(KEY_ENTER,JOY_BUTTON_A if pad else -1)
+		for tick in 12:
+			await get_tree().physics_frame
+		car = world.current_car
+		if car==null or car.get("model_id")!=id or not car.is_on_floor() or car.global_position.distance_to(here.origin)>.25:
+			print("POOL ",pool.index," ",pool.visible," here=",car.global_position," model=",car.get("model_id")," msg=",world.get("message"))
+			_fail("Exchange failed "+id)
+			return
+		var rig: Skeleton3D = world.player.visual.skeleton
+		for bone in rig.get_bone_count():
+			if "head" in rig.get_bone_name(bone).to_lower():
+				var local := car.to_local(rig.to_global(rig.get_bone_global_pose(bone).origin))
+				if id != "vesper_v2" and local.y+.825+.227 > float(car.specification.body.y):
+					_fail("Driver above roof on "+id)
+					return
+				print("RIDER ",id," head=",local," height_m=",local.y+.825," roof_m=",car.specification.body.y)
+				break
+		var state: Dictionary = world._capture_snapshot()
+		var unknown := state.duplicate(true)
+		unknown.driving_loan = "forged_id"
+		if world.session.is_valid_snapshot(world.session.make_snapshot(unknown)):
+			_fail("Accepted missing loaner")
+			return
+		if state.occupied_car!=-1 or state.driving_loan!=id or state.cars.size()!=12 or state.motor_pool.size()!=7 or not world.session.is_valid_snapshot(world.session.make_snapshot(state)):
+			_fail("Snapshot "+id)
+			return
+		if mode=="fleet":
+			for front in [true,false]:
+				world.day_night.set_hour(15.3 if front else 19.52)
+				var dimensions: Vector3 = car.get("specification").body
+				var offset := Vector3(-.765,.235,-.92) if front else Vector3(.68,.25,.97)
+				camera.global_position = car.to_global(offset*(dimensions.z*1.06))
+				camera.look_at(car.to_global(Vector3.UP*(dimensions.y*.48-.825)))
+				for tick in 12:
+					await get_tree().physics_frame
+				await _still(id+("-front" if front else "-rear"))
+				print("REVIEW ",id," ",world.day_night.hour," VRAM=",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+		else:
+			await _press(KEY_E)
+			for i in 14:
+				await get_tree().physics_frame
+			if world.current_car != null or not world.player.is_on_floor():
+				_fail("Grounded exit "+id)
+				return
+			await _press(KEY_E)
+			if world.current_car!=car:
+				_fail("Reenter "+id)
+				return
+			Input.action_press("drive_accelerate")
+			for tick in 120:
+				await get_tree().physics_frame
+			Input.action_release("drive_accelerate")
+			var top: float = car.speed
+			var brake_point := car.global_position
+			Input.action_press("drive_brake")
+			for tick in 180:
+				await get_tree().physics_frame
+				if absf(car.speed)<.01:
+					break
+			Input.action_release("drive_brake")
+			print("TEST ",id," 120_ticks_mps=",top," brake_m=",car.global_position.distance_to(brake_point)," condition=",car.condition)
+			if top<5 or absf(car.speed)>.1 or car.condition<99:
+				_fail("Acceleration/braking "+id)
+				return
+			car.global_transform = here
+			car.velocity = Vector3.ZERO
+			car.reset_physics_interpolation()
+			for tick in 8:
+				await get_tree().physics_frame
+	if mode=="proving":
+		await _press(KEY_F5)
+		var saved: Dictionary = world.session.read_snapshot()
+		if saved.get("driving_loan","")!=cars[-1]:
+			_fail("Loan save")
+			return
+		print("PROVING PASS")
+	else:
+		print("FLEET PASS")
 	get_tree().quit()
 
 func _fail(reason: String) -> void:

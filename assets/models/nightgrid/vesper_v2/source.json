@@ -1,0 +1,15 @@
+{
+  "family": "vesper_v2",
+  "author": "NightGrid Afterhours",
+  "source": "tools/vehicles/author_vesper_v2_blender.py",
+  "tool": "Blender 5.3.0",
+  "units": "metres",
+  "up": "+Y",
+  "forward": "-Z",
+  "status": "Cascadia Assembly test drive, roof stowed",
+  "files": {
+    "vesper_v2_lod0.glb": {
+      "sha256": "1a4271c89b44397a44892d052786a1006a5b87ac833ebd6820a2ce0d05ba3377"
+    }
+  }
+}
