@@ -42,7 +42,7 @@ static func _label_material(id: String) -> StandardMaterial3D:
 	var key := "label_"+id
 	if not _materials.has(key):
 		var mat := StandardMaterial3D.new()
-		mat.albedo_texture = Catalog.PRODUCT_ICONS[id]
+		mat.albedo_texture = Catalog.product_icon(id)
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		mat.alpha_scissor_threshold = .4
 		mat.roughness = .45

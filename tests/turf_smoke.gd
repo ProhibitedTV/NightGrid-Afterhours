@@ -149,7 +149,7 @@ func hit(index: int) -> void:
 func still(label: String) -> void:
 	await RenderingServer.frame_post_draw
 	var shot := root.get_texture().get_image()
-	check(shot.save_jpg("res://qa-output/turf/"+label+".jpg",.88) == OK,"local still")
+	check(shot.save_jpg("user://turf-"+label+".jpg",.88) == OK,"local still")
 
 func _window(label: String) -> void:
 	var intervals: Array[float] = []

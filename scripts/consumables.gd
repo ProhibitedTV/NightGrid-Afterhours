@@ -7,13 +7,19 @@ const ITEMS = {
 	"protein":{"name":"DOCK BAR","price":7,"health":15.0,"stamina":20.0},
 	"sandwich":{"name":"METRO SANDWICH","price":12,"health":30.0,"stamina":0.0}
 }
-const PRODUCT_ICONS = {
-	"water":preload("res://assets/vending/products/water.svg"),
-	"soda":preload("res://assets/vending/products/soda.svg"),
-	"energy":preload("res://assets/vending/products/energy.svg"),
-	"protein":preload("res://assets/vending/products/protein.svg"),
-	"sandwich":preload("res://assets/vending/products/sandwich.svg")
+const PRODUCT_ICON_PATHS = {
+	"water":"res://assets/vending/products/water.svg",
+	"soda":"res://assets/vending/products/soda.svg",
+	"energy":"res://assets/vending/products/energy.svg",
+	"protein":"res://assets/vending/products/protein.svg",
+	"sandwich":"res://assets/vending/products/sandwich.svg"
 }
+# Save validation can load this catalog before first-run image import.
+# Fetch a product icon only when a running scene needs to display it.
+static func product_icon(id: String) -> Texture2D:
+	var path: String = PRODUCT_ICON_PATHS.get(id, "")
+	return load(path) as Texture2D if not path.is_empty() else null
+
 const MAX_ITEMS = 12
 # Sealed freight shares pack space but never enters the food/effect catalog.
 const FREIGHT = {"veil":"Violet Veil • contraband", "coil":"Hot salvage • ghost coil"}

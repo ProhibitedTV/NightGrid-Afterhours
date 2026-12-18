@@ -1178,7 +1178,7 @@ func _render_inventory(col: VBoxContainer) -> void:
 		var quantity := int(carried.get(id, 0))
 		if quantity > 0:
 			var item: Dictionary = Consumables.ITEMS[id]
-			_value_row(col, str(item["name"]), "×%d" % quantity, Ui.TEXT, Consumables.PRODUCT_ICONS[id])
+			_value_row(col, str(item["name"]), "×%d" % quantity, Ui.TEXT, Consumables.product_icon(id))
 	if Consumables.count(carried) == 0:
 		_label(col, "No portable food or drinks.", 15, Ui.MUTED)
 	_label(col, "Use R / D-pad Down while on foot to consume a useful supply.", 14, Ui.MUTED)

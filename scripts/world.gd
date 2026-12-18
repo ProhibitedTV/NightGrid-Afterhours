@@ -4934,7 +4934,7 @@ func _update_venue_panel() -> void:
 			var item: Dictionary = Consumables.ITEMS[items[i]]
 			body += "%d. %s  $%d  +%d HP / +%d ST\n" % [i+1,item["name"],item["price"],item["health"],item["stamina"]]
 			buttons[i].show()
-			buttons[i].icon = Consumables.PRODUCT_ICONS[items[i]]
+			buttons[i].icon = Consumables.product_icon(items[i])
 			buttons[i].add_theme_constant_override("icon_max_width",36)
 			buttons[i].disabled = cash < int(item["price"]) or Consumables.count(consumable_inventory) >= Consumables.MAX_ITEMS
 			buttons[i].text = "%d  •  BUY $%d" % [i+1,item["price"]]

@@ -6,10 +6,10 @@ const DRINKS = [
 	{"name": "Low Tide", "cost": 8, "points": 1.0},
 	{"name": "Sounding", "cost": 14, "points": 1.75},
 ]
-const RECOVERY := 1.0 / 100.0
-const LIMIT := 3.5
-const FADE := 0.65
-const HOURS := 3.0
+const RECOVERY = 1.0 / 100.0
+const LIMIT = 3.5
+const FADE = 0.65
+const HOURS = 3.0
 # Public sidewalk corners of the permanent central blocks. Road edges are
 # 8 m from each grid axis. Stay on the street side of the building setbacks.
 const SPOTS = [
@@ -18,7 +18,7 @@ const SPOTS = [
 	["Foundry east walk", Vector3(-68, 0, 10)],
 	["Sable west walk", Vector3(76, 0, 68)],
 ]
-const FALLBACK := Vector3(18, 0, -10)
+const FALLBACK = Vector3(18, 0, -10)
 var points := 0.0
 var stage := Stage.SOBER
 var phase := 0.0
