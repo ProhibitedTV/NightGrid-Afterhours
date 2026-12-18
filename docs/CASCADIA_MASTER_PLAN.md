@@ -12,6 +12,7 @@
 - Preserve the economic and architectural contrast of historic working neighborhoods, corporate redevelopment and ordinary residential life. Map geometry must reflect fictional development eras: port settlement, trade corridors, industry, transit expansion, hillside housing, corporate consolidation.
 
 ### 2. Morrow Bay v3 — prerequisite to expansion (#592)
+Start the implemented city work with the [Glassline corridor rollout](MORROW_BAY_GLASSLINE_CORRIDOR.md): one complete trip joining transit, story and street-level commerce, with the existing city left intact until verified.
 Keep 58 m streaming buckets separate from road/parcel topology. Existing missions, business IDs, properties and gameplay anchors must remain coherent. Historical pre-alpha saves need not migrate per #200; preserve them on disk and reject incompatible layouts clearly. Audit all consumers before replacing the road grid. Start with a non-story parcel and an isolated intersection pilot, not a wholesale rewrite.
 - Street hierarchy: inherited diagonal boulevard; irregular setbacks, variable block dimensions, T junctions, shore-following streets, service lanes and pedestrian shortcuts. Terrain and slope survey before hillside geometry.
 - District signatures: Brickwater historic industrial fabric; Glassline corporate podiums/plazas; Vesper fine-grained commerce; North Quay port markets; West Docks freight; Afterhours entertainment; Horizon courtyards/hills; Southworks civic infrastructure.
