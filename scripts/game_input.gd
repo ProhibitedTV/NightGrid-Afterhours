@@ -4,7 +4,7 @@ extends RefCounted
 const ACTIONS = [
 	"move_left", "move_right", "move_forward", "move_backward",
 	"look_left", "look_right", "look_up", "look_down",
-	"skate_toggle", "sprint", "jump", "drive_accelerate", "drive_reverse", "drive_brake",
+	"ev_charge", "skate_toggle", "sprint", "jump", "drive_accelerate", "drive_reverse", "drive_brake",
 	"interact", "car_toggle", "transit_toggle", "interior_toggle",
 	"use_supply", "service_one", "service_two", "service_three", "radio_toggle", "radio_next",
 	"game_pause", "game_back", "map_open", "journal_open", "phone_open", "game_save", "game_load", "game_new",
@@ -32,6 +32,8 @@ static func install() -> void:
 	_axis("look_right", JOY_AXIS_RIGHT_X, 1.0)
 	_axis("look_up", JOY_AXIS_RIGHT_Y, -1.0)
 	_axis("look_down", JOY_AXIS_RIGHT_Y, 1.0)
+	_key("ev_charge",KEY_J)
+	_button("ev_charge",JOY_BUTTON_RIGHT_STICK)
 	_key("skate_toggle", KEY_K)
 	# D-pad right belongs to the radio only in a vehicle.
 	_button("skate_toggle", JOY_BUTTON_DPAD_RIGHT)

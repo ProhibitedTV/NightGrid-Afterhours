@@ -8,6 +8,21 @@ const KITE = "kite_rs"
 const LX = "regent_lx"
 const TOR = "tor_t4"
 const RELAY = "relay_c8"
+# Rated campaign miles. Empty model_id is the original parked S6.
+const RANGE_MILES = {S6:275, R9:250, V2:265, KITE:285, LX:300, TOR:260, RELAY:270}
+const METRES_PER_MILE = 1609.344
+
+static func valid_charges(value: Variant) -> bool:
+	if not value is Dictionary or value.size()>PARKED_IDS.size()+CITY_BAYS.size():
+		return false
+	for key in value:
+		if not key is String or (key not in PARKED_IDS and not (key.begins_with("city:") and CITY_BAYS.has(key.trim_prefix("city:")))):
+			return false
+		var n: Variant=value[key]
+		if not (n is int or n is float) or not is_finite(n) or n<0. or n>1.:
+			return false
+	return true
+
 # Separate physical cars. The twelve legacy indexes, including the earlier
 # Kestrel and Cinder variants, keep their title and garage meaning.
 # X/Z road shoulder, heading in radians. A vehicle faces down its own lane.

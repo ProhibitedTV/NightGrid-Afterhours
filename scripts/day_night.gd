@@ -163,7 +163,7 @@ func set_original_sky_enabled(enabled: bool) -> void:
 func active_sky_preset() -> String:
 	return _active_sky_id if _original_skies_enabled else "procedural"
 
-func _refresh_original_sky() -> void:
+func _refresh_original_sky(light_hour: float) -> void:
 	if _environment == null or _panorama_sky == null:
 		return
 	if not _original_skies_enabled:
@@ -171,7 +171,7 @@ func _refresh_original_sky() -> void:
 			_environment.environment.sky = _procedural_sky
 		_active_sky_id = ""
 		return
-	var selected: String = SkyboxLibrary.select_preset(hour, _sky_weather)
+	var selected: String = SkyboxLibrary.select_preset(light_hour, _sky_weather)
 	if selected != _active_sky_id:
 		var texture := load(SkyboxLibrary.texture_path(selected)) as Texture2D
 		if texture == null:
@@ -181,7 +181,7 @@ func _refresh_original_sky() -> void:
 		_panorama_sky.panorama = texture
 		_active_sky_id = selected
 		_art_sky_updates += 1
-	var energy := SkyboxLibrary.panorama_energy(hour, _sky_weather)
+	var energy := SkyboxLibrary.panorama_energy(light_hour, _sky_weather)
 	if not is_equal_approx(energy, _last_panorama_energy):
 		_panorama_sky.energy_multiplier = energy
 		_last_panorama_energy = energy
@@ -205,18 +205,28 @@ func clock_string() -> String:
 	return "%02d:%02d" % [total_minutes / 60, total_minutes % 60]
 
 func daylight_amount() -> float:
-	var sunrise := smoothstep(5.5, 7.5, hour)
-	var sunset := 1.0 - smoothstep(18.0, 20.0, hour)
+	return _daylight(hour)
+
+func _daylight(light_hour: float) -> float:
+	var sunrise := smoothstep(5.5, 7.5, light_hour)
+	var sunset := 1.0 - smoothstep(18.0, 20.0, light_hour)
 	return clampf(sunrise * sunset, 0.0, 1.0)
 
+# Lighting previews never write the authoritative simulation date/time.
+func preview_light(light_hour: float) -> void:
+	_render_light(fposmod(light_hour,24.))
+
 func _apply() -> void:
+	_render_light(hour)
+
+func _render_light(light_hour: float) -> void:
 	if _environment == null or _sun == null or _sky == null:
 		return
-	var light := daylight_amount()
+	var light := _daylight(light_hour)
 	var profile := get_render_profile()
-	if hour != _last_atmosphere_hour or profile != _last_atmosphere_profile:
-		_apply_atmosphere(light)
-		_last_atmosphere_hour = hour
+	if light_hour != _last_atmosphere_hour or profile != _last_atmosphere_profile:
+		_apply_atmosphere(light,light_hour)
+		_last_atmosphere_hour = light_hour
 		_last_atmosphere_profile = profile
 		_atmosphere_updates += 1
 	# Keep notifications at their original cadence: newly streamed materials
@@ -229,8 +239,8 @@ func _apply() -> void:
 	if is_instance_valid(_hero_intersection):
 		_hero_intersection.call("set_night_factor", 1.0 - light)
 
-func _apply_atmosphere(light:float) -> void:
-	var noon := clampf(sin((hour - 6.0) / 12.0 * PI), 0.0, 1.0)
+func _apply_atmosphere(light:float,light_hour:float) -> void:
+	var noon := clampf(sin((light_hour - 6.0) / 12.0 * PI), 0.0, 1.0)
 	var twilight := 1.0 - absf(light * 2.0 - 1.0)
 	# Day/night plateaus have byte-identical sky colors. Do not dirty the sky
 	# resource just because the sun rotates or F11 changes tonemapping.
@@ -311,5 +321,5 @@ func _apply_atmosphere(light:float) -> void:
 		_sun.light_energy = target_light_energy
 		_last_stable_renderer_writes += 1
 	var altitude := 9.0 + 64.0 * noon
-	_sun.rotation_degrees = Vector3(-altitude, hour * 15.0 + 90.0, -4.0)
-	_refresh_original_sky()
+	_sun.rotation_degrees = Vector3(-altitude, light_hour * 15.0 + 90.0, -4.0)
+	_refresh_original_sky(light_hour)

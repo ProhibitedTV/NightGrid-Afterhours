@@ -129,6 +129,7 @@ var _sale_quote_id := ""
 var _sale_quote_amount := 0
 
 var rng := RandomNumberGenerator.new()
+var charging
 var skate=preload("res://scripts/foundry_skate.gd").new()
 var player: CharacterBody3D
 var current_car: CharacterBody3D
@@ -195,6 +196,7 @@ var hud_notice_card: PanelContainer
 var hud_drive_card: PanelContainer
 var hud_drive_name: Label
 var hud_drive_speed: Label
+var hud_drive_energy: Label
 var hud_drive_radio: Label
 var show_control_hints := true
 var show_hud_inventory := true
@@ -384,6 +386,9 @@ func _ready() -> void:
 	_create_trial_beacon()
 	_build_hud()
 	_build_game_menu()
+	if not assembly:
+		charging=preload("res://scripts/ev_charging.gd").new()
+		charging.install(self)
 	_build_nightgrid_fm()
 	_build_world_audio()
 	police_radio = PoliceRadio.new()
@@ -1292,6 +1297,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_venue_action(3)
 		elif event.is_action_pressed("interact"):
 			_close_venue()
+	elif event.is_action_pressed("ev_charge") and current_car!=null and charging!=null:
+		charging.request()
 	elif event.is_action_pressed("skate_toggle") and not assembly and current_car==null and current_transit==null:
 		skate.toggle()
 	elif event.is_action_pressed("interact") and not assembly and skate.can_start():
@@ -3040,9 +3047,14 @@ func _transit_sound(kind: String) -> String:
 		return "BUS_DOOR"
 	return "TRANSIT"
 
+func charging_active() -> bool:
+	return charging!=null and charging.active()
+
 # All player-facing save paths use this same live location/entitlement gate.
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
+	if charging_active():
+		return {"allowed":false,"reason":"Finish charging before saving."}
 	if assembly and current_car != null:
 		var parked := absf(float(current_car.get("speed"))) < .35 and current_car.is_on_floor()
 		return {"allowed":parked,"reason":"Stop on solid pavement to save this drive."}
@@ -3086,6 +3098,8 @@ func _save_game() -> bool:
 	return success
 
 func _load_game() -> void:
+	if charging_active():
+		charging.interrupt()
 	_close_arcade()
 	if game_menu != null and game_menu.call("is_open"):
 		game_menu.call("hide_for_game")
@@ -3098,6 +3112,8 @@ func _load_game() -> void:
 	get_tree().call_deferred("reload_current_scene")
 
 func _new_game() -> void:
+	if charging_active():
+		charging.interrupt()
 	_close_arcade()
 	if game_menu != null and game_menu.call("is_open"):
 		game_menu.call("hide_for_game")
@@ -3177,9 +3193,13 @@ func _capture_snapshot() -> Dictionary:
 	var repair := _repair_storefront()
 	if repair != null and (repair.contains(saved_at) or repair.door_reachable(saved_at)):
 		state["night_shift_door_open"] = repair.door.is_requested_open() or repair.overlaps_threshold(saved_at)
+	if charging!=null:
+		state["ev_charges"]=charging.snapshot()
 	return state
 
 func _apply_snapshot(data: Dictionary) -> void:
+	if charging!=null:
+		charging.restore(data.get("ev_charges",{}))
 	skate.restore(data.get("skate",{}))
 	if is_instance_valid(_taxi_rider):
 		_taxi_rider.call("hide_rider")
@@ -5330,8 +5350,9 @@ func _build_hud() -> void:
 	hud_drive_card.add_child(drive_stack)
 	hud_drive_name = _hud_text(drive_stack, "VehicleName", 15, Ui.MUTED)
 	hud_drive_speed = _hud_text(drive_stack, "Speed", 32, Ui.TEXT)
+	hud_drive_energy = _hud_text(drive_stack, "Battery", 15, Ui.ACCENT)
 	hud_drive_radio = _hud_text(drive_stack, "NowPlaying", 15, Ui.ACCENT)
-	for label in [hud_drive_name, hud_drive_speed, hud_drive_radio]:
+	for label in [hud_drive_name, hud_drive_speed, hud_drive_energy, hud_drive_radio]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud_drive_card.hide()
 	_radio_card = _hud_card(ui, "PoliceRadioCard", 1.0, 0.0, Vector4(-402, 278, -24, 362))
@@ -5521,6 +5542,13 @@ func _update_hud() -> void:
 		hud_drive_name.text = "VEHICLE" if current_car.get("model_id") == "" else str(current_car.call("display_name")).to_upper()
 		hud_drive_speed.text = "%d km/h" % maxi(0, roundi(absf(float(current_car.call("speed_kph")))))
 		var now_playing := str(nightgrid_fm.call("get_now_playing")) if is_instance_valid(nightgrid_fm) else ""
+		hud_drive_energy.visible=charging!=null and current_car.get("ev_miles")>0
+		if hud_drive_energy.visible:
+			var relay_hint := ("   R3 Relay" if gamepad_active else "   J Relay") if show_control_hints else ""
+			hud_drive_energy.text=charging.range_text(current_car)+relay_hint
+			var battery_tint: Color=Color("ffb35d") if current_car.get("charge")<=charging.LOW else Ui.ACCENT
+			if hud_drive_energy.get_theme_color("font_color")!=battery_tint:
+				hud_drive_energy.add_theme_color_override("font_color",battery_tint)
 		hud_drive_radio.text = now_playing
 		hud_drive_radio.visible = not now_playing.is_empty()
 		_weapon_card.hide()
@@ -5603,6 +5631,10 @@ func _update_hud() -> void:
 	var utility := "Start Pause  •  View Map" if gamepad_active else "Esc Pause  •  M Map  •  Tab Journal"
 	var repair := _repair_storefront()
 	if current_car != null:
+		if charging!=null:
+			var tip: String=charging.prompt(current_car,gamepad_active)
+			if not tip.is_empty():
+				prompts.append(tip)
 		if _driver_view_station==null:
 			prompts.append(("RT/LT Drive  •  B Brake  •  Y Exit" if gamepad_active else "W/S Drive  •  Space Brake  •  E Exit") if show_control_hints else ("Y Exit vehicle" if gamepad_active else "E Exit vehicle"))
 		if show_control_hints and _driver_view_station==null and current_car.has_meta("city_model"):
@@ -5758,6 +5790,8 @@ func set_navigation_waypoint(point: Vector2, snap_to_pin: bool = true) -> Vector
 	if progression.owns_home():
 		var garage_entry := StarterGarage.entry()
 		candidates.append(Vector2(garage_entry.x, garage_entry.z))
+	if charging!=null:
+		candidates.append_array(preload("res://scripts/relay_forecourt.gd").SITES)
 	for candidate in candidates:
 		var gap := point.distance_to(candidate)
 		if gap <= distance and Nav.valid(candidate):
@@ -5933,6 +5967,10 @@ func navigation_text() -> String:
 		if destination.distance_to(Vector2(p.x, p.z)) < 0.1:
 			label = str(civic_services.call("site_by_id", str(pin["id"]))["name"])
 			break
+	if charging!=null:
+		for site in charging.stations:
+			if destination.distance_to(site.SITES[site.site])<.1:
+				label="Relay EV / "+site.NAMES[site.site]
 	var home := StarterHome.entry()
 	if destination.distance_to(Vector2(home.x,home.z)) < .1:
 		label = StarterHome.NAME if progression.owns_home() else "LANTERN COURT / FREE CHECK-IN"
@@ -5994,6 +6032,7 @@ func _map_state(include_station_directory: bool) -> Dictionary:
 		"venues": venue_system.call("get_map_pins"),
 		"services": civic_services.call("get_map_pins"),
 		"bus_stops": traffic.call("get_map_stops"),
+		"chargers": preload("res://scripts/relay_forecourt.gd").SITES if charging!=null else [],
 		"rail_stations": rail.call("get_map_stations"),
 		"indoors": interiors.call("is_inside"),
 		"civic_quest_active": not civic_job_active.is_empty(),

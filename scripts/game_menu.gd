@@ -60,6 +60,8 @@ const HELP_SECTIONS = [
 		"pad": "RT accelerate · LT reverse · Left stick steer · B brake · D-pad Right radio · D-pad Up next · D-pad Left Cinder view"},
 	{"title": "SHOP / CONTACTS", "keyboard": "G interact/close · 1 buy/use · 2 contract · Esc close",
 		"pad": "X interact/contract · A service · B close · D-pad navigate"},
+	{"title": "RELAY EV", "keyboard": "J route to lightning pin / charge in bay · Enter confirm or skip · Esc back",
+		"pad": "R3 route / charge · A confirm or skip · B cancel"},
 	{"title": "SYSTEM", "keyboard": "Esc pause · M map · Tab journal · P phone · F5 save at hotel · F9 load · F6 new game · F3 FPS · F8 CSV · F10 photo",
 		"pad": "Start pause · View/Select map · B back · Phone/Save/Load/New in pause menu"}
 ]
@@ -305,7 +307,7 @@ func hide_for_game() -> void:
 		backdrop.hide()
 	screen = "hidden"
 	visible = false
-	get_tree().paused = false
+	get_tree().paused = is_instance_valid(_world) and _world.has_method("charging_active") and bool(_world.call("charging_active"))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func get_buttons() -> Dictionary:
@@ -902,7 +904,7 @@ func _render() -> void:
 			_button(col, "back", "Back to pause", "back")
 		"map":
 			_title(col, "MORROW BAY / CITY ATLAS", 22, Color("f0dfcd"))
-			_label(col, "Player • quests • shops • buses (gold) • M-Line (cyan) • police stations (blue shields)", 15, Color("adc8d2"))
+			_label(col, "Player • shops • gold buses • cyan M-Line • blue police shields • lightning for EV charging", 15, Color("adc8d2"))
 			var atlas := Control.new()
 			atlas.name = "WorldMapView"
 			atlas.custom_minimum_size = Vector2(500.0, 500.0)
