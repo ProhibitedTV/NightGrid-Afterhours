@@ -674,6 +674,17 @@ jobs:
         run: godot --headless --path . --script res://tests/crane_gear_gltf_smoke.gd
       - name: Validate permanent venues, opening hours and side quests
         run: godot --headless --path . --script res://tests/venues_smoke.gd
+      - name: Check bar service, recovery, driving and blackout saves
+        shell: bash
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/.bar-qa/profile"
+          mkdir -p "$XDG_DATA_HOME"
+          timeout 30s godot --headless --path . --script res://tests/bar_state_smoke.gd | tee "$RUNNER_TEMP/bar-state.log"
+          grep -q 'BAR STATE PASS' "$RUNNER_TEMP/bar-state.log"
+          timeout 180s godot --headless --fixed-fps 60 --path . --script res://tests/bar_campaign_smoke.gd 2>&1 | tee "$RUNNER_TEMP/bar-campaign.log"
+          grep -q 'BAR CAMPAIGN PASS' "$RUNNER_TEMP/bar-campaign.log"
+          if grep -q 'SCRIPT ERROR' "$RUNNER_TEMP/bar-campaign.log"; then exit 1; fi
       - name: Arcade cabinet pilot smoke
         run: timeout 30s godot --headless --path . --script res://tests/arcade_smoke.gd
       - name: Arcade room kit smoke

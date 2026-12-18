@@ -295,6 +295,14 @@ var pitch := 0.42
 const ProgressionLedger = preload("res://scripts/progression_ledger.gd")
 const SceneReputation = preload("res://scripts/scene_reputation.gd")
 var progression := ProgressionLedger.new()
+const BarState = preload("res://scripts/bar_state.gd")
+const BarEffects = preload("res://scripts/bar_effects.gd")
+var bar := BarState.new()
+var bar_effects: BarEffects
+var _bar_button: Button
+var _drink_menu := false
+var _bar_blur := true
+
 # Keep the existing HUD/test/gameplay cash interface; one live wallet owns it.
 var cash: int:
 	get:
@@ -1167,6 +1175,8 @@ func _journal_context() -> Dictionary:
 	}
 
 func _apply_game_settings(options: Dictionary) -> void:
+	_bar_blur = bool(options.get("bar_blur", true))
+	_sync_bar_effects()
 	show_control_hints = bool(options.get("show_control_hints", true))
 	show_hud_inventory = bool(options.get("show_hud_inventory", true))
 	mouse_sensitivity = clampf(float(options.get("mouse_sensitivity", 0.0032)), 0.001, 0.010)
@@ -1188,12 +1198,29 @@ func _apply_game_settings(options: Dictionary) -> void:
 			DisplayServer.VSYNC_ENABLED if bool(options.get("vsync_enabled", true)) else DisplayServer.VSYNC_DISABLED)
 
 func _input(event: InputEvent) -> void:
+	if _blacking_out():
+		get_viewport().set_input_as_handled()
+		return
 	if GameInput.is_gamepad_event(event):
 		gamepad_active = true
 	elif event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion:
 		gamepad_active = false
 	if game_menu != null and game_menu.call("is_open"):
 		return
+	if venue_panel.visible and _bar_button.visible:
+		# Capture shortcuts before GUI focus consumes A or X reopens service.
+		if event is InputEventKey and event.echo:
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("transit_toggle"):
+			_toggle_drinks()
+			get_viewport().set_input_as_handled()
+			return
+		for index in 3:
+			if event.is_action_pressed(["service_one","service_two","service_three"][index]):
+				_venue_action(index+1)
+				get_viewport().set_input_as_handled()
+				return
 	if _wardrobe_panel and venue_panel.visible:
 		# Route venue shortcuts before GUI focus can consume controller A.
 		if event is InputEventKey and event.echo:
@@ -1650,6 +1677,15 @@ func _physics_process(delta: float) -> void:
 			player.velocity = Vector3.ZERO
 			_snap_camera()
 		return
+	if _blacking_out():
+		_tick_blackout(delta)
+		return
+	if bar.points > 0:
+		var previous := bar.stage
+		bar.tick(delta)
+		if previous != bar.stage:
+			_sync_bar_effects()
+			_notify("Recovering / " + BarState.NAMES[bar.stage])
 	if _active_station_lift != null and not bool(_active_station_lift.get("travelling")):
 		var landing: Vector3 = _active_station_lift.call("destination")
 		var upstairs: bool = _active_station_lift.get("going_up")
@@ -2249,6 +2285,7 @@ func _toggle_car() -> void:
 	_log_playtest("vehicle_enter", {"vehicle": nearest.name})
 	frame_time_recorder.mark_vehicle_stage(entry_trace,"log")
 	current_car.set("occupied", true)
+	current_car.set("bar_state", bar)
 	player.set("driving", true)
 	player.visible = false
 	player.collision_layer = 0
@@ -2796,6 +2833,7 @@ func _create_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PlayerScript)
+	player.set("bar_state", bar)
 	player.position = PLAYER_START
 	var capsule := CollisionShape3D.new()
 	capsule.name = "CollisionShape3D"
@@ -3043,6 +3081,8 @@ func _transit_sound(kind: String) -> String:
 # All player-facing save paths use this same live location/entitlement gate.
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
+	if _blacking_out():
+		return {"allowed":false, "reason":"Wait until you wake up."}
 	if assembly and current_car != null:
 		var parked := absf(float(current_car.get("speed"))) < .35 and current_car.is_on_floor()
 		return {"allowed":parked,"reason":"Stop on solid pavement to save this drive."}
@@ -3149,6 +3189,7 @@ func _capture_snapshot() -> Dictionary:
 		"venue_job_active": venue_job_active, "venue_job_completed": venue_job_completed.duplicate(),
 		"civic_job_active": civic_job_active, "civic_job_completed": civic_job_completed.duplicate(),
 		"civic_intel": civic_intel.duplicate(), "ration_packs": ration_packs,
+		"bar": bar.snapshot(),
 		"skate": skate.snapshot(), "consumables": consumable_inventory.duplicate(), "stamina": player.get("stamina"),
 		"interior": interiors.call("snapshot"), "arcade_best": _arcade_best.duplicate(),
 		"navigation_waypoint": [] if navigation_waypoint == null or not _vehicle_job_waypoint_owner.is_empty() else [navigation_waypoint.x, navigation_waypoint.y],
@@ -3194,6 +3235,9 @@ func _apply_snapshot(data: Dictionary) -> void:
 	if not progression.restore(data.get("cash", 0), data.get("progression", {"version": ProgressionLedger.VERSION, "receipts": []})):
 		push_error("Invalid progression snapshot")
 		return
+	bar.restore({} if assembly else data.get("bar"))
+	bar_effects.fade(0)
+	_sync_bar_effects()
 	_arcade_best = ArcadeScores.normalized(data.get("arcade_best", {}))
 	var saved_visual: Node3D = player.get("visual")
 	if is_instance_valid(saved_visual):
@@ -3281,6 +3325,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 	if selected >= 0 and selected < _drivable.size():
 		current_car = _drivable[selected]
 		current_car.set("occupied", true)
+		current_car.set("bar_state", bar)
 		player.set("driving", true)
 		player.visible = false
 		player.collision_layer = 0
@@ -4293,6 +4338,135 @@ func _civic_job_target() -> Vector3:
 	var order: Dictionary = civic_services.call("order_by_id", civic_job_active)
 	return civic_services.call("position_for", str(order["to"])) if not order.is_empty() else Vector3.ZERO
 
+func _at_bar() -> bool:
+	return not assembly and venue_panel.visible and current_car == null and current_transit == null \
+		and interiors.call("active_site_id") == venue_selected_id \
+		and interiors.call("counter_reachable", player.global_position) \
+		and venue_system.call("venue_by_id", venue_selected_id).get("kind") == "BAR"
+
+func _toggle_drinks() -> void:
+	if not _at_bar() or _bar_button.disabled:
+		return
+	_drink_menu = not _drink_menu
+	_update_venue_panel()
+	venue_service_button.grab_focus()
+
+func _show_drinks(venue: Dictionary, open_now: bool) -> void:
+	venue_label.text = "%s  /  %s  •  $%d\n%s\n%s" % [
+		venue.name, BarState.NAMES[bar.stage], cash,
+		"Choose a house pour. Stronger drinks affect your balance and steering." if open_now else "Service has ended.",
+		"Blackout risk. You may wake up somewhere else." if bar.points >= 1.75 else "Your balance returns gradually."]
+	venue_talk_button.hide()
+	for index in BarState.DRINKS.size():
+		var button := venue_service_button if index == 0 else venue_job_button
+		var drink: Dictionary = BarState.DRINKS[index]
+		button.text = "%s  %s / %s  $%d" % ["1 / A" if index == 0 else "2 / X", drink.name, "light" if index == 0 else "strong", drink.cost]
+		button.disabled = not open_now or cash < int(drink.cost)
+
+func _order_drink(index: int) -> void:
+	if not _drink_menu or not _at_bar() or not venue_system.call("is_open", venue_selected_id, day_night.get("hour")):
+		return
+	if not bar.order(index, progression):
+		return
+	# Consume the panel before another button callback or controller repeat.
+	if Input.is_action_pressed("jump"):
+		player.call("consume_service_jump")
+	_close_venue()
+	_sync_bar_effects()
+	player.call("play_visual_action", &"interact")
+	_notify("%s / %s" % [BarState.DRINKS[index].name, BarState.NAMES[bar.stage]])
+
+func _sync_bar_effects() -> void:
+	bar_effects.set_level(mini(bar.stage, BarState.Stage.VERY_DRUNK) if _bar_blur else 0)
+
+func _blacking_out() -> bool:
+	return bar.stage == BarState.Stage.BLACKOUT or bar.fade_time > 0
+
+func _tick_blackout(delta: float) -> void:
+	if bar.fade_time == 0:
+		_close_venue()
+		player.set("input_blocked", true)
+		if current_car != null:
+			current_car.set("speed", 0.0)
+			current_car.velocity = Vector3.ZERO
+			current_car.set("occupied", false)
+			current_car = null
+			_cinder_cockpit = false
+		current_transit = null
+		transit_kind = ""
+		_active_station_lift = null
+		_rail_platform_rider = false
+		skate.stop()
+	bar.fade_time += delta
+	if bar.stage == BarState.Stage.BLACKOUT and bar.fade_time >= BarState.FADE:
+		_wake_from_bar()
+	if bar.fade_time >= BarState.FADE * 2:
+		player.set("input_blocked", false)
+		bar.fade_time = 0
+	bar_effects.fade(1.0 - absf(1.0 - bar.fade_time / BarState.FADE))
+
+func _wake_point(at: Vector3) -> Vector3:
+	# Only authored sidewalk coordinates may enter the ground query. Never
+	# interpret the foundation under the sea or asphalt as a valid spawn.
+	if at != BarState.FALLBACK and not BarState.SPOTS.any(func(spot: Array) -> bool: return spot[1] == at):
+		return Vector3.INF
+	if at.distance_to(mission_position) < CourierMission.RADIUS + 2:
+		return Vector3.INF
+	city_details.call("set_focus", at)
+	var space := get_world_3d().direct_space_state
+	var floor_ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP, at - Vector3.UP, 1, [player.get_rid()])
+	var ground := space.intersect_ray(floor_ray)
+	if ground.is_empty() or not ground.collider is StaticBody3D or ground.normal.y < .95 or absf(ground.position.y) > .2:
+		return Vector3.INF
+	var clearance := PhysicsShapeQueryParameters3D.new()
+	var capsule := player.get_node("CollisionShape3D").shape as CapsuleShape3D
+	clearance.shape = capsule
+	clearance.collision_mask = 1
+	clearance.exclude = [player.get_rid()]
+	clearance.margin = .025
+	var center: Vector3 = ground.position + Vector3.UP * (capsule.height * .5 + .06)
+	clearance.transform = Transform3D(Basis.IDENTITY, center)
+	if not space.intersect_shape(clearance, 1).is_empty():
+		return Vector3.INF
+	# Require a clear first stride along the pavement as well.
+	for offset in [Vector3.LEFT, Vector3.RIGHT]:
+		clearance.motion = offset
+		if space.cast_motion(clearance)[0] == 1.0:
+			return center
+	return Vector3.INF
+
+func _wake_from_bar() -> void:
+	var destination := Vector3.INF
+	var selected := -1
+	var place := "Central Exchange east walk"
+	for i in bar.candidates():
+		destination = _wake_point(BarState.SPOTS[i][1])
+		if destination.is_finite():
+			selected = i
+			place = BarState.SPOTS[i][0]
+			break
+	if not destination.is_finite():
+		destination = _wake_point(BarState.FALLBACK)
+	if destination.is_finite():
+		if interiors.call("is_inside"):
+			interiors.call("leave")
+		player.global_position = destination
+	else:
+		# An entirely obstructed pool leaves the customer at the staffed
+		# counter instead of teleporting into unverified geometry.
+		place = "the counter"
+		city_details.call("set_focus", player.global_position)
+	player.set("driving", false)
+	player.velocity = Vector3.ZERO
+	player.collision_layer = 1
+	player.collision_mask = 1
+	player.visible = true
+	bar.wake(selected)
+	_sync_bar_effects()
+	day_night.call("advance_hour", BarState.HOURS)
+	_snap_camera()
+	_notify("You woke up at %s / %d hours later / Sober" % [place, int(BarState.HOURS)])
+
 func _toggle_venue() -> void:
 	if current_car != null or current_transit != null:
 		_notify("Get out of the vehicle before visiting a venue.")
@@ -4327,6 +4501,9 @@ func _show_venue_dialogue() -> void:
 		venue_service_button.call_deferred("grab_focus")
 
 func _close_venue() -> void:
+	_drink_menu = false
+	if _bar_button != null:
+		_bar_button.hide()
 	_investigation_open = false
 	_investigation_feedback = ""
 	_technical_case_open = false
@@ -4731,6 +4908,12 @@ func _update_venue_panel() -> void:
 		_close_venue()
 		return
 	var open_now: bool = venue_system.call("is_open", venue_selected_id)
+	_bar_button.visible = str(venue["kind"]) == "BAR" and _at_bar()
+	_bar_button.disabled = not open_now and not _drink_menu
+	_bar_button.text = "F / RB  •  SERVICES" if _drink_menu else "F / RB  •  DRINKS"
+	if _drink_menu:
+		_show_drinks(venue, venue_system.call("is_open", venue_selected_id, day_night.get("hour")))
+		return
 	var status := "OPEN" if open_now else "CLOSED"
 	var hours_text := "%02d:00-%02d:00" % [int(venue["opens"]), int(venue["closes"])]
 	var body := "%s | %s | %s (%s)\n%s: %s\n" % [
@@ -4807,6 +4990,9 @@ func _mara_context() -> Dictionary:
 	}
 
 func _venue_action(option: int) -> void:
+	if _drink_menu:
+		_order_drink(option - 1)
+		return
 	if _tenancy_panel:
 		var lot: Node3D = city_details.call("nearby_walk_in",player.global_position)
 		if not venue_panel.visible or not is_instance_valid(lot) or lot.get("home_id") != StarterHome.ID or not lot.call("doorway_reachable",player.global_position) or current_car != null or current_transit != null:
@@ -5260,6 +5446,8 @@ func _sync_trial_ghost(delta:float)->void:
 	_trial_ghost.visible=_actor().global_position.distance_squared_to(_trial_ghost.global_position)<100.0*100.0
 
 func _build_hud() -> void:
+	bar_effects = BarEffects.new()
+	add_child(bar_effects)
 	var ui := CanvasLayer.new()
 	ui.name = "HUD"
 	add_child(ui)
@@ -5448,6 +5636,11 @@ func _build_hud() -> void:
 	venue_talk_button.visible = false
 	venue_talk_button.pressed.connect(func() -> void: _venue_action(3))
 	action_row.add_child(venue_talk_button)
+	_bar_button = Button.new()
+	_bar_button.name = "BarMenu"
+	_bar_button.hide()
+	_bar_button.pressed.connect(_toggle_drinks)
+	action_row.add_child(_bar_button)
 	venue_close_button = Button.new()
 	venue_close_button.name = "CloseDialogue"
 	venue_close_button.text = "G / B  •  BACK"
@@ -5553,6 +5746,8 @@ func _update_hud() -> void:
 	if not assembly_area.is_empty():
 		local_name = assembly_area
 	hud_location.text = "%s   /   %s" % [local_name, clock]
+	if bar.stage != BarState.Stage.SOBER:
+		vehicle_text += " / " + BarState.NAMES[bar.stage]
 	hud_label.text = "$%d  ·  %s\nHealth %d  ·  Stamina %d" % [cash, vehicle_text, ceili(health), ceili(float(player.get("stamina")))]
 	hud_health.value = health
 	hud_stamina.value = float(player.get("stamina"))

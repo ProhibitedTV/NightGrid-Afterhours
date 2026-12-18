@@ -15,6 +15,8 @@ const TURN_RATE = 1.7
 const GRAVITY = 24.0
 
 var occupied := false
+const BarState = preload("res://scripts/bar_state.gd")
+var bar_state: BarState
 var is_police := false
 var police_target: Node3D # legacy fixture compatibility; dispatch uses observed positions
 var police_destination := Vector3.INF
@@ -126,6 +128,8 @@ func _physics_process(delta: float) -> void:
 	elif occupied:
 		throttle = Input.get_action_strength("drive_accelerate") - Input.get_action_strength("drive_reverse")
 		var steering := Input.get_axis("move_left", "move_right")
+		if bar_state != null and bar_state.points > 0:
+			steering = bar_state.steering(steering)
 		visual_steer = steering
 		braking = Input.is_action_pressed("drive_brake") or (throttle < 0.0 and speed > 0.25)
 		if driver_station != null:

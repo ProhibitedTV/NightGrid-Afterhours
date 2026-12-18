@@ -23,8 +23,15 @@ var driving := false:
 			visual.call("return_to_player", self)
 var skate
 var input_blocked := false
+const BarState = preload("res://scripts/bar_state.gd")
+var bar_state: BarState
+var _consume_jump := false
 var weapon_aiming := false
 var visual: Node3D
+
+func consume_service_jump() -> void:
+	# A is also jump. The controller polls gameplay outside GUI event routing.
+	_consume_jump = true
 
 func _ready() -> void:
 	floor_snap_length = 0.35
@@ -83,7 +90,10 @@ func _physics_process(delta: float) -> void:
 	var axes := Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	var move_direction := Vector3(axes.x, 0.0, axes.y).rotated(Vector3.UP, camera_yaw)
 	var was_grounded := is_on_floor()
-	var allowance := tick_stamina(delta,Input.is_action_pressed("sprint"),move_direction.length_squared()>.01,was_grounded and Input.is_action_just_pressed("jump"))
+	if was_grounded and bar_state != null and bar_state.points > 0 and not axes.is_zero_approx():
+		move_direction = bar_state.walking_input(move_direction)
+	var allowance := tick_stamina(delta,Input.is_action_pressed("sprint"),move_direction.length_squared()>.01,was_grounded and not _consume_jump and Input.is_action_just_pressed("jump"))
+	_consume_jump = false
 	var sprinting := allowance.x == 1
 	var speed := RUN_SPEED if sprinting else WALK_SPEED
 	# Keep the verified physical controller contract; visual smoothing must
