@@ -43,7 +43,7 @@ var _crash_mounts: Dictionary = {}
 var _crash_lenses: Dictionary = {}
 # Identical opaque parts can be instanced together by Forward+. Keep every
 # transform, material override, damage owner and articulated node separate.
-const CACHE_LIMIT := 128
+const CACHE_LIMIT = 128
 static var _boxes: Dictionary = {}
 static var _cylinders: Dictionary = {}
 static var _trim: Dictionary = {}

@@ -1,11 +1,11 @@
 extends Control
 const Graph = preload("res://scripts/cascadia_graph.gd")
-const ORIGIN := Vector2(506,392)
-const SCALE := .088
-const INK := Color("071622")
-const AQUA := Color("61f0d4")
-const PAPER := Color("f0f5eb")
-const AMBER := Color("ffc264")
+const ORIGIN = Vector2(506,392)
+const SCALE = .088
+const INK = Color("071622")
+const AQUA = Color("61f0d4")
+const PAPER = Color("f0f5eb")
+const AMBER = Color("ffc264")
 var world: Node3D
 var graph: Graph
 var opened := false

@@ -3,12 +3,12 @@ extends RefCounted
 ## columns, header and counter faces. Append to the pier's static batches.
 const Materials = preload("res://scripts/material_library.gd")
 const Type = preload("res://assets/art/synaxis/DejaVuSansCondensed-Bold.ttf")
-const ENAMEL := "QuayEnamel"
-const DIFFUSER := "SeaGlass"
-const CREAM := "PierLamps"
-const BRONZE := "SafetyOchre"
-const RAIL := "MarineSteel"
-const RIB := "RoofSeams"
+const ENAMEL = "QuayEnamel"
+const DIFFUSER = "SeaGlass"
+const CREAM = "PierLamps"
+const BRONZE = "SafetyOchre"
+const RAIL = "MarineSteel"
+const RIB = "RoofSeams"
 
 static func finishes() -> Dictionary:
 	# Private instance of the existing city metal. Do not tint the shared source.

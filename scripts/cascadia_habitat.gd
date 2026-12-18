@@ -1,16 +1,16 @@
 extends Node3D
 ## Permanent Assembly-only landscape. The road survey and dressing are baked
 ## together offline. No simulation tick, runtime scatter or tile I/O on travel.
-const PATH := "res://assets/models/cascadia/"
+const PATH = "res://assets/models/cascadia/"
 const Bank = preload("res://scripts/botanical_bank.gd")
-const SPECIES := ["grass_medium_01_3","grass_medium_01_4","grass_medium_01_7",
+const SPECIES = ["grass_medium_01_3","grass_medium_01_4","grass_medium_01_7",
 	"shrub_03_0","shrub_03_2","namaqualand_boulder_05_0","coast_land_rocks_04_0",
 	"fir_sapling_0","cypress","tree_small_02_0","date_palm","shrub_01_0"]
-const RANGES := [170,170,170,225,225,322,445,390,505,488,465,235]
-const STEP := 7.5
-const CELLS := 32
-const SIDE := CELLS+1
-const COUNT := SIDE*SIDE
+const RANGES = [170,170,170,225,225,322,445,390,505,488,465,235]
+const STEP = 7.5
+const CELLS = 32
+const SIDE = CELLS+1
+const COUNT = SIDE*SIDE
 var _models: Array[Mesh] = []
 var _materials := {}
 var _ground := ShaderMaterial.new()

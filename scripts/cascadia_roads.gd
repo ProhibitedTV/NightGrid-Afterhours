@@ -2,10 +2,10 @@ extends "res://scripts/tideway_pier.gd"
 ## Share the quay kit's oriented UV strips, barrier profile and girder stock.
 const Graph = preload("res://scripts/cascadia_graph.gd")
 const Habitat = preload("res://scripts/cascadia_habitat.gd")
-const MAST := "NavigationLight"
-const UP := Vector3.UP
+const MAST = "NavigationLight"
+const UP = Vector3.UP
 const Warehouse = preload("res://scripts/crane_gear_warehouse.gd")
-const W := Graph.HALF
+const W = Graph.HALF
 var graph := Graph.new()
 var _finishes := {}
 

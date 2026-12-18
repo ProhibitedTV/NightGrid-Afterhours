@@ -2,7 +2,7 @@ extends RefCounted
 ## Only allocated by the explicit QA driver. No disk writes or image readbacks
 ## in the sample window. Timers use monotonic microseconds, not physics delta.
 const Profile = preload("res://scripts/streaming_profile.gd")
-const MAX_ROWS := 9000
+const MAX_ROWS = 9000
 var rows: Array[Array] = []
 var tree: SceneTree
 var car: CharacterBody3D

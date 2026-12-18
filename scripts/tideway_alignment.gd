@@ -3,23 +3,23 @@ extends RefCounted
 ## always to the driver's right. Distances and elevations are in metres.
 const Route = preload("res://scripts/street_route.gd")
 const Plan = preload("res://scripts/world_plan.gd")
-const MOUTH_Z := -245.0
-const GRID_Z := -Plan.BLOCK_SIZE * Plan.GRID_RADIUS
-const WEST_X := -Plan.BLOCK_SIZE
-const RUN := 65.0
-const RADIUS := 18.0
-const BEND := PI * RADIUS / 2.0
-const CROWN := RUN + BEND
-const WHARF := Plan.BLOCK_SIZE - RADIUS * 2.0
-const LENGTH := CROWN * 2.0 + WHARF
-const HIGH_Z := MOUTH_Z - RUN - RADIUS
-const TOP := 2.748
-const HALF_ROAD := 4.0
-const EDGE := 7.0
-const WALK := 5.4
-const APRON := 11.0
-const BASE := .008
-const GATES := [WEST_X, 0.0]
+const MOUTH_Z = -245.0
+const GRID_Z = -Plan.BLOCK_SIZE * Plan.GRID_RADIUS
+const WEST_X = -Plan.BLOCK_SIZE
+const RUN = 65.0
+const RADIUS = 18.0
+const BEND = PI * RADIUS / 2.0
+const CROWN = RUN + BEND
+const WHARF = Plan.BLOCK_SIZE - RADIUS * 2.0
+const LENGTH = CROWN * 2.0 + WHARF
+const HIGH_Z = MOUTH_Z - RUN - RADIUS
+const TOP = 2.748
+const HALF_ROAD = 4.0
+const EDGE = 7.0
+const WALK = 5.4
+const APRON = 11.0
+const BASE = .008
+const GATES = [WEST_X, 0.0]
 
 static func parcel_culling() -> bool:
 	var args := OS.get_cmdline_user_args()

@@ -1,16 +1,16 @@
 extends RefCounted
 ## Assembly projection of the regional survey. X east, +Z south. Keep the
 ## schematic source independent of the playable metre calibration.
-const SOURCE := "res://tools/asset_refinement/regional_concept.json"
-const BUNDLE := "res://cascadia_region.json"
-const METRES := 1000.0
-const HOME := "morrow-bay"
-const PORT := "ironhaven"
-const APRON := 26.0
-const HALF := 5.8
-const NORTH_GATE := -116.0
+const SOURCE = "res://tools/asset_refinement/regional_concept.json"
+const BUNDLE = "res://cascadia_region.json"
+const METRES = 1000.0
+const HOME = "morrow-bay"
+const PORT = "ironhaven"
+const APRON = 26.0
+const HALF = 5.8
+const NORTH_GATE = -116.0
 # Outward compass tangents at each end. A single free port per road at a hub.
-const PORTS := {
+const PORTS = {
 	"morrow-bay/ironhaven":[Vector3.RIGHT,Vector3.LEFT,32.0],
 	"morrow-bay/redwood-heights":[Vector3.FORWARD,Vector3.BACK,24.0],
 	"morrow-bay/saltmere":[Vector3.BACK,Vector3.FORWARD,9.0],
