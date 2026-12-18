@@ -132,6 +132,14 @@ func is_valid_snapshot(value: Variant) -> bool:
 		return false
 	if data.has("progression") and not ProgressionLedger.valid_snapshot(data["progression"]):
 		return false
+	if data.has("skate"):
+		var board: Variant=data.skate
+		if not board is Dictionary or not _whole_number(board.get("cleared"),0,3) or not board.get("equipped") is bool:
+			return false
+		if board.equipped and board.cleared!=3:
+			return false
+		if board.cleared==3 and data.get("progression",{}).get("street_activity_runs",{}).get("skate_session",0)<1:
+			return false
 	var paid: Array = data.get("progression", {}).get("receipts", [])
 	var case_stage: Variant = data.get("investigation_stage",0)
 	if not _whole_number(case_stage,0,IndependentInvestigation.STAGES.size()):

@@ -4,7 +4,9 @@ const ROOT="res://assets/audio/generated/synaxis/"
 const AudioMix=preload("res://scripts/audio_mix.gd")
 
 static func stream(id:String,loop:bool=false) -> AudioStreamWAV:
-	var path:=ROOT+id+".wav"
+	return stream_from_path(ROOT+id+".wav",loop)
+
+static func stream_from_path(path:String,loop:bool=false) -> AudioStreamWAV:
 	if not ResourceLoader.exists(path,"AudioStreamWAV"):
 		return null
 	var original:=load(path) as AudioStreamWAV
