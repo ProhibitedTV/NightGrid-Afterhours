@@ -40,6 +40,7 @@ const SECTIONS = {
 var _models := {}
 var _finishes := {}
 var _stacks := {}
+var _depth := preload("res://scripts/rigid_depth.gd").new()
 var _window := ShaderMaterial.new()
 var _lens := StandardMaterial3D.new()
 var _paper := StandardMaterial3D.new()
@@ -254,6 +255,7 @@ func _place(lot: Node3D, label: String, at: Vector3, size := Vector3.ONE, yaw :=
 	view.position = at
 	view.rotation.y = yaw
 	view.scale = size
+	_depth.attach(view)
 	lot.add_child(view, true)
 
 func exchange_back(lot: Node3D, size: Vector3, masonry: bool) -> void:
@@ -263,17 +265,15 @@ func exchange_back(lot: Node3D, size: Vector3, masonry: bool) -> void:
 	var family := "Works" if masonry else "Office"
 	var back := size.z+.08
 	_place(elevation,family+"Dock",Vector3(0,0,back),Vector3(size.x/16.,1.,1.))
-	var stack := MultiMesh.new()
-	stack.transform_format = MultiMesh.TRANSFORM_3D
-	stack.mesh = _model(family+"Rear")
-	stack.instance_count = maxi(1,roundi((size.y-4.55)/3.45))
-	var pitch := (size.y-4.55)/stack.instance_count
-	for i in stack.instance_count:
+	var poses: Array[Transform3D] = []
+	var count := maxi(1,roundi((size.y-4.55)/3.45))
+	var pitch := (size.y-4.55)/count
+	for i in count:
 		var axis := Basis.from_scale(Vector3(size.x/16.,pitch/3.45,1.))
-		stack.set_instance_transform(i,Transform3D(axis,Vector3(0,4.55+i*pitch,back)))
+		poses.append(Transform3D(axis,Vector3(0,4.55+i*pitch,back)))
 	var view := MultiMeshInstance3D.new()
 	view.name = family+"Rear"
-	view.multimesh = stack
+	_depth.mount_stack(view,_depth.stack(_model(family+"Rear"),poses))
 	elevation.add_child(view)
 
 func service_return(lot: Node3D, size: Vector3, district: String, frontage_side: float) -> void:
@@ -295,17 +295,14 @@ func mill_flank(envelope: Node3D, size: Vector3) -> void:
 	_place(spine,"WorksStreet",Vector3.ZERO,Vector3(size.z/24.,1.,1.))
 	var rise := size.y-8.2
 	var count := maxi(1,roundi(rise/3.45))
-	var upper := MultiMesh.new()
-	upper.transform_format = MultiMesh.TRANSFORM_3D
-	upper.mesh = _model("WorksRear")
-	upper.instance_count = count*2
+	var poses: Array[Transform3D] = []
 	for i in count:
 		for j in 2:
 			var axis := Basis.from_scale(Vector3(size.z/32.,rise/count/3.45,1.))
 			var anchor := Vector3((j-.5)*size.z*.5,8.2+i*rise/count,0)
-			upper.set_instance_transform(i*2+j,Transform3D(axis,anchor))
+			poses.append(Transform3D(axis,anchor))
 	var view := MultiMeshInstance3D.new()
-	view.multimesh = upper
+	_depth.mount_stack(view,_depth.stack(_model("WorksRear"),poses))
 	spine.add_child(view)
 
 func utilities(city: Node3D, groups: Dictionary) -> void:
@@ -355,22 +352,19 @@ func complete(lot: Node3D, district: String, size: Vector3, start: float, kind: 
 		course = "Mercantile"
 	var key := course + str(size)
 	if not _stacks.has(key):
-		var levels := MultiMesh.new()
-		levels.transform_format = MultiMesh.TRANSFORM_3D
-		levels.mesh = _model(course)
+		var poses: Array[Transform3D] = []
 		var rise := size.y-start
 		var pitch := 3.86 if course in ["Curtain","Freight"] else 3.34
 		var count := maxi(1,roundi(rise/pitch))
 		var step := minf(rise/count,4.1)
 		var scale := Vector3(size.x/16.,step/3.4,size.z/24.)
-		levels.instance_count = count
 		for floor_index in count:
 			var base := Vector3(0.,start+floor_index*step,size.z*.5)
-			levels.set_instance_transform(floor_index,Transform3D(Basis.from_scale(scale),base))
-		_stacks[key] = levels
+			poses.append(Transform3D(Basis.from_scale(scale),base))
+		_stacks[key] = _depth.stack(_model(course),poses)
 	var windows := MultiMeshInstance3D.new()
 	windows.name = course
-	windows.multimesh = _stacks[key]
+	_depth.mount_stack(windows,_stacks[key])
 	lot.add_child(windows)
 	_place(lot, top, Vector3(0,size.y,size.z*.5), Vector3(size.x/16.,1.,size.z/24.))
 	# Two continuous roof leaders outside the display cases and ingress.

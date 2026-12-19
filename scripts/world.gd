@@ -3023,6 +3023,18 @@ func _spawn_traffic() -> void:
 			city_fleet[key] = vehicle
 	_drivable.assign(cars)
 	_drivable.append_array(city_fleet.values())
+	if not assembly:
+		# Finish overrides and wheel pivots are now in place. Keep deforming
+		# crash panels and every lens on their original rendering path.
+		var depth := preload("res://scripts/rigid_depth.gd").new()
+		for vehicle in _drivable:
+			var rig := vehicle.get_node_or_null("RoadCarVisual") as Node3D
+			if rig == null:
+				continue
+			for part: MeshInstance3D in rig.find_children("*","MeshInstance3D",true,false):
+				if part.mesh and part.mesh.resource_name in ["cinder_r9_Cabin","cinder_r9_DoorL0",
+						"cinder_r9_DoorR0","wheel_Wheel","wheel_BrakeCaliperL","wheel_BrakeCaliperR"]:
+					depth.attach(part)
 
 func _place_city_fleet(restore: Dictionary) -> void:
 	# Allocate once, after restoring legacy cars. Never respawn on streaming
