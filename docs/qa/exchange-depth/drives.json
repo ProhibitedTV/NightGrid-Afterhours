@@ -1,0 +1,1426 @@
+{
+  "phase-hq-base": {
+    "revision": "68919e1bdf23c30754963ce7ddbd90f11967da89",
+    "ready_ms": 23390,
+    "quantiles": [
+      "p50",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "laps": [
+      {
+        "condition": 100.0,
+        "distance_m": 127.098022460938,
+        "end": "(1.85, 0.744276, -36.09802)",
+        "film": 0.74,
+        "frames": 361,
+        "weather": "rain",
+        "wall_ms": [
+          23.382,
+          31.057,
+          39.592,
+          48.781
+        ],
+        "peak_at_xz": [
+          1.85,
+          8.105
+        ],
+        "over_16.67_ms": 361,
+        "over_33.33_ms": 11,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 12.397,
+        "peak_engine_static_MiB": 451.2,
+        "peak_engine_video_MiB": 1469.2,
+        "render_cpu_ms": [
+          11.101,
+          14.728,
+          18.326,
+          23.158
+        ],
+        "gpu_ms": [
+          6.79,
+          8.742,
+          9.527,
+          10.051
+        ],
+        "draws": [
+          9266.0,
+          10044.0,
+          10141.0,
+          10188.0
+        ],
+        "inventory_at_end": {
+          "furnishings": 904,
+          "interior_batches": 277,
+          "mesh_materials": 1680,
+          "mesh_nodes": 7121
+        },
+        "visible_draws": [
+          1981.0,
+          2524.0,
+          2681.0,
+          2690.0
+        ],
+        "shadow_draws": [
+          7013.0,
+          8517.0,
+          8664.0,
+          8687.0
+        ],
+        "visible_objects": [
+          2543.0,
+          3227.0,
+          3447.0,
+          3456.0
+        ],
+        "shadow_objects": [
+          10623.0,
+          12560.0,
+          12777.0,
+          12795.0
+        ],
+        "primitives": [
+          4730869.0,
+          5479298.0,
+          5536630.0,
+          5557222.0
+        ],
+        "nodes": [
+          14877.0,
+          15656.0,
+          15810.0,
+          15810.0
+        ],
+        "process_ms": [
+          23.314,
+          39.696,
+          39.696,
+          39.696
+        ],
+        "physics_ms": [
+          7.251,
+          13.907,
+          13.907,
+          13.907
+        ],
+        "total_build_ms": 32.976,
+        "worst_stage": {
+          "elapsed_s": "5.5292",
+          "frame_ms": "45.856",
+          "loaded_blocks": "0",
+          "stream_build_ms": "12.397",
+          "queued_blocks": "3",
+          "world_x": "1.85",
+          "world_z": "11.90",
+          "in_car": "1",
+          "stream_stage_steps": "1"
+        },
+        "slowest_frames": [
+          {
+            "wall_ms": "48.781",
+            "render_cpu_ms": "18.866",
+            "gpu_ms": "7.657",
+            "static_bytes": "472279090",
+            "video_bytes": "1540499312",
+            "draws": "9697",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "8.105",
+            "visible_draws": "2039",
+            "shadow_draws": "7658",
+            "visible_objects": "2567",
+            "shadow_objects": "11556",
+            "primitives": "5284353",
+            "nodes": "15655",
+            "process_ms": "39.696",
+            "physics_ms": "8.441"
+          },
+          {
+            "wall_ms": "47.589",
+            "render_cpu_ms": "14.138",
+            "gpu_ms": "8.108",
+            "static_bytes": "472129758",
+            "video_bytes": "1540098592",
+            "draws": "9816",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "9.863",
+            "visible_draws": "2182",
+            "shadow_draws": "7634",
+            "visible_objects": "2764",
+            "shadow_objects": "11554",
+            "primitives": "5283143",
+            "nodes": "15636",
+            "process_ms": "23.314",
+            "physics_ms": "7.251"
+          },
+          {
+            "wall_ms": "46.151",
+            "render_cpu_ms": "12.895",
+            "gpu_ms": "7.148",
+            "static_bytes": "469557908",
+            "video_bytes": "1539739488",
+            "draws": "9791",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "12.641",
+            "visible_draws": "2200",
+            "shadow_draws": "7591",
+            "visible_objects": "2810",
+            "shadow_objects": "11498",
+            "primitives": "5242444",
+            "nodes": "15357",
+            "process_ms": "23.314",
+            "physics_ms": "7.251"
+          }
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 127.462478637695,
+        "end": "(1.85, 0.744276, -36.46248)",
+        "film": 0.74,
+        "frames": 316,
+        "weather": "rain",
+        "wall_ms": [
+          26.979,
+          37.574,
+          44.4,
+          51.497
+        ],
+        "peak_at_xz": [
+          1.85,
+          -8.304
+        ],
+        "over_16.67_ms": 316,
+        "over_33.33_ms": 37,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 6.821,
+        "peak_engine_static_MiB": 452.0,
+        "peak_engine_video_MiB": 1469.2,
+        "render_cpu_ms": [
+          11.954,
+          17.107,
+          19.75,
+          28.725
+        ],
+        "gpu_ms": [
+          7.689,
+          9.811,
+          10.224,
+          10.524
+        ],
+        "draws": [
+          9549.0,
+          10227.0,
+          10349.0,
+          10391.0
+        ],
+        "inventory_at_end": {
+          "furnishings": 904,
+          "interior_batches": 277,
+          "mesh_materials": 1680,
+          "mesh_nodes": 7121
+        },
+        "visible_draws": [
+          2071.0,
+          2607.0,
+          2730.0,
+          2755.0
+        ],
+        "shadow_draws": [
+          7265.0,
+          8701.0,
+          8751.0,
+          8781.0
+        ],
+        "visible_objects": [
+          2632.0,
+          3329.0,
+          3486.0,
+          3524.0
+        ],
+        "shadow_objects": [
+          11113.0,
+          13036.0,
+          13128.0,
+          13144.0
+        ],
+        "primitives": [
+          4816595.0,
+          5539016.0,
+          5552157.0,
+          5565728.0
+        ],
+        "nodes": [
+          14877.0,
+          15655.0,
+          15810.0,
+          15810.0
+        ],
+        "process_ms": [
+          31.422,
+          65.789,
+          65.789,
+          65.789
+        ],
+        "physics_ms": [
+          8.209,
+          17.553,
+          17.553,
+          17.553
+        ],
+        "total_build_ms": 24.072,
+        "worst_stage": {
+          "elapsed_s": "5.8762",
+          "frame_ms": "44.716",
+          "loaded_blocks": "0",
+          "stream_build_ms": "6.821",
+          "queued_blocks": "2",
+          "world_x": "1.85",
+          "world_z": "6.68",
+          "in_car": "1",
+          "stream_stage_steps": "1"
+        },
+        "slowest_frames": [
+          {
+            "wall_ms": "51.497",
+            "render_cpu_ms": "11.995",
+            "gpu_ms": "9.947",
+            "static_bytes": "471166522",
+            "video_bytes": "1540470176",
+            "draws": "9863",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "-8.304",
+            "visible_draws": "1545",
+            "shadow_draws": "8318",
+            "visible_objects": "2003",
+            "shadow_objects": "12427",
+            "primitives": "5289916",
+            "nodes": "15051",
+            "process_ms": "37.250",
+            "physics_ms": "7.069"
+          },
+          {
+            "wall_ms": "46.256",
+            "render_cpu_ms": "13.083",
+            "gpu_ms": "9.782",
+            "static_bytes": "473116698",
+            "video_bytes": "1540106368",
+            "draws": "9899",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "7.456",
+            "visible_draws": "1975",
+            "shadow_draws": "7924",
+            "visible_objects": "2470",
+            "shadow_objects": "12109",
+            "primitives": "5348316",
+            "nodes": "15636",
+            "process_ms": "30.492",
+            "physics_ms": "17.519"
+          },
+          {
+            "wall_ms": "44.510",
+            "render_cpu_ms": "15.731",
+            "gpu_ms": "8.791",
+            "static_bytes": "470268298",
+            "video_bytes": "1540085664",
+            "draws": "10075",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "12.553",
+            "visible_draws": "2200",
+            "shadow_draws": "7875",
+            "visible_objects": "2735",
+            "shadow_objects": "12001",
+            "primitives": "5325604",
+            "nodes": "15192",
+            "process_ms": "24.081",
+            "physics_ms": "8.209"
+          }
+        ]
+      }
+    ]
+  },
+  "phase-hq-lod": {
+    "revision": "002de67a80ab84089174b6a96dab0ad27f608bd6",
+    "ready_ms": 23394,
+    "quantiles": [
+      "p50",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "laps": [
+      {
+        "condition": 100.0,
+        "distance_m": 127.381683349609,
+        "end": "(1.85, 0.745943, -36.38168)",
+        "film": 0.74,
+        "frames": 372,
+        "weather": "rain",
+        "wall_ms": [
+          22.689,
+          29.96,
+          37.836,
+          42.877
+        ],
+        "peak_at_xz": [
+          1.85,
+          17.992
+        ],
+        "over_16.67_ms": 372,
+        "over_33.33_ms": 10,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 10.328,
+        "peak_engine_static_MiB": 448.2,
+        "peak_engine_video_MiB": 1471.0,
+        "render_cpu_ms": [
+          10.587,
+          14.672,
+          16.529,
+          21.379
+        ],
+        "gpu_ms": [
+          6.924,
+          8.698,
+          9.412,
+          9.661
+        ],
+        "draws": [
+          8675.0,
+          9483.0,
+          9582.0,
+          9620.0
+        ],
+        "inventory_at_end": {
+          "furnishings": 904,
+          "interior_batches": 277,
+          "mesh_materials": 1632,
+          "mesh_nodes": 7127
+        },
+        "visible_draws": [
+          1975.0,
+          2480.0,
+          2595.0,
+          2604.0
+        ],
+        "shadow_draws": [
+          6456.0,
+          7967.0,
+          8114.0,
+          8132.0
+        ],
+        "visible_objects": [
+          2550.0,
+          3253.0,
+          3434.0,
+          3456.0
+        ],
+        "shadow_objects": [
+          10071.0,
+          12033.0,
+          12256.0,
+          12273.0
+        ],
+        "primitives": [
+          4046245.0,
+          4661015.0,
+          4718936.0,
+          4741494.0
+        ],
+        "nodes": [
+          14883.0,
+          15810.0,
+          15816.0,
+          15816.0
+        ],
+        "process_ms": [
+          22.958,
+          33.907,
+          33.907,
+          33.907
+        ],
+        "physics_ms": [
+          7.513,
+          10.319,
+          10.319,
+          10.319
+        ],
+        "total_build_ms": 33.167,
+        "worst_stage": {
+          "elapsed_s": "5.5900",
+          "frame_ms": "27.778",
+          "loaded_blocks": "0",
+          "stream_build_ms": "10.328",
+          "queued_blocks": "3",
+          "world_x": "1.85",
+          "world_z": "10.88",
+          "in_car": "1",
+          "stream_stage_steps": "1"
+        },
+        "slowest_frames": [
+          {
+            "wall_ms": "42.877",
+            "render_cpu_ms": "10.575",
+            "gpu_ms": "8.859",
+            "static_bytes": "461332646",
+            "video_bytes": "1539306768",
+            "draws": "8997",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "17.992",
+            "visible_draws": "2251",
+            "shadow_draws": "6746",
+            "visible_objects": "2928",
+            "shadow_objects": "10605",
+            "primitives": "4247039",
+            "nodes": "15024",
+            "process_ms": "25.956",
+            "physics_ms": "8.453"
+          },
+          {
+            "wall_ms": "42.315",
+            "render_cpu_ms": "11.111",
+            "gpu_ms": "9.652",
+            "static_bytes": "468954672",
+            "video_bytes": "1542032640",
+            "draws": "9177",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "9.086",
+            "visible_draws": "2119",
+            "shadow_draws": "7058",
+            "visible_objects": "2703",
+            "shadow_objects": "11033",
+            "primitives": "4558034",
+            "nodes": "15642",
+            "process_ms": "30.179",
+            "physics_ms": "8.374"
+          },
+          {
+            "wall_ms": "39.220",
+            "render_cpu_ms": "17.093",
+            "gpu_ms": "7.169",
+            "static_bytes": "461880806",
+            "video_bytes": "1539450768",
+            "draws": "9100",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "16.724",
+            "visible_draws": "2249",
+            "shadow_draws": "6851",
+            "visible_objects": "2918",
+            "shadow_objects": "10735",
+            "primitives": "4298255",
+            "nodes": "15064",
+            "process_ms": "25.956",
+            "physics_ms": "8.453"
+          }
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 127.373611450195,
+        "end": "(1.85, 0.744276, -36.37362)",
+        "film": 0.74,
+        "frames": 336,
+        "weather": "rain",
+        "wall_ms": [
+          25.65,
+          32.555,
+          35.913,
+          45.512
+        ],
+        "peak_at_xz": [
+          1.85,
+          10.7
+        ],
+        "over_16.67_ms": 336,
+        "over_33.33_ms": 12,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 9.366,
+        "peak_engine_static_MiB": 448.9,
+        "peak_engine_video_MiB": 1471.0,
+        "render_cpu_ms": [
+          11.364,
+          14.979,
+          15.906,
+          17.721
+        ],
+        "gpu_ms": [
+          7.475,
+          9.304,
+          10.285,
+          10.641
+        ],
+        "draws": [
+          8997.0,
+          9705.0,
+          9785.0,
+          9812.0
+        ],
+        "inventory_at_end": {
+          "furnishings": 904,
+          "interior_batches": 277,
+          "mesh_materials": 1632,
+          "mesh_nodes": 7127
+        },
+        "visible_draws": [
+          2054.0,
+          2510.0,
+          2645.0,
+          2655.0
+        ],
+        "shadow_draws": [
+          6753.0,
+          8163.0,
+          8202.0,
+          8228.0
+        ],
+        "visible_objects": [
+          2633.0,
+          3279.0,
+          3464.0,
+          3484.0
+        ],
+        "shadow_objects": [
+          10706.0,
+          12512.0,
+          12618.0,
+          12637.0
+        ],
+        "primitives": [
+          4248779.0,
+          4725576.0,
+          4735077.0,
+          4755701.0
+        ],
+        "nodes": [
+          14883.0,
+          15816.0,
+          15816.0,
+          15816.0
+        ],
+        "process_ms": [
+          24.856,
+          54.944,
+          54.944,
+          54.944
+        ],
+        "physics_ms": [
+          8.054,
+          17.864,
+          17.864,
+          17.864
+        ],
+        "total_build_ms": 27.852,
+        "worst_stage": {
+          "elapsed_s": "5.6322",
+          "frame_ms": "31.204",
+          "loaded_blocks": "0",
+          "stream_build_ms": "9.366",
+          "queued_blocks": "2",
+          "world_x": "1.85",
+          "world_z": "10.18",
+          "in_car": "1",
+          "stream_stage_steps": "1"
+        },
+        "slowest_frames": [
+          {
+            "wall_ms": "45.512",
+            "render_cpu_ms": "11.845",
+            "gpu_ms": "8.953",
+            "static_bytes": "469895472",
+            "video_bytes": "1542040416",
+            "draws": "9577",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "10.700",
+            "visible_draws": "2239",
+            "shadow_draws": "7338",
+            "visible_objects": "2878",
+            "shadow_objects": "11568",
+            "primitives": "4678269",
+            "nodes": "15642",
+            "process_ms": "25.040",
+            "physics_ms": "10.051"
+          },
+          {
+            "wall_ms": "40.990",
+            "render_cpu_ms": "10.570",
+            "gpu_ms": "6.621",
+            "static_bytes": "464810798",
+            "video_bytes": "1540803728",
+            "draws": "8566",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "41.226",
+            "visible_draws": "2081",
+            "shadow_draws": "6485",
+            "visible_objects": "2661",
+            "shadow_objects": "10303",
+            "primitives": "4006114",
+            "nodes": "14883",
+            "process_ms": "21.289",
+            "physics_ms": "8.504"
+          },
+          {
+            "wall_ms": "38.727",
+            "render_cpu_ms": "14.206",
+            "gpu_ms": "7.958",
+            "static_bytes": "465927270",
+            "video_bytes": "1540808912",
+            "draws": "9398",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "18.864",
+            "visible_draws": "2379",
+            "shadow_draws": "7019",
+            "visible_objects": "3068",
+            "shadow_objects": "11135",
+            "primitives": "4364494",
+            "nodes": "15058",
+            "process_ms": "24.856",
+            "physics_ms": "17.864"
+          }
+        ]
+      }
+    ]
+  },
+  "phase-hq-final": {
+    "revision": "f7dd9793afe243a4e448c56f20ee3acda59984cf",
+    "ready_ms": 23382,
+    "quantiles": [
+      "p50",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "laps": [
+      {
+        "condition": 100.0,
+        "distance_m": 127.16911315918,
+        "end": "(1.85, 0.744276, -36.16912)",
+        "film": 0.74,
+        "frames": 401,
+        "weather": "rain",
+        "wall_ms": [
+          20.714,
+          28.365,
+          35.256,
+          40.445
+        ],
+        "peak_at_xz": [
+          1.85,
+          11.14
+        ],
+        "over_16.67_ms": 401,
+        "over_33.33_ms": 7,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 8.515,
+        "peak_engine_static_MiB": 454.2,
+        "peak_engine_video_MiB": 1480.6,
+        "render_cpu_ms": [
+          9.831,
+          14.137,
+          15.261,
+          20.017
+        ],
+        "gpu_ms": [
+          6.37,
+          8.099,
+          8.741,
+          8.998
+        ],
+        "draws": [
+          8146.0,
+          8829.0,
+          8939.0,
+          8963.0
+        ],
+        "inventory_at_end": {
+          "furnishings": 904,
+          "interior_batches": 280,
+          "mesh_materials": 1643,
+          "mesh_nodes": 7156
+        },
+        "visible_draws": [
+          1970.0,
+          2474.0,
+          2583.0,
+          2604.0
+        ],
+        "shadow_draws": [
+          5966.0,
+          7340.0,
+          7466.0,
+          7478.0
+        ],
+        "visible_objects": [
+          2554.0,
+          3247.0,
+          3414.0,
+          3438.0
+        ],
+        "shadow_objects": [
+          9345.0,
+          11115.0,
+          11290.0,
+          11299.0
+        ],
+        "primitives": [
+          4090769.0,
+          4698274.0,
+          4739774.0,
+          4777220.0
+        ],
+        "nodes": [
+          14928.0,
+          15862.0,
+          15862.0,
+          15862.0
+        ],
+        "process_ms": [
+          21.58,
+          31.21,
+          31.21,
+          31.21
+        ],
+        "physics_ms": [
+          5.962,
+          18.7,
+          18.7,
+          18.7
+        ],
+        "total_build_ms": 32.014,
+        "worst_stage": {
+          "elapsed_s": "5.5883",
+          "frame_ms": "30.556",
+          "loaded_blocks": "0",
+          "stream_build_ms": "8.515",
+          "queued_blocks": "3",
+          "world_x": "1.85",
+          "world_z": "11.14",
+          "in_car": "1",
+          "stream_stage_steps": "1"
+        },
+        "slowest_frames": [
+          {
+            "wall_ms": "40.445",
+            "render_cpu_ms": "11.126",
+            "gpu_ms": "6.873",
+            "static_bytes": "472652236",
+            "video_bytes": "1552078464",
+            "draws": "8624",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "11.140",
+            "visible_draws": "2137",
+            "shadow_draws": "6487",
+            "visible_objects": "2772",
+            "shadow_objects": "10179",
+            "primitives": "4609359",
+            "nodes": "15432",
+            "process_ms": "28.952",
+            "physics_ms": "7.055"
+          },
+          {
+            "wall_ms": "38.190",
+            "render_cpu_ms": "10.809",
+            "gpu_ms": "8.593",
+            "static_bytes": "471612114",
+            "video_bytes": "1551881456",
+            "draws": "8631",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "14.448",
+            "visible_draws": "2202",
+            "shadow_draws": "6429",
+            "visible_objects": "2864",
+            "shadow_objects": "10079",
+            "primitives": "4536154",
+            "nodes": "15243",
+            "process_ms": "22.559",
+            "physics_ms": "5.934"
+          },
+          {
+            "wall_ms": "37.159",
+            "render_cpu_ms": "14.976",
+            "gpu_ms": "6.784",
+            "static_bytes": "471609242",
+            "video_bytes": "1550813504",
+            "draws": "8626",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "14.956",
+            "visible_draws": "2215",
+            "shadow_draws": "6411",
+            "visible_objects": "2878",
+            "shadow_objects": "10071",
+            "primitives": "4552858",
+            "nodes": "15243",
+            "process_ms": "22.559",
+            "physics_ms": "5.934"
+          }
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 127.142486572266,
+        "end": "(1.85, 0.745943, -36.14249)",
+        "film": 0.74,
+        "frames": 353,
+        "weather": "rain",
+        "wall_ms": [
+          24.035,
+          31.701,
+          38.079,
+          52.165
+        ],
+        "peak_at_xz": [
+          1.85,
+          80.989
+        ],
+        "over_16.67_ms": 353,
+        "over_33.33_ms": 8,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 3.814,
+        "peak_engine_static_MiB": 454.8,
+        "peak_engine_video_MiB": 1480.6,
+        "render_cpu_ms": [
+          10.5,
+          14.134,
+          16.13,
+          28.2
+        ],
+        "gpu_ms": [
+          7.041,
+          8.932,
+          9.497,
+          9.741
+        ],
+        "draws": [
+          8525.0,
+          9045.0,
+          9166.0,
+          9200.0
+        ],
+        "inventory_at_end": {
+          "furnishings": 904,
+          "interior_batches": 280,
+          "mesh_materials": 1643,
+          "mesh_nodes": 7156
+        },
+        "visible_draws": [
+          2052.0,
+          2524.0,
+          2644.0,
+          2653.0
+        ],
+        "shadow_draws": [
+          6270.0,
+          7528.0,
+          7581.0,
+          7610.0
+        ],
+        "visible_objects": [
+          2627.0,
+          3295.0,
+          3458.0,
+          3482.0
+        ],
+        "shadow_objects": [
+          9992.0,
+          11581.0,
+          11653.0,
+          11659.0
+        ],
+        "primitives": [
+          4272778.0,
+          4758836.0,
+          4769836.0,
+          4786803.0
+        ],
+        "nodes": [
+          14928.0,
+          15862.0,
+          15862.0,
+          15862.0
+        ],
+        "process_ms": [
+          24.017,
+          52.337,
+          52.337,
+          52.337
+        ],
+        "physics_ms": [
+          7.17,
+          15.579,
+          15.579,
+          15.579
+        ],
+        "total_build_ms": 25.01,
+        "worst_stage": {
+          "elapsed_s": "5.7064",
+          "frame_ms": "29.167",
+          "loaded_blocks": "0",
+          "stream_build_ms": "3.814",
+          "queued_blocks": "2",
+          "world_x": "1.85",
+          "world_z": "9.12",
+          "in_car": "1",
+          "stream_stage_steps": "1"
+        },
+        "slowest_frames": [
+          {
+            "wall_ms": "52.165",
+            "render_cpu_ms": "12.819",
+            "gpu_ms": "6.873",
+            "static_bytes": "470717400",
+            "video_bytes": "1550845968",
+            "draws": "7194",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "80.989",
+            "visible_draws": "2151",
+            "shadow_draws": "5043",
+            "visible_objects": "2722",
+            "shadow_objects": "8144",
+            "primitives": "3904754",
+            "nodes": "14928",
+            "process_ms": "52.337",
+            "physics_ms": "15.579"
+          },
+          {
+            "wall_ms": "45.629",
+            "render_cpu_ms": "10.475",
+            "gpu_ms": "5.838",
+            "static_bytes": "470708360",
+            "video_bytes": "1550845968",
+            "draws": "7158",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "81.728",
+            "visible_draws": "2146",
+            "shadow_draws": "5012",
+            "visible_objects": "2718",
+            "shadow_objects": "8090",
+            "primitives": "3886518",
+            "nodes": "14928",
+            "process_ms": "52.337",
+            "physics_ms": "15.579"
+          },
+          {
+            "wall_ms": "39.456",
+            "render_cpu_ms": "28.200",
+            "gpu_ms": "7.166",
+            "static_bytes": "470727044",
+            "video_bytes": "1550845968",
+            "draws": "7223",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "80.220",
+            "visible_draws": "2150",
+            "shadow_draws": "5073",
+            "visible_objects": "2703",
+            "shadow_objects": "8178",
+            "primitives": "3902245",
+            "nodes": "14928",
+            "process_ms": "52.337",
+            "physics_ms": "15.579"
+          }
+        ]
+      }
+    ]
+  },
+  "phase-hq-repeat": {
+    "revision": "f7dd9793afe243a4e448c56f20ee3acda59984cf",
+    "ready_ms": 23363,
+    "quantiles": [
+      "p50",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "laps": [
+      {
+        "condition": 100.0,
+        "distance_m": 127.178039550781,
+        "end": "(1.85, 0.745943, -36.17804)",
+        "film": 0.74,
+        "frames": 389,
+        "weather": "rain",
+        "wall_ms": [
+          21.45,
+          29.948,
+          34.195,
+          36.531
+        ],
+        "peak_at_xz": [
+          1.85,
+          15.34
+        ],
+        "over_16.67_ms": 389,
+        "over_33.33_ms": 6,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 7.554,
+        "peak_engine_static_MiB": 454.2,
+        "peak_engine_video_MiB": 1480.6,
+        "render_cpu_ms": [
+          9.971,
+          13.861,
+          16.491,
+          19.958
+        ],
+        "gpu_ms": [
+          6.499,
+          8.279,
+          8.636,
+          8.792
+        ],
+        "draws": [
+          8157.0,
+          8831.0,
+          8950.0,
+          8986.0
+        ],
+        "inventory_at_end": {
+          "furnishings": 904,
+          "interior_batches": 280,
+          "mesh_materials": 1643,
+          "mesh_nodes": 7156
+        },
+        "visible_draws": [
+          1975.0,
+          2483.0,
+          2581.0,
+          2596.0
+        ],
+        "shadow_draws": [
+          5994.0,
+          7340.0,
+          7467.0,
+          7471.0
+        ],
+        "visible_objects": [
+          2559.0,
+          3257.0,
+          3418.0,
+          3425.0
+        ],
+        "shadow_objects": [
+          9415.0,
+          11108.0,
+          11290.0,
+          11300.0
+        ],
+        "primitives": [
+          4161476.0,
+          4693162.0,
+          4739857.0,
+          4776858.0
+        ],
+        "nodes": [
+          14928.0,
+          15862.0,
+          15862.0,
+          15862.0
+        ],
+        "process_ms": [
+          24.22,
+          27.776,
+          27.776,
+          27.776
+        ],
+        "physics_ms": [
+          6.576,
+          11.343,
+          11.343,
+          11.343
+        ],
+        "total_build_ms": 33.759,
+        "worst_stage": {
+          "elapsed_s": "5.5406",
+          "frame_ms": "32.422",
+          "loaded_blocks": "0",
+          "stream_build_ms": "7.554",
+          "queued_blocks": "3",
+          "world_x": "1.85",
+          "world_z": "11.80",
+          "in_car": "1",
+          "stream_stage_steps": "1"
+        },
+        "slowest_frames": [
+          {
+            "wall_ms": "36.531",
+            "render_cpu_ms": "10.884",
+            "gpu_ms": "8.292",
+            "static_bytes": "471578806",
+            "video_bytes": "1550813504",
+            "draws": "8589",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "15.340",
+            "visible_draws": "2187",
+            "shadow_draws": "6402",
+            "visible_objects": "2845",
+            "shadow_objects": "10053",
+            "primitives": "4551806",
+            "nodes": "15243",
+            "process_ms": "24.220",
+            "physics_ms": "6.208"
+          },
+          {
+            "wall_ms": "36.364",
+            "render_cpu_ms": "12.774",
+            "gpu_ms": "6.244",
+            "static_bytes": "465843188",
+            "video_bytes": "1549483840",
+            "draws": "6966",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "83.192",
+            "visible_draws": "2093",
+            "shadow_draws": "4873",
+            "visible_objects": "2687",
+            "shadow_objects": "7950",
+            "primitives": "3824852",
+            "nodes": "14928",
+            "process_ms": "19.970",
+            "physics_ms": "6.576"
+          },
+          {
+            "wall_ms": "35.928",
+            "render_cpu_ms": "15.136",
+            "gpu_ms": "7.839",
+            "static_bytes": "472603408",
+            "video_bytes": "1552030976",
+            "draws": "8625",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "12.293",
+            "visible_draws": "2162",
+            "shadow_draws": "6463",
+            "visible_objects": "2823",
+            "shadow_objects": "10171",
+            "primitives": "4610389",
+            "nodes": "15427",
+            "process_ms": "24.220",
+            "physics_ms": "6.208"
+          }
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 127.390563964844,
+        "end": "(1.85, 0.745943, -36.39056)",
+        "film": 0.74,
+        "frames": 362,
+        "weather": "rain",
+        "wall_ms": [
+          23.794,
+          30.237,
+          35.85,
+          38.632
+        ],
+        "peak_at_xz": [
+          1.85,
+          17.84
+        ],
+        "over_16.67_ms": 362,
+        "over_33.33_ms": 5,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 3.828,
+        "peak_engine_static_MiB": 454.8,
+        "peak_engine_video_MiB": 1480.6,
+        "render_cpu_ms": [
+          10.431,
+          13.758,
+          15.438,
+          20.477
+        ],
+        "gpu_ms": [
+          7.141,
+          8.752,
+          9.081,
+          9.18
+        ],
+        "draws": [
+          8492.0,
+          9051.0,
+          9158.0,
+          9173.0
+        ],
+        "inventory_at_end": {
+          "furnishings": 904,
+          "interior_batches": 280,
+          "mesh_materials": 1643,
+          "mesh_nodes": 7156
+        },
+        "visible_draws": [
+          2053.0,
+          2536.0,
+          2651.0,
+          2666.0
+        ],
+        "shadow_draws": [
+          6278.0,
+          7525.0,
+          7576.0,
+          7602.0
+        ],
+        "visible_objects": [
+          2622.0,
+          3311.0,
+          3482.0,
+          3493.0
+        ],
+        "shadow_objects": [
+          10004.0,
+          11572.0,
+          11654.0,
+          11662.0
+        ],
+        "primitives": [
+          4282074.0,
+          4758688.0,
+          4768642.0,
+          4789097.0
+        ],
+        "nodes": [
+          14928.0,
+          15862.0,
+          15862.0,
+          15862.0
+        ],
+        "process_ms": [
+          22.6,
+          52.695,
+          52.695,
+          52.695
+        ],
+        "physics_ms": [
+          6.925,
+          16.192,
+          16.192,
+          16.192
+        ],
+        "total_build_ms": 23.243,
+        "worst_stage": {
+          "elapsed_s": "5.1783",
+          "frame_ms": "36.403",
+          "loaded_blocks": "0",
+          "stream_build_ms": "3.828",
+          "queued_blocks": "5",
+          "world_x": "1.85",
+          "world_z": "17.32",
+          "in_car": "1",
+          "stream_stage_steps": "1"
+        },
+        "slowest_frames": [
+          {
+            "wall_ms": "38.632",
+            "render_cpu_ms": "12.451",
+            "gpu_ms": "8.809",
+            "static_bytes": "472564316",
+            "video_bytes": "1551716208",
+            "draws": "8985",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "17.840",
+            "visible_draws": "2395",
+            "shadow_draws": "6590",
+            "visible_objects": "3068",
+            "shadow_objects": "10439",
+            "primitives": "4445042",
+            "nodes": "15132",
+            "process_ms": "22.880",
+            "physics_ms": "8.130"
+          },
+          {
+            "wall_ms": "37.619",
+            "render_cpu_ms": "10.461",
+            "gpu_ms": "8.514",
+            "static_bytes": "471556068",
+            "video_bytes": "1550845968",
+            "draws": "8850",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "18.596",
+            "visible_draws": "2375",
+            "shadow_draws": "6475",
+            "visible_objects": "3066",
+            "shadow_objects": "10314",
+            "primitives": "4389592",
+            "nodes": "14961",
+            "process_ms": "22.880",
+            "physics_ms": "8.130"
+          },
+          {
+            "wall_ms": "37.274",
+            "render_cpu_ms": "13.169",
+            "gpu_ms": "7.441",
+            "static_bytes": "471047768",
+            "video_bytes": "1550845968",
+            "draws": "8965",
+            "pipelines": "0",
+            "focus": "1",
+            "x": "1.850",
+            "z": "24.968",
+            "visible_draws": "2651",
+            "shadow_draws": "6314",
+            "visible_objects": "3482",
+            "shadow_objects": "10106",
+            "primitives": "4376596",
+            "nodes": "14928",
+            "process_ms": "22.880",
+            "physics_ms": "8.130"
+          }
+        ]
+      }
+    ]
+  }
+}
