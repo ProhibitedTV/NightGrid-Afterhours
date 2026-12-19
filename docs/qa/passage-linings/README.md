@@ -65,7 +65,7 @@ All three smoke profiles passed. The proposed default enables Supper and Matinee
 
 ![Overhead crossing detail](crossing.jpg)
 
-The following table repeats the earlier comparison with the **default** instead of the all-site trial. These are single runs and do not establish 60 FPS in traversal. The contextual video allocation rises by about 3.3 MiB. No packaged traversal measurement is included for this extension.
+The following table repeats the earlier comparison with the **default** instead of the all-site trial. These are single runs and do not establish 60 FPS in traversal. The contextual video allocation rises by about 3.3 MiB.
 
 | View | Intervals | GPU | CPU | Draws | Video MiB |
 |---|---|---|---|---|---|
@@ -86,6 +86,23 @@ The following table repeats the earlier comparison with the **default** instead 
 
 
 [Street statistics](pass/stations.json) and [raw data](pass/stations.json.gz) • [Detail statistics](lin/stations.json) and [raw data](lin/stations.json.gz)
+
+## Packaged Central Exchange control
+
+[Distributions and package hashes](release/metrics.json) • [Raw drive data](release/frames.json.gz)
+
+Three independent Windows Desktop release launches per revision using the [Phase 1 benchmark](../pipeline/README.md), rain at 18.5 h, 127 m, uncapped 1080p, isolated profiles and default render thread. The reference is the final Brickwater executable (shift2a through shift2c) built from 145f5f9e. The two-passage revision is 4a8a1155 (liningA through liningC). The candidate was exported to NAS storage, copied with SHA-256 verification and executed locally on C: like the reference. The earlier trial package b4ff2b43 could not launch from the network volume and contributed no samples. The two revisions differ in resource-prefix spelling after a project preflight fix. The resolved texture paths are identical.
+
+| Repeat lap | FPS | p50 / p95 / p99 ms | Worst ms | Viewport CPU / GPU p95 ms | Median draws | Over 16.67 / 33.3 / 50 ms |
+|---|---:|---|---:|---|---:|---|
+| Brickwater A |49.38|18.860 / 27.005 / 30.114|37.365|12.745 / 7.694|7323|429 / 1 / 0|
+| Brickwater B |50.00|18.956 / 25.337 / 29.846|31.138|12.357 / 7.518|7361|430 / 0 / 0|
+| Brickwater C |49.50|19.179 / 25.681 / 29.281|35.352|12.204 / 7.447|7328|430 / 1 / 0|
+| Passage A |49.12|19.496 / 25.923 / 28.966|33.858|12.607 / 7.592|7399|426 / 2 / 0|
+| Passage B |49.32|19.145 / 26.017 / 33.406|35.380|12.464 / 7.312|7293|429 / 5 / 0|
+| Passage C |49.13|19.313 / 26.031 / 28.895|35.970|12.104 / 7.496|7295|427 / 1 / 0|
+
+Median repeat performance moved from 49.50 to 49.13 FPS and 25.681 to 26.017 ms p95. Video allocation rose from 1495.2 to 1498.5 MiB and median peak working set from 4225 to 4291 MiB. The worst first-approach interval moved from 49.800 to 41.413 ms. No repeat lap registered a draw pipeline compilation. Central Exchange measures regional overhead and does not frame the signs themselves. The p95 difference is within the spread of the three reference runs. The extra slow frames on the second candidate drive and the Quay outlier need investigation before broader adoption.
 
 ## Reproduction and provenance
 
