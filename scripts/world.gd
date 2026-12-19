@@ -219,7 +219,7 @@ var _music_session_site:=""
 const Instruments=preload("res://scripts/instrument_catalog.gd")
 var city_perimeter: Node3D
 var assembly_area := ""
-var assembly := OS.has_feature("cascadia_assembly") or "--cascadia-assembly" in OS.get_cmdline_user_args()
+var assembly: bool = preload("res://scripts/cascadia_mode.gd").regional
 var flora: Node3D
 var day_night: Node
 var street_lights: Node3D

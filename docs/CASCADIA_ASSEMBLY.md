@@ -1,5 +1,13 @@
 # Cascadia Assembly • local drive test
 
+## Unified Windows playtest
+
+Extract the entire ZIP and run **NightGrid-Afterhours.exe** beside its matching PCK. Select **Explore Cascadia** for all seven connected places or **Story Campaign** for the Morrow Bay campaign, Synaxis opening and North Slip. Use the mouse, arrow keys and Enter, or the controller D-pad and A. Quit and reopen to switch modes. Both share the installed game files. Your drive and campaign use separate save files under `%APPDATA%\NightGrid\CascadiaWorld\saves`. Prior standalone profiles stay untouched. Several regional destinations are still early blockouts.
+
+To build from a clean Godot 4.8 checkout, import resources, then run `./tools/qa/cascadia.ps1 -Mode export -BuildFolder unified -Godot <godot-console>`. This stages the existing road data and exports the Cascadia World preset. Run the same command with `-Mode audit` to inspect the packaged regional network. For the selector smoke test, set CASCADIA_OUT to an absolute folder under qa-output/cascadia and APPDATA and LOCALAPPDATA to its roaming and local subfolders. Run the executable with `--script res://tests/cascadia_start_smoke.gd` and repeat with `-- --test-story`. Direct launch options are `-- --cascadia-assembly` and `-- --story-campaign`.
+
+## Standalone regional preview
+
 Open **Cascadia.exe** with **Cascadia.pck** in the same folder. This Windows x86-64 export boots through the studio ident, then seats you in a car in Horizon Gardens, Morrow Bay. Allow time on first boot for shaders and the world to load. Drive east across the junction onto the signed Bay Crossing. Follow the gentle right then left curve to Ironhaven. Slow down after the last tower. At the freight yard, turn left for Ashford, right for Silica Valley, or head straight for Delta Junction.
 
 - W/S accelerate and reverse, A/D steer, Space brakes. Use the right trigger, left trigger, left stick and B on controller. E exits or enters when stopped.

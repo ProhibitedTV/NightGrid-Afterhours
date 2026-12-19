@@ -58,8 +58,8 @@ static func campaign_occlusion() -> bool:
 	var args := OS.get_cmdline_user_args()
 	if "--opaque-parcel-occlusion" in args:
 		return true
-	return (DisplayServer.get_name() != "headless" and not OS.has_feature("cascadia_assembly")
-			and "--cascadia-assembly" not in args and "--tideway-reference" not in args
+	return (DisplayServer.get_name() != "headless" and not preload("res://scripts/cascadia_mode.gd").regional
+			and "--tideway-reference" not in args
 			and "--no-parcel-occlusion" not in args)
 
 func configure(width: float, height: float, depth: float, wall: Color, kind: String,

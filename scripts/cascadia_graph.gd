@@ -27,7 +27,7 @@ var exits := {}
 var revision: String
 
 static func source_path() -> String:
-	return BUNDLE if OS.has_feature("cascadia_assembly") else SOURCE
+	return BUNDLE if OS.has_feature("cascadia_assembly") or OS.has_feature("cascadia_world") else SOURCE
 
 static func layout_key() -> String:
 	return "cs1-"+FileAccess.get_file_as_string(source_path()).sha256_text().left(12)

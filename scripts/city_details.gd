@@ -21,6 +21,7 @@ const HorizonGarden = preload("res://scripts/horizon_commons_garden.gd")
 const MarketCounter = preload("res://scripts/market_counter.gd")
 const WalkInLot = preload("res://scripts/walk_in_lot.gd")
 const ShopRow = preload("res://scripts/shop_row.gd")
+const WorldMode = preload("res://scripts/cascadia_mode.gd")
 const HighStreet = preload("res://scripts/high_street.gd")
 const Fitted = preload("res://scripts/anubis_fitted_dressing.gd")
 const Returns = preload("res://scripts/brickwater_service_props.gd")
@@ -166,7 +167,7 @@ func generate() -> void:
 	_build_road_language()
 	_build_intersections()
 	# The old silhouette ring sits on the bay crossing at X=360.
-	if not OS.has_feature("cascadia_assembly") and not "--cascadia-assembly" in OS.get_cmdline_user_args():
+	if not WorldMode.regional:
 		_build_far_skyline()
 	_flush_instances()
 	set_focus(Vector3.ZERO)
@@ -789,7 +790,7 @@ func _build_block_base(ix: int, iz: int) -> void:
 		if not inner_x_edge:
 			_detail(center + Vector3(side * 20.8, 0.18, 0.0),
 				Vector3(0.48, 0.24, 42.0), Color("bfc0bd"), false, "PHOTO_CURB")
-		if side<0 and Vector2i(ix,iz) in [Vector2i(-4,0),Vector2i(0,3)] and not OS.has_feature("cascadia_assembly") and not "--cascadia-assembly" in OS.get_cmdline_user_args():
+		if side<0 and Vector2i(ix,iz) in [Vector2i(-4,0),Vector2i(0,3)] and not WorldMode.regional:
 			# Match the two Relay apron mouths. Keep the rest of the curb.
 			for end in [-1.,1.]:
 				_detail(center+Vector3(end*13.325,.18,-20.8),Vector3(15.35,.24,.48),Color("bfc0bd"),false,"PHOTO_CURB")
