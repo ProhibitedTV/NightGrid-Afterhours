@@ -53,6 +53,11 @@ func go(action: String,n: int) -> void:
 func _run() -> void:
 	if not check(OS.get_user_data_dir().replace("\\","/").to_lower().contains("/qa-output/north-slip/"),"use a QA profile"):
 		return
+	if "--wave-field" in OS.get_cmdline_user_args():
+		preload("res://tests/slip_field_smoke.gd").verify()
+		print("NORTH SLIP FIELD PASS")
+		quit()
+		return
 	session=root.get_node("GameSession")
 	var reload: bool="--reload" in OS.get_cmdline_user_args()
 	if reload:
@@ -68,6 +73,11 @@ func _run() -> void:
 		world.game_menu.hide_for_game()
 	await ticks(30)
 	if not check(slip!=null and slip.boats.size()==4 and not world.assembly,"campaign"):
+		return
+	var dock=world.city_perimeter.get_node("NorthSlip")
+	if not check(dock.get_node("Ladder").multimesh.instance_count==4 and dock.lanterns.size()==5 and dock.get_node("OuterArmour").multimesh.instance_count==16,"working quay kit"):
+		return
+	if not check(slip.boats.skiff.hull.has_node("Outboard") and slip.boats.cruiser.hull.has_node("Twins") and slip.water.get_shader_parameter("wind_sea")!=null,"equipment"):
 		return
 	if reload:
 		await restored()
@@ -108,6 +118,8 @@ func _run() -> void:
 	print("swim ",player.position," wade ",wade)
 	if not check(slip.swimming and wade>10,"walk wade swim"):
 		return
+	if not check(slip._wash.playing and slip._surge.playing and slip.emitted>0 and slip._stroke.active,"swim cues"):
+		return
 	Input.action_press("move_left")
 	for i in 350:
 		await physics_frame
@@ -133,41 +145,71 @@ func surf() -> void:
 	await press(KEY_E)
 	if not check(slip.craft==slip.boats.surf,"borrow surf"):
 		return
-	for t in 960:
-		if slip.basin.phase>=12.5 and slip.basin.phase<12.6:
-			break
-		await physics_frame
-	Input.action_press("move_forward")
-	Input.action_press("move_right")
-	await ticks(43)
-	Input.action_release("move_right")
-	await ticks(92)
-	Input.action_press("move_left")
-	for i in 90:
-		await physics_frame
-		if slip.craft.rotation.y>-.13:
-			break
-	Input.action_release("move_left")
-	await ticks(9)
-	for i in 1050:
-		await physics_frame
-		if slip.catchable():
-			break
-		if i%180==0:
-			print("paddle ",slip.craft.position," yaw ",slip.craft.rotation.y," crest ",slip.basin.crest)
-	print("catch ",slip.craft.position," wave ",slip.wave.position," lift ",slip.basin.lift(slip.craft.position))
-	if not check(slip.catchable() and absf(slip.wave.position.z-slip.basin.crest.z)<.1,"visible break"):
+	# Try too early in the lee. Both successful runs must then use this
+	# board and the same continuous clock without staging a second start.
+	await press(KEY_SPACE)
+	if not check(not slip.craft.riding and not slip.catchable(),"sheltered miss"):
 		return
-	await press(KEY_SPACE,JOY_BUTTON_A)
-	Input.action_release("move_forward")
-	await ticks(26)
-	if not check(slip.craft!=null and slip.craft.riding,"ride"):
-		return
-	await go("move_right",75)
-	await ticks(16)
-	print("wipeout ",player.position," ",slip.swimming)
-	if not check(slip.craft==null and slip.swimming,"wipe"):
-		return
+	var first: Vector3
+	for leg in 2:
+		var target:=Vector3(76.,0.,-322.) if leg==0 else Vector3(114.,0.,-340.)
+		Input.action_press("move_forward")
+		var turn_in:=false
+		for i in 1800:
+			await physics_frame
+			var board=slip.craft
+			if not check(board!=null,"paddle"):
+				return
+			var toward: Vector3=target-board.position
+			toward.y=0.
+			turn_in=turn_in or toward.length()<3.
+			var yaw:=PI if turn_in else atan2(-toward.x,-toward.z)
+			var steer:=clampf(angle_difference(yaw,board.rotation.y)*2.5,-1.,1.)
+			Input.action_release("move_left")
+			Input.action_release("move_right")
+			if absf(steer)>.04:
+				Input.action_press("move_right" if steer>0. else "move_left",absf(steer))
+			if turn_in and slip.catchable():
+				break
+		Input.action_release("move_left")
+		Input.action_release("move_right")
+		print("takeoff ",leg," ",slip.craft.position," t=",slip.basin.time," phase=",slip.craft.face.phase)
+		if not check(slip.catchable() and slip.water.get_shader_parameter("pilot"),"visible face"):
+			return
+		var start: Vector3=slip.craft.position
+		if leg==0:
+			first=start
+		elif not check(absf(start.x-first.x)>24.,"independent location"):
+			return
+		await press(KEY_SPACE,JOY_BUTTON_A)
+		Input.action_release("move_forward")
+		await ticks(30)
+		if not check(slip.craft!=null and slip.craft.riding,"stand"):
+			return
+		await go("move_left",48)
+		await ticks(60)
+		print("carve ",player.position)
+		if not check(slip.craft!=null and slip.craft.riding and player.position.z>start.z+6. and player.position.x>start.x+1.,"ride face"):
+			return
+		if leg==0:
+			await press(KEY_SPACE)
+		else:
+			Input.action_press("move_backward")
+			var release_tick:=0
+			while release_tick<140 and slip.craft!=null:
+				await physics_frame
+				release_tick+=1
+			Input.action_release("move_backward")
+			print("stall released after ",release_tick," ticks")
+			if not check(release_tick>2 and release_tick<140 and slip.craft==null,"sustained reverse stall"):
+				return
+		await ticks(6)
+		if not check(slip.swimming and slip.craft==null,"bail or stall"):
+			return
+		if leg==0:
+			await press(KEY_E)
+			if not check(slip.craft==slip.boats.surf,"recover same board"):
+				return
 	await press(KEY_H)
 	await ticks(9)
 	if not check(not slip.active() and player.is_on_floor(),"rescue"):
@@ -243,6 +285,10 @@ func fleet() -> void:
 		print("helm ",id," v ",peak," yaw ",turn," wake ",slip.emitted-count," hull ",at)
 		if not check(peak>1. and peak<last_speed and turn>.08 and turn<last_turn and slip.emitted>count and slip.foam.size()==24,"handling "+id):
 			return
+		if not check(slip._sound.playing and slip._wash.playing and slip.basin.wake_strength>0. and slip.water.get_shader_parameter("transom").w>0.,"motor cues "+id):
+			return
+		if not check(absf(boat.hull.rotation.x)<=.35 and absf(boat.hull.rotation.z)<=.41 and absf(boat.heave)<4.,"bounded trim "+id):
+			return
 		last_speed=peak
 		last_turn=turn
 		await press(KEY_E)
@@ -261,6 +307,8 @@ func fleet() -> void:
 			return
 		await press(KEY_H)
 		await ticks(9)
+		if not check(not slip._sound.playing and not slip._wash.playing and not slip._spray.emitting,"release motor cues "+id):
+			return
 		if not check(player.is_on_floor() and not slip.active(),"recover "+id):
 			return
 	# Reuse the campaign checkpoint, with one independently asserted
@@ -284,6 +332,8 @@ func restored() -> void:
 		var at:=Vector3(pose[0],Bay.SEA,pose[1])
 		var boat=slip.boats[id]
 		print("restore ",id," ",boat.position," expected ",at)
+		# The vertical pose is sampled locally when the fleet is in range.
+		at.y=boat.position.y
 		if not check(boat.position.distance_to(at)<.01 and absf(angle_difference(boat.rotation.y,pose[2]))<.001,"moor "+id):
 			return
 		var side: Vector3=boat.global_basis.x*(boat.spec.size.x*.5+.8)
@@ -295,7 +345,9 @@ func restored() -> void:
 		await ticks(9)
 	await approach(Vector3(45,1.2,Bay.berth("jet").z))
 	await press(KEY_G,JOY_BUTTON_X)
-	if not check(slip.boats.jet.position.distance_to(Bay.berth("jet"))<.02,"empty berth recall"):
+	var home:=Bay.berth("jet")
+	home.y+=slip.basin.lift(home)
+	if not check(slip.boats.jet.position.distance_to(home)<.02,"empty berth recall"):
 		return
 	await press(KEY_E)
 	if not check(slip.craft==slip.boats.jet,"borrow after recall"):

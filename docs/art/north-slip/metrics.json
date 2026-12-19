@@ -1,0 +1,130 @@
+{
+  "before": [
+    {
+      "frames": 1088,
+      "interval_ms": [
+        6.246,
+        10.606,
+        11.944,
+        14.996
+      ],
+      "over_16_67_ms": 0,
+      "over_33_33_ms": 0,
+      "peak_video_MiB": 1572.56,
+      "draw_calls": [
+        1819,
+        2523,
+        2574,
+        2610
+      ],
+      "pipeline_delta": 0,
+      "viewport_cpu_ms": [
+        2.622,
+        3.726,
+        4.783,
+        5.545
+      ],
+      "viewport_gpu_ms": [
+        2.382,
+        2.901,
+        3.137,
+        3.21
+      ]
+    },
+    {
+      "frames": 999,
+      "interval_ms": [
+        7.13,
+        11.74,
+        13.393,
+        15.769
+      ],
+      "over_16_67_ms": 0,
+      "over_33_33_ms": 0,
+      "peak_video_MiB": 1572.71,
+      "draw_calls": [
+        1830,
+        2593,
+        2613,
+        2620
+      ],
+      "pipeline_delta": 0,
+      "viewport_cpu_ms": [
+        2.588,
+        4.05,
+        4.709,
+        6.595
+      ],
+      "viewport_gpu_ms": [
+        2.381,
+        2.883,
+        3.2,
+        3.503
+      ]
+    }
+  ],
+  "after": [
+    {
+      "frames": 1068,
+      "interval_ms": [
+        6.678,
+        10.887,
+        12.805,
+        19.627
+      ],
+      "over_16_67_ms": 1,
+      "over_33_33_ms": 0,
+      "peak_video_MiB": 1591.57,
+      "draw_calls": [
+        1763,
+        2475,
+        2554,
+        2627
+      ],
+      "pipeline_delta": 0,
+      "viewport_cpu_ms": [
+        2.591,
+        3.925,
+        4.794,
+        5.426
+      ],
+      "viewport_gpu_ms": [
+        2.822,
+        3.304,
+        3.511,
+        3.633
+      ]
+    },
+    {
+      "frames": 950,
+      "interval_ms": [
+        8.283,
+        12.796,
+        14.631,
+        20.134
+      ],
+      "over_16_67_ms": 1,
+      "over_33_33_ms": 0,
+      "peak_video_MiB": 1591.7,
+      "draw_calls": [
+        1681,
+        2599,
+        2623,
+        2637
+      ],
+      "pipeline_delta": 0,
+      "viewport_cpu_ms": [
+        2.691,
+        4.154,
+        4.888,
+        9.924
+      ],
+      "viewport_gpu_ms": [
+        2.802,
+        3.315,
+        3.589,
+        3.836
+      ]
+    }
+  ]
+}
