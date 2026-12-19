@@ -1,0 +1,167 @@
+{
+ "market-day": {
+  "reference": "lin4",
+  "tested": "lindefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "late-day": {
+  "reference": "lin4",
+  "tested": "lindefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "menu": {
+  "reference": "lin4",
+  "tested": "lindefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "show": {
+  "reference": "lin4",
+  "tested": "lindefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "harbor-day": {
+  "reference": "lin0",
+  "tested": "lindefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "wake": {
+  "reference": "lin0",
+  "tested": "lindefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "wake-rain": {
+  "reference": "lin0",
+  "tested": "lindefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "pickup": {
+  "reference": "pass4",
+  "tested": "passdefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "supper": {
+  "reference": "pass4",
+  "tested": "passdefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "refuge": {
+  "reference": "pass4",
+  "tested": "passdefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "supper-rain": {
+  "reference": "pass4",
+  "tested": "passdefault",
+  "rms": [
+   2.434,
+   2.1231,
+   1.9211
+  ],
+  "max": 180,
+  "identical": false
+ },
+ "rooms": {
+  "reference": "pass4",
+  "tested": "passdefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ },
+ "shelter": {
+  "reference": "pass0",
+  "tested": "passdefault",
+  "rms": [
+   0.0134,
+   0.0114,
+   0.0147
+  ],
+  "max": 7,
+  "identical": false
+ },
+ "quay-rain": {
+  "reference": "pass0",
+  "tested": "passdefault",
+  "rms": [
+   0.0104,
+   0.0096,
+   0.0091
+  ],
+  "max": 4,
+  "identical": false
+ },
+ "coil": {
+  "reference": "pass0",
+  "tested": "passdefault",
+  "rms": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max": 0,
+  "identical": true
+ }
+}

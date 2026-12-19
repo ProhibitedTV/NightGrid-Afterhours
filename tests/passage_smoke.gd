@@ -32,6 +32,7 @@ func _run() -> void:
 	var checked := 0
 	var shared_paving:ShaderMaterial
 	var shared_metal:ShaderMaterial
+	var shared_lining:ShaderMaterial
 	for block in Row.LANES:
 		var spec:Array = Row.LANES[block]
 		var center := Vector3(block.x+.5,0,block.y+.5)*Plan.BLOCK_SIZE
@@ -66,6 +67,34 @@ func _run() -> void:
 				found_field = field!=null and field.get_size()==Vector2(512,400) and mat==shared_paving
 		_check(metal_count==1 and found_field,"missing receiver or metal split")
 		_check(ceramics==(spec[0]=="Supper"),"case finish")
+		var lining := view.get_node_or_null("Lining") as MeshInstance3D
+		var flags := OS.get_cmdline_user_args()
+		var fitted:bool = spec[0] in ["Supper","Matinee"] or (spec[0]=="Tide" and "--lining-quay" in flags)
+		_check((lining != null) == (fitted and "--lining-reference" not in flags),"unexpected wall treatment")
+		if lining:
+			_check(lining.mesh.get_surface_count()==1 and lining.visibility_range_end==view.visibility_range_end,"lining draw budget")
+			_check(lining.cast_shadow==GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,"redundant shadow caster")
+			var coat := lining.mesh.surface_get_material(0) as ShaderMaterial
+			if shared_lining == null: shared_lining = coat
+			_check(coat!=null and coat==shared_lining and coat.shader==Row.RenderCoat,"wall material reuse")
+			if coat:
+				for slot in ["mineral","arm","relief","prints"]:
+					_check(coat.get_shader_parameter(slot) is Texture2D,"missing wall map "+slot)
+			var data := lining.mesh.surface_get_arrays(0)
+			var points:PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			var baked:PackedColorArray = data[Mesh.ARRAY_COLOR]
+			_check(points.size()==baked.size() and not points.is_empty(),"missing contact masks")
+			_check(data[Mesh.ARRAY_TANGENT]!=null and data[Mesh.ARRAY_TANGENT].size()==points.size()*4,"missing wall tangents")
+			var outside := 0
+			var lit := false
+			for v in points:
+				var depth := v.x-left if v.x<0 else right-v.x
+				if depth < .001 or depth > .045 or v.y<.15 or v.y>3.68 or absf(v.z)>14.85:
+					outside += 1
+				if spec[0]=="Tide" and v.x>0: outside += 1
+			for sample in baked:
+				if sample.g>.08: lit=true
+			_check(outside==0 and lit,"lining clearance, maritime brick or fixture bake "+spec[0])
 		var rig := chunk.get_node_or_null("MarketPendants") as MultiMeshInstance3D
 		if spec[0] in ["Supper","Tide"]:
 			_check(rig!=null and rig.multimesh.instance_count==2 and rig.get_child_count()==2,"missing stall fixtures")
@@ -127,6 +156,8 @@ func _run() -> void:
 	for level in [1.,0.]:
 		city.set_night_factor(level)
 		_check(shared_paving!=null and is_equal_approx(shared_paving.get_shader_parameter("night"),level),"bake clock")
+		if "--lining-reference" not in OS.get_cmdline_user_args():
+			_check(shared_lining!=null and is_equal_approx(shared_lining.get_shader_parameter("night"),level),"wall clock")
 	var library = preload("res://scripts/material_library.gd")
 	var path:StandardMaterial3D = library.surface("GARDEN_PATH",Color("dbd8c9"))
 	_check(path.detail_enabled and path.detail_albedo!=null and path.detail_normal!=null and path.ao_enabled,"missing garden aggregate or joints")

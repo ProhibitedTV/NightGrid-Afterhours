@@ -10,6 +10,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', type=Path, default=Path("qa-output/urban"))
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--passages', action='store_true', help='Check surface_review captures including untimed views')
     ap.add_argument('runs', nargs='+')
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
@@ -18,9 +19,18 @@ def main():
     for tag in args.runs:
         folder = args.root / ("pipe-" + tag)
         info = read(folder / 'review.json')
-        signature = [info[k] for k in ("gpu", "driver", "engine", "method", "physics_hz", "size", "seed",
-                                       "scale", "exposure", "walls", "tonemap", "shadow_distance", "ssil",
-                                       "fog", "glow", "ssr", "ssao", "vsync")]
+        keys = ("gpu", "driver", "engine", "method", "physics_hz", "size", "seed", "scale", "exposure",
+                "tonemap", "ssil", "fog", "glow", "ssr", "ssao")
+        keys += ("sdfgi", "occlusion", "volumetric") if args.passages else ("walls", "shadow_distance", "vsync")
+        signature = [info[k] for k in keys]
+        if args.passages:
+            timed = set(info["shots"]) if "--lining-detail" in info["args"] else {
+                "coil", "supper", "pickup", "shelter", "supper-rain", "drain-rain"}
+            if not info["ssil"] and "--lining-detail" not in info["args"]:
+                timed.add("supper-ssil")
+            if not timed or not timed.issubset(info["shots"]):
+                raise ValueError(f"missing passage stations in {tag}")
+            signature.append(set(info["shots"]))
         if settings is None:
             settings = signature
         if signature != settings or info["size"] != "(1920, 1080)" or info["method"] != "forward_plus":
@@ -30,6 +40,11 @@ def main():
         for name, pose in info["shots"].items():
             if poses.setdefault(name, pose) != pose:
                 raise ValueError(f"unmatched view {tag}/{name}")
+            if args.passages:
+                if not (folder / (name+".jpg")).is_file():
+                    raise ValueError(f"missing photo {tag}/{name}")
+                if name not in timed:
+                    continue
             data = rows(folder / (name+".csv"))
             if len(data) != 120:
                 raise ValueError(f"short capture {tag}/{name}")
