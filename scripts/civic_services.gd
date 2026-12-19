@@ -172,8 +172,10 @@ func _build_site(site: Dictionary) -> void:
 	_map_pins.append({"id": id, "point": Vector2(front.global_position.x, front.global_position.z - 2.35),
 		"kind": kind, "open": false, "station": site.has("station_id")})
 	_box(front, Vector3(0.0, 0.21, -0.65), Vector3(8.7, 0.08, 4.8), Color("555b5f"), "PAVERS")
-	_box(front, Vector3(0.0, 2.5, 1.96), Vector3(9.1, 4.6, 0.24), Color("2c3546"))
-	_box(front, Vector3(0.0, 4.35, 1.67), Vector3(9.0, 1.0, 0.24), Color("182a39"))
+	var existing_front := id in ["crane_supply","dock_watch"]
+	if existing_front:
+		_box(front, Vector3(0.0, 2.5, 1.96), Vector3(9.1, 4.6, 0.24), Color("2c3546"))
+		_box(front, Vector3(0.0, 4.35, 1.67), Vector3(9.0, 1.0, 0.24), Color("182a39"))
 	var neon := StandardMaterial3D.new()
 	neon.albedo_color = accent
 	neon.emission_enabled = true
@@ -181,10 +183,14 @@ func _build_site(site: Dictionary) -> void:
 	neon.emission_energy_multiplier = 0.0
 	neon.roughness = 0.40
 	_glow[id] = neon
-	_box(front, Vector3(0.0, 4.82, 1.38), Vector3(9.0, 0.09, 0.17), accent, "", neon)
-	_box(front, Vector3(0.0, 3.87, 1.38), Vector3(9.0, 0.09, 0.17), accent, "", neon)
-	_label(front, str(site["name"]), Vector3(0.0, 4.38, 1.30), accent, 46)
-	_label(front, str(site["host"]) + " / " + kind, Vector3(0.0, 3.51, 1.29), Color("b4bdc7"), 24)
+	if existing_front:
+		_box(front, Vector3(0.0, 4.82, 1.38), Vector3(9.0, 0.09, 0.17), accent, "", neon)
+		_box(front, Vector3(0.0, 3.87, 1.38), Vector3(9.0, 0.09, 0.17), accent, "", neon)
+		_label(front, str(site["name"]), Vector3(0.0, 4.38, 1.30), accent, 46)
+	else:
+		# 4.42 m from interaction to wall, less the 2.35 m site origin.
+		_label(front, str(site["name"]), Vector3(0,3.947,.128), accent, 43)
+	_label(front, str(site["host"]) + " / " + kind, Vector3(0.0, 3.07, 1.29), Color("b4bdc7"), 24)
 	var hours := _make_label(front, "OPEN", Vector3(3.5, 2.36, 1.21), accent, 24)
 	_labels[id] = hours
 	match kind:
@@ -204,8 +210,8 @@ func _build_site(site: Dictionary) -> void:
 				_label(front, "MORROW BAY POLICE DEPARTMENT", Vector3(0, 3.12, 1.05), Color("93bcf0"), 28)
 				_label(front, "24H PUBLIC COUNTER", Vector3(0, 2.15, -1.30), Color("dce7ef"), 25)
 				_station_details(front, neon, bool(site.get("headquarters", false)))
-		"FIRE":
-			_fire(front, accent)
+		# Eastside's physical entrance has recessed equipment cabinets
+		# on both flanks. Its actual medical counter stays in the room.
 		"UTILITY":
 			_utility(front, accent, neon)
 
@@ -291,17 +297,6 @@ func _civic(node: Node3D, accent: Color) -> void:
 	for x in [-2.0, 0.0, 2.0]:
 		_box(node, Vector3(x, 2.55, 1.2), Vector3(1.1, 0.95, 0.13), Color("d2c8ac"))
 	_box(node, Vector3(0.0, 0.55, -1.3), Vector3(7.5, 0.15, 1.2), Color("6c787c"))
-
-func _fire(node: Node3D, accent: Color) -> void:
-	# Engine silhouette behind a roll-up door.
-	_box(node, Vector3(0.0, 1.18, 0.21), Vector3(6.2, 2.0, 1.9), Color("a83f4c"), "METAL")
-	_box(node, Vector3(0.0, 2.40, 0.14), Vector3(4.1, 0.78, 1.85), Color("c96f66"))
-	for x in [-2.1, 2.1]:
-		_box(node, Vector3(x, 0.42, -0.90), Vector3(1.0, 0.86, 0.64), Color("2b2e37"))
-		_box(node, Vector3(x, 1.25, -0.83), Vector3(0.66, 0.36, 0.15), Color("fff1ac"))
-	for x in [-3.85, 3.85]:
-		_box(node, Vector3(x, 2.25, 0.80), Vector3(0.24, 4.1, 0.36), Color("9ca5a6"))
-	_box(node, Vector3(0.0, 3.75, -0.71), Vector3(7.1, 0.12, 0.15), accent)
 
 func _utility(node: Node3D, accent: Color, neon: StandardMaterial3D) -> void:
 	for x in [-2.7, 0.0, 2.7]:

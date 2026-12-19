@@ -243,9 +243,10 @@ func _build_venue(venue: Dictionary) -> void:
 	# Pad, facade, lightbox and close-up pavement details form an authored
 	# sidewalk vignette. No new collision body obstructs pedestrian movement.
 	_box(front, Vector3(0.0, 0.19, -0.5), Vector3(8.4, 0.09, 5.3), Color("3d4350"), "PAVERS")
-	if venue_id != "helix_espresso":
+	var existing_front := venue_id in ["moon_noodles","furnace_skewers"]
+	if existing_front:
 		_box(front, Vector3(0.0, 2.35, 2.12), Vector3(8.5, 4.2, 0.22), Color("243146"))
-	_box(front, Vector3(0.0, 4.25, 1.82), Vector3(8.3, 0.95, 0.24), Color("172335"))
+		_box(front, Vector3(0.0, 4.25, 1.82), Vector3(8.3, 0.95, 0.24), Color("172335"))
 	var neon := StandardMaterial3D.new()
 	neon.albedo_color = accent
 	neon.emission_enabled = true
@@ -254,11 +255,14 @@ func _build_venue(venue: Dictionary) -> void:
 	neon.metallic = 0.20
 	neon.roughness = 0.4
 	_sign_materials[venue_id] = neon
-	_box(front, Vector3(0.0, 4.75, 1.55), Vector3(8.4, 0.09, 0.18), accent, "", neon)
-	_box(front, Vector3(0.0, 3.75, 1.55), Vector3(8.4, 0.10, 0.18), accent, "", neon)
-	_label(front, str(venue["name"]), Vector3(0.0, 4.24, 1.45), accent, 51)
+	if existing_front:
+		_box(front, Vector3(0.0, 4.75, 1.55), Vector3(8.4, 0.09, 0.18), accent, "", neon)
+		_box(front, Vector3(0.0, 3.75, 1.55), Vector3(8.4, 0.10, 0.18), accent, "", neon)
+		_label(front, str(venue["name"]), Vector3(0.0, 4.24, 1.45), accent, 51)
+	else:
+		_label(front, str(venue["name"]), Vector3(0,3.947,.178), accent, 43)
 	_label(front, str(venue["host"]) + "  /  " + kind,
-		Vector3(0.0, 3.45, 1.46), Color("b6c8d3"), 24)
+		Vector3(0.0, 3.07, 1.46), Color("b6c8d3"), 24)
 	var hours := _make_label(front, "OPEN", Vector3(3.0, 2.32, 1.34), accent, 21)
 	_open_labels[venue_id] = hours
 	match kind:

@@ -50,6 +50,7 @@ func configure(world_environment: WorldEnvironment, sun: DirectionalLight3D, cit
 	_city = city
 	_lights = lights
 	_hero_intersection = hero_intersection
+	register_surface_receiver(hero_intersection)
 	_original_shadow_distance = _sun.directional_shadow_max_distance
 	_original_sun_angle = _sun.light_angular_distance
 	_last_atmosphere_hour = -1.0
@@ -292,7 +293,9 @@ func _apply_atmosphere(light:float,light_hour:float) -> void:
 	if not is_equal_approx(_sun.light_angular_distance, target_light_angular_distance):
 		_sun.light_angular_distance = target_light_angular_distance
 		_last_stable_renderer_writes += 1
-	var target_fog_density := (lerpf(0.0052, 0.0036, light) if experiment else lerpf(0.0085, 0.0045, light)) * SkyboxLibrary.fog_factor(_sky_weather)
+	# Preserve the marine layer in bad weather without washing the first
+	# facade into the sky in clear daylight. Keep the comparison preset.
+	var target_fog_density := (lerpf(0.0052, 0.0036, light) if experiment else lerpf(0.0062, 0.00145, light)) * SkyboxLibrary.fog_factor(_sky_weather)
 	if regional_air:
 		# Longer sight lines across the bay. Keep weather variation and
 		# leave the city atmosphere unchanged inside the existing boundary.
