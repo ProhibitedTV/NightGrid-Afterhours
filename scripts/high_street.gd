@@ -10,7 +10,16 @@ static var _sources := {}
 static var _models := {}
 static var _materials := {}
 static var _facades := {}
-static var _windows: Array[StandardMaterial3D] = []
+static var _windows: Array[ShaderMaterial] = []
+const RoomShader = preload("res://shaders/high_street_lights.gdshader")
+const TONES = [Color("ffbb75"),Color("ffdfaa"),Color("9dc9d0")]
+# Local glass courses from author_high_street and author_service_lane.
+const FLATS = Vector4(2.088,3.09,.83,1.903)
+const COURSES = {
+	"Duplex":FLATS, "Residence":FLATS,
+	"Research":Vector4(1.573,3.96,4.72,2.74),
+	"Exchange":Vector4(3.225,6.,5.31,4.51)
+}
 static var _night := 0.0
 
 # The three shared exterior finishes follow the existing practical light
@@ -20,15 +29,25 @@ static func set_window_level(night: float) -> void:
 		return
 	_night = night
 	for mat in _windows:
-		mat.emission_energy_multiplier = .74 * _night
+		mat.set_shader_parameter("power",.74 * _night)
 
 static func _finish(source: StandardMaterial3D, variant: int, exterior := false) -> Material:
 	var name := source.resource_name
 	var key := name+str(variant) if name in ["Kiln","Plaster","Awning","Upholstery","Opal"] else name
 	if exterior and name == "Opal":
 		key = "Window"+str(variant)
+	elif exterior and name in ["BlueGlass","Laminated"]:
+		key = "Street"+name
 	if _materials.has(key):
 		return _materials[key]
+	if exterior and name=="Opal":
+		var pane := ShaderMaterial.new()
+		pane.shader = RoomShader
+		pane.set_shader_parameter("lamp",TONES[variant])
+		pane.set_shader_parameter("power",.74*_night)
+		_windows.append(pane)
+		_materials[key]=pane
+		return pane
 	var mat := source.duplicate() as StandardMaterial3D
 	var map := str({"Kiln":"brick","Slate":"roof","Gunmetal":"steel"}.get(name,""))
 	if not map.is_empty() or name in ["Oak","Veneer","Plaster"]:
@@ -61,21 +80,24 @@ static func _finish(source: StandardMaterial3D, variant: int, exterior := false)
 		mat.cull_mode=BaseMaterial3D.CULL_BACK
 		mat.clearcoat_enabled=true
 		mat.clearcoat=.72
+		if exterior:
+			mat.clearcoat=.25
+			mat.clearcoat_roughness=.24
+			mat.albedo_color=Color(.26,.36,.38,.16)
+			mat.roughness=.19
 	elif name=="BlueGlass":
 		mat.clearcoat_enabled=true
 		mat.clearcoat=.75
+		if exterior:
+			mat.metallic=.02
+			mat.clearcoat=.24
+			mat.roughness=.21
 	elif name=="Upholstery" or name=="Awning":
 		mat.albedo_color=[Color("73392b"),Color("116366"),Color("455065")][variant]
 	elif name=="Opal":
 		mat.emission_enabled=true
-		mat.emission=[Color("ffbb75"),Color("ffdfaa"),Color("9dc9d0")][variant]
-		if exterior:
-			mat.albedo_color=Color("475965")
-			mat.roughness=.26
-			mat.emission_energy_multiplier=.74*_night
-			_windows.append(mat)
-		else:
-			mat.emission_energy_multiplier=1.32
+		mat.emission=TONES[variant]
+		mat.emission_energy_multiplier=1.32
 	_materials[key]=mat
 	return mat
 
@@ -111,6 +133,8 @@ static func put(owner: Node3D, label: String, pos: Vector3, yaw := 0.0, variant 
 	view.name="Model"
 	anchor.add_child(view)
 	if label in PROFILES or label in ["Lodge","Foundry","Arcade","Stall"]:
+		if label not in ["Stall","AirPlant","MachineHall"]:
+			view.set_instance_shader_parameter("bay",COURSES.get(label,Vector4(2.65,3.10,4.475,1.958)))
 		# Collide with the actual recessed shopfront, including the entrance
 		# piers and porch ceiling. Reuse one shape per profile.
 		if not _facades.has(label):

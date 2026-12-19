@@ -356,7 +356,21 @@ func _shop(at: Vector3,f: Vector3,model: String,caption: String,tint: int) -> vo
 	var block := Street.put(self,model,at,yaw,tint)
 	_sign(caption,at-f*4.978+UP*3.678,yaw)
 	# A ceiling-mounted storefront pool for the arcade under the canopy.
-	Street.spot(block,Vector3(-1.70,3.37,3.86),Color("ffc68c"),.91)
+	# Centre of the entry transom tube, 6 cm below the diffuser. Avoid
+	# reflecting a concentrated point on the display case.
+	var tone:Color=[Color("ffb572"),Color("ffdaac"),Color("e6eef5")][tint]
+	var lamp:=SpotLight3D.new()
+	lamp.position=Vector3(-1.70,3.354,3.73)
+	lamp.rotation.x=-PI*.5
+	lamp.light_energy=2.36
+	lamp.light_specular=.34
+	lamp.light_color=tone
+	lamp.spot_range=5.6
+	lamp.spot_angle=64.
+	lamp.distance_fade_enabled=true
+	lamp.distance_fade_begin=27.
+	lamp.distance_fade_length=13.
+	block.add_child(lamp)
 
 func _public_edge(id: String,row: Dictionary,p: Vector3,f: Vector3,s: Vector3) -> void:
 	# One furniture strip facing the square, outside the through footway.

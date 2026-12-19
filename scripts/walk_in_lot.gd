@@ -42,7 +42,7 @@ const FashionMeshes=preload("res://scripts/fashion_meshes.gd")
 var door: AnimatableBody3D
 var _lamp: OmniLight3D
 var _pending_visuals: Dictionary = {}
-var _opaque_occlusion_pilot := "--opaque-parcel-occlusion" in OS.get_cmdline_user_args()
+var _opaque_occlusion_pilot := campaign_occlusion()
 var _quay_culling := preload("res://scripts/tideway_alignment.gd").parcel_culling()
 var _opaque_exterior := false
 # Independent native A/B switch: exterior batching may be tested separately.
@@ -52,6 +52,14 @@ var _interior_instances := 0
 static var _unit := BoxMesh.new()
 static var _shapes: Dictionary = {}
 static var _materials: Dictionary = {}
+
+static func campaign_occlusion() -> bool:
+	var args := OS.get_cmdline_user_args()
+	if "--opaque-parcel-occlusion" in args:
+		return true
+	return (DisplayServer.get_name() != "headless" and not OS.has_feature("cascadia_assembly")
+			and "--cascadia-assembly" not in args and "--tideway-reference" not in args
+			and "--no-parcel-occlusion" not in args)
 
 func configure(width: float, height: float, depth: float, wall: Color, kind: String,
 		row: RefCounted = null, district := "") -> void:
@@ -569,9 +577,7 @@ func _section(label: String, at: Vector3, size: Vector3, material: Material, ang
 	# district beyond. Use only actual opaque shell volumes, in lot space.
 	if not _opaque_exterior or angle != 0.0:
 		return
-	if (_opaque_occlusion_pilot or _quay_culling) and label in ["RearMass","UpperMass"]:
-		_add_mass_occluder(label, at, size)
-	elif _quay_culling and label == "SideMass":
+	if (_opaque_occlusion_pilot or _quay_culling) and label in ["RearMass","UpperMass","SideMass"]:
 		_add_mass_occluder(label, at, size)
 
 func _add_mass_occluder(label: String, at: Vector3, size: Vector3) -> void:

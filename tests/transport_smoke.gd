@@ -235,6 +235,16 @@ func _check() -> void:
 	if hero == null:
 		_fail("Missing CICADA M8 playable rolling-stock visuals")
 		return
+	for cache in [rail.get("_station_meshes"), hero.get("_boxes"), hero.get("_rounds")]:
+		var seen := {}
+		for mesh in cache.values():
+			seen[mesh] = 0
+		for part: MeshInstance3D in rail.find_children("*","MeshInstance3D",true,false):
+			if seen.has(part.mesh):
+				seen[part.mesh] += 1
+		if seen.is_empty() or seen.values().max() < 2 or seen.values().min() < 1:
+			_fail("Station and rolling stock must reuse actual live shapes")
+			return
 	var live_before: Dictionary = rail.call("snapshot")
 	for index in range(5):
 		var board := rail.get_node_or_null("MLineStation_%02d/LiveArrivalBoard" % index) as Label3D

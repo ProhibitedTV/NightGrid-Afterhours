@@ -45,16 +45,24 @@ func _check_occluder_pilot() -> bool:
 	glass.configure(16.0, 24.0, 23.0, Color("777777"), "GLASS")
 	baseline.configure(16.0, 24.0, 23.0, Color("777777"), "CONCRETE")
 	var occluders := opaque.find_children("*", "OccluderInstance3D", false, false)
-	var valid: bool = occluders.size() == 2 and glass.find_children("*", "OccluderInstance3D", false, false).is_empty() and baseline.find_children("*", "OccluderInstance3D", false, false).is_empty()
+	var valid: bool = occluders.size() == 4 and glass.find_children("*", "OccluderInstance3D", false, false).is_empty() and baseline.find_children("*", "OccluderInstance3D", false, false).is_empty()
+	var matched := {}
 	for node in occluders:
 		var instance := node as OccluderInstance3D
-		var label := str(instance.name).trim_suffix("Occluder")
-		var solid := opaque.get_node_or_null(label) as MeshInstance3D
+		var solid: MeshInstance3D
+		for mesh: MeshInstance3D in opaque.find_children("*Mass*", "MeshInstance3D", false, false):
+			if instance.position == mesh.position and not matched.has(mesh):
+				solid = mesh
+				matched[mesh] = true
+				break
 		if solid == null or not instance.occluder is BoxOccluder3D:
 			valid = false
 			break
 		var box := instance.occluder as BoxOccluder3D
-		valid = valid and instance.position == solid.position and box.size.is_equal_approx(solid.scale - Vector3.ONE * .20) and label in ["RearMass", "UpperMass"]
+		valid = valid and box.size.is_equal_approx(solid.scale - Vector3.ONE * .20)
+		var bounds := AABB(instance.position - box.size * .5, box.size)
+		var room := Vector3(Lot.ROOM_WIDTH, Lot.UPPER_HEIGHT, Lot.ROOM_DEPTH)
+		valid = valid and not bounds.intersects(AABB(Vector3(-room.x*.5,0,0),room))
 	valid = valid and opaque.find_children("*", "CollisionShape3D", true, false).size() == baseline.find_children("*", "CollisionShape3D", true, false).size()
 	# Test actual imported extents against the moving solid. The hinge
 	# rotates both, so a local mismatch is also a mismatch when open.

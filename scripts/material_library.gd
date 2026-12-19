@@ -16,7 +16,7 @@ static func surface(kind: String, tint: Color) -> StandardMaterial3D:
 	var key := kind + "|" + tint.to_html(false)
 	if _surfaces.has(key):
 		return _surfaces[key]
-	if kind == "PHOTO_SIDEWALK" or kind == "PHOTO_CURB":
+	if kind in ["PHOTO_SIDEWALK","PHOTO_CURB","GARDEN_PATH"]:
 		return _photo_concrete(kind,tint,key)
 	_ensure_maps(kind)
 	var material := StandardMaterial3D.new()
@@ -65,6 +65,21 @@ static func _photo_concrete(kind: String,tint: Color,key: String) -> StandardMat
 	material.normal_enabled = true
 	material.normal_scale = 0.72
 	material.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	material.ao_enabled = true
+	material.ao_texture = material.roughness_texture
+	material.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	if kind=="GARDEN_PATH":
+		# Retain the paving joint normals on their original 4.76 m grid.
+		# The photographic aggregate follows the same 2 m scale as the curb.
+		_ensure_maps("PAVERS")
+		material.detail_enabled=true
+		material.detail_albedo=_maps["PAVERS"]
+		material.detail_blend_mode=BaseMaterial3D.BLEND_MODE_MUL
+		material.detail_uv_layer=BaseMaterial3D.DETAIL_UV_2
+		material.detail_normal=_normals["PAVERS"]
+		material.uv2_triplanar=true
+		material.uv2_world_triplanar=true
+		material.uv2_scale=Vector3.ONE*.21
 	material.roughness = 1.0
 	material.metallic = 0.0
 	material.uv1_triplanar = true
@@ -74,7 +89,7 @@ static func _photo_concrete(kind: String,tint: Color,key: String) -> StandardMat
 	material.clearcoat_enabled = true
 	material.clearcoat = 0.0
 	material.clearcoat_roughness = .22
-	_photo_ground[key] = {"material": material, "tint": tint, "drainage": .42 if kind == "PHOTO_SIDEWALK" else .32}
+	_photo_ground[key] = {"material": material, "tint": tint, "drainage": .32 if kind == "PHOTO_CURB" else .42}
 	Weather.apply(material, _ground_film, tint, 1.0, .72, _photo_ground[key]["drainage"])
 	_surfaces[key] = material
 	return material

@@ -5,6 +5,7 @@ param(
     [ValidateSet('campaign','regional','all')][string]$Area='all',
     [string]$Project=(Join-Path $PSScriptRoot '../..'),
     [string]$Revision='',
+    [switch]$ParcelOcclusion,
     [string]$Driver=(Join-Path $PSScriptRoot 'urban_review.gd'),
     [string]$Godot="$env:USERPROFILE\AppData\Local\Programs\Godot\4.8-stable\Godot_v4.8-stable_win64_console.exe"
 )
@@ -34,6 +35,7 @@ try {
         if ($Mode -eq 'film') {$options+=@('--fixed-fps','30')}
         $options+=@('--','--skip-studio-intro',"--urban-$Mode")
         if ($selection -eq 'regional') {$options+='--cascadia-assembly'}
+        if ($ParcelOcclusion) {$options+='--opaque-parcel-occlusion'}
         $metadata=@{revision=$Revision; script_sha256=(Get-FileHash $driver).Hash; mode=$Mode; area=$selection}
         if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
             $metadata.gpu=nvidia-smi --query-gpu=name,driver_version,memory.used,utilization.gpu --format=csv

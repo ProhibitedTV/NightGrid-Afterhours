@@ -59,13 +59,27 @@ func _run() -> void:
 		if checked_shapes.has(key):
 			_check(checked_shapes[key] == hit.shape,"Collision duplication "+str(node.name))
 		checked_shapes[key] = hit.shape
-		if not node.get_children().any(func(child): return child is OmniLight3D):
+		# Geometry determines land use. A missing or different fixture must
+		# never turn a public threshold into a rear foundation probe.
+		var rear := false
+		for profile in ["Duplex","Residence","MachineHall","AirPlant"]:
+			if hit!=null and Street._facades.get(profile)==hit.shape:
+				rear=true
+		var fixtures := node.find_children("*","Light3D",false,false)
+		if rear:
+			_check(fixtures.is_empty(),"Unexpected rear fixture")
 			rear_lots += 1
 			var base: Vector3 = node.global_position
 			for dx in [-6.,6.]:
 				for dz in [-3.9,3.9]:
 					var ground := network.habitat.surface_y(node.to_global(Vector3(dx,0,dz)))
 					_check(absf(base.y-ground)<.09,"Unsupported rear slab "+str(base))
+		else:
+			_check(fixtures.size()==1 and fixtures[0] is SpotLight3D,"Missing entry light")
+			if fixtures.size()==1:
+				var spot:Light3D=fixtures[0]
+				_check(spot.position.distance_to(Vector3(-1.70,3.354,3.73))<.001 and
+					spot.distance_fade_enabled and not spot.shadow_enabled,"Entry mount or budget")
 	_check(buildings==52 and rear_lots==20, "32 public fronts and 20 rear lots required")
 	var query := PhysicsShapeQueryParameters3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -110,7 +124,8 @@ func _run() -> void:
 	for hour in [12.,0.,12.]:
 		clock.call("set_hour",hour)
 		for window in Street._windows:
-			_check(window.emission_energy_multiplier==0. if hour==12. else window.emission_energy_multiplier>.5,
+			var power:float=window.get_shader_parameter("power")
+			_check(power==0. if hour==12. else power>.5,
 				"Exterior practical out of sync")
 		_check(is_equal_approx(lamp.emission_energy_multiplier,1.32),"Interior pendant changed with exterior")
 	print("SERVICE LANE buildings=",buildings," rear=",rear_lots," probes=",probes," failures=",failures)
