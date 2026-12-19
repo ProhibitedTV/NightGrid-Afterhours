@@ -33,7 +33,10 @@ func _ready() -> void:
 		if output.is_absolute_path() and "/qa-output/urban/" in output and profile.begins_with(output+"/roaming/"):
 			var tree := get_tree()
 			var sites := "--urban-sites" in OS.get_cmdline_user_args()
-			tree.set_script(load("res://tools/qa/pipeline_sites.gd" if sites else "res://tools/qa/pipeline_review.gd"))
+			var probe := "res://tools/qa/pipeline_sites.gd" if sites else "res://tools/qa/pipeline_review.gd"
+			if sites and "--trace-pipeline" in OS.get_cmdline_user_args():
+				probe = "res://tools/qa/quay_pipeline.gd"
+			tree.set_script(load(probe))
 			tree.call_deferred("_review",true)
 	# Opt-in replay attaches only inside the private local QA directory.
 	# The intro, title, and campaign still use their ordinary handoff.

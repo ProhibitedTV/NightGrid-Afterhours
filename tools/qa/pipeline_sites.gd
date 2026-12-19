@@ -40,6 +40,7 @@ func _drive(film: bool) -> bool:
 		stops = [
 			["north_quay",Q+Vector3(-.29,1.65,-13.6),Q+Vector3(.96,1.69,-9),22.1],
 			["quayside",Vector3(-26.3,4.35,-322.5),Vector3(-11,2,-285),16.25],
+			STOPS[3],
 			["vesper",V+Vector3(5.2,1.68,-21.4),V+Vector3(10.4,2.9,-14.2),18.5]
 		]
 		for id in ["static_room","prism_club","blue_hour"]:
@@ -49,8 +50,11 @@ func _drive(film: bool) -> bool:
 		var eye: Vector3 = pose[1]
 		var point: Vector3 = pose[2]
 		var at := eye+(eye-point).normalized()*1.6
-		if pose[0] in ["quay","quayside"]:
-			at = Vector3(-26,4,-320)
+		var coastal := str(pose[0]) in ["quay","quayside"]
+		if coastal:
+			# The camera is offshore. Keep the simulation on the actual
+			# North Slip return landing, otherwise a fall forces a respawn.
+			at = Vector3(42,1.16,-259)
 		world.city_details.set_focus(at)
 		world.player.global_position = at
 		world.player.velocity = Vector3.ZERO
@@ -62,6 +66,11 @@ func _drive(film: bool) -> bool:
 		lens.look_at(point)
 		if not await _collect(pose[0],true):
 			return false
+		if coastal:
+			var actual: Vector3 = world.player.global_position
+			if actual.distance_to(at)>2. or not world.player.is_on_floor():
+				push_error("Lost North Slip ground contact at "+str(actual))
+				return false
 		if busy and world.venue_system._patrons.has(pose[0]):
 			for patron in world.venue_system._patrons[pose[0]]:
 				if not patron.is_visible_in_tree() or not patron.get_node("CharacterRig").is_processing():

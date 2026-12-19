@@ -60,6 +60,10 @@ try {
     }
     $samples | Set-Content "$dest/process.csv" -Encoding ascii
     if ($p.ExitCode -or !(Test-Path "$dest/review.json") -or (Select-String -LiteralPath "$dest/run.log" -Pattern '^(SCRIPT ERROR|SHADER ERROR|ERROR):')){throw "Inspect $dest/run.log"}
+    $events = Get-ChildItem -LiteralPath "$dest/roaming" -Filter '*.jsonl' -File -Recurse
+    if ($events | Select-String -Pattern '"event"\s*:\s*"respawn"') {
+        throw "Invalid route, actor respawned in $dest"
+    }
     Get-Content "$dest/run.log" -Tail 2
 } finally {
     foreach ($task in @($probe,$counter)) {
