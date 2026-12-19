@@ -5,6 +5,7 @@ extends RefCounted
 const WINDOW = preload("res://shaders/row_glass.gdshader")
 const PAINT = preload("res://shaders/vehicle_paint.gdshader")
 const GLASS = preload("res://shaders/vehicle_glazing.gdshader")
+const RUBBER = preload("res://shaders/fleet_rubber.gdshader")
 const BANK = preload("res://assets/models/nightgrid/shop_row/exchange_depth.res")
 var _meshes := {}
 var _kit_depth := {}
@@ -39,7 +40,7 @@ static func opaque_slots(source: Mesh, view: MeshInstance3D = null) -> Array[int
 		elif mat is ShaderMaterial:
 			if mat.shader == GLASS:
 				continue
-			if mat.shader != WINDOW and mat.shader != PAINT:
+			if mat.shader != WINDOW and mat.shader != PAINT and mat.shader != RUBBER:
 				return []
 		else:
 			return []
@@ -134,7 +135,7 @@ static func fixtures(front: Node3D, unit: BoxMesh) -> void:
 	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	front.add_child(caster)
 
-static func park(car: Node3D, key: StringName) -> void:
+static func park(car: Node3D, key: StringName, restore: Variant = null) -> void:
 	var mesh := BANK.get_meta(key) as ArrayMesh
 	var parts := display_parts(car)
 	if mesh == null or mesh.get_meta("signature") != display_signature(parts):
@@ -146,10 +147,27 @@ static func park(car: Node3D, key: StringName) -> void:
 	car.add_child(caster)
 	for entry in parts:
 		var part: MeshInstance3D = entry[0]
+		if restore != null:
+			restore.append([part,part.cast_shadow])
 		if part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 			part.hide()
 		else:
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+static func attach_baked(part: MeshInstance3D, bank: Resource) -> bool:
+	var mesh := part.mesh as ArrayMesh
+	if not mesh or part.skin or part.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+		return false
+	if mesh.resource_name.is_empty() or not bank.has_meta(mesh.resource_name):
+		return false
+	var depth := bank.get_meta(mesh.resource_name) as ArrayMesh
+	var slots := opaque_slots(mesh,part)
+	if slots.size()<3 or row_signature(mesh,slots)!=depth.get_meta("signature"):
+		return false
+	var caster := MeshInstance3D.new()
+	caster.mesh = depth
+	mount(part,caster)
+	return true
 
 func _caster(source: ArrayMesh, view: MeshInstance3D = null) -> ArrayMesh:
 	if source == null or source.get_surface_count() < 3:

@@ -21,9 +21,11 @@ var _paint := Color("6e9ea9")
 var _police := false
 var _built := false
 var _parking_display:=false
+var _rest_parts := []
 # The live fleet and parcel displays share three rigid layouts. Keep the
 # standalone rig and Tideway reference path available for geometry checks.
 var batch_trim := false
+var start_parked := false
 static var _rigid_meshes := {}
 var _rigid_groups := {}
 var _materials: Dictionary = {}
@@ -93,6 +95,22 @@ func _ready() -> void:
 	if _police:
 		_build_police_equipment()
 	_cache_crash_parts()
+	if start_parked and batch_trim and not _police:
+		# Only the factory pose can reuse the existing fixed exhibit.
+		# Once articulated or damaged this car stays on the live path.
+		preload("res://scripts/rigid_depth.gd").park(self,&"CapitalAllocationS6",_rest_parts)
+
+func _wake_shadow_parts() -> void:
+	if _rest_parts.is_empty():
+		return
+	var caster := get_node("DisplayDepth") as MeshInstance3D
+	caster.hide()
+	caster.queue_free()
+	for entry in _rest_parts:
+		var part: MeshInstance3D = entry[0]
+		part.cast_shadow = entry[1]
+		part.show()
+	_rest_parts.clear()
 
 func _cache_crash_parts() -> void:
 	var shell := get_node("KestrelMonocoque") as MeshInstance3D
@@ -122,12 +140,15 @@ func _deform_end(parts: Dictionary, end_sign: float, amount: float) -> void:
 			part.set_surface_override_material(index, overrides[index])
 
 func detaching_parts(previous: Vector4, zones: Vector4) -> Array[MeshInstance3D]:
+	_wake_shadow_parts()
 	var parts: Array[MeshInstance3D] = []
 	if previous.x < .90 and zones.x >= .90:
 		parts.append(get_node("FrontSplitter") as MeshInstance3D)
 	return parts
 
 func apply_damage(zones: Vector4) -> void:
+	if zones != Vector4.ZERO:
+		_wake_shadow_parts()
 	if not is_equal_approx(zones.x, _damage.x):
 		_deform_end(_crash_front, -1.0, zones.x)
 		for part in _crash_mounts:
@@ -155,6 +176,8 @@ func apply_damage(zones: Vector4) -> void:
 
 func update_motion(speed: float, steer: float, braking: bool,
 		occupied: bool, police: bool, delta: float) -> void:
+	if not _rest_parts.is_empty() and (occupied or speed != 0.0 or steer != 0.0 or braking or police):
+		_wake_shadow_parts()
 	# Animation is driven by actual vehicle motion, not synthetic movement.
 	var acceleration := (absf(speed) - absf(_speed)) / maxf(delta, 0.001)
 	_motor_active = occupied or police
@@ -162,9 +185,12 @@ func update_motion(speed: float, steer: float, braking: bool,
 	_speed = speed
 	_wheel_angle = fposmod(_wheel_angle + speed * delta / WHEEL_RADIUS, TAU)
 	for rotor in _wheel_rotors:
-		rotor.rotation.x = -_wheel_angle
+		if rotor.rotation.x != -_wheel_angle:
+			rotor.rotation.x = -_wheel_angle
+	var angle := clampf(steer * 0.28, -0.28, 0.28)
 	for pivot in _steering_pivots:
-		pivot.rotation.y = clampf(steer * 0.28, -0.28, 0.28)
+		if pivot.rotation.y != angle:
+			pivot.rotation.y = angle
 	if braking != _brake_active:
 		_brake_active = braking
 		for lens in _brake_lenses:
@@ -177,7 +203,9 @@ func update_motion(speed: float, steer: float, braking: bool,
 	for beam in _beams:
 		# Keep unshadowed headlamps bounded to occupied and pursuing cars,
 		# not the whole parked fleet.
-		beam.visible = (occupied or police) and _damage.x <= 0.71
+		var lit := (occupied or police) and _damage.x <= 0.71
+		if beam.visible != lit:
+			beam.visible = lit
 	if _police:
 		_signal_clock = fposmod(_signal_clock + delta * 3.8, 2.0)
 		var blue_on := _signal_clock < 1.0
