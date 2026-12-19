@@ -4,6 +4,7 @@ extends Node3D
 ## light nodes. The former placement grid had no relationship to the authored
 ## streetlamp meshes, leaving illuminated "bulbs" with dark pavement.
 const WorldPlan = preload("res://scripts/world_plan.gd")
+const Street = preload("res://scripts/high_street.gd")
 const Dock9Room = preload("res://scripts/central_dock_9_provisions_room.gd")
 const BlueHourRoom = preload("res://scripts/central_blue_hour_public_room.gd")
 const FIXTURE_GRID = 58.0
@@ -124,6 +125,7 @@ func set_focus(at: Vector3) -> void:
 
 func set_night_factor(value: float) -> void:
 	_night = smoothstep(0.42, 0.77, clampf(value, 0.0, 1.0))
+	Street.set_window_level(_night)
 	_refresh()
 
 func active_light_count() -> int:

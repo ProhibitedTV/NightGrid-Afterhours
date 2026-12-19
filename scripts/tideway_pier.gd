@@ -70,7 +70,7 @@ func _ready() -> void:
 			add_child(solid)
 	_batches.clear()
 
-func _quad(key: String,a: Vector3,b: Vector3,c: Vector3,d: Vector3, facing: Vector3) -> void:
+func _quad(key: String,a: Vector3,b: Vector3,c: Vector3,d: Vector3, facing: Vector3, crowned := false) -> void:
 	var batch: SurfaceTool = _batches[key]
 	var normal := (c-a).cross(b-a).normalized()
 	var reverse := normal.dot(facing) < 0.0
@@ -81,14 +81,18 @@ func _quad(key: String,a: Vector3,b: Vector3,c: Vector3,d: Vector3, facing: Vect
 	for vertex: Vector3 in ([a,d,c,a,c,b] if reverse else [a,b,c,a,c,d]):
 		batch.set_normal(normal)
 		if key == ROAD:
-			batch.set_uv(Vector2(vertex.x,vertex.z)/3.5)
+			batch.set_uv(Vector2(vertex.x,vertex.z)/preload("res://scripts/photo_road_network.gd").TILE_METRES)
+			# The two edges of a curved deck follow its actual stations.
+			# An open terminal apron has no continuous traffic shoulders.
+			var edge := -1.0 if vertex == a or vertex == b else 1.0
+			batch.set_uv2(Vector2(edge,1.0) if crowned else Vector2.ZERO)
 		else:
 			batch.set_uv(Vector2(vertex.dot(along),vertex.dot(across))*.25)
 		batch.add_vertex(vertex)
 
 func _band(key: String,s: float,t: float,left: float,right: float,lift := 0.0) -> void:
 	var up := Vector3.UP*lift
-	_quad(key,A.point(s,left)+up,A.point(t,left)+up,A.point(t,right)+up,A.point(s,right)+up,Vector3.UP)
+	_quad(key,A.point(s,left)+up,A.point(t,left)+up,A.point(t,right)+up,A.point(s,right)+up,Vector3.UP,key == ROAD)
 
 func _parapet(p: Vector3,q: Vector3,outward: Vector3, end_out := Vector3.ZERO) -> void:
 	var top := Vector3.UP*HEIGHT

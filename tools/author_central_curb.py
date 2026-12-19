@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Author a single production 36m street-trim module in two mirrored glTF variants.
 
-Only run once on a restricted art branch. Real Poly Haven CC0 photographed
+Pass --reuse-maps to rebuild the mirrored geometry with the nine pinned maps.
+The original intake mode uses real Poly Haven CC0 photographed
 weathered concrete is fetched from its OFFICIAL 1K glTF source with MD5 checks;
 existing repo CC0 steel/bitumen scans supply original PBR material families.
 The original metal drainage slots, rolled curb cross-section and concrete
@@ -9,6 +10,7 @@ expansion joints are modeled as true UV/tangent-bearing triangles; the
 production game imports the pinned offline static glTFs and never runs this.
 """
 from __future__ import annotations
+import argparse
 import hashlib
 import json
 import math
@@ -16,7 +18,6 @@ from pathlib import Path, PurePosixPath
 import struct
 import urllib.parse
 import urllib.request
-from PIL import Image
 
 ASSET = "concrete_floor_01"
 OUT = Path("assets/models/nightgrid/central_exchange_curb")
@@ -27,7 +28,10 @@ COLORS = ("CONCRETE", "STEEL", "BITUMEN")
 DATA = {}
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    data=path.read_bytes()
+    if path.suffix in (".py",".gltf"):
+        data=data.replace(b"\r\n",b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 def fetch(url, limit=18000000):
     parsed = urllib.parse.urlparse(url)
@@ -44,6 +48,7 @@ def fetch(url, limit=18000000):
     return data
 
 def source_image_set():
+    from PIL import Image
     TEX.mkdir(parents=True,exist_ok=True)
     api = "https://api.polyhaven.com/files/" + ASSET
     listing = json.loads(fetch(api,8000000))
@@ -110,6 +115,7 @@ def source_image_set():
     return source_provenance
 
 def existing_material(kind, origin):
+    from PIL import Image
     # These 2K files already have their original Poly Haven source audit in
     # assets/pbr/polyhaven/SOURCE.json; do not download or replace them.
     originals=[SOURCE/(origin+"_diffuse_2k.jpg"),SOURCE/(origin+"_nor_gl_2k.png"),
@@ -176,23 +182,24 @@ def block(kind,x0,x1,y0,y1,z0,z1,sign):
     quad(kind,pt(x0,y1,z0),pt(x0,y1,z1),pt(x1,y1,z1),pt(x1,y1,z0),sign)
     quad(kind,pt(x0,y0,z1),pt(x0,y0,z0),pt(x1,y0,z0),pt(x1,y0,z1),sign)
 
-PROFILE=[(-0.32,0.025),(-0.32,0.105),(-0.29,0.218),(-0.235,0.267),
-         (0.19,0.267),(0.31,0.218),(0.31,0.075),(0.27,0.025)]
+# Local x=0 is the existing 8.20 m curb axis. Tie the gutter into the
+# 7.00 m asphalt edge at +8 mm, fall 14 mm to the grates, and bed both
+# sections at foundation height. The back meets the 140 mm sidewalk.
+PROFILE=[(-.32,-.08),(-.32,.093),(-.30,.122),(-.272,.147),
+         (-.244,.154),(.18,.154),(.31,.146),(.31,-.08)]
+GUTTER=[(-1.20,-.08),(-1.20,.008),(-.74,-.006),(-.32,-.006),(-.32,-.08)]
 
-def profile_segment(z0,z1,sign):
+def profile_segment(kind,profile,z0,z1,sign):
     p=lambda v,z:(v[0]*sign,v[1],z)
     # PROFILE is clockwise in XY, which yields outward curvature with the
     # a(z0)->a(z1)->b(z1)->b(z0) winding.
-    for i in range(len(PROFILE)):
-        a,b=PROFILE[i],PROFILE[(i+1)%len(PROFILE)]
-        quad("CONCRETE",p(a,z0),p(a,z1),p(b,z1),p(b,z0),sign)
-    # Sealed endcaps; triangulated in 6 each.
-    for j in range(1,len(PROFILE)-1):
-        a,b,c=PROFILE[0],PROFILE[j],PROFILE[j+1]
-        # Duplicate vertex to make a triangle using a very small drawless
-        # quad would be degenerate; use explicit triangle emission instead.
-        triangle("CONCRETE",p(a,z0),p(b,z0),p(c,z0),sign)
-        triangle("CONCRETE",p(a,z1),p(c,z1),p(b,z1),sign)
+    for i in range(len(profile)):
+        a,b=profile[i],profile[(i+1)%len(profile)]
+        quad(kind,p(a,z0),p(a,z1),p(b,z1),p(b,z0),sign)
+    for j in range(1,len(profile)-1):
+        a,b,c=profile[0],profile[j],profile[j+1]
+        triangle(kind,p(a,z0),p(b,z0),p(c,z0),sign)
+        triangle(kind,p(a,z1),p(c,z1),p(b,z1),sign)
 
 def triangle(kind,a,b,c,sign):
     seq=[a,b,c] if sign>0 else [a,c,b]
@@ -215,24 +222,22 @@ def triangle(kind,a,b,c,sign):
 def author(sign):
     begin()
     for i in range(12):
-        low=-18.0+i*3.0+0.012
-        high=-18.0+(i+1)*3.0-0.012
-        profile_segment(low,high,sign)
-        # Real expansion-jointed sidewalk slab: 0.86m of scanned concrete,
-        # next to and outside the curb; existing crosswalk ramps stay clear.
-        block("CONCRETE",0.39,1.22,0.09,0.166,low,high,sign)
-        # Roadside drain trough doesn't intrude into 14m traffic lanes.
-        block("BITUMEN",-0.62,-0.36,0.008,0.037,low,high,sign)
+        start=-18.0+i*3.0
+        low,high=start+.004,start+2.996
+        profile_segment("CONCRETE",PROFILE,low,high,sign)
+        block("CONCRETE",.31,1.22,.09,.146,low,high,sign)
+        # The gutter continues below the 8 mm sidewalk expansion joints.
+        profile_segment("BITUMEN",GUTTER,start,start+3.,sign)
     for z in (-13.5,-7.5,-1.5,4.5,10.5,16.5):
         # Six true slotted steel drains across 36 m: actual shadows/holes
         # between 9 separate bars, not a dark sticker on the roadway.
-        block("STEEL",-0.735,-0.356,0.040,0.065,z-0.60,z-0.535,sign)
-        block("STEEL",-0.735,-0.356,0.040,0.065,z+0.535,z+0.60,sign)
+        block("STEEL",-.735,-.356,-.006,.009,z-.60,z-.535,sign)
+        block("STEEL",-.735,-.356,-.006,.009,z+.535,z+.60,sign)
         for edge in (-0.735,-0.374):
-            block("STEEL",edge,edge+0.018,0.040,0.068,z-0.58,z+0.58,sign)
+            block("STEEL",edge,edge+.018,-.006,.009,z-.535,z+.535,sign)
         for i in range(9):
             oz=z-0.48+i*0.12
-            block("STEEL",-0.716,-0.388,0.042,0.063,oz,oz+0.026,sign)
+            block("STEEL",-.717,-.374,-.006,.007,oz,oz+.026,sign)
     return DATA
 
 def make_gltf(sign):
@@ -271,7 +276,7 @@ def make_gltf(sign):
     imgs=[];tex=[];mats=[]
     for kind in COLORS:
         def find(channel):
-            matches=list(TEX.glob(kind.lower()+"_"+channel+"_1k.*"))
+            matches=[p for p in TEX.glob(kind.lower()+"_"+channel+"_1k.*") if p.suffix in (".png",".jpg")]
             if len(matches)!=1:raise ValueError("Missing source photo channel "+kind+"/"+channel)
             idx=len(imgs)
             imgs.append({"uri":"textures/"+matches[0].name})
@@ -288,7 +293,7 @@ def make_gltf(sign):
              "normalTexture":{"index":normal,"scale":0.68 if kind=="CONCRETE" else 0.52}})
     variant="outer_plus" if sign>0 else "outer_minus"
     filename="central_curb_"+variant
-    doc={"asset":{"version":"2.0","generator":"NightGrid original 36m curb trim glTF v1"},
+    doc={"asset":{"version":"2.0","generator":"NightGrid original 36m curb trim glTF v2"},
          "scene":0,"scenes":[{"nodes":[0],"name":"SOURCE_AUTHORED_CURB"}],
          "nodes":[{"mesh":0,"name":"RealPhotoPBRStreetCurb_"+variant}],
          "meshes":[{"name":"36m_source_measured_curb_steel_drains_pavers","primitives":primitives}],
@@ -298,22 +303,34 @@ def make_gltf(sign):
          "samplers":[{"magFilter":9729,"minFilter":9987,"wrapS":10497,"wrapT":10497}]}
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/(filename+".bin")).write_bytes(data)
-    (OUT/(filename+".gltf")).write_text(json.dumps(doc,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+    (OUT/(filename+".gltf")).write_bytes((json.dumps(doc,indent=2,sort_keys=True)+"\n").encode())
     return {"name":filename,"triangles":triangles,"vertices":vertices,
             "surfaces":len(primitives),"curb_stones":12,
             "steel_grate_frames":6,"steel_grate_slots":54,
             "concrete_expansion_joints":11}
 
 def main():
-    official=source_image_set()
-    own={"STEEL":existing_material("STEEL","blue_metal_plate"),
-         "BITUMEN":existing_material("BITUMEN","bitumen")}
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reuse-maps",action="store_true",help="Offline geometry build with verified bundled textures")
+    if parser.parse_args().reuse_maps:
+        prior=json.loads((OUT/"SOURCE.json").read_text(encoding="utf-8"))
+        maps=[p for p in TEX.iterdir() if p.suffix in (".png",".jpg")]
+        if len(maps)!=9 or any(digest(p)!=prior["files"]["textures/"+p.name]["sha256"] for p in maps):
+            raise ValueError("Unverified curb textures")
+        if any(digest(SOURCE/name)!=sha for name,sha in prior["source_existing_2k"].items()):
+            raise ValueError("Unverified original scans")
+        official=prior["source_concrete"]
+        own=prior["material_derivatives"]
+    else:
+        official=source_image_set()
+        own={"STEEL":existing_material("STEEL","blue_metal_plate"),
+             "BITUMEN":existing_material("BITUMEN","bitumen")}
     for suffix in ("base","arm","normal"):
-        matches=list(TEX.glob("concrete_"+suffix+"_1k.*"))
+        matches=[p for p in TEX.glob("concrete_"+suffix+"_1k.*") if p.suffix in (".png",".jpg")]
         if len(matches)!=1:raise ValueError("Photo concrete missing "+suffix)
     shapes=[make_gltf(-1),make_gltf(+1)]
     files={}
-    for target in sorted(OUT.glob("*.gltf"))+sorted(OUT.glob("*.bin"))+sorted(TEX.glob("*")):
+    for target in sorted(OUT.glob("*.gltf"))+sorted(OUT.glob("*.bin"))+sorted(TEX.glob("*.png"))+sorted(TEX.glob("*.jpg")):
         files[target.relative_to(OUT).as_posix()]={"sha256":digest(target),"bytes":target.stat().st_size}
     assert len(files)==13
     manifest={"authoring_source":"tools/author_central_curb.py",

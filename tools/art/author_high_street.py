@@ -220,7 +220,7 @@ def coffer():
             slab(STEEL,s*4.55+.244*k,4.838,-1.,.018,.051,.616)
     finish("Coffer")
 
-def display(x,i,style):
+def vitrine(x):
     # Non-enterable shops have a 66 cm-deep, glazed, enclosed window
     # vitrine. Closed goods and lower shutters sit behind the glazing.
     slab(STEEL,x,.503,2.557,3.286,2.298,.123)
@@ -228,6 +228,10 @@ def display(x,i,style):
     for s in (-1,1):
         slab(STEEL,x+s*1.519,.548,2.942,.068,2.116,.731)
     slab(LIT,x,2.538,2.962,2.729,.039,.077)
+
+
+def display(x,i,style):
+    vitrine(x)
     for shelf in range(2):
         h=.663+.657*shelf
         if shelf:
@@ -260,7 +264,8 @@ def arch(x,z,w,y0):
         slab(STONE,x+s*(w+.127),0,z-.181,.269,y0+.141,.389,.035)
         slab(STONE,x+s*(w+.127),0,z-.181,.381,.406,.521,.057,.025)
 
-def elevation(style,floors):
+def ground_floor(style, window=display):
+    """Shared street datum, including the complete shop return and fascia."""
     start()
     warm=style=="Arcade"
     timber=style=="Lodge"
@@ -283,7 +288,7 @@ def elevation(style,floors):
             slab(STEEL,x,.088,3.197,3.259,3.265,.11)
             slab(STEEL,x,.1,2.79,3.244,3.117,.771)
         else:
-            display(x,i,style)
+            window(x,i,style)
             for edge in (-1,0,1):
                 slab(STEEL,x+1.466*edge,.448,3.260,.084,2.857,.092)
             slab(STEEL,x,2.62,3.23,3.21,.139,.137)
@@ -306,6 +311,13 @@ def elevation(style,floors):
     slab(CANVAS,0,3.402,4.866,7.174,.553,.139,.045)
     for h in (3.387,3.937):
         slab(COPPER,0,h,4.907,7.217,.037,.112)
+
+
+def elevation(style,floors):
+    ground_floor(style)
+    warm=style=="Arcade"
+    timber=style=="Lodge"
+    skinmat=STONE if warm else (WOOD if timber else BRICK)
     # Solid envelope under the window recesses, wrapped around four sides.
     top=3.8+floors*3.10
     slab(skinmat,0,3.8,-.18,13.48,top-3.8,8.776)
@@ -517,7 +529,7 @@ def generate():
     print(totals,sum(totals.values()))
     data=dict(source="tools/art/author_high_street.py",author="NightGrid Afterhours",units="metres",
               glb_sha256=hashlib.sha256((OUT/"street.glb").read_bytes()).hexdigest(),triangles=totals,
-              surfaces="Existing Crane & Gear brick, roof and metal, and the shared concrete library.")
+              surfaces="Existing Crane & Gear brick, roof and metal, Synaxis white plaster and walnut.")
     (OUT/"source.json").write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8",newline="\n")
 
 if __name__=="__main__":

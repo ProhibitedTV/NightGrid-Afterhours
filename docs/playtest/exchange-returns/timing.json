@@ -1,0 +1,198 @@
+{
+  "campaign": {
+    "revisions": [
+      "4966634c697a88b0bc880ceccda0ac7a8d3ba0e4",
+      "9267e8014607679c1e71c693dd7637379bea7c3a"
+    ],
+    "ready_ms": [
+      22465,
+      22779
+    ],
+    "quantiles": [
+      "p50",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "before": [
+      {
+        "condition": 100.0,
+        "distance_m": 127.272232055664,
+        "end": "(1.85, 0.744276, -36.27223)",
+        "film": 0.74,
+        "frames": 237,
+        "weather": "rain",
+        "wall_ms": [
+          35.5,
+          45.679,
+          54.356,
+          69.013
+        ],
+        "peak_at_xz": [
+          1.85,
+          -0.349
+        ],
+        "over_16.67_ms": 237,
+        "over_33.33_ms": 183,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 14.439,
+        "peak_engine_static_MiB": 465.3,
+        "peak_engine_video_MiB": 1439.5,
+        "render_cpu_ms": [
+          16.375,
+          20.553,
+          21.375,
+          45.247
+        ],
+        "gpu_ms": [
+          10.478,
+          12.739,
+          20.502,
+          21.421
+        ],
+        "draws": [
+          13504.0,
+          13844.0,
+          13879.0,
+          13898.0
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 127.05891418457,
+        "end": "(1.85, 0.745943, -36.05892)",
+        "film": 0.74,
+        "frames": 219,
+        "weather": "rain",
+        "wall_ms": [
+          39.285,
+          47.403,
+          50.433,
+          60.525
+        ],
+        "peak_at_xz": [
+          1.85,
+          -24.33
+        ],
+        "over_16.67_ms": 219,
+        "over_33.33_ms": 208,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 6.315,
+        "peak_engine_static_MiB": 466.5,
+        "peak_engine_video_MiB": 1450.5,
+        "render_cpu_ms": [
+          16.909,
+          21.035,
+          22.411,
+          41.729
+        ],
+        "gpu_ms": [
+          9.364,
+          13.713,
+          22.447,
+          24.32
+        ],
+        "draws": [
+          14135.0,
+          14499.0,
+          14534.0,
+          20845.0
+        ]
+      }
+    ],
+    "after": [
+      {
+        "condition": 100.0,
+        "distance_m": 127.478652954102,
+        "end": "(1.85, 0.744276, -36.47865)",
+        "film": 0.74,
+        "frames": 285,
+        "weather": "rain",
+        "wall_ms": [
+          30.018,
+          37.977,
+          43.694,
+          55.355
+        ],
+        "peak_at_xz": [
+          1.85,
+          -0.674
+        ],
+        "over_16.67_ms": 285,
+        "over_33.33_ms": 37,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 12.649,
+        "peak_engine_static_MiB": 449.3,
+        "peak_engine_video_MiB": 1456.0,
+        "render_cpu_ms": [
+          14.104,
+          17.248,
+          20.246,
+          30.618
+        ],
+        "gpu_ms": [
+          9.69,
+          11.282,
+          11.694,
+          13.229
+        ],
+        "draws": [
+          11472.0,
+          11854.0,
+          12019.0,
+          12029.0
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 127.47859954834,
+        "end": "(1.85, 0.744276, -36.4786)",
+        "film": 0.74,
+        "frames": 263,
+        "weather": "rain",
+        "wall_ms": [
+          32.735,
+          38.994,
+          42.281,
+          43.289
+        ],
+        "peak_at_xz": [
+          1.85,
+          8.792
+        ],
+        "over_16.67_ms": 263,
+        "over_33.33_ms": 108,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 6.977,
+        "peak_engine_static_MiB": 450.6,
+        "peak_engine_video_MiB": 1456.0,
+        "render_cpu_ms": [
+          14.632,
+          18.436,
+          19.884,
+          20.098
+        ],
+        "gpu_ms": [
+          10.658,
+          11.613,
+          11.704,
+          12.434
+        ],
+        "draws": [
+          12080.0,
+          12404.0,
+          12532.0,
+          12552.0
+        ]
+      }
+    ]
+  }
+}

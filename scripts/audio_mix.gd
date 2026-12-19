@@ -9,12 +9,14 @@ const EFFECTS = "WorldSFX"
 const UI = "NightGridUI"
 const DIALOGUE = "DispatchDialogue"
 const OUTSIDE_BEDS = "OutsideBeds"
+const PASSAGE = "PassageReflections"
 const OUTSIDE_EFFECTS = "OutsideSFX"
 const ROOM_EFFECTS = "RoomSFX"
 const STREET_MUSIC = "VenueBleed"
 const STEMS = [MUSIC, AMBIENCE, EFFECTS, UI, DIALOGUE]
 const ROUTES = {
 	OUTSIDE_BEDS: AMBIENCE,
+	PASSAGE: OUTSIDE_BEDS,
 	OUTSIDE_EFFECTS: EFFECTS,
 	ROOM_EFFECTS: EFFECTS,
 	STREET_MUSIC: MUSIC,
@@ -27,13 +29,17 @@ static func ensure() -> void:
 		var index := _add_bus(bus, ROUTES[bus])
 		if AudioServer.get_bus_effect_count(index) != 0:
 			continue
-		if bus == ROOM_EFFECTS:
+		if bus == ROOM_EFFECTS or bus == PASSAGE:
 			var room := AudioEffectReverb.new()
 			room.room_size = 0.28
 			room.damping = 0.58
 			room.spread = 0.45
 			room.dry = 0.92
 			room.wet = 0.16
+			if bus == PASSAGE:
+				room.room_size = .21
+				room.wet = .095
+				room.dry = .98
 			AudioServer.add_bus_effect(index, room)
 		else:
 			var filter := AudioEffectLowPassFilter.new()

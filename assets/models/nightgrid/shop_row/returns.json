@@ -1,0 +1,20 @@
+{
+  "author": "NightGrid Afterhours",
+  "blender": "5.3.0",
+  "units": "metres",
+  "source": "tools/art/author_exchange_returns.py",
+  "profiles": "tools/art/author_shop_row.py",
+  "triangles": {
+    "WorksDock": 1452,
+    "WorksRear": 804,
+    "WorksStreet": 3140,
+    "OfficeDock": 1380,
+    "OfficeRear": 848,
+    "OfficeStreet": 3488,
+    "Hydrant": 984,
+    "Outreach": 436
+  },
+  "sha256": "9b49cf1ead3d278f9b5f37a0e9e572d87af961997893e28dd7a72dafcb1bd420",
+  "runtime": "scripts/shop_row.gd",
+  "materials": "Shared shop row scan slots and city clock"
+}

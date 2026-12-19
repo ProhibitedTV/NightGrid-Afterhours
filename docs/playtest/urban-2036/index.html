@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Cascadia • Native comparison</title>
+<style>
+body{margin:2vw auto;width:94vw;background:#101517;color:#e7efef;font:16px system-ui}
+header,footer{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:1rem 0}
+button,select{font:inherit;color:inherit;background:#233037;border:1px solid #466974;border-radius:5px;padding:.42rem}
+#screen{position:relative;display:grid;background:#222}img{width:100%;grid-area:1/1}
+#screen.split{grid-template-columns:1fr 1fr;gap:4px}#screen.split img{grid-area:auto;clip-path:none!important}
+input{flex:1;accent-color:#87d2c8}strong{letter-spacing:.07em}span{color:#b8cecd}
+</style>
+<header><strong>CASCADIA</strong><button id="prev" aria-label="Previous">←</button>
+<select id="picker" aria-label="Camera"></select><button id="next" aria-label="Next">→</button>
+<button id="layout">Side by side</button><span id="details"></span></header>
+<div id="screen"><img id="old" alt="Before"><img id="current" alt="After"></div>
+<footer>Before<input type="range" id="divider" aria-label="Reveal before" value="50">After</footer>
+<script>
+const pairs = [{"name":"brickwater-day","subject":"Second Signal","hour":12.5,"weather":"clear","paths":["before/brickwater-day.jpg","after/brickwater-day.jpg"]},{"name":"brickwater-detail","subject":"Second Signal","hour":12.5,"weather":"clear","paths":["before/brickwater-detail.jpg","after/brickwater-detail.jpg"]},{"name":"brickwater-walk","subject":"Second Signal","hour":16.0,"weather":"clear","paths":["before/brickwater-walk.jpg","after/brickwater-walk.jpg"]},{"name":"glassline-day","subject":"Helix Espresso","hour":12.5,"weather":"clear","paths":["before/glassline-day.jpg","after/glassline-day.jpg"]},{"name":"glassline-skyline","subject":"Helix Espresso","hour":16.0,"weather":"clear","paths":["before/glassline-skyline.jpg","after/glassline-skyline.jpg"]},{"name":"glassline-interior","subject":"Helix Espresso","hour":16.0,"weather":"clear","paths":["before/glassline-interior.jpg","after/glassline-interior.jpg"]},{"name":"vesper-market-day","subject":"Threadline","hour":12.5,"weather":"clear","paths":["before/vesper-market-day.jpg","after/vesper-market-day.jpg"]},{"name":"vesper-market-dusk","subject":"Threadline","hour":18.5,"weather":"clear","paths":["before/vesper-market-dusk.jpg","after/vesper-market-dusk.jpg"]},{"name":"north-quay-day","subject":"Quay Standard","hour":12.5,"weather":"clear","paths":["before/north-quay-day.jpg","after/north-quay-day.jpg"]},{"name":"west-docks-day","subject":"Nine Logistics","hour":12.5,"weather":"clear","paths":["before/west-docks-day.jpg","after/west-docks-day.jpg"]},{"name":"afterhours-night","subject":"Nocturne","hour":22.1,"weather":"clear","paths":["before/afterhours-night.jpg","after/afterhours-night.jpg"]},{"name":"afterhours-driver-height","subject":"Nocturne","hour":16.0,"weather":"clear","paths":["before/afterhours-driver-height.jpg","after/afterhours-driver-height.jpg"]},{"name":"horizon-gardens-day","subject":"Eastside Fire 4","hour":12.5,"weather":"clear","paths":["before/horizon-gardens-day.jpg","after/horizon-gardens-day.jpg"]},{"name":"southworks-day","subject":"Municipal Works","hour":12.5,"weather":"clear","paths":["before/southworks-day.jpg","after/southworks-day.jpg"]},{"name":"exchange-avenue-wet","subject":"Central Exchange","hour":18.5,"weather":"rain","paths":["before/exchange-avenue-wet.jpg","after/exchange-avenue-wet.jpg"]},{"name":"exchange-curb-dry","subject":"Central Exchange","hour":18.5,"weather":"clear","paths":["before/exchange-curb-dry.jpg","after/exchange-curb-dry.jpg"]},{"name":"exchange-curb-wet","subject":"Central Exchange","hour":18.5,"weather":"rain","paths":["before/exchange-curb-wet.jpg","after/exchange-curb-wet.jpg"]},{"name":"ironhaven-day","subject":"Port Dispatch","hour":12.5,"weather":"clear","paths":["before/ironhaven-day.jpg","after/ironhaven-day.jpg"]},{"name":"ironhaven-walk","subject":"Port Dispatch","hour":16.0,"weather":"clear","paths":["before/ironhaven-walk.jpg","after/ironhaven-walk.jpg"]},{"name":"silica-valley-day","subject":"Night Clinic","hour":12.5,"weather":"clear","paths":["before/silica-valley-day.jpg","after/silica-valley-day.jpg"]},{"name":"silica-valley-detail","subject":"Night Clinic","hour":12.5,"weather":"clear","paths":["before/silica-valley-detail.jpg","after/silica-valley-detail.jpg"]},{"name":"redwood-heights-day","subject":"Trail Supply","hour":12.5,"weather":"clear","paths":["before/redwood-heights-day.jpg","after/redwood-heights-day.jpg"]},{"name":"ashford-day","subject":"Campus Books","hour":12.5,"weather":"clear","paths":["before/ashford-day.jpg","after/ashford-day.jpg"]},{"name":"ashford-night","subject":"Campus Books","hour":22.1,"weather":"clear","paths":["before/ashford-night.jpg","after/ashford-night.jpg"]},{"name":"saltmere-day","subject":"Tide Office","hour":12.5,"weather":"clear","paths":["before/saltmere-day.jpg","after/saltmere-day.jpg"]},{"name":"saltmere-wet","subject":"Tide Office","hour":18.5,"weather":"rain","paths":["before/saltmere-wet.jpg","after/saltmere-wet.jpg"]},{"name":"delta-junction-day","subject":"Union Hall","hour":12.5,"weather":"clear","paths":["before/delta-junction-day.jpg","after/delta-junction-day.jpg"]},{"name":"delta-junction-skyline","subject":"Union Hall","hour":16.0,"weather":"clear","paths":["before/delta-junction-skyline.jpg","after/delta-junction-skyline.jpg"]}];
+const el = name => document.getElementById(name);
+const picker = el('picker');
+pairs.forEach((v,i)=>picker.add(new Option(v.name,i)));
+function show(i){
+    picker.selectedIndex=(i+pairs.length)%pairs.length;
+    const v=pairs[picker.selectedIndex];
+    el('details').textContent=[v.subject,v.hour+' h',v.weather].join(' · ');
+    el('old').src=v.paths[0];el('current').src=v.paths[1];
+}
+picker.onchange=()=>show(picker.selectedIndex);
+el('prev').onclick=()=>show(picker.selectedIndex-1);
+el('next').onclick=()=>show(picker.selectedIndex+1);
+el('divider').oninput=()=>el('current').style.clipPath='inset(0 0 0 '+el('divider').value+'%)';
+el('layout').onclick=()=>{
+    const split=el('screen').classList.toggle('split');
+    el('layout').textContent=split?'Slider':'Side by side';
+    el('divider').disabled=split;
+};
+el('divider').oninput();show(0);
+</script></html>

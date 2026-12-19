@@ -588,6 +588,7 @@ func _build_world_audio() -> void:
 	world_audio = WorldAudioScript.new()
 	world_audio.name = "WorldAudio"
 	world_audio.set("menu", game_menu)
+	world_audio.set("weather_clock", day_night)
 	add_child(world_audio)
 	_receiver_sites = civic_services.call("police_station_sites")
 	world_audio.call("set_traffic", traffic)
@@ -2957,6 +2958,7 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	else:
 		var hero := KestrelVisual.new()
 		hero.name = "KestrelS6HeroVisual"
+		hero.batch_trim = true
 		hero.configure(color, police)
 		car.add_child(hero)
 	if assembly:

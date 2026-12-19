@@ -53,7 +53,8 @@ static var _unit := BoxMesh.new()
 static var _shapes: Dictionary = {}
 static var _materials: Dictionary = {}
 
-func configure(width: float, height: float, depth: float, wall: Color, kind: String) -> void:
+func configure(width: float, height: float, depth: float, wall: Color, kind: String,
+		row: RefCounted = null, district := "") -> void:
 	_width = width
 	_depth = depth
 	_height = height
@@ -66,10 +67,14 @@ func configure(width: float, height: float, depth: float, wall: Color, kind: Str
 		_section("SideMass", Vector3(side * (half + flank * .5), height * .5, depth * .5), Vector3(flank, height, depth), exterior)
 	_section("RearMass", Vector3(0,height * .5,(ROOM_DEPTH + depth)*.5), Vector3(ROOM_WIDTH,height,depth-ROOM_DEPTH), exterior)
 	_section("UpperMass", Vector3(0,(UPPER_HEIGHT+height)*.5,ROOM_DEPTH*.5), Vector3(ROOM_WIDTH,height-UPPER_HEIGHT,ROOM_DEPTH), exterior)
-	_section("UpperFrontWall",Vector3(0,(ROOM_HEIGHT+UPPER_HEIGHT)*.5,.13),Vector3(ROOM_WIDTH,UPPER_HEIGHT-ROOM_HEIGHT,.26),exterior)
+	# The shop and clerestory replace just these three wall visuals. The
+	# original collision planes stop at the clear glazing on both levels.
+	if row != null:
+		row.threshold(self, district, kind, ROOM_HEIGHT)
+	_section("UpperFrontWall",Vector3(0,(ROOM_HEIGHT+UPPER_HEIGHT)*.5,.13),Vector3(ROOM_WIDTH,UPPER_HEIGHT-ROOM_HEIGHT,.26),exterior,0.,row == null)
 	var jamb := (ROOM_WIDTH - DOOR_WIDTH)*.5
 	for side in [-1.0,1.0]:
-		_section("FrontWall", Vector3(side * (DOOR_WIDTH*.5+jamb*.5),ROOM_HEIGHT*.5,.13), Vector3(jamb,ROOM_HEIGHT,.26), exterior)
+		_section("FrontWall", Vector3(side * (DOOR_WIDTH*.5+jamb*.5),ROOM_HEIGHT*.5,.13), Vector3(jamb,ROOM_HEIGHT,.26), exterior,0.,row == null)
 	_section("DoorHeader", Vector3(0,(DOOR_HEIGHT+ROOM_HEIGHT)*.5,.13), Vector3(DOOR_WIDTH,ROOM_HEIGHT-DOOR_HEIGHT,.26), exterior)
 	_section("Floor", Vector3(0,-.075,ROOM_DEPTH*.5),Vector3(ROOM_WIDTH,.15,ROOM_DEPTH),Materials.surface("CONCRETE",Color("68666a")))
 	# Inward swing from the right jamb. The existing obstruction-aware
@@ -456,9 +461,9 @@ func bind_physical_venue(id: String) -> void:
 	var label := Label3D.new()
 	label.name = "PhysicalServiceCounter"
 	label.text = "HELIX ESPRESSO / ORDER HERE"
-	label.font_size = 34
+	label.font_size = 24
 	label.pixel_size = .006
-	label.position = Vector3(-3.55,2.3,2.8)
+	label.position = Vector3(-3.55,2.32,2.752)
 	label.rotation.y = PI
 	label.modulate = Color("85cad0")
 	add_child(label)
@@ -544,7 +549,7 @@ func _mat(tint: Color, glow: bool = false) -> StandardMaterial3D:
 		_materials[key] = material
 	return _materials[key]
 
-func _section(label: String, at: Vector3, size: Vector3, material: Material, angle: float = 0.0) -> void:
+func _section(label: String, at: Vector3, size: Vector3, material: Material, angle: float = 0.0, draw := true) -> void:
 	var collision := CollisionShape3D.new()
 	collision.name = label+"Collision"
 	if not _shapes.has(size):
@@ -555,6 +560,8 @@ func _section(label: String, at: Vector3, size: Vector3, material: Material, ang
 	collision.position = at
 	collision.rotation.x = angle
 	add_child(collision,true)
+	if not draw:
+		return
 	_visual(label,at,size,material,angle)
 	# Only proven opaque, stationary solid masses. Never cover the doorway,
 	# glass façades, furnished rooms, ramps, or moving door leaf.
@@ -621,26 +628,28 @@ func _flush_interior_visuals() -> void:
 				batch.set_instance_transform(i,transforms[i])
 		StreamProfile.end(upload_started, "interior_bulk_upload" if _bulk_interior_upload else "interior_scalar_upload", transforms.size())
 		var view := MultiMeshInstance3D.new()
-		view.name = "InteriorBatch"
+		var structure: bool = bucket.get("structure",false)
+		view.name = "PartitionBatch" if structure else "InteriorBatch"
 		view.multimesh = batch
 		view.material_override = bucket["material"]
-		view.visibility_range_end = 45.0
-		view.visibility_range_end_margin = 5.0
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not structure:
+			view.visibility_range_end = 45.0
+			view.visibility_range_end_margin = 5.0
+			view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_interior_batches += 1
+			_interior_instances += transforms.size()
 		add_child(view,true)
-		_interior_batches += 1
-		_interior_instances += transforms.size()
 	_pending_visuals.clear()
 
 func _visual(label: String, at: Vector3, size: Vector3, material: Material, angle: float = 0.0) -> void:
-	# The exterior shell is always rendered, including roof and masonry.
-	# Keep structural interior surfaces visible nearby; only decorative
-	# fixtures/furnishings are range culled. Floors/walls remain individual
-	# meshes to preserve correct shadows and doorway visibility.
-	if label in ["Furnishing","Worktop","CeilingFixture","UpperFixture","UpperWorkstation"]:
-		var key := "%d:%d" % [material.get_instance_id(),int(at.y >= ROOM_HEIGHT)]
+	# Batch the fourteen matching wall and liner pieces into three local
+	# draws. These remain shadow casters at all ranges, including through
+	# the new openings. The door, ramp and original shapes stay independent.
+	var structure := label in ["InteriorWall","InteriorBack","RoomDivider","RoomLintel","RoomFront","UpperSideFinish","UpperRearFinish"]
+	if structure or label in ["Furnishing","Worktop","CeilingFixture","UpperFixture","UpperWorkstation"]:
+		var key := "%d:%d:%d" % [material.get_instance_id(),int(at.y >= ROOM_HEIGHT),int(structure)]
 		if not _pending_visuals.has(key):
-			_pending_visuals[key] = {"material":material,"transforms":[]}
+			_pending_visuals[key] = {"material":material,"transforms":[],"structure":structure}
 		var transform := Transform3D(Basis(Vector3.RIGHT,angle).scaled_local(size),at)
 		_pending_visuals[key]["transforms"].append(transform)
 		return

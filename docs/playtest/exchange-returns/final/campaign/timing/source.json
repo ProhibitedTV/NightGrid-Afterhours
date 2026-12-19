@@ -1,0 +1,10 @@
+{
+  "area": "campaign",
+  "gpu": [
+    "name, driver_version, memory.used [MiB], utilization.gpu [%]",
+    "NVIDIA GeForce RTX 3060, 621.47, 3225 MiB, 5 %"
+  ],
+  "mode": "timing",
+  "script_sha256": "469560699BA1C2B1F161E46A950B4AF8836E70472EF554DD3EEC2CE6177CD462",
+  "revision": "9267e8014607679c1e71c693dd7637379bea7c3a"
+}

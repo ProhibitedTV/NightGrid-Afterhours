@@ -1,0 +1,23 @@
+{
+  "author": "NightGrid Afterhours",
+  "source": "tools/art/author_service_lane.py",
+  "blender": "5.3.0",
+  "source_sha256": "60aaeb3572cc6af8c5f693f1454b0cca0e1a908a81f155425d7b50131554c872",
+  "geometry": "Original metre-scale High Street modules, +Y up, +Z to street or lane",
+  "glb_sha256": "72d399b296416f6e186ada8d34d483ddd5c6773e340b50b1c4642db531dff987",
+  "triangles": {
+    "Exchange": 7472,
+    "Research": 8884,
+    "Residence": 5216,
+    "MachineHall": 3176,
+    "AirPlant": 3632,
+    "Duplex": 3170
+  },
+  "import": "Godot 4.8 generate_lods, ensure_tangents and create_shadow_meshes",
+  "materials": {
+    "Kiln, Slate, Gunmetal": "CC0 assets/models/nightgrid/crane_gear/SOURCE.json",
+    "Plaster": "CC0 assets/pbr/synaxis_architecture/SOURCE.json white_plaster_02",
+    "Oak, Veneer": "CC0 assets/pbr/synaxis_breakroom/SOURCE.json black_walnut_veneer_02",
+    "other": "High Street original parametric finishes"
+  }
+}

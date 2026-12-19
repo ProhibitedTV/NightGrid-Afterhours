@@ -1,0 +1,90 @@
+[
+  {
+    "condition": 100.0,
+    "distance_m": 127.227767944336,
+    "end": "(1.85, 0.745943, -36.22776)",
+    "film": 0.74,
+    "frames": 242,
+    "weather": "rain",
+    "wall_ms": [
+      34.787,
+      44.308,
+      52.083,
+      65.025
+    ],
+    "peak_at_xz": [
+      1.85,
+      -1.56
+    ],
+    "over_16.67_ms": 242,
+    "over_33.33_ms": 170,
+    "unfocused": 0,
+    "pipeline_delta": 0,
+    "stream_steps": 29,
+    "peak_stage_ms": 11.569,
+    "peak_engine_static_MiB": 480.2,
+    "peak_engine_video_MiB": 1439.5,
+    "render_cpu_ms": [
+      15.989,
+      19.797,
+      21.368,
+      23.502
+    ],
+    "gpu_ms": [
+      9.655,
+      13.734,
+      21.272,
+      21.67
+    ],
+    "draws": [
+      13316.0,
+      13709.0,
+      13799.0,
+      13803.0
+    ]
+  },
+  {
+    "condition": 100.0,
+    "distance_m": 127.403350830078,
+    "end": "(1.85, 0.745943, -36.40335)",
+    "film": 0.74,
+    "frames": 223,
+    "weather": "rain",
+    "wall_ms": [
+      37.367,
+      48.52,
+      57.562,
+      71.985
+    ],
+    "peak_at_xz": [
+      1.85,
+      -24.152
+    ],
+    "over_16.67_ms": 223,
+    "over_33.33_ms": 194,
+    "unfocused": 0,
+    "pipeline_delta": 0,
+    "stream_steps": 29,
+    "peak_stage_ms": 10.349,
+    "peak_engine_static_MiB": 482.6,
+    "peak_engine_video_MiB": 1450.5,
+    "render_cpu_ms": [
+      16.627,
+      21.09,
+      33.552,
+      50.476
+    ],
+    "gpu_ms": [
+      11.333,
+      13.738,
+      21.445,
+      21.856
+    ],
+    "draws": [
+      13922.0,
+      14366.0,
+      14415.0,
+      20617.0
+    ]
+  }
+]

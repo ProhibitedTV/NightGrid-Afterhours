@@ -1,0 +1,48 @@
+{
+  "args": [
+    "--skip-studio-intro",
+    "--urban-timing"
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "lap0": {
+    "condition": 100.0,
+    "distance_m": 127.283020019531,
+    "end": "(1.85, 0.745943, -36.28302)",
+    "film": 0.74,
+    "frames": 292,
+    "weather": "rain"
+  },
+  "lap1": {
+    "condition": 100.0,
+    "distance_m": 127.136672973633,
+    "end": "(1.85, 0.745943, -36.13668)",
+    "film": 0.74,
+    "frames": 266,
+    "weather": "rain"
+  },
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 22241,
+  "residency0": {
+    "furnishings": 904,
+    "interior_batches": 277,
+    "mesh_materials": 1708,
+    "mesh_nodes": 6894
+  },
+  "residency1": {
+    "furnishings": 904,
+    "interior_batches": 277,
+    "mesh_materials": 1708,
+    "mesh_nodes": 6894
+  },
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {},
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true
+}

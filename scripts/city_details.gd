@@ -20,6 +20,14 @@ const MarketCarton = preload("res://scripts/market_carton.gd")
 const HorizonGarden = preload("res://scripts/horizon_commons_garden.gd")
 const MarketCounter = preload("res://scripts/market_counter.gd")
 const WalkInLot = preload("res://scripts/walk_in_lot.gd")
+const ShopRow = preload("res://scripts/shop_row.gd")
+const HighStreet = preload("res://scripts/high_street.gd")
+const Fitted = preload("res://scripts/anubis_fitted_dressing.gd")
+const Returns = preload("res://scripts/brickwater_service_props.gd")
+const Venues = preload("res://scripts/venue_system.gd")
+const Civic = preload("res://scripts/civic_services.gd")
+var _row := ShopRow.new()
+var _public_signs := {}
 const ClothingStore = preload("res://scripts/clothing_store.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
 const StarterGarage = preload("res://scripts/starter_garage.gd")
@@ -145,6 +153,11 @@ func generate() -> void:
 	if _initialized:
 		return
 	_initialized = true
+	# Public sites own their opening-hours placards and identity. Never
+	# superimpose the ordinary lot name over a registered business.
+	for catalog: Array in [Venues.VENUES, Civic.SITES]:
+		for site: Dictionary in catalog:
+			_public_signs[Vector3i(site.ix,site.iz,site.side)] = site.id
 	world_manifest = WorldPlan.build_manifest(0)
 	_rng.seed = int(SEED) ^ world_seed
 	_detail_unit_mesh.size = Vector3.ONE
@@ -517,7 +530,7 @@ func _run_build_stage(block: Vector2i) -> bool:
 					var dock_offset := -10.5 + float(left_lot["width"]) * 0.5 + DUMPSTER_LID.x * 0.5 + 0.08
 					var service_dock := Vector3((float(block.x) + 0.5) * CELL + dock_offset, 0.15,
 						(float(block.y) + 0.5) * CELL + 10.0)
-					_build_dumpster(service_dock)
+					_build_dumpster(service_dock,ShopRow.LANES.has(block))
 				if profiled:
 					StreamProfile.end(collision_started, "shell_creation_and_registration", str(block))
 			work["phase"] = 1
@@ -600,6 +613,7 @@ func set_night_factor(value: float) -> void:
 	var brightness := 2.35 * smoothstep(0.42, 0.78, clampf(value, 0.0, 1.0))
 	if brightness != _emissive_brightness:
 		_emissive_brightness = brightness
+		_row.set_night(brightness/2.35)
 		_emissive_updates += 1
 		for material in _emissive_materials:
 			material.emission_energy_multiplier = brightness
@@ -726,6 +740,7 @@ func _build_road_language() -> void:
 			_detail(Vector3(0.0, 0.016, axis + side * 6.65), Vector3(490.0, 0.025, 0.10), Color("707b88"))
 
 func _build_intersections() -> void:
+	var fixtures := {}
 	for ix in range(-GRID_RADIUS, GRID_RADIUS + 1):
 		for iz in range(-GRID_RADIUS, GRID_RADIUS + 1):
 			var x := float(ix) * CELL
@@ -742,9 +757,10 @@ func _build_intersections() -> void:
 			# Signal units sit beyond the asphalt, on the sidewalk corner.
 			# Signal heads are now driven by traffic_signals.gd, not static decorations.
 			if (ix + iz) % 2 == 0:
-				_lamp(Vector3(x - 8.4, 0.0, z - 8.6))
+				_fixture(fixtures,Vector3(x - 8.4, 0.0, z - 8.6),1)
 			if ix % 2 == 0 and iz % 2 == 0:
-				_hydrant(Vector3(x + 9.3, 0.0, z - 9.2))
+				_fixture(fixtures,Vector3(x + 9.3, 0.0, z - 9.2),0)
+	_row.utilities(self,fixtures)
 
 func _build_block_base(ix: int, iz: int) -> void:
 	var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
@@ -928,7 +944,9 @@ func _build_block_street(ix: int, iz: int) -> void:
 	var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
 	var district := get_district_at(center)
 	# The pilot replaces the old raised decorative slab and ghost dumpster.
-	if Vector2i(ix,iz) != BrickwaterAlley.PILOT_BLOCK and not _campus_review_block(Vector2i(ix,iz)):
+	if ShopRow.LANES.has(Vector2i(ix,iz)):
+		_row.passage(_active_chunk,Vector2i(ix,iz),center)
+	elif Vector2i(ix,iz) != BrickwaterAlley.PILOT_BLOCK and not _campus_review_block(Vector2i(ix,iz)):
 		_detail(center + Vector3(0.0, 0.155, 3.0), Vector3(3.8, 0.035, 25.0), Color("353e48"))
 		for mark in range(4):
 			_detail(center + Vector3(0.0, 0.175, -6.0 + float(mark) * 6.0), Vector3(3.4, 0.02, 0.10), Color("62686e"))
@@ -1112,6 +1130,9 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	var brickwater_exposure := Vector2i(ix, iz) in [BrickwaterAlley.PILOT_BLOCK, BrickwaterArchitecture.NEIGHBOR_BLOCK]
 	var brickwater_repair := Vector2i(ix, iz) == BrickwaterAlley.PILOT_BLOCK and which == 0
 	var authored_exposure: bool = dock_watch_exposure or dock_service_exposure or crane_gear_exposure or exchange_walk_in or brickwater_exposure
+	# Preserve the Vesper window pilot and the private starter apartment.
+	var retrofit := not authored_exposure and Vector2i(ix,iz) != Vector2i(-3,-3) and not (
+		Vector2i(ix,iz) == StarterHome.BLOCK and which == StarterHome.LOT)
 	var shell_at := Vector3(center.x, height / 2.0 + 0.15, center.z)
 	var shell_size := Vector3(width, height, depth)
 	if not shell_prebuilt:
@@ -1171,7 +1192,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			var lot := WalkInLot.new()
 			lot.name = "WalkInLot_%d" % which
 			lot.position = Vector3(center.x, .15, front)
-			lot.configure(width, height, depth, wall, surface_kind)
+			lot.configure(width, height, depth, wall, surface_kind, _row if retrofit else null, district)
 			# Furniture has physical collision and must exist before the lot is
 			# walkable. Never create new obstacles inside an occupied room.
 			if Vector2i(ix,iz) == StarterHome.BLOCK and which == StarterHome.LOT:
@@ -1182,9 +1203,11 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				lot.call("dress",district,ACCENT[district],abs(ix * 11 + iz * 17 + which * 3),ix==0 and iz == -3 and which==1)
 			if ix == 0 and iz == -3 and which == 1:
 				lot.call("bind_physical_venue","helix_espresso")
+				_row.fit_cafe(lot)
 			(_active_chunk if _active_chunk != null else self).add_child(lot)
 	if shell_only:
 		return
+	var mill_return := Vector2i(ix,iz)==BrickwaterArchitecture.NEIGHBOR_BLOCK and which==1
 	if brickwater_exposure:
 		var envelope := BrickwaterEnvelope.new()
 		envelope.name = "BrickwaterEnvelope_%d" % which
@@ -1192,6 +1215,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		_active_chunk.add_child(envelope)
 		envelope.install(Vector3(width, height, depth), which, wall, surface_kind,
 			Vector2i(ix, iz) == BrickwaterArchitecture.NEIGHBOR_BLOCK)
+		if mill_return:
+			_row.mill_flank(envelope,shell_size)
 	_statistics["buildings"] += 1
 	# Replace fake-window blockout with contiguous UV-mapped wall surfaces
 	# around actual 3D openings. Keep collision, seeds and public door anchors.
@@ -1225,6 +1250,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		facade.configure(width, height, depth, district, stable_name, exchange_walk_in)
 		facade.position = Vector3(center.x, 0.15, front)
 		_active_chunk.add_child(facade)
+		if exchange_walk_in:
+			_row.exchange_back(facade,shell_size,district=="BRICKWATER")
 		if blue_hour_preview or dock_9_preview:
 			var imported := facade.get_node_or_null("Original3DWalkInRetailVestibule/SourceAuthoredPhotoGLTF") as Node3D
 			var room: BlueHourRoom = Dock9Room.new() if dock_9_preview else BlueHourRoom.new()
@@ -1236,6 +1263,24 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		_statistics["storefronts"] += 1
 		return
 
+	if retrofit:
+		var shop := _active_chunk.get_node("WalkInLot_%d" % which) as Node3D
+		_row.complete(shop,district,shell_size,WalkInLot.UPPER_HEIGHT,surface_kind)
+		if (ix in [-1,0] and iz in [-2,-1,0,1] and ((ix==-1 and which==1) or (ix==0 and which==0))) or Vector3i(ix,iz,which) in [Vector3i(-3,1,1),Vector3i(0,-3,1),Vector3i(0,-4,0)]:
+			_row.service_return(shop,shell_size,district,-1. if which==0 else 1.)
+		var site := str(_public_signs.get(Vector3i(ix,iz,which),""))
+		if site == "east_fire":
+			_row.fit_rescue(shop)
+		if site.is_empty():
+			var businesses: Array = SHOPS[district]
+			var title: String = businesses[abs(ix * 11 + iz * 17 + which * 3) % businesses.size()]
+			var retailer := ClothingStore.for_lot(Vector2i(ix,iz),which)
+			if not retailer.is_empty():
+				var tenant: Dictionary = ClothingStore.STORES[retailer]
+				title = str(tenant.name) + " / " + str(tenant.style)
+			_label(title,Vector3(0,3.797,-1.942),ACCENT[district],39,PI,false,shop)
+		_statistics["storefronts"] += 1
+		return
 	# Split the street-level plinth at the walk-through opening.
 	if not authored_exposure:
 		var panel_width := (width + .20 - WalkInLot.DOOR_WIDTH) * .5
@@ -1253,48 +1298,11 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		# Rooftop water tank and a vertical fire escape.
 		_detail(Vector3(center.x + 3.8, height + 3.2, center.z), Vector3(3.6, 4.4, 3.6), Color("4f6570"))
 		_detail(Vector3(center.x + 3.8, height + 5.5, center.z), Vector3(4.0, 0.22, 4.0), Color("a0a2a0"))
-		if not (brickwater_exposure and which == 0):
+		if not mill_return and not (brickwater_exposure and which == 0):
 			for floor_step in range(2, int(height / 3.4)):
 				var step_y := float(floor_step) * 3.4
 				_detail(Vector3(right + 0.28, step_y, center.z + 0.5), Vector3(0.65, 0.17, 5.4), Color("65757c"))
 				_detail(Vector3(right + 0.54, step_y + 0.9, center.z + 0.5), Vector3(0.09, 1.70, 5.3), Color("819198"))
-	if district == "GLASSLINE" or district == "NORTH QUAY":
-		# Facade fins, lit corner spines and tall skyline silhouettes.
-		for edge in [left + 0.40, right - 0.40]:
-			_detail(Vector3(edge, height * 0.52, front - 0.12), Vector3(0.20, height * 0.90, 0.18), Color("68badd"), true)
-		_detail(Vector3(center.x, height + 3.1, center.z), Vector3(0.23, 4.0, 0.23), Color("dce7fa"))
-	if district == "AFTERHOURS":
-		for band in range(1, int(height / 7.0)):
-			var y := float(band) * 7.0
-			_detail(Vector3(center.x, y, front - 0.17), Vector3(width * 0.97, 0.12, 0.19), ACCENT[district], true)
-	# Outer zoning has recognizably different silhouettes and public frontage.
-	if district == "NORTH QUAY":
-		for balcony in range(2, int(height / 5.2)):
-			var level := float(balcony) * 5.2
-			_detail(Vector3(center.x, level, front - 0.82), Vector3(width * 0.68, 0.18, 1.25), Color("879f9b"))
-			_detail(Vector3(center.x, level + 0.65, front - 1.30), Vector3(width * 0.68, 0.11, 0.11), Color("75d4ca"), true)
-		_detail(Vector3(center.x, height + 2.2, center.z + 2.0), Vector3(width * 0.72, 0.22, 6.0), Color("5a8385"))
-	elif district == "WEST DOCKS":
-		for stripe in range(2, int(height / 3.2)):
-			var level := float(stripe) * 3.2
-			_detail(Vector3(center.x, level, front - 0.20), Vector3(width * 0.90, 0.15, 0.15), Color("77665a"))
-		for door in [-2.8, 2.8]:
-			_detail(Vector3(center.x + door, 2.25, front - 0.32), Vector3(3.6, 4.0, 0.26), Color("626c6e"))
-			_detail(Vector3(center.x + door, 4.35, front - 0.38), Vector3(3.7, 0.20, 0.25), Color("d6a36a"))
-		_detail(Vector3(center.x - 3.7, height + 3.0, center.z), Vector3(0.7, 5.0, 0.7), Color("917967"))
-	elif district == "HORIZON GARDENS":
-		for floor_index in range(2, int(height / 5.0)):
-			_detail(Vector3(center.x, float(floor_index) * 5.0, front - 0.56),
-				Vector3(width * 0.84, 0.26, 0.80), Color("648d70"))
-		for garden in [-3.0, 0.0, 3.0]:
-			_detail(Vector3(center.x + garden, height + 0.95, center.z - 2.0), Vector3(2.5, 1.45, 2.9), Color("538b70"))
-	elif district == "SOUTHWORKS":
-		for pipe in [-3.3, 0.0, 3.3]:
-			_detail(Vector3(center.x + pipe, height * 0.45, front - 0.27),
-				Vector3(0.24, height * 0.80, 0.28), Color("a88b70"))
-		for roof_tower in [-3.0, 3.0]:
-			_detail(Vector3(center.x + roof_tower, height + 3.5, center.z + 1.5),
-				Vector3(1.1, 5.8, 1.2), Color("68757e"))
 	# Replace front window stickers on the Moon Noodles parcel with an
 	# original continuous frame/reveal/glazing assembly; retain RNG draws.
 	var pilot_windows := ix == -3 and iz == -3
@@ -1320,7 +1328,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				var wz := center.z + (float(side_window) - 0.5) * depth * 0.38
 				# Keep the replacement wall and its recesses free of legacy glazing.
 				var alley_side: bool = (which == 0 and side > 0.0) or (which == 1 and side < 0.0)
-				if brickwater_exposure and alley_side:
+				if mill_return or (brickwater_exposure and alley_side):
 					continue
 				_detail(Vector3(center.x + side * (width / 2.0 + 0.07), fy, wz), Vector3(0.11, 1.45, 2.0), Color("426178"), false, "GLASS")
 
@@ -1404,8 +1412,8 @@ func _furniture(center: Vector3, district: String) -> void:
 		if district == "SOUTHWORKS" or not StreetArt.place(_active_chunk,"grate",grate_at,Vector3(.54,.035,1.22),_street_variant(grate_at)):
 			_detail(center + Vector3(side * 19.8, 0.17, -3.5), Vector3(0.54, 0.035, 1.22), Color("232d39"))
 	if district == "VESPER MARKET" or district == "NORTH QUAY":
-		_vendor(center + Vector3(-5.0, 0.0, -18.6), color)
-		_vendor(center + Vector3(5.0, 0.0, -18.6), Color("e48f8a"))
+		_vendor(center + Vector3(-5.0, 0.14, -18.6), 1 if district == "NORTH QUAY" else 0)
+		_vendor(center + Vector3(5.0, 0.14, -18.6), 2)
 		if district == "NORTH QUAY":
 			for bollard in [-14.0, 0.0, 14.0]:
 				var post_at := center + Vector3(bollard,0.0,19.4)
@@ -1460,7 +1468,7 @@ const DUMPSTER_LID = Vector3(2.48, 0.14, 1.90)
 const DUMPSTER_BODY_Y = 0.65
 const DUMPSTER_LID_Y = 1.37
 
-func _build_dumpster(at: Vector3) -> void:
+func _build_dumpster(at: Vector3, fitted := false) -> void:
 	var props := Node3D.new()
 	props.name = "StreetPropCollision"
 	_active_chunk.add_child(props)
@@ -1473,8 +1481,12 @@ func _build_dumpster(at: Vector3) -> void:
 		shape.shape = _static_box_shape(part[1])
 		shape.position.y = part[0]
 		body.add_child(shape)
-		_dumpster_surface(body, Vector3.UP * float(part[0]), part[1], part[2])
-	_dumpster_surface(body, Vector3(-0.70, 0.5, -0.94), Vector3(0.5, 0.25, 0.1), Color("e7c56e"))
+		if not fitted:
+			_dumpster_surface(body, Vector3.UP * float(part[0]), part[1], part[2])
+	if fitted:
+		_row.collection_bin(body)
+	else:
+		_dumpster_surface(body, Vector3(-0.70, 0.5, -0.94), Vector3(0.5, 0.25, 0.1), Color("e7c56e"))
 	props.add_child(body)
 
 func _dumpster_surface(body: StaticBody3D, at: Vector3, size: Vector3, color: Color) -> void:
@@ -1485,13 +1497,16 @@ func _dumpster_surface(body: StaticBody3D, at: Vector3, size: Vector3, color: Co
 	surface.material_override = _material(color)
 	body.add_child(surface)
 
-func _vendor(at: Vector3, color: Color) -> void:
-	_detail(at + Vector3.UP * 1.0, Vector3(3.1, 0.8, 1.65), Color("48515b"))
-	_detail(at + Vector3.UP * 2.7, Vector3(3.7, 0.18, 2.05), color)
-	for dx in [-1.6, 1.6]:
-		_detail(at + Vector3(dx, 1.65, -0.70), Vector3(0.12, 3.3, 0.12), Color("99a1a5"))
-	for item in range(5):
-		_detail(at + Vector3((float(item) - 2.0) * 0.46, 1.51, -0.52), Vector3(0.35, 0.24, 0.38), Color("e5ba74"))
+func _vendor(at: Vector3, variant: int) -> void:
+	# Reuse the open High Street stall inside the existing 3.7 x 2.05 m
+	# envelope. Retain the sidewalk's original non-solid prop contract.
+	var view := MeshInstance3D.new()
+	view.mesh = HighStreet.mesh_for("Stall",variant)
+	view.position = at
+	view.rotation.y = PI
+	view.visibility_range_end = 110.
+	view.visibility_range_end_margin = 8.
+	_active_chunk.add_child(view)
 	_statistics["street_props"] += 1
 
 func _planter(at: Vector3) -> void:
@@ -1504,16 +1519,25 @@ func _planter(at: Vector3) -> void:
 	_statistics["street_props"] += 1
 
 func _crates(at: Vector3, physical: bool = false) -> void:
+	if not physical:
+		# At pedestrian scale the old 2.2 m stack filled the shop window.
+		# Keep the dock and garage contact volumes in Southworks unchanged.
+		var base := at + Vector3.UP*.14
+		var box := Fitted.place(_active_chunk,"PackingCase",Returns.BOX,"cardboard_box_01",
+			Vector3(.68,.57,.65),base)
+		var crate := Fitted.place(_active_chunk,"ReturnCrate",Returns.CRATE,"plastic_crate_01",
+			Vector3(.76,.53,.58),base+Vector3.RIGHT*.85)
+		for view: MeshInstance3D in [box,crate]:
+			if view != null:
+				view.visibility_range_end = 56.
+				view.visibility_range_end_margin = 6.
+		_statistics["street_props"] += 1
+		return
 	for index in range(3):
 		var ix := float(index % 2)
 		var iy := float(index / 2)
 		var position := at + Vector3(ix * 1.2, 0.52 + iy * 1.02, 0.0)
-		if physical:
-			# Match the exact visible 1m cargo crate. Don't add a hidden wall
-			# across the garage entrance or all decorative trim as colliders.
-			_solid(position, Vector3(1.0, 1.0, 1.0), Color("8e7759"), "WOOD")
-		else:
-			_detail(position, Vector3(1.0, 1.0, 1.0), Color("8e7759"))
+		_solid(position, Vector3(1.0, 1.0, 1.0), Color("8e7759"), "WOOD")
 		_detail(at + Vector3(ix * 1.2, 0.52 + iy * 1.02, -0.55), Vector3(0.76, 0.13, 0.07), Color("dac4a4"))
 	_statistics["street_props"] += 1
 
@@ -1576,16 +1600,13 @@ func _signal(at: Vector3, variant: int) -> void:
 	_detail(at + Vector3(-3.05, 4.9, -0.38), Vector3(0.36, 0.36, 0.06), Color("48e1bc") if green else Color("25433e"), green)
 	_statistics["street_props"] += 1
 
-func _lamp(at: Vector3) -> void:
-	_detail(at + Vector3.UP * 3.5, Vector3(0.23, 7.0, 0.23), Color("627480"))
-	_detail(at + Vector3(-0.8, 7.0, 0.0), Vector3(1.65, 0.20, 0.20), Color("627480"))
-	_detail(at + Vector3(-1.58, 6.76, 0.0), Vector3(0.85, 0.24, 0.60), Color("ffcd8d"), true)
-	_statistics["street_props"] += 1
-
-func _hydrant(at: Vector3) -> void:
-	_detail(at + Vector3.UP * 0.48, Vector3(0.52, 0.95, 0.55), Color("ce5b60"))
-	_detail(at + Vector3.UP * 0.98, Vector3(0.66, 0.18, 0.66), Color("dfab79"))
-	_detail(at + Vector3.UP * 0.52, Vector3(0.92, 0.19, 0.25), Color("dca077"))
+func _fixture(groups:Dictionary, at:Vector3, kind:int) -> void:
+	var key := Vector3i(floori(at.x/(2*CELL)),kind,floori(at.z/(2*CELL)))
+	if not groups.has(key):
+		groups[key]=[]
+	if absf(at.x)<GRID_RADIUS*CELL and absf(at.z)<GRID_RADIUS*CELL:
+		at.y=.14
+	groups[key].append(at)
 	_statistics["street_props"] += 1
 
 func _build_far_skyline() -> void:

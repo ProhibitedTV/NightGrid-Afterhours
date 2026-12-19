@@ -1,0 +1,995 @@
+{
+  "args": [
+    "--skip-studio-intro",
+    "--urban-views",
+    "--cascadia-assembly"
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "jpg_quality": 0.95,
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 18479,
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {
+    "ashford-day.jpg": {
+      "aim": [
+        4000.0,
+        5.19999980926514,
+        -1826.52001953125
+      ],
+      "eye": [
+        4000.0,
+        1.67999994754791,
+        -1808.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Campus Books",
+      "weather": "clear"
+    },
+    "ashford-detail.jpg": {
+      "aim": [
+        4000.0,
+        2.11999988555908,
+        -1826.52001953125
+      ],
+      "eye": [
+        4001.39990234375,
+        1.72000002861023,
+        -1823.11999511719
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Campus Books",
+      "weather": "clear"
+    },
+    "ashford-display.jpg": {
+      "aim": [
+        4000.0,
+        1.5,
+        -1828.11999511719
+      ],
+      "eye": [
+        3997.5,
+        1.67999994754791,
+        -1825.33996582031
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Campus Books",
+      "weather": "clear"
+    },
+    "ashford-driver-height.jpg": {
+      "aim": [
+        3993.0,
+        2.0,
+        -1818.52001953125
+      ],
+      "eye": [
+        4017.0,
+        1.3400000333786,
+        -1806.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Campus Books",
+      "weather": "clear"
+    },
+    "ashford-dusk.jpg": {
+      "aim": [
+        4000.0,
+        5.19999980926514,
+        -1826.52001953125
+      ],
+      "eye": [
+        4000.0,
+        1.67999994754791,
+        -1808.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Campus Books",
+      "weather": "clear"
+    },
+    "ashford-night.jpg": {
+      "aim": [
+        4000.0,
+        5.19999980926514,
+        -1826.52001953125
+      ],
+      "eye": [
+        4000.0,
+        1.67999994754791,
+        -1808.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Campus Books",
+      "weather": "clear"
+    },
+    "ashford-skyline.jpg": {
+      "aim": [
+        4000.0,
+        5.0,
+        -1842.52001953125
+      ],
+      "eye": [
+        4018.0,
+        27.0,
+        -1789.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Campus Books",
+      "weather": "clear"
+    },
+    "ashford-walk.jpg": {
+      "aim": [
+        4006.0,
+        2.13000011444092,
+        -1824.92004394531
+      ],
+      "eye": [
+        3993.0,
+        1.73000001907349,
+        -1823.82006835938
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Campus Books",
+      "weather": "clear"
+    },
+    "ashford-wet.jpg": {
+      "aim": [
+        4000.0,
+        5.19999980926514,
+        -1826.52001953125
+      ],
+      "eye": [
+        4000.0,
+        1.67999994754791,
+        -1808.52001953125
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Campus Books",
+      "weather": "rain"
+    },
+    "delta-junction-day.jpg": {
+      "aim": [
+        6800.0,
+        5.19999980926514,
+        -826.52001953125
+      ],
+      "eye": [
+        6800.0,
+        1.67999994754791,
+        -808.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Union Hall",
+      "weather": "clear"
+    },
+    "delta-junction-detail.jpg": {
+      "aim": [
+        6800.0,
+        2.11999988555908,
+        -826.52001953125
+      ],
+      "eye": [
+        6801.39990234375,
+        1.72000002861023,
+        -823.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Union Hall",
+      "weather": "clear"
+    },
+    "delta-junction-display.jpg": {
+      "aim": [
+        6800.0,
+        1.5,
+        -828.119995117188
+      ],
+      "eye": [
+        6797.5,
+        1.67999994754791,
+        -825.340026855469
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Union Hall",
+      "weather": "clear"
+    },
+    "delta-junction-driver-height.jpg": {
+      "aim": [
+        6793.0,
+        2.0,
+        -818.52001953125
+      ],
+      "eye": [
+        6817.0,
+        1.3400000333786,
+        -806.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Union Hall",
+      "weather": "clear"
+    },
+    "delta-junction-dusk.jpg": {
+      "aim": [
+        6800.0,
+        5.19999980926514,
+        -826.52001953125
+      ],
+      "eye": [
+        6800.0,
+        1.67999994754791,
+        -808.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Union Hall",
+      "weather": "clear"
+    },
+    "delta-junction-night.jpg": {
+      "aim": [
+        6800.0,
+        5.19999980926514,
+        -826.52001953125
+      ],
+      "eye": [
+        6800.0,
+        1.67999994754791,
+        -808.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Union Hall",
+      "weather": "clear"
+    },
+    "delta-junction-skyline.jpg": {
+      "aim": [
+        6800.0,
+        5.0,
+        -842.52001953125
+      ],
+      "eye": [
+        6818.0,
+        27.0,
+        -789.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Union Hall",
+      "weather": "clear"
+    },
+    "delta-junction-walk.jpg": {
+      "aim": [
+        6806.0,
+        2.13000011444092,
+        -824.920043945313
+      ],
+      "eye": [
+        6793.0,
+        1.73000001907349,
+        -823.820007324219
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Union Hall",
+      "weather": "clear"
+    },
+    "delta-junction-wet.jpg": {
+      "aim": [
+        6800.0,
+        5.19999980926514,
+        -826.52001953125
+      ],
+      "eye": [
+        6800.0,
+        1.67999994754791,
+        -808.52001953125
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Union Hall",
+      "weather": "rain"
+    },
+    "ironhaven-day.jpg": {
+      "aim": [
+        3417.2099609375,
+        5.19999980926514,
+        327.119995117188
+      ],
+      "eye": [
+        3417.2099609375,
+        1.67999994754791,
+        309.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Port Dispatch",
+      "weather": "clear"
+    },
+    "ironhaven-detail.jpg": {
+      "aim": [
+        3417.2099609375,
+        2.11999988555908,
+        327.119995117188
+      ],
+      "eye": [
+        3415.81005859375,
+        1.72000002861023,
+        323.720001220703
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Port Dispatch",
+      "weather": "clear"
+    },
+    "ironhaven-display.jpg": {
+      "aim": [
+        3417.2099609375,
+        1.5,
+        328.720001220703
+      ],
+      "eye": [
+        3419.7099609375,
+        1.67999994754791,
+        325.940002441406
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Port Dispatch",
+      "weather": "clear"
+    },
+    "ironhaven-driver-height.jpg": {
+      "aim": [
+        3424.2099609375,
+        2.0,
+        319.119995117188
+      ],
+      "eye": [
+        3400.2099609375,
+        1.3400000333786,
+        307.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Port Dispatch",
+      "weather": "clear"
+    },
+    "ironhaven-dusk.jpg": {
+      "aim": [
+        3417.2099609375,
+        5.19999980926514,
+        327.119995117188
+      ],
+      "eye": [
+        3417.2099609375,
+        1.67999994754791,
+        309.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Port Dispatch",
+      "weather": "clear"
+    },
+    "ironhaven-night.jpg": {
+      "aim": [
+        3417.2099609375,
+        5.19999980926514,
+        327.119995117188
+      ],
+      "eye": [
+        3417.2099609375,
+        1.67999994754791,
+        309.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Port Dispatch",
+      "weather": "clear"
+    },
+    "ironhaven-skyline.jpg": {
+      "aim": [
+        3417.2099609375,
+        5.0,
+        343.119995117188
+      ],
+      "eye": [
+        3399.2099609375,
+        27.0,
+        290.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Port Dispatch",
+      "weather": "clear"
+    },
+    "ironhaven-walk.jpg": {
+      "aim": [
+        3411.2099609375,
+        2.13000011444092,
+        325.519989013672
+      ],
+      "eye": [
+        3424.2099609375,
+        1.73000001907349,
+        324.419982910156
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Port Dispatch",
+      "weather": "clear"
+    },
+    "ironhaven-wet.jpg": {
+      "aim": [
+        3417.2099609375,
+        5.19999980926514,
+        327.119995117188
+      ],
+      "eye": [
+        3417.2099609375,
+        1.67999994754791,
+        309.119995117188
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Port Dispatch",
+      "weather": "rain"
+    },
+    "redwood-heights-day.jpg": {
+      "aim": [
+        -500.0,
+        5.19999980926514,
+        -3226.52001953125
+      ],
+      "eye": [
+        -500.0,
+        1.67999994754791,
+        -3208.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Trail Supply",
+      "weather": "clear"
+    },
+    "redwood-heights-detail.jpg": {
+      "aim": [
+        -500.0,
+        2.11999988555908,
+        -3226.52001953125
+      ],
+      "eye": [
+        -498.600006103516,
+        1.72000002861023,
+        -3223.1201171875
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Trail Supply",
+      "weather": "clear"
+    },
+    "redwood-heights-display.jpg": {
+      "aim": [
+        -500.0,
+        1.5,
+        -3228.1201171875
+      ],
+      "eye": [
+        -502.5,
+        1.67999994754791,
+        -3225.34008789063
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Trail Supply",
+      "weather": "clear"
+    },
+    "redwood-heights-driver-height.jpg": {
+      "aim": [
+        -507.0,
+        2.0,
+        -3218.52001953125
+      ],
+      "eye": [
+        -483.0,
+        1.3400000333786,
+        -3206.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Trail Supply",
+      "weather": "clear"
+    },
+    "redwood-heights-dusk.jpg": {
+      "aim": [
+        -500.0,
+        5.19999980926514,
+        -3226.52001953125
+      ],
+      "eye": [
+        -500.0,
+        1.67999994754791,
+        -3208.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Trail Supply",
+      "weather": "clear"
+    },
+    "redwood-heights-night.jpg": {
+      "aim": [
+        -500.0,
+        5.19999980926514,
+        -3226.52001953125
+      ],
+      "eye": [
+        -500.0,
+        1.67999994754791,
+        -3208.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Trail Supply",
+      "weather": "clear"
+    },
+    "redwood-heights-skyline.jpg": {
+      "aim": [
+        -500.0,
+        5.0,
+        -3242.52001953125
+      ],
+      "eye": [
+        -482.0,
+        27.0,
+        -3189.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Trail Supply",
+      "weather": "clear"
+    },
+    "redwood-heights-walk.jpg": {
+      "aim": [
+        -494.0,
+        2.13000011444092,
+        -3224.919921875
+      ],
+      "eye": [
+        -507.0,
+        1.73000001907349,
+        -3223.82006835938
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Trail Supply",
+      "weather": "clear"
+    },
+    "redwood-heights-wet.jpg": {
+      "aim": [
+        -500.0,
+        5.19999980926514,
+        -3226.52001953125
+      ],
+      "eye": [
+        -500.0,
+        1.67999994754791,
+        -3208.52001953125
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Trail Supply",
+      "weather": "rain"
+    },
+    "saltmere-day.jpg": {
+      "aim": [
+        200.0,
+        5.19999980926514,
+        3726.52001953125
+      ],
+      "eye": [
+        200.0,
+        1.67999994754791,
+        3708.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Tide Office",
+      "weather": "clear"
+    },
+    "saltmere-detail.jpg": {
+      "aim": [
+        200.0,
+        2.11999988555908,
+        3726.52001953125
+      ],
+      "eye": [
+        198.600006103516,
+        1.72000002861023,
+        3723.1201171875
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Tide Office",
+      "weather": "clear"
+    },
+    "saltmere-display.jpg": {
+      "aim": [
+        200.0,
+        1.5,
+        3728.1201171875
+      ],
+      "eye": [
+        202.5,
+        1.67999994754791,
+        3725.34008789063
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Tide Office",
+      "weather": "clear"
+    },
+    "saltmere-driver-height.jpg": {
+      "aim": [
+        207.0,
+        2.0,
+        3718.52001953125
+      ],
+      "eye": [
+        183.0,
+        1.3400000333786,
+        3706.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Tide Office",
+      "weather": "clear"
+    },
+    "saltmere-dusk.jpg": {
+      "aim": [
+        200.0,
+        5.19999980926514,
+        3726.52001953125
+      ],
+      "eye": [
+        200.0,
+        1.67999994754791,
+        3708.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Tide Office",
+      "weather": "clear"
+    },
+    "saltmere-night.jpg": {
+      "aim": [
+        200.0,
+        5.19999980926514,
+        3726.52001953125
+      ],
+      "eye": [
+        200.0,
+        1.67999994754791,
+        3708.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Tide Office",
+      "weather": "clear"
+    },
+    "saltmere-skyline.jpg": {
+      "aim": [
+        200.0,
+        5.0,
+        3742.52001953125
+      ],
+      "eye": [
+        182.0,
+        27.0,
+        3689.52001953125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Tide Office",
+      "weather": "clear"
+    },
+    "saltmere-walk.jpg": {
+      "aim": [
+        194.0,
+        2.13000011444092,
+        3724.919921875
+      ],
+      "eye": [
+        207.0,
+        1.73000001907349,
+        3723.82006835938
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Tide Office",
+      "weather": "clear"
+    },
+    "saltmere-wet.jpg": {
+      "aim": [
+        200.0,
+        5.19999980926514,
+        3726.52001953125
+      ],
+      "eye": [
+        200.0,
+        1.67999994754791,
+        3708.52001953125
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Tide Office",
+      "weather": "rain"
+    },
+    "silica-valley-day.jpg": {
+      "aim": [
+        2526.52001953125,
+        5.19999980926514,
+        6300.0
+      ],
+      "eye": [
+        2508.52001953125,
+        1.67999994754791,
+        6300.0
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Night Clinic",
+      "weather": "clear"
+    },
+    "silica-valley-detail.jpg": {
+      "aim": [
+        2526.52001953125,
+        2.11999988555908,
+        6300.0
+      ],
+      "eye": [
+        2523.1201171875,
+        1.72000002861023,
+        6301.39990234375
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Night Clinic",
+      "weather": "clear"
+    },
+    "silica-valley-display.jpg": {
+      "aim": [
+        2528.1201171875,
+        1.5,
+        6300.0
+      ],
+      "eye": [
+        2525.34008789063,
+        1.67999994754791,
+        6297.5
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Night Clinic",
+      "weather": "clear"
+    },
+    "silica-valley-driver-height.jpg": {
+      "aim": [
+        2518.52001953125,
+        2.0,
+        6293.0
+      ],
+      "eye": [
+        2506.52001953125,
+        1.3400000333786,
+        6317.0
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Night Clinic",
+      "weather": "clear"
+    },
+    "silica-valley-dusk.jpg": {
+      "aim": [
+        2526.52001953125,
+        5.19999980926514,
+        6300.0
+      ],
+      "eye": [
+        2508.52001953125,
+        1.67999994754791,
+        6300.0
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Night Clinic",
+      "weather": "clear"
+    },
+    "silica-valley-night.jpg": {
+      "aim": [
+        2526.52001953125,
+        5.19999980926514,
+        6300.0
+      ],
+      "eye": [
+        2508.52001953125,
+        1.67999994754791,
+        6300.0
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Night Clinic",
+      "weather": "clear"
+    },
+    "silica-valley-skyline.jpg": {
+      "aim": [
+        2542.52001953125,
+        5.0,
+        6300.0
+      ],
+      "eye": [
+        2489.52001953125,
+        27.0,
+        6318.0
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Night Clinic",
+      "weather": "clear"
+    },
+    "silica-valley-walk.jpg": {
+      "aim": [
+        2524.919921875,
+        2.13000011444092,
+        6306.0
+      ],
+      "eye": [
+        2523.82006835938,
+        1.73000001907349,
+        6293.0
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Night Clinic",
+      "weather": "clear"
+    },
+    "silica-valley-wet.jpg": {
+      "aim": [
+        2526.52001953125,
+        5.19999980926514,
+        6300.0
+      ],
+      "eye": [
+        2508.52001953125,
+        1.67999994754791,
+        6300.0
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Night Clinic",
+      "weather": "rain"
+    }
+  },
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true
+}

@@ -1,0 +1,394 @@
+{
+  "campaign": {
+    "revisions": [
+      "8787df3c90aaa5053390359771acb676aa640534",
+      "30100026c57a836fb5d77dc41b59a7ee5dcbe74c"
+    ],
+    "ready_ms": [
+      24088,
+      23671
+    ],
+    "quantiles": [
+      "p50",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "before": [
+      {
+        "condition": 100.0,
+        "distance_m": 127.700759887695,
+        "end": "(1.85, 0.745943, -36.70076)",
+        "film": 0.74,
+        "frames": 227,
+        "weather": "rain",
+        "wall_ms": [
+          37.352,
+          46.986,
+          58.893,
+          68.693
+        ],
+        "peak_at_xz": [
+          1.85,
+          -34.155
+        ],
+        "over_16.67_ms": 227,
+        "over_33.33_ms": 189,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 45,
+        "peak_stage_ms": 14.74,
+        "peak_engine_static_MiB": 471.7,
+        "peak_engine_video_MiB": 1569.8,
+        "render_cpu_ms": [
+          16.662,
+          21.43,
+          33.985,
+          48.615
+        ],
+        "gpu_ms": [
+          11.579,
+          12.905,
+          13.383,
+          14.409
+        ],
+        "draws": [
+          13454.0,
+          13820.0,
+          13906.0,
+          19955.0
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 127.254440307617,
+        "end": "(1.85, 0.745943, -36.25444)",
+        "film": 0.74,
+        "frames": 210,
+        "weather": "rain",
+        "wall_ms": [
+          40.712,
+          50.46,
+          54.65,
+          72.47
+        ],
+        "peak_at_xz": [
+          1.85,
+          31.735
+        ],
+        "over_16.67_ms": 210,
+        "over_33.33_ms": 205,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 45,
+        "peak_stage_ms": 10.085,
+        "peak_engine_static_MiB": 472.6,
+        "peak_engine_video_MiB": 1564.4,
+        "render_cpu_ms": [
+          17.324,
+          22.397,
+          24.433,
+          30.555
+        ],
+        "gpu_ms": [
+          12.835,
+          14.509,
+          14.783,
+          16.134
+        ],
+        "draws": [
+          14043.0,
+          14481.0,
+          14567.0,
+          14585.0
+        ]
+      }
+    ],
+    "after": [
+      {
+        "condition": 100.0,
+        "distance_m": 127.005310058594,
+        "end": "(1.85, 0.744276, -36.00531)",
+        "film": 0.74,
+        "frames": 223,
+        "weather": "rain",
+        "wall_ms": [
+          38.028,
+          47.487,
+          52.021,
+          58.466
+        ],
+        "peak_at_xz": [
+          1.85,
+          -8.496
+        ],
+        "over_16.67_ms": 223,
+        "over_33.33_ms": 193,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 11.657,
+        "peak_engine_static_MiB": 466.2,
+        "peak_engine_video_MiB": 1439.5,
+        "render_cpu_ms": [
+          16.84,
+          20.877,
+          24.948,
+          27.803
+        ],
+        "gpu_ms": [
+          9.947,
+          13.755,
+          21.264,
+          22.936
+        ],
+        "draws": [
+          13501.0,
+          13849.0,
+          13865.0,
+          13890.0
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 127.206939697266,
+        "end": "(1.85, 0.744276, -36.20694)",
+        "film": 0.74,
+        "frames": 206,
+        "weather": "rain",
+        "wall_ms": [
+          41.361,
+          51.452,
+          56.676,
+          68.183
+        ],
+        "peak_at_xz": [
+          1.85,
+          -24.721
+        ],
+        "over_16.67_ms": 206,
+        "over_33.33_ms": 202,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 29,
+        "peak_stage_ms": 6.867,
+        "peak_engine_static_MiB": 467.4,
+        "peak_engine_video_MiB": 1450.5,
+        "render_cpu_ms": [
+          17.337,
+          22.329,
+          27.973,
+          46.566
+        ],
+        "gpu_ms": [
+          11.661,
+          14.447,
+          19.565,
+          20.392
+        ],
+        "draws": [
+          14139.0,
+          14483.0,
+          14537.0,
+          20890.0
+        ]
+      }
+    ]
+  },
+  "regional": {
+    "revisions": [
+      "8787df3c90aaa5053390359771acb676aa640534",
+      "30100026c57a836fb5d77dc41b59a7ee5dcbe74c"
+    ],
+    "ready_ms": [
+      19197,
+      18744
+    ],
+    "quantiles": [
+      "p50",
+      "p95",
+      "p99",
+      "max"
+    ],
+    "before": [
+      {
+        "condition": 100.0,
+        "distance_m": 98.004638671875,
+        "end": "(3410.005, 0.838693, 302.25)",
+        "film": 0.74,
+        "frames": 634,
+        "weather": "rain",
+        "wall_ms": [
+          11.405,
+          14.338,
+          17.11,
+          23.246
+        ],
+        "peak_at_xz": [
+          3367.655,
+          302.25
+        ],
+        "over_16.67_ms": 9,
+        "over_33.33_ms": 0,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 0,
+        "peak_stage_ms": 0.0,
+        "peak_engine_static_MiB": 719.3,
+        "peak_engine_video_MiB": 1633.3,
+        "render_cpu_ms": [
+          3.115,
+          4.579,
+          4.961,
+          7.103
+        ],
+        "gpu_ms": [
+          7.122,
+          8.282,
+          8.557,
+          9.049
+        ],
+        "draws": [
+          2051.0,
+          2270.0,
+          2313.0,
+          2324.0
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 98.004638671875,
+        "end": "(3410.005, 0.838693, 302.25)",
+        "film": 0.74,
+        "frames": 601,
+        "weather": "rain",
+        "wall_ms": [
+          12.079,
+          14.849,
+          17.113,
+          18.802
+        ],
+        "peak_at_xz": [
+          3347.239,
+          302.25
+        ],
+        "over_16.67_ms": 7,
+        "over_33.33_ms": 0,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 0,
+        "peak_stage_ms": 0.0,
+        "peak_engine_static_MiB": 719.2,
+        "peak_engine_video_MiB": 1633.3,
+        "render_cpu_ms": [
+          3.125,
+          4.503,
+          4.937,
+          5.351
+        ],
+        "gpu_ms": [
+          7.216,
+          8.368,
+          8.562,
+          8.688
+        ],
+        "draws": [
+          2060.0,
+          2282.0,
+          2321.0,
+          2329.0
+        ]
+      }
+    ],
+    "after": [
+      {
+        "condition": 100.0,
+        "distance_m": 98.004638671875,
+        "end": "(3410.005, 0.838693, 302.25)",
+        "film": 0.74,
+        "frames": 666,
+        "weather": "rain",
+        "wall_ms": [
+          11.362,
+          14.82,
+          16.758,
+          21.854
+        ],
+        "peak_at_xz": [
+          3340.681,
+          302.25
+        ],
+        "over_16.67_ms": 8,
+        "over_33.33_ms": 0,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 0,
+        "peak_stage_ms": 0.0,
+        "peak_engine_static_MiB": 693.9,
+        "peak_engine_video_MiB": 1517.2,
+        "render_cpu_ms": [
+          3.163,
+          4.526,
+          5.466,
+          6.723
+        ],
+        "gpu_ms": [
+          5.961,
+          6.984,
+          7.275,
+          7.49
+        ],
+        "draws": [
+          2041.0,
+          2265.0,
+          2310.0,
+          2320.0
+        ]
+      },
+      {
+        "condition": 100.0,
+        "distance_m": 98.004638671875,
+        "end": "(3410.005, 0.838693, 302.25)",
+        "film": 0.74,
+        "frames": 610,
+        "weather": "rain",
+        "wall_ms": [
+          12.262,
+          16.184,
+          17.711,
+          18.966
+        ],
+        "peak_at_xz": [
+          3364.129,
+          302.25
+        ],
+        "over_16.67_ms": 21,
+        "over_33.33_ms": 0,
+        "unfocused": 0,
+        "pipeline_delta": 0,
+        "stream_steps": 0,
+        "peak_stage_ms": 0.0,
+        "peak_engine_static_MiB": 693.9,
+        "peak_engine_video_MiB": 1517.2,
+        "render_cpu_ms": [
+          3.166,
+          4.699,
+          5.466,
+          6.791
+        ],
+        "gpu_ms": [
+          6.165,
+          7.125,
+          7.429,
+          7.613
+        ],
+        "draws": [
+          2054.0,
+          2278.0,
+          2315.0,
+          2327.0
+        ]
+      }
+    ]
+  }
+}
