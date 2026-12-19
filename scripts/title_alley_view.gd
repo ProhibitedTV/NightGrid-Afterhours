@@ -177,6 +177,9 @@ func _process(delta: float) -> void:
 	_neon.apply(_elapsed, 1.0 - float(_clock.call("daylight_amount")), motion_enabled)
 
 func finish() -> void:
+	_finish(true)
+
+func _finish(detach_now: bool) -> void:
 	if not active:
 		return
 	active = false
@@ -188,12 +191,14 @@ func finish() -> void:
 		_steam = null
 	if is_instance_valid(_r9):
 		_r9.hide()
-		_world.remove_child(_r9)
+		if detach_now:
+			_world.remove_child(_r9)
 		_r9.queue_free()
 		_r9 = null
 	if is_instance_valid(_fog):
 		_fog.hide()
-		_world.remove_child(_fog)
+		if detach_now:
+			_world.remove_child(_fog)
 		_fog.queue_free()
 		_fog = null
 	if is_instance_valid(_environment):
@@ -207,13 +212,16 @@ func finish() -> void:
 	if is_instance_valid(_previous_camera):
 		_previous_camera.make_current()
 	if is_instance_valid(_camera):
-		_world.remove_child(_camera)
+		if detach_now:
+			_world.remove_child(_camera)
 		_camera.queue_free()
 		_camera = null
 	if is_instance_valid(_hud):
 		_hud.visible = _saved_hud
 
 func _exit_tree() -> void:
-	# Normal menu transitions call finish before gameplay resumes.
+	# During scene shutdown the world is traversing its children. Queue the
+	# props for release without mutating that list. Normal menu transitions
+	# still detach synchronously so gameplay never sees the preview.
 	if active and is_instance_valid(_world) and not _world.is_queued_for_deletion():
-		finish()
+		_finish(false)
