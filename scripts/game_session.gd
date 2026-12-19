@@ -144,6 +144,8 @@ func is_valid_snapshot(value: Variant) -> bool:
 			return false
 		if board.equipped and board.cleared!=3:
 			return false
+		if not _whole_number(board.get("best_line",0),0,9999999):
+			return false
 		if board.cleared==3 and data.get("progression",{}).get("street_activity_runs",{}).get("skate_session",0)<1:
 			return false
 	var paid: Array = data.get("progression", {}).get("receipts", [])

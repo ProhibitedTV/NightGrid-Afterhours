@@ -4,6 +4,7 @@ extends "res://scripts/courier_terrain_feet.gd"
 var turn:=0.
 var tuck:=0.
 var push_phase:=0.
+var catch_lift:=0.
 var contact_error:=0.
 var samples:=0
 var _upper: Array[int]=[]
@@ -28,6 +29,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var here:=rig.get_bone_global_pose(chain.z).origin
 		var side:=signf(rig.get_bone_global_rest(chain.z).origin.x)
 		var target:=Vector3(side*.202,_ankle_rest[i],-.046)
+		target.y+=catch_lift*(.15 if side>0 else .115)
+		target.x+=side*.035*catch_lift
 		if side<0:
 			target+=Vector3(.19*sin(TAU*push_phase),-.105*push,.278*push)
 		var offset:=rig.global_basis*(target-here)
@@ -42,6 +45,6 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var angle:=Vector3(.09,.35 if i==2 else .62,turn*.12)
 		if i<2:
 			var side:=signf(rig.get_bone_global_rest(bone).origin.x)
-			angle=Vector3(push*side*.25,0.,side*(.35+absf(turn)*.31))
+			angle=Vector3(push*side*.25,0.,side*(.35+absf(turn)*.31+catch_lift*.38))
 		pose.basis=Basis.from_euler(angle)*pose.basis
 		rig.set_bone_global_pose(bone,pose)

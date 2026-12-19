@@ -170,6 +170,10 @@ func _tile(data: PackedByteArray,start: int) -> void:
 func street_canopy() -> Mesh:
 	return _models[9] if _models.size()>9 else null
 
+func plaza_canopy() -> Mesh:
+	# The campaign can reuse the licensed tree without loading regional terrain.
+	return _model(SPECIES.find("tree_small_02_0"))
+
 func _texture(key: String,channel: String) -> Texture2D:
 	var suffix := "_1k.png" if channel=="alpha" else "_1k.jpg"
 	return load(PATH+key+"_"+channel+suffix) as Texture2D

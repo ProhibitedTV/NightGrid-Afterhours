@@ -18,13 +18,20 @@ func _run() -> void:
 				_fail("Missing or ungrounded mesh " + species)
 				return
 	var baseline := Flora.new()
+	baseline.legacy_flora = true
 	root.add_child(baseline)
 	baseline.generate()
 	var flora := Flora.new()
-	flora.imported_botanicals = true
 	root.add_child(flora)
 	flora.generate()
 	var stats := flora.get_stats()
+	if stats.imported_groundcover != stats.flowers or stats.imported_groundcover < 30:
+		_fail("Default groundcover coverage " + str(stats))
+		return
+	for child in flora.get_children():
+		if str(child.name).begins_with("Flora_") and child.multimesh.mesh is not BoxMesh:
+			_fail("Default vegetation still contains a primitive " + str(child.name))
+			return
 	for key in ["street_trees", "landmark_trees", "shrubs", "flowers", "planter_pots", "scanned_hero_ferns"]:
 		if stats[key] != baseline.get_stats()[key]:
 			_fail("Placement count changed: " + key)
@@ -47,10 +54,17 @@ func _run() -> void:
 			return
 	var near_count := 0
 	var far_count := 0
+	var plaza_count := 0
 	for child in flora.get_children():
 		if not str(child.name).begins_with("Botanical_"):
 			continue
 		var view := child as MultiMeshInstance3D
+		if str(view.name).begins_with("Botanical_plaza_tree_"):
+			if view.visibility_range_end<400. or view.multimesh.mesh.get_surface_count()!=3:
+				_fail("Foundry canopy material or range")
+				return
+			plaza_count+=view.multimesh.instance_count
+			continue
 		if str(view.name).ends_with("_L0"):
 			var partner := flora.get_node_or_null(str(view.name).trim_suffix("_L0") + "_L1") as MultiMeshInstance3D
 			if partner == null or partner.multimesh.instance_count != view.multimesh.instance_count or partner.multimesh.custom_aabb != view.multimesh.custom_aabb or view.visibility_range_end != partner.visibility_range_begin:
@@ -59,7 +73,7 @@ func _run() -> void:
 			near_count += view.multimesh.instance_count
 		else:
 			far_count += view.multimesh.instance_count
-	if near_count != stats["imported_trees"] + stats["imported_shrubs"] or near_count != far_count:
+	if plaza_count<8 or near_count+plaza_count != stats["imported_trees"] + stats["imported_shrubs"] + stats.imported_groundcover or near_count != far_count:
 		_fail("LOD coverage")
 		return
 	var district_trial := Flora.new()

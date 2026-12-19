@@ -2,6 +2,9 @@
 /qa-output/cascadia/people/
 /.bar-qa/
 /qa-output/turf/
+/qa-output/foundry-skate/
+/qa-output/*.log
+/qa-output/overhead-inventory.json
 .import/
 *.tmp
 .DS_Store

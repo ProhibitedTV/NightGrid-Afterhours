@@ -1651,7 +1651,7 @@ func _process(delta: float) -> void:
 		interiors.call("set_mara_focus", player.global_position)
 	if not venue_panel.visible:
 		# Right stick or mouse may orbit the camera on foot, in vehicles or in transit.
-		var right_look: Vector2 = GameInput.look_vector()
+		var right_look: Vector2 = Vector2.ZERO if skate.riding else GameInput.look_vector()
 		if _cinder_cockpit and _can_use_cinder_view():
 			_adjust_cockpit_look(Vector2(-right_look.x, right_look.y * (-1.0 if invert_look_y else 1.0)) * stick_sensitivity * delta)
 		else:
@@ -2095,6 +2095,8 @@ func _update_pedestrians(delta: float, actor: Node3D, indoors: bool) -> void:
 # empty space between it and the city for many frames. A spatial discontinuity
 # now snaps the camera, while regular following is collision-constrained.
 func _camera_focus() -> Vector3:
+	if skate.riding:
+		return player.global_position + Vector3.UP*.12 + Vector3.FORWARD.rotated(Vector3.UP,yaw)*.92
 	if harbor!=null and harbor.active():
 		return player.global_position+Vector3.UP*(.76 if harbor.craft==null else 1.05)
 	var actor := _actor()
@@ -2102,6 +2104,9 @@ func _camera_focus() -> Vector3:
 		1.65 if current_car != null or current_transit != null else 1.45)
 
 func _camera_goal() -> Vector3:
+	if skate.riding:
+		var boom: float = 4.15 + skate.speed*.085
+		return _camera_focus()+Vector3(.58,sin(pitch)*boom,cos(pitch)*boom).rotated(Vector3.UP,yaw)
 	if harbor!=null and harbor.active():
 		var reach: float=5.4 if harbor.craft==null else 6.2+harbor.craft.spec.size.z*.93
 		return _camera_focus()+Vector3(0,sin(pitch)*reach,cos(pitch)*reach).rotated(Vector3.UP,yaw)

@@ -170,7 +170,7 @@ func _run() -> void:
 	await wait_ticks(40)
 	if restore:
 		print("reloaded ",player.global_position," ",skate.snapshot())
-		if not check(skate.stage==3 and skate.equipped and not skate.riding and world.progression.street_activity_runs("skate_session")==1 and player.global_position.distance_to(Home.entry())<2,"restart"):
+		if not check(skate.stage==3 and skate.equipped and skate.line.best_line>0 and not skate.riding and world.progression.street_activity_runs("skate_session")==1 and player.global_position.distance_to(Home.entry())<2,"restart"):
 			return
 		await press(KEY_K,JOY_BUTTON_DPAD_RIGHT)
 		if not check(skate.riding,"pad remount"):
@@ -192,6 +192,13 @@ func _run() -> void:
 	legacy.erase("skate")
 	if not check(session.is_valid_snapshot(legacy) and skate.stage==0 and not skate.equipped,"legacy defaults"):
 		return
+	legacy.skate={"equipped":false,"cleared":0}
+	if not check(session.is_valid_snapshot(legacy),"legacy board record"):
+		return
+	for bad in [-1,1.5,10000000,"100"]:
+		legacy.skate.best_line=bad
+		if not check(not session.is_valid_snapshot(legacy),"invalid line score"):
+			return
 	legacy.skate={"equipped":true,"cleared":3}
 	if not check(not session.is_valid_snapshot(legacy),"unearned item"):
 		return

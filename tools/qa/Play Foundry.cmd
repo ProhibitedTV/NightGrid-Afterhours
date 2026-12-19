@@ -9,11 +9,17 @@ if not exist "%GODOT_HOME%\Godot_v4.8-stable_win64.exe" (
 )
 set "PROFILE_ROOT=%CD%\qa-output\foundry-skate\Play"
 if /i "%~1"=="verify" set "PROFILE_ROOT=%CD%\qa-output\foundry-skate\Replay"
+if /i "%~1"=="practice" set "PROFILE_ROOT=%CD%\qa-output\foundry-skate\Practice"
 set "APPDATA=%PROFILE_ROOT%\Roaming"
 set "LOCALAPPDATA=%PROFILE_ROOT%\Local"
 if not exist "%APPDATA%" mkdir "%APPDATA%" || exit /b 1
 if not exist "%LOCALAPPDATA%" mkdir "%LOCALAPPDATA%" || exit /b 1
 if /i "%~1"=="verify" goto verify
+if /i "%~1"=="practice" (
+ start "" "%GODOT_HOME%\Godot_v4.8-stable_win64.exe" --path "%CD%" --script res://tools/qa/foundry_practice.gd
+ popd
+ exit /b 0
+)
 start "" "%GODOT_HOME%\Godot_v4.8-stable_win64.exe" --path "%CD%"
 popd
 exit /b 0
@@ -27,5 +33,9 @@ findstr /C:"FOUNDRY CAMPAIGN PASS" "%PROFILE_ROOT%\campaign.log" || exit /b 1
 if errorlevel 1 exit /b 1
 findstr /C:"ERROR:" "%PROFILE_ROOT%\restore.log" && exit /b 1
 findstr /C:"FOUNDRY RESTORE PASS" "%PROFILE_ROOT%\restore.log" || exit /b 1
+"%ENGINE%" --headless --path "%CD%" --fixed-fps 60 --quit-after 5000 --script res://tests/foundry_lines_smoke.gd > "%PROFILE_ROOT%\lines.log" 2>&1
+if errorlevel 1 exit /b 1
+findstr /C:"ERROR:" "%PROFILE_ROOT%\lines.log" && exit /b 1
+findstr /C:"FOUNDRY LINES PASS" "%PROFILE_ROOT%\lines.log" || exit /b 1
 popd
 exit /b 0

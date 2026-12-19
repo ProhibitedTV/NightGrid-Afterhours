@@ -1165,8 +1165,10 @@ func _render_inventory(col: VBoxContainer) -> void:
 		_label(col,_journal_data.skate_info,16,Ui.ACCENT)
 		if _journal_data.skate_owned:
 			_button(col,"skate_equip","Unequip Switchback" if _journal_data.skate_equipped else "Equip Switchback","skate_equip")
-		else:
-			_button(col,"skate_route","Route to skatepark   /   Loan board available","skate_route")
+		_button(col,"skate_route","Route to skatepark" if _journal_data.skate_owned else "Route to skatepark   /   Loan board available","skate_route")
+		_label(col,"At the west box, K / D-pad Right starts practice before you earn the board. G / X starts a lesson.",15,Ui.ACCENT)
+		_label(col,"Load ↓ then flick ↑ or diagonally on RS. On keys, Space pops, ← / → flip, Shift + ← / → shove, Z / X spin.",15,Ui.ACCENT)
+		_label(col,"Land along steel to grind. Hold Ctrl / B for a boardslide. Hold C / R3 to manual. Roll away to score.",15,Ui.ACCENT)
 	_section_heading(col, "CARRIED SUPPLIES")
 	var carried: Dictionary = _journal_data.get("consumables", {})
 	_value_row(col, "Pack capacity", "%d / %d" % [Consumables.count(carried), Consumables.MAX_ITEMS])
