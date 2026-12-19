@@ -61,7 +61,8 @@ func build(revision: String, sites: Dictionary = {}) -> void:
 	water.set_shader_parameter("shelf",ImageTexture.create_from_image(seabed))
 	sea.material_override = water
 	_ground.shader = preload("res://shaders/cascadia_land.gdshader")
-	for entry in [["meadow","aerial_grass_rock"],["shingle","rocky_trail"],["scarp","rock_face_03"]]:
+	for entry in [["meadow","aerial_grass_rock"],["shingle","rocky_trail"],["scarp","rock_face_03"],
+			["duff","forest_ground_04"],["sand","sand_01"],["silt","brown_mud_03"]]:
 		_maps(_ground,entry[0],entry[1])
 	for j in CELLS:
 		for i in CELLS:
