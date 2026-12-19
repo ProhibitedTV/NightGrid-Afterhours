@@ -1,5 +1,11 @@
 # NIGHTGRID: AFTERHOURS
 
+**A neon-noir open-world game about starting over in Morrow Bay, a coastal city in 2036.**
+
+Your first shift ends with a firing. After the walkout, the city opens up: take a courier job, catch the M-Line, earn a board at Foundry Commons, or head for the water at North Slip.
+
+[Published Windows playtests](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases) · [Windows development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml?query=branch%3Amain) · [Report a bug](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
+
 <!-- live-title-gallery:start -->
 ![NightGrid: Afterhours — live title screen in Brickwater at night](docs/screenshots/title/01-title-night.png)
 
@@ -8,74 +14,49 @@
 [Dawn](docs/screenshots/title/02-title-dawn.png) · [Daylight](docs/screenshots/title/03-title-day.png) · [Neon fault](docs/screenshots/title/04-title-neon-dip.png) · [Capture provenance](docs/screenshots/title/capture.json)
 <!-- live-title-gallery:end -->
 
-*Native development preview from the review branch, not the current public release. Vehicle reflection refinement and mist performance validation are still in progress.*
+## What you can play
 
-**A neon-noir open-world game about starting over in Morrow Bay, a coastal city in 2036.**
+| In the Morrow Bay campaign | What to try |
+| --- | --- |
+| **Story and work** | Start at Synaxis Omnisystems, then explore eight districts on your own terms. Take courier, taxi, freight and civic jobs or follow The Paper City investigation. |
+| **Driving** | Find cars through the street fleet, explore their working cockpits, and let Cinematic Drive cut between wheel-height, chase and roadside cameras. Pull in at Relay for an EV charging time-lapse. |
+| **Skating and water** | Clear the Foundry Commons challenges to earn a Switchback skateboard you can ride around the city. At North Slip, swim, catch successive waves, or take out a jet ski, skiff or cabin cruiser. |
+| **City life** | Rent a capsule, ride the M-Line or bus, visit shops and bars, or get involved with local crews and see who controls a district. |
+| **Music and nightlife** | Tune in to the original NightGrid FM soundtrack, busk, play gigs or try ten playable INSERT COIN arcade cabinets. Pause → Photo/Video Mode gives you a separate set of tools for filming. |
 
-Lose the corporate badge. Find a place to live. Make a living on your own terms.
+## A city worth getting out of the car for
 
-[Download the latest public playtest](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases) · [Windows development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) · [Report a bug](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
+The latest city update refits 98 existing walk-in storefronts across Morrow Bay and dresses arrival streets in six outlying settlements in the Assembly preview. Take the short way through Brickwater under the pipe bridge, duck under the food trellis in Vesper Market, or find a seat out of the rain in North Quay. Those new passages are routes through the playable city, not just backgrounds.
 
-## Your night. Your city.
+![Four native campaign walks through Morrow Bay’s new service passages](docs/qa/passages/hours.jpg)
 
-The title screen is a window into the actual game world: a late-night street in Brickwater, a Cinder R9 parked under the neon, and a city that changes from dusk to dawn. No pre-rendered menu backdrop. Explore the same alley when you start playing.
+[See the four passages in daylight, dusk, night and rain](docs/qa/passages/README.md) · [Watch matched Morrow Bay and Ironhaven drives](docs/CASCADIA_URBAN_2036.md) · [Browse the street fleet](docs/CAMPAIGN_FLEET.md)
 
-## Life in Morrow Bay
+The Assembly landscape also has distinct tidal flats around Saltmere and a reworked Morrow Bay–Ironhaven approach. [See the shoreline comparisons](docs/art/cascadia-landscape/README.md#native-comparisons).
 
-Begin at Synaxis Omnisystems, unravel the events behind your dismissal and build a new life among the city's eight districts. Explore independently, earn money, meet people and discover a city that changes after dark.
+## Pick a Windows build
 
-- **Story and work:** Chapter One, courier jobs, civic service calls and The Paper City investigation.
-- **City life:** rent a capsule, buy vehicles and clothes, visit cafés, bars and shops, or take the M-Line and buses.
-- **Driving:** explore the city, compete in timed driving challenges and deal with traffic, vehicle damage and police heat.
-- **Music and entertainment:** original NightGrid FM, busking, bands, live gigs and ten playable INSERT COIN arcade cabinets.
-- **Atmosphere:** day/night and weather cycles, authored neighborhoods, an in-engine title scene and increasingly detailed imported art.
+- **Published playtests:** Start on the [Releases page](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases). These are versioned downloads and can lag behind `main`.
+- **Current campaign development build:** Open a successful [Windows workflow run on `main`](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml?query=branch%3Amain) and download `nightgrid-afterhours-windows-x64` under **Artifacts**. You may need to sign in. This is a playtest, not a new public release.
+- **Cascadia Assembly:** The [seven-settlement regional driving preview](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/cascadia-preview-1) is a separate entry point from the Morrow Bay campaign. It uses a separate profile, and some arrivals are still blockouts.
 
-| Brickwater | Night Shift Repairs |
-|:--:|:--:|
-| ![Brickwater alley](docs/screenshots/beta8-rc1/brickwater-alley-at-night.png) | ![Workshop](docs/screenshots/beta8-rc1/night-shift-repairs.png) |
-| **M-Line** | **Southworks** |
-| ![M-Line platform](docs/screenshots/beta8-rc1/east-gardens-m-line.png) | ![Southworks driving](docs/screenshots/beta8-rc1/southworks-at-night.png) |
-
-*Historical native Windows captures from Beta.8 RC1; the current game continues to evolve.*
-
-[Native gameplay gallery](docs/screenshots/development/GALLERY.md) · [November 29 development gallery](docs/screenshots/anubis-20261129/GALLERY.md) · [Full sky and weather gallery](docs/screenshots/skyboxes/GALLERY.md)
-
-![Golden hour over Brickwater — actual Godot game capture](docs/screenshots/skyboxes/04-evening-golden.png)
-
-Weather captures: [dawn](docs/screenshots/skyboxes/01-dawn-clear.png) · [afternoon](docs/screenshots/skyboxes/02-afternoon-sunny.png) · [night](docs/screenshots/skyboxes/05-night-clear.png) · [storm](docs/screenshots/skyboxes/08-storm.png).
-
-## What's new in RC9 development — November 29
-
-- **Living title screen:** the actual playable Brickwater alley, a parked Cinder R9, a changing visual clock, subtle neon faults and cleaner cinematic navigation, including reduced-motion support.
-- **More detailed Morrow Bay:** continued integration of authored city art, vegetation, interiors and rigged characters; experimental and creator-only assets remain isolated from public builds.
-- **Rendering efficiency:** vehicle ground-contact shadows, neon materials, day/night lighting and the pooled street/storefront lights now avoid redundant renderer updates. These changes preserve the existing visual settings and light budget; native frame-time gains have not yet been measured.
-
-The latest title-specific optical refinement, grounded alley props and shared drifting volumetric mist are CI-tested candidates, not merged features. The first native preview is shown above; revised optics and mist performance review remain pending. [RC9 development notes](docs/BETA8_RC9.md) · [Open development PRs](https://github.com/ProhibitedTV/NightGrid-Afterhours/pulls)
-
-## Play the game
-
-The latest published playtest is **[Beta.8 RC8 — Voices of Morrow Bay](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/v0.1.0-beta.8-rc.8)**. The development branch is preparing **Beta.8 RC9**, with city art, dialogue and sound, animation, streaming, vegetation, title screen and character integration improvements. Private creator-only character assets are not included in ordinary Windows builds.
-
-1. Download a [published Windows x64 release](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases), or a successful main-branch [Windows Actions artifact](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml) for the newest development work.
-2. Extract the entire archive, keeping the EXE and PCK together.
-3. Check `BUILD-INFO.txt` and `SHA256SUMS.txt`. Back up existing saves and start a New World to experience Chapter One.
+Extract the whole archive and keep `NightGrid-Afterhours.exe` beside its `.pck`. Check `BUILD-INFO.txt` for the source commit and `SHA256SUMS.txt` for file verification. Back up existing saves, then choose **New World** to play the opening. If your package includes **Play NightGrid.cmd**, use it for a separate local test profile.
 
 | Keyboard | Action |
 | --- | --- |
 | WASD / mouse | Move, drive and look |
 | E / G / H | Vehicle / interact / enter or exit interior |
-| F1 or Pause → Find a car | [Street fleet](docs/CAMPAIGN_FLEET.md) in the campaign development build. Select a car and press Enter / A to mark it on the map. |
-| V / D-pad left | Driver or chase camera in a street fleet vehicle |
+| F1 or Pause → Find a car | Look up a street-fleet car and mark it on the map |
+| V / D-pad left | Switch driver and chase views in a street-fleet vehicle |
 | F | Transit |
 | P / M / Tab | Phone / map / journal |
 | Esc | Pause |
 | B / N (in vehicle) | Radio toggle / next track |
-| F7 / F8 / F10 | Diagnostic marker / frame trace / screenshot |
 
 ## Development
 
-Built with **Godot 4.8 stable**, Forward+/Vulkan. The target is 1080p at 60 FPS on an RTX 3060 12 GB; this is a target, not a measured guarantee. Afterhours remains a work in progress. Automated builds and tests do not replace native visual, audio and performance review.
+Built in **Godot 4.8**, using Forward+ / Vulkan. The target is 1080p at 60 FPS on an RTX 3060 12 GB, not a guarantee. The busiest city routes can still stutter. Windows startup checks don’t replace a hands-on playthrough.
 
-[RC9 development notes](docs/BETA8_RC9.md) · [Playtest guide](docs/PLAYTEST_MAIN_ACCEPTANCE.md) · [Development guide](docs/DEVELOPMENT.md) · [World bible](docs/WORLD_BIBLE.md) · [Native playtest tracker](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues/362)
+[Development guide](docs/DEVELOPMENT.md) · [World bible](docs/WORLD_BIBLE.md) · [Historical RC9 notes](docs/BETA8_RC9.md) · [Older in-engine captures](docs/screenshots/development/GALLERY.md)
 
-*This repository does not yet have a general public source license. Third-party assets retain their documented licenses; the original NightGrid FM soundtrack is creator-owned.*
+*The repository does not yet have a general public source license. Third-party assets retain their documented licenses. The original NightGrid FM soundtrack is creator-owned.*
