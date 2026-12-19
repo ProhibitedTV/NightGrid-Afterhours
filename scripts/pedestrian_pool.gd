@@ -222,7 +222,10 @@ func step(delta: float, signals: Node = null, hour: float = -1.0) -> void:
 			# The photo sidewalk overlays the established foundation collider.
 			# Keep the visual feet at its surface without changing the capsule.
 			var lift := maxf(0.0, SIDEWALK_RENDER_TOP - body.global_position.y)
-			_visuals[i].position.y = move_toward(_visuals[i].position.y, lift, delta * 2.5)
+			var height := _visuals[i].position.y
+			var next_height := move_toward(height, lift, delta * 2.5)
+			if next_height != height:
+				_visuals[i].position.y = next_height
 		var progress := maxf(0.0,(body.global_position-before).dot(heading)/delta)
 		if desired.length()>0.2 and progress<0.15 and body.is_on_floor():
 			lease["state"] = "YIELD"
@@ -239,7 +242,10 @@ func step(delta: float, signals: Node = null, hour: float = -1.0) -> void:
 		var facing: Vector3 = lease["social_facing"] if lease["state"] == "SOCIALIZE" else heading
 		if lease["state"]=="ALERT" and (lease["alert_facing"] as Vector3).length_squared()>0.01:
 			facing=lease["alert_facing"]
-		body.rotation.y = lerp_angle(body.rotation.y, atan2(facing.x,facing.z), minf(1.0, 9.0 * delta))
+		var yaw := body.rotation.y
+		var next_yaw := lerp_angle(yaw, atan2(facing.x,facing.z), minf(1.0, 9.0 * delta))
+		if next_yaw != yaw:
+			body.rotation.y = next_yaw
 		if _visuals[i].has_method("set_locomotion"):
 			var v := body.get_real_velocity()
 			_visuals[i].call("set_locomotion",Vector2(v.x,v.z).length())

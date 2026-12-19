@@ -74,11 +74,13 @@ func configure(city: Node, seed_value: int, links: Array[Dictionary], approved_v
 func _local_candidates(focus: Vector3, camera: Camera3D, active: Dictionary, hour: float) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	for id in _population.ids():
-		if active.has(id) or (hour>=0.0 and not _population.available_at(id,hour)):
+		if active.has(id):
 			continue
 		var at: Vector3 = _population.position_for(id)
 		var distance := at.distance_to(focus)
 		if distance<Pop.MIN_DISTANCE or distance>Pop.LOAD_DISTANCE or at.distance_to(camera.global_position)<Pop.MIN_DISTANCE:
+			continue
+		if hour>=0.0 and not _population.available_at(id,hour):
 			continue
 		# Certify likely hidden spawn candidates first; the live predicate is
 		# checked again at activation, never rely on an old camera sample.

@@ -186,11 +186,14 @@ func plan_changes(focus: Vector3, camera: Vector3, indoors: bool, active: Dictio
 		return result
 	var candidates: Array[Dictionary] = []
 	for id in _agents:
-		if active.has(id) or (hour>=0.0 and not available_at(id,hour)):
+		if active.has(id):
 			continue
 		var at := position_for(id)
 		var distance := at.distance_to(focus)
 		if distance<MIN_DISTANCE or distance>LOAD_DISTANCE or at.distance_to(camera)<MIN_DISTANCE:
+			continue
+		# Schedule eligibility is a pure query. Only local routes need it.
+		if hour>=0.0 and not available_at(id,hour):
 			continue
 		var entry := sample(id)
 		entry["distance"] = distance
