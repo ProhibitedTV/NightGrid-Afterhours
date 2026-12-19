@@ -1,0 +1,37 @@
+{
+  "args": [
+    "--skip-studio-intro",
+    "--urban-timing",
+    "--cascadia-assembly"
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "lap0": {
+    "condition": 100.0,
+    "distance_m": 98.004638671875,
+    "end": "(3410.005, 0.838693, 302.25)",
+    "film": 0.74,
+    "frames": 666,
+    "weather": "rain"
+  },
+  "lap1": {
+    "condition": 100.0,
+    "distance_m": 98.004638671875,
+    "end": "(3410.005, 0.838693, 302.25)",
+    "film": 0.74,
+    "frames": 610,
+    "weather": "rain"
+  },
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 18744,
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {},
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true
+}

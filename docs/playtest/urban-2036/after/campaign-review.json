@@ -1,0 +1,1390 @@
+{
+  "args": [
+    "--skip-studio-intro",
+    "--urban-views"
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "jpg_quality": 0.95,
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 23640,
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {
+    "afterhours-day.jpg": {
+      "aim": [
+        18.5,
+        5.19999980926514,
+        130.119995117188
+      ],
+      "eye": [
+        18.5,
+        1.67999994754791,
+        114.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Nocturne",
+      "weather": "clear"
+    },
+    "afterhours-detail.jpg": {
+      "aim": [
+        18.5,
+        2.11999988555908,
+        130.119995117188
+      ],
+      "eye": [
+        17.1000003814697,
+        1.72000002861023,
+        126.719993591309
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Nocturne",
+      "weather": "clear"
+    },
+    "afterhours-driver-height.jpg": {
+      "aim": [
+        25.5,
+        2.0,
+        122.119995117188
+      ],
+      "eye": [
+        1.5,
+        1.3400000333786,
+        118.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Nocturne",
+      "weather": "clear"
+    },
+    "afterhours-dusk.jpg": {
+      "aim": [
+        18.5,
+        5.19999980926514,
+        130.119995117188
+      ],
+      "eye": [
+        18.5,
+        1.67999994754791,
+        114.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Nocturne",
+      "weather": "clear"
+    },
+    "afterhours-interior.jpg": {
+      "aim": [
+        16.2000007629395,
+        1.41999995708466,
+        133.369995117188
+      ],
+      "eye": [
+        20.2000007629395,
+        1.77999997138977,
+        130.799987792969
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Nocturne",
+      "weather": "clear"
+    },
+    "afterhours-night.jpg": {
+      "aim": [
+        18.5,
+        5.19999980926514,
+        130.119995117188
+      ],
+      "eye": [
+        18.5,
+        1.67999994754791,
+        114.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Nocturne",
+      "weather": "clear"
+    },
+    "afterhours-skyline.jpg": {
+      "aim": [
+        18.5,
+        5.0,
+        146.119995117188
+      ],
+      "eye": [
+        0.5,
+        68.0,
+        93.1199951171875
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Nocturne",
+      "weather": "clear"
+    },
+    "afterhours-walk.jpg": {
+      "aim": [
+        12.5,
+        2.13000011444092,
+        128.519989013672
+      ],
+      "eye": [
+        25.5,
+        1.73000001907349,
+        127.419998168945
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Nocturne",
+      "weather": "clear"
+    },
+    "afterhours-wet.jpg": {
+      "aim": [
+        18.5,
+        5.19999980926514,
+        130.119995117188
+      ],
+      "eye": [
+        18.5,
+        1.67999994754791,
+        114.119995117188
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Nocturne",
+      "weather": "rain"
+    },
+    "brickwater-day.jpg": {
+      "aim": [
+        -134.5,
+        5.19999980926514,
+        72.120002746582
+      ],
+      "eye": [
+        -134.5,
+        1.67999994754791,
+        56.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Second Signal",
+      "weather": "clear"
+    },
+    "brickwater-detail.jpg": {
+      "aim": [
+        -134.5,
+        2.11999988555908,
+        72.120002746582
+      ],
+      "eye": [
+        -135.899993896484,
+        1.72000002861023,
+        68.7200012207031
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Second Signal",
+      "weather": "clear"
+    },
+    "brickwater-driver-height.jpg": {
+      "aim": [
+        -127.5,
+        2.0,
+        64.120002746582
+      ],
+      "eye": [
+        -151.5,
+        1.3400000333786,
+        60.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Second Signal",
+      "weather": "clear"
+    },
+    "brickwater-dusk.jpg": {
+      "aim": [
+        -134.5,
+        5.19999980926514,
+        72.120002746582
+      ],
+      "eye": [
+        -134.5,
+        1.67999994754791,
+        56.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Second Signal",
+      "weather": "clear"
+    },
+    "brickwater-interior.jpg": {
+      "aim": [
+        -136.800003051758,
+        1.41999995708466,
+        75.370002746582
+      ],
+      "eye": [
+        -132.800003051758,
+        1.77999997138977,
+        72.8000030517578
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Second Signal",
+      "weather": "clear"
+    },
+    "brickwater-night.jpg": {
+      "aim": [
+        -134.5,
+        5.19999980926514,
+        72.120002746582
+      ],
+      "eye": [
+        -134.5,
+        1.67999994754791,
+        56.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Second Signal",
+      "weather": "clear"
+    },
+    "brickwater-skyline.jpg": {
+      "aim": [
+        -134.5,
+        5.0,
+        88.120002746582
+      ],
+      "eye": [
+        -152.5,
+        68.0,
+        35.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Second Signal",
+      "weather": "clear"
+    },
+    "brickwater-walk.jpg": {
+      "aim": [
+        -140.5,
+        2.13000011444092,
+        70.5200042724609
+      ],
+      "eye": [
+        -127.5,
+        1.73000001907349,
+        69.4200057983398
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Second Signal",
+      "weather": "clear"
+    },
+    "brickwater-wet.jpg": {
+      "aim": [
+        -134.5,
+        5.19999980926514,
+        72.120002746582
+      ],
+      "eye": [
+        -134.5,
+        1.67999994754791,
+        56.120002746582
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Second Signal",
+      "weather": "rain"
+    },
+    "exchange-avenue-dry.jpg": {
+      "aim": [
+        0.0,
+        1.0,
+        -34.0
+      ],
+      "eye": [
+        0.0,
+        1.62999999523163,
+        11.0
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Central Exchange",
+      "weather": "clear"
+    },
+    "exchange-avenue-wet.jpg": {
+      "aim": [
+        0.0,
+        1.0,
+        -34.0
+      ],
+      "eye": [
+        0.0,
+        1.62999999523163,
+        11.0
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Central Exchange",
+      "weather": "rain"
+    },
+    "exchange-curb-dry.jpg": {
+      "aim": [
+        7.09999990463257,
+        0.180000007152557,
+        -17.0
+      ],
+      "eye": [
+        6.55000019073486,
+        0.550000011920929,
+        -10.3000001907349
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Central Exchange",
+      "weather": "clear"
+    },
+    "exchange-curb-wet.jpg": {
+      "aim": [
+        7.09999990463257,
+        0.180000007152557,
+        -17.0
+      ],
+      "eye": [
+        6.55000019073486,
+        0.550000011920929,
+        -10.3000001907349
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Central Exchange",
+      "weather": "rain"
+    },
+    "glassline-day.jpg": {
+      "aim": [
+        39.5,
+        5.19999980926514,
+        -159.880004882813
+      ],
+      "eye": [
+        39.5,
+        1.67999994754791,
+        -175.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Helix Espresso",
+      "weather": "clear"
+    },
+    "glassline-detail.jpg": {
+      "aim": [
+        39.5,
+        2.11999988555908,
+        -159.880004882813
+      ],
+      "eye": [
+        38.0999984741211,
+        1.72000002861023,
+        -163.279998779297
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Helix Espresso",
+      "weather": "clear"
+    },
+    "glassline-driver-height.jpg": {
+      "aim": [
+        46.5,
+        2.0,
+        -167.880004882813
+      ],
+      "eye": [
+        22.5,
+        1.3400000333786,
+        -171.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Helix Espresso",
+      "weather": "clear"
+    },
+    "glassline-dusk.jpg": {
+      "aim": [
+        39.5,
+        5.19999980926514,
+        -159.880004882813
+      ],
+      "eye": [
+        39.5,
+        1.67999994754791,
+        -175.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Helix Espresso",
+      "weather": "clear"
+    },
+    "glassline-interior.jpg": {
+      "aim": [
+        37.2000007629395,
+        1.41999995708466,
+        -156.630004882813
+      ],
+      "eye": [
+        41.2000007629395,
+        1.77999997138977,
+        -159.200012207031
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Helix Espresso",
+      "weather": "clear"
+    },
+    "glassline-night.jpg": {
+      "aim": [
+        39.5,
+        5.19999980926514,
+        -159.880004882813
+      ],
+      "eye": [
+        39.5,
+        1.67999994754791,
+        -175.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Helix Espresso",
+      "weather": "clear"
+    },
+    "glassline-skyline.jpg": {
+      "aim": [
+        39.5,
+        5.0,
+        -143.880004882813
+      ],
+      "eye": [
+        21.5,
+        68.0,
+        -196.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Helix Espresso",
+      "weather": "clear"
+    },
+    "glassline-walk.jpg": {
+      "aim": [
+        33.5,
+        2.13000011444092,
+        -161.480010986328
+      ],
+      "eye": [
+        46.5,
+        1.73000001907349,
+        -162.580001831055
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Helix Espresso",
+      "weather": "clear"
+    },
+    "glassline-wet.jpg": {
+      "aim": [
+        39.5,
+        5.19999980926514,
+        -159.880004882813
+      ],
+      "eye": [
+        39.5,
+        1.67999994754791,
+        -175.880004882813
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Helix Espresso",
+      "weather": "rain"
+    },
+    "horizon-gardens-day.jpg": {
+      "aim": [
+        192.5,
+        5.19999980926514,
+        -43.8800010681152
+      ],
+      "eye": [
+        192.5,
+        1.67999994754791,
+        -59.8800010681152
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Horizon Health",
+      "weather": "clear"
+    },
+    "horizon-gardens-detail.jpg": {
+      "aim": [
+        192.5,
+        2.11999988555908,
+        -43.8800010681152
+      ],
+      "eye": [
+        191.100006103516,
+        1.72000002861023,
+        -47.2800025939941
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Horizon Health",
+      "weather": "clear"
+    },
+    "horizon-gardens-driver-height.jpg": {
+      "aim": [
+        199.5,
+        2.0,
+        -51.8800010681152
+      ],
+      "eye": [
+        175.5,
+        1.3400000333786,
+        -55.8800010681152
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Horizon Health",
+      "weather": "clear"
+    },
+    "horizon-gardens-dusk.jpg": {
+      "aim": [
+        192.5,
+        5.19999980926514,
+        -43.8800010681152
+      ],
+      "eye": [
+        192.5,
+        1.67999994754791,
+        -59.8800010681152
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Horizon Health",
+      "weather": "clear"
+    },
+    "horizon-gardens-interior.jpg": {
+      "aim": [
+        190.199996948242,
+        1.41999995708466,
+        -40.6300010681152
+      ],
+      "eye": [
+        194.199996948242,
+        1.77999997138977,
+        -43.2000007629395
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Horizon Health",
+      "weather": "clear"
+    },
+    "horizon-gardens-night.jpg": {
+      "aim": [
+        192.5,
+        5.19999980926514,
+        -43.8800010681152
+      ],
+      "eye": [
+        192.5,
+        1.67999994754791,
+        -59.8800010681152
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Horizon Health",
+      "weather": "clear"
+    },
+    "horizon-gardens-skyline.jpg": {
+      "aim": [
+        192.5,
+        5.0,
+        -27.8800010681152
+      ],
+      "eye": [
+        174.5,
+        68.0,
+        -80.8800048828125
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Horizon Health",
+      "weather": "clear"
+    },
+    "horizon-gardens-walk.jpg": {
+      "aim": [
+        186.5,
+        2.13000011444092,
+        -45.4799995422363
+      ],
+      "eye": [
+        199.5,
+        1.73000001907349,
+        -46.5800018310547
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Horizon Health",
+      "weather": "clear"
+    },
+    "horizon-gardens-wet.jpg": {
+      "aim": [
+        192.5,
+        5.19999980926514,
+        -43.8800010681152
+      ],
+      "eye": [
+        192.5,
+        1.67999994754791,
+        -59.8800010681152
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Horizon Health",
+      "weather": "rain"
+    },
+    "north-quay-day.jpg": {
+      "aim": [
+        18.5,
+        5.19999980926514,
+        -217.880004882813
+      ],
+      "eye": [
+        18.5,
+        1.67999994754791,
+        -233.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Quay Standard",
+      "weather": "clear"
+    },
+    "north-quay-detail.jpg": {
+      "aim": [
+        18.5,
+        2.11999988555908,
+        -217.880004882813
+      ],
+      "eye": [
+        17.1000003814697,
+        1.72000002861023,
+        -221.279998779297
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Quay Standard",
+      "weather": "clear"
+    },
+    "north-quay-driver-height.jpg": {
+      "aim": [
+        25.5,
+        2.0,
+        -225.880004882813
+      ],
+      "eye": [
+        1.5,
+        1.3400000333786,
+        -229.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Quay Standard",
+      "weather": "clear"
+    },
+    "north-quay-dusk.jpg": {
+      "aim": [
+        18.5,
+        5.19999980926514,
+        -217.880004882813
+      ],
+      "eye": [
+        18.5,
+        1.67999994754791,
+        -233.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Quay Standard",
+      "weather": "clear"
+    },
+    "north-quay-interior.jpg": {
+      "aim": [
+        16.2000007629395,
+        1.41999995708466,
+        -214.630004882813
+      ],
+      "eye": [
+        20.2000007629395,
+        1.77999997138977,
+        -217.200012207031
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Quay Standard",
+      "weather": "clear"
+    },
+    "north-quay-night.jpg": {
+      "aim": [
+        18.5,
+        5.19999980926514,
+        -217.880004882813
+      ],
+      "eye": [
+        18.5,
+        1.67999994754791,
+        -233.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Quay Standard",
+      "weather": "clear"
+    },
+    "north-quay-skyline.jpg": {
+      "aim": [
+        18.5,
+        5.0,
+        -201.880004882813
+      ],
+      "eye": [
+        0.5,
+        68.0,
+        -254.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Quay Standard",
+      "weather": "clear"
+    },
+    "north-quay-walk.jpg": {
+      "aim": [
+        12.5,
+        2.13000011444092,
+        -219.480010986328
+      ],
+      "eye": [
+        25.5,
+        1.73000001907349,
+        -220.580001831055
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Quay Standard",
+      "weather": "clear"
+    },
+    "north-quay-wet.jpg": {
+      "aim": [
+        18.5,
+        5.19999980926514,
+        -217.880004882813
+      ],
+      "eye": [
+        18.5,
+        1.67999994754791,
+        -233.880004882813
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Quay Standard",
+      "weather": "rain"
+    },
+    "southworks-day.jpg": {
+      "aim": [
+        -39.5,
+        5.19999980926514,
+        188.119995117188
+      ],
+      "eye": [
+        -39.5,
+        1.67999994754791,
+        172.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Municipal Works",
+      "weather": "clear"
+    },
+    "southworks-detail.jpg": {
+      "aim": [
+        -39.5,
+        2.11999988555908,
+        188.119995117188
+      ],
+      "eye": [
+        -40.9000015258789,
+        1.72000002861023,
+        184.720001220703
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Municipal Works",
+      "weather": "clear"
+    },
+    "southworks-driver-height.jpg": {
+      "aim": [
+        -32.5,
+        2.0,
+        180.119995117188
+      ],
+      "eye": [
+        -56.5,
+        1.3400000333786,
+        176.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Municipal Works",
+      "weather": "clear"
+    },
+    "southworks-dusk.jpg": {
+      "aim": [
+        -39.5,
+        5.19999980926514,
+        188.119995117188
+      ],
+      "eye": [
+        -39.5,
+        1.67999994754791,
+        172.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Municipal Works",
+      "weather": "clear"
+    },
+    "southworks-interior.jpg": {
+      "aim": [
+        -41.7999992370605,
+        1.41999995708466,
+        191.369995117188
+      ],
+      "eye": [
+        -37.7999992370605,
+        1.77999997138977,
+        188.799987792969
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Municipal Works",
+      "weather": "clear"
+    },
+    "southworks-night.jpg": {
+      "aim": [
+        -39.5,
+        5.19999980926514,
+        188.119995117188
+      ],
+      "eye": [
+        -39.5,
+        1.67999994754791,
+        172.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Municipal Works",
+      "weather": "clear"
+    },
+    "southworks-skyline.jpg": {
+      "aim": [
+        -39.5,
+        5.0,
+        204.119995117188
+      ],
+      "eye": [
+        -57.5,
+        68.0,
+        151.119995117188
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Municipal Works",
+      "weather": "clear"
+    },
+    "southworks-walk.jpg": {
+      "aim": [
+        -45.5,
+        2.13000011444092,
+        186.519989013672
+      ],
+      "eye": [
+        -32.5,
+        1.73000001907349,
+        185.419998168945
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Municipal Works",
+      "weather": "clear"
+    },
+    "southworks-wet.jpg": {
+      "aim": [
+        -39.5,
+        5.19999980926514,
+        188.119995117188
+      ],
+      "eye": [
+        -39.5,
+        1.67999994754791,
+        172.119995117188
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Municipal Works",
+      "weather": "rain"
+    },
+    "vesper-market-day.jpg": {
+      "aim": [
+        -134.5,
+        5.19999980926514,
+        -101.879997253418
+      ],
+      "eye": [
+        -134.5,
+        1.67999994754791,
+        -117.879997253418
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Threadline",
+      "weather": "clear"
+    },
+    "vesper-market-detail.jpg": {
+      "aim": [
+        -134.5,
+        2.11999988555908,
+        -101.879997253418
+      ],
+      "eye": [
+        -135.899993896484,
+        1.72000002861023,
+        -105.279998779297
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Threadline",
+      "weather": "clear"
+    },
+    "vesper-market-driver-height.jpg": {
+      "aim": [
+        -127.5,
+        2.0,
+        -109.879997253418
+      ],
+      "eye": [
+        -151.5,
+        1.3400000333786,
+        -113.879997253418
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Threadline",
+      "weather": "clear"
+    },
+    "vesper-market-dusk.jpg": {
+      "aim": [
+        -134.5,
+        5.19999980926514,
+        -101.879997253418
+      ],
+      "eye": [
+        -134.5,
+        1.67999994754791,
+        -117.879997253418
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Threadline",
+      "weather": "clear"
+    },
+    "vesper-market-interior.jpg": {
+      "aim": [
+        -136.800003051758,
+        1.41999995708466,
+        -98.629997253418
+      ],
+      "eye": [
+        -132.800003051758,
+        1.77999997138977,
+        -101.199996948242
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Threadline",
+      "weather": "clear"
+    },
+    "vesper-market-night.jpg": {
+      "aim": [
+        -134.5,
+        5.19999980926514,
+        -101.879997253418
+      ],
+      "eye": [
+        -134.5,
+        1.67999994754791,
+        -117.879997253418
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Threadline",
+      "weather": "clear"
+    },
+    "vesper-market-skyline.jpg": {
+      "aim": [
+        -134.5,
+        5.0,
+        -85.879997253418
+      ],
+      "eye": [
+        -152.5,
+        68.0,
+        -138.880004882813
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Threadline",
+      "weather": "clear"
+    },
+    "vesper-market-walk.jpg": {
+      "aim": [
+        -140.5,
+        2.13000011444092,
+        -103.479995727539
+      ],
+      "eye": [
+        -127.5,
+        1.73000001907349,
+        -104.57999420166
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Threadline",
+      "weather": "clear"
+    },
+    "vesper-market-wet.jpg": {
+      "aim": [
+        -134.5,
+        5.19999980926514,
+        -101.879997253418
+      ],
+      "eye": [
+        -134.5,
+        1.67999994754791,
+        -117.879997253418
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Threadline",
+      "weather": "rain"
+    },
+    "west-docks-day.jpg": {
+      "aim": [
+        -213.5,
+        5.19999980926514,
+        72.120002746582
+      ],
+      "eye": [
+        -213.5,
+        1.67999994754791,
+        56.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Nine Logistics",
+      "weather": "clear"
+    },
+    "west-docks-detail.jpg": {
+      "aim": [
+        -213.5,
+        2.11999988555908,
+        72.120002746582
+      ],
+      "eye": [
+        -214.899993896484,
+        1.72000002861023,
+        68.7200012207031
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "subject": "Nine Logistics",
+      "weather": "clear"
+    },
+    "west-docks-driver-height.jpg": {
+      "aim": [
+        -206.5,
+        2.0,
+        64.120002746582
+      ],
+      "eye": [
+        -230.5,
+        1.3400000333786,
+        60.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Nine Logistics",
+      "weather": "clear"
+    },
+    "west-docks-dusk.jpg": {
+      "aim": [
+        -213.5,
+        5.19999980926514,
+        72.120002746582
+      ],
+      "eye": [
+        -213.5,
+        1.67999994754791,
+        56.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "subject": "Nine Logistics",
+      "weather": "clear"
+    },
+    "west-docks-interior.jpg": {
+      "aim": [
+        -215.800003051758,
+        1.41999995708466,
+        75.370002746582
+      ],
+      "eye": [
+        -211.800003051758,
+        1.77999997138977,
+        72.8000030517578
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Nine Logistics",
+      "weather": "clear"
+    },
+    "west-docks-night.jpg": {
+      "aim": [
+        -213.5,
+        5.19999980926514,
+        72.120002746582
+      ],
+      "eye": [
+        -213.5,
+        1.67999994754791,
+        56.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "subject": "Nine Logistics",
+      "weather": "clear"
+    },
+    "west-docks-skyline.jpg": {
+      "aim": [
+        -213.5,
+        5.0,
+        88.120002746582
+      ],
+      "eye": [
+        -231.5,
+        68.0,
+        35.120002746582
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Nine Logistics",
+      "weather": "clear"
+    },
+    "west-docks-walk.jpg": {
+      "aim": [
+        -219.5,
+        2.13000011444092,
+        70.5200042724609
+      ],
+      "eye": [
+        -206.5,
+        1.73000001907349,
+        69.4200057983398
+      ],
+      "film": 0.0,
+      "fov": 56.0,
+      "hour": 16.0,
+      "sky": "evening_clear",
+      "subject": "Nine Logistics",
+      "weather": "clear"
+    },
+    "west-docks-wet.jpg": {
+      "aim": [
+        -213.5,
+        5.19999980926514,
+        72.120002746582
+      ],
+      "eye": [
+        -213.5,
+        1.67999994754791,
+        56.120002746582
+      ],
+      "film": 0.74,
+      "fov": 56.0,
+      "hour": 18.5,
+      "sky": "storm_day",
+      "subject": "Nine Logistics",
+      "weather": "rain"
+    }
+  },
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true
+}

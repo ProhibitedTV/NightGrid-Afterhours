@@ -1,0 +1,10 @@
+{
+  "gpu": [
+    "name, driver_version, memory.used [MiB], utilization.gpu [%]",
+    "NVIDIA GeForce RTX 3060, 621.47, 3513 MiB, 4 %"
+  ],
+  "revision": "30100026c57a836fb5d77dc41b59a7ee5dcbe74c",
+  "mode": "timing",
+  "script_sha256": "D9DF9D0EF05DED61ED8439F3C86CBEDDE660D358EDA97846BA78FEB6ABCAC4B0",
+  "area": "regional"
+}

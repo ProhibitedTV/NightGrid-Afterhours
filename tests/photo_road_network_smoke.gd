@@ -159,5 +159,13 @@ func _verify()->void:
 		return
 	if not _check(a.get_shader_parameter(&"surface_film") == 0.0 and sidewalk.albedo_color.is_equal_approx(old_tint) and is_equal_approx(sidewalk.roughness, old_sidewalk) and is_equal_approx(curb.roughness, old_curb) and is_equal_approx(new_sidewalk.roughness,1.0), "drying restores baseline across city"):
 		return
+	# Assembly arrives in a vehicle. Allow the scene to consume its threaded
+	# startup request before tearing down this otherwise single-frame check.
+	if world.get("assembly"):
+		var radio := world.get_node("NightGridFM")
+		for _step in 120:
+			await process_frame
+			if radio.call("playback_stats").pending_loads == 0:
+				break
 	print("PHOTO_ROAD_NETWORK_SMOKE PASS: exact nonoverlapping street union, two drawables, photo PBR, UV scale, clockwise front faces and tangent basis")
 	quit(0)
