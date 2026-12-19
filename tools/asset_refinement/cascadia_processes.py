@@ -9,6 +9,35 @@ def smooth(a,b,v):
     return t*t*(3.-2.*t)
 
 
+def coast_profile(dry,x,z,dist,sites,hills,broad,fold,stone):
+    """Retreat weak outer beds. Keep every existing corridor and port bank."""
+    # The northern, western and eastern reference polygons continue beyond
+    # the surveyed raster. Expose the shelf *inside* its last full tile.
+    rim=np.minimum(np.minimum(x-x.min(),x.max()-x),np.minimum(z-z.min(),z.max()-z))
+    free=smooth(94,162,dist)*smooth(1040,1390,np.hypot(x,z))
+    for a,b in sites.values():
+        free*=smooth(264,432,np.hypot(x-a,z-b))
+    for a,_,b in hills:
+        free*=smooth(104,181,np.hypot(x-a,z-b))
+    # Recesses at cross faults and windward coves. Resist the long folded
+    # spurs. Back the existing eastern inlet with softer mud terraces.
+    depth=np.minimum(rim,signed_distance(dry))
+    wave_cut=.5+.5*np.cos(.0051*x+.0039*z+.69*broad)
+    spur=np.abs(np.sin((.57*x-.82*z+39*fold)*.0094))
+    weakness=np.clip(.51*wave_cut+.33*spur+.24*broad+.13*fold+.036*stone,0.,1.)
+    # Each cove is a recess in an existing bank. No channel is drawn
+    # through the interior. Resolve the short wavelengths in relief().
+    recess=np.zeros_like(x)
+    for a,b,rx,rz,amount in [(-930,-2690,520,680,122),(1210,-3770,500,750,107),
+                             (4560,-3540,1050,630,136),(7380,-1850,790,840,145),
+                             (4590,4500,660,670,103),(1290,6590,610,740,116),
+                             (-560,2190,520,910,90),(3110,1770,650,800,71)]:
+        recess+=amount*(1-smooth(0.,1.,np.hypot((x-a)/rx,(z-b)/rz)))
+    cut=free*(12+weakness**1.6*116+recess)
+    cut=np.maximum(cut,free*(56+29*weakness)*(1-smooth(80,180,rim)))
+    return dry & (depth>cut)
+
+
 def relief(h,x,z,dry,sites,hills,dist,deck,yard,fold,stone,micro):
     def zone(name,rx,rz):
         a,b=sites[name]

@@ -5,7 +5,7 @@ from pathlib import Path
 import json, math, struct, zlib
 from collections import defaultdict,Counter
 import numpy as np
-from cascadia_processes import relief, subdivide
+from cascadia_processes import relief, subdivide, coast_profile
 
 ROOT=Path(__file__).resolve().parents[2]
 source=json.loads((ROOT/'qa-output/cascadia/survey.json').read_text())
@@ -32,8 +32,8 @@ def window(cx,cz,rad):
     return np.s_[max(0,int((cz-rad-Z0)/STEP)):int((cz+rad-Z0)/STEP)+2,
                  max(0,int((cx-rad-X0)/STEP)):int((cx+rad-X0)/STEP)+2]
 
-# Signed coast mask with tidal shelf. The low tide line follows the exact
-# atlas outlines, excluding the permanent Morrow foundation and crane piers.
+# Start at the live graph's shoreline. Protect the permanent Morrow
+# foundation, occupied corridors and the existing crane piers.
 dry=np.zeros_like(x,bool)
 for shape in source['shores']:
     for j,zz in enumerate(Z):
@@ -42,12 +42,6 @@ for shape in source['shores']:
         for a,b in zip(edges[::2],edges[1::2]):
             dry[j]|=(X>=a)&(X<=b)
 dry&=(np.maximum(abs(x),abs(z))>=245)
-depth=np.zeros_like(x)
-interior=dry.copy()
-for i in range(8):
-    depth+=interior*STEP
-    interior[1:-1,1:-1] &= (interior[1:-1,:-2]&interior[1:-1,2:]&interior[:-2,1:-1]&interior[2:,1:-1])
-
 # Distance, grade and road class from the nearest surveyed segment.
 dist=np.full_like(x,1800); deck=np.zeros_like(x);corridor=np.full_like(x,-1)
 for num,road in enumerate(source['roads']):
@@ -67,6 +61,13 @@ for num,road in enumerate(source['roads']):
 # Long folded ridges, stone cuttings and sheltered pockets. Preserve each
 # original summit as a measured point without the old straight cone faces.
 broad,fold,stone,micro=(noise(size) for size in (175,65,24,10))
+dry=coast_profile(dry,x,z,dist,sites,source['hills'],broad,fold,stone)
+depth=np.zeros_like(x)
+interior=dry.copy()
+for i in range(8):
+    depth+=interior*STEP
+    interior[1:-1,1:-1] &= (interior[1:-1,:-2]&interior[1:-1,2:]&interior[:-2,1:-1]&interior[2:,1:-1])
+
 profile=.48*broad+.32*fold+.15*stone+.05*micro
 h=np.maximum(.0,profile+.46)**1.6*32
 h*=smooth(0,170,dist)*smooth(0,50,depth)
@@ -208,9 +209,10 @@ def place(kind,xx,zz,width,height,sink,yaw):
             gz0*=.85/length
     else:
         gx0=gz0=0.
-    block=96 if kind in (0,1,2,3,4,5,6,7,11) else 168
+    block=72 if kind in (14,15,17,18) else 96 if kind in (0,1,2,3,4,5,6,7,11) else 168
     key=(kind,math.floor(xx/block),math.floor(zz/block))
-    if kind not in (5,6) and y+sink < -1.: return
+    if kind not in (5,6,14,16) and y+sink < -1.: return
+    if kind==14 and (y+sink < -1.32 or (height>.34 and y+sink>1.15)):return
     groups[key].append([c,0,s,xx,gx0*c-gz0*s,height,gx0*s+gz0*c,y,-s,0,c,zz])
 uni=rng.uniform
 # Growth follows the high water line and cuts. Leave openings in wind-exposed
@@ -335,6 +337,126 @@ for key,(cx,cz) in sites.items():
             else:
                 size=uni(2.1,6.5)
                 place(11,xx,zz,size*2.2,size*1.5,.11,uni(0,6.28))
+
+# Keep established settlement buffers, but replace the oversized stand-ins
+# at their surveyed anchor. No new tall growth within the protected verge.
+stand_source=groups
+groups=defaultdict(list)
+rng=np.random.default_rng(91262)
+uni=rng.uniform
+for key,rows in stand_source.items():
+    kind=key[0]
+    for row in rows:
+        xx,zz=row[3],row[11]
+        i,j=round((xx-X0)/STEP),round((zz-Z0)/STEP)
+        wet,wood,beach,flow=ecology[j,i]/255.
+        if kind in (7,9) and dist[j,i]>18 and yard[j,i]<.2:
+            if wet>.44 or tideline[j,i]<8:
+                continue
+            if wood>.29 or (zz<-1940 and xx<1800):
+                if uni()<.16:continue
+                tree=12 if zz<-1900 and xx<1800 and uni()<.61 else 13
+                scale=uni(.67,1.18)*(.8+.28*wood)
+                place(tree,xx,zz,scale,scale,.49,uni(0,math.tau))
+                if dist[j,i]<64 and wood>.54 and uni()<.46:
+                    size=uni(.58,1.42)
+                    place(18,xx+1.4,zz+1.5,size,size,.053,uni(0,math.tau))
+                continue
+        if kind==7:
+            # The original young fir scan is now always understory.
+            size=uni(1.04,2.16)
+            place(7,xx,zz,size,size,.13,uni(0,math.tau))
+            continue
+        if kind==9 and (zz>4400 or xx>5400) and uni()<.62:
+            # Open the southern grassland. Keep the trees in drainage folds.
+            if flow<.27:continue
+            size=uni(.59,.97)
+            place(19,xx,zz,size,size,.28,uni(0,math.tau))
+            continue
+        if kind==6 and (wet>.25 or tideline[j,i]<4):continue
+        if kind in (0,1,2,3,4,11) and (wet>.5 or beach>.64):continue
+        groups[key].append(row)
+
+# Wet banks, young reed islands, flotsam at the drift line, fallen trees
+# and buttresses. Only use actual local grades, with separate seed stream.
+candidates=(dist>18)&(dist<245)&(h>-1.31)&(yard<.15)&(np.maximum(abs(x),abs(z))>265)
+for cx,cz in sites.values():
+    candidates&=np.maximum(abs(x-cx),abs(z-cz))>64
+for j,i in zip(*np.nonzero(candidates)):
+    xx,zz=X[i],Z[j]
+    mud,wood,beach,flow=ecology[j,i]/255.
+    coast=tideline[j,i]
+    incline=slope[j,i]
+    if mud>.24 and abs(coast)<51 and h[j,i]<.56 and uni()<.75:
+        for k in range(7):
+            size=uni(.38,.96)
+            place(14,xx+uni(-2.8,2.8),zz+uni(-2.8,2.8),size,size,.13,uni(0,math.tau))
+    if (wood>.56 and incline<.19 and dist[j,i]<79 and uni()<.038) or (
+            beach>.23 and 2.<coast<14 and incline<.15 and uni()<.073):
+        size=uni(.49,1.04)
+        angle=math.atan2(gx[j,i],gz[j,i])
+        # The root plate and broken tip must both intersect the bed.
+        dx,dz=math.cos(angle)*2.6*size,-math.sin(angle)*2.6*size
+        sink=max(.165,float(h[j,i])-min(sample(xx+dx,zz+dz),sample(xx-dx,zz-dz))+.1)
+        if sink<.4*size:place(15,xx,zz,size,size,sink,angle)
+    if coast>1 and dist[j,i]>23 and (incline>.54 or (coast<19 and incline>.29)):
+        if uni()<(.22 if coast<19 else .033):
+            size=uni(.44,1.04)
+            angle=math.atan2(gx[j,i],gz[j,i])
+            # Embed along strike, undercut front parallel to the bed contour.
+            drop=0.
+            for k in (-5.,-1.,4.):
+                drop=max(drop,h[j,i]-sample(xx+k*size*math.cos(angle),zz-k*size*math.sin(angle)))
+            if drop<1.51*size and coast>size*3.:
+                place(16,xx,zz,size*uni(.93,1.18),size*uni(.69,1.24),1.18*size+.3*drop,angle+uni(-.23,.23))
+    if incline>.29 and talus[j,i]>.14 and uni()<.16:
+        size=uni(.88,2.62)
+        place(5,xx,zz,size,size,size*.22,uni(0,math.tau))
+
+# Low edge growth arrives in drifts behind the galvanized rail. The
+# canopy setback is deliberately wider than the ground-cover setback.
+for road in source["roads"]:
+    pts=np.asarray(road["points"])
+    for i in range(14,len(pts)-14,2):
+        xx,_,zz=pts[i]
+        if sample(xx,zz)<-1.:continue
+        xdir,_,zdir=pts[i+1]-pts[i-1]
+        length=math.hypot(xdir,zdir)
+        for side in (-1,1):
+            r=uni(11.3,16.1)
+            px,pz=xx-side*zdir*r/length,zz+side*xdir*r/length
+            u,v=round((px-X0)/STEP),round((pz-Z0)/STEP)
+            if yard[v,u]>.35 or fold[v,u]+.51*micro[v,u]<-.12:continue
+            if any(max(abs(px-a),abs(pz-b))<63 for a,b in sites.values()):continue
+            if wetland[v,u]>.33:
+                for _ in range(5):
+                    size=uni(.35,.86)
+                    place(14,px+uni(-2.,2.),pz+uni(-2.,2.),size,size,.08,uni(0,math.tau))
+            elif (pz<-1450 or ecology[v,u,1]>100) and uni()<.62:
+                for _ in range(2):
+                    size=uni(.68,1.32)
+                    place(18,px+uni(-2.,2.),pz+uni(-2.,2.),size,size,.08,uni(0,math.tau))
+            else:
+                for _ in range(4):
+                    size=uni(.15,.33)
+                    place(14,px+uni(-2.,2.),pz+uni(-2.,2.),size*1.64,size,.044,uni(0,math.tau))
+# Flared drain outlets point away from the dry embankment and sit below
+# its shoulder. The existing deck owns all traversable collision.
+for road in source["roads"]:
+    pts=np.array(road["points"])
+    last=-100
+    for i in range(21,len(pts)-21):
+        xx,yy,zz=pts[i]
+        if i-last<32 or sample(xx,zz)<-1.15:continue
+        dx,_,dz=pts[i+1]-pts[i-1]
+        for side in (-1,1):
+            yaw=math.atan2(-dz*side,dx*side)
+            px,pz=xx+10.15*math.sin(yaw),zz+10.15*math.cos(yaw)
+            u,v=round((px-X0)/STEP),round((pz-Z0)/STEP)
+            if ecology[v,u,3]<28 or slope[v,u]>.28 or sample(px,pz)>yy-.3:continue
+            place(17,px,pz,1.,1.,.22,yaw)
+            last=i
+            break
 
 # Half-float elevations in metres. No cross-bank smoothing. The water
 # shader uses the terrain triangle diagonal and the same survey extent.

@@ -36,6 +36,10 @@ func _start() -> void:
 	world=current_scene
 	net=world.get_node("MorrowBayPerimeter/Cascadia")
 	print("LAND READY ms=", (Time.get_ticks_usec()-started)*.001," memory=",OS.get_static_memory_usage()," landscape=",net.habitat.stats)
+	if mode=="return":
+		lens.free()
+		await _return_from_port()
+		return
 	if mode=="probe":
 		lens.free()
 		await physics_frame
@@ -190,4 +194,92 @@ func probe() -> void:
 				maximum=maxf(maximum,absf(hit.position.y-at.y))
 				checked+=1
 	print("BED CHECK ",checked," max_m=",maximum," holes=",holes)
-	quit(0 if checked>2800 and maximum<.009 and holes==0 else 1)
+	var missing:=0
+	var above:=0
+	var buried:=0
+	var placed:=0
+	for stand in net.habitat.get_children():
+		if not stand is MultiMeshInstance3D:
+			continue
+		var batch:MultiMesh=stand.multimesh
+		var bounds:=batch.mesh.get_aabb()
+		for i in batch.instance_count:
+			var t:=batch.get_instance_transform(i)
+			placed+=1
+			var at:=t.origin
+			var bed:float=net.habitat.surface_y(at)
+			if bed< -3.79:
+				missing+=1
+			var visible_box:=t*bounds
+			if visible_box.position.y>bed+.12:
+				above+=1
+			if visible_box.end.y<bed-.1:
+				buried+=1
+	print("STAND CHECK instances=",placed," deep=",missing," above=",above," buried=",buried)
+	var seated:=placed>0 and missing==0 and above==0 and buried==0
+	quit(0 if checked>2800 and maximum<.009 and holes==0 and seated else 1)
+
+func _axis(action:String,strength:float) -> void:
+	if strength>0.:
+		Input.action_press(action,minf(1.,strength))
+	else:
+		Input.action_release(action)
+
+func _return_from_port() -> void:
+	# Drive the restored starter through a low-speed three-point turn in the existing
+	# freight apron. Do not teleport it or set velocity, yaw or condition.
+	for i in 45:
+		await physics_frame
+	var car:CharacterBody3D=world.current_car
+	if car==null or car.position.distance_to(net.graph.sites[Graph.PORT])>15.:
+		push_error("Expected saved port arrival")
+		quit(1)
+		return
+	var route:PackedVector3Array=net.graph.roads[0].line
+	var k:=route.size()-1
+	var turn:=false
+	var aligned:=false
+	var grounded:=0
+	var deviation:=0.
+	for tick in 10500:
+		await physics_frame
+		var p:=car.position
+		if car.is_on_floor():
+			grounded+=1
+		turn=turn or p.x>=3402.
+		aligned=aligned or (turn and car.global_basis.z.x>.95)
+		while k>0 and route[k-1].x>p.x:
+			k-=1
+		var aim:=maxi(k-3,0)
+		var target:=route[aim]-Graph.right(route,aim)*2.25
+		if p.x>3370.:
+			target=Vector3(3370.,0.,297.75)
+		if aim==0:
+			target=Vector3(209.,0.,-2.25)
+		var dir:=target-p
+		var axis:=clampf(angle_difference(car.rotation.y,atan2(-dir.x,-dir.z))*3.6,-1.,1.)
+		var backing:=turn and not aligned and car.rotation.y>-.44 and car.rotation.y<.31
+		if not aligned:
+			axis=signf(float(car.get("speed"))) if turn else 0.
+		elif p.x<3367. and p.x>245.:
+			deviation=maxf(deviation,absf((p-route[k]).dot(Graph.right(route,k))+2.25))
+		var stopping:=p.x<228.
+		var cruise:=6. if p.x>3368. else 32.
+		_axis("move_left",axis)
+		_axis("move_right",-axis)
+		_axis("drive_reverse",float(car.get("speed"))+4. if backing else 0.)
+		_axis("drive_accelerate",0. if stopping or backing else cruise-float(car.get("speed")))
+		_axis("drive_brake",1. if stopping else 0.)
+		if tick%1000==0 or (tick<560 and tick%60==0):
+			print("RETURN ",tick," ",p," health=",car.get("condition"))
+		if stopping and absf(car.get("speed"))<.1:
+			print("RETURN END ",p," supported=",grounded," ticks=",tick+1," max lateral=",deviation)
+			if p.distance_to(Vector3(220,0,-2.25))<12. and car.get("condition")>=99. and deviation<1.6 and grounded>=tick:
+				print("RETURN PASS")
+				quit()
+				return
+			break
+		if tick>360 and absf(car.get("speed"))<.09:
+			break
+	push_error("Return failed at "+str(car.position))
+	quit(1)

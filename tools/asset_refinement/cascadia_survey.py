@@ -15,8 +15,8 @@ SEA = -1.15
 STEP = 7.5
 ORIGIN = (-1440., -4320.)
 SPECIES = ("grass3","grass4","grass7","scrub3","scrub2","boulder","shelf",
-           "fir","cypress","broadleaf","palm","shrub","redwood","spruce",
-           "reed","snag","ledge","drain","fern")
+           "fir","cypress","broadleaf","palm","shrub","redwood","douglas",
+           "reed","snag","ledge","drain","fern","oak")
 
 
 def drainage(height):

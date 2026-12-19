@@ -5,8 +5,11 @@ const PATH = "res://assets/models/cascadia/"
 const Bank = preload("res://scripts/botanical_bank.gd")
 const SPECIES = ["grass_medium_01_3","grass_medium_01_4","grass_medium_01_7",
 	"shrub_03_0","shrub_03_2","namaqualand_boulder_05_0","coast_land_rocks_04_0",
-	"fir_sapling_0","cypress","tree_small_02_0","date_palm","shrub_01_0"]
-const RANGES = [170,170,170,225,225,322,445,390,505,488,465,235]
+	"fir_sapling_0","cypress","tree_small_02_0","date_palm","shrub_01_0",
+	"Redwood","Douglas","Sedge","Windthrow","Bedding","Outlet","Fern","Oak"]
+const RANGES = [170,170,170,225,225,322,445,390,505,488,465,235,408,354,118,117,362,132,83,267]
+const RANGE=preload("res://assets/models/cascadia/range/range.glb")
+const FERN=preload("res://assets/models/polyhaven/fern_02/fern_02_2k.gltf")
 const STEP = 7.5
 const CELLS = 32
 const SIDE = CELLS+1
@@ -53,10 +56,24 @@ func _grid(side:int,stride:int) -> PackedInt32Array:
 	return indices
 
 
+# The existing save revision hashes the raw checkout. Only the baked
+# payload can cross line endings. Recompute the alternate digest on a
+# mismatch and verify both sides against the current graph source.
+static func _survey_matches(baked: String, revision: String) -> bool:
+	if baked == revision:
+		return true
+	var graph = preload("res://scripts/cascadia_graph.gd")
+	var source := FileAccess.get_file_as_string(graph.source_path())
+	if source.is_empty() or "cs1-"+source.sha256_text().left(12) != revision:
+		return false
+	var lf := source.replace("\r\n","\n")
+	var other := lf if source != lf else lf.replace("\n","\r\n")
+	return "cs1-"+other.sha256_text().left(12) == baked
+
 func build(revision: String, sites: Dictionary = {}) -> void:
 	var start := Time.get_ticks_msec()
 	var file := FileAccess.open(PATH+"relief.bin",FileAccess.READ)
-	if file == null or file.get_buffer(4).get_string_from_ascii() != "MBR3" or file.get_buffer(16).get_string_from_ascii()!=revision:
+	if file == null or file.get_buffer(4).get_string_from_ascii() != "MBR3" or not _survey_matches(file.get_buffer(16).get_string_from_ascii(), revision):
 		push_error("Mismatched Cascadia survey. Rebuild the habitat data.")
 		return
 	var length := file.get_32()
@@ -96,8 +113,9 @@ func build(revision: String, sites: Dictionary = {}) -> void:
 		_tile(data,offset,side)
 		offset+=9+side*side*6
 	var planted := Time.get_ticks_msec()
-	for i in SPECIES.size():
+	for i in 12:
 		_models.append(_model(i))
+	_range_models()
 	var totals := PackedInt32Array()
 	totals.resize(SPECIES.size())
 	for i in stands:
@@ -139,7 +157,7 @@ func build(revision: String, sites: Dictionary = {}) -> void:
 		view.multimesh = batch
 		view.visibility_range_end = RANGES[kind]
 		view.visibility_range_end_margin = 12.0
-		if kind < 3:
+		if kind<3 or kind in [14,18]:
 			view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(view)
 	assert(offset == length)
@@ -209,6 +227,59 @@ func _tile(data: PackedByteArray,start:int,side:int) -> void:
 	collider.scale = Vector3.ONE*step
 	ground.add_child(collider)
 	add_child(ground)
+
+# Share finishes between every stand. The Blender pack is unpacked once
+# and its temporary scene is released before the first simulation step.
+func _range_models() -> void:
+	var kit:=RANGE.instantiate()
+	for i in range(12,18):
+		var view:=kit.get_node(SPECIES[i]) as MeshInstance3D
+		var mesh:=view.mesh.duplicate() as Mesh
+		for slot in mesh.get_surface_count():
+			var original:=mesh.surface_get_material(slot)
+			mesh.surface_set_material(slot,_range_finish(original.resource_name))
+		_models.append(mesh)
+	kit.free()
+	var source:=FERN.instantiate()
+	var plant:=source.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+	_models.append(plant.mesh)
+	source.free()
+	_models.append(Bank.mesh_for("coast_oak",1))
+
+func _range_finish(key:String) -> Material:
+	if _materials.has(key):
+		return _materials[key]
+	if key in ["Bark","Bedrock"]:
+		var surface:=ShaderMaterial.new()
+		surface.shader=preload("res://shaders/cascadia_range.gdshader")
+		var substrate:="rock_face_03" if key=="Bedrock" else "bark_brown_02"
+		surface.set_shader_parameter("bluff",key=="Bedrock")
+		surface.set_shader_parameter("pigment",_texture(substrate,"diff"))
+		surface.set_shader_parameter("relief",_texture(substrate,"nor_gl"))
+		surface.set_shader_parameter("arm",_texture(substrate,"arm"))
+		surface.set_shader_parameter("bedding",preload("res://assets/models/cascadia/range/bedding.png"))
+		_materials[key]=surface
+	elif key in ["Needles","Rush"]:
+		var foliage:=ShaderMaterial.new()
+		foliage.shader=preload("res://shaders/cascadia_grove.gdshader")
+		foliage.set_shader_parameter("spray",preload("res://assets/models/cascadia/range/needle.png"))
+		foliage.set_shader_parameter("reed",key=="Rush")
+		foliage.set_shader_parameter("range_m",118. if key=="Rush" else 362.)
+		_materials[key]=foliage
+	else:
+		var stock:=StandardMaterial3D.new()
+		stock.roughness=.78
+		if key=="Cement":
+			stock.albedo_color=Color("97988c")
+			stock.albedo_texture=preload("res://assets/models/nightgrid/central_exchange_curb/textures/concrete_base_1k.jpg")
+		elif key=="Iron":
+			stock.albedo_color=Color("43352a")
+			stock.metallic=.72
+		else:
+			assert(key=="Seed")
+			stock.albedo_color=Color("795437")
+		_materials[key]=stock
+	return _materials[key]
 
 func street_canopy() -> Mesh:
 	return _models[9] if _models.size()>9 else null

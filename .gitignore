@@ -1,5 +1,6 @@
 .godot/
-/qa-output/cascadia/people/
+# Isolated profiles contain private playtest logs, saves and Vulkan caches.
+/qa-output/cascadia/
 /.bar-qa/
 /qa-output/turf/
 /qa-output/foundry-skate/

@@ -42,7 +42,15 @@ void vertex(){
 void finish_layer(sampler2D colour,sampler2D relief,sampler2D arm,vec2 uv,
 	vec3 u,vec3 v,float weight,float near_weight,inout vec3 c,inout vec3 bump,inout vec2 ar) {
 	if (weight<.009) return;
-	c+=texture(colour,uv).rgb*weight;
+	vec3 base=texture(colour,uv).rgb;
+	// Offset, oblique repeat in the lower-frequency albedo only.
+	// Preserve the tangent direction of the physical near normal.
+	if(weight>.24 && near_weight>.01){
+		vec2 rotated=mat2(vec2(.8,.6),vec2(-.6,.8))*uv*.673;
+		float blend=.33+.18*sin(uv.x*.93+uv.y*.67);
+		base=mix(base,texture(colour,rotated).rgb,near_weight*blend);
+	}
+	c+=base*weight;
 	if (near_weight>.01) {
 		vec2 slope=texture(relief,uv).rg*2.-1.;
 		bump+=(slope.x*u+slope.y*v)*weight*near_weight;
@@ -68,7 +76,7 @@ void fragment(){
 	float riparian=smoothstep(.33,.85,mud+wash*.45)*(1.-UV.y);
 	float grit=clamp(beach*(1.-riparian),0.,1.);
 	float growth=smoothstep(.06,.59,UV.x+.34*(macro.g-.16))*(1.-UV.y);
-	float litter=forest*(.62+.37*growth);
+	float litter=forest*(.59+.26*growth);
 	float fine=1.-rock;
 	vec2 q=p+.32*(macro.rb-.18);
 	vec3 c=vec3(0.), bump=vec3(0.);
@@ -91,11 +99,15 @@ void fragment(){
 		c*=mix(vec3(1.),mix(vec3(.84,.77,.65),vec3(.58,.63,.67),seam),rock);
 		c=mix(c,c*vec3(.46,.68,.37),forest*rock*max(.0,n.y)*.84);
 	}
-	vec3 summer=mix(vec3(.84,.88,.78),vec3(1.04,.87,.59),smoothstep(3100.,6000.,p.y)*(1.-mud));
+	vec3 summer=mix(vec3(.68,.82,.67),vec3(.94,.81,.54),smoothstep(3100.,6000.,p.y)*(1.-mud));
 	float turn=smoothstep(.09,.24,macro.g);
 	vec3 broad=texture(shingle_color,mat2(vec2(.016,-.013),vec2(.013,.016))*p).rgb;
 	c*=mix(.72,1.07,turn)*clamp(.84+.53*broad.g,.78,1.17);
-	c*=mix(summer,vec3(.67,.72,.74),UV.y);
+	vec3 grass=mix(vec3(.53,.82,.63),summer,smoothstep(2900.,5350.,p.y));
+	c*=mix(summer,grass,growth*(1.-rock));
+	c*=mix(vec3(1.),vec3(.83,.93,.83),forest);
+	c=mix(c,c*vec3(.69,.75,.82),UV.y);
+	c*=1.-.16*wash;
 	c*=mix(vec3(1.),vec3(.42,.49,.50),wet);
 	ALBEDO=c;
 	ROUGHNESS=mix(clamp(ar.g,.62,.99),.33+.15*rock,wet);
