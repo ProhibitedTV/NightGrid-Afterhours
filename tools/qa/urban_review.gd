@@ -233,7 +233,7 @@ func _drive(film: bool) -> bool:
 			await physics_frame
 		var recorder: RefCounted = world.frame_time_recorder
 		var stream: Dictionary = world.city_details.get_streaming_stats()
-		var trace := PackedStringArray(["wall_ms,render_cpu_ms,gpu_ms,static_bytes,video_bytes,draws,pipelines,focus,x,z"])
+		var trace := PackedStringArray(["wall_ms,render_cpu_ms,gpu_ms,static_bytes,video_bytes,draws,pipelines,focus,x,z,visible_draws,shadow_draws,visible_objects,shadow_objects,primitives,nodes,process_ms,physics_ms"])
 		if not film:
 			recorder.call("begin_capture",stream.loads,stream.stage_steps,stream.total_build_usec)
 		var frame := 0
@@ -250,12 +250,18 @@ func _drive(film: bool) -> bool:
 					return false
 			else:
 				var now := Time.get_ticks_usec()
-				trace.append("%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%.3f,%.3f"%[(now-previous)*.001,
+				trace.append("%.3f,%.3f,%.3f,%d,%d,%d,%d,%d,%.3f,%.3f,%d,%d,%d,%d,%d,%d,%.3f,%.3f"%[(now-previous)*.001,
 					RenderingServer.viewport_get_measured_render_time_cpu(viewport),
 					RenderingServer.viewport_get_measured_render_time_gpu(viewport),
 					Performance.get_monitor(Performance.MEMORY_STATIC),Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
 					Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW),
-					int(DisplayServer.window_is_focused()),car.global_position.x,car.global_position.z])
+					int(DisplayServer.window_is_focused()),car.global_position.x,car.global_position.z,
+					RenderingServer.viewport_get_render_info(viewport,RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+					RenderingServer.viewport_get_render_info(viewport,RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW,RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+					RenderingServer.viewport_get_render_info(viewport,RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
+					RenderingServer.viewport_get_render_info(viewport,RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW,RenderingServer.VIEWPORT_RENDER_INFO_OBJECTS_IN_FRAME),
+					Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),get_node_count(),
+					Performance.get_monitor(Performance.TIME_PROCESS)*1000.,Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.])
 				previous = now
 			frame += 1
 		Input.action_release("drive_accelerate")
@@ -272,6 +278,27 @@ func _drive(film: bool) -> bool:
 		info["lap%d"%lap] = {"frames":frame,"distance_m":travelled,"end":str(car.global_position),
 			"condition":car.get("condition"),"weather":world.day_night.get_weather(),"film":world.day_night.surface_film()}
 		print("URBAN drive ",info["lap%d"%lap])
+		if not film:
+			_census(lap)
 		if travelled<length or world.current_car!=car:
 			return false
 	return true
+
+# Sample the live tree outside the recorder. Active material identities are
+# an inventory, not a count of GPU descriptor changes.
+func _census(lap:int) -> void:
+	var materials := {}
+	var meshes := 0
+	var rooms := 0
+	var room_batches := 0
+	for node in world.find_children("*","GeometryInstance3D",true,false):
+		if node is MeshInstance3D and node.mesh:
+			meshes += 1
+			for i in node.mesh.get_surface_count():
+				var mat = node.get_active_material(i)
+				if mat: materials[mat.get_instance_id()] = true
+		elif node is MultiMeshInstance3D and str(node.name).begins_with("InteriorBatch"):
+			room_batches += 1
+			rooms += node.multimesh.instance_count
+	info["residency%d"%lap] = {"mesh_nodes":meshes,"mesh_materials":materials.size(),
+		"interior_batches":room_batches,"furnishings":rooms}
