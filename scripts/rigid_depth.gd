@@ -85,6 +85,55 @@ static func row_signature(source: ArrayMesh, slots: Array[int]) -> int:
 		layout.append(Vector2i(source.surface_get_array_len(i),source.surface_get_array_index_len(i)))
 	return hash(layout)
 
+static func patron(rig: Node3D) -> void:
+	# The original mesh remains the sole visible body. Its child shares
+	# the same skin and skeleton, including every animation and pose edit.
+	for view: MeshInstance3D in rig.find_children("*","MeshInstance3D",true,false):
+		if not view.skin or not view.mesh is ArrayMesh or view.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			continue
+		if view.mesh.get_blend_shape_count() or not BANK.has_meta(view.mesh.resource_name):
+			continue
+		var mesh := BANK.get_meta(view.mesh.resource_name) as ArrayMesh
+		if not mesh.has_meta("slots") or mesh.get_meta("signature") != view.mesh.get_surface_count():
+			continue
+		var caster := MeshInstance3D.new()
+		caster.name = "PatronDepth"
+		caster.mesh = mesh
+		caster.skin = view.skin
+		caster.skeleton = NodePath("../"+str(view.skeleton))
+		var slots: Array = mesh.get_meta("slots")
+		for i in slots.size():
+			if slots[i] >= 0:
+				caster.set_surface_override_material(i,view.get_active_material(slots[i]))
+		mount(view,caster)
+
+static func fixtures(front: Node3D, unit: BoxMesh) -> void:
+	# One shadow-only batch per frontage, never across building boundaries.
+	var parts: Array[MeshInstance3D] = []
+	for child in front.get_children():
+		var part := child as MeshInstance3D
+		if not part or not part.mesh is BoxMesh or not part.visible:
+			continue
+		if part.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON or part.visibility_range_end:
+			continue
+		if opaque_slots(part.mesh,part).size() == 1:
+			parts.append(part)
+	if parts.size() < 3:
+		return
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = unit
+	batch.instance_count = parts.size()
+	for i in parts.size():
+		var part := parts[i]
+		batch.set_instance_transform(i,part.transform.scaled_local(part.mesh.size))
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var caster := MultiMeshInstance3D.new()
+	caster.name = "FixtureDepth"
+	caster.multimesh = batch
+	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	front.add_child(caster)
+
 static func park(car: Node3D, key: StringName) -> void:
 	var mesh := BANK.get_meta(key) as ArrayMesh
 	var parts := display_parts(car)
@@ -146,7 +195,7 @@ func attach(view: MeshInstance3D, fixed_slots := false) -> void:
 	if mesh:
 		var caster := MeshInstance3D.new()
 		caster.mesh = mesh
-		_mount(view,caster)
+		mount(view,caster)
 
 # Populate both immutable stacks with the original transforms, without a
 # rendering-server readback. Their lifetimes match the original stack.
@@ -169,10 +218,11 @@ func mount_stack(view: MultiMeshInstance3D, pair: Array[MultiMesh]) -> void:
 	if pair.size() == 2:
 		var caster := MultiMeshInstance3D.new()
 		caster.multimesh = pair[1]
-		_mount(view,caster)
+		mount(view,caster)
 
-func _mount(view: GeometryInstance3D, caster: GeometryInstance3D) -> void:
-	caster.name = "RigidDepth"
+static func mount(view: GeometryInstance3D, caster: GeometryInstance3D) -> void:
+	if caster.name == &"":
+		caster.name = "RigidDepth"
 	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	caster.layers = view.layers
 	caster.visibility_range_begin = view.visibility_range_begin

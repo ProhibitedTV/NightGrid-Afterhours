@@ -109,6 +109,9 @@ func _ready() -> void:
 	_build_security_station()
 	_build_guard()
 	if not has_meta("bake_depth"):
+		var unit := BoxMesh.new()
+		unit.size = Vector3.ONE
+		Depth.fixtures(self,unit)
 		Depth.park(_car,&"JetsonFounderR9")
 		for car in _parked:
 			Depth.park(car,&"CapitalAllocationS6")

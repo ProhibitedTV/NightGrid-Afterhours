@@ -7,6 +7,8 @@ const Depth = preload("res://scripts/rigid_depth.gd")
 const OUTPUT = "res://assets/models/nightgrid/shop_row/exchange_depth.res"
 
 var _points := PackedVector3Array()
+var _bones := PackedInt32Array()
+var _weights := PackedFloat32Array()
 var _streams := []
 var _thresholds := {}
 
@@ -22,6 +24,10 @@ func _append(mesh: Mesh, slots: Array, pose: Transform3D) -> void:
 		var offset := _points.size()
 		var verts: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
 		_points.append_array(pose * verts)
+		if data[Mesh.ARRAY_BONES] != null:
+			assert(data[Mesh.ARRAY_BONES].size() == 4*verts.size())
+			_bones.append_array(data[Mesh.ARRAY_BONES])
+			_weights.append_array(data[Mesh.ARRAY_WEIGHTS])
 		var base: PackedInt32Array
 		if data[Mesh.ARRAY_INDEX] == null:
 			base = PackedInt32Array(range(verts.size()))
@@ -58,11 +64,14 @@ func _combine(edge: float) -> PackedInt32Array:
 		output.append_array(levels[chosen])
 	return output
 
-func _finish(key: String, signature: int) -> ArrayMesh:
+func _finish(key: String, signature: int, result := ArrayMesh.new()) -> ArrayMesh:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = _points
 	arrays[Mesh.ARRAY_INDEX] = _combine(0.)
+	if not _bones.is_empty():
+		arrays[Mesh.ARRAY_BONES] = _bones
+		arrays[Mesh.ARRAY_WEIGHTS] = _weights
 	var lods := {}
 	var edges := _thresholds.keys()
 	edges.sort()
@@ -73,15 +82,45 @@ func _finish(key: String, signature: int) -> ArrayMesh:
 		if reduced.size() <= count*.85:
 			lods[edge] = reduced
 			count = reduced.size()
-	var result := ArrayMesh.new()
 	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays,[],lods)
 	result.resource_name = key
 	result.set_meta("signature",signature)
 	print("BAKE ",key," ",_streams.size()," surfaces ",arrays[Mesh.ARRAY_INDEX].size()/3," -> ",count/3," triangles ",lods.size()," levels")
 	_points = PackedVector3Array()
+	_bones = PackedInt32Array()
+	_weights = PackedFloat32Array()
 	_streams.clear()
 	_thresholds.clear()
 	return result
+
+func _resident(source: ArrayMesh) -> ArrayMesh:
+	var groups := {}
+	var cutouts: Array[int] = []
+	for i in source.get_surface_count():
+		var mat := source.surface_get_material(i) as BaseMaterial3D
+		if mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			cutouts.append(i)
+			continue
+		if not groups.has(mat.cull_mode):
+			groups[mat.cull_mode] = []
+		groups[mat.cull_mode].append(i)
+	var mesh := ArrayMesh.new()
+	var slots: Array[int] = []
+	for group: Array in groups.values():
+		slots.append(-1)
+		_append(source,group,Transform3D.IDENTITY)
+		_finish(source.resource_name,source.get_surface_count(),mesh)
+		# Depth-only opaque streams have no tangents or normal maps.
+		var mat := StandardMaterial3D.new()
+		mat.cull_mode = source.surface_get_material(group[0]).cull_mode
+		mesh.surface_set_material(mesh.get_surface_count()-1,mat)
+	# Preserve each mask's UVs, weights and per-instance material rather
+	# than treating hair, brows or faint details as a solid silhouette.
+	for i in cutouts:
+		slots.append(i)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,source.surface_get_arrays(i))
+	mesh.set_meta("slots",slots)
+	return mesh
 
 func _build() -> void:
 	var bank := Resource.new()
@@ -106,6 +145,11 @@ func _build() -> void:
 			_append(part[0].mesh,part[1],part[2])
 		bank.set_meta(key,_finish(key,Depth.display_signature(parts)))
 	parking.free()
+	for scene: PackedScene in preload("res://scripts/resident_cast.gd").MODELS:
+		var rig := scene.instantiate()
+		var actor: MeshInstance3D = rig.find_children("*","MeshInstance3D",true,false)[0]
+		bank.set_meta(actor.mesh.resource_name,_resident(actor.mesh))
+		rig.free()
 	var error := ResourceSaver.save(bank,OUTPUT,ResourceSaver.FLAG_COMPRESS)
 	print("EXCHANGE DEPTH ",error_string(error))
 	quit(int(error != OK))
