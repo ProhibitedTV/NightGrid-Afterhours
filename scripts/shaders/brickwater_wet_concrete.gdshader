@@ -16,6 +16,9 @@ uniform sampler2D laundry_emitter : filter_linear_mipmap, repeat_disable;
 instance uniform vec3 repair_plane;
 instance uniform vec3 laundry_plane;
 instance uniform float neon_night = 0.0;
+instance uniform float practical = 0.;
+instance uniform float shift_fitted = 0.;
+uniform sampler2D shift_receivers : filter_linear_mipmap, repeat_disable;
 // Neutral during gameplay; title-only independent sign power modulation.
 instance uniform vec2 title_neon_power = vec2(1.0);
 varying vec2 local_metres;
@@ -53,6 +56,13 @@ void fragment() {
 	// A dry island cannot become an unbroken mirror even during a storm.
 	float drainage = smoothstep(0.20, 0.82, mask);
 	float wet_mask = mask * mix(0.68, 1.0, film) + film * (0.15 + 0.19 * drainage);
+	vec2 survey = vec2((local_metres.x/5.62+.5)/3.,local_metres.y/20.+.5);
+	vec4 cover = texture(shift_receivers,clamp(survey,vec2(.001),vec2(.3318,.999))) * shift_fitted;
+	// Water falls at the two long edges rather than under the canvas.
+	float ledge = 1.-smoothstep(.15,.65,abs(local_metres.x+1.64 + .22*(packed.g-.5)));
+	float band = 1.-smoothstep(1.25,1.95,abs(local_metres.y+3.68));
+	wet_mask += shift_fitted*film*(ledge*band*.43+.11*drainage);
+	wet_mask = wet_mask*(1.-.83*cover.b)+.19*cover.a;
 	float damp = smoothstep(0.10, 0.68, wet_mask);
 	float standing_water = smoothstep(0.56, 0.91, wet_mask);
 	// Settlement joints cross the actual cast-in-place slab. Photographic
@@ -77,18 +87,29 @@ void fragment() {
 	ripple *= detail * mix(0.55, 1.0, film);
 	NORMAL_MAP = mix(stone_normal, vec3(0.5 + ripple * 0.017, 1.0), standing_water);
 	NORMAL_MAP_DEPTH = mix(0.76, 0.78, standing_water);
-	AO = packed.r;
+	AO = packed.r*(1.-.82*cover.r);
+	ALBEDO *= 1.-.48*cover.r-.12*cover.a;
+	vec3 spill = mix(vec3(1.,.49,.18),vec3(.6,.78,.89),smoothstep(.2,1.3,local_metres.x));
+	EMISSION = ALBEDO*practical*cover.g*cover.g*spill*2.7;
 	CLEARCOAT = mix(0.05, 0.33, damp) + 0.42 * standing_water;
 	CLEARCOAT_ROUGHNESS = mix(0.50, 0.10, standing_water);
 	if (standing_water > 0.015 && neon_night > 0.001) {
 		vec3 eye = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 		vec3 film_normal = normalize(vec3(ripple.x * 0.021, 1.0, ripple.y * 0.021));
 		vec3 ray = reflect(-eye, film_normal);
+		if (shift_fitted>.5 && ray.y>.08) {
+			// Mirror the actual linear diffuser in the same wet film as the signs.
+			vec2 hit = local_metres+ray.xz*(2.60/ray.y)-vec2(-2.51,-3.68);
+			float blur = .13+abs(ripple.x)*.045;
+			float lens = 1.-smoothstep(.048,.048+blur,abs(hit.x));
+			lens *= 1.-smoothstep(.76,.93,abs(hit.y));
+			EMISSION += vec3(1.,.48,.17)*lens*standing_water*neon_night*(.06+.58*pow(1.-abs(eye.y),4.));
+		}
 		if (abs(ray.z) > 0.012) {
 			float magenta = emitter_on_reflected_ray(repair_emitter, repair_plane, ray, sign(eye.z));
 			float cyan = emitter_on_reflected_ray(laundry_emitter, laundry_plane, ray, sign(eye.z));
 			float fresnel = 0.05 + 0.95 * pow(1.0 - clamp(dot(eye, film_normal), 0.0, 1.0), 5.0);
-			EMISSION = (vec3(1.0, 0.055, 0.19) * magenta * title_neon_power.x + vec3(0.025, 0.62, 1.0) * cyan * title_neon_power.y)
+			EMISSION += (vec3(1.0, 0.055, 0.19) * magenta * title_neon_power.x + vec3(0.025, 0.62, 1.0) * cyan * title_neon_power.y)
 				* (mix(2.1, 3.5, film) * standing_water * fresnel * neon_night);
 		}
 	}

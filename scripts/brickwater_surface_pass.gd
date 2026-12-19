@@ -28,6 +28,7 @@ static func pavement_material() -> ShaderMaterial:
 		_pavement.set_shader_parameter("grime_atlas", GRIME)
 		_pavement.set_shader_parameter("repair_emitter", REPAIR_EMITTER)
 		_pavement.set_shader_parameter("laundry_emitter", LAUNDRY_EMITTER)
+		_pavement.set_shader_parameter("shift_receivers", preload("res://assets/models/nightgrid/brickwater_alley/shift_receivers.png"))
 	return _pavement
 
 func _ready() -> void:

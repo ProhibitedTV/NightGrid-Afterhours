@@ -27,8 +27,10 @@ static var _dumpster_mesh: ArrayMesh
 static var _lid_mesh: ArrayMesh
 var _floor: StaticBody3D
 var _pavement: MeshInstance3D
+var _shift: RefCounted
 
 func set_night_factor(value: float) -> void:
+	if _shift: _shift.set_night_factor(value)
 	_pavement.set_instance_shader_parameter("neon_night", smoothstep(0.3, 0.85, value))
 	var atmosphere := get_node_or_null("StreetAtmosphere")
 	if atmosphere != null:
@@ -80,6 +82,9 @@ func install_lighting_and_signage() -> void:
 	frontage.name = "BusinessFrontage"
 	frontage.configure(left_wall, right_wall)
 	add_child(frontage)
+	if is_equal_approx(left_wall,-2.65) and is_equal_approx(right_wall,3.05):
+		_shift = preload("res://scripts/brickwater_shift.gd").new()
+		_shift.install(self,_pavement)
 
 func _view(parent:Node3D, label:String, mesh:Mesh, at:Vector3, material:Material)->MeshInstance3D:
 	var node:=MeshInstance3D.new()
