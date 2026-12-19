@@ -27,7 +27,7 @@ const LANES = {
 const SCANS = "res://assets/models/nightgrid/crane_gear/textures/"
 const CURB = "res://assets/models/nightgrid/central_exchange_curb/textures/"
 const ROOM = "res://assets/pbr/synaxis_breakroom/"
-const PLASTER = "res://assets/pbr/synaxis_architecture/white_plaster_02_"
+const PLASTER = "res://assets/pbr/synaxis_architecture/" + "white_plaster_02_"
 # Front, repeating upper course and roof plant. A second option within a block
 # follows the structural material or roof height of the actual building.
 const SECTIONS = {
