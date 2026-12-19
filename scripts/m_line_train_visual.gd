@@ -17,6 +17,8 @@ const PASSENGER_LIGHT = Color("c5e9e7")
 const GLASS_TINT = Color(0.29, 0.54, 0.62, 0.69)
 
 var _materials: Dictionary = {}
+var _boxes: Dictionary[Vector3,BoxMesh] = {}
+var _rounds: Dictionary[Vector3,CylinderMesh] = {}
 var _doors: Array[Dictionary] = []
 var _cab_lights: Array[Dictionary] = []
 var _headlight_spots: Array[SpotLight3D] = []
@@ -166,9 +168,11 @@ func _surface(kind: String, tint: Color) -> StandardMaterial3D:
 func _box(parent: Node3D, label_name: String, at: Vector3, size: Vector3, kind: String, tint: Color) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = label_name
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	node.mesh = mesh
+	if not _boxes.has(size):
+		var mesh := BoxMesh.new()
+		mesh.size = size
+		_boxes[size] = mesh
+	node.mesh = _boxes[size]
 	node.position = at
 	node.material_override = _surface(kind, tint)
 	parent.add_child(node)
@@ -179,12 +183,15 @@ func _cylinder(parent: Node3D, label_name: String, at: Vector3, radius: float,
 		length: float, kind: String, tint: Color, axis: String = "Y", segments: int = 14) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.name = label_name
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius
-	mesh.height = length
-	mesh.radial_segments = segments
-	node.mesh = mesh
+	var key := Vector3(radius,length,segments)
+	if not _rounds.has(key):
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = radius
+		mesh.bottom_radius = radius
+		mesh.height = length
+		mesh.radial_segments = segments
+		_rounds[key] = mesh
+	node.mesh = _rounds[key]
 	node.position = at
 	if axis == "X":
 		node.rotation.z = PI * 0.5

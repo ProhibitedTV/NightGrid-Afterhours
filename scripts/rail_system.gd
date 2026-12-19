@@ -24,6 +24,10 @@ var _initialized := false
 var _lifts: Array[Node3D] = []
 var _arrival_boards: Array[Label3D] = []
 var _board_clock := 0.0
+# Exact dimensions preserve local UVs, platform contact and mesh bounds.
+# Sharing the RID lets Forward+ instance identical pieces after culling.
+var _station_meshes: Dictionary[Vector3,BoxMesh] = {}
+var _station_emission: Dictionary[Color,StandardMaterial3D] = {}
 # Godot 4.3 lacks built-in 3D physics interpolation; only the visual child
 # is smoothed between fixed-tick simulation positions.
 var _previous_train_x := STATIONS[0]
@@ -335,17 +339,21 @@ func _build_station(index: int) -> void:
 func _station_box(parent: Node3D, at: Vector3, dimensions: Vector3, kind: String,
 		tint: Color, solid_name: String = "") -> void:
 	var obj := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = dimensions
-	obj.mesh = mesh
+	if not _station_meshes.has(dimensions):
+		var mesh := BoxMesh.new()
+		mesh.size = dimensions
+		_station_meshes[dimensions] = mesh
+	obj.mesh = _station_meshes[dimensions]
 	obj.position = at
 	if kind == "EMISSION":
-		var glow := StandardMaterial3D.new()
-		glow.albedo_color = tint.darkened(0.7)
-		glow.emission_enabled = true
-		glow.emission = tint
-		glow.emission_energy_multiplier = 1.55
-		obj.material_override = glow
+		if not _station_emission.has(tint):
+			var glow := StandardMaterial3D.new()
+			glow.albedo_color = tint.darkened(0.7)
+			glow.emission_enabled = true
+			glow.emission = tint
+			glow.emission_energy_multiplier = 1.55
+			_station_emission[tint] = glow
+		obj.material_override = _station_emission[tint]
 	elif kind == "RUBBER":
 		var matte := StandardMaterial3D.new()
 		matte.albedo_color = tint
@@ -389,9 +397,11 @@ func _station_label(parent: Node3D, message: String, at: Vector3, tint: Color, s
 func _box(at: Vector3, size: Vector3, color: Color, glow: bool = false,
 		target: Node3D = null, surface_kind: String = "") -> void:
 	var node := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	node.mesh = mesh
+	if not _station_meshes.has(size):
+		var mesh := BoxMesh.new()
+		mesh.size = size
+		_station_meshes[size] = mesh
+	node.mesh = _station_meshes[size]
 	node.position = at
 	if not surface_kind.is_empty():
 		node.material_override = Materials.surface(surface_kind, color)

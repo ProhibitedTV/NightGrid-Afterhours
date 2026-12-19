@@ -331,7 +331,7 @@ var police_cooldown := 4.0
 func _ready() -> void:
 	const TidewayPilot = preload("res://scripts/tideway_alignment.gd")
 	if DisplayServer.get_name() != "headless" and (
-			"--opaque-parcel-occlusion" in OS.get_cmdline_user_args() or TidewayPilot.parcel_culling()):
+			preload("res://scripts/walk_in_lot.gd").campaign_occlusion() or TidewayPilot.parcel_culling()):
 		get_tree().root.use_occlusion_culling = true
 	var clearance_ball := SphereShape3D.new()
 	clearance_ball.radius = 0.30
