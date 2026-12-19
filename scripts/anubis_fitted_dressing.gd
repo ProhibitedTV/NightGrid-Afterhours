@@ -1,6 +1,7 @@
 extends RefCounted
 ## Imported scene resources shared across repeated static placements.
 static var _cache: Dictionary = {}
+const ESPRESSO_FIT = preload("res://assets/art/anubis/hospitality/espresso_fit.res")
 
 static func place(parent: Node3D, label: String, scene: PackedScene, id: String, envelope: Vector3, bottom: Vector3, solid: bool = false, min_coverage: Vector3 = Vector3.ZERO) -> MeshInstance3D:
 	var key: String = scene.resource_path
@@ -23,23 +24,28 @@ static func place(parent: Node3D, label: String, scene: PackedScene, id: String,
 		if source.mesh != null:
 			pose = Transform3D(_source_orientation(key), Vector3.ZERO) * pose
 			var mesh: Mesh = source.mesh
-			# Espresso is the first measured non-axis-aligned yaw correction.
-			# Transform vertices once so the original rotated AABB cannot
-			# artificially shrink the machine or leave the feet floating.
+			# Oblique yaw needs a tight vertex fit. Bake precisely that operation
+			# offline and keep materials on the original imported source.
+			var finishes: Array[Material] = []
 			if key == "res://assets/art/anubis/hospitality/espresso.glb":
-				var corrected := ArrayMesh.new()
-				for surface in range(mesh.get_surface_count()):
-					var builder := SurfaceTool.new()
-					builder.begin(Mesh.PRIMITIVE_TRIANGLES)
-					builder.append_from(mesh,surface,pose)
-					builder.set_material(source.get_active_material(surface))
-					builder.commit(corrected)
-				if corrected.get_surface_count() > 0:
+				if pose.is_equal_approx(ESPRESSO_FIT.get_meta("pose")) and mesh.get_surface_count() == ESPRESSO_FIT.get_surface_count():
+					for surface in mesh.get_surface_count():
+						finishes.append(source.get_active_material(surface))
+					mesh = ESPRESSO_FIT
+				else:
+					# Preserve the original fit while authoring a changed source.
+					var corrected := ArrayMesh.new()
+					for surface in mesh.get_surface_count():
+						var builder := SurfaceTool.new()
+						builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+						builder.append_from(mesh,surface,pose)
+						builder.set_material(source.get_active_material(surface))
+						builder.commit(corrected)
 					mesh = corrected
-					pose = Transform3D.IDENTITY
+				pose = Transform3D.IDENTITY
 			var box: AABB = pose * mesh.get_aabb()
 			if box.position.is_finite() and box.size.is_finite() and box.size[box.size.min_axis_index()] > 0.00001:
-				_cache[key] = {"mesh":mesh,"pose":pose,"box":box}
+				_cache[key] = {"mesh":mesh,"pose":pose,"box":box,"finishes":finishes}
 		model.free()
 	if not _cache.has(key):
 		return null
@@ -59,6 +65,8 @@ static func place(parent: Node3D, label: String, scene: PackedScene, id: String,
 	var view := MeshInstance3D.new()
 	view.name = label
 	view.mesh = asset["mesh"] as Mesh
+	for slot in asset["finishes"].size():
+		view.set_surface_override_material(slot,asset["finishes"][slot])
 	view.transform = Transform3D(Basis.from_scale(Vector3.ONE*factor),bottom-anchor*factor)*(asset["pose"] as Transform3D)
 	view.set_meta("anubis_dressing_asset",id)
 	view.set_meta("anubis_envelope_coverage",coverage)

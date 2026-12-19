@@ -536,6 +536,12 @@ func _run_build_stage(block: Vector2i) -> bool:
 				_active_chunk.get_node("BrickwaterServiceAlley").install_upper_dressing()
 			work["phase"] = 3
 		3:
+			# Service anchors and collision have been present since phase 0.
+			# Construct the clerk before publishing the completed chunk.
+			for which in 2:
+				var store := _active_chunk.get_node_or_null("WalkInLot_%d"%which) as WalkInLot
+				if store and not store.clothing_store_id.is_empty():
+					store.install_clerk()
 			_build_block_street(block.x, block.y)
 			if block == BrickwaterAlley.PILOT_BLOCK:
 				var alley := _active_chunk.get_node("BrickwaterServiceAlley")
@@ -809,6 +815,12 @@ func _build_block_shells(ix: int, iz: int) -> void:
 func _build_block_lot(ix: int, iz: int, which: int) -> void:
 	if _campus_review_block(Vector2i(ix,iz)) and which!=SynaxisHQ.LOT:
 		return
+	var lot := _active_chunk.get_node_or_null("WalkInLot_%d"%which) as WalkInLot
+	if lot and not lot.clothing_store_id.is_empty():
+		lot.finish_displays()
+	if lot and lot.physical_venue_id == "helix_espresso":
+		lot.finish_displays()
+		_row.fit_cafe(lot)
 	var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
 	var profile := _block_lot_profile(ix, iz, which)
 	if (not WorldPlan.is_core_block(ix, iz)) or WorldPlan.lot_variant_index(ix, iz, world_seed) > 0:
@@ -1214,12 +1226,17 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			if Vector2i(ix,iz) == StarterHome.BLOCK and which == StarterHome.LOT:
 				lot.call("dress_home", StarterHome.ID)
 			elif not ClothingStore.for_lot(Vector2i(ix,iz),which).is_empty():
-				lot.call("dress_clothing_store",ClothingStore.for_lot(Vector2i(ix,iz),which))
+				var store_id := ClothingStore.for_lot(Vector2i(ix,iz),which)
+				if shell_only:
+					lot.prepare_clothing_store(store_id)
+				else:
+					lot.dress_clothing_store(store_id)
 			else:
 				lot.call("dress",district,ACCENT[district],abs(ix * 11 + iz * 17 + which * 3),ix==0 and iz == -3 and which==1)
 			if ix == 0 and iz == -3 and which == 1:
-				lot.call("bind_physical_venue","helix_espresso")
-				_row.fit_cafe(lot)
+				lot.bind_physical_venue("helix_espresso",shell_only)
+				if not shell_only:
+					_row.fit_cafe(lot)
 			(_active_chunk if _active_chunk != null else self).add_child(lot)
 	if shell_only:
 		return

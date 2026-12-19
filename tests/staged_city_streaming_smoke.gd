@@ -66,6 +66,32 @@ func _check_profile_cache() -> bool:
 	fixture.free()
 	return valid
 
+func _check_shop_stages(city: Node3D) -> bool:
+	var staging: Dictionary = city.get("_staging")
+	var loaded: Dictionary = city.get("_loaded")
+	for block in [Vector2i(0,-3),Vector2i(1,-3)]:
+		if loaded.has(block) or city.call("_run_build_stage",block):
+			return false
+		var chunk: Node3D = staging[block]["node"]
+		var shop := chunk.get_node("WalkInLot_%d"%(1-block.x)) as StaticBody3D
+		var before := shop.find_children("*","CollisionShape3D",true,false)
+		var counter := "AnubisHospitality" if block.x == 0 else "ThreadlineClerk"
+		if before.is_empty() or shop.has_node(counter):
+			return false
+		if block.x == 1 and shop.find_children("FurnishingCollision*","CollisionShape3D",false,false).size() != 4:
+			return false
+		var steps := 0
+		while not loaded.has(block) and steps < 15:
+			city.call("_run_build_stage",block)
+			steps += 1
+			if shop.find_children("*","CollisionShape3D",true,false) != before:
+				return false
+		if not loaded.has(block) or not shop.has_node(counter):
+			return false
+		if block.x == 0 and not shop.has_node("Espresso"):
+			return false
+	return true
+
 func _verify() -> void:
 	if not _check_profile_cache():
 		_fail("Lot descriptor cache broke saved precedence, fallback, identity or invalidation")
@@ -81,6 +107,9 @@ func _verify() -> void:
 	var session := root.get_node_or_null("GameSession")
 	if city == null or session == null:
 		_fail("The live world, streaming city or save session is missing")
+		return
+	if not _check_shop_stages(city):
+		_fail("Helix or Obscura did not retain the same stage-zero colliders through publication")
 		return
 	var block := Vector2i(3, 1) # Authored Horizon Gardens, outside spawn ring
 	var cancel_block := Vector2i(3, -3) # Far outside the new focus ring
