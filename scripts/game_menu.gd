@@ -64,7 +64,7 @@ const HELP_SECTIONS = [
 		"pad": "X interact/contract · A service · B close · D-pad navigate"},
 	{"title": "RELAY EV", "keyboard": "J route to lightning pin / charge in bay · Enter confirm or skip · Esc back",
 		"pad": "R3 route / charge · A confirm or skip · B cancel"},
-	{"title": "SYSTEM", "keyboard": "Esc pause · M map · Tab journal · P phone · F5 save at hotel · F9 load · F6 new game · F3 FPS · F8 CSV · F10 photo",
+	{"title": "SYSTEM", "keyboard": "Esc pause · M atlas · Shift+M local · Tab journal · P phone · F5 save · F9 load · F6 new · F3 FPS · F8 CSV · F10 photo",
 		"pad": "Start pause · View/Select map · B back · Phone/Save/Load/New in pause menu"}
 ]
 

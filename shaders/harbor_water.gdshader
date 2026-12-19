@@ -4,6 +4,8 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 #include "res://shaders/sea_optics.gdshaderinc"
 
 uniform bool pilot=false;
+uniform vec4 basin_bounds;
+uniform float offshore_offset;
 uniform float quay_edge=246.;
 uniform sampler2D ramp_stone : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float daylight=1.;
@@ -26,10 +28,20 @@ void vertex() {
 	shelter=1.;
 	surface_normal=vec3(0.,1.,0.);
 	if (pilot && MODEL_MATRIX[3].z<0.) {
-		vec2 p=vec2(grid(VERTEX.x/1970.+.5,.0625,34.,157.,-1070.,900.),
-			grid(VERTEX.z/824.+.5,16./288.,-390.,-254.,-1070.,-246.));
+		vec2 p;
+		if (basin_bounds.z>basin_bounds.x) {
+			p=VERTEX.xz+MODEL_MATRIX[3].xz;
+			vec2 edge=min(p-basin_bounds.xy,basin_bounds.zw-p);
+			VERTEX.y+=offshore_offset*(1.-smoothstep(0.,9.,min(edge.x,edge.y)));
+		} else {
+			p=vec2(grid(VERTEX.x/1970.+.5,.0625,34.,157.,-1070.,900.),
+				grid(VERTEX.z/824.+.5,16./288.,-390.,-254.,-1070.,-246.));
+		}
 		VERTEX.xz=p-MODEL_MATRIX[3].xz;
 		float margin=smoothstep(0.,5.,min(min(p.x-34.,157.-p.x),p.y+390.));
+		if (basin_bounds.z>basin_bounds.x) {
+			margin*=smoothstep(0.,9.,basin_bounds.w-p.y);
+		}
 		if (margin>0.) {
 			vec3 f=field(p);
 			VERTEX.y+=margin*f.x;

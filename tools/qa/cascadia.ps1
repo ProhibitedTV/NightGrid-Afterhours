@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('export','audit','time','road','cockpit','capture','fleet','proving','recall','habitat','restore','boot')]
+    [ValidateSet('export','audit','time','road','cockpit','capture','fleet','proving','recall','habitat','restore','boot','story')]
     [string]$Mode='audit',
     [string]$Godot='godot',
     [ValidateSet('build','coachwork','driver','city','unified')][string]$BuildFolder='build',
@@ -59,11 +59,11 @@ if ($SimulationOnly) {
 if ($Mode -eq 'boot') {
     $options=@('--log-file',('"{0}"' -f $log),'--audio-driver','Dummy')
 }
-if ($BuildFolder -eq 'unified') { $options+=@('--','--cascadia-assembly') }
 $proc=Start-Process -FilePath $build -ArgumentList $options -WindowStyle Hidden -PassThru
 if (!$proc.WaitForExit(270000)) {throw "Verify manually, timeout PID $($proc.Id)"}
 Get-Content $log -Tail 18
 $expect=@{fleet='FLEET PASS';proving='PROVING PASS';recall='RECALL PASS';habitat='HABITAT PASS';boot='BOOT PASS';audit='AUDIT pairs=42 directed=16';time='DRIVE SAVE PASS';road='DRIVE SAVE PASS';cockpit='DRIVE SAVE PASS';capture='DRIVE SAVE PASS';restore='RESTORE PASS'}
+$expect['story']='STORY WORLD PASS'
 if (!(Select-String -Path $log -SimpleMatch $expect[$Mode])) {throw "Missing acceptance marker in $log"}
 if ($Mode -eq 'audit' -and !(Select-String -Path $log -Pattern '^AUDIT .*failures=0 ')){throw 'Road audit incomplete'}
 if ($proc.ExitCode -ne 0 -or (Select-String -Path $log -Pattern 'SCRIPT ERROR:|^ERROR:')) {throw "Check $log"}

@@ -7,7 +7,6 @@ config/name.cascadia_assembly="Cascadia Assembly"
 config/use_custom_user_dir.cascadia_assembly=true
 config/custom_user_dir_name.cascadia_assembly="NightGrid/CascadiaAssembly"
 run/main_scene="res://scenes/studio_intro.tscn"
-run/main_scene.cascadia_world="res://scenes/cascadia_start.tscn"
 config/use_custom_user_dir.cascadia_world=true
 config/custom_user_dir_name.cascadia_world="NightGrid/CascadiaWorld"
 # Rendering is not capped by fixed-step physics.

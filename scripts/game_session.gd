@@ -14,10 +14,7 @@ var world_seed: int:
 		pass # Legacy capture/test callers cannot alter the permanent layout.
 var pending_restore: Dictionary = {}
 const WorldMode = preload("res://scripts/cascadia_mode.gd")
-const REGIONAL_SAVE = "user://saves/cascadia_assembly_01.json"
-var assembly_slot: bool:
-	get:
-		return WorldMode.regional
+var assembly_slot: bool = WorldMode.preview
 const AssemblyGraph = preload("res://scripts/cascadia_graph.gd")
 # Transient per-launch flag: reloading a saved/new game should enter the world,
 # not force a second title screen after a deliberate menu choice.
@@ -198,15 +195,13 @@ static func _valid_position(value: Variant) -> bool:
 
 ## Opt-in slot selection is process-local. Normal launches never use the QA slot.
 static func save_path_for_args(args: PackedStringArray) -> String:
-	if OS.has_feature("cascadia_assembly") or "--cascadia-assembly" in args:
-		return REGIONAL_SAVE
+	if not WorldMode.connected and (OS.has_feature("cascadia_assembly") or "--cascadia-assembly" in args):
+		return "user://saves/cascadia_assembly_01.json"
 	if "--tideway-pilot" in args:
 		return "user://saves/tideway_pilot.json"
 	return CREATOR_QA_SAVE_PATH if CREATOR_QA_SAVE_FLAG in args else SAVE_PATH
 
 func active_save_path() -> String:
-	if assembly_slot:
-		return REGIONAL_SAVE
 	return save_path_for_args(OS.get_cmdline_user_args())
 
 func is_creator_qa_save() -> bool:
