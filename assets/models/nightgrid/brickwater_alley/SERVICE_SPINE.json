@@ -1,0 +1,44 @@
+{
+  "site": "Morrow Bay, Brickwater (-2,1), Night Shift Repairs and east service wall",
+  "source": "Original NightGrid geometry, labels and masks. Same project terms as other original environment assets.",
+  "sources": [
+    "tools/art/shift_fabrication.py",
+    "tools/art/shift_enamel.py",
+    "tools/qa/shift_review.gd",
+    "tools/qa/receiver_survey.gd"
+  ],
+  "basis": "Godot metres relative to (-87,0,87), X east, Y up. Shell planes at -2.65 and +3.05.",
+  "textures": "Existing Poly Haven blue_metal_plate and brick_wall_001, CC0 1.0, file hashes and URLs in assets/pbr/polyhaven/SOURCE.json. Existing pavement triplet in assets/models/nightgrid/central_exchange_curb. Signs are original raster lettering made with the installed Arial Bold face. No font distributed.",
+  "outputs": [
+    {
+      "file": "service_spine.glb",
+      "sha256": "513748ff75f37502f41c88499abcbd045405005266f2e1c5426527e751bd9b91",
+      "vertices": 45720,
+      "triangles": 22622,
+      "surfaces": 1,
+      "uv": "UV0 metre projection or label atlas, UV1.x finish ID, UV1.y cavity (flipped from Blender), COLOR_0 substrate swatch",
+      "lod": "Godot import LOD and shadow mesh generation. No extra collision. Lowest crossing clears 4.72 m in the central camera corridor."
+    },
+    {
+      "file": "shift_receivers.png",
+      "sha256": "e70c1b8a64979bd179501aa6f3f9a479279d148b4cec511eee16a40d1bd215ed",
+      "width": 336,
+      "height": 384,
+      "rgba": [
+        "short range occlusion",
+        "sqrt cosine-weighted task irradiance",
+        "rain interception",
+        "outfall and bracket residue"
+      ],
+      "layout": "Floor, west return, east return. Linear data with preserved alpha and mips."
+    },
+    {
+      "file": "shift_plates.png",
+      "sha256": "ca005568f191318005cccca290b6056bac4cfcdd73b9af7dcb63c555fe179fea",
+      "width": 512,
+      "height": 1024,
+      "layout": "Four vertically stacked enamel plates, sRGB."
+    }
+  ],
+  "reference": "Use the pre-install --shift-reference survey for fabrication. Keep editable .blend files, raw triangle buffers and temporary files outside the export."
+}

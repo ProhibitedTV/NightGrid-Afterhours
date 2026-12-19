@@ -1,0 +1,8 @@
+{
+  "walk_in_lot": "WALK_IN_LOT PASS: physical doors, multiple rooms, upper floor ascent/descent, bounded walls, streamed finish, world-coordinate restore and exit",
+  "staged_city_streaming": "STAGED_CITY_SMOKE PASS: early shells, stage progress, cancellation and three deterministic exterior restores",
+  "menus_gamepad": "MENU_GAMEPAD_SMOKE PASS: action_count=61 / settings saved / pause & focus / controller context / title confirmation",
+  "legacy_save_boot": "CANONICAL_SAVE_BOOT PASS: v2 position survives first street physics ticks",
+  "brickwater_alley": "BRICKWATER_ALLEY_SMOKE PASS: physical floor, authored ground props, upper facade, cable trunks, overhead escape",
+  "brickwater_storefront": "BRICKWATER_STOREFRONT PASS: original door and window, continuous collision, blocked sweep, v1 reload, counter and exit"
+}
