@@ -438,6 +438,14 @@ func _ready() -> void:
 			_resume_restored_actor_after_collision_sync(current_car if current_car != null else player)
 	if not assembly:
 		_place_city_fleet(restore)
+		# A saved sedan can occupy a new fleet bay. The displaced street car
+		# moves to a spare, but its initial physics transform lasts one tick.
+		# Hold the restored cars too, before contact recovery moves either.
+		if not restore.is_empty():
+			for legacy in cars:
+				legacy.force_update_transform()
+				if legacy != current_car:
+					_resume_restored_actor_after_collision_sync(legacy)
 		for parked: CharacterBody3D in city_fleet.values():
 			parked.force_update_transform()
 			if not restore.is_empty() and parked!=current_car:
