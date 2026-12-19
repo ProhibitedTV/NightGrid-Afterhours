@@ -1,0 +1,31 @@
+{
+  "args": [
+    "--skip-studio-intro",
+    "--urban-film",
+    "--cascadia-assembly"
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "film_fps": 30,
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "jpg_quality": 0.93,
+  "lap0": {
+    "condition": 100.0,
+    "distance_m": 98.419921875,
+    "end": "(3410.42, 0.837026, 302.25)",
+    "film": 0.74,
+    "frames": 204,
+    "weather": "rain"
+  },
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 18025,
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {},
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true
+}

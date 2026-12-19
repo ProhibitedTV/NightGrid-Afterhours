@@ -48,8 +48,11 @@ func _verify() -> void:
 		if mesh == null or mesh.get_child_count() != 0 or not (mesh.mesh is ArrayMesh):
 			_fail("Road network is not visual-only")
 			return
-		var mat := mesh.material_override as StandardMaterial3D
-		if mat == null or not mat.normal_enabled or mat.albedo_texture == null or mat.normal_texture == null or mat.roughness_texture == null or mat.metallic > .02:
+		var mat := mesh.material_override as ShaderMaterial
+		if mat == null or mat.shader != Road.FINISH or not mat.shader.code.contains("METALLIC = 0.0;") or not mat.shader.code.contains("NORMAL_MAP = n;"):
+			_fail("Missing dielectric photo PBR shader")
+			return
+		if mat.get_shader_parameter("bitumen_color") == null or mat.get_shader_parameter("bitumen_normal") == null or mat.get_shader_parameter("bitumen_roughness") == null:
 			_fail("Missing dielectric photo PBR maps")
 			return
 		var vertices: PackedVector3Array = mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]

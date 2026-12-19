@@ -1,22 +1,22 @@
 {
-  "authoring_sha256": "ff64cdbaa46285ad27014dd1aa3be838b17ba3983eb7461220f13c6e35654788",
+  "authoring_sha256": "d4fbcd2e890969fc6643fb4ea2796d9e4a58b6b0d081c4f5ca064f1f276d1806",
   "authoring_source": "tools/author_central_curb.py",
   "files": {
     "central_curb_outer_minus.bin": {
-      "bytes": 175392,
-      "sha256": "5890de05909089fe064b2f72544701b6056ecd966316f9297ad18369023866f1"
+      "bytes": 184032,
+      "sha256": "9d4b1ff11361e7cbb8c26bb16a49c03d630f21c660c399ec2455e71f12fad848"
     },
     "central_curb_outer_minus.gltf": {
-      "bytes": 7481,
-      "sha256": "b3da3b93a18a5307edfca73e45594914a929433eecde1a9c493687a16c6282ed"
+      "bytes": 7478,
+      "sha256": "276aa4c0b587861cafd2914dbea31e87cbf94e8c09519fb0c1241905c4397ba0"
     },
     "central_curb_outer_plus.bin": {
-      "bytes": 175392,
-      "sha256": "cde44780831ddc5a96b200f1b2f5b91c16441763b67299c3984de63f79e978c1"
+      "bytes": 184032,
+      "sha256": "cce595bc4c3f36214fd43833fea28009522f9ec6f3fecb5c725ffa5440d5fb3b"
     },
     "central_curb_outer_plus.gltf": {
-      "bytes": 7483,
-      "sha256": "52776b4216a0ef548204c1576c51abab33ce59f3cc747c230a899766e4ebff5c"
+      "bytes": 7480,
+      "sha256": "0552c4b6cada32c6b1af6f6ee995e73e9baace1c8166179ca27dbe41ff1f5415"
     },
     "textures/bitumen_arm_1k.png": {
       "bytes": 4544,
@@ -94,8 +94,8 @@
       "steel_grate_frames": 6,
       "steel_grate_slots": 54,
       "surfaces": 3,
-      "triangles": 1560,
-      "vertices": 3264
+      "triangles": 1608,
+      "vertices": 3432
     },
     {
       "concrete_expansion_joints": 11,
@@ -104,8 +104,8 @@
       "steel_grate_frames": 6,
       "steel_grate_slots": 54,
       "surfaces": 3,
-      "triangles": 1560,
-      "vertices": 3264
+      "triangles": 1608,
+      "vertices": 3432
     }
   ],
   "original_asset": "NightGrid authored beveled 36m street curb/road gutter modules",

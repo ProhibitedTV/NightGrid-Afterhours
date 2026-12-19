@@ -262,7 +262,8 @@ func _verify() -> void:
 		return
 	var observed := 0
 	for child in lot.get_children():
-		if child is MultiMeshInstance3D:
+		# The exterior floor courses remain visible beyond the room budget.
+		if child is MultiMeshInstance3D and str(child.name).begins_with("InteriorBatch"):
 			observed += child.multimesh.instance_count
 			if not check(child.visibility_range_end == 45.0,"interior detail visibility budget"):
 				return

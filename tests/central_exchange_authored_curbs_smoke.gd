@@ -3,6 +3,9 @@ extends SceneTree
 ## Checks real authored source glTF surfaces, 8 measured runs, road headroom,
 ## original crosswalk/civic/traffic/seed save and no additional colliders.
 const WorldPlan = preload("res://scripts/world_plan.gd")
+const Maps = preload("res://scripts/material_library.gd")
+var _asphalt: ShaderMaterial
+var _returns: PackedVector3Array
 
 func _initialize() -> void:
 	call_deferred("_check")
@@ -25,6 +28,32 @@ func _has_collision(node: Node) -> bool:
 			return true
 	return false
 
+func _check_returns(kit: Node3D) -> bool:
+	var crossing := kit.get_node_or_null("CrossingReturns") as MeshInstance3D
+	if crossing == null or crossing.material_override != _asphalt or _has_collision(crossing):
+		_fail("Missing visual-only shoulder returns on the shared asphalt")
+		return false
+	_returns = crossing.mesh.get_faces()
+	var area := 0.
+	for i in range(0,_returns.size(),3):
+		var n := (_returns[i+1]-_returns[i]).cross(_returns[i+2]-_returns[i])
+		if n.y >= 0.:
+			_fail("A lowered crossing face points below the street")
+			return false
+		area -= .5*n.y
+	for point in _returns:
+		var side := minf(absf(point.x),absf(point.z))
+		var station := maxf(absf(point.x),absf(point.z))
+		var height := -.006 if station == 14. and side > 7. else .008
+		if side < 7. or side > 8. or station > 14. or absf(point.y-height) > .0001:
+			_fail("Unseated crossing return outside of the apron at "+str(point))
+			return false
+	# Four square corners plus eight 6 m by 1 m returns.
+	if not is_equal_approx(area,52.):
+		_fail("Incomplete crossing footprint: "+str(area))
+		return false
+	return true
+
 func _check_run(node: Node3D, position: Vector3, expected_rotation: float) -> bool:
 	if node == null or not node.position.is_equal_approx(position):
 		_fail("Source curb isn't at the exact former 36m placeholder footprint: " + str(position))
@@ -44,6 +73,16 @@ func _check_run(node: Node3D, position: Vector3, expected_rotation: float) -> bo
 	if mesh == null or mesh.get_surface_count() != 3:
 		_fail("Source loses one of photographic concrete/iron/bitumen PBR layers")
 		return false
+	# Check the imported revision too. A stale .scn can otherwise satisfy the
+	# same surface and drain counts while leaving the trough above grade.
+	var bounds := models[0].global_transform * mesh.get_aabb()
+	var x_run := absf(position.x) < absf(position.z)
+	var inside := minf(absf(bounds.position.x),absf(bounds.end.x)) if x_run else minf(absf(bounds.position.z),absf(bounds.end.z))
+	if absf(inside - 7.0) > .003 or absf(bounds.position.y + .08) > .003 or absf(bounds.end.y - .154) > .003:
+		_fail("Curb must meet the road edge, foundation and walk at "+str(position))
+		return false
+	var joins := 0
+	var paving := false
 	for surface in range(3):
 		var data := mesh.surface_get_arrays(surface)
 		var verts: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
@@ -60,6 +99,24 @@ func _check_run(node: Node3D, position: Vector3, expected_rotation: float) -> bo
 				or material.roughness_texture == null):
 			_fail("Physically photographed original material lost PBR input layers")
 			return false
+		var live := models[0].get_active_material(surface)
+		if live == Maps.surface("PHOTO_CURB",Color("bfc0bd")):
+			paving = true
+		if live == _asphalt:
+			# Both the road lip and the trough must coincide with actual
+			# vertices on the imported gutter. Allow 3 mm glTF compression.
+			for point in _returns:
+				if not is_equal_approx(maxf(absf(point.x),absf(point.z)),14.):
+					continue
+				if minf(absf(point.x),absf(point.z)) > 7.5:
+					continue
+				for vertex in verts:
+					if point.distance_to(models[0].global_transform * vertex) < .003:
+						joins |= 1 if point.y > 0. else 2
+						break
+	if joins != 3 or not paving:
+		_fail("Discontinuous gutter profile or missing live weather material at "+str(position))
+		return false
 	return true
 
 func _check() -> void:
@@ -82,6 +139,9 @@ func _check() -> void:
 	var kit := hero.get_node_or_null("CentralExchangeAuthoredCurbProfiles") as Node3D
 	if kit == null or hero.position != Vector3.ZERO:
 		_fail("Authored curb glTFs not installed in permanent Central Exchange")
+		return
+	_asphalt = (game.get_node("PhotoRoadNetwork/DryPhotographicAsphalt") as MeshInstance3D).material_override as ShaderMaterial
+	if not _check_returns(kit):
 		return
 	var stats: Dictionary = kit.call("get_curbstone_stats")
 	var hero_stats: Dictionary = hero.call("get_visual_stats")

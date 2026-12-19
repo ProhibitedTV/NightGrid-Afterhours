@@ -2,15 +2,15 @@
 
 Extends the real Central Exchange photo-asphalt pilot to the existing 9×9
 road grid. Replaces the 18 overlapping visual road boxes with two
-material-sorted meshes (dry running lanes and darker damp gutters). Each
+meshes sharing [one weather-responsive finish](CITYWIDE_SURFACE_WEATHER.md). Each
 junction and road segment has world-anchored 3.5m UVs and explicit tangent
-normals; intersections and crossing approaches remain dry. Uses the same
+normals. Tire and shoulder wear fade at crossings. Uses the same
 bundled [Poly Haven CC0 Bitumen](https://polyhaven.com/a/bitumen)
 diffuse, OpenGL normal and roughness maps as Central Exchange; see
 [original provenance](../assets/pbr/polyhaven/SOURCE.json). No runtime
 downloads, new lights, collision, save fields or per-frame geometry. The
-existing hero road overlay, road paint, curb assemblies, signals, ground
-collider and layout are unchanged. No claim of native visual or FPS acceptance.
+existing road paint, signals, ground collider and layout are unchanged.
+The separate hero road overlay was retired. No claim of native visual or FPS acceptance.
 
 Review actual before/after images from the same camera and clock. The
 automated gallery capture uses Godot 4.7.2 Compatibility; native Forward+

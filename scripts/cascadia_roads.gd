@@ -35,9 +35,9 @@ func _lens(tint: String) -> StandardMaterial3D:
 
 var _populated := {}
 
-func _quad(key: String,a: Vector3,b: Vector3,c: Vector3,d: Vector3,facing: Vector3) -> void:
+func _quad(key: String,a: Vector3,b: Vector3,c: Vector3,d: Vector3,facing: Vector3,crowned := false) -> void:
 	_populated[key] = true
-	super._quad(key,a,b,c,d,facing)
+	super._quad(key,a,b,c,d,facing,crowned)
 
 func _begin(keys: Array) -> void:
 	_populated.clear()
@@ -202,7 +202,7 @@ func _corridor(road: Dictionary) -> void:
 			var b := q-s*W
 			var c := q+s*W
 			var d := p+r*W
-			_quad(ROAD,a,b,c,d,UP)
+			_quad(ROAD,a,b,c,d,UP,true)
 			# A recessed bearing strip under each construction joint covers
 			# millimetre float cracks at long range and the hub thresholds.
 			_joint(p,r)
@@ -294,19 +294,36 @@ func _board(p: Vector3,f: Vector3,title: String,meters: float) -> void:
 	add_child(text)
 
 const Street = preload("res://scripts/high_street.gd")
-# Open fronts face a continuous public pavement. Keep the original junction
-# throat and turning circle clear and give each town a different street wall.
+# Shop entries are [fixed name, shell, finish]. The second rank faces
+# the service lane at -/+10.5 m along each block, never another shopping row.
+# Its entries are [shell, setback from square centre]. Keep occupied rear
+# walls inside the previous 51.1 m line. The clear habitat pad ends at 56.5 m.
 const FRONTS = {
-	"redwood-heights":[[Vector3.FORWARD,"Lodge","RANGER STATION","TRAIL SUPPLY","TIMBER HOUSE"],
-		[Vector3.LEFT,"Arcade","COFFEE","TOWN HALL","OUTFITTERS"]],
-	"saltmere":[[Vector3.BACK,"Arcade","FISH MARKET","TIDE OFFICE","NET LOFT"],
-		[Vector3.LEFT,"Lodge","COLD STORE","SMOKEHOUSE","INN"]],
-	"ashford":[[Vector3.FORWARD,"Arcade","READING ROOM","CAMPUS BOOKS","PRINT SHOP"],
-		[Vector3.LEFT,"Foundry","STUDIOS","WEST HALL","RECORDS"]],
-	"silica-valley":[[Vector3.RIGHT,"Foundry","LAB 04","NIGHT CLINIC","DATA WORKS"],
-		[Vector3.BACK,"Arcade","COFFEE BAR","TRANSIT OFFICE","GALLERIA"]],
-	"delta-junction":[[Vector3.FORWARD,"Foundry","MACHINE SHOP","UNION HALL","PARTS DEPOT"],
-		[Vector3.RIGHT,"Lodge","ROADHOUSE","FREIGHT DESK","MOTOR INN"]]
+	"redwood-heights":[
+		{"normal":Vector3.FORWARD, "shops":[["RANGER STATION","Lodge",1],["TRAIL SUPPLY","Arcade",0],["TIMBER HOUSE","Lodge",2]],
+		 "lane":[["Duplex",46.6],["Duplex",47.0]]},
+		{"normal":Vector3.LEFT, "shops":[["COFFEE","Lodge",0],["TOWN HALL","Arcade",2],["OUTFITTERS","Lodge",1]],
+		 "lane":[["Duplex",46.9],["MachineHall",46.5]]}],
+	"saltmere":[
+		{"normal":Vector3.BACK, "shops":[["FISH MARKET","Arcade",1],["TIDE OFFICE","Lodge",2],["NET LOFT","Exchange",0]],
+		 "lane":[["MachineHall",46.55],["Duplex",47.0]]},
+		{"normal":Vector3.LEFT, "shops":[["COLD STORE","Exchange",0],["SMOKEHOUSE","Lodge",0],["INN","Arcade",2]],
+		 "lane":[["AirPlant",46.6],["Duplex",46.85]]}],
+	"ashford":[
+		{"normal":Vector3.FORWARD, "shops":[["READING ROOM","Arcade",0],["CAMPUS BOOKS","Foundry",0],["PRINT SHOP","Exchange",0]],
+		 "lane":[["Residence",46.7],["MachineHall",46.5]]},
+		{"normal":Vector3.LEFT, "shops":[["STUDIOS","Exchange",0],["WEST HALL","Foundry",1],["RECORDS","Arcade",1]],
+		 "lane":[["Residence",46.95],["Residence",46.5]]}],
+	"silica-valley":[
+		{"normal":Vector3.RIGHT, "shops":[["LAB 04","Research",2],["NIGHT CLINIC","Arcade",1],["DATA WORKS","Research",2]],
+		 "lane":[["AirPlant",46.5],["AirPlant",46.8]]},
+		{"normal":Vector3.BACK, "shops":[["COFFEE BAR","Arcade",0],["TRANSIT OFFICE","Exchange",0],["GALLERIA","Foundry",2]],
+		 "lane":[["Residence",47.0],["Duplex",46.75]]}],
+	"delta-junction":[
+		{"normal":Vector3.FORWARD, "shops":[["MACHINE SHOP","Exchange",0],["UNION HALL","Foundry",0],["PARTS DEPOT","Exchange",0]],
+		 "lane":[["MachineHall",46.5],["AirPlant",46.75]]},
+		{"normal":Vector3.RIGHT, "shops":[["ROADHOUSE","Lodge",0],["FREIGHT DESK","Foundry",2],["MOTOR INN","Arcade",1]],
+		 "lane":[["MachineHall",46.55],["Residence",47.0]]}]
 }
 
 func _pave(p: Vector3,f: Vector3,s: Vector3,a: float,b: float,u: float,v: float) -> void:
@@ -332,12 +349,12 @@ func _shop(at: Vector3,f: Vector3,model: String,caption: String,tint: int) -> vo
 	# A ceiling-mounted storefront pool for the arcade under the canopy.
 	Street.spot(block,Vector3(-1.70,3.37,3.86),Color("ffc68c"),.91)
 
-func _public_edge(id: String,row: Array,p: Vector3,f: Vector3,s: Vector3) -> void:
+func _public_edge(id: String,row: Dictionary,p: Vector3,f: Vector3,s: Vector3) -> void:
 	# One furniture strip facing the square, outside the through footway.
 	var yaw := atan2(-f.x,-f.z)
 	var curb := p+f*22.58+UP*.109
 	var planting := [-17.,-5.,6.,17.] if id in ["redwood-heights","ashford"] else [-16.,16.]
-	if id=="delta-junction" and row[1]=="Foundry":
+	if id=="delta-junction" and f==Vector3.FORWARD:
 		planting=[]
 	for offset: float in planting:
 		var pit := Street.put(self,"TreePit",curb+s*offset,yaw)
@@ -351,9 +368,9 @@ func _public_edge(id: String,row: Array,p: Vector3,f: Vector3,s: Vector3) -> voi
 		pit.add_child(crown)
 	for offset: float in [-10.,10.]:
 		var seat := curb+s*offset
-		if id=="saltmere" and row[1]=="Arcade":
+		if id=="saltmere" and f==Vector3.BACK:
 			Street.put(self,"Stall",seat,yaw,0 if offset>0 else 1)
-		elif row[2] in ["COFFEE","READING ROOM","COFFEE BAR","ROADHOUSE"] and offset<0:
+		elif row.shops[0][0] in ["COFFEE","READING ROOM","COFFEE BAR","ROADHOUSE"] and offset<0:
 			Street.put(self,"Table",seat,yaw)
 			for sign_x in [-1.,1.]:
 				Street.put(self,"Seat",seat+s*sign_x*1.17,yaw-sign_x*PI*.5,1)
@@ -369,32 +386,27 @@ func _square(id: String,p: Vector3) -> void:
 			var x := float(side)
 			_pave(p,Vector3.BACK,Vector3.RIGHT,x*5.81,x*25.85,21.25,29.5)
 			promenades.routes[id].append([p+Vector3(x*8,.116,23.67),p+Vector3(x*21.6,.116,23.67)])
-			_shop(p+Vector3(x*17.21,.022,32.1),Vector3.BACK,"Foundry","PORT DISPATCH" if side>0 else "SHIFT CANTEEN",int(side+1))
+			_shop(p+Vector3(x*17.21,.022,32.1),Vector3.BACK,"Foundry" if side>0 else "Exchange",
+				"PORT DISPATCH" if side>0 else "SHIFT CANTEEN",int(side+1))
 		return
 	for row in FRONTS[id]:
-		var f: Vector3=row[0]
+		var f: Vector3=row.normal
 		var s := f.cross(UP)
 		_pave(p,f,s,-21,21,21,28.6)
 		var line := p+f*24.45+UP*.116
 		promenades.routes[id].append([line-s*17.3,line+s*17.3])
 		for j in 3:
-			var nameplate: String=row[2+j]
-			var profile: String=row[1]
-			# Break the roofline with a civic corner and vary the heights
-			# of the two shoulders around the central address.
-			if j==2:
-				profile="Arcade" if profile!="Arcade" else ("Foundry" if id in ["ashford","silica-valley"] else "Lodge")
-			elif j==0 and profile=="Foundry" and id!="delta-junction":
-				profile="Lodge"
+			var shop: Array=row.shops[j]
 			var pos := p+f*(31.2 if j!=1 else 31.5)+s*((j-1)*14.28)+UP*.021
-			_shop(pos,f,profile,nameplate,(j+id.length())%3)
+			_shop(pos,f,shop[1],shop[0],shop[2])
 		_public_edge(id,row,p,f,s)
-		# Secondary roofline set back across a rear service lane.
-		var inner: String = "Lodge" if id=="redwood-heights" else "Foundry"
-		for flank in [-1,1]:
-			Street.put(self,inner,p+f*46.5+s*flank*10.5-UP*.55,atan2(-f.x,-f.z),1)
-	var a: Vector3=FRONTS[id][0][0]
-	var b: Vector3=FRONTS[id][1][0]
+		for j: int in row.lane.size():
+			var lot: Array=row.lane[j]
+			var at: Vector3=p+f*float(lot[1])+s*(21.*j-10.5)
+			at.y = habitat.surface_y(at)
+			Street.put(self,lot[0],at,atan2(-f.x,-f.z),1)
+	var a: Vector3=FRONTS[id][0].normal
+	var b: Vector3=FRONTS[id][1].normal
 	_pave(p,a,b,21,26,21,26)
 
 func _crosswalk(p: Vector3,f: Vector3) -> void:
@@ -439,7 +451,7 @@ func _terminal(id: String) -> void:
 					_stripe(prev,point,right,right,0,INK)
 					prev = point
 		else:
-			if id==Graph.PORT or not FRONTS[id].any(func(row): return row[0]==f):
+			if id==Graph.PORT or not FRONTS[id].any(func(row): return row.normal==f):
 				_parapet(edge-side*half,edge+side*half,f)
 		var beacon := edge+side*17
 		if not dirs.has(f):
