@@ -1,33 +1,60 @@
 extends RefCounted
 ## Instanced imported street kit, shared by settlement fronts and active rooms.
 const Library = preload("res://assets/models/nightgrid/high_street/street.glb")
-const Mats = preload("res://scripts/material_library.gd")
 const TEXTURES = "res://assets/models/nightgrid/crane_gear/textures/"
+const SERVICE_LANE = "res://assets/models/nightgrid/high_street/service_lane.glb"
+const PROFILES = ["Exchange","MachineHall","Research","AirPlant","Duplex","Residence"]
+const PLASTER = "res://assets/pbr/synaxis_architecture/" + "white_plaster_02_"
+const WALNUT = "res://assets/pbr/synaxis_breakroom/" + "black_walnut_veneer_02_"
 static var _sources := {}
 static var _models := {}
 static var _materials := {}
 static var _facades := {}
+static var _windows: Array[StandardMaterial3D] = []
+static var _night := 0.0
 
-static func _finish(source: StandardMaterial3D, variant: int) -> Material:
+# The three shared exterior finishes follow the existing practical light
+# clock. Keep indoor lamps, Relay and illuminated counter stock independent.
+static func set_window_level(night: float) -> void:
+	if night == _night:
+		return
+	_night = night
+	for mat in _windows:
+		mat.emission_energy_multiplier = .74 * _night
+
+static func _finish(source: StandardMaterial3D, variant: int, exterior := false) -> Material:
 	var name := source.resource_name
 	var key := name+str(variant) if name in ["Kiln","Plaster","Awning","Upholstery","Opal"] else name
+	if exterior and name == "Opal":
+		key = "Window"+str(variant)
 	if _materials.has(key):
 		return _materials[key]
 	var mat := source.duplicate() as StandardMaterial3D
 	var map := str({"Kiln":"brick","Slate":"roof","Gunmetal":"steel"}.get(name,""))
-	if not map.is_empty():
-		mat.albedo_texture=load(TEXTURES+map+"_base_1k.jpg")
-		mat.normal_texture=load(TEXTURES+map+"_normal_1k.jpg")
-		mat.roughness_texture=load(TEXTURES+map+"_arm_1k.png")
+	if not map.is_empty() or name in ["Oak","Veneer","Plaster"]:
+		if map.is_empty():
+			# High Street's planar UVs advance .33 tiles/m. Use the 1 m
+			# plaster scan and a 1.5 m veneer repeat on that same UV set.
+			var plaster := name=="Plaster"
+			var root := PLASTER if plaster else WALNUT
+			mat.albedo_texture=load(root+"diff_1k.jpg")
+			mat.normal_texture=load(root+"nor_gl_1k.jpg")
+			mat.roughness_texture=load(root+"arm_1k.jpg")
+			mat.uv1_scale=Vector3.ONE / (.33 * (1. if plaster else 1.5))
+			mat.albedo_color=([Color("e6ddc8"),Color("c1d2cf"),Color("e5ccc0")][variant] if plaster else Color.WHITE)
+		else:
+			mat.albedo_texture=load(TEXTURES+map+"_base_1k.jpg")
+			mat.normal_texture=load(TEXTURES+map+"_normal_1k.jpg")
+			mat.roughness_texture=load(TEXTURES+map+"_arm_1k.png")
+			mat.albedo_color=([Color("ecb295"),Color("bcafa8"),Color("edf2e8")][variant] if name=="Kiln" else Color("838c94"))
 		mat.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		mat.ao_enabled=true
+		mat.ao_texture=mat.roughness_texture
+		mat.ao_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_RED
 		mat.normal_enabled=true
-		mat.normal_scale=.71
+		mat.normal_scale=.43 if name=="Plaster" else .71
 		mat.roughness=.89
-		mat.albedo_color=([Color("ecb295"),Color("bcafa8"),Color("edf2e8")][variant] if name=="Kiln" else Color("838c94"))
 		mat.texture_filter=BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	elif name=="Plaster":
-		mat=Mats.surface("PHOTO_SIDEWALK",[Color("dcceae"),Color("a6c7c6"),Color("d1b2a3")][variant]).duplicate()
-		mat.uv1_scale=Vector3.ONE*1.4
 	elif name=="Laminated":
 		mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color=Color(.31,.51,.62,.31)
@@ -42,23 +69,32 @@ static func _finish(source: StandardMaterial3D, variant: int) -> Material:
 	elif name=="Opal":
 		mat.emission_enabled=true
 		mat.emission=[Color("ffbb75"),Color("ffdfaa"),Color("9dc9d0")][variant]
-		mat.emission_energy_multiplier=1.32
+		if exterior:
+			mat.albedo_color=Color("475965")
+			mat.roughness=.26
+			mat.emission_energy_multiplier=.74*_night
+			_windows.append(mat)
+		else:
+			mat.emission_energy_multiplier=1.32
 	_materials[key]=mat
 	return mat
 
 static func mesh_for(label: String,variant: int) -> Mesh:
 	var key := label+str(variant)
 	if not _models.has(key):
-		if _sources.is_empty():
-			var scene := Library.instantiate()
+		if not _sources.has(label):
+			# Keep the regional library out of ordinary campaign rooms.
+			var packed := (load(SERVICE_LANE) as PackedScene) if label in PROFILES else Library
+			var scene := packed.instantiate()
 			for item in scene.get_children():
 				if item is MeshInstance3D:
 					_sources[str(item.name)] = item.mesh
 			scene.free()
 		var source: Mesh = _sources[label]
 		var mesh := source.duplicate() as Mesh
+		var exterior := label in PROFILES or label in ["Lodge","Foundry","Arcade"]
 		for i in mesh.get_surface_count():
-			mesh.surface_set_material(i,_finish(source.surface_get_material(i),variant))
+			mesh.surface_set_material(i,_finish(source.surface_get_material(i),variant,exterior))
 		_models[key]=mesh
 	return _models[key]
 
@@ -74,7 +110,7 @@ static func put(owner: Node3D, label: String, pos: Vector3, yaw := 0.0, variant 
 	view.visibility_range_end_margin=10
 	view.name="Model"
 	anchor.add_child(view)
-	if label in ["Lodge","Foundry","Arcade","Stall"]:
+	if label in PROFILES or label in ["Lodge","Foundry","Arcade","Stall"]:
 		# Collide with the actual recessed shopfront, including the entrance
 		# piers and porch ceiling. Reuse one shape per profile.
 		if not _facades.has(label):
