@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cascadia · Ground survey</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui;color:#e4f1ea;margin:0;background:#111f21}
+main{display:grid;grid-template-columns:minmax(280px,31rem) auto;gap:3vw;padding:3vh 4vw}
+h1{font:500 clamp(28px,3vw,42px)/1.15 system-ui;letter-spacing:-.03em;margin:.5em 0}
+h2{font:13px monospace;letter-spacing:.11em;color:#96bcaa}p{color:#b6c9c7}canvas{width:min(100%,74vh);background:#112431;cursor:crosshair}
+button,select{color:inherit;background:#223638;padding:.65em;border:1px solid #527370;font:inherit;border-radius:5px;margin:4px 0}label{display:block;margin:.5em 0}
+output{font:15px/1.75 monospace;white-space:pre-wrap;display:block;background:#1b3032;padding:1em;margin-top:1em}
+@media(max-width:800px){main{grid-template-columns:1fr}canvas{width:100%}}
+</style></head><body><main><section>
+<h2>ASSEMBLY &nbsp; / &nbsp; NUMERICAL SURVEY</h2>
+<h1>Cascadia terrain</h1>
+<p>North is up. Hover to inspect a sample or click a location to magnify it. Use the menu to jump to a settlement.</p>
+<select aria-label="Settlement" id="loc"><option value="">Whole region</option></select>
+<select aria-label="Data layer" id="layer"><option>Elevation</option><option>Surface drainage</option><option>Plant density</option><option>Steepest descent</option></select>
+<label><input id="axis" type="checkbox" checked> Road centerlines and settlement anchors</label>
+<label><input id="refine" type="checkbox"> Refined 240 m tiles</label>
+<button id="reset">Fit region</button>
+<output id="values">Reading the survey…</output>
+<p id="key"></p>
+<p>The 7.5 m grid omits buildings, pavement and bridge decks. Dark water beyond retained land tiles has no measured bed. Drainage follows the steepest of eight neighbours and stops at closed sinks. Plant counts precede foundation exclusions. This diagram is separate from the native game captures.</p>
+</section><canvas id="map" aria-label="Projected terrain grid"></canvas></main>
+<img id="bed" hidden alt="" src="data:image/png;base64,/*BED*/">
+<img id="flow" hidden alt="" src="data:image/png;base64,/*FLOW*/">
+<script>
+const data=/*SURVEY*/,get=id=>document.getElementById(id),map=get('map'),ctx=map.getContext('2d'),off=document.createElement('canvas'),ink=off.getContext('2d',{willReadFrequently:true});
+let W,H,bed,flow,zoom=1,x0=0,y0=0;
+function read(id){
+ const img=get(id);
+ if(!img.naturalWidth) throw new Error("Failed to decode "+id);
+ W=off.width=img.width;H=off.height=img.height;
+ ink.drawImage(img,0,0);return ink.getImageData(0,0,W,H).data;
+}
+const high=k=>((bed[k]|(bed[k+1]<<8))<<16>>16)*.01;
+function paint(){
+ const layer=get('layer').selectedIndex;
+ get('key').textContent=['Dark salt flats rise through green slopes to pale summits.','Cyan cells drain to the bay. Ochre cells drain inland. Brighter cells collect more upslope area.','Dark olive to yellow shows increasing plant density per 60 m square.','Green valleys to orange scarps show the largest local descent in degrees.'][layer];
+ let pixels=ink.createImageData(W,H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let k=(y*W+x)*4,h=high(k),f=flow[k]+256*(flow[k+1]&127),rgb=[16,38,53];
+  if(bed[k+2]&&h<=data.sea)rgb=[28,65,79];
+  if(bed[k+2]&&h>data.sea){
+   let shade=1+Math.min(.24,Math.max(-.34,(h-high(Math.max(k-4*W,0)))*.045)),v=Math.sqrt(Math.max(0,h)/140);
+   rgb=h<.08?[112,120,92]:[44+177*v,82+129*v,64+119*v];
+   if(layer===1){let t=Math.log2(f+1)/10;rgb=flow[k+1]&128?[30,104+142*t,131+115*t]:[99+154*t,83+90*t,53+37*t];}
+   if(layer===2){let t=Math.min(1,Math.log2(data.plants[y>>3][x>>3]+1)/6);rgb=[48+186*t,70+162*t,49+47*t];}
+   if(layer===3){let t=Math.min(1,flow[k+2]/50);rgb=[52+193*t,138-44*t,109-60*t];}
+   rgb=rgb.map(c=>c*shade);
+  }
+  pixels.data.set([...rgb,255],k);
+ }
+ ink.putImageData(pixels,0,0);draw();
+}
+function project([x,z]){return [((x-data.origin[0])/data.step+.5-x0)*zoom,((z-data.origin[1])/data.step+.5-y0)*zoom]}
+function draw(){
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(off,x0,y0,W/zoom,H/zoom,0,0,W,H);
+ if(get('refine').checked){
+  ctx.strokeStyle='#82f5f7';ctx.lineWidth=1.5;
+  for(let p of data.patches)ctx.strokeRect(...project(p),32*zoom,32*zoom);
+ }
+ if(!get('axis').checked)return;
+ ctx.lineWidth=3;ctx.strokeStyle='#ffcc74';
+ for(let line of data.roads){ctx.beginPath();for(let p of line)ctx.lineTo(...project(p));ctx.stroke()}
+ ctx.font='bold 23px system-ui';ctx.fillStyle='white';ctx.lineWidth=5;ctx.strokeStyle='#0d2123';
+ for(let [name,p] of Object.entries(data.sites)){
+  let [x,y]=project(p);ctx.fillRect(x-5,y-5,10,10);ctx.textAlign=x>W*.67?'right':'left';
+  x+=x>W*.67?-12:12;ctx.strokeText(name,x,y-9);ctx.fillText(name,x,y-9);
+ }
+}
+function inspect(x,y){
+ x=Math.max(0,Math.min(W-1,Math.floor(x)));y=Math.max(0,Math.min(H-1,Math.floor(y)));
+ const k=4*(y*W+x),h=high(k),n=flow[k]+256*(flow[k+1]&127);
+ let rows=['X '+(x*data.step+data.origin[0])+' m  /  Z '+(y*data.step+data.origin[1])+' m'];
+ if(bed[k+2]){
+  rows.push('Bed '+h.toFixed(2)+' m  /  fall '+flow[k+2]+'°','Above sea '+(h-data.sea).toFixed(2)+' m');
+  if(h>data.sea)rows.push('Catchment '+(n*data.step**2).toFixed(0)+' m²  /  '+(flow[k+1]&128?'coast':'sink'));
+  rows.push('Plant anchors '+data.plants[y>>3][x>>3]+' per 60 m square');
+ }else rows.push('Outside retained tiles');
+ get('values').textContent=rows.join('\n');
+}
+function focusAt(x,y,s){
+ zoom=s;x0=Math.max(0,Math.min(W-W/s,x-W/(2*s)));y0=Math.max(0,Math.min(H-H/s,y-H/(2*s)));
+ draw();inspect(x,y);
+}
+function cell(e){let r=map.getBoundingClientRect();return [x0+W*(e.clientX-r.left)/(r.width*zoom),y0+H*(e.clientY-r.top)/(r.height*zoom)]}
+window.addEventListener("load",()=>{
+ bed=read('bed');flow=read('flow');map.width=W;map.height=H;
+ for(let name of Object.keys(data.sites))get('loc').add(new Option(name,name));
+ const reset=()=>{get('loc').selectedIndex=0;focusAt(W/2,H/2,1)};
+ get('reset').onclick=reset;
+ get('loc').onchange=e=>{if(!e.target.value)return reset();let [x,z]=data.sites[e.target.value];focusAt((x-data.origin[0])/data.step,(z-data.origin[1])/data.step,6)};
+ get('layer').onchange=paint;get('axis').onchange=draw;get('refine').onchange=draw;
+ map.onpointermove=e=>inspect(...cell(e));map.onclick=e=>focusAt(...cell(e),zoom===1?5:zoom===5?12:1);
+ paint();reset();
+});
+</script></body></html>

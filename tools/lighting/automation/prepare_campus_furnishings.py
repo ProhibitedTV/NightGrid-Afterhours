@@ -16,8 +16,8 @@ def stage_furnishings(root,out,source,hashes,godot):
     if godot is None:
         raise ValueError("Furnished trial requires --godot and imported checkout")
     version=subprocess.check_output([str(godot),"--version"],text=True)
-    if not re.match(r"^4\.7\.2(?:[.\-+]|$)",version):
-        raise ValueError("Require Godot 4.7.2")
+    if not re.match(r"^4\.8(?:\.0)?\.stable(?:[.\-+]|$)",version):
+        raise ValueError("Require Godot 4.8.0")
     log=out/"furnishings-export.log"
     # Fail early instead of allowing an unimported project to enter an
     # unbounded script parse error loop. CI imports before calling us.

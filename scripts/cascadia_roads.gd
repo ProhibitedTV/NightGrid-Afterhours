@@ -2,6 +2,7 @@ extends "res://scripts/tideway_pier.gd"
 ## Share the quay kit's oriented UV strips, barrier profile and girder stock.
 const Graph = preload("res://scripts/cascadia_graph.gd")
 const Habitat = preload("res://scripts/cascadia_habitat.gd")
+const FILL = "GradedBallast"
 const MAST = "NavigationLight"
 const UP = Vector3.UP
 const Warehouse = preload("res://scripts/crane_gear_warehouse.gd")
@@ -18,6 +19,14 @@ func _ready() -> void:
 		INK:Materials.surface("CONCRETE",Color("ecead9")), GOLD:Materials.surface("CONCRETE",Color("ffc350")),
 		LIGHT:_lens("ffdb95"),MAST:_lens("65f3db")}
 	_terrain()
+	var ballast:=StandardMaterial3D.new()
+	ballast.albedo_texture=preload("res://assets/models/cascadia/rocky_trail_diff_1k.jpg")
+	ballast.normal_enabled=true
+	ballast.normal_texture=preload("res://assets/models/cascadia/rocky_trail_nor_gl_1k.jpg")
+	ballast.roughness_texture=preload("res://assets/models/cascadia/rocky_trail_arm_1k.jpg")
+	ballast.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	ballast.albedo_color=Color("978d7c")
+	_finishes[FILL]=ballast
 	for road in graph.roads:
 		_corridor(road)
 	for id: String in graph.sites:
@@ -140,7 +149,7 @@ func _shoulder(p: Vector3,q: Vector3,r: Vector3,s: Vector3,i: int) -> void:
 	var d := p+r*9.4
 	c.y = minf(b.y-.22,habitat.surface_y(c)-.15)
 	d.y = minf(a.y-.22,habitat.surface_y(d)-.15)
-	_quad(CONCRETE,a,b,c,d,r+UP)
+	_quad(FILL,a,b,c,d,r+UP)
 	# Galvanized folded rail and delineators instead of a sealed concrete
 	# channel through every forest. Posts are behind the traffic face.
 	var profile := [Vector2(.04,.50),Vector2(-.07,.59),Vector2(.0,.69),Vector2(-.07,.78),Vector2(.05,.84)]
@@ -173,7 +182,7 @@ func _corridor(road: Dictionary) -> void:
 	print("CROSSING ",road.a," / ",road.b," spans=",spans," pylons=",towers)
 	var main: bool = road.kind == "bay-crossing"
 	for first in range(0,line.size()-1,64):
-		_begin([ROAD,CONCRETE,INK,GOLD,STEEL,SIGNAL,LIGHT,MAST])
+		_begin([ROAD,CONCRETE,INK,GOLD,STEEL,SIGNAL,LIGHT,MAST,FILL])
 		for i in range(first,mini(first+64,line.size()-1)):
 			var p := line[i]
 			var q := line[i+1]

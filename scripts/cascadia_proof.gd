@@ -35,7 +35,7 @@ func run(controller: Control,restored: bool) -> void:
 		return
 	if mode == "audit":
 		var habitat := tour.world.get_node("MorrowBayPerimeter/Cascadia/Habitat") as Node3D
-		if habitat.stats.is_empty() or habitat.stats.counts.size()!=12 or 0 in habitat.stats.counts:
+		if habitat.stats.is_empty() or habitat.stats.counts.size()!=habitat.SPECIES.size() or 0 in habitat.stats.counts:
 			_fail("Missing survey data or habitat meshes")
 			return
 		await _audit()

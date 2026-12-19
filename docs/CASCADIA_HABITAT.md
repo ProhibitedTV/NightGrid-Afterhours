@@ -1,5 +1,9 @@
 # Cascadia • coastal habitat review
 
+For the MBR3 terrain, current camera pairs, provenance, profiling and reproduction steps see [Cascadia landscape review](art/cascadia-landscape/README.md). The MBR2 survey and observations below are historical.
+
+## Earlier habitat build
+
 A local landscape pass on [Cascadia Assembly](CASCADIA_ASSEMBLY.md). Base `a3ee64de31b1dc0f761a7d03c91fdd0dfeead214`, Windows runtime `b9858b5647d3f8f2eec23923c1aa02f0161ee268`. In `qa-output/cascadia/build`, open Cascadia.exe with its PCK beside it. The eastbound start reveals the bay headlands. For timbered cuts, take the North Bridge from X −116 on the north edge. For the reed flats, head south from X 0. M opens the live atlas. Stop and press F5 to save in the car. This candidate shares the previous **Assembly** slot and restores it if present. It never selects the normal game slot.
 
 ## What changed

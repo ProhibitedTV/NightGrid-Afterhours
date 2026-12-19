@@ -1,0 +1,3 @@
+# Per-frame measurements remain downloadable without obscuring code review.
+*/profile.csv linguist-generated=true -diff
+*/drive-ram.csv linguist-generated=true -diff

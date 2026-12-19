@@ -1,0 +1,250 @@
+{
+  "revision": "cs1-34899accbbe6",
+  "sha256": "e54bc693ef97a6d9eb7b5cbf06c8cca30592fe002813d65ca7e3da8110d02098",
+  "tiles": 1067,
+  "detail_tiles": 0,
+  "duplicate_samples_equal": 64585,
+  "stands": 5504,
+  "baked_counts": {
+    "grass3": 37634,
+    "grass4": 38135,
+    "grass7": 4117,
+    "scrub3": 4040,
+    "scrub2": 4082,
+    "boulder": 20772,
+    "shelf": 1165,
+    "fir": 2404,
+    "cypress": 385,
+    "broadleaf": 26695,
+    "palm": 26,
+    "shrub": 30906
+  },
+  "anchors_above_coarse_surface_10cm": 0,
+  "anchors_deeper_than_1m": 5389,
+  "land_km2": 54.05000625,
+  "max_height_m": 151.69000244140625,
+  "intertidal_mask_p95_m": 0.43215686185102875,
+  "shoreline_edges": 9486,
+  "steep_cells": 174416,
+  "downhill_to_sea_pct": 4.6092732875493425,
+  "largest_catchment_km2": 0.05000625178217888,
+  "reference_grid_m": 7.5,
+  "settlements": {
+    "ashford": {
+      "anchor_m": [
+        4000.0,
+        -1800.0
+      ],
+      "relief_600m": [
+        -0.5899999737739563,
+        85.0
+      ],
+      "bed_under_pad_m": [
+        -0.550000011920929,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.0,
+      "nearest_coast_m": 948.8385620117188,
+      "baked_anchors_300m": 3764,
+      "local_flow_cells": 376
+    },
+    "delta-junction": {
+      "anchor_m": [
+        6800.0,
+        -800.0
+      ],
+      "relief_600m": [
+        -3.799999952316284,
+        85.0
+      ],
+      "bed_under_pad_m": [
+        -0.550000011920929,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.0004572473708276177,
+      "nearest_coast_m": 389.2671813964844,
+      "baked_anchors_300m": 3925,
+      "local_flow_cells": 350
+    },
+    "ironhaven": {
+      "anchor_m": [
+        3400.0,
+        300.0
+      ],
+      "relief_600m": [
+        -0.6299999952316284,
+        46.27000045776367
+      ],
+      "bed_under_pad_m": [
+        -0.550000011920929,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.0,
+      "nearest_coast_m": 583.4573974609375,
+      "baked_anchors_300m": 5404,
+      "local_flow_cells": 313
+    },
+    "morrow-bay": {
+      "anchor_m": [
+        0.0,
+        0.0
+      ],
+      "relief_600m": [
+        -3.799999952316284,
+        51.5099983215332
+      ],
+      "bed_under_pad_m": [
+        -3.799999952316284,
+        -3.799999952316284
+      ],
+      "water_fraction": 0.8975765889346137,
+      "nearest_coast_m": 243.75,
+      "baked_anchors_300m": 509,
+      "local_flow_cells": 63
+    },
+    "redwood-heights": {
+      "anchor_m": [
+        -500.0,
+        -3200.0
+      ],
+      "relief_600m": [
+        -0.7299999594688416,
+        101.68999481201172
+      ],
+      "bed_under_pad_m": [
+        -0.550000011920929,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.0,
+      "nearest_coast_m": 1066.544921875,
+      "baked_anchors_300m": 2041,
+      "local_flow_cells": 889
+    },
+    "saltmere": {
+      "anchor_m": [
+        200.0,
+        3700.0
+      ],
+      "relief_600m": [
+        -2.7799999713897705,
+        85.0
+      ],
+      "bed_under_pad_m": [
+        -0.550000011920929,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.05288827922572779,
+      "nearest_coast_m": 105.45164489746094,
+      "baked_anchors_300m": 4006,
+      "local_flow_cells": 187
+    },
+    "silica-valley": {
+      "anchor_m": [
+        2500.0,
+        6300.0
+      ],
+      "relief_600m": [
+        -0.7099999785423279,
+        85.0
+      ],
+      "bed_under_pad_m": [
+        -0.550000011920929,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.0,
+      "nearest_coast_m": 987.7261962890625,
+      "baked_anchors_300m": 3963,
+      "local_flow_cells": 284
+    }
+  },
+  "roads": [
+    {
+      "link": [
+        "morrow-bay",
+        "ironhaven"
+      ],
+      "stations": 630,
+      "length_m": 3147.746055990562,
+      "submerged_stations": 514,
+      "min_deck_gap_m": 0.5232702561188809,
+      "max_grade": 0.046333214302125086
+    },
+    {
+      "link": [
+        "morrow-bay",
+        "redwood-heights"
+      ],
+      "stations": 592,
+      "length_m": 2960.1908761160967,
+      "submerged_stations": 351,
+      "min_deck_gap_m": 0.4237163343932506,
+      "max_grade": 0.03707479203252466
+    },
+    {
+      "link": [
+        "morrow-bay",
+        "saltmere"
+      ],
+      "stations": 689,
+      "length_m": 3436.3738285451054,
+      "submerged_stations": 1,
+      "min_deck_gap_m": 0.455451949316378,
+      "max_grade": 0.017477575429385862
+    },
+    {
+      "link": [
+        "saltmere",
+        "silica-valley"
+      ],
+      "stations": 689,
+      "length_m": 3651.699555726205,
+      "submerged_stations": 0,
+      "min_deck_gap_m": 0.4314288316294608,
+      "max_grade": 0.017841434922747198
+    },
+    {
+      "link": [
+        "ironhaven",
+        "ashford"
+      ],
+      "stations": 428,
+      "length_m": 2152.0289972648,
+      "submerged_stations": 0,
+      "min_deck_gap_m": 0.4421782877761711,
+      "max_grade": 0.034819716337981976
+    },
+    {
+      "link": [
+        "ironhaven",
+        "silica-valley"
+      ],
+      "stations": 1205,
+      "length_m": 6029.864848050485,
+      "submerged_stations": 331,
+      "min_deck_gap_m": 0.4182108580134578,
+      "max_grade": 0.019583812976659554
+    },
+    {
+      "link": [
+        "ashford",
+        "delta-junction"
+      ],
+      "stations": 586,
+      "length_m": 2961.0422909518284,
+      "submerged_stations": 0,
+      "min_deck_gap_m": 0.42354968758298384,
+      "max_grade": 0.04869245044667794
+    },
+    {
+      "link": [
+        "ironhaven",
+        "delta-junction"
+      ],
+      "stations": 710,
+      "length_m": 3879.807530095129,
+      "submerged_stations": 0,
+      "min_deck_gap_m": 0.41804644626872367,
+      "max_grade": 0.019558342013380393
+    }
+  ]
+}

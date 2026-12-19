@@ -1,0 +1,53 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+CASCADIA LANDSCAPE { "tiles": 1031, "dense": 70, "stands": 6588, "counts": [26871, 36836, 4046, 3977, 3880, 19809, 953, 1140, 413, 16412, 16, 28077, 1122, 3673, 28446, 88, 1053, 129, 833, 2404], "load_ms": 433, "terrain_ms": 732, "plant_ms": 259 }
+CROSSING morrow-bay / ironhaven spans=[(0, 514)] pylons=[241, 273]
+CROSSING morrow-bay / redwood-heights spans=[(0, 351)] pylons=[159, 191]
+CROSSING morrow-bay / saltmere spans=[] pylons=[]
+CROSSING saltmere / silica-valley spans=[] pylons=[]
+CROSSING ironhaven / ashford spans=[] pylons=[]
+CROSSING ironhaven / silica-valley spans=[(424, 757)] pylons=[]
+CROSSING ashford / delta-junction spans=[] pylons=[]
+CROSSING ironhaven / delta-junction spans=[] pylons=[]
+LINK morrow-bay <> ironhaven metres=3147.74605894089 problems=0
+LINK morrow-bay <> redwood-heights metres=2960.19087791443 problems=0
+LINK morrow-bay <> saltmere metres=3436.37382030487 problems=0
+LINK saltmere <> silica-valley metres=3651.69954013824 problems=0
+LINK ironhaven <> ashford metres=2152.02899742126 problems=0
+LINK ironhaven <> silica-valley metres=6029.86481714249 problems=0
+LINK ashford <> delta-junction metres=2961.04227399826 problems=0
+LINK ironhaven <> delta-junction metres=3879.80752849579 problems=0
+STREET spans=3 bank_returns=[2] wet_samples=1197 towers=4 paths=12 clearances=396 walkers=2 failures=0
+AUDIT pairs=42 directed=16 grade=0.04869244923541 max_vertical_error=0.02302742004395 rays=22244 envelopes=11122 failures=0 turn_samples=432 terrain=18
+582330ED96D4981BC408E6DB5CF2C46033C5E46C43254F229A6AB1EE1711F9EB  Cascadia.exe
+23186815CA5195ACB1BC4ECE3A12418C85BBD58C1961A251337F89E28A33CB51  Cascadia.pck
+5655F3275AB46940695E47E0579B31933FA31E41B25A6CC36D3176DF63A8FA5A  Morrow-to-Ironhaven.mp4
+[packaged habitat views]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+CASCADIA LANDSCAPE { "tiles": 1031, "dense": 70, "stands": 6588, "counts": [26871, 36836, 4046, 3977, 3880, 19809, 953, 1140, 413, 16412, 16, 28077, 1122, 3673, 28446, 88, 1053, 129, 833, 2404], "load_ms": 606, "terrain_ms": 835, "plant_ms": 848 }
+PROOF habitat start=(211.0, 0.745352, 2.25) renderer=forward_plus adapter=NVIDIA GeForce RTX 3060 viewport=(1920, 1080) ticks=60
+VIEW departure hour=17.35 camera=(198.2856, 5.10533, 2.25) calls=1370.0 primitives=734683.0 VRAM=1808395360.0
+STILL departure (211.0, 0.745352, 2.25) 0
+VIEW foreshore hour=16.2 camera=(294.3463, 5.128252, -2.974674) calls=571.0 primitives=637685.0 VRAM=1808418752.0
+STILL foreshore (305.8158, 0.895551, 2.573278) 0
+VIEW sound hour=17.55 camera=(751.798, 20.17159, 26.25907) calls=607.0 primitives=313186.0 VRAM=1808373472.0
+STILL sound (764.1063, 15.17954, 23.74178) 0
+VIEW inlet hour=16.8 camera=(2742.233, 24.73169, 269.4428) calls=1388.0 primitives=1015654.0 VRAM=1806602528.0
+STILL inlet (2754.481, 19.8025, 272.3121) 0
+VIEW freight hour=18.76 camera=(3234.153, 5.899566, 300.5916) calls=1993.0 primitives=1339387.0 VRAM=1807015088.0
+STILL freight (3246.865, 1.539587, 300.8654) 0
+VIEW north hour=15.8 camera=(-477.0207, 12.88734, -2757.886) calls=1043.0 primitives=839092.0 VRAM=1807084288.0
+STILL north (-478.5557, 8.527363, -2770.508) 0
+VIEW redwood hour=17.55 camera=(-497.4758, 5.194554, -3125.65) calls=1622.0 primitives=1394703.0 VRAM=1807577920.0
+STILL redwood (-497.5898, 0.834576, -3138.364) 0
+VIEW saltmere hour=17.8 camera=(190.3862, 6.067192, 3474.961) calls=883.0 primitives=691546.0 VRAM=1807149728.0
+STILL saltmere (196.0773, 1.327058, 3486.233) 0
+VIEW pass hour=16.4 camera=(5019.469, 36.06728, -1506.531) calls=733.0 primitives=801238.0 VRAM=1807236016.0
+STILL pass (5031.205, 31.83457, -1501.57) 0
+VIEW viaduct hour=17.4 camera=(2842.104, 19.06728, 3753.761) calls=532.0 primitives=386514.0 VRAM=1807149728.0
+STILL viaduct (2841.076, 14.83458, 3766.461) 0
+VIEW orchard hour=17.65 camera=(2514.51, 9.934136, 5805.702) calls=929.0 primitives=951445.0 VRAM=1807154496.0
+STILL orchard (2512.089, 5.574158, 5818.184) 0
+VIEW bank hour=17.6 camera=(312.6272, 5.690857, -9.485737) calls=1155.0 primitives=787416.0 VRAM=1807233568.0
+STILL bank (315.9775, 0.950723, 2.689074) 0
+HABITAT PASS

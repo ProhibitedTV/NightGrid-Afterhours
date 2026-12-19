@@ -1,0 +1,258 @@
+{
+  "revision": "cs1-34899accbbe6",
+  "sha256": "c8d8225d36c9b0fe6a363e3c36108754ccead91270bc04507baffb4334a501a7",
+  "tiles": 1031,
+  "detail_tiles": 70,
+  "duplicate_samples_equal": 62373,
+  "stands": 6588,
+  "baked_counts": {
+    "grass3": 27039,
+    "grass4": 36943,
+    "grass7": 4056,
+    "scrub3": 3998,
+    "scrub2": 3895,
+    "boulder": 19886,
+    "shelf": 964,
+    "fir": 1142,
+    "cypress": 414,
+    "broadleaf": 16421,
+    "palm": 21,
+    "shrub": 28384,
+    "redwood": 1133,
+    "douglas": 3687,
+    "reed": 28446,
+    "snag": 88,
+    "ledge": 1053,
+    "drain": 129,
+    "fern": 840,
+    "oak": 2405
+  },
+  "anchors_above_coarse_surface_10cm": 0,
+  "anchors_deeper_than_1m": 4492,
+  "land_km2": 50.97358125,
+  "max_height_m": 131.69000244140625,
+  "intertidal_mask_p95_m": 0.0004687309265136719,
+  "shoreline_edges": 13002,
+  "steep_cells": 115311,
+  "downhill_to_sea_pct": 6.896292969409521,
+  "largest_catchment_km2": 0.05731875076889992,
+  "reference_grid_m": 7.5,
+  "settlements": {
+    "ashford": {
+      "anchor_m": [
+        4000.0,
+        -1800.0
+      ],
+      "relief_600m": [
+        -0.8199999928474426,
+        91.0
+      ],
+      "bed_under_pad_m": [
+        -0.8199999928474426,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.0,
+      "nearest_coast_m": 919.0243530273438,
+      "baked_anchors_300m": 3988,
+      "local_flow_cells": 396
+    },
+    "delta-junction": {
+      "anchor_m": [
+        6800.0,
+        -800.0
+      ],
+      "relief_600m": [
+        -2.609999895095825,
+        85.0
+      ],
+      "bed_under_pad_m": [
+        -0.7899999618530273,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.010211857948483463,
+      "nearest_coast_m": 320.142333984375,
+      "baked_anchors_300m": 2218,
+      "local_flow_cells": 225
+    },
+    "ironhaven": {
+      "anchor_m": [
+        3400.0,
+        300.0
+      ],
+      "relief_600m": [
+        -0.8299999833106995,
+        40.790000915527344
+      ],
+      "bed_under_pad_m": [
+        -0.8199999928474426,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.0,
+      "nearest_coast_m": 515.9734497070312,
+      "baked_anchors_300m": 5923,
+      "local_flow_cells": 419
+    },
+    "morrow-bay": {
+      "anchor_m": [
+        0.0,
+        0.0
+      ],
+      "relief_600m": [
+        -3.799999952316284,
+        50.72999954223633
+      ],
+      "bed_under_pad_m": [
+        -3.799999952316284,
+        -3.799999952316284
+      ],
+      "water_fraction": 0.8974241731443378,
+      "nearest_coast_m": 243.75,
+      "baked_anchors_300m": 503,
+      "local_flow_cells": 71
+    },
+    "redwood-heights": {
+      "anchor_m": [
+        -500.0,
+        -3200.0
+      ],
+      "relief_600m": [
+        -0.8100000023841858,
+        104.0
+      ],
+      "bed_under_pad_m": [
+        -0.7899999618530273,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.0,
+      "nearest_coast_m": 863.4329223632812,
+      "baked_anchors_300m": 2268,
+      "local_flow_cells": 1019
+    },
+    "saltmere": {
+      "anchor_m": [
+        200.0,
+        3700.0
+      ],
+      "relief_600m": [
+        -2.7799999713897705,
+        85.0
+      ],
+      "bed_under_pad_m": [
+        -0.8199999928474426,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.05182136869379668,
+      "nearest_coast_m": 105.45164489746094,
+      "baked_anchors_300m": 4614,
+      "local_flow_cells": 143
+    },
+    "silica-valley": {
+      "anchor_m": [
+        2500.0,
+        6300.0
+      ],
+      "relief_600m": [
+        -0.8199999928474426,
+        85.0
+      ],
+      "bed_under_pad_m": [
+        -0.8199999928474426,
+        -0.550000011920929
+      ],
+      "water_fraction": 0.0,
+      "nearest_coast_m": 924.4640502929688,
+      "baked_anchors_300m": 4185,
+      "local_flow_cells": 351
+    }
+  },
+  "roads": [
+    {
+      "link": [
+        "morrow-bay",
+        "ironhaven"
+      ],
+      "stations": 630,
+      "length_m": 3147.746055990562,
+      "submerged_stations": 514,
+      "min_deck_gap_m": 0.5232702561188809,
+      "max_grade": 0.046333214302125086
+    },
+    {
+      "link": [
+        "morrow-bay",
+        "redwood-heights"
+      ],
+      "stations": 592,
+      "length_m": 2960.1908761160967,
+      "submerged_stations": 351,
+      "min_deck_gap_m": 0.4237163343932506,
+      "max_grade": 0.03707479203252466
+    },
+    {
+      "link": [
+        "morrow-bay",
+        "saltmere"
+      ],
+      "stations": 689,
+      "length_m": 3436.3738285451054,
+      "submerged_stations": 1,
+      "min_deck_gap_m": 0.455451949316378,
+      "max_grade": 0.017477575429385862
+    },
+    {
+      "link": [
+        "saltmere",
+        "silica-valley"
+      ],
+      "stations": 689,
+      "length_m": 3651.699555726205,
+      "submerged_stations": 0,
+      "min_deck_gap_m": 0.4314288316294608,
+      "max_grade": 0.017841434922747198
+    },
+    {
+      "link": [
+        "ironhaven",
+        "ashford"
+      ],
+      "stations": 428,
+      "length_m": 2152.0289972648,
+      "submerged_stations": 0,
+      "min_deck_gap_m": 0.4421782877761711,
+      "max_grade": 0.034819716337981976
+    },
+    {
+      "link": [
+        "ironhaven",
+        "silica-valley"
+      ],
+      "stations": 1205,
+      "length_m": 6029.864848050485,
+      "submerged_stations": 331,
+      "min_deck_gap_m": 0.4182108580134578,
+      "max_grade": 0.019583812976659554
+    },
+    {
+      "link": [
+        "ashford",
+        "delta-junction"
+      ],
+      "stations": 586,
+      "length_m": 2961.0422909518284,
+      "submerged_stations": 0,
+      "min_deck_gap_m": 0.42354968758298384,
+      "max_grade": 0.04869245044667794
+    },
+    {
+      "link": [
+        "ironhaven",
+        "delta-junction"
+      ],
+      "stations": 710,
+      "length_m": 3879.807530095129,
+      "submerged_stations": 0,
+      "min_deck_gap_m": 0.41804644626872367,
+      "max_grade": 0.019558342013380393
+    }
+  ]
+}
