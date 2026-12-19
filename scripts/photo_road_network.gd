@@ -4,22 +4,22 @@ extends Node3D
 const Plan = preload("res://scripts/world_plan.gd")
 const FINISH = preload("res://shaders/city_road_puddles.gdshader")
 var asphalt := ShaderMaterial.new()
-const ROOT = "res:" + "//assets/pbr/polyhaven/bitumen_"
+const ROOT = "res:" + "//assets/pbr/asphalt_02/asphalt_02_"
 const HALF = 7.0
 const EDGE = 245.0
 const Y = 0.008
-const TILE_METRES = 3.5
+const TILE_METRES = 3.0
 const SHOULDER = 5.70
 const CROSSING_CLEARANCE = 14.15
 var _dry: Array[Rect2] = []
 var _damp: Array[Rect2] = []
 
 func _ready() -> void:
-	var albedo := load(ROOT+"diffuse_2k.jpg") as Texture2D
+	var albedo := load(ROOT+"diff_2k.jpg") as Texture2D
 	var normal := load(ROOT+"nor_gl_2k.png") as Texture2D
 	var rough := load(ROOT+"rough_2k.png") as Texture2D
 	if albedo==null or normal==null or rough==null:
-		push_error("Photo road network requires the bundled CC0 bitumen scan")
+		push_error("Photo road network requires the bundled CC0 Asphalt 02 scan")
 		return
 	var radius: int = Plan.GRID_RADIUS
 	var step: float = Plan.BLOCK_SIZE

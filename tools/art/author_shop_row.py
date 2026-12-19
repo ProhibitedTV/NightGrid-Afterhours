@@ -333,33 +333,34 @@ def rescue():
     p.finish()
 
 
-shop("Steel",4,1.51)
-shop("Gallery",2,1.83)
-shop("Textile",3,1.67)
-shop("Clerestory",6,0,True)
-storey("Loft", 4, 2.63, .79, 2.78, 2)
-storey("Mercantile", 5, 2., .74, 2.83, 1)
-storey("Curtain", 5, 2.764, .3, 3.045, 2)
-storey("Hotel", 6, 1.844, .45, 2.91, 1)
-storey("Marine", 4, 2.97, .16, 2.86, 2, True)
-storey("Garden", 3, 3.52, .16, 2.71, 2, True)
-storey("Freight", 3, 4.3, 1.36, 2.87, 4)
-storey("Civic", 5, 2.376, 1.04, 2.76, 1)
-for name in ("Monitor","Plant","Stair"):
-    roof(name)
-runoff()
-espresso()
-rescue()
-target = OUT / "row.glb"
-bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_yup=True,
-                          export_animations=False, export_tangents=True)
-(OUT / "source.json").write_text(json.dumps({
-    "author": "NightGrid Afterhours", "units": "metres", "blender": bpy.app.version_string,
-    "source": "tools/art/author_shop_row.py",
-    "sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "triangles": parts,
-    "runtime": "scripts/shop_row.gd",
-    "scans": ["assets/models/nightgrid/crane_gear/SOURCE.json",
-              "assets/models/nightgrid/central_exchange_curb/SOURCE.json",
-              "assets/pbr/polyhaven/SOURCE.json", "assets/pbr/synaxis_breakroom/SOURCE.json"]
-}, indent=2)+"\n", encoding="utf-8")
-print("SHOP ROW", parts)
+if __name__ == '__main__':
+    shop("Steel",4,1.51)
+    shop("Gallery",2,1.83)
+    shop("Textile",3,1.67)
+    shop("Clerestory",6,0,True)
+    storey("Loft", 4, 2.63, .79, 2.78, 2)
+    storey("Mercantile", 5, 2., .74, 2.83, 1)
+    storey("Curtain", 5, 2.764, .3, 3.045, 2)
+    storey("Hotel", 6, 1.844, .45, 2.91, 1)
+    storey("Marine", 4, 2.97, .16, 2.86, 2, True)
+    storey("Garden", 3, 3.52, .16, 2.71, 2, True)
+    storey("Freight", 3, 4.3, 1.36, 2.87, 4)
+    storey("Civic", 5, 2.376, 1.04, 2.76, 1)
+    for name in ("Monitor","Plant","Stair"):
+        roof(name)
+    runoff()
+    espresso()
+    rescue()
+    target = OUT / "row.glb"
+    bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_yup=True,
+                              export_animations=False, export_tangents=True)
+    (OUT / "source.json").write_text(json.dumps({
+        "author": "NightGrid Afterhours", "units": "metres", "blender": bpy.app.version_string,
+        "source": "tools/art/author_shop_row.py",
+        "sha256": hashlib.sha256(target.read_bytes()).hexdigest(), "triangles": parts,
+        "runtime": "scripts/shop_row.gd",
+        "scans": ["assets/models/nightgrid/crane_gear/SOURCE.json",
+                  "assets/models/nightgrid/central_exchange_curb/SOURCE.json",
+                  "assets/pbr/polyhaven/SOURCE.json", "assets/pbr/synaxis_breakroom/SOURCE.json"]
+    }, indent=2)+"\n", encoding="utf-8")
+    print("SHOP ROW", parts)

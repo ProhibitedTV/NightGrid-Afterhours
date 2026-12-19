@@ -3,11 +3,13 @@
 Extends the real Central Exchange photo-asphalt pilot to the existing 9×9
 road grid. Replaces the 18 overlapping visual road boxes with two
 meshes sharing [one weather-responsive finish](CITYWIDE_SURFACE_WEATHER.md). Each
-junction and road segment has world-anchored 3.5m UVs and explicit tangent
-normals. Tire and shoulder wear fade at crossings. Uses the same
-bundled [Poly Haven CC0 Bitumen](https://polyhaven.com/a/bitumen)
-diffuse, OpenGL normal and roughness maps as Central Exchange; see
-[original provenance](../assets/pbr/polyhaven/SOURCE.json). No runtime
+junction and road segment has world-anchored 3 m UVs and explicit tangent
+normals. Tire and shoulder wear fade at crossings. Road surfaces use
+[Rob Tuytel’s Asphalt 02](https://polyhaven.com/a/asphalt_02), with CC0
+[original maps and checksums](../assets/pbr/asphalt_02/SOURCE.json).
+The material blends two orientations of the same scan to break the repeated
+repair seam. Both tangent normal samples transform into the common road frame.
+Existing roofs retain their bitumen maps. No runtime
 downloads, new lights, collision, save fields or per-frame geometry. The
 existing road paint, signals, ground collider and layout are unchanged.
 The separate hero road overlay was retired. No claim of native visual or FPS acceptance.

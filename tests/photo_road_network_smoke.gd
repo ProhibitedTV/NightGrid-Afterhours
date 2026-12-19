@@ -68,7 +68,7 @@ func _verify()->void:
 	var albedo := a.get_shader_parameter(&"bitumen_color") as Texture2D
 	var normal := a.get_shader_parameter(&"bitumen_normal") as Texture2D
 	var rough := a.get_shader_parameter(&"bitumen_roughness") as Texture2D
-	if not _check(albedo != null and normal != null and rough != null and albedo == load(Road.ROOT+"diffuse_2k.jpg") and normal == load(Road.ROOT+"nor_gl_2k.png") and rough == load(Road.ROOT+"rough_2k.png"),"actual source textures"):
+	if not _check(albedo != null and normal != null and rough != null and albedo == load(Road.ROOT+"diff_2k.jpg") and normal == load(Road.ROOT+"nor_gl_2k.png") and rough == load(Road.ROOT+"rough_2k.png") and Road.TILE_METRES==3.0,"actual source textures and scale"):
 		return
 	var sections := {}
 	for node in [dry,damp]:

@@ -177,8 +177,7 @@ func _build_worn_markings() -> void:
 				else:
 					at_stud = Vector3((-13.38 if approach == 2 else 13.38), 0.041, stripe_offset)
 				speckles.append(at_stud)
-	_batch("FadedZebraAsphaltAbrasion", Vector3(0.16, 0.004, 0.18), abrasions,
-		"ASPHALT", Color("333b46"))
+	_wear_edges(abrasions)
 	_stats["paint_wear_marks"] = abrasions.size()
 	_batch("ReflectiveStopLineStuds", Vector3(0.12, 0.018, 0.12), speckles,
 		"REFLECTOR", Color("e9c79d"))
@@ -191,6 +190,38 @@ func _build_worn_markings() -> void:
 		_batch("ThermoplasticEdgeFragment_%s" % str(side),
 			Vector3(0.12, 0.009, 0.13), seam_marks, "CONCRETE", Color("99958e"))
 		seam_marks.clear()
+
+func _wear_edges(centers:Array[Vector3]) -> void:
+	# A single surface of ragged, directionally worn chips. Use the same
+	# road scan, normal basis and wetness as the pavement under the paint.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var edge := [Vector2(-.93,-.22),Vector2(-.36,-.34),Vector2(-.11,-.9),
+		Vector2(.36,-.26),Vector2(.93,-.13),Vector2(.62,.08),Vector2(.84,.41),
+		Vector2(.13,.24),Vector2(-.6,.65),Vector2(-.49,.16)]
+	for i in centers.size():
+		var center := centers[i]
+		center.y=.045
+		var length := .046+.104*absf(sin(i*4.77))
+		var width := .016+.045*absf(cos(i*2.1))
+		for j in edge.size():
+			for v:Vector2 in [Vector2.ZERO,edge[j],edge[(j+1)%edge.size()]]:
+				var delta := Vector3(v.x*length,0.,v.y*width)
+				if i<centers.size()/2:
+					delta = delta.rotated(Vector3.UP,PI*.5)
+				var at := center + delta
+				st.set_normal(Vector3.UP)
+				st.set_uv(Vector2(at.x,at.z)/Road.TILE_METRES)
+				st.set_uv2(Vector2.ZERO)
+				st.add_vertex(at)
+	st.generate_tangents()
+	var view := MeshInstance3D.new()
+	view.name="FadedZebraAsphaltAbrasion"
+	view.mesh=st.commit()
+	view.material_override=(get_node("../PhotoRoadNetwork") as Road).asphalt
+	view.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(view)
+	_stats["batched_instances"]+=centers.size()
 
 func _build_pavement_and_drains() -> void:
 	# Eight sloped ramps replace the last few metres of the existing raised

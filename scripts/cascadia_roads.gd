@@ -388,6 +388,14 @@ func _square(id: String,p: Vector3) -> void:
 			promenades.routes[id].append([p+Vector3(x*8,.116,23.67),p+Vector3(x*21.6,.116,23.67)])
 			_shop(p+Vector3(x*17.21,.022,32.1),Vector3.BACK,"Foundry" if side>0 else "Exchange",
 				"PORT DISPATCH" if side>0 else "SHIFT CANTEEN",int(side+1))
+			# Shift change seating on the inner paving strip. The public
+			# promenade stays at z=23.67 and shop thresholds at z=26.52.
+			Street.put(self,"BenchSeat",p+Vector3(x*12.1,.109,22.12),0.)
+			if side<0:
+				var break_at:=p+Vector3(-21.72,.109,25.24)
+				Street.put(self,"Table",break_at)
+				for hand in [-1.,1.]:
+					Street.put(self,"Seat",break_at+Vector3.RIGHT*hand*1.08,-hand*PI*.5,1)
 		return
 	for row in FRONTS[id]:
 		var f: Vector3=row.normal

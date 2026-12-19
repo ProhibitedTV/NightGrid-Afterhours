@@ -81,7 +81,7 @@ func _quad(key: String,a: Vector3,b: Vector3,c: Vector3,d: Vector3, facing: Vect
 	for vertex: Vector3 in ([a,d,c,a,c,b] if reverse else [a,b,c,a,c,d]):
 		batch.set_normal(normal)
 		if key == ROAD:
-			batch.set_uv(Vector2(vertex.x,vertex.z)/3.5)
+			batch.set_uv(Vector2(vertex.x,vertex.z)/preload("res://scripts/photo_road_network.gd").TILE_METRES)
 			# The two edges of a curved deck follow its actual stations.
 			# An open terminal apron has no continuous traffic shoulders.
 			var edge := -1.0 if vertex == a or vertex == b else 1.0

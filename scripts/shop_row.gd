@@ -2,6 +2,7 @@ extends RefCounted
 ## The city owns this library. Imported surfaces and floor batches are shared
 ## by the finite WorldPlan profiles. Only the streamed lot owns draw instances.
 const Library = preload("res://assets/models/nightgrid/shop_row/row.glb")
+const Returns = preload("res://assets/models/nightgrid/shop_row/returns.glb")
 const Glazing = preload("res://shaders/row_glass.gdshader")
 const SCANS = "res://assets/models/nightgrid/crane_gear/textures/"
 const CURB = "res://assets/models/nightgrid/central_exchange_curb/textures/"
@@ -101,8 +102,8 @@ func _finish(slot: String) -> Material:
 	return mat
 
 func _model(label: String) -> Mesh:
-	if _models.is_empty():
-		var scene := Library.instantiate()
+	if not _models.has(label):
+		var scene := (Returns if label.begins_with("Works") or label.begins_with("Office") or label in ["Outreach","Hydrant"] else Library).instantiate()
 		for item in scene.get_children():
 			if item is MeshInstance3D:
 				var source: Mesh = item.mesh
@@ -113,13 +114,81 @@ func _model(label: String) -> Mesh:
 		scene.free()
 	return _models[label]
 
-func _place(lot: Node3D, label: String, at: Vector3, size := Vector3.ONE) -> void:
+func _place(lot: Node3D, label: String, at: Vector3, size := Vector3.ONE, yaw := 0.) -> void:
 	var view := MeshInstance3D.new()
 	view.mesh = _model(label)
 	view.name = label
 	view.position = at
+	view.rotation.y = yaw
 	view.scale = size
 	lot.add_child(view, true)
+
+func exchange_back(lot: Node3D, size: Vector3, masonry: bool) -> void:
+	var elevation := Node3D.new()
+	elevation.name = "RearServiceElevation"
+	lot.add_child(elevation)
+	var family := "Works" if masonry else "Office"
+	var back := size.z+.08
+	_place(elevation,family+"Dock",Vector3(0,0,back),Vector3(size.x/16.,1.,1.))
+	var stack := MultiMesh.new()
+	stack.transform_format = MultiMesh.TRANSFORM_3D
+	stack.mesh = _model(family+"Rear")
+	stack.instance_count = maxi(1,roundi((size.y-4.55)/3.45))
+	var pitch := (size.y-4.55)/stack.instance_count
+	for i in stack.instance_count:
+		var axis := Basis.from_scale(Vector3(size.x/16.,pitch/3.45,1.))
+		stack.set_instance_transform(i,Transform3D(axis,Vector3(0,4.55+i*pitch,back)))
+	var view := MultiMeshInstance3D.new()
+	view.name = family+"Rear"
+	view.multimesh = stack
+	elevation.add_child(view)
+
+func service_return(lot: Node3D, size: Vector3, district: String, frontage_side: float) -> void:
+	var family := "Works" if district in ["BRICKWATER","WEST DOCKS","SOUTHWORKS","VESPER MARKET"] else "Office"
+	# The street side is the outside flank of each pair. Keep the narrow
+	# party-wall gap and the front hinge completely clear.
+	_place(lot,family+"Street",Vector3(frontage_side*size.x*.5,0,size.z*.5),
+		Vector3(size.z/24.,1.,1.),frontage_side*PI*.5)
+	_place(lot,family+"Dock",Vector3(0,0,size.z),Vector3(size.x/16.,1.,1.))
+	_place(lot,family+"Rear",Vector3(0,4.55,size.z),Vector3(size.x/16.,3.65/3.45,1.))
+
+func mill_flank(envelope: Node3D, size: Vector3) -> void:
+	# Outer east wall only. The west wall opens onto the apartment alley.
+	var spine := Node3D.new()
+	spine.name = "MillStreetElevation"
+	spine.position.x = size.x*.5
+	spine.rotation.y = PI*.5
+	envelope.add_child(spine)
+	_place(spine,"WorksStreet",Vector3.ZERO,Vector3(size.z/24.,1.,1.))
+	var rise := size.y-8.2
+	var count := maxi(1,roundi(rise/3.45))
+	var upper := MultiMesh.new()
+	upper.transform_format = MultiMesh.TRANSFORM_3D
+	upper.mesh = _model("WorksRear")
+	upper.instance_count = count*2
+	for i in count:
+		for j in 2:
+			var axis := Basis.from_scale(Vector3(size.z/32.,rise/count/3.45,1.))
+			var anchor := Vector3((j-.5)*size.z*.5,8.2+i*rise/count,0)
+			upper.set_instance_transform(i*2+j,Transform3D(axis,anchor))
+	var view := MultiMeshInstance3D.new()
+	view.multimesh = upper
+	spine.add_child(view)
+
+func utilities(city: Node3D, groups: Dictionary) -> void:
+	for key: Vector3i in groups:
+		var label := "Outreach" if key.y==1 else "Hydrant"
+		var poses: Array = groups[key]
+		var batch := MultiMesh.new()
+		batch.transform_format = MultiMesh.TRANSFORM_3D
+		batch.mesh = _model(label)
+		batch.instance_count = poses.size()
+		for i in poses.size():
+			batch.set_instance_transform(i,Transform3D(Basis.IDENTITY,poses[i]))
+		var view := MultiMeshInstance3D.new()
+		view.name = label+"Sector"
+		view.multimesh = batch
+		city.add_child(view,true)
 
 func threshold(lot: Node3D, district: String, kind: String, upper_height: float) -> void:
 	var shop: String = SECTIONS[district][0]

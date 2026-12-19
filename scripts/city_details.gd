@@ -723,6 +723,7 @@ func _build_road_language() -> void:
 			_detail(Vector3(0.0, 0.016, axis + side * 6.65), Vector3(490.0, 0.025, 0.10), Color("707b88"))
 
 func _build_intersections() -> void:
+	var fixtures := {}
 	for ix in range(-GRID_RADIUS, GRID_RADIUS + 1):
 		for iz in range(-GRID_RADIUS, GRID_RADIUS + 1):
 			var x := float(ix) * CELL
@@ -739,9 +740,10 @@ func _build_intersections() -> void:
 			# Signal units sit beyond the asphalt, on the sidewalk corner.
 			# Signal heads are now driven by traffic_signals.gd, not static decorations.
 			if (ix + iz) % 2 == 0:
-				_lamp(Vector3(x - 8.4, 0.0, z - 8.6))
+				_fixture(fixtures,Vector3(x - 8.4, 0.0, z - 8.6),1)
 			if ix % 2 == 0 and iz % 2 == 0:
-				_hydrant(Vector3(x + 9.3, 0.0, z - 9.2))
+				_fixture(fixtures,Vector3(x + 9.3, 0.0, z - 9.2),0)
+	_row.utilities(self,fixtures)
 
 func _build_block_base(ix: int, iz: int) -> void:
 	var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
@@ -1185,6 +1187,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			(_active_chunk if _active_chunk != null else self).add_child(lot)
 	if shell_only:
 		return
+	var mill_return := Vector2i(ix,iz)==BrickwaterArchitecture.NEIGHBOR_BLOCK and which==1
 	if brickwater_exposure:
 		var envelope := BrickwaterEnvelope.new()
 		envelope.name = "BrickwaterEnvelope_%d" % which
@@ -1192,6 +1195,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		_active_chunk.add_child(envelope)
 		envelope.install(Vector3(width, height, depth), which, wall, surface_kind,
 			Vector2i(ix, iz) == BrickwaterArchitecture.NEIGHBOR_BLOCK)
+		if mill_return:
+			_row.mill_flank(envelope,shell_size)
 	_statistics["buildings"] += 1
 	# Replace fake-window blockout with contiguous UV-mapped wall surfaces
 	# around actual 3D openings. Keep collision, seeds and public door anchors.
@@ -1225,6 +1230,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		facade.configure(width, height, depth, district, stable_name, exchange_walk_in)
 		facade.position = Vector3(center.x, 0.15, front)
 		_active_chunk.add_child(facade)
+		if exchange_walk_in:
+			_row.exchange_back(facade,shell_size,district=="BRICKWATER")
 		if blue_hour_preview or dock_9_preview:
 			var imported := facade.get_node_or_null("Original3DWalkInRetailVestibule/SourceAuthoredPhotoGLTF") as Node3D
 			var room: BlueHourRoom = Dock9Room.new() if dock_9_preview else BlueHourRoom.new()
@@ -1239,6 +1246,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	if retrofit:
 		var shop := _active_chunk.get_node("WalkInLot_%d" % which) as Node3D
 		_row.complete(shop,district,shell_size,WalkInLot.UPPER_HEIGHT,surface_kind)
+		if (ix in [-1,0] and iz in [-2,-1,0,1] and ((ix==-1 and which==1) or (ix==0 and which==0))) or Vector3i(ix,iz,which) in [Vector3i(-3,1,1),Vector3i(0,-3,1),Vector3i(0,-4,0)]:
+			_row.service_return(shop,shell_size,district,-1. if which==0 else 1.)
 		var site := str(_public_signs.get(Vector3i(ix,iz,which),""))
 		if site == "east_fire":
 			_row.fit_rescue(shop)
@@ -1269,7 +1278,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		# Rooftop water tank and a vertical fire escape.
 		_detail(Vector3(center.x + 3.8, height + 3.2, center.z), Vector3(3.6, 4.4, 3.6), Color("4f6570"))
 		_detail(Vector3(center.x + 3.8, height + 5.5, center.z), Vector3(4.0, 0.22, 4.0), Color("a0a2a0"))
-		if not (brickwater_exposure and which == 0):
+		if not mill_return and not (brickwater_exposure and which == 0):
 			for floor_step in range(2, int(height / 3.4)):
 				var step_y := float(floor_step) * 3.4
 				_detail(Vector3(right + 0.28, step_y, center.z + 0.5), Vector3(0.65, 0.17, 5.4), Color("65757c"))
@@ -1299,7 +1308,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				var wz := center.z + (float(side_window) - 0.5) * depth * 0.38
 				# Keep the replacement wall and its recesses free of legacy glazing.
 				var alley_side: bool = (which == 0 and side > 0.0) or (which == 1 and side < 0.0)
-				if brickwater_exposure and alley_side:
+				if mill_return or (brickwater_exposure and alley_side):
 					continue
 				_detail(Vector3(center.x + side * (width / 2.0 + 0.07), fy, wz), Vector3(0.11, 1.45, 2.0), Color("426178"), false, "GLASS")
 
@@ -1567,16 +1576,13 @@ func _signal(at: Vector3, variant: int) -> void:
 	_detail(at + Vector3(-3.05, 4.9, -0.38), Vector3(0.36, 0.36, 0.06), Color("48e1bc") if green else Color("25433e"), green)
 	_statistics["street_props"] += 1
 
-func _lamp(at: Vector3) -> void:
-	_detail(at + Vector3.UP * 3.5, Vector3(0.23, 7.0, 0.23), Color("627480"))
-	_detail(at + Vector3(-0.8, 7.0, 0.0), Vector3(1.65, 0.20, 0.20), Color("627480"))
-	_detail(at + Vector3(-1.58, 6.76, 0.0), Vector3(0.85, 0.24, 0.60), Color("ffcd8d"), true)
-	_statistics["street_props"] += 1
-
-func _hydrant(at: Vector3) -> void:
-	_detail(at + Vector3.UP * 0.48, Vector3(0.52, 0.95, 0.55), Color("ce5b60"))
-	_detail(at + Vector3.UP * 0.98, Vector3(0.66, 0.18, 0.66), Color("dfab79"))
-	_detail(at + Vector3.UP * 0.52, Vector3(0.92, 0.19, 0.25), Color("dca077"))
+func _fixture(groups:Dictionary, at:Vector3, kind:int) -> void:
+	var key := Vector3i(floori(at.x/(2*CELL)),kind,floori(at.z/(2*CELL)))
+	if not groups.has(key):
+		groups[key]=[]
+	if absf(at.x)<GRID_RADIUS*CELL and absf(at.z)<GRID_RADIUS*CELL:
+		at.y=.14
+	groups[key].append(at)
 	_statistics["street_props"] += 1
 
 func _build_far_skyline() -> void:
