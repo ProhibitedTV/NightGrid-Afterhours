@@ -74,6 +74,11 @@ func _run() -> void:
 	await ticks(30)
 	if not check(slip!=null and slip.boats.size()==4 and not world.assembly,"campaign"):
 		return
+	var dock=world.city_perimeter.get_node("NorthSlip")
+	if not check(dock.get_node("Ladder").multimesh.instance_count==4 and dock.lanterns.size()==5 and dock.get_node("OuterArmour").multimesh.instance_count==16,"working quay kit"):
+		return
+	if not check(slip.boats.skiff.hull.has_node("Outboard") and slip.boats.cruiser.hull.has_node("Twins") and slip.water.get_shader_parameter("wind_sea")!=null,"equipment"):
+		return
 	if reload:
 		await restored()
 		return
@@ -112,6 +117,8 @@ func _run() -> void:
 	Input.action_release("move_right")
 	print("swim ",player.position," wade ",wade)
 	if not check(slip.swimming and wade>10,"walk wade swim"):
+		return
+	if not check(slip._wash.playing and slip._surge.playing and slip.emitted>0 and slip._stroke.active,"swim cues"):
 		return
 	Input.action_press("move_left")
 	for i in 350:
@@ -187,7 +194,15 @@ func surf() -> void:
 		if leg==0:
 			await press(KEY_SPACE)
 		else:
-			await go("move_backward",140)
+			Input.action_press("move_backward")
+			var release_tick:=0
+			while release_tick<140 and slip.craft!=null:
+				await physics_frame
+				release_tick+=1
+			Input.action_release("move_backward")
+			print("stall released after ",release_tick," ticks")
+			if not check(release_tick>2 and release_tick<140 and slip.craft==null,"sustained reverse stall"):
+				return
 		await ticks(6)
 		if not check(slip.swimming and slip.craft==null,"bail or stall"):
 			return
@@ -270,6 +285,10 @@ func fleet() -> void:
 		print("helm ",id," v ",peak," yaw ",turn," wake ",slip.emitted-count," hull ",at)
 		if not check(peak>1. and peak<last_speed and turn>.08 and turn<last_turn and slip.emitted>count and slip.foam.size()==24,"handling "+id):
 			return
+		if not check(slip._sound.playing and slip._wash.playing and slip.basin.wake_strength>0. and slip.water.get_shader_parameter("transom").w>0.,"motor cues "+id):
+			return
+		if not check(absf(boat.hull.rotation.x)<=.35 and absf(boat.hull.rotation.z)<=.41 and absf(boat.heave)<4.,"bounded trim "+id):
+			return
 		last_speed=peak
 		last_turn=turn
 		await press(KEY_E)
@@ -288,6 +307,8 @@ func fleet() -> void:
 			return
 		await press(KEY_H)
 		await ticks(9)
+		if not check(not slip._sound.playing and not slip._wash.playing and not slip._spray.emitting,"release motor cues "+id):
+			return
 		if not check(player.is_on_floor() and not slip.active(),"recover "+id):
 			return
 	# Reuse the campaign checkpoint, with one independently asserted

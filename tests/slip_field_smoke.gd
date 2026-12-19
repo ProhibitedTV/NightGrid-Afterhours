@@ -42,4 +42,27 @@ static func verify() -> void:
 	var before:=a.lift(sites[0])
 	a.advance(.00002)
 	assert(absf(before-a.lift(sites[0]))<.001)
+	# Verify depth and wind boundaries, continuous ramp runup and wake support.
+	var ramp:=Vector3(51.,0.,Bay.RAMP_Z)
+	assert(is_equal_approx(Bay.depth(ramp),.283))
+	assert(Bay.depth(Vector3(149.,0.,-322.))==0.)
+	assert(Bay.depth(Vector3(113.,0.,-380.1))==0.)
+	a.time=2.
+	b.time=a.time
+	for tick in 180:
+		a.sea_state("storm",1./60.)
+		b.sea_state("storm",1./120.)
+		b.sea_state("storm",1./120.)
+		assert(absf(a.lift(ramp)-b.lift(ramp))<.0001)
+	assert(a.wind==1. and absf(a.runup(ramp))>.001)
+	assert(a.runup(ramp+Vector3.BACK*3.)==0.)
+	var transom:=Vector3(85.,0.,-326.)
+	var cusp:=transom+Vector3.BACK*6.+Vector3.RIGHT*(.35355*6.+.34*2.)
+	var undisturbed:=a.lift(cusp)
+	a.set_wash(transom,Vector3.BACK,2.,1.)
+	assert(a.lift(cusp)>undisturbed+.065)
+	assert(a.wash(transom+Vector3.FORWARD)==0.)
+	assert(a.wash(transom+Vector3.BACK*26.)==0.)
+	a.set_wash(transom,Vector3.BACK,2.,0.)
+	assert(is_equal_approx(a.lift(cusp),undisturbed))
 	print("SLIP FIELD PASS windows ",catches," height ",min_height," to ",max_height)

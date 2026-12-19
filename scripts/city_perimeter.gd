@@ -9,6 +9,8 @@ const SPAN = 492.0
 const ROAD_STEP = WorldPlan.BLOCK_SIZE
 const CRANE_SCENE = preload("res://assets/models/nightgrid/harbor_crane/harbor_crane.gltf")
 const SlipBasin = preload("res://scripts/slip_basin.gd")
+const WIND_SEA=preload("res://assets/models/nightgrid/north_slip/wind_sea.png")
+const STONE=preload("res://assets/models/nightgrid/central_exchange_curb/textures/concrete_base_1k.jpg")
 const HarborShader = preload("res://shaders/harbor_water.gdshader")
 var _harbor_material: ShaderMaterial
 # Off by default: preserve canonical geography and existing regression tests.
@@ -131,6 +133,8 @@ func _water(name_value: String, center: Vector3, surface_size: Vector2) -> void:
 	if _harbor_material == null:
 		_harbor_material = ShaderMaterial.new()
 		_harbor_material.shader = HarborShader
+		_harbor_material.set_shader_parameter("wind_sea", WIND_SEA)
+		_harbor_material.set_shader_parameter("ramp_stone", STONE)
 		_harbor_material.set_shader_parameter("quay_edge",EDGE+0.5)
 	sea.material_override = _harbor_material
 	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
