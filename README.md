@@ -1,11 +1,5 @@
 # NIGHTGRID: AFTERHOURS
 
-**A neon-noir open-world game about starting over in Morrow Bay, a coastal city in 2036.**
-
-Your first shift ends with a firing. After the walkout, the city opens up: take a courier job, catch the M-Line, earn a board at Foundry Commons, or head for the water at North Slip.
-
-[Published Windows playtests](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases) · [Windows development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml?query=branch%3Amain) · [Report a bug](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
-
 <!-- live-title-gallery:start -->
 ![NightGrid: Afterhours — live title screen in Brickwater at night](docs/screenshots/title/01-title-night.png)
 
@@ -13,6 +7,12 @@ Your first shift ends with a firing. After the walkout, the city opens up: take 
 
 [Dawn](docs/screenshots/title/02-title-dawn.png) · [Daylight](docs/screenshots/title/03-title-day.png) · [Neon fault](docs/screenshots/title/04-title-neon-dip.png) · [Capture provenance](docs/screenshots/title/capture.json)
 <!-- live-title-gallery:end -->
+
+**A neon-noir open-world game about starting over in Morrow Bay, a coastal city in 2036.**
+
+Your first shift ends with a firing. After the walkout, the city opens up: take a courier job, catch the M-Line, earn a board at Foundry Commons, or head for the water at North Slip.
+
+[Published Windows playtests](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases) · [Windows development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml?query=branch%3Amain) · [Report a bug](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
 
 ## What you can play
 
