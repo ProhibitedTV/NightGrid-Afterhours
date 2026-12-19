@@ -1,0 +1,110 @@
+[audit]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+CROSSING morrow-bay / ironhaven spans=[(0, 514)] pylons=[241, 273]
+CROSSING morrow-bay / redwood-heights spans=[(0, 351)] pylons=[159, 191]
+CROSSING morrow-bay / saltmere spans=[] pylons=[]
+CROSSING saltmere / silica-valley spans=[] pylons=[]
+CROSSING ironhaven / ashford spans=[] pylons=[]
+CROSSING ironhaven / silica-valley spans=[(424, 757)] pylons=[]
+CROSSING ashford / delta-junction spans=[] pylons=[]
+CROSSING ironhaven / delta-junction spans=[] pylons=[]
+LINK morrow-bay <> ironhaven metres=3147.74605894089 problems=0
+LINK morrow-bay <> redwood-heights metres=2960.19087791443 problems=0
+LINK morrow-bay <> saltmere metres=3436.37382030487 problems=0
+LINK saltmere <> silica-valley metres=3651.69954013824 problems=0
+LINK ironhaven <> ashford metres=2152.02899742126 problems=0
+LINK ironhaven <> silica-valley metres=6029.86481714249 problems=0
+LINK ashford <> delta-junction metres=2961.04227399826 problems=0
+LINK ironhaven <> delta-junction metres=3879.80752849579 problems=0
+STREET spans=3 bank_returns=[2] wet_samples=1197 towers=4 paths=12 clearances=396 walkers=2 failures=0
+AUDIT pairs=42 directed=16 grade=0.04869244923541 max_vertical_error=0.02302742004395 rays=22244 envelopes=11122 failures=0 turn_samples=432 terrain=18
+[probe]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+CROSSING morrow-bay / ironhaven spans=[(0, 514)] pylons=[241, 273]
+CROSSING morrow-bay / redwood-heights spans=[(0, 351)] pylons=[159, 191]
+CROSSING morrow-bay / saltmere spans=[] pylons=[]
+CROSSING saltmere / silica-valley spans=[] pylons=[]
+CROSSING ironhaven / ashford spans=[] pylons=[]
+CROSSING ironhaven / silica-valley spans=[(424, 757)] pylons=[]
+CROSSING ashford / delta-junction spans=[] pylons=[]
+CROSSING ironhaven / delta-junction spans=[] pylons=[]
+LAND READY ms=21188.598 memory=1388393612 landscape={ "tiles": 1067, "stands": 5504, "counts": [37476, 38015, 4112, 4021, 4067, 20695, 1152, 2395, 380, 26657, 21, 30534], "load_ms": 107, "terrain_ms": 1149, "plant_ms": 331 }
+BED CHECK 3196 max_m=0.00077819824219 holes=0
+[views]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+CROSSING morrow-bay / ironhaven spans=[(0, 514)] pylons=[241, 273]
+CROSSING morrow-bay / redwood-heights spans=[(0, 351)] pylons=[159, 191]
+CROSSING morrow-bay / saltmere spans=[] pylons=[]
+CROSSING saltmere / silica-valley spans=[] pylons=[]
+CROSSING ironhaven / ashford spans=[] pylons=[]
+CROSSING ironhaven / silica-valley spans=[(424, 757)] pylons=[]
+CROSSING ashford / delta-junction spans=[] pylons=[]
+CROSSING ironhaven / delta-junction spans=[] pylons=[]
+LAND READY ms=31113.867 memory=767184210 landscape={ "tiles": 1067, "stands": 5504, "counts": [37476, 38015, 4112, 4021, 4067, 20695, 1152, 2395, 380, 26657, 21, 30534], "load_ms": 154, "terrain_ms": 1614, "plant_ms": 592 }
+RENDER (1920, 1080) NVIDIA GeForce RTX 3060 vulkan forward_plus scale=1.0
+VIEW 00-state (3000.0, 8100.0, 3010.0) calls=8164.0 bytes=1718318256.0
+VIEW 01-morrow (392.2123, 14.0166, -2.394393) calls=6913.0 bytes=1718318256.0
+VIEW 02-ironhaven (3302.693, 13.11536, 303.8105) calls=2093.0 bytes=1718319024.0
+VIEW 03-redwood (-495.0212, 13.1271, -3097.759) calls=640.0 bytes=1718890256.0
+VIEW 04-saltmere (195.4691, 13.04494, 3597.746) calls=824.0 bytes=1718890256.0
+VIEW 05-silica (2398.912, 13.05736, 6300.575) calls=563.0 bytes=1718890256.0
+VIEW 06-ashford (4002.074, 13.16257, -1697.758) calls=819.0 bytes=1718883040.0
+VIEW 07-delta (6802.071, 13.03589, -708.8265) calls=757.0 bytes=1718913488.0
+VIEW 08-headland (437.5157, 20.94826, 7.400308) calls=866.0 bytes=1718912912.0
+VIEW 09-port-bank (2755.066, 36.91008, 265.8385) calls=763.0 bytes=1718912912.0
+VIEW 10-forest (-463.1506, 15.48462, -2641.163) calls=499.0 bytes=1718912912.0
+VIEW 11-marsh (165.0, 10.0, 3285.0) calls=155.0 bytes=1718913488.0
+VIEW 12-alluvial (1922.863, 21.46441, 6056.075) calls=284.0 bytes=1718913488.0
+VIEW 13-foothills (3904.963, 24.73609, -1259.585) calls=616.0 bytes=1718912912.0
+VIEW 14-freight (6454.639, 21.58807, -829.1243) calls=465.0 bytes=1718912912.0
+VIEW 15-bay-span (1335.211, 37.008, 78.9147) calls=1401.0 bytes=1718912912.0
+VIEW 16-north-span (-193.6891, 26.91939, -1124.892) calls=194.0 bytes=1718912912.0
+VIEW 17-viaduct (2938.01, 22.008, 3333.08) calls=424.0 bytes=1718913488.0
+VIEW 18-cut (5030.281, 34.008, -1499.796) calls=552.0 bytes=1718913488.0
+VIEW 19-fog (-481.2234, 12.17021, -2729.927) calls=523.0 bytes=1718933008.0
+VIEW 20-iron-night (3181.234, 5.948256, 292.5997) calls=2016.0 bytes=1718919248.0
+VIEW 21-forest-floor (-464.5051, 10.42383, -2721.526) calls=832.0 bytes=1718919248.0
+VIEW 22-shoulder (1127.614, 12.84318, 4464.851) calls=1642.0 bytes=1718915792.0
+VIEW 23-silt (142.0, 1.34, 3274.0) calls=204.0 bytes=1718915792.0
+VIEW 24-face (5222.784, 14.258, 255.9262) calls=576.0 bytes=1718913488.0
+VIEW 25-estuary (7018.0, 79.0, -668.0) calls=34.0 bytes=1718913488.0
+VIEW 26-west-quay (-260.0, 9.0, -79.0) calls=1842.0 bytes=1718912336.0
+VIEW 27-breakwater (530.0, 8.0, 50.0) calls=1525.0 bytes=1718912336.0
+LAND VIEWS PASS 28
+[drive]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+CROSSING morrow-bay / ironhaven spans=[(0, 514)] pylons=[241, 273]
+CROSSING morrow-bay / redwood-heights spans=[(0, 351)] pylons=[159, 191]
+CROSSING morrow-bay / saltmere spans=[] pylons=[]
+CROSSING saltmere / silica-valley spans=[] pylons=[]
+CROSSING ironhaven / ashford spans=[] pylons=[]
+CROSSING ironhaven / silica-valley spans=[(424, 757)] pylons=[]
+CROSSING ashford / delta-junction spans=[] pylons=[]
+CROSSING ironhaven / delta-junction spans=[] pylons=[]
+LAND READY ms=24194.125 memory=750686873 landscape={ "tiles": 1067, "stands": 5504, "counts": [37476, 38015, 4112, 4021, 4067, 20695, 1152, 2395, 380, 26657, 21, 30534], "load_ms": 132, "terrain_ms": 875, "plant_ms": 658 }
+RENDER (1920, 1080) NVIDIA GeForce RTX 3060 vulkan forward_plus scale=1.0
+DRIVE 0 (211.0, 0.745352, 2.25) kph=0 hp=100.0
+DRIVE 600 (542.872, 5.914677, 9.641927) kph=130 hp=100.0
+DRIVE 1200 (901.2292, 21.50053, 35.62526) kph=130 hp=100.0
+DRIVE 1800 (1258.566, 32.57722, 75.5771) kph=130 hp=100.0
+DRIVE 2400 (1615.256, 32.83869, 124.1633) kph=130 hp=100.0
+DRIVE 3000 (1971.527, 32.83702, 175.7926) kph=130 hp=100.0
+DRIVE 3600 (2328.151, 32.78728, 224.871) kph=130 hp=100.0
+DRIVE 4200 (2685.877, 22.87642, 265.8494) kph=130 hp=100.0
+DRIVE 4800 (3044.923, 7.018275, 293.3015) kph=130 hp=100.0
+ARRIVAL (3390.485, 0.838614, 302.2491) ticks=5392 grounded=5392 wall_ms=89871 lateral_m=0.01371765136719 marker_m=0.00051156780683 condition=100.0
+DRIVE SAVE PASS
+[restore]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+CROSSING morrow-bay / ironhaven spans=[(0, 514)] pylons=[241, 273]
+CROSSING morrow-bay / redwood-heights spans=[(0, 351)] pylons=[159, 191]
+CROSSING morrow-bay / saltmere spans=[] pylons=[]
+CROSSING saltmere / silica-valley spans=[] pylons=[]
+CROSSING ironhaven / ashford spans=[] pylons=[]
+CROSSING ironhaven / silica-valley spans=[(424, 757)] pylons=[]
+CROSSING ashford / delta-junction spans=[] pylons=[]
+CROSSING ironhaven / delta-junction spans=[] pylons=[]
+RESTORE PASS (3390.485, 0.838614, 302.2491)
+PORT EXIT AND REENTRY PASS

@@ -70,9 +70,41 @@ def sample(h,x,z):
                     h[j+1,i+1]*(u+v-1)+h[j,i+1]*(1-v)+h[j+1,i]*(1-u))
 
 
-def inspect(path,survey):
+def field_map(output,survey,height,area,ends,slope,xyz,patches,seen):
+    """Write a self-contained numerical inspection sheet. North is -Z."""
+    import base64
+    template=Path(__file__).with_name("cascadia_inspector.html").read_text(encoding="utf8")
+    # PNG is a lossless data carrier. Keep the packed channels opaque RGB.
+    def encode(*channels):
+        data=np.stack(channels[::-1],axis=-1).astype("u1")
+        ok,png=cv2.imencode(".png",data,[cv2.IMWRITE_PNG_COMPRESSION,8])
+        assert ok
+        return base64.b64encode(png).decode("ascii")
+
+    cm=np.rint(height*100).astype("i2").view("u2")
+    plants=xyz[~np.isin(xyz[:,3],[5,6,15,16,17])]
+    # 8x8 samples form a 60 m density bin. Baked before pad rejection.
+    c,r=np.floor((plants[:,[0,2]]-ORIGIN)/(8*STEP)).astype(int).T
+    bins=np.zeros(((height.shape[0]+7)//8,(height.shape[1]+7)//8),dtype=int)
+    np.add.at(bins,(r,c),1)
+    accumulated=np.clip(area,0,32767).astype("u2")
+    packed=accumulated+(ends.astype("u2")<<15)
+    geo=dict(origin=ORIGIN,step=STEP,sea=SEA,sites=survey["sites"],revision=survey["revision"],
+             roads=[[[round(x,1),round(z,1)] for x,y,z in road["points"]] for road in survey["roads"]],
+             patches=patches,plants=bins.tolist(),
+             bed=encode(cm&255,cm>>8,seen*255),
+             flow=encode(packed&255,packed>>8,np.rint(np.arctan(slope)*180/np.pi)))
+    template=template.replace("/*BED*/",geo.pop("bed")).replace("/*FLOW*/",geo.pop("flow"))
+    output.write_text(template.replace("/*SURVEY*/",json.dumps(geo,separators=(",",":"))),encoding="utf8")
+
+
+def inspect(path,survey,atlas=None):
     raw=path.read_bytes()
-    assert raw[4:20].decode()==survey["revision"]
+    baked=raw[4:20].decode()
+    if baked!=survey["revision"]:
+        lf=(ROOT/"tools/asset_refinement/regional_concept.json").read_text(encoding="utf8")
+        keys={"cs1-"+hashlib.sha256(t.encode()).hexdigest()[:12] for t in (lf,lf.replace("\n","\r\n"))}
+        assert {baked,survey["revision"]}==keys,"Re-survey the live graph before reporting"
     ver=raw[:4]
     assert ver in (b"MBR2",b"MBR3")
     buf=zlib.decompress(raw[24:])
@@ -88,6 +120,7 @@ def inspect(path,survey):
     seen=np.zeros((h,w),bool)
     normals=np.zeros((h,w,2),"i1")
     seam=0
+    patches=[]
     fine=0
     for _ in range(tiles):
         x,z=struct.unpack_from("<2f",buf,pos)
@@ -98,6 +131,8 @@ def inspect(path,survey):
             pos+=1
             assert n in (33,65)
             fine+=n==65
+            if n==65:
+                patches.append((x,z))
         step=(n-1)//32
         record=np.frombuffer(buf,"u1",n*n*6,pos).reshape(n,n,6)
         pos+=n*n*6
@@ -132,6 +167,8 @@ def inspect(path,survey):
     coast=signed_distance(~wet)
     area,outlet,slope=drainage(height)
     ends=height.ravel()[outlet]<=SEA
+    if atlas:
+        field_map(atlas,survey,height,area,ends,slope,xyz,patches,seen)
     tide=seen & (np.abs(height-SEA)<1.35)
     mismatch=np.abs(mask-height)[tide]
     result=dict(revision=survey["revision"],sha256=hashlib.sha256(raw).hexdigest(),
@@ -167,7 +204,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("report",type=Path)
     parser.add_argument("--relief",type=Path,default=ROOT/"assets/models/cascadia/relief.bin")
+    parser.add_argument("--atlas",type=Path,help="interactive reference-grid inspector HTML")
     opt=parser.parse_args()
-    result=inspect(opt.relief,json.loads((QA/"survey.json").read_text()))
+    result=inspect(opt.relief,json.loads((QA/"survey.json").read_text()),opt.atlas)
     opt.report.write_text(json.dumps(result,indent=2)+"\n")
     print("SURVEY PASS", result["tiles"],result["stands"],result["sha256"])

@@ -1,0 +1,23 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+CASCADIA LANDSCAPE { "tiles": 1031, "dense": 70, "stands": 6588, "counts": [26871, 36836, 4046, 3977, 3880, 19809, 953, 1140, 413, 16412, 16, 28077, 1122, 3673, 28446, 88, 1053, 129, 833, 2404], "load_ms": 433, "terrain_ms": 732, "plant_ms": 259 }
+CROSSING morrow-bay / ironhaven spans=[(0, 514)] pylons=[241, 273]
+CROSSING morrow-bay / redwood-heights spans=[(0, 351)] pylons=[159, 191]
+CROSSING morrow-bay / saltmere spans=[] pylons=[]
+CROSSING saltmere / silica-valley spans=[] pylons=[]
+CROSSING ironhaven / ashford spans=[] pylons=[]
+CROSSING ironhaven / silica-valley spans=[(424, 757)] pylons=[]
+CROSSING ashford / delta-junction spans=[] pylons=[]
+CROSSING ironhaven / delta-junction spans=[] pylons=[]
+LINK morrow-bay <> ironhaven metres=3147.74605894089 problems=0
+LINK morrow-bay <> redwood-heights metres=2960.19087791443 problems=0
+LINK morrow-bay <> saltmere metres=3436.37382030487 problems=0
+LINK saltmere <> silica-valley metres=3651.69954013824 problems=0
+LINK ironhaven <> ashford metres=2152.02899742126 problems=0
+LINK ironhaven <> silica-valley metres=6029.86481714249 problems=0
+LINK ashford <> delta-junction metres=2961.04227399826 problems=0
+LINK ironhaven <> delta-junction metres=3879.80752849579 problems=0
+STREET spans=3 bank_returns=[2] wet_samples=1197 towers=4 paths=12 clearances=396 walkers=2 failures=0
+AUDIT pairs=42 directed=16 grade=0.04869244923541 max_vertical_error=0.02302742004395 rays=22244 envelopes=11122 failures=0 turn_samples=432 terrain=18
+582330ED96D4981BC408E6DB5CF2C46033C5E46C43254F229A6AB1EE1711F9EB  Cascadia.exe
+23186815CA5195ACB1BC4ECE3A12418C85BBD58C1961A251337F89E28A33CB51  Cascadia.pck
+5655F3275AB46940695E47E0579B31933FA31E41B25A6CC36D3176DF63A8FA5A  Morrow-to-Ironhaven.mp4
