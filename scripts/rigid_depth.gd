@@ -6,6 +6,14 @@ const WINDOW = preload("res://shaders/row_glass.gdshader")
 const PAINT = preload("res://shaders/vehicle_paint.gdshader")
 const GLASS = preload("res://shaders/vehicle_glazing.gdshader")
 var _meshes := {}
+var _kit_depth := {}
+
+# The row library owns the material slots. Its clock updates emission
+# only. Cache eligibility as well as the result across streamed blocks.
+func _static_depth(source: ArrayMesh) -> ArrayMesh:
+	if not _kit_depth.has(source):
+		_kit_depth[source] = _caster(source)
+	return _kit_depth[source]
 
 func _caster(source: ArrayMesh, view: MeshInstance3D = null) -> ArrayMesh:
 	if source == null or source.get_blend_shape_count() or source.get_surface_count() < 3:
@@ -58,10 +66,10 @@ func _caster(source: ArrayMesh, view: MeshInstance3D = null) -> ArrayMesh:
 	_meshes[key] = merged
 	return merged
 
-func attach(view: MeshInstance3D) -> void:
+func attach(view: MeshInstance3D, fixed_slots := false) -> void:
 	if not view.mesh is ArrayMesh or view.skin or view.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
 		return
-	var mesh := _caster(view.mesh,view)
+	var mesh := _static_depth(view.mesh) if fixed_slots else _caster(view.mesh,view)
 	if mesh:
 		var caster := MeshInstance3D.new()
 		caster.mesh = mesh
@@ -71,7 +79,7 @@ func attach(view: MeshInstance3D) -> void:
 # rendering-server readback. Their lifetimes match the original stack.
 func stack(source: Mesh, poses: Array[Transform3D]) -> Array[MultiMesh]:
 	var pair: Array[MultiMesh] = []
-	for mesh in [source,_caster(source as ArrayMesh)]:
+	for mesh in [source,_static_depth(source as ArrayMesh)]:
 		if mesh == null:
 			continue
 		var batch := MultiMesh.new()

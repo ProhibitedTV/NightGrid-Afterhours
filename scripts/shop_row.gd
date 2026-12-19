@@ -255,7 +255,7 @@ func _place(lot: Node3D, label: String, at: Vector3, size := Vector3.ONE, yaw :=
 	view.position = at
 	view.rotation.y = yaw
 	view.scale = size
-	_depth.attach(view)
+	_depth.attach(view,true)
 	lot.add_child(view, true)
 
 func exchange_back(lot: Node3D, size: Vector3, masonry: bool) -> void:
