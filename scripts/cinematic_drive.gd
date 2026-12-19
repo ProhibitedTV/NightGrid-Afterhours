@@ -3,7 +3,7 @@ extends RefCounted
 enum Shot { HERO, SIDE, REAR, PASS }
 const DWELL = [4.5, 4.0, 2.6, 5.0]
 const CHASE_DISTANCES = [1.45, .85, .60]
-const CAMERA_RADIUS := .23
+const CAMERA_RADIUS: float = 0.23
 var shot := Shot.HERO
 var age := 0.0
 var held := false

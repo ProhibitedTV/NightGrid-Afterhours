@@ -73,7 +73,7 @@ func _run() -> void:
 		if DisplayServer.get_name() == "headless" or DirAccess.open("res://").get_space_left() < 1073741824:
 			fail("Viewport capture needs a renderer and 1 GiB free")
 			return
-		frame_dir = "res://qa-output/cinematic/%s-%d" % ["director" if cinematic else "chase", OS.get_process_id()]
+		frame_dir = ProjectSettings.globalize_path("res://").path_join("qa-output/cinematic/%s-%d") % ["director" if cinematic else "chase", OS.get_process_id()]
 		if DirAccess.make_dir_recursive_absolute(frame_dir) != OK:
 			fail("Cannot create private frame directory")
 			return
