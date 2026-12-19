@@ -6,13 +6,13 @@
       "count": 1104,
       "max": [
         0.32,
-        0.267,
-        17.988
+        0.154,
+        17.996
       ],
       "min": [
         -1.22,
-        0.025,
-        -17.988
+        -0.08,
+        -17.996
       ],
       "type": "VEC3"
     },
@@ -46,12 +46,12 @@
       "count": 1872,
       "max": [
         0.735,
-        0.068,
+        0.009,
         17.1
       ],
       "min": [
         0.356,
-        0.04,
+        -0.006,
         -14.1
       ],
       "type": "VEC3"
@@ -83,46 +83,46 @@
     {
       "bufferView": 10,
       "componentType": 5126,
-      "count": 288,
+      "count": 456,
       "max": [
-        0.62,
-        0.037,
-        17.988
+        1.2,
+        0.008,
+        18.0
       ],
       "min": [
-        0.36,
-        0.008,
-        -17.988
+        0.32,
+        -0.08,
+        -18.0
       ],
       "type": "VEC3"
     },
     {
       "bufferView": 11,
       "componentType": 5126,
-      "count": 288,
+      "count": 456,
       "type": "VEC3"
     },
     {
       "bufferView": 12,
       "componentType": 5126,
-      "count": 288,
+      "count": 456,
       "type": "VEC4"
     },
     {
       "bufferView": 13,
       "componentType": 5126,
-      "count": 288,
+      "count": 456,
       "type": "VEC2"
     },
     {
       "bufferView": 14,
       "componentType": 5125,
-      "count": 432,
+      "count": 576,
       "type": "SCALAR"
     }
   ],
   "asset": {
-    "generator": "NightGrid original 36m curb trim glTF v1",
+    "generator": "NightGrid original 36m curb trim glTF v2",
     "version": "2.0"
   },
   "bufferViews": [
@@ -188,38 +188,38 @@
     },
     {
       "buffer": 0,
-      "byteLength": 3456,
+      "byteLength": 5472,
       "byteOffset": 159840,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 3456,
-      "byteOffset": 163296,
+      "byteLength": 5472,
+      "byteOffset": 165312,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteLength": 4608,
-      "byteOffset": 166752,
+      "byteLength": 7296,
+      "byteOffset": 170784,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 3648,
+      "byteOffset": 178080,
       "target": 34962
     },
     {
       "buffer": 0,
       "byteLength": 2304,
-      "byteOffset": 171360,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 1728,
-      "byteOffset": 173664,
+      "byteOffset": 181728,
       "target": 34963
     }
   ],
   "buffers": [
     {
-      "byteLength": 175392,
+      "byteLength": 184032,
       "uri": "central_curb_outer_minus.bin"
     }
   ],

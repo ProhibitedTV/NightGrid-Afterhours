@@ -30,7 +30,7 @@ func _check() -> void:
 	if int(stats.get("crossings", -1)) != 4 or int(stats.get("paint_wear_marks", -1)) != 216:
 		_fail("Hero crossing weathering is incomplete: %s" % stats)
 		return
-	if int(stats.get("curb_ramps", -1)) != 8 or int(stats.get("storm_drains", -1)) != 8:
+	if int(stats.get("curb_ramps", -1)) != 8 or int(stats.get("storm_drains", -1)) != 48:
 		_fail("Accessible slope geometry and real drainage design missing: %s" % stats)
 		return
 	if int(stats.get("repair_patches", -1)) != 3 or int(stats.get("reflective_puddles", -1)) != 2:
@@ -47,11 +47,21 @@ func _check() -> void:
 		for child in hero.get_children():
 			if child.name.ends_with("_%02d" % n) and child.name.begins_with("AccessibleRamp"):
 				found = child is MeshInstance3D and child.mesh is ArrayMesh
+				if found:
+					var faces: PackedVector3Array = child.mesh.get_faces()
+					var limits: AABB = child.mesh.get_aabb()
+					if faces.size() < 24 or (faces[1]-faces[0]).cross(faces[2]-faces[0]).y >= 0. \
+							or absf(limits.position.y-.008)>.0001 or absf(limits.end.y-.144)>.0001:
+						_fail("Raised or inverted crossing ramp: %d" % n)
+						return
 				break
 		if not found:
 			_fail("Missing a tessellated, non-colliding sidewalk approach: %d" % n)
 			return
 	for child in hero.get_children():
+		if child.name in [&"StormDrainSocket",&"SlottedCastIronGrate",&"GutterReflector"]:
+			_fail("The modeled gutter still has duplicate hardware over the edge line")
+			return
 		if child is CollisionObject3D or child is CollisionShape3D:
 			_fail("Decorative hero treatment must not obstruct traffic or player collision")
 			return

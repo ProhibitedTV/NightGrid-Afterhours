@@ -5,6 +5,10 @@ extends Node3D
 const Materials = preload("res://scripts/material_library.gd")
 const PhotoStreetKit = preload("res://scripts/central_exchange_street_kit.gd")
 const AuthoredCurbs = preload("res://scripts/central_exchange_curb_kit.gd")
+const Rain = preload("res://scripts/wet_streets.gd")
+const Road = preload("res://scripts/photo_road_network.gd")
+const DIPS = [Vector4(-6.05,6.35,.56,.58),Vector4(6.01,-6.25,.52,.61)]
+var _rain_batch: MeshInstance3D
 const CROSSING_DISTANCE = 10.3
 const CURB_AT = 8.1
 const STRIPE_COUNT = 9
@@ -53,11 +57,15 @@ func _ready() -> void:
 	_stats["scanned_curb_draw_surfaces"] = curb_stats["photographed_material_surfaces"]
 	_stats["beveled_concrete_sections"] = curb_stats["concrete_slab_sections"]
 	_stats["original_slotted_drains"] = curb_stats["gutter_drain_grates"]
+	_stats["storm_drains"] = curb_stats["gutter_drain_grates"]
 	_build_night_light()
 	set_night_factor(0.0)
 
 func get_visual_stats() -> Dictionary:
 	return _stats.duplicate()
+
+func set_surface_film(film: float) -> void:
+	_rain_batch.visible = film > .06
 
 func set_night_factor(raw: float) -> void:
 	_night = smoothstep(0.35, 0.85, clampf(raw, 0.0, 1.0))
@@ -193,14 +201,7 @@ func _build_pavement_and_drains() -> void:
 				Vector3(-sx, 0.0, 0.0), "EW")
 			_add_ramp(Vector3(sx * 10.4, 0.0, sz * CURB_AT),
 				Vector3(0.0, 0.0, -sz), "NS")
-			# Storm grate placed along the gutter beside, not in, the crossing.
-			_drain(Vector3(sx * 6.80, 0.013, sz * 15.15), false)
-			_drain(Vector3(sx * 15.15, 0.013, sz * 6.80), true)
-			# A low reflective bead traces the eroded curb after rain.
-			_box("GutterReflector", Vector3(sx * 7.05, 0.019, sz * 16.4),
-				Vector3(0.035, 0.014, 2.1), "WET", Color("667c81"))
-			_box("GutterReflector", Vector3(sx * 16.4, 0.019, sz * 7.05),
-				Vector3(2.1, 0.014, 0.035), "WET", Color("667c81"))
+	# The glTF curb kit owns the physical slots outside the traffic paint.
 
 func _add_ramp(sidewalk: Vector3, toward_street: Vector3, label_name: String) -> void:
 	# The high edge meets the 0.14 m sidewalk; the low edge meets road grade.
@@ -210,23 +211,19 @@ func _add_ramp(sidewalk: Vector3, toward_street: Vector3, label_name: String) ->
 	var b := sidewalk + right * 1.08 + Vector3.UP * 0.144
 	var c := sidewalk + right * 1.08 + toward_street * 1.46 + Vector3.UP * 0.035
 	var d := sidewalk - right * 1.08 + toward_street * 1.46 + Vector3.UP * 0.035
-	var vertices := PackedVector3Array([a, c, b, a, d, c]) if (c - a).cross(b - a).y > 0.0 else PackedVector3Array([a, b, c, a, c, d])
-	var normals := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	for i in range(vertices.size()):
-		normals.append(Vector3.UP)
-		uvs.append(Vector2(vertices[i].x * 0.20, vertices[i].z * 0.20))
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	# The original upper face was wound away from the viewer. Close the
+	# exposed toe and both returns down to the paved crossing height.
+	var ramp := SurfaceTool.new()
+	ramp.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_ramp_face(ramp,a,b,c,d,Vector3.UP)
+	_ramp_face(ramp,d,c,Vector3(c.x,Road.Y,c.z),Vector3(d.x,Road.Y,d.z),toward_street)
+	_ramp_face(ramp,a,d,Vector3(d.x,Road.Y,d.z),Vector3(a.x,Road.Y,a.z),-right)
+	_ramp_face(ramp,b,c,Vector3(c.x,Road.Y,c.z),Vector3(b.x,Road.Y,b.z),right)
+	ramp.generate_tangents()
 	var view := MeshInstance3D.new()
 	view.name = "AccessibleRamp_%s_%02d" % [label_name, _stats["curb_ramps"]]
-	view.mesh = mesh
-	view.material_override = _material("PAVERS", Color("9ba5a3"))
+	view.mesh = ramp.commit()
+	view.material_override = Materials.surface("PHOTO_SIDEWALK",Color("b2b0ac"))
 	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(view)
 	_stats["curb_ramps"] += 1
@@ -235,17 +232,17 @@ func _add_ramp(sidewalk: Vector3, toward_street: Vector3, label_name: String) ->
 		Vector3(0.11, 0.021, 1.83) if absf(toward_street.x) > 0.5 else Vector3(1.83, 0.021, 0.11),
 		"METAL", Color("d3ad78"))
 
-func _drain(at: Vector3, across_x: bool) -> void:
-	# A submerged grate in the gutter, surrounded by a dark rectangular socket.
-	_box("StormDrainSocket", at, Vector3(0.57, 0.009, 0.83) if not across_x else Vector3(0.83, 0.009, 0.57),
-		"RUBBER", Color("1b2732"))
-	for tooth in range(7):
-		var displacement := -0.32 + float(tooth) * 0.105
-		var position := at + Vector3(0.0, 0.009, displacement) if not across_x else at + Vector3(displacement, 0.009, 0.0)
-		_box("SlottedCastIronGrate", position,
-			Vector3(0.49, 0.018, 0.043) if not across_x else Vector3(0.043, 0.018, 0.49),
-			"METAL", Color("63757a"))
-	_stats["storm_drains"] += 1
+func _ramp_face(batch: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, facing: Vector3) -> void:
+	var n := (c-a).cross(b-a).normalized()
+	var reverse := n.dot(facing)<0.
+	if reverse:
+		n = -n
+	var u := (b-a).normalized()
+	var v := n.cross(u)
+	for at: Vector3 in ([a,d,c,a,c,b] if reverse else [a,b,c,a,c,d]):
+		batch.set_normal(n)
+		batch.set_uv(Vector2(at.dot(u),at.dot(v))*.5)
+		batch.add_vertex(at)
 
 func _triangles(mesh: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 	for pos in [a, b, c]:
@@ -284,13 +281,11 @@ func _build_repaired_surface() -> void:
 		_irregular_patch(place, 0.70, 1.28, "ASPHALT",
 			Color("434750"), "ResurfacedAsphalt_%02d" % _stats["repair_patches"])
 		_stats["repair_patches"] += 1
-	for place in [
-		Vector3(-6.05, 0.026, 6.35),
-		Vector3(6.01, 0.026, -6.25)
-	]:
-		_irregular_patch(place, 0.57, 1.19, "WET",
-			Color("617782"), "GutterRainPuddle_%02d" % _stats["reflective_puddles"])
-		_stats["reflective_puddles"] += 1
+	# Both depressions lie inside the intersection. They share the asphalt
+	# and its drying curve, and disappear altogether in clear weather.
+	_rain_batch = Rain.make_batch(get_node("../PhotoRoadNetwork") as Road,DIPS,true)
+	add_child(_rain_batch)
+	_stats["reflective_puddles"] = DIPS.size()
 	# Hairline sealant marks imply maintenance without making roadway obstacles.
 	var sealed: Array[Vector3] = []
 	for i in range(30):
