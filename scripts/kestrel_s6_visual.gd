@@ -47,7 +47,7 @@ const CACHE_LIMIT = 128
 static var _boxes: Dictionary = {}
 static var _cylinders: Dictionary = {}
 static var _trim: Dictionary = {}
-var _reuse := "--tideway-pilot" in OS.get_cmdline_user_args() and not "--tideway-reference" in OS.get_cmdline_user_args()
+var _reuse := not "--tideway-reference" in OS.get_cmdline_user_args()
 static var _front_shell: ArrayMesh
 static var _brake_material: StandardMaterial3D
 static var _reverse_material: StandardMaterial3D

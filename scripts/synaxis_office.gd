@@ -975,6 +975,11 @@ func breakroom_reachable(at: Vector3) -> bool:
 func mark_breakroom_seen() -> void:
 	_breakroom_seen=true
 
+func can_reuse_exterior() -> bool:
+	# Once the prologue has installed private floors and mission state,
+	# retain the original eviction/reset behavior.
+	return not _prologue_active and _workfloors.is_empty() and not has_meta("retained_campus_review")
+
 func update_public_light(at: Vector3) -> void:
 	update_parking_guard(at)
 	var active := at.is_finite() and at.distance_squared_to(ENTRY)<81.0

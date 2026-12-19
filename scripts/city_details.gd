@@ -107,6 +107,9 @@ const MAX_PEDESTRIAN_RESERVATIONS = 12
 var _pedestrian_reservations: Dictionary = {}
 var _prune_due := false
 var _loaded: Dictionary = {}
+# At most one detached exterior. The chunk still owns its batches and
+# forecourt. Nothing in this subtree stays in the physics or render world.
+var _idle_office: SynaxisHQ
 var _brickwater_night := 0.0
 var _staging: Dictionary = {}
 var _active_chunk: Node3D
@@ -405,7 +408,7 @@ func _prune_distant(focus: Vector2i, forecast: Vector2i, max_evictions: int = -1
 		var block: Vector2i = obsolete[index]
 		var node: Node3D = _loaded[block]
 		_loaded.erase(block)
-		node.queue_free()
+		_retire_chunk(block,node)
 		_unloads += 1
 	if StreamProfile.enabled and count > 0:
 		StreamProfile.end(profile_started, "queue_chunk_evictions", count)
@@ -459,7 +462,21 @@ func _discard_unrequested_stages() -> void:
 		var work: Dictionary = _staging[block]
 		var partial: Node3D = work["node"]
 		_staging.erase(block)
-		partial.queue_free()
+		_retire_chunk(block,partial)
+
+func _retire_chunk(block: Vector2i, chunk: Node3D) -> void:
+	if block == SynaxisHQ.BLOCK and not _campus_review_block(block):
+		var office := chunk.get_node_or_null("SynaxisHeadquarters") as SynaxisHQ
+		if office != null and office.can_reuse_exterior():
+			office.update_public_light(Vector3.INF)
+			chunk.remove_child(office)
+			_idle_office = office
+	chunk.queue_free()
+
+func _exit_tree() -> void:
+	if is_instance_valid(_idle_office):
+		_idle_office.free()
+		_idle_office = null
 
 func _run_build_stage(block: Vector2i) -> bool:
 	var started := Time.get_ticks_usec()
@@ -1052,7 +1069,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		return
 	if Vector2i(ix,iz) == SynaxisHQ.BLOCK and which == SynaxisHQ.LOT:
 		if not shell_prebuilt:
-			var headquarters := SynaxisHQ.new()
+			var headquarters := _idle_office if _idle_office != null else SynaxisHQ.new()
+			_idle_office = null
 			headquarters.name = "SynaxisHeadquarters"
 			headquarters.position = SynaxisHQ.ORIGIN
 			if _campus_review_block(Vector2i(ix,iz)):

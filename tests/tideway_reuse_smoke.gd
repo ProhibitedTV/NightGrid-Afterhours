@@ -10,7 +10,7 @@ func _fail(message: String) -> void:
 	quit(1)
 
 func _check() -> void:
-	var enabled := "--tideway-pilot" in OS.get_cmdline_user_args() and not "--tideway-reference" in OS.get_cmdline_user_args()
+	var enabled := not "--tideway-reference" in OS.get_cmdline_user_args()
 	var first := Hero.new()
 	var second := Hero.new()
 	var original := Hero.new()
