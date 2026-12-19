@@ -2,16 +2,14 @@ extends Node3D
 ## Two local actors on surveyed pedestrian-only frontage strips. Animate
 ## only the nearest town. City traffic, witnesses and saves stay independent.
 const Rig = preload("res://scripts/pedestrian_rig_visual.gd")
-const MODELS = [
-	preload("res://assets/models/nightgrid/pedestrians/road-worker.glb"),
-	preload("res://assets/models/nightgrid/pedestrians/casual-walker.glb")]
+const Cast = preload("res://scripts/resident_cast.gd")
 var routes := {}
 var active := ""
 var people: Array[CharacterBody3D] = []
 var _interval := .0
 
 func _ready() -> void:
-	for model in MODELS:
+	for i in 2:
 		var walker := CharacterBody3D.new()
 		walker.name="Resident"
 		walker.floor_snap_length=.17
@@ -23,10 +21,6 @@ func _ready() -> void:
 		shape.radius=.32
 		hit.shape=shape
 		walker.add_child(hit)
-		var rig:=Rig.new()
-		rig.name="ResidentRig"
-		rig.set_pedestrian_model(model)
-		walker.add_child(rig)
 		people.append(walker)
 		add_child(walker,true)
 		walker.hide()
@@ -36,12 +30,20 @@ func _activate(id: String) -> void:
 	active=id
 	for i in people.size():
 		var walker:=people[i]
-		var rig:=walker.get_node("ResidentRig")
 		if id.is_empty():
 			walker.hide()
 			walker.process_mode=Node.PROCESS_MODE_DISABLED
 			walker.collision_layer=0
 			continue
+		# Swap only on town admission. The same two physical walkers keep
+		# their collision shapes and the original local route owner.
+		var old := walker.get_node_or_null("ResidentRig")
+		if old != null:
+			old.free()
+		var rig := Rig.new()
+		rig.name = "ResidentRig"
+		rig.set_pedestrian_model(Cast.MODELS[Cast.style(id,i)])
+		walker.add_child(rig)
 		var segment: Array=routes[id][i]
 		walker.process_mode=Node.PROCESS_MODE_INHERIT
 		walker.position=segment[0].lerp(segment[1],.22+.31*i)
@@ -50,7 +52,7 @@ func _activate(id: String) -> void:
 		walker.set_meta("wait",.0)
 		walker.velocity=Vector3.ZERO
 		walker.collision_layer=1
-		rig.set_pedestrian_style(posmod(id.hash()+i,6))
+		rig.set_resident_finish(id.hash()+i)
 		rig.set_locomotion(0.)
 		walker.reset_physics_interpolation()
 		walker.show()

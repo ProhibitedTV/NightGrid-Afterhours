@@ -1,8 +1,7 @@
 extends Node3D
 const Street = preload("res://scripts/high_street.gd")
 const Rig = preload("res://scripts/pedestrian_rig_visual.gd")
-const Clerk = preload("res://assets/models/nightgrid/pedestrians/casual-walker.glb")
-const Worker = preload("res://assets/models/nightgrid/pedestrians/road-worker.glb")
+const Cast = preload("res://scripts/resident_cast.gd")
 const AudioMix = preload("res://scripts/audio_mix.gd")
 ## One active, enterable room at a time. Exterior address/quest identity is
 ## authored; transient geometry is allocated on entry and freed on exit.
@@ -278,7 +277,7 @@ func _build_room(site: Dictionary) -> void:
 			host.call("configure",posmod(active_id.hash(),6),kind)
 		else:
 			host=Rig.new()
-			host.call("set_pedestrian_model",Worker if kind in ["WAREHOUSE","UTILITY","GARAGE","FIRE"] else Clerk)
+			host.call("set_pedestrian_model",Cast.host(kind,active_id.hash()))
 		host.name="ContactHumanoid"
 		host.position=Vector3(0,.58 if kind=="CLUB" else .0,-7.0)
 		room.add_child(host)
@@ -444,7 +443,20 @@ func _service_bay(room: Node3D, _accent: Color, kind: String) -> void:
 			Street.put(room,"Bench",Vector3(side*6.75,0,1.46),-side*PI*.5)
 		Street.put(room,"BenchSeat",Vector3(side*5.41,0,5.73),PI)
 
+func _stock_bar(room: Node3D) -> void:
+	var flight := preload("res://assets/bar/tide_marks_original.glb")
+	for side: float in [-1, 1]:
+		# Till stone and front lip of the low Backbar shelf, clear of the
+		# existing stock. No new collision in the counter or exit aisle.
+		for at in [Vector3(side*.84, 1.05, -5.42), Vector3(side*5.71, 1.049, -8.10)]:
+			var bottles: Node3D = flight.instantiate()
+			bottles.name = "TideMarks"
+			bottles.position = at
+			room.add_child(bottles, true)
+
 func _lounge(room: Node3D, _accent: Color, kind: String) -> void:
+	if kind == "BAR":
+		_stock_bar(room)
 	var style:=posmod(active_id.hash(),3)
 	for side: float in [-1,1]:
 		Street.put(room,"Backbar",Vector3(side*5.71,0,-8.31),.0,style)

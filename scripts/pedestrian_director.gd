@@ -1,5 +1,5 @@
 extends Node3D
-## Owns the optional street population, its live leases and camera guards.
+## Owns the street population, its live leases and camera guards.
 const Pop = preload("res://scripts/sidewalk_population.gd")
 const Cert = preload("res://scripts/sidewalk_certification.gd")
 const Safety = preload("res://scripts/streaming_safety.gd")
@@ -60,7 +60,7 @@ func configure(city: Node, seed_value: int, links: Array[Dictionary], approved_v
 		return false
 	_pool = pool
 	_city = city
-	_population.configure(seed_value,links)
+	_population.configure(seed_value,links,models == preload("res://scripts/resident_cast.gd").MODELS)
 	# Reserve each named identity for exactly one stable logical resident.
 	var ids:=_population.ids()
 	ids.sort()
@@ -183,8 +183,21 @@ func snapshot() -> Dictionary:
 func restore(value: Variant) -> bool:
 	if not _running or not _leases.is_empty():
 		return false
+	# A warm frame during the intro may have accumulated part of a tick.
+	# That time belongs to the old world, never to the restored phases.
+	_phase_clock = 0.0
 	_population.restore(value)
 	return true
+
+func restore_world(value: Variant) -> bool:
+	if not _running:
+		return false
+	if not _leases.is_empty():
+		_release_street()
+	_candidates.clear()
+	_candidate_clock = 0.12
+	_clock = 0.0
+	return restore(value)
 
 func active_routines() -> Dictionary:
 	var result := {}
@@ -222,6 +235,10 @@ func stats() -> Dictionary:
 
 ## For level destruction or explicit transition only, not ordinary streaming.
 func shutdown() -> void:
+	_running = false
+	_release_street()
+
+func _release_street() -> void:
 	if _street_dialogue!=null:
 		var speech:=_street_dialogue.get_ref() as Node
 		if is_instance_valid(speech):
@@ -234,7 +251,6 @@ func shutdown() -> void:
 	_street_lease=""
 	_contact={}
 	_player_request={}
-	_running = false
 	if is_instance_valid(_pool):
 		_pool.call("disable_all")
 	if is_instance_valid(_city):

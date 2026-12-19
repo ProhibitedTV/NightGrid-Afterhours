@@ -6,12 +6,7 @@ const CourierVisual = preload("res://scripts/courier_visual.gd")
 const PedestrianDirector = preload("res://scripts/pedestrian_director.gd")
 const PedestrianRoutes = preload("res://scripts/pedestrian_routes.gd")
 const CharacterBank = preload("res://scripts/character_bank.gd")
-const PEDESTRIAN_MODELS = [
-	"res://assets/models/nightgrid/pedestrians/casual-walker.glb",
-	"res://assets/models/nightgrid/pedestrians/dog-walker.glb",
-	"res://assets/models/nightgrid/pedestrians/road-worker.glb",
-	"res://assets/models/nightgrid/pedestrians/hiker.glb",
-]
+const Residents = preload("res://scripts/resident_cast.gd")
 const CarScript = preload("res://scripts/car.gd")
 const KestrelVisual = preload("res://scripts/kestrel_s6_visual.gd")
 const RoadCars = preload("res://scripts/road_car_catalog.gd")
@@ -172,6 +167,8 @@ var hud_label: Label
 var hud_objective: Label
 var hud_navigation: Label
 var weapons = Arsenal.new()
+const CrewStreet = preload("res://scripts/crew_street.gd")
+var crews: CrewStreet
 var weapon_aiming := false
 var _fire_held := true
 var _hit_feedback := 0.0
@@ -301,6 +298,14 @@ var pitch := 0.42
 const ProgressionLedger = preload("res://scripts/progression_ledger.gd")
 const SceneReputation = preload("res://scripts/scene_reputation.gd")
 var progression := ProgressionLedger.new()
+const BarState = preload("res://scripts/bar_state.gd")
+const BarEffects = preload("res://scripts/bar_effects.gd")
+var bar := BarState.new()
+var bar_effects: BarEffects
+var _bar_button: Button
+var _drink_menu := false
+var _bar_blur := true
+
 # Keep the existing HUD/test/gameplay cash interface; one live wallet owns it.
 var cash: int:
 	get:
@@ -375,6 +380,8 @@ func _ready() -> void:
 	_build_world_systems()
 	_create_player()
 	if not assembly:
+		crews = CrewStreet.new()
+		crews.install(self)
 		skate.setup(self)
 		player.set("skate",skate)
 		if city_perimeter.has_node("NorthSlip"):
@@ -389,8 +396,7 @@ func _ready() -> void:
 	_configure_ambient_civic()
 	_build_routine_patrols()
 	_create_camera()
-	if "--living-streets" in OS.get_cmdline_user_args():
-		enable_living_streets()
+	enable_living_streets()
 	_create_marker()
 	_create_trial_beacon()
 	_build_hud()
@@ -1206,6 +1212,8 @@ func _journal_context() -> Dictionary:
 	}
 
 func _apply_game_settings(options: Dictionary) -> void:
+	_bar_blur = bool(options.get("bar_blur", true))
+	_sync_bar_effects()
 	show_control_hints = bool(options.get("show_control_hints", true))
 	show_hud_inventory = bool(options.get("show_hud_inventory", true))
 	mouse_sensitivity = clampf(float(options.get("mouse_sensitivity", 0.0032)), 0.001, 0.010)
@@ -1227,13 +1235,30 @@ func _apply_game_settings(options: Dictionary) -> void:
 			DisplayServer.VSYNC_ENABLED if bool(options.get("vsync_enabled", true)) else DisplayServer.VSYNC_DISABLED)
 
 func _input(event: InputEvent) -> void:
+	if _blacking_out():
+		get_viewport().set_input_as_handled()
+		return
 	if GameInput.is_gamepad_event(event):
 		gamepad_active = true
 	elif event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion:
 		gamepad_active = false
 	if game_menu != null and game_menu.call("is_open"):
 		return
-	if _wardrobe_panel and venue_panel.visible:
+	if venue_panel.visible and _bar_button.visible and not (crews != null and crews.panel):
+		# Capture shortcuts before GUI focus consumes A or X reopens service.
+		if event is InputEventKey and event.echo:
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("transit_toggle"):
+			_toggle_drinks()
+			get_viewport().set_input_as_handled()
+			return
+		for index in 3:
+			if event.is_action_pressed(["service_one","service_two","service_three"][index]):
+				_venue_action(index+1)
+				get_viewport().set_input_as_handled()
+				return
+	if (_wardrobe_panel or (crews != null and crews.panel)) and venue_panel.visible:
 		# Route venue shortcuts before GUI focus can consume controller A.
 		if event is InputEventKey and event.echo:
 			get_viewport().set_input_as_handled()
@@ -1246,6 +1271,8 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("game_back"):
 			_close_venue()
 			get_viewport().set_input_as_handled()
+			return
+		if not _wardrobe_panel:
 			return
 		if event.is_action_pressed("interior_toggle") or event.is_action_pressed("transit_toggle"):
 			_cycle_wardrobe_category(-1 if event.is_action_pressed("interior_toggle") else 1)
@@ -1624,7 +1651,7 @@ func _process(delta: float) -> void:
 		interiors.call("set_mara_focus", player.global_position)
 	if not venue_panel.visible:
 		# Right stick or mouse may orbit the camera on foot, in vehicles or in transit.
-		var right_look: Vector2 = GameInput.look_vector()
+		var right_look: Vector2 = Vector2.ZERO if skate.riding else GameInput.look_vector()
 		if _cinder_cockpit and _can_use_cinder_view():
 			_adjust_cockpit_look(Vector2(-right_look.x, right_look.y * (-1.0 if invert_look_y else 1.0)) * stick_sensitivity * delta)
 		else:
@@ -1659,7 +1686,9 @@ func _process(delta: float) -> void:
 		civic_services.call("set_hour", float(day_night.get("hour")))
 	if venue_panel.visible:
 		var menu_position: Vector3
-		if is_instance_valid(_vending_machine):
+		if crews != null and crews.panel:
+			menu_position = crews.members[0].global_position
+		elif is_instance_valid(_vending_machine):
 			menu_position = _vending_machine.global_position if city_details.call("nearby_vending",player.global_position) == _vending_machine else Vector3.INF
 		elif _wardrobe_panel:
 			var wardrobe_lot:Node3D=city_details.call("nearby_walk_in",player.global_position)
@@ -1700,6 +1729,15 @@ func _physics_process(delta: float) -> void:
 			player.velocity = Vector3.ZERO
 			_snap_camera()
 		return
+	if _blacking_out():
+		_tick_blackout(delta)
+		return
+	if bar.points > 0:
+		var previous := bar.stage
+		bar.tick(delta)
+		if previous != bar.stage:
+			_sync_bar_effects()
+			_notify("Recovering / " + BarState.NAMES[bar.stage])
 	if _active_station_lift != null and not bool(_active_station_lift.get("travelling")):
 		var landing: Vector3 = _active_station_lift.call("destination")
 		var upstairs: bool = _active_station_lift.get("going_up")
@@ -1720,6 +1758,8 @@ func _physics_process(delta: float) -> void:
 	StreamProfile.accumulate(started, "world_pedestrians")
 	started = StreamProfile.begin()
 	_update_combat(delta)
+	if crews != null:
+		crews.tick(delta,actor.global_position,not indoors and current_transit == null and (harbor == null or not harbor.active()))
 	_update_freight(delta)
 	_update_taxi(delta)
 	_update_taxi_waiting_rider(delta)
@@ -1995,14 +2035,7 @@ func _actor() -> Node3D:
 	return current_car if current_car != null else player
 
 func _default_street_models() -> Array[PackedScene]:
-	var models: Array[PackedScene] = []
-	for path in PEDESTRIAN_MODELS:
-		var model := load(path) as PackedScene
-		if model == null:
-			models.clear()
-			return models
-		models.append(model)
-	return models
+	return Residents.MODELS
 
 func enable_living_streets() -> bool:
 	if is_instance_valid(pedestrians):
@@ -2062,6 +2095,8 @@ func _update_pedestrians(delta: float, actor: Node3D, indoors: bool) -> void:
 # empty space between it and the city for many frames. A spatial discontinuity
 # now snaps the camera, while regular following is collision-constrained.
 func _camera_focus() -> Vector3:
+	if skate.riding:
+		return player.global_position + Vector3.UP*.12 + Vector3.FORWARD.rotated(Vector3.UP,yaw)*.92
 	if harbor!=null and harbor.active():
 		return player.global_position+Vector3.UP*(.76 if harbor.craft==null else 1.05)
 	var actor := _actor()
@@ -2069,6 +2104,9 @@ func _camera_focus() -> Vector3:
 		1.65 if current_car != null or current_transit != null else 1.45)
 
 func _camera_goal() -> Vector3:
+	if skate.riding:
+		var boom: float = 4.15 + skate.speed*.085
+		return _camera_focus()+Vector3(.58,sin(pitch)*boom,cos(pitch)*boom).rotated(Vector3.UP,yaw)
 	if harbor!=null and harbor.active():
 		var reach: float=5.4 if harbor.craft==null else 6.2+harbor.craft.spec.size.z*.93
 		return _camera_focus()+Vector3(0,sin(pitch)*reach,cos(pitch)*reach).rotated(Vector3.UP,yaw)
@@ -2306,6 +2344,7 @@ func _toggle_car() -> void:
 	_log_playtest("vehicle_enter", {"vehicle": nearest.name})
 	frame_time_recorder.mark_vehicle_stage(entry_trace,"log")
 	current_car.set("occupied", true)
+	current_car.set("bar_state", bar)
 	player.set("driving", true)
 	player.visible = false
 	player.collision_layer = 0
@@ -2683,6 +2722,8 @@ func _reset_pursuit_runtime() -> void:
 	police_cooldown = 0.0
 
 func _respawn() -> void:
+	if crews != null:
+		crews.retreat()
 	if harbor!=null and harbor.active():
 		harbor._on_foot()
 	skate.stop()
@@ -2855,6 +2896,7 @@ func _create_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PlayerScript)
+	player.set("bar_state", bar)
 	player.position = PLAYER_START
 	var capsule := CollisionShape3D.new()
 	capsule.name = "CollisionShape3D"
@@ -3105,8 +3147,12 @@ func charging_active() -> bool:
 # All player-facing save paths use this same live location/entitlement gate.
 # The free check-in is at the real hotel door, not a global pre-tenancy exemption.
 func save_availability() -> Dictionary:
+	if crews != null and not crews.ledger.contest.is_empty():
+		return {"allowed":false,"reason":"Finish or leave the turf contest before saving."}
 	if charging_active():
 		return {"allowed":false,"reason":"Finish charging before saving."}
+	if _blacking_out():
+		return {"allowed":false, "reason":"Wait until you wake up."}
 	if assembly and current_car != null:
 		var parked := absf(float(current_car.get("speed"))) < .35 and current_car.is_on_floor()
 		return {"allowed":parked,"reason":"Stop on solid pavement to save this drive."}
@@ -3218,6 +3264,7 @@ func _capture_snapshot() -> Dictionary:
 		"civic_job_active": civic_job_active, "civic_job_completed": civic_job_completed.duplicate(),
 		"civic_intel": civic_intel.duplicate(), "ration_packs": ration_packs,
 		"north_slip": harbor.snapshot() if harbor!=null else {},
+		"bar": bar.snapshot(),
 		"skate": skate.snapshot(), "consumables": consumable_inventory.duplicate(), "stamina": player.get("stamina"),
 		"interior": interiors.call("snapshot"), "arcade_best": _arcade_best.duplicate(),
 		"navigation_waypoint": [] if navigation_waypoint == null or not _vehicle_job_waypoint_owner.is_empty() else [navigation_waypoint.x, navigation_waypoint.y],
@@ -3226,6 +3273,8 @@ func _capture_snapshot() -> Dictionary:
 		"civic_patrol_service": civic_patrol_service.snapshot(),
 		"wanted_last_known": [wanted.last_known.x, wanted.last_known.y, wanted.last_known.z] if Wanted.stars(heat) > 0 and wanted.last_known.is_finite() else []
 	}
+	if crews != null:
+		state["turf"] = crews.ledger.snapshot()
 	if not street.is_empty():
 		state["city_fleet"] = street
 		if current_car != null and current_car.has_meta("city_model"):
@@ -3269,6 +3318,9 @@ func _apply_snapshot(data: Dictionary) -> void:
 	if not progression.restore(data.get("cash", 0), data.get("progression", {"version": ProgressionLedger.VERSION, "receipts": []})):
 		push_error("Invalid progression snapshot")
 		return
+	bar.restore({} if assembly else data.get("bar"))
+	bar_effects.fade(0)
+	_sync_bar_effects()
 	_arcade_best = ArcadeScores.normalized(data.get("arcade_best", {}))
 	var saved_visual: Node3D = player.get("visual")
 	if is_instance_valid(saved_visual):
@@ -3278,12 +3330,11 @@ func _apply_snapshot(data: Dictionary) -> void:
 	# Geometry is reconstructed from the permanent city layout.
 	if is_instance_valid(nightgrid_fm):
 		nightgrid_fm.call("restore", data.get("nightgrid_radio", {}))
-	# A saved active favor is explicit prior opt-in; do not strand the job
-	# when the next launch omits --living-streets.
+	# Retry a failed initial pool admission for a saved active favor.
 	if progression.cal_quest in [1,2] and not is_instance_valid(pedestrians):
 		enable_living_streets()
 	if is_instance_valid(pedestrians):
-		pedestrians.call("restore", data.get("sidewalk_population", {}))
+		pedestrians.call("restore_world", data.get("sidewalk_population", {}))
 	_vehicle_job_waypoint_owner = ""
 	navigation_waypoint = Nav.decode(data.get("navigation_waypoint", []))
 	# No live closures are saved until physical scene/traffic integration.
@@ -3356,6 +3407,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 	if selected >= 0 and selected < _drivable.size():
 		current_car = _drivable[selected]
 		current_car.set("occupied", true)
+		current_car.set("bar_state", bar)
 		player.set("driving", true)
 		player.visible = false
 		player.collision_layer = 0
@@ -3387,6 +3439,8 @@ func _apply_snapshot(data: Dictionary) -> void:
 				venue_job_completed.append(valid_id)
 	ration_packs = clampi(int(data.get("ration_packs", 0)), 0, 99)
 	consumable_inventory = Consumables.restore(data.get("consumables",{}))
+	if crews != null:
+		crews.restore(data)
 	player.call("restore_stamina",data.get("stamina",100.0))
 	civic_job_active = str(data.get("civic_job_active", ""))
 	if civic_services.call("order_by_id", civic_job_active).is_empty():
@@ -3803,6 +3857,9 @@ func _toggle_interaction() -> void:
 			return
 	var shop: Dictionary = venue_system.call("nearest_venue", player.global_position)
 	var service: Dictionary = civic_services.call("nearest_site", player.global_position)
+	if shop.is_empty() and service.is_empty() and crews != null and crews.can_talk():
+		crews.talk()
+		return
 	if shop.is_empty() and service.is_empty() and is_instance_valid(pedestrians) and weapons.equipped=="holstered":
 		var contact:Dictionary=pedestrians.call("nearby_contact")
 		if not contact.is_empty():
@@ -4368,6 +4425,135 @@ func _civic_job_target() -> Vector3:
 	var order: Dictionary = civic_services.call("order_by_id", civic_job_active)
 	return civic_services.call("position_for", str(order["to"])) if not order.is_empty() else Vector3.ZERO
 
+func _at_bar() -> bool:
+	return not assembly and venue_panel.visible and current_car == null and current_transit == null \
+		and interiors.call("active_site_id") == venue_selected_id \
+		and interiors.call("counter_reachable", player.global_position) \
+		and venue_system.call("venue_by_id", venue_selected_id).get("kind") == "BAR"
+
+func _toggle_drinks() -> void:
+	if not _at_bar() or _bar_button.disabled:
+		return
+	_drink_menu = not _drink_menu
+	_update_venue_panel()
+	venue_service_button.grab_focus()
+
+func _show_drinks(venue: Dictionary, open_now: bool) -> void:
+	venue_label.text = "%s  /  %s  •  $%d\n%s\n%s" % [
+		venue.name, BarState.NAMES[bar.stage], cash,
+		"Choose a house pour. Stronger drinks affect your balance and steering." if open_now else "Service has ended.",
+		"Blackout risk. You may wake up somewhere else." if bar.points >= 1.75 else "Your balance returns gradually."]
+	venue_talk_button.hide()
+	for index in BarState.DRINKS.size():
+		var button := venue_service_button if index == 0 else venue_job_button
+		var drink: Dictionary = BarState.DRINKS[index]
+		button.text = "%s  %s / %s  $%d" % ["1 / A" if index == 0 else "2 / X", drink.name, "light" if index == 0 else "strong", drink.cost]
+		button.disabled = not open_now or cash < int(drink.cost)
+
+func _order_drink(index: int) -> void:
+	if not _drink_menu or not _at_bar() or not venue_system.call("is_open", venue_selected_id, day_night.get("hour")):
+		return
+	if not bar.order(index, progression):
+		return
+	# Consume the panel before another button callback or controller repeat.
+	if Input.is_action_pressed("jump"):
+		player.call("consume_service_jump")
+	_close_venue()
+	_sync_bar_effects()
+	player.call("play_visual_action", &"interact")
+	_notify("%s / %s" % [BarState.DRINKS[index].name, BarState.NAMES[bar.stage]])
+
+func _sync_bar_effects() -> void:
+	bar_effects.set_level(mini(bar.stage, BarState.Stage.VERY_DRUNK) if _bar_blur else 0)
+
+func _blacking_out() -> bool:
+	return bar.stage == BarState.Stage.BLACKOUT or bar.fade_time > 0
+
+func _tick_blackout(delta: float) -> void:
+	if bar.fade_time == 0:
+		_close_venue()
+		player.set("input_blocked", true)
+		if current_car != null:
+			current_car.set("speed", 0.0)
+			current_car.velocity = Vector3.ZERO
+			current_car.set("occupied", false)
+			current_car = null
+			_cinder_cockpit = false
+		current_transit = null
+		transit_kind = ""
+		_active_station_lift = null
+		_rail_platform_rider = false
+		skate.stop()
+	bar.fade_time += delta
+	if bar.stage == BarState.Stage.BLACKOUT and bar.fade_time >= BarState.FADE:
+		_wake_from_bar()
+	if bar.fade_time >= BarState.FADE * 2:
+		player.set("input_blocked", false)
+		bar.fade_time = 0
+	bar_effects.fade(1.0 - absf(1.0 - bar.fade_time / BarState.FADE))
+
+func _wake_point(at: Vector3) -> Vector3:
+	# Only authored sidewalk coordinates may enter the ground query. Never
+	# interpret the foundation under the sea or asphalt as a valid spawn.
+	if at != BarState.FALLBACK and not BarState.SPOTS.any(func(spot: Array) -> bool: return spot[1] == at):
+		return Vector3.INF
+	if at.distance_to(mission_position) < CourierMission.RADIUS + 2:
+		return Vector3.INF
+	city_details.call("set_focus", at)
+	var space := get_world_3d().direct_space_state
+	var floor_ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP, at - Vector3.UP, 1, [player.get_rid()])
+	var ground := space.intersect_ray(floor_ray)
+	if ground.is_empty() or not ground.collider is StaticBody3D or ground.normal.y < .95 or absf(ground.position.y) > .2:
+		return Vector3.INF
+	var clearance := PhysicsShapeQueryParameters3D.new()
+	var capsule := player.get_node("CollisionShape3D").shape as CapsuleShape3D
+	clearance.shape = capsule
+	clearance.collision_mask = 1
+	clearance.exclude = [player.get_rid()]
+	clearance.margin = .025
+	var center: Vector3 = ground.position + Vector3.UP * (capsule.height * .5 + .06)
+	clearance.transform = Transform3D(Basis.IDENTITY, center)
+	if not space.intersect_shape(clearance, 1).is_empty():
+		return Vector3.INF
+	# Require a clear first stride along the pavement as well.
+	for offset in [Vector3.LEFT, Vector3.RIGHT]:
+		clearance.motion = offset
+		if space.cast_motion(clearance)[0] == 1.0:
+			return center
+	return Vector3.INF
+
+func _wake_from_bar() -> void:
+	var destination := Vector3.INF
+	var selected := -1
+	var place := "Central Exchange east walk"
+	for i in bar.candidates():
+		destination = _wake_point(BarState.SPOTS[i][1])
+		if destination.is_finite():
+			selected = i
+			place = BarState.SPOTS[i][0]
+			break
+	if not destination.is_finite():
+		destination = _wake_point(BarState.FALLBACK)
+	if destination.is_finite():
+		if interiors.call("is_inside"):
+			interiors.call("leave")
+		player.global_position = destination
+	else:
+		# An entirely obstructed pool leaves the customer at the staffed
+		# counter instead of teleporting into unverified geometry.
+		place = "the counter"
+		city_details.call("set_focus", player.global_position)
+	player.set("driving", false)
+	player.velocity = Vector3.ZERO
+	player.collision_layer = 1
+	player.collision_mask = 1
+	player.visible = true
+	bar.wake(selected)
+	_sync_bar_effects()
+	day_night.call("advance_hour", BarState.HOURS)
+	_snap_camera()
+	_notify("You woke up at %s / %d hours later / Sober" % [place, int(BarState.HOURS)])
+
 func _toggle_venue() -> void:
 	if current_car != null or current_transit != null:
 		_notify("Get out of the vehicle before visiting a venue.")
@@ -4402,6 +4588,11 @@ func _show_venue_dialogue() -> void:
 		venue_service_button.call_deferred("grab_focus")
 
 func _close_venue() -> void:
+	_drink_menu = false
+	if _bar_button != null:
+		_bar_button.hide()
+	if crews != null:
+		crews.panel = false
 	_investigation_open = false
 	_investigation_feedback = ""
 	_technical_case_open = false
@@ -4595,6 +4786,9 @@ func _preview_clothing(id:String) -> bool:
 	return visual.call("set_look",id,{})
 
 func _update_venue_panel() -> void:
+	if crews != null and crews.panel:
+		crews.refresh()
+		return
 	if is_instance_valid(contact_caption) and (venue_selected_id != "lantern_cup" or not interiors.call("is_inside")):
 		contact_caption.call("clear")
 	if _tenancy_panel:
@@ -4745,7 +4939,7 @@ func _update_venue_panel() -> void:
 			var item: Dictionary = Consumables.ITEMS[items[i]]
 			body += "%d. %s  $%d  +%d HP / +%d ST\n" % [i+1,item["name"],item["price"],item["health"],item["stamina"]]
 			buttons[i].show()
-			buttons[i].icon = Consumables.PRODUCT_ICONS[items[i]]
+			buttons[i].icon = Consumables.product_icon(items[i])
 			buttons[i].add_theme_constant_override("icon_max_width",36)
 			buttons[i].disabled = cash < int(item["price"]) or Consumables.count(consumable_inventory) >= Consumables.MAX_ITEMS
 			buttons[i].text = "%d  •  BUY $%d" % [i+1,item["price"]]
@@ -4806,6 +5000,12 @@ func _update_venue_panel() -> void:
 		_close_venue()
 		return
 	var open_now: bool = venue_system.call("is_open", venue_selected_id)
+	_bar_button.visible = str(venue["kind"]) == "BAR" and _at_bar()
+	_bar_button.disabled = not open_now and not _drink_menu
+	_bar_button.text = "F / RB  •  SERVICES" if _drink_menu else "F / RB  •  DRINKS"
+	if _drink_menu:
+		_show_drinks(venue, venue_system.call("is_open", venue_selected_id, day_night.get("hour")))
+		return
 	var status := "OPEN" if open_now else "CLOSED"
 	var hours_text := "%02d:00-%02d:00" % [int(venue["opens"]), int(venue["closes"])]
 	var body := "%s | %s | %s (%s)\n%s: %s\n" % [
@@ -4882,6 +5082,12 @@ func _mara_context() -> Dictionary:
 	}
 
 func _venue_action(option: int) -> void:
+	if crews != null and crews.panel:
+		crews.action(option)
+		return
+	if _drink_menu:
+		_order_drink(option - 1)
+		return
 	if _tenancy_panel:
 		var lot: Node3D = city_details.call("nearby_walk_in",player.global_position)
 		if not venue_panel.visible or not is_instance_valid(lot) or lot.get("home_id") != StarterHome.ID or not lot.call("doorway_reachable",player.global_position) or current_car != null or current_transit != null:
@@ -5335,6 +5541,8 @@ func _sync_trial_ghost(delta:float)->void:
 	_trial_ghost.visible=_actor().global_position.distance_squared_to(_trial_ghost.global_position)<100.0*100.0
 
 func _build_hud() -> void:
+	bar_effects = BarEffects.new()
+	add_child(bar_effects)
 	var ui := CanvasLayer.new()
 	ui.name = "HUD"
 	add_child(ui)
@@ -5524,6 +5732,11 @@ func _build_hud() -> void:
 	venue_talk_button.visible = false
 	venue_talk_button.pressed.connect(func() -> void: _venue_action(3))
 	action_row.add_child(venue_talk_button)
+	_bar_button = Button.new()
+	_bar_button.name = "BarMenu"
+	_bar_button.hide()
+	_bar_button.pressed.connect(_toggle_drinks)
+	action_row.add_child(_bar_button)
 	venue_close_button = Button.new()
 	venue_close_button.name = "CloseDialogue"
 	venue_close_button.text = "G / B  •  BACK"
@@ -5638,11 +5851,13 @@ func _update_hud() -> void:
 	if not assembly_area.is_empty():
 		local_name = assembly_area
 	hud_location.text = "%s   /   %s" % [local_name, clock]
+	if bar.stage != BarState.Stage.SOBER:
+		vehicle_text += " / " + BarState.NAMES[bar.stage]
 	hud_label.text = "$%d  ·  %s\nHealth %d  ·  Stamina %d" % [cash, vehicle_text, ceili(health), ceili(float(player.get("stamina")))]
 	hud_health.value = health
 	hud_stamina.value = float(player.get("stamina"))
 	if show_hud_inventory:
-		hud_label.text += "\n%d deliveries  ·  %d supplies  ·  %d snacks" % [deliveries, ration_packs, Consumables.count(consumable_inventory)]
+		hud_label.text += "\n%d deliveries  ·  %d supplies  ·  %d packed" % [deliveries, ration_packs, Consumables.count(consumable_inventory)]
 	hud_objective.text = ("%s  /  %dm" % [mission, distance]) if courier_mission.mission_active() else "QUOTADROP / OFF DUTY"
 	if courier_mission.gig_economy and courier_mission.mission_active() and current_car == null and current_transit == null and not interiors.call("is_inside") and player.global_position.distance_to(mission_position) < CourierMission.RADIUS:
 		hud_objective.text += "  /  " + ("X" if gamepad_active else "G") + (" HAND OFF" if carrying else " COLLECT ORDER")
@@ -5650,6 +5865,10 @@ func _update_hud() -> void:
 	hud_navigation.visible = navigation_waypoint != null
 	hud_navigation.text = navigation_text() if navigation_waypoint != null else ""
 	var jobs: Array[String] = []
+	if crews != null:
+		var crew_goal := crews.objective()
+		if not crew_goal.is_empty():
+			jobs.append(crew_goal)
 	if _driving_trial.active and current_car!=null:
 		jobs.append(_driving_trial.status(Vector2(current_car.global_position.x,current_car.global_position.z)))
 	if courier_mission.gig_economy and not progression.owns_home():
@@ -5783,13 +6002,19 @@ func _update_hud() -> void:
 			prompts.append("%s  Vending machine" % interact_key)
 		if _cal_pickup_reachable():
 			prompts.append("%s  Collect Cal\u0027s prepaid gift" % interact_key)
+		var trader_near := crews != null and crews.can_talk()
+		if trader_near:
+			prompts.append(interact_key+"  Talk • "+crews.Ledger.SITES[crews.district].name)
 		if prompts.is_empty() and is_instance_valid(pedestrians) and weapons.equipped=="holstered":
 			var contact:Dictionary=pedestrians.call("nearby_contact")
 			if not contact.is_empty():
 				prompts.append("%s  Talk to %s" % [interact_key,str(contact["name"])])
 		var nearby := _nearby_drivable_car()
 		if nearby != null and nearby.has_meta("city_model"):
-			prompts.append(("Y  Enter %s   •   X  Door" if gamepad_active else "E  Enter %s   •   G  Door") % nearby.call("display_name"))
+			var enter_hint := ("Y  Enter %s" if gamepad_active else "E  Enter %s") % nearby.call("display_name")
+			if not trader_near:
+				enter_hint += "   •   X  Door" if gamepad_active else "   •   G  Door"
+			prompts.append(enter_hint)
 		if not show_control_hints:
 			if nearby!=null and not nearby.has_meta("city_model"):
 				prompts.append("Y Enter vehicle" if gamepad_active else "E Enter vehicle")
@@ -5839,6 +6064,9 @@ func set_navigation_waypoint(point: Vector2, snap_to_pin: bool = true) -> Vector
 	var selected := point
 	var distance := Nav.SNAP_RADIUS
 	var candidates: Array[Vector2] = []
+	if crews != null:
+		for district in CrewStreet.Ledger.SITES:
+			candidates.append(CrewStreet.Ledger.pin(district))
 	for pin in venue_system.call("get_map_pins"):
 		var p: Vector3 = venue_system.call("venue_position", str(pin["id"]))
 		candidates.append(Vector2(p.x, p.z))
@@ -5965,7 +6193,8 @@ func _fire_weapon() -> bool:
 	var view_start := camera.project_ray_origin(screen_center)
 	var view_end := view_start + camera.project_ray_normal(screen_center) * float(spec["reach"])
 	var ignore: Array[RID] = [player.get_rid()]
-	var query := PhysicsRayQueryParameters3D.create(view_start, view_end, 1, ignore)
+	var mask := 1 | CrewStreet.Member.TARGET
+	var query := PhysicsRayQueryParameters3D.create(view_start, view_end, mask, ignore)
 	var space := get_world_3d().direct_space_state
 	var camera_hit := space.intersect_ray(query)
 	var target: Vector3 = camera_hit.get("position", view_end)
@@ -5974,7 +6203,7 @@ func _fire_weapon() -> bool:
 		pedestrians.call("react_to_incident", origin, 22.0, ignore, true)
 	var direction := origin.direction_to(target)
 	var endpoint := origin + direction * minf(origin.distance_to(target) + 0.05, float(spec["reach"]))
-	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(origin, endpoint, 1, ignore))
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(origin, endpoint, mask, ignore))
 	var shot_sight := _witness_at(origin)
 	var hit_police := false
 	if not hit.is_empty():
@@ -6017,6 +6246,10 @@ func navigation_text() -> String:
 	var destination: Vector2 = navigation_waypoint
 	var origin := _navigation_origin()
 	var label := city_details.call("get_district_at", Vector3(destination.x, 0.0, destination.y)) as String
+	if crews != null:
+		for district in CrewStreet.Ledger.SITES:
+			if destination.distance_to(CrewStreet.Ledger.pin(district)) < .1:
+				label = CrewStreet.Ledger.SITES[district].name
 	for pin in venue_system.call("get_map_pins"):
 		var p: Vector3 = venue_system.call("venue_position", str(pin["id"]))
 		if destination.distance_to(Vector2(p.x, p.z)) < 0.1:
@@ -6102,6 +6335,8 @@ func _map_state(include_station_directory: bool) -> Dictionary:
 		state["tideway"] = city_perimeter.get("tideway_line")
 	if include_station_directory:
 		state["police_stations"] = dispatch.catalog()
+		if crews != null:
+			state["turf"] = crews.ledger
 	return state
 
 func _synaxis_contact_objective() -> String:
@@ -6141,7 +6376,7 @@ func _cal_objective()->String:
 		1: return "COMPATIBILITY PATCH / Collect prepaid gift at Moon Noodles"
 		2:
 			if not is_instance_valid(pedestrians):
-				return "COMPATIBILITY PATCH / Living Streets unavailable; relaunch with --living-streets"
+				return "COMPATIBILITY PATCH / Living Streets unavailable; check resident imports"
 			if not pedestrians.call("cal_is_live"):
 				return "COMPATIBILITY PATCH / Cal's neighborhood; approach from 35–95m with the sidewalk out of view"
 			return "COMPATIBILITY PATCH / Return heat sink to Cal Mercer"

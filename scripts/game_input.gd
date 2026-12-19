@@ -6,6 +6,7 @@ const ACTIONS = [
 	"photo_mode", "photo_down", "photo_up",
 	"move_left", "move_right", "move_forward", "move_backward",
 	"look_left", "look_right", "look_up", "look_down",
+	"skate_load", "skate_pop", "skate_left", "skate_right", "skate_slide", "skate_spin_left", "skate_spin_right", "skate_manual",
 	"ev_charge", "skate_toggle", "sprint", "jump", "drive_accelerate", "drive_reverse", "drive_brake",
 	"interact", "car_toggle", "transit_toggle", "interior_toggle",
 	"use_supply", "service_one", "service_two", "service_three", "radio_toggle", "radio_next",
@@ -42,6 +43,18 @@ static func install(photo_key := 0) -> void:
 	_key("ev_charge",KEY_J)
 	_button("ev_charge",JOY_BUTTON_RIGHT_STICK)
 	_key("skate_toggle", KEY_K)
+	_key("skate_load", KEY_DOWN)
+	_key("skate_pop", KEY_UP)
+	_key("skate_left", KEY_LEFT)
+	_key("skate_right", KEY_RIGHT)
+	_key("skate_slide", KEY_CTRL)
+	_button("skate_slide", JOY_BUTTON_B)
+	_key("skate_manual", KEY_C)
+	_button("skate_manual", JOY_BUTTON_RIGHT_STICK)
+	_key("skate_spin_left", KEY_Z)
+	_key("skate_spin_right", KEY_X)
+	_axis("skate_spin_left", JOY_AXIS_TRIGGER_LEFT, 1.)
+	_axis("skate_spin_right", JOY_AXIS_TRIGGER_RIGHT, 1.)
 	# D-pad right belongs to the radio only in a vehicle.
 	_button("skate_toggle", JOY_BUTTON_DPAD_RIGHT)
 	_key("sprint", KEY_SHIFT)

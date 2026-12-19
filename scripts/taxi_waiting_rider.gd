@@ -3,11 +3,7 @@ extends Node3D
 ## No crowd lease or collision. Seated pose is provisional; actual boarding
 ## and alighting transitions remain caption-only.
 const Visual=preload("res://scripts/pedestrian_rig_visual.gd")
-const MODELS=[
-	preload("res://assets/models/nightgrid/pedestrians/casual-walker.glb"),
-	preload("res://assets/models/nightgrid/pedestrians/hiker.glb"),
-	preload("res://assets/models/nightgrid/pedestrians/road-worker.glb")
-]
+const MODELS = preload("res://scripts/resident_cast.gd").MODELS
 var _visual:Node3D
 var _label:Label3D
 var _style:=-1

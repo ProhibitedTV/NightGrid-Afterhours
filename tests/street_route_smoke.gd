@@ -82,8 +82,8 @@ func _verify() -> void:
 		return
 	var seat_car:=Node3D.new()
 	root.add_child(seat_car)
-	# These are the exact shipped three civilian imports, not mock bones.
-	for style in range(3):
+	# Exercise each shipped rig on the actual rider adapter.
+	for style in rider.MODELS.size():
 		if not rider.seat_rider(style,"Passenger",seat_car) or not rider.is_seated() or rider.get_parent()!=seat_car:
 			_fail("Imported taxi rider must support the seated pose: %d"%style)
 			return

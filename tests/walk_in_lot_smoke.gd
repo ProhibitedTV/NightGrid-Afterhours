@@ -545,7 +545,7 @@ func _verify() -> void:
 	player.global_position=store.call("clothing_counter")
 	store.call("set_local_light",true,player.global_position)
 	var clerk:Node3D=store.get_node("ThreadlineClerk")
-	if not check(clerk.visible and clerk.process_mode!=Node.PROCESS_MODE_DISABLED and clerk.call("get_staff_state")["attention"],"clerk active at checkout"):
+	if not check(clerk.has_node("ResidentVisual") and clerk.get_node("ResidentVisual").is_pedestrian_visual_ready() and clerk.visible and clerk.process_mode!=Node.PROCESS_MODE_DISABLED and clerk.call("get_staff_state")["attention"],"clerk active at checkout"):
 		return
 	world.call("_toggle_interaction")
 	if not check(world.get("_clothing_retail") and world.get("_wardrobe_panel") and not ledger.owns_home(),"retail available before pod"):

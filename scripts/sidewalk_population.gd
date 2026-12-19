@@ -2,6 +2,7 @@ extends RefCounted
 ## Pure data sidewalk population. Candidate paths use parcel geometry but
 ## are not certified walkable until the live scene validates each segment.
 ## No physical bodies, witnesses, player tracking or scene changes here.
+const Cast = preload("res://scripts/resident_cast.gd")
 const Plan = preload("res://scripts/world_plan.gd")
 const Routines = preload("res://scripts/civilian_routines.gd")
 const MAX_LOGICAL = 128
@@ -61,7 +62,7 @@ static func balanced_links(links: Array[Dictionary]) -> Array[Dictionary]:
 		row += 1
 	return result
 
-func configure(seed_value: int, links: Array[Dictionary]) -> void:
+func configure(seed_value: int, links: Array[Dictionary], district_cast := false) -> void:
 	_agents.clear()
 	_routes.clear()
 	_priority_resident=""
@@ -78,6 +79,8 @@ func configure(seed_value: int, links: Array[Dictionary]) -> void:
 		_routes[id] = link.duplicate(true)
 		_agents[id] = {"phase":rng.randf(),"speed":rng.randf_range(0.9,1.45),"style":rng.randi_range(0,5),
 			"routine":Routines.identity(seed_value,id,str(link.get("district","")))}
+		if district_cast:
+			_agents[id]["style"] = Cast.style(str(link.get("district","")), _agents[id]["style"])
 		# Route endpoints and walking speed are immutable until configure().
 		# Preserve RNG order and the exact previous period expression.
 		var length: float = a.distance_to(b)*2.0

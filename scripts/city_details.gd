@@ -950,16 +950,16 @@ func _build_landmark(center: Vector3, name: String) -> void:
 			_label("HELIX TERMINAL", center + Vector3(0.0, 5.5, -8.42), label_color, 70)
 		"FOUNDRY COMMONS":
 			label_color = Color("d6b987")
-			# Accessible green with an abstract copper civic monument.
-			for x in [-18.0, 18.0]:
-				_detail(center + Vector3(x, 0.21, 0.0), Vector3(0.45, 0.28, 32.0), Color("7d7067"))
-			for z in [-18.0, 18.0]:
-				_detail(center + Vector3(0.0, 0.21, z), Vector3(34.0, 0.28, 0.45), Color("7d7067"))
-			_detail(center + Vector3(0.0, 0.19, 0.0), Vector3(5.0, 0.15, 34.0), Color("746b66"))
-			_detail(center + Vector3(0.0, 0.19, 0.0), Vector3(34.0, 0.15, 4.3), Color("746b66"))
+			# Keep the plinth and its exact collision. The plaza now supplies
+			# the continuous walk and bevels across the former cross paths.
 			_solid(center + Vector3(0.0, 1.08, -6.0), Vector3(4.7, 1.7, 4.7), Color("5c666c"))
-			_detail(center + Vector3(0.0, 5.10, -6.0), Vector3(0.95, 7.0, 1.0), Color("e4ad76"))
-			_detail(center + Vector3(0.85, 6.60, -6.0), Vector3(2.1, 0.4, 1.0), Color("f4c98c"), true)
+			var kit := preload("res://assets/models/nightgrid/foundry/switchback.glb").instantiate()
+			var sculpture := kit.get_node("Crucible") as MeshInstance3D
+			sculpture.owner = null
+			kit.remove_child(sculpture)
+			sculpture.position = center + Vector3.BACK*7
+			_active_chunk.add_child(sculpture)
+			kit.free()
 			_label("FOUNDRY COMMONS", center + Vector3(0.0, 4.4, 17.1), label_color, 60)
 		"NORTH QUAY EXCHANGE":
 			label_color = Color("81dace")

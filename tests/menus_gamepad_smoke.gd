@@ -1321,7 +1321,7 @@ func _verify() -> void:
 	engineering_people.call("observe",Vector3.INF)
 	for tick in range(100):
 		engineering_people.call("_process",.1)
-	if float(engineering_people.call("stats")["walk_distance"])<.5 or walker.position.distance_to(start_walk)<.1 or walker.get("_walk_rig").size()!=2:
+	if float(engineering_people.call("stats")["walk_distance"])<.5 or walker.position.distance_to(start_walk)<.1 or not walker.has_node("ResidentVisual") or not walker.get_node("ResidentVisual").is_pedestrian_visual_ready():
 		_fail("Standing coworker follows a bounded route with articulated legs")
 		return
 	engineering_people.call("observe",walker.global_position+Vector3.UP*1.15)

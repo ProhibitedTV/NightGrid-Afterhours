@@ -5,6 +5,10 @@ const RigVisual = preload("res://scripts/pedestrian_rig_visual.gd")
 const STAFF_MODEL_DIR = "res://assets/models/nightgrid/synaxis_staff/"
 const STAFF_MODELS = {"mika":"mika_torres.glb","security":"owen_pike.glb","eli":"eli_brooks.glb","reception":"nina_bell.glb"}
 var _imported_visual: Node3D
+const Residents = preload("res://scripts/resident_cast.gd")
+const ActivityRig = preload("res://scripts/resident_activity.gd")
+var _resident: ActivityRig
+var _mount: Node3D
 var display_name := ""
 var outfit := "office"
 var hair_style := "parted"
@@ -106,6 +110,10 @@ func _ready() -> void:
 		# The rig owns the animation clock; only send actor state changes.
 		set_process(false)
 		return
+	var style := Residents.staff(resident_id)
+	if style >= 0:
+		_install_resident(style)
+		return
 	super._ready()
 	# Remove leisure headwear and generic union tags from office actors.
 	for child in _head.get_children():
@@ -178,6 +186,33 @@ func _ready() -> void:
 			_left_wrist=child
 			break
 
+func _install_resident(style: int) -> void:
+	# Preserve animation controls without building a second body. Props
+	# follow the sampled wrist rather than the old oversized hand offset.
+	_torso = _pivot(self,"ActivityControls",Vector3.ZERO)
+	_head = _pivot(_torso,"Look",Vector3.ZERO)
+	_right_hand = _pivot(_torso,"Reach",Vector3(.43,-.40,.19))
+	_left_wrist = _pivot(_torso,"Typing",Vector3(-.43,-.40,.19))
+	_mount = _pivot(self,"WristProps",Vector3.ZERO)
+	_resident = ActivityRig.new()
+	_resident.name = "ResidentVisual"
+	_resident.set_pedestrian_model(Residents.MODELS[style])
+	_resident.scale = Vector3.ONE / scale * clampf(scale.y/.91,.96,1.03) * (1.06 if style in [Residents.CLERK,Residents.AGENT] else .98)
+	add_child(_resident)
+	var hip_y := .565 / scale.y if seated else 0.0
+	_resident.bind_activity(hip_y,_head,_right_hand,_left_wrist,_mount,activity=="TYPE")
+	_resident.set_resident_finish(resident_id.hash())
+	match activity:
+		"SIP":
+			_cup = _pivot(_mount,"CoffeeCup",Vector3(0,.02,.10))
+			_cylinder(_cup,"Cup",Vector3.ZERO,.065,.15,Color("cac9bd"),"FABRIC")
+			_cylinder(_cup,"Lid",Vector3(0,.083,0),.07,.02,Color("5d646b"),"METAL")
+		"READ":
+			_box(_mount,"PocketPaperback",Vector3(.09,0,.07),Vector3(.28,.03,.20),Color("a99a87"),"FABRIC")
+		"SCROLL":
+			_box(_mount,"PocketDisplay",Vector3(0,.06,.08),Vector3(.11,.18,.018),Color("68aaa7"),"SCREEN")
+	_resident.set_gesture(activity=="SCROLL")
+
 static func pilot_model_path(id: String) -> String:
 	return STAFF_MODEL_DIR+str(STAFF_MODELS[id]) if STAFF_MODELS.has(id) else ""
 
@@ -228,7 +263,7 @@ func _install_role_badge() -> void:
 	_badge.add_child(face)
 
 func enable_walk_rig() -> void:
-	if imported_staff_ready() or seated or not _walk_rig.is_empty():
+	if _resident != null or imported_staff_ready() or seated or not _walk_rig.is_empty():
 		return
 	# Replace only the opted-in actor's rigid standing legs. Keep identity,
 	# upper-body detail, idle animation and material cache shared.
@@ -249,7 +284,8 @@ func enable_routine_props() -> void:
 	# continue to use the existing authored routine props.
 	if not is_instance_valid(_right_hand) or is_instance_valid(_clipboard):
 		return
-	_clipboard=_pivot(_right_hand,"TaskClipboard",Vector3(0,-.09,.11))
+	var mount := _mount if _resident != null else _right_hand
+	_clipboard=_pivot(mount,"TaskClipboard",Vector3(0,-.09,.11))
 	_box(_clipboard,"Backing",Vector3.ZERO,Vector3(.24,.31,.022),Color("6b5b49"),"FABRIC")
 	_box(_clipboard,"TaskSheet",Vector3(0,0,.016),Vector3(.215,.275,.010),Color("e6e2d6"),"FABRIC")
 	_box(_clipboard,"Clip",Vector3(0,.135,.027),Vector3(.105,.035,.018),Color("77868a"),"METAL")
@@ -257,11 +293,11 @@ func enable_routine_props() -> void:
 		_box(_clipboard,"TaskLine",Vector3(.025,.085-i*.041,.023),Vector3(.13,.008,.006),Color("647573"),"FABRIC")
 		_box(_clipboard,"TaskCheck",Vector3(-.079,.085-i*.041,.023),Vector3(.017,.017,.006),Color("52867e"),"FABRIC")
 	_clipboard.hide()
-	_routine_cup=_pivot(_right_hand,"RoutineCoffee",Vector3(0,.03,.12))
+	_routine_cup=_pivot(mount,"RoutineCoffee",Vector3(0,.03,.12))
 	_cylinder(_routine_cup,"Cup",Vector3.ZERO,.065,.15,Color("d1c1a7"),"FABRIC")
 	_cylinder(_routine_cup,"Lid",Vector3(0,.079,0),.069,.018,Color("454b4a"),"FABRIC")
 	_routine_cup.hide()
-	_routine_page=_pivot(_right_hand,"RoutinePrintout",Vector3(0,-.08,.12))
+	_routine_page=_pivot(mount,"RoutinePrintout",Vector3(0,-.08,.12))
 	_box(_routine_page,"Page",Vector3.ZERO,Vector3(.20,.28,.009),Color("eeeade"),"FABRIC")
 	for i in range(5):
 		_box(_routine_page,"PrintLine",Vector3(0,.09-i*.035,.008),Vector3(.15,.006,.003),Color("667472"),"FABRIC")
@@ -316,6 +352,8 @@ func set_walk_speed(speed:float) -> void:
 	if next==_walk_speed:
 		return
 	_walk_speed=next
+	if _resident != null:
+		_resident.set_locomotion(next)
 	if imported_staff_ready():
 		_imported_visual.call("set_locomotion",_walk_speed)
 
@@ -356,7 +394,17 @@ func get_staff_state() -> Dictionary:
 func _process(delta: float) -> void:
 	if imported_staff_ready():
 		return
-	super._process(delta)
+	if _resident != null:
+		_clock = fposmod(_clock + maxf(0.0,delta),1800.0)
+		var elapsed := _clock + phase
+		_head.rotation.y = sin(elapsed*.31)*(.19 if activity=="CHAT" else .075)
+		_head.rotation.x = sin(elapsed*(.63 if activity=="READ" else .27))*.045
+		_right_hand.position.z = .19
+		_left_wrist.position.y = -.40
+		_animate_activity(elapsed)
+		_resident.set_gesture(not _routine_pose.is_empty() or _scene_beat>=0 or activity in ["SCROLL","WATCH","TYPE"])
+	else:
+		super._process(delta)
 	if _head==null:
 		return
 	var t:=_clock+phase

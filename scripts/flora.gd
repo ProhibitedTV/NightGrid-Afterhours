@@ -1,5 +1,5 @@
 extends Node3D
-## Morrow Bay's planted city: low-poly graphic botanical silhouettes.
+## Morrow Bay's planted city. Imported plants share spatial near/far batches.
 ## Street trees, protected plazas and courtyards are authored placements; only
 ## species, canopy variation, small shrubs and flower groups use fixed authored placement rules.
 const WorldPlan = preload("res://scripts/world_plan.gd")
@@ -8,12 +8,14 @@ const HorizonFern = preload("res://scripts/horizon_fern_hero.gd")
 const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
 const Botanical = preload("res://scripts/botanical_bank.gd")
 var imported_botanicals := false
+var legacy_flora := false
 var regional_canopy: Mesh
 # Opt-in district trial, separate from the full-city botanical bank.
 var glassline_landscape := false
 var synaxis_campus_preview := false
 var _botanical_meshes: Dictionary = {}
 var _botanical_batches: Dictionary = {}
+var _foundry_center := WorldPlan.landmark_center("FOUNDRY COMMONS")
 const SEED = 4201337
 const GRID_RADIUS = WorldPlan.GRID_RADIUS
 const CELL = 58.0
@@ -28,7 +30,7 @@ var _rng := RandomNumberGenerator.new()
 var _batches: Dictionary = {}
 var _meshes: Dictionary = {}
 var _materials: Dictionary = {}
-var _stats := {"street_trees": 0, "landmark_trees": 0, "shrubs": 0, "flowers": 0, "planter_pots": 0, "vegetation_instances": 0, "scanned_hero_ferns": 0, "imported_trees": 0, "imported_shrubs": 0}
+var _stats := {"street_trees": 0, "landmark_trees": 0, "shrubs": 0, "flowers": 0, "planter_pots": 0, "vegetation_instances": 0, "scanned_hero_ferns": 0, "imported_trees": 0, "imported_shrubs": 0, "imported_groundcover": 0}
 var _initialized := false
 # Native A/B only until GPU culling and draw submission tradeoff is measured.
 var spatial_batches := false
@@ -46,12 +48,18 @@ func generate() -> void:
 		return
 	_initialized = true
 	spatial_batches = spatial_batches or "--flora-spatial-batches" in OS.get_cmdline_user_args()
-	imported_botanicals = imported_botanicals or "--botanical-bank" in OS.get_cmdline_user_args() or regional_canopy != null
 	glassline_landscape = glassline_landscape or "--glassline-landscape" in OS.get_cmdline_user_args()
+	legacy_flora = legacy_flora or "--legacy-flora" in OS.get_cmdline_user_args()
+	imported_botanicals = imported_botanicals or "--botanical-bank" in OS.get_cmdline_user_args() or regional_canopy != null or (not legacy_flora and not glassline_landscape)
 	_rng.seed = int(SEED) ^ world_seed
 	_prepare_resources()
 	if regional_canopy != null:
 		_botanical_meshes["regional"] = [regional_canopy,regional_canopy]
+	elif imported_botanicals:
+		var library := preload("res://scripts/cascadia_habitat.gd").new()
+		var crown := library.plaza_canopy()
+		_botanical_meshes["plaza_tree"] = [crown, crown]
+		library.free()
 	for ix in range(-GRID_RADIUS, GRID_RADIUS):
 		for iz in range(-GRID_RADIUS, GRID_RADIUS):
 			var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
@@ -190,7 +198,7 @@ func _flush_botanical() -> void:
 		for pose: Transform3D in poses:
 			bounds = bounds.merge(pose * local_bounds)
 		var buffer := RenderBatchOwner.pack_transforms(poses)
-		for lod in ([0] if species=="regional" else [0,1]):
+		for lod in ([0] if near==far else [0,1]):
 			var batch := MultiMesh.new()
 			batch.transform_format = MultiMesh.TRANSFORM_3D
 			batch.mesh = meshes[lod]
@@ -200,7 +208,7 @@ func _flush_botanical() -> void:
 			var view := MultiMeshInstance3D.new()
 			view.name = "Botanical_%s_L%d" % [key.replace(":", "_"), lod]
 			view.multimesh = batch
-			if species=="regional":
+			if near==far:
 				view.visibility_range_end = 485.0
 			elif lod == 0:
 				view.visibility_range_end = 95.0
@@ -242,7 +250,9 @@ func _trunk_collision(at: Vector3, height: float) -> void:
 func _tree(at: Vector3, species: String, size_factor: float, street: bool = false) -> void:
 	var trunk_height := 3.2 * size_factor
 	var model: String = {"DATE_PALM": "date_palm", "FAN_PALM": "fan_palm", PINE: "cypress", GINKGO: "coast_oak", PLUM: "coast_oak", FICUS: "coast_oak"}.get(species, "coast_oak")
-	if street and regional_canopy != null and model in ["coast_oak","cypress"]:
+	if _botanical_meshes.has("plaza_tree") and model in ["coast_oak","cypress"] and at.distance_squared_to(_foundry_center)<32.*32.:
+		model = "plaza_tree"
+	elif street and regional_canopy != null and model in ["coast_oak","cypress"]:
 		model = "regional"
 	var imported := _queue_botanical(model, at, size_factor)
 	if not imported:
@@ -299,7 +309,8 @@ func _potted_group(at: Vector3, palette: String, fallback_seat: float = 0.0) -> 
 		_push("BOX", "POT", p + Vector3.UP * 0.36, Vector3(1.18, 0.72, 1.18))
 		_push("BOX", "SOIL", p + Vector3.UP * 0.74, Vector3(1.1, 0.06, 1.1))
 		var plant := "agave" if index == 1 else "grass"
-		if palette == "AQUA" and _queue_botanical(plant, p + Vector3.UP * 0.80, 1.0):
+		var planted := _queue_botanical(plant if palette=="AQUA" else "shrub", p + Vector3.UP * .755, 1.0 if palette=="AQUA" else .86)
+		if planted:
 			_rng.randf_range(-0.3, 0.3)
 			_stats["shrubs"] += 1
 			_stats["imported_shrubs"] += 1
@@ -307,13 +318,20 @@ func _potted_group(at: Vector3, palette: String, fallback_seat: float = 0.0) -> 
 			_shrub(p + Vector3.UP * (0.80 - seat), 0.64)
 		_stats["planter_pots"] += 1
 		if palette != "AQUA":
-			_push("CANOPY", "FLOWER_PINK" if palette == "PURPLE" else "FLOWER_GOLD",
-				p + Vector3.UP * (1.50 - seat), Vector3(0.40, 0.34, 0.40))
+			if _queue_botanical("grass",p+Vector3(.31,.755,.26),.63):
+				_stats["imported_groundcover"] += 1
+			else:
+				_push("CANOPY", "FLOWER_PINK" if palette == "PURPLE" else "FLOWER_GOLD",
+					p + Vector3.UP * (1.50 - seat), Vector3(0.40, 0.34, 0.40))
 			_stats["flowers"] += 1
 
 func _wildflower_patch(center: Vector3, count: int) -> void:
 	for i in range(count):
 		var point := center + Vector3(_rng.randf_range(-1.3, 1.3), 0.0, _rng.randf_range(-1.2, 1.2))
+		if _queue_botanical("agave" if i%3==0 else "grass",point, .78+.09*(i%4)):
+			_stats["imported_groundcover"] += 1
+			_stats["flowers"] += 1
+			continue
 		_push("CONE", "SHRUB", point + Vector3.UP * 0.30, Vector3(0.2, 0.65, 0.2))
 		var flower := "FLOWER_CYAN" if i % 3 == 0 else ("FLOWER_GOLD" if i % 3 == 1 else "FLOWER_PINK")
 		_push("CANOPY", flower, point + Vector3.UP * 0.66, Vector3(0.30, 0.30, 0.30))
@@ -346,10 +364,11 @@ func _landmark_garden(center: Vector3, landmark: String) -> void:
 				_potted_group(center + Vector3(x, 0.20, 10.0), "AQUA")
 		"FOUNDRY COMMONS":
 			for x in [-13.0, -5.0, 5.0, 13.0]:
-				for z in [-12.0, 12.0]:
-					_tree(center + Vector3(x, 0.20, z), PINE if x < 0.0 else GINKGO, 0.80)
-			for x in [-14.0, -7.0, 0.0, 7.0, 14.0]:
-				_wildflower_patch(center + Vector3(x, 0.20, 3.0), 6)
+				for z in [-13.7, 16.2]:
+					_tree(center + Vector3(x, 0.14, z), PINE if x < 0.0 else GINKGO, 1.15+.07*cos(x+z))
+			# Same number and order of RNG draws. Keep the plaza and paths clear.
+			for bed in [Vector2(-13,16.2),Vector2(-5,16.2),Vector2(5,16.2),Vector2(13,16.2),Vector2(-5,-13.7)]:
+				_wildflower_patch(center + Vector3(bed.x, 0.14, bed.y), 6)
 		"SABLE SQUARE":
 			for x in [-14.0, 14.0]:
 				for z in [-13.0, 13.0]:

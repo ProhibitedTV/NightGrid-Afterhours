@@ -45,7 +45,7 @@ func _ready() -> void:
 		var human := Human.new()
 		human.name = str(data["id"])
 		human.configure(int(data["palette"]),"ARCADE")
-		human.position = data["position"] + Vector3(0,1.02,0)
+		human.position = data["position"]
 		human.rotation.y = PI if human.position.x < 0.0 else 0.0
 		add_child(human)
 		var body := StaticBody3D.new()
