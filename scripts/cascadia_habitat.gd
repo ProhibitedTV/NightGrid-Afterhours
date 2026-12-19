@@ -14,7 +14,9 @@ const COUNT = SIDE*SIDE
 var _models: Array[Mesh] = []
 var _materials := {}
 var _ground := ShaderMaterial.new()
-var _indices := PackedInt32Array()
+var _grids:Dictionary={}
+var _coarse:Dictionary={}
+var _dense_count:=0
 var stats := {}
 # The same centimetre data and diagonal used for the visible terrain.
 # All-seabed tiles are omitted by the relief baker.
@@ -25,22 +27,36 @@ func surface_y(at: Vector3) -> float:
 	if not _beds.has(cell):
 		return -3.8
 	var h: PackedFloat32Array = _beds[cell]
-	var u := clampf(at.x/STEP-cell.x*CELLS,0.0,CELLS)
-	var v := clampf(at.z/STEP-cell.y*CELLS,0.0,CELLS)
-	var x := mini(floori(u),CELLS-1)
-	var z := mini(floori(v),CELLS-1)
-	u -= x
-	v -= z
-	var a := x+z*SIDE
-	if u+v<1.0:
-		return STEP*(h[a]*(1-u-v)+h[a+1]*u+h[a+SIDE]*v)
-	return STEP*(h[a+SIDE+1]*(u+v-1)+h[a+1]*(1-v)+h[a+SIDE]*(1-u))
+	var dense:=h.size()>COUNT
+	var cells:=CELLS*2 if dense else CELLS
+	var step:=STEP*.5 if dense else STEP
+	var side:=cells+1
+	var u:=clampf(at.x/step-cell.x*cells,0.,cells)
+	var v:=clampf(at.z/step-cell.y*cells,0.,cells)
+	var x:=mini(floori(u),cells-1)
+	var z:=mini(floori(v),cells-1)
+	u-=x
+	v-=z
+	var a:=x+z*side
+	if u+v<1.:
+		return step*(h[a]*(1.-u-v)+h[a+1]*u+h[a+side]*v)
+	return step*(h[a+side+1]*(u+v-1.)+h[a+1]*(1.-v)+h[a+side]*(1.-u))
+
+func _grid(side:int,stride:int) -> PackedInt32Array:
+	var indices:=PackedInt32Array()
+	for row in range(0,side-1,stride):
+		for col in range(0,side-1,stride):
+			var a:=row*side+col
+			var b:=a+stride
+			var c:=a+stride*side
+			indices.append_array(PackedInt32Array([a,b,c,b,c+stride,c]))
+	return indices
 
 
 func build(revision: String, sites: Dictionary = {}) -> void:
 	var start := Time.get_ticks_msec()
 	var file := FileAccess.open(PATH+"relief.bin",FileAccess.READ)
-	if file == null or file.get_buffer(4).get_string_from_ascii() != "MBR2" or file.get_buffer(16).get_string_from_ascii()!=revision:
+	if file == null or file.get_buffer(4).get_string_from_ascii() != "MBR3" or file.get_buffer(16).get_string_from_ascii()!=revision:
 		push_error("Mismatched Cascadia survey. Rebuild the habitat data.")
 		return
 	var length := file.get_32()
@@ -52,8 +68,10 @@ func build(revision: String, sites: Dictionary = {}) -> void:
 	var stands := data.decode_u32(4)
 	var width := data.decode_u32(8)
 	var height := data.decode_u32(12)
-	var offset := 16+width*height
-	var seabed := Image.create_from_data(width,height,false,Image.FORMAT_R8,data.slice(16,offset))
+	var offset := 16+width*height*2
+	var seabed := Image.create_from_data(width,height,false,Image.FORMAT_RH,data.slice(16,offset))
+	var mask:=Image.create_from_data(width,height,false,Image.FORMAT_RGBA8,data.slice(offset,offset+width*height*4))
+	offset+=width*height*4
 	var sea := get_node("../../CascadiaBay") as MeshInstance3D
 	var water := ShaderMaterial.new()
 	water.shader = preload("res://shaders/cascadia_bay.gdshader")
@@ -61,17 +79,22 @@ func build(revision: String, sites: Dictionary = {}) -> void:
 	water.set_shader_parameter("shelf",ImageTexture.create_from_image(seabed))
 	sea.material_override = water
 	_ground.shader = preload("res://shaders/cascadia_land.gdshader")
+	_ground.set_shader_parameter("ecology",ImageTexture.create_from_image(mask))
+	_ground.set_shader_parameter("surveyed",true)
 	for entry in [["meadow","aerial_grass_rock"],["shingle","rocky_trail"],["scarp","rock_face_03"],
 			["duff","forest_ground_04"],["sand","sand_01"],["silt","brown_mud_03"]]:
 		_maps(_ground,entry[0],entry[1])
-	for j in CELLS:
-		for i in CELLS:
-			var a := j*SIDE+i
-			_indices.append_array(PackedInt32Array([a,a+1,a+SIDE,a+1,a+SIDE+1,a+SIDE]))
+	_grids[SIDE]=_grid(SIDE,1)
+	_grids[65]=_grid(65,1)
+	_coarse[3.75]=_grid(65,2)
 	var loaded := Time.get_ticks_msec()
 	for i in tiles:
-		_tile(data,offset)
-		offset += 8+COUNT*6
+		var side:=int(data[offset+8])
+		if side!=SIDE and side!=65:
+			push_error("Invalid regional tile")
+			return
+		_tile(data,offset,side)
+		offset+=9+side*side*6
 	var planted := Time.get_ticks_msec()
 	for i in SPECIES.size():
 		_models.append(_model(i))
@@ -120,27 +143,35 @@ func build(revision: String, sites: Dictionary = {}) -> void:
 			view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(view)
 	assert(offset == length)
-	stats = {"tiles":tiles,"stands":stands,"counts":totals,"load_ms":loaded-start,
+	stats = {"tiles":tiles,"dense":_dense_count,"stands":stands,"counts":totals,"load_ms":loaded-start,
 		"terrain_ms":planted-loaded,"plant_ms":Time.get_ticks_msec()-planted}
 	print("CASCADIA LANDSCAPE ",stats)
 
-func _tile(data: PackedByteArray,start: int) -> void:
+func _tile(data: PackedByteArray,start:int,side:int) -> void:
+	var dense:=side>SIDE
+	var count:=side*side
+	var step:=STEP*.5 if dense else STEP
+	var unit:=.005 if dense else .01
+	var morph:=PackedColorArray()
+	if dense:
+		morph.resize(count)
+		_dense_count+=1
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var masks := PackedVector2Array()
 	var heights := PackedFloat32Array()
-	points.resize(COUNT)
-	normals.resize(COUNT)
-	masks.resize(COUNT)
-	heights.resize(COUNT)
+	points.resize(count)
+	normals.resize(count)
+	masks.resize(count)
+	heights.resize(count)
 	var x := data.decode_float(start)
 	var z := data.decode_float(start+4)
-	var base := start+8
-	for i in COUNT:
+	var base := start+9
+	for i in count:
 		var at := base+i*6
-		var elevation := float(data.decode_s16(at))*.01
-		heights[i] = elevation/STEP
-		points[i] = Vector3((i%SIDE)*STEP,elevation,floori(float(i)/SIDE)*STEP)
+		var elevation := float(data.decode_s16(at))*unit
+		heights[i] = elevation/step
+		points[i] = Vector3((i%side)*step,elevation,floori(float(i)/side)*step)
 		normals[i] = Vector3(-data.decode_s8(at+2),40,-data.decode_s8(at+3)).normalized()
 		masks[i] = Vector2(data[at+4],data[at+5])/255.0
 	var values := []
@@ -148,10 +179,20 @@ func _tile(data: PackedByteArray,start: int) -> void:
 	values[Mesh.ARRAY_VERTEX] = points
 	values[Mesh.ARRAY_NORMAL] = normals
 	values[Mesh.ARRAY_TEX_UV] = masks
-	values[Mesh.ARRAY_INDEX] = _indices
+	values[Mesh.ARRAY_INDEX] = _grids[side]
+	if dense:
+		# Encode offset from the parent triangle. The two meshes share
+		# the same border positions even while detail fades at distance.
+		for i in count:
+			var across:=(i%side)%2
+			var down:=floori(float(i)/side)%2
+			var delta:=down*side-across
+			var shift:=step*(heights[i]-.5*(heights[i-delta]+heights[i+delta]))
+			morph[i]=Color(clampf(.5+shift*3.,0.,1.),0.,0.,1.)
+		values[Mesh.ARRAY_COLOR]=morph
 	_beds[Vector2i(roundi(x/(STEP*CELLS)),roundi(z/(STEP*CELLS)))] = heights
 	var patch := ArrayMesh.new()
-	patch.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,values)
+	patch.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,values,[],_coarse if dense else {})
 	var view := MeshInstance3D.new()
 	view.mesh = patch
 	view.material_override = _ground
@@ -160,12 +201,12 @@ func _tile(data: PackedByteArray,start: int) -> void:
 	var ground := StaticBody3D.new()
 	ground.position = Vector3(x+STEP*CELLS*.5,0,z+STEP*CELLS*.5)
 	var shape := HeightMapShape3D.new()
-	shape.map_width = SIDE
-	shape.map_depth = SIDE
+	shape.map_width = side
+	shape.map_depth = side
 	shape.map_data = heights
 	var collider := CollisionShape3D.new()
 	collider.shape = shape
-	collider.scale = Vector3.ONE*STEP
+	collider.scale = Vector3.ONE*step
 	ground.add_child(collider)
 	add_child(ground)
 

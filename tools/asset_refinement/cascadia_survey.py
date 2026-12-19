@@ -83,7 +83,7 @@ def inspect(path,survey):
         pos=16+w*h
     else:
         mask=np.frombuffer(buf,"<f2",w*h,16).astype("f").reshape(h,w)
-        pos=16+w*h*2
+        pos=16+w*h*6
     height=np.full((h,w),-3.8,"f")
     seen=np.zeros((h,w),bool)
     normals=np.zeros((h,w,2),"i1")
@@ -105,7 +105,7 @@ def inspect(path,survey):
         col=round((x-ORIGIN[0])/STEP)
         sl=np.s_[row:row+33,col:col+33]
         grid=record[::step,::step]
-        ys=grid[:,:,:2].copy().view("<i2").reshape(33,33).astype("f")*.01
+        ys=grid[:,:,:2].copy().view("<i2").reshape(33,33).astype("f")*(.005 if step==2 else .01)
         slopes=grid[:,:,2:4].view("i1")
         overlap=seen[sl]
         seam+=int(overlap.sum())

@@ -5,6 +5,7 @@ from pathlib import Path
 import json, math, struct, zlib
 from collections import defaultdict,Counter
 import numpy as np
+from cascadia_processes import relief, subdivide
 
 ROOT=Path(__file__).resolve().parents[2]
 source=json.loads((ROOT/'qa-output/cascadia/survey.json').read_text())
@@ -118,7 +119,8 @@ for cx,cy,cz in source['hills']:
     h[s]=h[s]*(1-influence)+cy*influence
 # Low relief and stone toes instead of a razor-straight coast.
 h=np.where((depth==STEP)&(dist>16),h+stone*.65,h)
-h=np.rint(h*100).astype('<i2').astype('f')/100
+h,ecology,talus,tideline=relief(h,x,z,dry,sites,source['hills'],dist,deck,yard,fold,stone,micro)
+print("LANDFORMS",h.min(),h.max(),flush=True)
 gz,gx=np.gradient(h,STEP)
 slope=np.hypot(gx,gz)
 # packed heights, gradients, vegetation/industrial weight; world metre UVs in shader.
@@ -128,25 +130,47 @@ cover+=.11*marsh+.09*stone
 cover*=1-yard
 cover=np.where(marsh>.5,np.maximum(cover,.59+.28*fold+.13*stone),cover)
 cover*=1-smooth(.35,1.13,slope)
+cover=np.clip(cover,0,1)
 baked=np.empty(x.shape,dtype=[('y','<i2'),('dx','i1'),('dz','i1'),('grass','u1'),('yard','u1')])
 baked['y']=np.rint(h*100)
 baked['dx']=np.rint(np.clip(gx,-3,3)*40)
 baked['dz']=np.rint(np.clip(gz,-3,3)*40)
 baked['grass']=np.rint(cover*255)
 baked['yard']=np.rint(yard*255)
+# Fine tiles share all original vertices. A linear midpoint on each
+# outer edge joins the neighbouring coarse tile exactly.
 tiles=[]
+detail={}
+reserve=np.zeros_like(dry)
+for cx,cz in sites.values():
+    reserve|=np.hypot(x-cx,z-cz)<335
+for index,t in [(0,.084),(0,.811),(1,.82),(2,.904),(3,.36),(4,.77),(5,.36),(6,.36),(7,.42)]:
+    pts=source["roads"][index]["points"]
+    cx,_,cz=pts[round(t*(len(pts)-1))]
+    reserve|=np.hypot(x-cx,z-cz)<145
 for j in range(0,len(Z)-1,N):
     for i in range(0,len(X)-1,N):
         s=np.s_[j:j+N+1,i:i+N+1]
         if h[s].max()<-1.15:continue
-        tiles.append(struct.pack('<2f',X[i],Z[j])+baked[s].tobytes())
+        patch=baked[s]
+        if reserve[s].any() and (dist[s]<82).any() and (h[s]>1).any():
+            patch=subdivide(patch,STEP,tideline[s],dist[s],talus[s])
+            detail[(i//N,j//N)]=patch["y"].astype("f")*.005
+        tiles.append(struct.pack('<2fB',X[i],Z[j],len(patch))+patch.tobytes())
+print("DETAIL",len(detail),flush=True)
 
 # The two triangles use the SW–NE diagonal as in the runtime terrain mesh.
 def sample(xx,zz):
     u=(xx-X0)/STEP;v=(zz-Z0)/STEP;i,j=int(u),int(v)
+    local=detail.get((i//N,j//N))
+    if local is not None:
+        u=(u-i//N*N)*2;v=(v-j//N*N)*2
+        i,j=min(int(u),63),min(int(v),63)
+    else:
+        local=h
     u-=i;v-=j
-    if u+v<1:return h[j,i]*(1-u-v)+h[j,i+1]*u+h[j+1,i]*v
-    return h[j+1,i+1]*(u+v-1)+h[j,i+1]*(1-v)+h[j+1,i]*(1-u)
+    if u+v<1:return local[j,i]*(1-u-v)+local[j,i+1]*u+local[j+1,i]*v
+    return local[j+1,i+1]*(u+v-1)+local[j,i+1]*(1-v)+local[j+1,i]*(1-u)
 
 # The same transforms are uploaded in small spatial batches. Grouping is
 # deterministic and has no effect on the city random stream.
@@ -312,18 +336,16 @@ for key,(cx,cz) in sites.items():
                 size=uni(2.1,6.5)
                 place(11,xx,zz,size*2.2,size*1.5,.11,uni(0,6.28))
 
-# The water shader looks up the same seabed as the mesh. Smooth in the
-# water only, keeping the rock toe and tidal band tied to the dry edge.
-tide=np.clip((h+4.)/5.,0,1)
-for i in range(2):
-    tide=(4*tide+np.roll(tide,1,0)+np.roll(tide,-1,0)+np.roll(tide,1,1)+np.roll(tide,-1,1))*.125
+# Half-float elevations in metres. No cross-bank smoothing. The water
+# shader uses the terrain triangle diagonal and the same survey extent.
 payload=bytearray(struct.pack('<IIII',len(tiles),len(groups),len(X),len(Z)))
-payload.extend(np.rint(tide*255).astype('u1').tobytes())
+payload.extend(h.astype('<f2').tobytes())
+payload.extend(ecology.tobytes())
 payload.extend(b''.join(tiles))
 counts=Counter()
 for (kind,_,_),rows in sorted(groups.items()):
     counts[kind]+=len(rows)
     payload.extend(struct.pack('<II',kind,len(rows)))
     payload.extend(np.array(rows,dtype='<f4').tobytes())
-OUT.write_bytes(b'MBR2'+source['revision'].encode()+struct.pack('<I',len(payload))+zlib.compress(payload,6))
+OUT.write_bytes(b'MBR3'+source['revision'].encode()+struct.pack('<I',len(payload))+zlib.compress(payload,6))
 print('relief',len(tiles),'tiles',len(groups),'stands',counts,'bytes',OUT.stat().st_size)

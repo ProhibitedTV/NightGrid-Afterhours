@@ -27,6 +27,11 @@ varying vec4 habitat;
 
 void vertex(){
 	position=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+	if(COLOR.g<.5) {
+		float offset=(COLOR.r-.5)/3.*smoothstep(150.,380.,length(CAMERA_POSITION_WORLD-position));
+		VERTEX.y-=offset;
+		position.y-=offset;
+	}
 	terrain_normal=MODEL_NORMAL_MATRIX*NORMAL;
 	habitat=surveyed ? textureLod(ecology,((position.xz+vec2(1440.,4320.))/7.5+.5)/vec2(textureSize(ecology,0)),0.)
 		: vec4(0.,smoothstep(900.,2300.,-position.z),0.,0.);
