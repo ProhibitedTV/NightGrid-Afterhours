@@ -22,6 +22,33 @@ func _verify()->void:
 	var alley:Node3D=chunk.get_node_or_null("BrickwaterServiceAlley")
 	if not _check(alley!=null,"fixed authored parcel"):
 		return
+	var install := alley.get_node_or_null("NightShiftServiceSpine") as Node3D
+	if not _check(install!=null and install.find_children("*","CollisionObject3D",true,false).is_empty(),"no new collision in the service installation"):
+		return
+	var service_mesh := install as MeshInstance3D
+	if not service_mesh:
+		var fitted := install.find_children("*","MeshInstance3D",true,false)
+		if not _check(fitted.size()==1,"one static mesh for the complete service kit"): return
+		service_mesh = fitted[0]
+	if not _check(service_mesh.mesh.get_surface_count()==1 and service_mesh.material_override is ShaderMaterial,"one shared service surface"):
+		return
+	var streams := service_mesh.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = streams[Mesh.ARRAY_VERTEX]
+	for slot in [Mesh.ARRAY_TEX_UV,Mesh.ARRAY_TEX_UV2,Mesh.ARRAY_COLOR]:
+		if not _check(streams[slot]!=null and streams[slot].size()==vertices.size(),"trim, secondary finish coordinates and tint"): return
+	for v in vertices:
+		if absf(v.x-.2)<1.32 and v.y<4.72:
+			_check(false,"chase camera headroom under the cross-lane feed")
+			return
+		if absf(v.x-.2)<2.24 and v.y<2.46:
+			_check(false,"new kit entered the central walking corridor")
+			return
+	var task_light := alley.get_node_or_null("DoorLight") as SpotLight3D
+	if not _check(task_light!=null and task_light.distance_fade_enabled and not task_light.shadow_enabled and task_light.spot_range<=4.0,"bounded door task light"): return
+	alley.call("set_night_factor",1.)
+	if not _check(task_light.visible and task_light.light_energy>.99,"activated service fittings"): return
+	alley.call("set_night_factor",0.)
+	if not _check(not task_light.visible and task_light.light_energy==0.,"clock removes task spill at noon"): return
 	var floor_body:=alley.get_node("AlleyWalkableFloor") as StaticBody3D
 	var dumpster:=alley.get_node("ClosedSteelDumpster") as StaticBody3D
 	var pavement:=alley.get_node("PhotographicAlleyPavement") as MeshInstance3D

@@ -1,0 +1,36 @@
+{
+ "shiftraisedfilm": {
+  "base": "pipe-shiftbeforefilm",
+  "frames": 261,
+  "different": [
+   {
+    "name": "frame0100.jpg",
+    "bbox": [
+     168,
+     864,
+     184,
+     880
+    ],
+    "mae": 9.66e-05,
+    "max_delta": 9,
+    "pixels": 117,
+    "over8": 1,
+    "over32": 0
+   },
+   {
+    "name": "frame0216.jpg",
+    "bbox": [
+     1808,
+     240,
+     1816,
+     248
+    ],
+    "mae": 1.3e-05,
+    "max_delta": 2,
+    "pixels": 26,
+    "over8": 0,
+    "over32": 0
+   }
+  ]
+ }
+}
