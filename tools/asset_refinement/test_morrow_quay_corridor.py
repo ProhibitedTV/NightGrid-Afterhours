@@ -2,6 +2,7 @@
 import copy
 from pathlib import Path
 import unittest
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import morrow_quay_corridor as overlay
@@ -10,6 +11,28 @@ import morrow_quay_corridor as overlay
 class QuayCorridorTests(unittest.TestCase):
     def test_source_anchors_are_current(self):
         overlay.validate_current_sources(Path(__file__).resolve().parents[2])
+
+    def test_gate_rejects_datum_and_either_moved_shore(self):
+        root = Path(__file__).resolve().parents[2]
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "scripts"
+            folder.mkdir()
+            for file in ("rail_system", "traffic_system", "world_plan", "city_perimeter", "slip_basin"):
+                source = root / "scripts" / (file + ".gd")
+                (folder / source.name).write_bytes(source.read_bytes())
+            for file, original, moved in [
+                ("slip_basin.gd", "const SEA = -.56", "const SEA = -1.15"),
+                ("city_perimeter.gd", "SlipBasin.SEA, -658.0", "SlipBasin.SEA, -654.0"),
+                ("city_perimeter.gd", "824.0, 1146.0", "824.0, 1142.0"),
+            ]:
+                with self.subTest(source=original):
+                    path = folder / file
+                    text = path.read_text(encoding="utf8")
+                    self.assertIn(original, text)
+                    path.write_text(text.replace(original, moved), encoding="utf8")
+                    with self.assertRaisesRegex(ValueError, "Live anchor"):
+                        overlay.validate_current_sources(Path(tmp))
+                    path.write_text(text, encoding="utf8")
 
     def test_shape_and_transport(self):
         data = overlay.build()

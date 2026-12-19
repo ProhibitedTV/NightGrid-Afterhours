@@ -11,7 +11,9 @@ CACHE = ROOT / 'qa-output/cascadia/sources'
 DEST = ROOT / 'assets/models/cascadia'
 MODELS = {'grass_medium_01': [3,4,7], 'shrub_03': [0,2],
           'fir_sapling': [0], 'tree_small_02': [0], 'shrub_01': [0], 'namaqualand_boulder_05': [0], 'coast_land_rocks_04': [0]}
-SURFACES = ['rocky_trail','aerial_grass_rock','rock_face_03']
+LANDSCAPE = {'forest_ground_04':'Rob Tuytel, Rico Cilliers','brown_mud_03':'Rob Tuytel',
+             'bark_brown_02':'Rob Tuytel','sand_01':'Rob Tuytel'}
+SURFACES = ['rocky_trail','aerial_grass_rock','rock_face_03',*LANDSCAPE]
 AGENT = 'NightGrid-Afterhours/1.0 (Cascadia local asset build)'
 
 def sha(path):
@@ -177,7 +179,7 @@ def build():
             'shrub_01':'Rico Cilliers','shrub_03':'Rico Cilliers','grass_medium_01':'Rico Cilliers, Rob Tuytel',
             'coast_land_rocks_04':'Rob Tuytel, Rico Cilliers','namaqualand_boulder_05':'Dario Barresi, Jenelle van Heerden',
             'rock_face_03':'Dario Barresi, Rico Cilliers','rocky_trail':'Amal Kumar',
-            'aerial_grass_rock':'Rob Tuytel'}.items():
+            'aerial_grass_rock':'Rob Tuytel',**LANDSCAPE}.items():
         info['assets'][name]['creators']=artist
     info['outputs']={p.name:sha(p) for p in sorted(DEST.iterdir()) if p.suffix in ('.glb','.png','.jpg')}
     manifest=DEST/'SOURCE.json'
@@ -186,10 +188,27 @@ def build():
         raise ValueError('Source changed. Review asset hashes before refreshing the manifest.')
     manifest.write_text(json.dumps(info,indent=2)+'\n')
 
+def landscape():
+    manifest=DEST/'SOURCE.json'
+    info=json.loads(manifest.read_text())
+    for name,artist in LANDSCAPE.items():
+        record={'page':'https://polyhaven.com/a/'+name,'inputs':{},'models':[],'creators':artist}
+        intake(name,record)
+        if name in info['assets'] and record!=info['assets'][name]:
+            raise ValueError("Input hash change: "+name)
+        info['assets'][name]=record
+        for file in record['inputs']:
+            info['outputs'][file]=sha(DEST/file)
+    manifest.write_text(json.dumps(info,indent=2)+'\n')
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--verify',action='store_true')
-    if parser.parse_args().verify:
+    parser.add_argument('--landscape',action='store_true')
+    args=parser.parse_args()
+    if args.landscape:
+        landscape()
+    elif args.verify:
         info=json.loads((DEST/'SOURCE.json').read_text())
         for name,digest in info['outputs'].items():
             assert sha(DEST/name)==digest,name

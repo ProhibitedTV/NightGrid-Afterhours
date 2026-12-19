@@ -1,0 +1,84 @@
+{
+  "source": "tools/art/author_cascadia_range.py",
+  "blender": "5.3.0",
+  "author": "Original NightGrid regional geometry and bakes",
+  "meshes": {
+    "Redwood": {
+      "triangles": 2108,
+      "extent_xyz_m": [
+        11.258,
+        36.273,
+        11.263
+      ],
+      "finishes": [
+        "Bark",
+        "Needles"
+      ]
+    },
+    "Douglas": {
+      "triangles": 1842,
+      "extent_xyz_m": [
+        8.684,
+        22.271,
+        9.065
+      ],
+      "finishes": [
+        "Bark",
+        "Needles"
+      ]
+    },
+    "Sedge": {
+      "triangles": 165,
+      "extent_xyz_m": [
+        1.463,
+        1.749,
+        1.372
+      ],
+      "finishes": [
+        "Rush",
+        "Seed"
+      ]
+    },
+    "Windthrow": {
+      "triangles": 352,
+      "extent_xyz_m": [
+        5.726,
+        1.937,
+        1.779
+      ],
+      "finishes": [
+        "Bark"
+      ]
+    },
+    "Bedding": {
+      "triangles": 960,
+      "extent_xyz_m": [
+        14.142,
+        10.544,
+        8.336
+      ],
+      "finishes": [
+        "Bedrock"
+      ]
+    },
+    "Outlet": {
+      "triangles": 360,
+      "extent_xyz_m": [
+        0.758,
+        0.758,
+        1.79
+      ],
+      "finishes": [
+        "Cement",
+        "Iron"
+      ]
+    }
+  },
+  "coverage": "512x512",
+  "tangent_normal": "1024x1024",
+  "hashes": {
+    "range.glb": "fccd16d29d20a9ddab522484412226f3a7c5e2511426906856f79540c7562dd6",
+    "bedding.png": "93be67b180b45a12dadb8a837f3c8614cba72096f7d65f2902a4ad184012a48a",
+    "needle.png": "b5bd1aac1aa563c76741962f678e09d1835f9e6f37151f313e63c30e14a9e5f2"
+  }
+}

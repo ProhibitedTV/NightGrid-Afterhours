@@ -1,0 +1,24 @@
+[drive]
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3060
+CROSSING morrow-bay / ironhaven spans=[(0, 514)] pylons=[241, 273]
+CROSSING morrow-bay / redwood-heights spans=[(0, 351)] pylons=[159, 191]
+CROSSING morrow-bay / saltmere spans=[] pylons=[]
+CROSSING saltmere / silica-valley spans=[] pylons=[]
+CROSSING ironhaven / ashford spans=[] pylons=[]
+CROSSING ironhaven / silica-valley spans=[(424, 757)] pylons=[]
+CROSSING ashford / delta-junction spans=[] pylons=[]
+CROSSING ironhaven / delta-junction spans=[] pylons=[]
+LAND READY ms=24648.409 memory=768846510 landscape={ "tiles": 1067, "stands": 5504, "counts": [37476, 38015, 4112, 4021, 4067, 20695, 1152, 2395, 380, 26657, 21, 30534], "load_ms": 415, "terrain_ms": 698, "plant_ms": 559 }
+RENDER (1920, 1080) NVIDIA GeForce RTX 3060 vulkan forward_plus scale=1.0
+DRIVE 0 (211.0, 0.745352, 2.25) kph=0 hp=100.0
+DRIVE 600 (542.872, 5.914677, 9.641927) kph=130 hp=100.0
+DRIVE 1200 (901.2292, 21.50053, 35.62526) kph=130 hp=100.0
+DRIVE 1800 (1258.566, 32.57722, 75.5771) kph=130 hp=100.0
+DRIVE 2400 (1615.256, 32.83869, 124.1633) kph=130 hp=100.0
+DRIVE 3000 (1971.527, 32.83702, 175.7926) kph=130 hp=100.0
+DRIVE 3600 (2328.151, 32.78728, 224.871) kph=130 hp=100.0
+DRIVE 4200 (2685.877, 22.87642, 265.8494) kph=130 hp=100.0
+DRIVE 4800 (3044.923, 7.018275, 293.3015) kph=130 hp=100.0
+ARRIVAL (3390.485, 0.838614, 302.2491) ticks=5392 grounded=5392 wall_ms=89874 lateral_m=0.01371765136719 marker_m=0.00051156780683 condition=100.0
+DRIVE SAVE PASS

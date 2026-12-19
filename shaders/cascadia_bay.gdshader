@@ -11,9 +11,20 @@ void vertex() {
 
 void fragment() {
 	vec2 p=world_at.xz;
-	vec2 uv=((p+vec2(1440.,4320.))/7.5+.5)/vec2(textureSize(shelf,0));
-	// Inverse of the smoothed (h+4)/5 coastal mask. Optical estimate only.
-	float depth=clamp(2.85-5.*texture(shelf,uv).r,0.,2.85);
+	// Same two triangles as surface_y. Outside the retained raster
+	// leave open water alone instead of repeating the last dry sample.
+	vec2 uv=(p+vec2(1440.,4320.))/7.5;
+	ivec2 i=ivec2(floor(uv));
+	vec2 f=fract(uv);
+	float depth=3.;
+	if(all(greaterThanEqual(i,ivec2(0))) && all(lessThan(i,textureSize(shelf,0)-ivec2(1)))) {
+		float a=texelFetch(shelf,i,0).r;
+		float b=texelFetch(shelf,i+ivec2(1,0),0).r;
+		float c=texelFetch(shelf,i+ivec2(0,1),0).r;
+		float h=texelFetch(shelf,i+ivec2(1),0).r;
+		float bed=f.x+f.y<1. ? a*(1.-f.x-f.y)+b*f.x+c*f.y : h*(f.x+f.y-1.)+b*(1.-f.y)+c*(1.-f.x);
+		depth=clamp(-1.15-bed,0.,3.);
+	}
 	float distance_m=length(VERTEX);
 	float gust=cinder_surface_film;
 	vec3 grains=facets(p,TIME,distance_m);
