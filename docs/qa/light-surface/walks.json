@@ -1,0 +1,146 @@
+{
+  "brickwater": [
+    {
+      "frames": 633,
+      "wall_ms": [
+        5.414,
+        9.91,
+        11.17,
+        12.774
+      ],
+      "draws": 1273,
+      "objects": 2386,
+      "render_cpu_p95": 3.155,
+      "gpu_p95": 3.377,
+      "peak_engine_static_MiB": 426.3,
+      "peak_engine_video_MiB": 1463.2,
+      "over_16_67": 0,
+      "stream_build_ms": 0.0
+    },
+    {
+      "frames": 687,
+      "wall_ms": [
+        4.774,
+        8.603,
+        10.34,
+        11.882
+      ],
+      "draws": 1270,
+      "objects": 2382,
+      "render_cpu_p95": 2.876,
+      "gpu_p95": 3.527,
+      "peak_engine_static_MiB": 425.5,
+      "peak_engine_video_MiB": 1469.3,
+      "over_16_67": 0,
+      "stream_build_ms": 0.0
+    }
+  ],
+  "vesper-market": [
+    {
+      "frames": 313,
+      "wall_ms": [
+        12.546,
+        16.417,
+        17.456,
+        18.327
+      ],
+      "draws": 3214,
+      "objects": 5141,
+      "render_cpu_p95": 7.69,
+      "gpu_p95": 4.399,
+      "peak_engine_static_MiB": 430.5,
+      "peak_engine_video_MiB": 1464.0,
+      "over_16_67": 10,
+      "stream_build_ms": 0.0
+    },
+    {
+      "frames": 307,
+      "wall_ms": [
+        12.714,
+        16.46,
+        17.643,
+        18.313
+      ],
+      "draws": 3212,
+      "objects": 5140,
+      "render_cpu_p95": 7.866,
+      "gpu_p95": 4.495,
+      "peak_engine_static_MiB": 429.7,
+      "peak_engine_video_MiB": 1470.1,
+      "over_16_67": 12,
+      "stream_build_ms": 0.0
+    }
+  ],
+  "afterhours": [
+    {
+      "frames": 799,
+      "wall_ms": [
+        3.912,
+        8.31,
+        10.423,
+        22.36
+      ],
+      "draws": 665,
+      "objects": 979,
+      "render_cpu_p95": 2.183,
+      "gpu_p95": 3.084,
+      "peak_engine_static_MiB": 429.8,
+      "peak_engine_video_MiB": 1464.3,
+      "over_16_67": 2,
+      "stream_build_ms": 0.0
+    },
+    {
+      "frames": 800,
+      "wall_ms": [
+        3.86,
+        8.043,
+        10.148,
+        20.931
+      ],
+      "draws": 666,
+      "objects": 980,
+      "render_cpu_p95": 2.271,
+      "gpu_p95": 3.151,
+      "peak_engine_static_MiB": 428.9,
+      "peak_engine_video_MiB": 1470.4,
+      "over_16_67": 1,
+      "stream_build_ms": 0.0
+    }
+  ],
+  "north-quay": [
+    {
+      "frames": 210,
+      "wall_ms": [
+        17.682,
+        23.977,
+        26.376,
+        27.097
+      ],
+      "draws": 4952,
+      "objects": 8131,
+      "render_cpu_p95": 11.573,
+      "gpu_p95": 6.371,
+      "peak_engine_static_MiB": 419.6,
+      "peak_engine_video_MiB": 1449.9,
+      "over_16_67": 188,
+      "stream_build_ms": 0.0
+    },
+    {
+      "frames": 206,
+      "wall_ms": [
+        18.664,
+        24.651,
+        26.559,
+        28.204
+      ],
+      "draws": 5001,
+      "objects": 8184,
+      "render_cpu_p95": 11.603,
+      "gpu_p95": 6.442,
+      "peak_engine_static_MiB": 418.8,
+      "peak_engine_video_MiB": 1456.0,
+      "over_16_67": 200,
+      "stream_build_ms": 0.0
+    }
+  ]
+}

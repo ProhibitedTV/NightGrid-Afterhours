@@ -1,0 +1,468 @@
+{
+  "settings": {
+    "driver": "vulkan",
+    "method": "forward_plus",
+    "engine": "4.8-stable (official)",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "physics_hz": 60,
+    "seed": 834726,
+    "size": "(1920, 1080)",
+    "scale": 1.0,
+    "ssao": true,
+    "ssr": true,
+    "fog": true,
+    "glow": true,
+    "shots": {
+      "ashford-day": {
+        "camera": "[X: (0.869162, 0.0, -0.494527), Y: (0.083276, 0.98572, 0.146362), Z: (0.487465, -0.168394, 0.856751), O: (4003.3, 1.72, -1820.72)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "ashford-night": {
+        "camera": "[X: (0.869162, 0.0, -0.494527), Y: (0.083276, 0.98572, 0.146362), Z: (0.487465, -0.168394, 0.856751), O: (4003.3, 1.72, -1820.72)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "delta-junction-day": {
+        "camera": "[X: (0.869176, 0.0, -0.494503), Y: (0.083274, 0.985719, 0.146368), Z: (0.487441, -0.168399, 0.856763), O: (6803.3, 1.72, -820.72)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "delta-junction-night": {
+        "camera": "[X: (0.869176, 0.0, -0.494503), Y: (0.083274, 0.985719, 0.146368), Z: (0.487441, -0.168399, 0.856763), O: (6803.3, 1.72, -820.72)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "ironhaven-day": {
+        "camera": "[X: (-0.86916, 0.0, 0.49453), Y: (-0.083277, 0.98572, -0.146363), Z: (-0.487468, -0.168396, -0.856748), O: (3413.91, 1.72, 321.32)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "ironhaven-night": {
+        "camera": "[X: (-0.86916, 0.0, 0.49453), Y: (-0.083277, 0.98572, -0.146363), Z: (-0.487468, -0.168396, -0.856748), O: (3413.91, 1.72, 321.32)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "redwood-heights-day": {
+        "camera": "[X: (0.869166, 0.0, -0.49452), Y: (0.083275, 0.98572, 0.146363), Z: (0.487458, -0.168395, 0.856754), O: (-496.7, 1.72, -3220.72)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "redwood-heights-night": {
+        "camera": "[X: (0.869166, 0.0, -0.49452), Y: (0.083275, 0.98572, 0.146363), Z: (0.487458, -0.168395, 0.856754), O: (-496.7, 1.72, -3220.72)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "saltmere-day": {
+        "camera": "[X: (-0.869165, 0.0, 0.494521), Y: (-0.083275, 0.98572, -0.146363), Z: (-0.487459, -0.168395, -0.856753), O: (196.7, 1.72, 3720.72)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "saltmere-night": {
+        "camera": "[X: (-0.869165, 0.0, 0.494521), Y: (-0.083275, 0.98572, -0.146363), Z: (-0.487459, -0.168395, -0.856753), O: (196.7, 1.72, 3720.72)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "silica-valley-day": {
+        "camera": "[X: (0.494499, 0.0, 0.869178), Y: (-0.146367, 0.985719, 0.083272), Z: (-0.856766, -0.168397, 0.487437), O: (2520.72, 1.72, 6303.3)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "silica-valley-night": {
+        "camera": "[X: (0.494499, 0.0, 0.869178), Y: (-0.146367, 0.985719, 0.083272), Z: (-0.856766, -0.168397, 0.487437), O: (2520.72, 1.72, 6303.3)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 61.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      }
+    },
+    "driver_sha256": "4EE6896000385C6FDB5A16F3C8079BA6CB89D55B2681227008B900CFB1A23FB9"
+  },
+  "runs": [
+    {
+      "id": "surface-base",
+      "occlusion": null,
+      "ready_ms": 18426,
+      "poses": {
+        "ashford-night": {
+          "wall_ms": [
+            8.238,
+            9.09,
+            10.441,
+            11.025
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.154,
+          "gpu_p95": 8.514,
+          "draws": 1122,
+          "shadow": 984,
+          "objects": 1191,
+          "static_peak_MiB": 671.12,
+          "video_peak_MiB": 1535.43,
+          "texture_peak_MiB": 1157.19
+        },
+        "delta-junction-night": {
+          "wall_ms": [
+            6.479,
+            9.831,
+            10.509,
+            11.211
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.16,
+          "gpu_p95": 6.335,
+          "draws": 1071,
+          "shadow": 898,
+          "objects": 1102,
+          "static_peak_MiB": 671.44,
+          "video_peak_MiB": 1535.45,
+          "texture_peak_MiB": 1157.19
+        },
+        "ironhaven-night": {
+          "wall_ms": [
+            7.146,
+            8.508,
+            8.872,
+            10.288
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.556,
+          "gpu_p95": 6.866,
+          "draws": 458,
+          "shadow": 269,
+          "objects": 458,
+          "static_peak_MiB": 672.73,
+          "video_peak_MiB": 1547.73,
+          "texture_peak_MiB": 1169.07
+        },
+        "redwood-heights-night": {
+          "wall_ms": [
+            6.808,
+            8.806,
+            9.269,
+            9.454
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.571,
+          "gpu_p95": 6.401,
+          "draws": 926,
+          "shadow": 803,
+          "objects": 996,
+          "static_peak_MiB": 677.39,
+          "video_peak_MiB": 1536.16,
+          "texture_peak_MiB": 1157.19
+        },
+        "saltmere-night": {
+          "wall_ms": [
+            3.913,
+            8.801,
+            11.399,
+            11.794
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.529,
+          "gpu_p95": 3.969,
+          "draws": 384,
+          "shadow": 237,
+          "objects": 384,
+          "static_peak_MiB": 673.08,
+          "video_peak_MiB": 1535.46,
+          "texture_peak_MiB": 1157.19
+        },
+        "silica-valley-night": {
+          "wall_ms": [
+            4.784,
+            7.878,
+            8.143,
+            8.25
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.264,
+          "gpu_p95": 4.764,
+          "draws": 301,
+          "shadow": 190,
+          "objects": 316,
+          "static_peak_MiB": 672.91,
+          "video_peak_MiB": 1547.73,
+          "texture_peak_MiB": 1169.07
+        }
+      }
+    },
+    {
+      "id": "surface-test",
+      "occlusion": null,
+      "ready_ms": 21373,
+      "poses": {
+        "ashford-night": {
+          "wall_ms": [
+            8.089,
+            9.216,
+            10.026,
+            10.814
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.94,
+          "gpu_p95": 8.544,
+          "draws": 1123,
+          "shadow": 985,
+          "objects": 1191,
+          "static_peak_MiB": 664.98,
+          "video_peak_MiB": 1535.43,
+          "texture_peak_MiB": 1157.19
+        },
+        "delta-junction-night": {
+          "wall_ms": [
+            6.754,
+            9.229,
+            9.486,
+            10.383
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.73,
+          "gpu_p95": 6.447,
+          "draws": 1071,
+          "shadow": 898,
+          "objects": 1102,
+          "static_peak_MiB": 665.3,
+          "video_peak_MiB": 1535.45,
+          "texture_peak_MiB": 1157.19
+        },
+        "ironhaven-night": {
+          "wall_ms": [
+            7.26,
+            8.386,
+            8.809,
+            11.518
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.334,
+          "gpu_p95": 7.001,
+          "draws": 458,
+          "shadow": 269,
+          "objects": 458,
+          "static_peak_MiB": 666.6,
+          "video_peak_MiB": 1547.73,
+          "texture_peak_MiB": 1169.07
+        },
+        "redwood-heights-night": {
+          "wall_ms": [
+            6.849,
+            9.162,
+            11.197,
+            11.975
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.881,
+          "gpu_p95": 6.641,
+          "draws": 924,
+          "shadow": 801,
+          "objects": 996,
+          "static_peak_MiB": 672.13,
+          "video_peak_MiB": 1536.16,
+          "texture_peak_MiB": 1157.19
+        },
+        "saltmere-night": {
+          "wall_ms": [
+            4.332,
+            7.813,
+            9.579,
+            10.743
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.422,
+          "gpu_p95": 3.991,
+          "draws": 384,
+          "shadow": 237,
+          "objects": 384,
+          "static_peak_MiB": 664.49,
+          "video_peak_MiB": 1535.44,
+          "texture_peak_MiB": 1157.19
+        },
+        "silica-valley-night": {
+          "wall_ms": [
+            4.99,
+            7.724,
+            8.178,
+            8.207
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.126,
+          "gpu_p95": 5.019,
+          "draws": 301,
+          "shadow": 190,
+          "objects": 316,
+          "static_peak_MiB": 666.77,
+          "video_peak_MiB": 1547.73,
+          "texture_peak_MiB": 1169.07
+        }
+      }
+    },
+    {
+      "id": "surface-candidate",
+      "occlusion": null,
+      "ready_ms": 18179,
+      "poses": {
+        "ashford-night": {
+          "wall_ms": [
+            8.49,
+            9.737,
+            10.782,
+            11.722
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.288,
+          "gpu_p95": 8.407,
+          "draws": 1121,
+          "shadow": 983,
+          "objects": 1191,
+          "static_peak_MiB": 666.89,
+          "video_peak_MiB": 1536.17,
+          "texture_peak_MiB": 1157.19
+        },
+        "delta-junction-night": {
+          "wall_ms": [
+            6.982,
+            10.215,
+            11.835,
+            12.13
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.228,
+          "gpu_p95": 6.636,
+          "draws": 1071,
+          "shadow": 898,
+          "objects": 1102,
+          "static_peak_MiB": 667.23,
+          "video_peak_MiB": 1536.2,
+          "texture_peak_MiB": 1157.19
+        },
+        "ironhaven-night": {
+          "wall_ms": [
+            7.014,
+            8.83,
+            10.079,
+            18.026
+          ],
+          "above_16_67": 1,
+          "render_cpu_p95": 1.591,
+          "gpu_p95": 7.063,
+          "draws": 458,
+          "shadow": 269,
+          "objects": 458,
+          "static_peak_MiB": 668.48,
+          "video_peak_MiB": 1548.47,
+          "texture_peak_MiB": 1169.07
+        },
+        "redwood-heights-night": {
+          "wall_ms": [
+            6.911,
+            9.386,
+            10.702,
+            11.392
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.219,
+          "gpu_p95": 6.51,
+          "draws": 924,
+          "shadow": 801,
+          "objects": 996,
+          "static_peak_MiB": 676.57,
+          "video_peak_MiB": 1536.93,
+          "texture_peak_MiB": 1157.19
+        },
+        "saltmere-night": {
+          "wall_ms": [
+            3.903,
+            8.304,
+            8.937,
+            11.384
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 1.426,
+          "gpu_p95": 4.005,
+          "draws": 384,
+          "shadow": 237,
+          "objects": 384,
+          "static_peak_MiB": 666.39,
+          "video_peak_MiB": 1536.2,
+          "texture_peak_MiB": 1157.19
+        },
+        "silica-valley-night": {
+          "wall_ms": [
+            5.198,
+            9.002,
+            10.006,
+            11.803
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.007,
+          "gpu_p95": 5.059,
+          "draws": 301,
+          "shadow": 190,
+          "objects": 316,
+          "static_peak_MiB": 668.66,
+          "video_peak_MiB": 1548.49,
+          "texture_peak_MiB": 1169.07
+        }
+      }
+    }
+  ]
+}

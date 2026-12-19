@@ -1,0 +1,835 @@
+{
+  "settings": {
+    "driver": "vulkan",
+    "method": "forward_plus",
+    "engine": "4.8-stable (official)",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "physics_hz": 60,
+    "seed": 834726,
+    "size": "(1920, 1080)",
+    "scale": 1.0,
+    "ssao": true,
+    "ssr": true,
+    "fog": true,
+    "glow": true,
+    "shots": {
+      "bridge": {
+        "camera": "[X: (-0.991454, 0.0, 0.130455), Y: (-0.071537, 0.836239, -0.543679), Z: (-0.109091, -0.548365, -0.829093), O: (-145.5, 1.67, 73.3)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "coil": {
+        "camera": "[X: (-0.943784, 0.0, -0.330562), Y: (0.005542, 0.99986, -0.015823), Z: (0.330515, -0.016765, -0.943652), O: (-144.88, 1.61, 78.34)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "court": {
+        "camera": "[X: (0.777349, 0.0, -0.629069), Y: (0.025983, 0.999147, 0.032107), Z: (0.628532, -0.041304, 0.776686), O: (201.0, 1.63, 30.65)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 18.5,
+        "sky": "evening_clear",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "drain-rain": {
+        "camera": "[X: (-0.996635, 0.0, 0.081972), Y: (0.017615, 0.976637, 0.214173), Z: (-0.080057, 0.214896, -0.97335), O: (-144.65, 1.57, 74.3)]",
+        "exposure": 1.0,
+        "film": 0.74,
+        "fov": 63.0,
+        "hour": 18.5,
+        "sky": "storm_day",
+        "ssil": false,
+        "weather": "rain"
+      },
+      "exit": {
+        "camera": "[X: (0.755485, 0.0, 0.655167), Y: (-0.012169, 0.999828, 0.014033), Z: (-0.655053, -0.018574, 0.755354), O: (-145.44, 1.65, -99.7)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "feed": {
+        "camera": "[X: (-0.672908, 0.0, 0.739726), Y: (-0.042294, 0.998364, -0.038474), Z: (-0.738516, -0.057175, -0.671808), O: (-144.45, 1.61, 74.65)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "pickup": {
+        "camera": "[X: (-0.986772, 0.0, -0.162113), Y: (0.007704, 0.99887, -0.046894), Z: (0.16193, -0.047523, -0.985657), O: (29.14, 1.68, 136.1)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "porcelain": {
+        "camera": "[X: (-0.400526, 0.0, 0.916285), Y: (-0.01508, 0.999865, -0.006592), Z: (-0.916161, -0.016458, -0.400472), O: (-143.82, 1.53, -95.23)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 18.5,
+        "sky": "evening_clear",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "quay-rain": {
+        "camera": "[X: (-0.965006, 0.0, 0.26223), Y: (-0.0022, 0.999965, -0.008097), Z: (-0.26222, -0.008391, -0.964972), O: (28.71, 1.65, -216.6)]",
+        "exposure": 1.0,
+        "film": 0.74,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "storm_day",
+        "ssil": false,
+        "weather": "rain"
+      },
+      "refuge": {
+        "camera": "[X: (0.995974, 0.0, 0.089638), Y: (-0.001674, 0.999826, 0.018596), Z: (-0.089622, -0.018671, 0.995801), O: (-145.44, 1.65, -93.0)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "rooms": {
+        "camera": "[X: (-0.964167, 0.0, 0.265295), Y: (-0.158414, 0.802147, -0.575729), Z: (-0.212806, -0.597126, -0.773404), O: (29.21, 1.64, 136.0)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "shelter": {
+        "camera": "[X: (-0.965006, 0.0, 0.26223), Y: (-0.0022, 0.999965, -0.008097), Z: (-0.26222, -0.008391, -0.964972), O: (28.71, 1.65, -216.6)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "street": {
+        "camera": "[X: (-0.81068, 0.0, 0.58549), Y: (-0.079678, 0.990697, -0.110323), Z: (-0.580043, -0.136087, -0.803138), O: (-139.8, 1.68, -108.4)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "street-night": {
+        "camera": "[X: (-0.81068, 0.0, 0.58549), Y: (-0.079678, 0.990697, -0.110323), Z: (-0.580043, -0.136087, -0.803138), O: (-139.8, 1.68, -108.4)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "street-rain": {
+        "camera": "[X: (-0.81068, 0.0, 0.58549), Y: (-0.079678, 0.990697, -0.110323), Z: (-0.580043, -0.136087, -0.803138), O: (-139.8, 1.68, -108.4)]",
+        "exposure": 1.0,
+        "film": 0.74,
+        "fov": 63.0,
+        "hour": 12.5,
+        "sky": "storm_day",
+        "ssil": false,
+        "weather": "rain"
+      },
+      "supper": {
+        "camera": "[X: (-0.907692, 0.0, 0.419636), Y: (-0.006698, 0.999873, -0.014489), Z: (-0.419583, -0.015962, -0.907577), O: (-145.28, 1.64, -99.7)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "supper-rain": {
+        "camera": "[X: (-0.907692, 0.0, 0.419636), Y: (-0.006698, 0.999873, -0.014489), Z: (-0.419583, -0.015962, -0.907577), O: (-145.28, 1.64, -99.7)]",
+        "exposure": 1.0,
+        "film": 0.74,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "storm_day",
+        "ssil": false,
+        "weather": "rain"
+      },
+      "supper-ssil": {
+        "camera": "[X: (-0.907692, 0.0, 0.419636), Y: (-0.006698, 0.999873, -0.014489), Z: (-0.419583, -0.015962, -0.907577), O: (-145.28, 1.64, -99.7)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": true,
+        "weather": "clear"
+      }
+    },
+    "driver_sha256": "85CFF194218E932A7FE650F40D765DFAC03EFD0E1DF7E9158B2BD1C2AD8563A6",
+    "tonemap": 2,
+    "exposure": 1.0,
+    "sdfgi": false,
+    "volumetric": false
+  },
+  "runs": [
+    {
+      "id": "surface-base",
+      "occlusion": false,
+      "ready_ms": 23136,
+      "poses": {
+        "coil": {
+          "wall_ms": [
+            5.067,
+            9.273,
+            11.332,
+            11.767
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.863,
+          "gpu_p95": 3.63,
+          "draws": 1971,
+          "shadow": 1406,
+          "objects": 2839,
+          "static_peak_MiB": 425.55,
+          "video_peak_MiB": 1495.25,
+          "texture_peak_MiB": 1194.08
+        },
+        "drain-rain": {
+          "wall_ms": [
+            8.656,
+            12.425,
+            13.06,
+            14.271
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 4.467,
+          "gpu_p95": 3.488,
+          "draws": 2351,
+          "shadow": 1569,
+          "objects": 3814,
+          "static_peak_MiB": 434.22,
+          "video_peak_MiB": 1528.74,
+          "texture_peak_MiB": 1226.08
+        },
+        "pickup": {
+          "wall_ms": [
+            4.481,
+            9.164,
+            10.55,
+            10.566
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.751,
+          "gpu_p95": 3.215,
+          "draws": 1272,
+          "shadow": 898,
+          "objects": 1601,
+          "static_peak_MiB": 429.7,
+          "video_peak_MiB": 1526.69,
+          "texture_peak_MiB": 1225.71
+        },
+        "shelter": {
+          "wall_ms": [
+            21.677,
+            27.169,
+            30.147,
+            30.386
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 14.032,
+          "gpu_p95": 7.868,
+          "draws": 7436,
+          "shadow": 3672,
+          "objects": 10541,
+          "static_peak_MiB": 417.73,
+          "video_peak_MiB": 1510.93,
+          "texture_peak_MiB": 1209.83
+        },
+        "supper-rain": {
+          "wall_ms": [
+            23.843,
+            28.759,
+            30.104,
+            30.283
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 15.775,
+          "gpu_p95": 8.645,
+          "draws": 9607,
+          "shadow": 6048,
+          "objects": 12785,
+          "static_peak_MiB": 424.86,
+          "video_peak_MiB": 1527.54,
+          "texture_peak_MiB": 1226.08
+        },
+        "supper-ssil": {
+          "wall_ms": [
+            25.96,
+            30.941,
+            33.086,
+            33.197
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 17.013,
+          "gpu_p95": 9.251,
+          "draws": 9902,
+          "shadow": 5991,
+          "objects": 13939,
+          "static_peak_MiB": 429.5,
+          "video_peak_MiB": 1545.26,
+          "texture_peak_MiB": 1243.61
+        },
+        "supper": {
+          "wall_ms": [
+            25.982,
+            33.067,
+            36.673,
+            39.976
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 17.027,
+          "gpu_p95": 8.627,
+          "draws": 9889,
+          "shadow": 6001,
+          "objects": 13967,
+          "static_peak_MiB": 429.34,
+          "video_peak_MiB": 1497.35,
+          "texture_peak_MiB": 1195.71
+        }
+      }
+    },
+    {
+      "id": "surface-pilot",
+      "occlusion": false,
+      "ready_ms": 24796,
+      "poses": {
+        "coil": {
+          "wall_ms": [
+            5.069,
+            8.516,
+            8.758,
+            8.864
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.707,
+          "gpu_p95": 3.851,
+          "draws": 1967,
+          "shadow": 1404,
+          "objects": 2835,
+          "static_peak_MiB": 428.57,
+          "video_peak_MiB": 1500.59,
+          "texture_peak_MiB": 1196.09
+        },
+        "drain-rain": {
+          "wall_ms": [
+            5.792,
+            9.491,
+            10.902,
+            11.276
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 3.468,
+          "gpu_p95": 3.696,
+          "draws": 2343,
+          "shadow": 1563,
+          "objects": 3801,
+          "static_peak_MiB": 437.13,
+          "video_peak_MiB": 1534.08,
+          "texture_peak_MiB": 1228.09
+        },
+        "pickup": {
+          "wall_ms": [
+            4.407,
+            8.208,
+            8.331,
+            8.663
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.188,
+          "gpu_p95": 3.321,
+          "draws": 1273,
+          "shadow": 903,
+          "objects": 1602,
+          "static_peak_MiB": 432.65,
+          "video_peak_MiB": 1532.03,
+          "texture_peak_MiB": 1227.71
+        },
+        "shelter": {
+          "wall_ms": [
+            19.339,
+            24.43,
+            26.202,
+            29.563
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 11.67,
+          "gpu_p95": 7.111,
+          "draws": 7430,
+          "shadow": 3669,
+          "objects": 10535,
+          "static_peak_MiB": 420.65,
+          "video_peak_MiB": 1516.27,
+          "texture_peak_MiB": 1211.83
+        },
+        "supper-rain": {
+          "wall_ms": [
+            21.826,
+            26.673,
+            29.432,
+            30.078
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 13.562,
+          "gpu_p95": 7.908,
+          "draws": 9609,
+          "shadow": 6050,
+          "objects": 12792,
+          "static_peak_MiB": 427.78,
+          "video_peak_MiB": 1532.88,
+          "texture_peak_MiB": 1228.09
+        },
+        "supper-ssil": {
+          "wall_ms": [
+            24.634,
+            31.309,
+            34.175,
+            38.336
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 16.079,
+          "gpu_p95": 9.223,
+          "draws": 9893,
+          "shadow": 5985,
+          "objects": 13933,
+          "static_peak_MiB": 432.52,
+          "video_peak_MiB": 1550.6,
+          "texture_peak_MiB": 1245.62
+        },
+        "supper": {
+          "wall_ms": [
+            24.757,
+            30.56,
+            39.199,
+            42.02
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 15.506,
+          "gpu_p95": 8.563,
+          "draws": 9882,
+          "shadow": 5997,
+          "objects": 13961,
+          "static_peak_MiB": 432.35,
+          "video_peak_MiB": 1502.69,
+          "texture_peak_MiB": 1197.71
+        }
+      }
+    },
+    {
+      "id": "surface-full",
+      "occlusion": false,
+      "ready_ms": 24858,
+      "poses": {
+        "coil": {
+          "wall_ms": [
+            4.936,
+            8.797,
+            9.844,
+            10.224
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.668,
+          "gpu_p95": 3.799,
+          "draws": 1967,
+          "shadow": 1404,
+          "objects": 2835,
+          "static_peak_MiB": 428.52,
+          "video_peak_MiB": 1500.59,
+          "texture_peak_MiB": 1196.09
+        },
+        "drain-rain": {
+          "wall_ms": [
+            6.056,
+            10.092,
+            11.663,
+            17.934
+          ],
+          "above_16_67": 1,
+          "render_cpu_p95": 3.568,
+          "gpu_p95": 4.262,
+          "draws": 2336,
+          "shadow": 1563,
+          "objects": 3794,
+          "static_peak_MiB": 438.05,
+          "video_peak_MiB": 1534.11,
+          "texture_peak_MiB": 1228.09
+        },
+        "pickup": {
+          "wall_ms": [
+            4.263,
+            8.414,
+            9.209,
+            9.63
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.468,
+          "gpu_p95": 3.415,
+          "draws": 1268,
+          "shadow": 903,
+          "objects": 1597,
+          "static_peak_MiB": 432.6,
+          "video_peak_MiB": 1532.04,
+          "texture_peak_MiB": 1227.71
+        },
+        "shelter": {
+          "wall_ms": [
+            19.554,
+            23.581,
+            26.112,
+            27.517
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 11.393,
+          "gpu_p95": 7.042,
+          "draws": 7430,
+          "shadow": 3669,
+          "objects": 10535,
+          "static_peak_MiB": 420.64,
+          "video_peak_MiB": 1516.3,
+          "texture_peak_MiB": 1211.83
+        },
+        "supper-rain": {
+          "wall_ms": [
+            21.031,
+            26.804,
+            29.903,
+            32.422
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 13.73,
+          "gpu_p95": 8.209,
+          "draws": 9609,
+          "shadow": 6050,
+          "objects": 12792,
+          "static_peak_MiB": 428.71,
+          "video_peak_MiB": 1532.91,
+          "texture_peak_MiB": 1228.09
+        },
+        "supper-ssil": {
+          "wall_ms": [
+            23.375,
+            27.492,
+            28.198,
+            31.079
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 13.628,
+          "gpu_p95": 8.943,
+          "draws": 9893,
+          "shadow": 5984,
+          "objects": 13933,
+          "static_peak_MiB": 432.53,
+          "video_peak_MiB": 1550.61,
+          "texture_peak_MiB": 1245.62
+        },
+        "supper": {
+          "wall_ms": [
+            22.785,
+            26.828,
+            30.651,
+            37.718
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 14.599,
+          "gpu_p95": 8.11,
+          "draws": 9882,
+          "shadow": 5997,
+          "objects": 13961,
+          "static_peak_MiB": 432.36,
+          "video_peak_MiB": 1502.7,
+          "texture_peak_MiB": 1197.71
+        }
+      }
+    },
+    {
+      "id": "surface-occlusion",
+      "occlusion": true,
+      "ready_ms": 23478,
+      "poses": {
+        "coil": {
+          "wall_ms": [
+            5.35,
+            8.871,
+            10.41,
+            11.698
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 3.014,
+          "gpu_p95": 3.629,
+          "draws": 1825,
+          "shadow": 1404,
+          "objects": 2481,
+          "static_peak_MiB": 427.82,
+          "video_peak_MiB": 1500.59,
+          "texture_peak_MiB": 1196.09
+        },
+        "drain-rain": {
+          "wall_ms": [
+            5.666,
+            9.277,
+            9.489,
+            9.502
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 3.216,
+          "gpu_p95": 3.577,
+          "draws": 2144,
+          "shadow": 1549,
+          "objects": 3250,
+          "static_peak_MiB": 456.81,
+          "video_peak_MiB": 1534.1,
+          "texture_peak_MiB": 1228.09
+        },
+        "pickup": {
+          "wall_ms": [
+            4.369,
+            8.528,
+            9.552,
+            10.012
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.46,
+          "gpu_p95": 3.241,
+          "draws": 1167,
+          "shadow": 903,
+          "objects": 1391,
+          "static_peak_MiB": 431.88,
+          "video_peak_MiB": 1532.04,
+          "texture_peak_MiB": 1227.71
+        },
+        "shelter": {
+          "wall_ms": [
+            19.043,
+            25.266,
+            27.803,
+            29.629
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 12.876,
+          "gpu_p95": 6.893,
+          "draws": 6549,
+          "shadow": 3669,
+          "objects": 8996,
+          "static_peak_MiB": 419.78,
+          "video_peak_MiB": 1516.3,
+          "texture_peak_MiB": 1211.83
+        },
+        "supper-rain": {
+          "wall_ms": [
+            19.588,
+            24.399,
+            28.365,
+            28.578
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 13.962,
+          "gpu_p95": 7.566,
+          "draws": 8657,
+          "shadow": 6050,
+          "objects": 11293,
+          "static_peak_MiB": 447.41,
+          "video_peak_MiB": 1532.91,
+          "texture_peak_MiB": 1228.09
+        },
+        "supper-ssil": {
+          "wall_ms": [
+            23.587,
+            33.033,
+            34.882,
+            44.443
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 15.549,
+          "gpu_p95": 8.721,
+          "draws": 9243,
+          "shadow": 5984,
+          "objects": 12606,
+          "static_peak_MiB": 431.81,
+          "video_peak_MiB": 1550.61,
+          "texture_peak_MiB": 1245.62
+        },
+        "supper": {
+          "wall_ms": [
+            21.141,
+            24.959,
+            27.656,
+            28.269
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 13.331,
+          "gpu_p95": 7.256,
+          "draws": 9237,
+          "shadow": 5997,
+          "objects": 12641,
+          "static_peak_MiB": 431.64,
+          "video_peak_MiB": 1502.7,
+          "texture_peak_MiB": 1197.71
+        }
+      }
+    },
+    {
+      "id": "surface-candidate",
+      "occlusion": false,
+      "ready_ms": 23793,
+      "poses": {
+        "coil": {
+          "wall_ms": [
+            5.041,
+            8.503,
+            9.899,
+            12.767
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.702,
+          "gpu_p95": 3.907,
+          "draws": 1967,
+          "shadow": 1404,
+          "objects": 2835,
+          "static_peak_MiB": 429.42,
+          "video_peak_MiB": 1501.34,
+          "texture_peak_MiB": 1196.09
+        },
+        "drain-rain": {
+          "wall_ms": [
+            7.721,
+            11.563,
+            12.074,
+            12.795
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 4.233,
+          "gpu_p95": 5.557,
+          "draws": 2350,
+          "shadow": 1570,
+          "objects": 3808,
+          "static_peak_MiB": 439.12,
+          "video_peak_MiB": 1534.85,
+          "texture_peak_MiB": 1228.09
+        },
+        "pickup": {
+          "wall_ms": [
+            4.365,
+            8.374,
+            11.605,
+            13.878
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 2.544,
+          "gpu_p95": 3.273,
+          "draws": 1268,
+          "shadow": 896,
+          "objects": 1597,
+          "static_peak_MiB": 433.6,
+          "video_peak_MiB": 1532.78,
+          "texture_peak_MiB": 1227.71
+        },
+        "shelter": {
+          "wall_ms": [
+            22.72,
+            28.117,
+            29.32,
+            30.194
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 13.999,
+          "gpu_p95": 7.645,
+          "draws": 7430,
+          "shadow": 3668,
+          "objects": 10535,
+          "static_peak_MiB": 421.65,
+          "video_peak_MiB": 1517.04,
+          "texture_peak_MiB": 1211.83
+        },
+        "supper-rain": {
+          "wall_ms": [
+            23.141,
+            28.676,
+            29.887,
+            30.638
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 15.872,
+          "gpu_p95": 8.373,
+          "draws": 9612,
+          "shadow": 6051,
+          "objects": 12787,
+          "static_peak_MiB": 429.77,
+          "video_peak_MiB": 1533.65,
+          "texture_peak_MiB": 1228.09
+        },
+        "supper-ssil": {
+          "wall_ms": [
+            25.844,
+            30.413,
+            33.332,
+            33.437
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 16.388,
+          "gpu_p95": 9.307,
+          "draws": 9897,
+          "shadow": 5987,
+          "objects": 13936,
+          "static_peak_MiB": 433.43,
+          "video_peak_MiB": 1551.35,
+          "texture_peak_MiB": 1245.62
+        },
+        "supper": {
+          "wall_ms": [
+            25.025,
+            29.65,
+            31.389,
+            31.472
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 16.79,
+          "gpu_p95": 8.273,
+          "draws": 9885,
+          "shadow": 5999,
+          "objects": 13964,
+          "static_peak_MiB": 433.26,
+          "video_peak_MiB": 1503.44,
+          "texture_peak_MiB": 1197.71
+        }
+      }
+    }
+  ]
+}
