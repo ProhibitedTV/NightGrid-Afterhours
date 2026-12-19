@@ -21,6 +21,11 @@ var _paint := Color("6e9ea9")
 var _police := false
 var _built := false
 var _parking_display:=false
+# The live fleet and parcel displays share three rigid layouts. Keep the
+# standalone rig and Tideway reference path available for geometry checks.
+var batch_trim := false
+static var _rigid_meshes := {}
+var _rigid_groups := {}
 var _materials: Dictionary = {}
 var _wheel_rotors: Array[Node3D] = []
 var _steering_pivots: Array[Node3D] = []
@@ -75,6 +80,8 @@ func _ready() -> void:
 	_build_road_gear()
 	_build_lights()
 	_build_interior()
+	if batch_trim:
+		_flush_trim()
 	if _parking_display:
 		for beam in _beams:
 			beam.hide()
@@ -269,6 +276,13 @@ func _mat(kind: String, tint: Color) -> StandardMaterial3D:
 
 func _box(parent: Node3D, label_name: String, at: Vector3,
 		dimensions: Vector3, kind: String, tint: Color) -> MeshInstance3D:
+	# Front fittings belong to the crash solver. Police gear is mounted
+	# separately after flush. Transparent parts keep their own sort bounds.
+	if batch_trim and at.z >= -1.80 and kind != "GLAZING" and not _trim_complete:
+		var slot := label_name if kind == "PAINT" else kind + tint.to_html()
+		_queue_trim(parent, slot, at, dimensions, _mat(kind,tint))
+		_visual_stats["hero_components"] += 1
+		return null
 	var node := MeshInstance3D.new()
 	node.name = label_name
 	var box_mesh: BoxMesh = _boxes.get(dimensions) if _reuse else null
@@ -283,6 +297,60 @@ func _box(parent: Node3D, label_name: String, at: Vector3,
 	parent.add_child(node)
 	_visual_stats["hero_components"] += 1
 	return node
+
+var _trim_complete := false
+
+func _queue_trim(parent: Node3D, slot: String, at: Vector3, size: Vector3, mat: Material) -> void:
+	if not _rigid_groups.has(parent):
+		_rigid_groups[parent] = {}
+	var groups: Dictionary = _rigid_groups[parent]
+	if not groups.has(slot):
+		groups[slot] = [mat, []]
+	groups[slot][1].append([at,size])
+
+# Each bucket uses the same primitive vertices, UVs, normals and tangents as
+# its source. One indexed depth surface casts the same opaque triangles for
+# all materials. Keep one such pair per rigid parent, including spinning rims.
+static func _bake_trim(groups: Dictionary) -> Array:
+	var visual := ArrayMesh.new()
+	var depth := SurfaceTool.new()
+	depth.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for bucket in groups.values():
+		var surface := SurfaceTool.new()
+		surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for entry in bucket[1]:
+			var mesh := BoxMesh.new()
+			mesh.size = entry[1]
+			surface.append_from(mesh,0,Transform3D(Basis.IDENTITY,entry[0]))
+			for vertex in mesh.get_faces():
+				depth.add_vertex(vertex + entry[0])
+		surface.commit(visual)
+	depth.index()
+	return [visual,depth.commit()]
+
+func _flush_trim() -> void:
+	_trim_complete = true
+	for parent: Node3D in _rigid_groups:
+		var groups: Dictionary = _rigid_groups[parent]
+		var layout := 0 if parent == self else (-1 if parent.get_parent().position.x < 0.0 else 1)
+		if not _rigid_meshes.has(layout):
+			_rigid_meshes[layout] = _bake_trim(groups)
+		var pair: Array = _rigid_meshes[layout]
+		var body := MeshInstance3D.new()
+		body.name = "RigidTrim"
+		body.mesh = pair[0]
+		body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var slots := groups.values()
+		assert(slots.size() == body.mesh.get_surface_count())
+		for i in slots.size():
+			body.set_surface_override_material(i,slots[i][0])
+		parent.add_child(body)
+		var shadow := MeshInstance3D.new()
+		shadow.name = "RigidTrimDepth"
+		shadow.mesh = pair[1]
+		shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		parent.add_child(shadow)
+	_rigid_groups.clear()
 
 func _cylinder(parent: Node3D, label_name: String, at: Vector3,
 		radius: float, height: float, axis: String,
