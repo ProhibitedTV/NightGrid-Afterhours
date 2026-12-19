@@ -67,6 +67,18 @@ func _run() -> void:
 			count += 1
 			_check(sites._voices[slot].bus==Mix.PASSAGE and sites.SITES[owner].sound!="WATER","dry passage bus")
 		_check(count==2 and sites._voices.size()==2,"two local sources")
+		# Step beyond the corner of the condenser wall. The ray from the
+		# sidewalk should hit masonry before it reaches the fan.
+		sites.set_context(center+Vector3(-toward*5.,1.15,-16.6),12.,false,false,false)
+		sites._update_sites()
+		_check(sites._occluded>=1,"missing corner occlusion "+spec[0])
+		var fan_found := false
+		for slot in sites._selected.size():
+			var owner:int = sites._selected[slot]
+			if owner>=0 and sites.SITES[owner].sound=="VENT":
+				fan_found = true
+				_check(is_equal_approx(sites._targets[slot],sites.SITES[owner].db-15.),"fan occlusion gain")
+		_check(fan_found,"no service fan")
 		world.day_night.set_weather("rain")
 		for item in sites.SITES:
 			if item.get("rain",false) and item.at.distance_to(at)<15.:
