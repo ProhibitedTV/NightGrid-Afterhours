@@ -320,6 +320,10 @@ func _update_cabin(delta: float, dimmed: bool) -> void:
 		_brake_cooldown = 0.85
 	_previous_speed = _transport_speed
 
+# North Slip supplies a camera-dependent wet fraction. This owner remains
+# the only writer of the exterior filters, including rooms and vehicles.
+var immersion:=0.
+
 func _process(delta: float) -> void:
 	# World keeps positional/movement context updated during play. While the
 	# game is paused, ambience continues softly instead of hard-cutting.
@@ -327,6 +331,7 @@ func _process(delta: float) -> void:
 	_sites.call("set_context", _listener, _hour, _indoors, sfx_volume <= 0.0, dimmed)
 	_acoustic_clock += delta
 	var enclosure := lerpf(950.0, 7200.0, _doorway_leak) if _indoors else (2700.0 if _in_car else 18000.0)
+	enclosure=lerpf(enclosure,690.,immersion)
 	_enclosure = lerpf(_enclosure, enclosure, 1.0 - exp(-6.0 * delta))
 	if _acoustic_clock >= 0.05:
 		_acoustic_clock = fposmod(_acoustic_clock, 0.05)

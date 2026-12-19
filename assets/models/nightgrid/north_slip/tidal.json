@@ -1,0 +1,20 @@
+{
+  "source": "tools/art/forge_slip.py",
+  "author": "Original NightGrid geometry and spectral bake",
+  "blender": "5.3.0",
+  "triangles": {
+    "Lining": 1128,
+    "Bitts": 4540,
+    "BittsFar": 1764,
+    "Ladder": 14200,
+    "Lantern": 760,
+    "Pontoon": 10296,
+    "Piles": 2280,
+    "Outboard": 588,
+    "Twins": 2056
+  },
+  "sha256": {
+    "tidal.glb": "4137a241956bc5bc545bec739fd9fe5c8606d344d2da2806206952db9ee24fd6",
+    "wind_sea.png": "25195ef750c60ef01e293ef172549be5d5c31b21604c004741474e1f8f5182e8"
+  }
+}

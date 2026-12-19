@@ -57,6 +57,7 @@ func build(revision: String, sites: Dictionary = {}) -> void:
 	var sea := get_node("../../CascadiaBay") as MeshInstance3D
 	var water := ShaderMaterial.new()
 	water.shader = preload("res://shaders/cascadia_bay.gdshader")
+	water.set_shader_parameter("wind_sea",preload("res://assets/models/nightgrid/north_slip/wind_sea.png"))
 	water.set_shader_parameter("shelf",ImageTexture.create_from_image(seabed))
 	sea.material_override = water
 	_ground.shader = preload("res://shaders/cascadia_land.gdshader")

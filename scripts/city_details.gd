@@ -1578,7 +1578,6 @@ func _build_far_skyline() -> void:
 		36.0, 51.0, 88.0, 35.0, 60.0, 73.0, 31.0, 44.0,
 		39.0, 68.0, 35.0, 61.0, 26.0, 45.0, 69.0, 39.0
 	]
-	var working_harbor := "--tideway-pilot" in OS.get_cmdline_user_args()
 	for index in range(silhouettes.size()):
 		var angle := TAU * float(index) / float(silhouettes.size())
 		var radius := 360.0 + float(index % 4) * 7.5
@@ -1586,7 +1585,7 @@ func _build_far_skyline() -> void:
 		var at := Vector3(cos(angle) * radius, height / 2.0, sin(angle) * radius)
 		# The north arc of the legacy skyline ring is in the shipping channel.
 		# Preserve the east/south inland outline and the actual crane piers.
-		if working_harbor and at.z < -246.0:
+		if at.z < -246.0 or at.x < -246.0:
 			continue
 		_detail(at, Vector3(14.0 + float(index % 3) * 3.0, height, 14.0 + float(index % 4) * 2.5), Color("172434"))
 		if index % 3 == 0:

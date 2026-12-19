@@ -3,6 +3,7 @@
 /.bar-qa/
 /qa-output/turf/
 /qa-output/foundry-skate/
+/qa-output/north-slip/
 /qa-output/*.log
 /qa-output/overhead-inventory.json
 .import/
