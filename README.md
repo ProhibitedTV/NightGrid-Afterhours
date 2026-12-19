@@ -57,7 +57,7 @@ Extract the whole archive and keep `NightGrid-Afterhours.exe` beside its `.pck`.
 
 Built in **Godot 4.8**, using Forward+ / Vulkan. The target is 1080p at 60 FPS on an RTX 3060 12 GB, not a guarantee. The busiest city routes can still stutter. Windows startup checks don’t replace a hands-on playthrough.
 
-[Development guide](docs/DEVELOPMENT.md) · [World bible](docs/WORLD_BIBLE.md) · [Historical RC9 notes](docs/BETA8_RC9.md) · [Older in-engine captures](docs/screenshots/development/GALLERY.md)
+[Development guide](docs/DEVELOPMENT.md) · [World bible](docs/WORLD_BIBLE.md) · [Historical RC9 notes](docs/BETA8_RC9.md) · [Older in-engine captures](docs/screenshots/development/GALLERY.md) · [Sky and weather gallery](docs/screenshots/skyboxes/GALLERY.md)
 
 ## License
 
