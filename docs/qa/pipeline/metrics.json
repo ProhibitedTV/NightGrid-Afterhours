@@ -1,0 +1,11297 @@
+{
+ "original": {
+  "source": {
+   "pack": "C71A962FDB7311A5CCF61548FC76EAAF128821B5336C766D40E222752160D45E",
+   "gpu_profile": false,
+   "thread": "default",
+   "route": "drive",
+   "trace": false,
+   "counters": false,
+   "revision": "aa9a71f42fedde81dc2f9388ca45246138bc4aa3"
+  },
+  "ready_ms": 25480,
+  "peak_working_MiB": 4411,
+  "peak_private_MiB": 6211,
+  "lap0": {
+   "frames": 417,
+   "fps": 47.8,
+   "over": [
+    401,
+    7,
+    0
+   ],
+   "slowest_index": 151,
+   "wall_ms": [
+    19.921,
+    27.195,
+    35.162,
+    43.199
+   ],
+   "render_cpu_ms": [
+    9.831,
+    12.822,
+    15.408,
+    28.61
+   ],
+   "gpu_ms": [
+    6.194,
+    7.509,
+    7.849,
+    7.987
+   ],
+   "video_bytes": [
+    1554753888.0,
+    1557759632.0,
+    1557764400.0,
+    1557771664.0
+   ],
+   "draws": [
+    7917.0,
+    8557.0,
+    8668.0,
+    8693.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1943.0,
+    2426.0,
+    2517.0,
+    2524.0
+   ],
+   "shadow_draws": [
+    5773.0,
+    7099.0,
+    7215.0,
+    7225.0
+   ],
+   "visible_objects": [
+    2560.0,
+    3272.0,
+    3442.0,
+    3454.0
+   ],
+   "shadow_objects": [
+    9450.0,
+    11125.0,
+    11288.0,
+    11298.0
+   ],
+   "primitives": [
+    4178658.0,
+    4694727.0,
+    4755934.0,
+    4773956.0
+   ],
+   "nodes": [
+    14928.0,
+    15862.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    26.455,
+    35.123,
+    35.123,
+    35.123
+   ],
+   "physics_ms": [
+    7.139,
+    16.35,
+    16.35,
+    16.35
+   ],
+   "condition": 100.0,
+   "distance_m": 127.333877563477,
+   "end": "(1.85, 0.744276, -36.33387)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     30.658,
+     7.327
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 402,
+   "fps": 46.06,
+   "over": [
+    402,
+    6,
+    0
+   ],
+   "slowest_index": 19,
+   "wall_ms": [
+    20.753,
+    28.696,
+    35.295,
+    42.982
+   ],
+   "render_cpu_ms": [
+    9.909,
+    13.237,
+    16.506,
+    22.987
+   ],
+   "gpu_ms": [
+    6.348,
+    7.745,
+    8.175,
+    8.71
+   ],
+   "video_bytes": [
+    1556116016.0,
+    1557764656.0,
+    1557764656.0,
+    1557764656.0
+   ],
+   "draws": [
+    8187.0,
+    8746.0,
+    8879.0,
+    8912.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2021.0,
+    2459.0,
+    2574.0,
+    2588.0
+   ],
+   "shadow_draws": [
+    6018.0,
+    7254.0,
+    7309.0,
+    7340.0
+   ],
+   "visible_objects": [
+    2634.0,
+    3293.0,
+    3484.0,
+    3508.0
+   ],
+   "shadow_objects": [
+    9982.0,
+    11573.0,
+    11650.0,
+    11656.0
+   ],
+   "primitives": [
+    4274468.0,
+    4758688.0,
+    4769198.0,
+    4787883.0
+   ],
+   "nodes": [
+    14928.0,
+    15862.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    24.092,
+    50.361,
+    50.361,
+    50.361
+   ],
+   "physics_ms": [
+    7.156,
+    15.801,
+    15.801,
+    15.801
+   ],
+   "condition": 100.0,
+   "distance_m": 127.239448547363,
+   "end": "(1.85, 0.745943, -36.23945)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     21.066,
+     3.15
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "separate": {
+  "source": {
+   "pack": "C71A962FDB7311A5CCF61548FC76EAAF128821B5336C766D40E222752160D45E",
+   "gpu_profile": false,
+   "thread": "separate",
+   "route": "drive",
+   "trace": false,
+   "counters": false,
+   "revision": "aa9a71f42fedde81dc2f9388ca45246138bc4aa3"
+  },
+  "ready_ms": 10878,
+  "peak_working_MiB": 4142,
+  "peak_private_MiB": 5987,
+  "lap0": {
+   "frames": 549,
+   "fps": 63.31,
+   "over": [
+    248,
+    2,
+    0
+   ],
+   "slowest_index": 244,
+   "wall_ms": [
+    14.978,
+    24.389,
+    31.163,
+    38.957
+   ],
+   "render_cpu_ms": [
+    9.922,
+    13.033,
+    14.733,
+    27.868
+   ],
+   "gpu_ms": [
+    5.068,
+    6.165,
+    6.837,
+    6.916
+   ],
+   "video_bytes": [
+    1588308320.0,
+    1591314064.0,
+    1591318832.0,
+    1591321328.0
+   ],
+   "draws": [
+    7814.0,
+    8571.0,
+    8667.0,
+    8681.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1941.0,
+    2372.0,
+    2525.0,
+    2531.0
+   ],
+   "shadow_draws": [
+    5689.0,
+    7088.0,
+    7160.0,
+    7226.0
+   ],
+   "visible_objects": [
+    2546.0,
+    3190.0,
+    3441.0,
+    3463.0
+   ],
+   "shadow_objects": [
+    9279.0,
+    11089.0,
+    11226.0,
+    11293.0
+   ],
+   "primitives": [
+    4051780.0,
+    4688231.0,
+    4739898.0,
+    4754308.0
+   ],
+   "nodes": [
+    14928.0,
+    15862.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    16.575,
+    29.668,
+    29.668,
+    29.668
+   ],
+   "physics_ms": [
+    18.066,
+    25.37,
+    25.37,
+    25.37
+   ],
+   "condition": 100.0,
+   "distance_m": 127.478645324707,
+   "end": "(1.85, 0.744276, -36.47865)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 57.9,
+   "stream": {
+    "stream_build_ms": [
+     30.054,
+     9.843
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 537,
+   "fps": 61.93,
+   "over": [
+    259,
+    0,
+    0
+   ],
+   "slowest_index": 344,
+   "wall_ms": [
+    15.562,
+    23.889,
+    29.245,
+    32.436
+   ],
+   "render_cpu_ms": [
+    9.895,
+    13.041,
+    14.564,
+    15.238
+   ],
+   "gpu_ms": [
+    5.285,
+    6.211,
+    6.576,
+    6.673
+   ],
+   "video_bytes": [
+    1589670448.0,
+    1591319088.0,
+    1591319088.0,
+    1591319088.0
+   ],
+   "draws": [
+    8130.0,
+    8778.0,
+    8869.0,
+    8878.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2005.0,
+    2459.0,
+    2590.0,
+    2595.0
+   ],
+   "shadow_draws": [
+    6022.0,
+    7255.0,
+    7319.0,
+    7329.0
+   ],
+   "visible_objects": [
+    2620.0,
+    3287.0,
+    3503.0,
+    3526.0
+   ],
+   "shadow_objects": [
+    9966.0,
+    11568.0,
+    11623.0,
+    11656.0
+   ],
+   "primitives": [
+    4267184.0,
+    4755627.0,
+    4764154.0,
+    4788313.0
+   ],
+   "nodes": [
+    14928.0,
+    15862.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    15.249,
+    18.93,
+    18.93,
+    18.93
+   ],
+   "physics_ms": [
+    20.735,
+    52.013,
+    52.013,
+    52.013
+   ],
+   "condition": 100.0,
+   "distance_m": 127.110015869141,
+   "end": "(1.85, 0.744276, -36.11002)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 57.66,
+   "stream": {
+    "stream_build_ms": [
+     18.596,
+     3.181
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "originaltrace": {
+  "source": {
+   "pack": "C71A962FDB7311A5CCF61548FC76EAAF128821B5336C766D40E222752160D45E",
+   "gpu_profile": true,
+   "thread": "default",
+   "route": "drive",
+   "trace": true,
+   "counters": true,
+   "revision": "aa9a71f42fedde81dc2f9388ca45246138bc4aa3"
+  },
+  "ready_ms": 21396,
+  "peak_working_MiB": 4173,
+  "peak_private_MiB": 6003,
+  "lap0": {
+   "frames": 416,
+   "fps": 47.81,
+   "over": [
+    407,
+    5,
+    1
+   ],
+   "slowest_index": 284,
+   "wall_ms": [
+    19.837,
+    28.324,
+    33.53,
+    51.665
+   ],
+   "render_cpu_ms": [
+    9.637,
+    13.425,
+    15.314,
+    29.473
+   ],
+   "gpu_ms": [
+    6.115,
+    7.679,
+    8.187,
+    8.49
+   ],
+   "video_bytes": [
+    1554753888.0,
+    1557759920.0,
+    1557764400.0,
+    1557771664.0
+   ],
+   "draws": [
+    7851.0,
+    8556.0,
+    8676.0,
+    8715.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1937.0,
+    2412.0,
+    2516.0,
+    2542.0
+   ],
+   "shadow_draws": [
+    5724.0,
+    7097.0,
+    7214.0,
+    7228.0
+   ],
+   "visible_objects": [
+    2534.0,
+    3259.0,
+    3427.0,
+    3488.0
+   ],
+   "shadow_objects": [
+    9319.0,
+    11108.0,
+    11290.0,
+    11300.0
+   ],
+   "primitives": [
+    4054709.0,
+    4694834.0,
+    4739782.0,
+    4777808.0
+   ],
+   "nodes": [
+    14928.0,
+    15861.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    24.843,
+    43.386,
+    43.386,
+    43.386
+   ],
+   "physics_ms": [
+    5.601,
+    6.777,
+    6.777,
+    6.777
+   ],
+   "condition": 100.0,
+   "distance_m": 127.169158935547,
+   "end": "(1.85, 0.745943, -36.16916)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     32.762,
+     7.795
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace0": {
+   "wall": [
+    19855,
+    28313,
+    33527,
+    51654
+   ],
+   "ticks": [
+    1,
+    2,
+    2,
+    2
+   ],
+   "physics_phase": [
+    3750,
+    8668,
+    10660,
+    11949
+   ],
+   "idle_to_pre": [
+    923,
+    1941,
+    4353,
+    24230
+   ],
+   "pre_post": [
+    14357,
+    18905,
+    21171,
+    34588
+   ],
+   "post_to_start": [
+    222,
+    286,
+    1023,
+    1188
+   ],
+   "active": [
+    50.0,
+    55.0,
+    57.0,
+    57.0
+   ],
+   "pairs": [
+    319.0,
+    375.0,
+    377.0,
+    377.0
+   ],
+   "islands": [
+    50.0,
+    54.0,
+    56.0,
+    56.0
+   ],
+   "objects": [
+    25869.0,
+    27130.0,
+    27136.0,
+    27137.0
+   ],
+   "resources": [
+    3496.0,
+    3496.0,
+    3496.0,
+    3496.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    177,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     46,
+     107,
+     172
+    ],
+    "tideway_physics": [
+     866,
+     2489,
+     3271,
+     4075
+    ],
+    "tideway_world": [
+     201,
+     705,
+     914,
+     1066
+    ],
+    "traffic_control_including_headway": [
+     313,
+     706,
+     913,
+     1074
+    ],
+    "traffic_headway": [
+     146,
+     335,
+     497,
+     555
+    ],
+    "traffic_move_and_slide": [
+     230,
+     547,
+     682,
+     892
+    ],
+    "world_camera": [
+     57,
+     91,
+     111,
+     178
+    ],
+    "world_civic_combat_and_wanted": [
+     86,
+     231,
+     444,
+     2806
+    ],
+    "world_pedestrians": [
+     767,
+     2217,
+     2980,
+     3705
+    ]
+   },
+   "slow": [
+    {
+     "wall": 51654,
+     "elapsed": 5770691,
+     "z": 8.6836404800415,
+     "ticks": 2,
+     "physics_phase": 8061,
+     "idle_to_pre": 24230,
+     "pre_post": 18966,
+     "post_to_start": 397,
+     "active": 54.0,
+     "pairs": 365.0,
+     "islands": 53.0,
+     "objects": 26924.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 1966,
+      "tideway_world": 797,
+      "traffic_control_including_headway": 669,
+      "traffic_headway": 316,
+      "traffic_move_and_slide": 539,
+      "world_camera": 70,
+      "world_civic_combat_and_wanted": 292,
+      "world_pedestrians": 1647
+     }
+    },
+    {
+     "wall": 44275,
+     "elapsed": 7369917,
+     "z": -15.6852464675903,
+     "ticks": 2,
+     "physics_phase": 8390,
+     "idle_to_pre": 1028,
+     "pre_post": 34588,
+     "post_to_start": 269,
+     "active": 55.0,
+     "pairs": 339.0,
+     "islands": 54.0,
+     "objects": 26220.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 1713,
+      "tideway_world": 217,
+      "traffic_control_including_headway": 681,
+      "traffic_headway": 307,
+      "traffic_move_and_slide": 511,
+      "world_camera": 70,
+      "world_civic_combat_and_wanted": 444,
+      "world_pedestrians": 1245
+     }
+    },
+    {
+     "wall": 35662,
+     "elapsed": 6439508,
+     "z": -1.74802660942078,
+     "ticks": 2,
+     "physics_phase": 8816,
+     "idle_to_pre": 2940,
+     "pre_post": 23656,
+     "post_to_start": 250,
+     "active": 54.0,
+     "pairs": 367.0,
+     "islands": 53.0,
+     "objects": 26682.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 183,
+     "layers": {
+      "tideway_physics": 1530,
+      "tideway_world": 234,
+      "traffic_control_including_headway": 955,
+      "traffic_headway": 497,
+      "traffic_move_and_slide": 551,
+      "world_camera": 74,
+      "world_civic_combat_and_wanted": 225,
+      "world_pedestrians": 1281
+     }
+    },
+    {
+     "wall": 34421,
+     "elapsed": 5577464,
+     "z": 11.220027923584,
+     "ticks": 2,
+     "physics_phase": 8741,
+     "idle_to_pre": 4353,
+     "pre_post": 21082,
+     "post_to_start": 245,
+     "active": 54.0,
+     "pairs": 345.0,
+     "islands": 53.0,
+     "objects": 26502.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 3271,
+      "tideway_world": 174,
+      "traffic_control_including_headway": 645,
+      "traffic_headway": 301,
+      "traffic_move_and_slide": 508,
+      "world_camera": 57,
+      "world_civic_combat_and_wanted": 215,
+      "world_pedestrians": 3035
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     6,
+     45,
+     45
+    ],
+    "venue_focus": [
+     2,
+     3,
+     3,
+     3
+    ],
+    "civic_focus": [
+     2,
+     3,
+     3,
+     3
+    ],
+    "chunk_root_activation": [
+     33,
+     52,
+     52,
+     52
+    ],
+    "interior_scalar_upload": [
+     2,
+     5,
+     11,
+     11
+    ],
+    "shell_creation_and_registration": [
+     2052,
+     2415,
+     2415,
+     2415
+    ],
+    "chunk_stage": [
+     283,
+     5772,
+     7801,
+     7801
+    ],
+    "queue_chunk_evictions": [
+     28,
+     32,
+     32,
+     32
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 391,
+   "fps": 44.83,
+   "over": [
+    391,
+    1,
+    0
+   ],
+   "slowest_index": 234,
+   "wall_ms": [
+    21.609,
+    27.705,
+    32.091,
+    34.435
+   ],
+   "render_cpu_ms": [
+    10.112,
+    12.669,
+    15.307,
+    17.087
+   ],
+   "gpu_ms": [
+    6.594,
+    7.962,
+    8.365,
+    8.632
+   ],
+   "video_bytes": [
+    1556116016.0,
+    1557762400.0,
+    1557764656.0,
+    1557764656.0
+   ],
+   "draws": [
+    8192.0,
+    8764.0,
+    8911.0,
+    8920.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2030.0,
+    2471.0,
+    2569.0,
+    2587.0
+   ],
+   "shadow_draws": [
+    6021.0,
+    7262.0,
+    7314.0,
+    7338.0
+   ],
+   "visible_objects": [
+    2639.0,
+    3308.0,
+    3484.0,
+    3494.0
+   ],
+   "shadow_objects": [
+    9987.0,
+    11574.0,
+    11654.0,
+    11658.0
+   ],
+   "primitives": [
+    4276083.0,
+    4755347.0,
+    4769002.0,
+    4788655.0
+   ],
+   "nodes": [
+    14928.0,
+    15856.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    21.966,
+    56.126,
+    56.126,
+    56.126
+   ],
+   "physics_ms": [
+    5.919,
+    15.741,
+    15.741,
+    15.741
+   ],
+   "condition": 100.0,
+   "distance_m": 127.097198486328,
+   "end": "(1.85, 0.744276, -36.0972)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.7,
+   "stream": {
+    "stream_build_ms": [
+     20.277,
+     3.568
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace1": {
+   "wall": [
+    21604,
+    27709,
+    32089,
+    34434
+   ],
+   "ticks": [
+    1,
+    2,
+    2,
+    2
+   ],
+   "physics_phase": [
+    4221,
+    9684,
+    10604,
+    15395
+   ],
+   "idle_to_pre": [
+    1016,
+    1753,
+    4047,
+    7042
+   ],
+   "pre_post": [
+    15238,
+    18454,
+    21379,
+    25038
+   ],
+   "post_to_start": [
+    225,
+    288,
+    1053,
+    1160
+   ],
+   "active": [
+    57.0,
+    57.0,
+    58.0,
+    59.0
+   ],
+   "pairs": [
+    333.0,
+    378.0,
+    378.0,
+    379.0
+   ],
+   "islands": [
+    56.0,
+    56.0,
+    57.0,
+    58.0
+   ],
+   "objects": [
+    25925.0,
+    27125.0,
+    27137.0,
+    27137.0
+   ],
+   "resources": [
+    3496.0,
+    3496.0,
+    3496.0,
+    3496.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    185,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     44,
+     155,
+     198
+    ],
+    "tideway_physics": [
+     1115,
+     2758,
+     3860,
+     6493
+    ],
+    "tideway_world": [
+     201,
+     751,
+     891,
+     1236
+    ],
+    "traffic_control_including_headway": [
+     336,
+     853,
+     937,
+     1282
+    ],
+    "traffic_headway": [
+     156,
+     397,
+     455,
+     684
+    ],
+    "traffic_move_and_slide": [
+     251,
+     656,
+     726,
+     927
+    ],
+    "world_camera": [
+     55,
+     87,
+     123,
+     204
+    ],
+    "world_civic_combat_and_wanted": [
+     106,
+     232,
+     584,
+     3820
+    ],
+    "world_pedestrians": [
+     1016,
+     2503,
+     3333,
+     5441
+    ]
+   },
+   "slow": [
+    {
+     "wall": 34434,
+     "elapsed": 5143352,
+     "z": 18.1783657073975,
+     "ticks": 2,
+     "physics_phase": 15395,
+     "idle_to_pre": 1696,
+     "pre_post": 17123,
+     "post_to_start": 220,
+     "active": 58.0,
+     "pairs": 332.0,
+     "islands": 57.0,
+     "objects": 26018.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 6493,
+      "tideway_world": 263,
+      "traffic_control_including_headway": 1091,
+      "traffic_headway": 419,
+      "traffic_move_and_slide": 732,
+      "world_camera": 84,
+      "world_civic_combat_and_wanted": 3820,
+      "world_pedestrians": 2650
+     }
+    },
+    {
+     "wall": 33027,
+     "elapsed": 5741682,
+     "z": 9.33447456359863,
+     "ticks": 1,
+     "physics_phase": 4204,
+     "idle_to_pre": 7042,
+     "pre_post": 21559,
+     "post_to_start": 222,
+     "active": 59.0,
+     "pairs": 368.0,
+     "islands": 58.0,
+     "objects": 26923.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 978,
+      "tideway_world": 329,
+      "traffic_control_including_headway": 481,
+      "traffic_headway": 151,
+      "traffic_move_and_slide": 253,
+      "world_camera": 204,
+      "world_civic_combat_and_wanted": 102,
+      "world_pedestrians": 863
+     }
+    },
+    {
+     "wall": 32695,
+     "elapsed": 3207752,
+     "z": 47.693359375,
+     "ticks": 2,
+     "physics_phase": 11975,
+     "idle_to_pre": 1359,
+     "pre_post": 19065,
+     "post_to_start": 296,
+     "active": 57.0,
+     "pairs": 329.0,
+     "islands": 56.0,
+     "objects": 25923.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 3074,
+      "tideway_world": 229,
+      "traffic_control_including_headway": 1282,
+      "traffic_headway": 684,
+      "traffic_move_and_slide": 675,
+      "world_camera": 75,
+      "world_civic_combat_and_wanted": 176,
+      "world_pedestrians": 2868
+     }
+    },
+    {
+     "wall": 32089,
+     "elapsed": 4772814,
+     "z": 23.718090057373,
+     "ticks": 2,
+     "physics_phase": 10604,
+     "idle_to_pre": 1253,
+     "pre_post": 20015,
+     "post_to_start": 217,
+     "active": 56.0,
+     "pairs": 325.0,
+     "islands": 55.0,
+     "objects": 25924.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 2948,
+      "tideway_world": 621,
+      "traffic_control_including_headway": 882,
+      "traffic_headway": 412,
+      "traffic_move_and_slide": 659,
+      "world_camera": 53,
+      "world_civic_combat_and_wanted": 172,
+      "world_pedestrians": 2753
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     6,
+     6,
+     6
+    ],
+    "venue_focus": [
+     2,
+     3,
+     4,
+     4
+    ],
+    "civic_focus": [
+     2,
+     3,
+     3,
+     3
+    ],
+    "chunk_root_activation": [
+     28,
+     74,
+     74,
+     74
+    ],
+    "interior_scalar_upload": [
+     2,
+     4,
+     11,
+     11
+    ],
+    "shell_creation_and_registration": [
+     1882,
+     2406,
+     2406,
+     2406
+    ],
+    "chunk_stage": [
+     212,
+     2662,
+     3571,
+     3571
+    ],
+    "queue_chunk_evictions": [
+     28,
+     40,
+     40,
+     40
+    ]
+   }
+  },
+  "hardware": {
+   "engines": {
+    "dedicated": [
+     1792921600.0,
+     1792921600.0,
+     1792921600.0,
+     1792921600.0
+    ],
+    "shared": [
+     368062464.0,
+     368062464.0,
+     368062464.0,
+     368062464.0
+    ],
+    "3D": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cuda": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VR": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Copy": [
+     0.0068,
+     0.1389,
+     0.1389,
+     0.1389
+    ],
+    "Security_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "LegacyOverlay": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoDecode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Security": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoEncode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "OFA_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Graphics_1": [
+     34.0522,
+     36.1943,
+     36.1943,
+     36.1943
+    ]
+   },
+   "nvidia": {
+    "core_MHz": [
+     1462.0,
+     1792.0,
+     1792.0,
+     1792.0
+    ],
+    "mem_MHz": [
+     7501.0,
+     7501.0,
+     7501.0,
+     7501.0
+    ],
+    "gpu_pct": [
+     35.0,
+     43.0,
+     44.0,
+     44.0
+    ],
+    "mem_activity_pct": [
+     8.0,
+     9.0,
+     10.0,
+     10.0
+    ],
+    "used_MiB": [
+     5057.0,
+     5062.0,
+     5062.0,
+     5062.0
+    ],
+    "watts": [
+     51.01,
+     64.74,
+     65.28,
+     65.28
+    ],
+    "states": [
+     "P0"
+    ]
+   },
+   "top_core_fractions": [
+    0.955,
+    0.025,
+    0.024,
+    0.024,
+    0.023,
+    0.023,
+    0.022,
+    0.022
+   ]
+  },
+  "repeat_gpu_ms": {
+   "Cull DirectionalLight3D, Split 3": [
+    0.025,
+    0.0354,
+    0.0354,
+    0.0354
+   ],
+   "Render Depth Pre-Pass": [
+    0.934,
+    1.0573,
+    1.0573,
+    1.0573
+   ],
+   "Setup Shadows": [
+    0.0318,
+    0.0641,
+    0.0641,
+    0.0641
+   ],
+   "Render Directional/SpotLight Shadows": [
+    1.9104,
+    2.2843,
+    2.2843,
+    2.2843
+   ],
+   "Prepare Depth for SSAO/SSIL": [
+    0.0176,
+    0.0318,
+    0.0318,
+    0.0318
+   ],
+   "Process SSAO": [
+    0.252,
+    0.3304,
+    0.3304,
+    0.3304
+   ],
+   "Process SSR": [
+    0.5803,
+    0.6738,
+    0.6738,
+    0.6738
+   ],
+   "Render Opaque Pass": [
+    1.9625,
+    2.1223,
+    2.1223,
+    2.1223
+   ],
+   "Render Sky": [
+    0.0106,
+    0.0143,
+    0.0143,
+    0.0143
+   ],
+   "Render 3D Transparent Pass": [
+    0.0811,
+    0.2436,
+    0.2436,
+    0.2436
+   ],
+   "Copy Final Framebuffer (SSIL/SSR)": [
+    0.056,
+    0.0814,
+    0.0814,
+    0.0814
+   ],
+   "Tonemap": [
+    0.2562,
+    0.2966,
+    0.2966,
+    0.2966
+   ],
+   "Glow": [
+    0.3361,
+    0.3664,
+    0.3664,
+    0.3664
+   ],
+   "Render CanvasItems": [
+    0.0295,
+    0.0609,
+    0.0609,
+    0.0609
+   ],
+   "Render 3D Cluster Elements": [
+    0.0102,
+    0.0106,
+    0.0106,
+    0.0106
+   ],
+   "Cull CanvasItem Tree": [
+    0.0128,
+    0.0128,
+    0.0128,
+    0.0128
+   ]
+  }
+ },
+ "startseparate": {
+  "source": {
+   "trace": true,
+   "route": "drive",
+   "pack": "B38E67DCC76E212EAE4D9FCA50A403F220B6421053313A33B2AE9DD737D69176",
+   "gpu_profile": false,
+   "revision": "fe6bd2f323e5be49da14767e2036f9acf91f0584",
+   "counters": true,
+   "thread": "separate"
+  },
+  "ready_ms": 11099,
+  "peak_working_MiB": 4088,
+  "peak_private_MiB": 5914,
+  "lap0": {
+   "frames": 441,
+   "fps": 51.12,
+   "over": [
+    248,
+    20,
+    2
+   ],
+   "slowest_index": 382,
+   "wall_ms": [
+    19.307,
+    32.157,
+    42.517,
+    56.15
+   ],
+   "render_cpu_ms": [
+    11.574,
+    17.701,
+    21.842,
+    40.791
+   ],
+   "gpu_ms": [
+    5.066,
+    6.128,
+    6.668,
+    6.89
+   ],
+   "video_bytes": [
+    1588308320.0,
+    1591314064.0,
+    1591318832.0,
+    1591318832.0
+   ],
+   "draws": [
+    7848.0,
+    8552.0,
+    8680.0,
+    8725.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1942.0,
+    2406.0,
+    2503.0,
+    2521.0
+   ],
+   "shadow_draws": [
+    5760.0,
+    7096.0,
+    7214.0,
+    7221.0
+   ],
+   "visible_objects": [
+    2546.0,
+    3250.0,
+    3422.0,
+    3438.0
+   ],
+   "shadow_objects": [
+    9409.0,
+    11103.0,
+    11288.0,
+    11294.0
+   ],
+   "primitives": [
+    4158840.0,
+    4691762.0,
+    4738067.0,
+    4777524.0
+   ],
+   "nodes": [
+    14928.0,
+    15862.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    22.731,
+    47.975,
+    47.975,
+    47.975
+   ],
+   "physics_ms": [
+    27.62,
+    35.964,
+    35.964,
+    35.964
+   ],
+   "condition": 100.0,
+   "distance_m": 127.121109008789,
+   "end": "(1.85, 0.745943, -36.12111)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 58.44,
+   "stream": {
+    "stream_build_ms": [
+     31.491,
+     9.615
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace0": {
+   "wall": [
+    19301,
+    32162,
+    42509,
+    56143
+   ],
+   "ticks": [
+    0,
+    3,
+    4,
+    6
+   ],
+   "active": [
+    50.0,
+    56.0,
+    57.0,
+    57.0
+   ],
+   "pairs": [
+    319.0,
+    375.0,
+    377.0,
+    377.0
+   ],
+   "islands": [
+    50.0,
+    55.0,
+    56.0,
+    56.0
+   ],
+   "objects": [
+    25870.0,
+    27135.0,
+    27138.0,
+    27140.0
+   ],
+   "resources": [
+    3496.0,
+    3496.0,
+    3496.0,
+    3496.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    177,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     46,
+     129,
+     194
+    ],
+    "tideway_physics": [
+     0,
+     4154,
+     5415,
+     8423
+    ],
+    "tideway_world": [
+     0,
+     1073,
+     1357,
+     1616
+    ],
+    "traffic_control_including_headway": [
+     0,
+     1242,
+     1835,
+     3280
+    ],
+    "traffic_headway": [
+     0,
+     617,
+     870,
+     1647
+    ],
+    "traffic_move_and_slide": [
+     0,
+     833,
+     1274,
+     2145
+    ],
+    "world_camera": [
+     0,
+     186,
+     209,
+     233
+    ],
+    "world_civic_combat_and_wanted": [
+     0,
+     454,
+     844,
+     2615
+    ],
+    "world_pedestrians": [
+     0,
+     3745,
+     4873,
+     7493
+    ]
+   },
+   "slow": [
+    {
+     "wall": 56143,
+     "elapsed": 7356363,
+     "z": -16.2808170318604,
+     "ticks": 2,
+     "active": 55.0,
+     "pairs": 339.0,
+     "islands": 54.0,
+     "objects": 26224.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 3350,
+      "tideway_world": 1182,
+      "traffic_control_including_headway": 1001,
+      "traffic_headway": 462,
+      "traffic_move_and_slide": 711,
+      "world_camera": 196,
+      "world_civic_combat_and_wanted": 402,
+      "world_pedestrians": 2886
+     }
+    },
+    {
+     "wall": 50029,
+     "elapsed": 5760673,
+     "z": 8.01084804534912,
+     "ticks": 5,
+     "active": 54.0,
+     "pairs": 375.0,
+     "islands": 53.0,
+     "objects": 27137.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 8423,
+      "tideway_world": 598,
+      "traffic_control_including_headway": 3280,
+      "traffic_headway": 1647,
+      "traffic_move_and_slide": 2145,
+      "world_camera": 202,
+      "world_civic_combat_and_wanted": 844,
+      "world_pedestrians": 7493
+     }
+    },
+    {
+     "wall": 46058,
+     "elapsed": 7423628,
+     "z": -17.7733173370361,
+     "ticks": 6,
+     "active": 55.0,
+     "pairs": 339.0,
+     "islands": 54.0,
+     "objects": 26222.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 8037,
+      "tideway_world": 1272,
+      "traffic_control_including_headway": 2737,
+      "traffic_headway": 1294,
+      "traffic_move_and_slide": 1850,
+      "world_camera": 178,
+      "world_civic_combat_and_wanted": 1011,
+      "world_pedestrians": 6922
+     }
+    },
+    {
+     "wall": 43023,
+     "elapsed": 5620246,
+     "z": 10.094181060791,
+     "ticks": 4,
+     "active": 54.0,
+     "pairs": 375.0,
+     "islands": 53.0,
+     "objects": 27119.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "signal_visual_refresh": 130,
+      "tideway_physics": 3905,
+      "tideway_world": 1010,
+      "traffic_control_including_headway": 1596,
+      "traffic_headway": 729,
+      "traffic_move_and_slide": 1198,
+      "world_camera": 181,
+      "world_civic_combat_and_wanted": 576,
+      "world_pedestrians": 3268
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     7,
+     8,
+     8
+    ],
+    "venue_focus": [
+     2,
+     4,
+     4,
+     4
+    ],
+    "civic_focus": [
+     2,
+     3,
+     5,
+     5
+    ],
+    "chunk_root_activation": [
+     36,
+     57,
+     57,
+     57
+    ],
+    "interior_scalar_upload": [
+     2,
+     6,
+     16,
+     16
+    ],
+    "shell_creation_and_registration": [
+     2623,
+     2730,
+     2730,
+     2730
+    ],
+    "chunk_stage": [
+     210,
+     3426,
+     9620,
+     9620
+    ],
+    "queue_chunk_evictions": [
+     33,
+     38,
+     38,
+     38
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 506,
+   "fps": 58.5,
+   "over": [
+    251,
+    2,
+    0
+   ],
+   "slowest_index": 234,
+   "wall_ms": [
+    16.452,
+    26.136,
+    30.677,
+    36.651
+   ],
+   "render_cpu_ms": [
+    10.482,
+    13.714,
+    15.511,
+    16.168
+   ],
+   "gpu_ms": [
+    5.199,
+    6.453,
+    6.956,
+    7.152
+   ],
+   "video_bytes": [
+    1589670448.0,
+    1591319088.0,
+    1591319088.0,
+    1591319088.0
+   ],
+   "draws": [
+    8130.0,
+    8815.0,
+    8877.0,
+    8910.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1979.0,
+    2468.0,
+    2570.0,
+    2590.0
+   ],
+   "shadow_draws": [
+    6037.0,
+    7245.0,
+    7310.0,
+    7335.0
+   ],
+   "visible_objects": [
+    2601.0,
+    3309.0,
+    3480.0,
+    3517.0
+   ],
+   "shadow_objects": [
+    10014.0,
+    11571.0,
+    11626.0,
+    11643.0
+   ],
+   "primitives": [
+    4285611.0,
+    4758496.0,
+    4764314.0,
+    4779622.0
+   ],
+   "nodes": [
+    14928.0,
+    15862.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    16.719,
+    28.979,
+    28.979,
+    28.979
+   ],
+   "physics_ms": [
+    24.388,
+    66.773,
+    66.773,
+    66.773
+   ],
+   "condition": 100.0,
+   "distance_m": 127.056678771973,
+   "end": "(1.85, 0.745943, -36.05668)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 58.14,
+   "stream": {
+    "stream_build_ms": [
+     17.531,
+     2.724
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace1": {
+   "wall": [
+    16528,
+    26136,
+    30675,
+    36648
+   ],
+   "ticks": [
+    1,
+    3,
+    3,
+    3
+   ],
+   "active": [
+    57.0,
+    57.0,
+    58.0,
+    59.0
+   ],
+   "pairs": [
+    333.0,
+    378.0,
+    378.0,
+    379.0
+   ],
+   "islands": [
+    56.0,
+    56.0,
+    57.0,
+    58.0
+   ],
+   "objects": [
+    25927.0,
+    27137.0,
+    27139.0,
+    27141.0
+   ],
+   "resources": [
+    3496.0,
+    3496.0,
+    3496.0,
+    3496.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    185,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     43,
+     143,
+     235
+    ],
+    "tideway_physics": [
+     743,
+     3749,
+     5456,
+     6557
+    ],
+    "tideway_world": [
+     271,
+     926,
+     1163,
+     2299
+    ],
+    "traffic_control_including_headway": [
+     325,
+     1019,
+     1286,
+     3263
+    ],
+    "traffic_headway": [
+     150,
+     479,
+     624,
+     1690
+    ],
+    "traffic_move_and_slide": [
+     240,
+     752,
+     901,
+     2908
+    ],
+    "world_camera": [
+     88,
+     160,
+     196,
+     481
+    ],
+    "world_civic_combat_and_wanted": [
+     72,
+     295,
+     440,
+     3106
+    ],
+    "world_pedestrians": [
+     647,
+     3407,
+     4619,
+     6005
+    ]
+   },
+   "slow": [
+    {
+     "wall": 36648,
+     "elapsed": 3813970,
+     "z": 37.9130783081055,
+     "ticks": 3,
+     "active": 57.0,
+     "pairs": 328.0,
+     "islands": 56.0,
+     "objects": 25926.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 4807,
+      "tideway_world": 552,
+      "traffic_control_including_headway": 1268,
+      "traffic_headway": 610,
+      "traffic_move_and_slide": 841,
+      "world_camera": 175,
+      "world_civic_combat_and_wanted": 288,
+      "world_pedestrians": 4464
+     }
+    },
+    {
+     "wall": 36235,
+     "elapsed": 3990516,
+     "z": 35.1133499145508,
+     "ticks": 3,
+     "active": 57.0,
+     "pairs": 328.0,
+     "islands": 56.0,
+     "objects": 25926.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "signal_visual_refresh": 235,
+      "tideway_physics": 5456,
+      "tideway_world": 1116,
+      "traffic_control_including_headway": 1607,
+      "traffic_headway": 823,
+      "traffic_move_and_slide": 933,
+      "world_camera": 164,
+      "world_civic_combat_and_wanted": 275,
+      "world_pedestrians": 5132
+     }
+    },
+    {
+     "wall": 31579,
+     "elapsed": 4411695,
+     "z": 28.4708557128906,
+     "ticks": 3,
+     "active": 56.0,
+     "pairs": 325.0,
+     "islands": 55.0,
+     "objects": 25927.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 2648,
+      "tideway_world": 945,
+      "traffic_control_including_headway": 1080,
+      "traffic_headway": 511,
+      "traffic_move_and_slide": 773,
+      "world_camera": 153,
+      "world_civic_combat_and_wanted": 251,
+      "world_pedestrians": 2358
+     }
+    },
+    {
+     "wall": 31028,
+     "elapsed": 539398,
+     "z": 87.1986236572266,
+     "ticks": 3,
+     "active": 57.0,
+     "pairs": 333.0,
+     "islands": 56.0,
+     "objects": 25925.0,
+     "resources": 3496.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 6426,
+      "tideway_world": 539,
+      "traffic_control_including_headway": 1070,
+      "traffic_headway": 512,
+      "traffic_move_and_slide": 794,
+      "world_camera": 181,
+      "world_civic_combat_and_wanted": 1478,
+      "world_pedestrians": 4876
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     6,
+     19,
+     19
+    ],
+    "venue_focus": [
+     2,
+     3,
+     13,
+     13
+    ],
+    "civic_focus": [
+     2,
+     3,
+     10,
+     10
+    ],
+    "chunk_root_activation": [
+     33,
+     41,
+     41,
+     41
+    ],
+    "interior_scalar_upload": [
+     1,
+     3,
+     7,
+     7
+    ],
+    "shell_creation_and_registration": [
+     1626,
+     1795,
+     1795,
+     1795
+    ],
+    "chunk_stage": [
+     215,
+     1982,
+     2726,
+     2726
+    ],
+    "queue_chunk_evictions": [
+     30,
+     31,
+     31,
+     31
+    ]
+   }
+  },
+  "hardware": {
+   "engines": {
+    "dedicated": [
+     1761771520.0,
+     1761771520.0,
+     1761771520.0,
+     1761771520.0
+    ],
+    "shared": [
+     338804736.0,
+     338804736.0,
+     338804736.0,
+     338804736.0
+    ],
+    "3D": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cuda": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VR": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Copy": [
+     0.0047,
+     0.0989,
+     0.0989,
+     0.0989
+    ],
+    "Security_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "LegacyOverlay": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoDecode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Security": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoEncode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "OFA_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Graphics_1": [
+     31.4567,
+     37.1111,
+     37.1111,
+     37.1111
+    ]
+   },
+   "nvidia": {
+    "core_MHz": [
+     1860.0,
+     1942.0,
+     1942.0,
+     1942.0
+    ],
+    "mem_MHz": [
+     7501.0,
+     7501.0,
+     7501.0,
+     7501.0
+    ],
+    "gpu_pct": [
+     37.0,
+     41.0,
+     43.0,
+     43.0
+    ],
+    "mem_activity_pct": [
+     11.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "used_MiB": [
+     5031.0,
+     5054.0,
+     5056.0,
+     5056.0
+    ],
+    "watts": [
+     72.55,
+     81.31,
+     82.88,
+     82.88
+    ],
+    "states": [
+     "P0"
+    ]
+   },
+   "top_core_fractions": [
+    0.909,
+    0.333,
+    0.024,
+    0.023,
+    0.022,
+    0.021,
+    0.021,
+    0.02
+   ]
+  }
+ },
+ "startsites": {
+  "source": {
+   "trace": false,
+   "route": "sites",
+   "pack": "B38E67DCC76E212EAE4D9FCA50A403F220B6421053313A33B2AE9DD737D69176",
+   "gpu_profile": false,
+   "revision": "fe6bd2f323e5be49da14767e2036f9acf91f0584",
+   "counters": false,
+   "thread": "default"
+  },
+  "ready_ms": 21578,
+  "peak_working_MiB": 4267,
+  "peak_private_MiB": 6096,
+  "enter": {
+   "frames": 52,
+   "fps": 53.9,
+   "over": [
+    48,
+    0,
+    0
+   ],
+   "slowest_index": 11,
+   "wall": [
+    18.087,
+    22.324,
+    24.478,
+    24.478
+   ],
+   "cpu": [
+    8.628,
+    10.271,
+    11.153,
+    11.153
+   ],
+   "gpu": [
+    3.986,
+    5.043,
+    5.259,
+    5.259
+   ],
+   "draws": [
+    4859.0,
+    5044.0,
+    5057.0,
+    5057.0
+   ],
+   "objects": [
+    7709.0,
+    7966.0,
+    7980.0,
+    7980.0
+   ],
+   "video": [
+    1546336560.0,
+    1546336560.0,
+    1546343536.0,
+    1546343536.0
+   ],
+   "texture": [
+    1212697088.0,
+    1212697088.0,
+    1212697088.0,
+    1212697088.0
+   ],
+   "shadow": [
+    1675.0,
+    1754.0,
+    1763.0,
+    1763.0
+   ]
+  },
+  "exit": {
+   "frames": 69,
+   "fps": 54.97,
+   "over": [
+    58,
+    0,
+    0
+   ],
+   "slowest_index": 27,
+   "wall": [
+    17.603,
+    22.395,
+    23.857,
+    23.857
+   ],
+   "cpu": [
+    8.286,
+    10.569,
+    11.381,
+    11.381
+   ],
+   "gpu": [
+    5.06,
+    6.097,
+    6.162,
+    6.162
+   ],
+   "draws": [
+    4873.0,
+    5025.0,
+    5040.0,
+    5040.0
+   ],
+   "objects": [
+    7881.0,
+    8098.0,
+    8121.0,
+    8121.0
+   ],
+   "video": [
+    1546336848.0,
+    1546341328.0,
+    1546348592.0,
+    1546348592.0
+   ],
+   "texture": [
+    1212697088.0,
+    1212697088.0,
+    1212697088.0,
+    1212697088.0
+   ],
+   "shadow": [
+    1710.0,
+    1789.0,
+    1856.0,
+    1856.0
+   ]
+  },
+  "afterhours": {
+   "frames": 120,
+   "fps": 196.78,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 111,
+   "wall": [
+    4.171,
+    7.874,
+    8.145,
+    8.402
+   ],
+   "cpu": [
+    1.962,
+    2.596,
+    2.739,
+    3.008
+   ],
+   "gpu": [
+    2.887,
+    3.349,
+    3.583,
+    3.63
+   ],
+   "draws": [
+    1147.0,
+    1147.0,
+    1147.0,
+    1147.0
+   ],
+   "objects": [
+    1587.0,
+    1587.0,
+    1587.0,
+    1587.0
+   ],
+   "video": [
+    1560148896.0,
+    1560148896.0,
+    1560148896.0,
+    1560155872.0
+   ],
+   "texture": [
+    1228825600.0,
+    1228825600.0,
+    1228825600.0,
+    1228825600.0
+   ],
+   "shadow": [
+    1050.0,
+    1050.0,
+    1050.0,
+    1050.0
+   ]
+  },
+  "brickwater": {
+   "frames": 120,
+   "fps": 189.34,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 8,
+   "wall": [
+    4.388,
+    7.828,
+    8.194,
+    8.194
+   ],
+   "cpu": [
+    2.138,
+    2.332,
+    2.588,
+    3.017
+   ],
+   "gpu": [
+    3.146,
+    3.646,
+    3.816,
+    3.819
+   ],
+   "draws": [
+    1417.0,
+    1417.0,
+    1417.0,
+    1417.0
+   ],
+   "objects": [
+    1985.0,
+    1985.0,
+    1985.0,
+    1985.0
+   ],
+   "video": [
+    1560833616.0,
+    1560833616.0,
+    1560840592.0,
+    1560849104.0
+   ],
+   "texture": [
+    1227777024.0,
+    1227777024.0,
+    1227777024.0,
+    1227777024.0
+   ],
+   "shadow": [
+    1131.0,
+    1131.0,
+    1131.0,
+    1131.0
+   ]
+  },
+  "hq": {
+   "frames": 120,
+   "fps": 74.98,
+   "over": [
+    12,
+    0,
+    0
+   ],
+   "slowest_index": 97,
+   "wall": [
+    13.151,
+    17.399,
+    23.185,
+    23.511
+   ],
+   "cpu": [
+    6.399,
+    8.866,
+    11.157,
+    12.699
+   ],
+   "gpu": [
+    3.947,
+    4.688,
+    4.894,
+    4.979
+   ],
+   "draws": [
+    4253.0,
+    4253.0,
+    4253.0,
+    4253.0
+   ],
+   "objects": [
+    6693.0,
+    6693.0,
+    6693.0,
+    6693.0
+   ],
+   "video": [
+    1555822672.0,
+    1555822672.0,
+    1555829648.0,
+    1555829648.0
+   ],
+   "texture": [
+    1223582720.0,
+    1223582720.0,
+    1223582720.0,
+    1223582720.0
+   ],
+   "shadow": [
+    2249.0,
+    2249.0,
+    2249.0,
+    2249.0
+   ]
+  },
+  "quay": {
+   "frames": 120,
+   "fps": 334.53,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 40,
+   "wall": [
+    2.674,
+    4.901,
+    5.527,
+    5.56
+   ],
+   "cpu": [
+    0.771,
+    0.961,
+    1.058,
+    1.104
+   ],
+   "gpu": [
+    1.763,
+    2.087,
+    2.248,
+    2.257
+   ],
+   "draws": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "objects": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "video": [
+    1544548400.0,
+    1544548400.0,
+    1544548400.0,
+    1544555376.0
+   ],
+   "texture": [
+    1212697088.0,
+    1212697088.0,
+    1212697088.0,
+    1212697088.0
+   ],
+   "shadow": [
+    19.0,
+    19.0,
+    19.0,
+    19.0
+   ]
+  }
+ },
+ "beforenight": {
+  "source": {
+   "trace": false,
+   "route": "night",
+   "counters": false,
+   "pack": "C71A962FDB7311A5CCF61548FC76EAAF128821B5336C766D40E222752160D45E",
+   "revision": "aa9a71f42fedde81dc2f9388ca45246138bc4aa3",
+   "thread": "default",
+   "gpu_profile": false
+  },
+  "ready_ms": 21218,
+  "peak_working_MiB": 4182,
+  "peak_private_MiB": 6018,
+  "lap0": {
+   "frames": 545,
+   "fps": 62.73,
+   "over": [
+    135,
+    1,
+    0
+   ],
+   "slowest_index": 332,
+   "wall_ms": [
+    15.499,
+    20.5,
+    25.104,
+    35.775
+   ],
+   "render_cpu_ms": [
+    7.109,
+    9.768,
+    12.469,
+    21.258
+   ],
+   "gpu_ms": [
+    4.656,
+    5.832,
+    6.314,
+    6.416
+   ],
+   "video_bytes": [
+    1554756064.0,
+    1557762096.0,
+    1557766576.0,
+    1557773840.0
+   ],
+   "draws": [
+    5366.0,
+    6195.0,
+    6319.0,
+    6346.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1865.0,
+    2364.0,
+    2457.0,
+    2485.0
+   ],
+   "shadow_draws": [
+    3679.0,
+    3927.0,
+    3954.0,
+    3981.0
+   ],
+   "visible_objects": [
+    2450.0,
+    3200.0,
+    3369.0,
+    3400.0
+   ],
+   "shadow_objects": [
+    5343.0,
+    5599.0,
+    5645.0,
+    5688.0
+   ],
+   "primitives": [
+    2619593.0,
+    2814119.0,
+    2911082.0,
+    2920107.0
+   ],
+   "nodes": [
+    14928.0,
+    15862.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    18.594,
+    26.05,
+    26.05,
+    26.05
+   ],
+   "physics_ms": [
+    5.079,
+    8.565,
+    8.565,
+    8.565
+   ],
+   "condition": 100.0,
+   "distance_m": 127.052757263184,
+   "end": "(1.85, 0.744276, -36.05276)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.64,
+   "stream": {
+    "stream_build_ms": [
+     30.369,
+     8.326
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 520,
+   "fps": 59.72,
+   "over": [
+    208,
+    0,
+    0
+   ],
+   "slowest_index": 320,
+   "wall_ms": [
+    16.266,
+    21.492,
+    25.198,
+    31.091
+   ],
+   "render_cpu_ms": [
+    7.127,
+    9.548,
+    11.956,
+    15.165
+   ],
+   "gpu_ms": [
+    5.12,
+    6.022,
+    6.775,
+    7.209
+   ],
+   "video_bytes": [
+    1556118064.0,
+    1557766704.0,
+    1557766704.0,
+    1557766704.0
+   ],
+   "draws": [
+    5456.0,
+    6267.0,
+    6407.0,
+    6442.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1908.0,
+    2363.0,
+    2493.0,
+    2514.0
+   ],
+   "shadow_draws": [
+    3750.0,
+    3966.0,
+    4001.0,
+    4021.0
+   ],
+   "visible_objects": [
+    2510.0,
+    3186.0,
+    3411.0,
+    3447.0
+   ],
+   "shadow_objects": [
+    5418.0,
+    5670.0,
+    5704.0,
+    5717.0
+   ],
+   "primitives": [
+    2650230.0,
+    2848204.0,
+    2954496.0,
+    2965823.0
+   ],
+   "nodes": [
+    14928.0,
+    15862.0,
+    15862.0,
+    15862.0
+   ],
+   "process_ms": [
+    18.64,
+    44.222,
+    44.222,
+    44.222
+   ],
+   "physics_ms": [
+    5.871,
+    15.337,
+    15.337,
+    15.337
+   ],
+   "condition": 100.0,
+   "distance_m": 127.052764892578,
+   "end": "(1.85, 0.745943, -36.05277)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.7,
+   "stream": {
+    "stream_build_ms": [
+     19.444,
+     3.07
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "baselineport": {
+  "source": {
+   "counters": false,
+   "revision": "fe6bd2f323e5be49da14767e2036f9acf91f0584",
+   "route": "port",
+   "thread": "default",
+   "gpu_profile": false,
+   "trace": false,
+   "pack": "BF68EDC769F2C02BB9218FC799AADFB649B7252B82DBCEA36167CE2C0642587D"
+  },
+  "ready_ms": 20643,
+  "peak_working_MiB": 2552,
+  "peak_private_MiB": 4282,
+  "ironhaven": {
+   "frames": 120,
+   "fps": 125.75,
+   "over": [
+    1,
+    0,
+    0
+   ],
+   "slowest_index": 66,
+   "wall": [
+    7.592,
+    10.27,
+    11.19,
+    22.344
+   ],
+   "cpu": [
+    1.298,
+    2.73,
+    3.276,
+    11.67
+   ],
+   "gpu": [
+    6.75,
+    7.484,
+    7.615,
+    8.292
+   ],
+   "draws": [
+    424.0,
+    424.0,
+    424.0,
+    424.0
+   ],
+   "objects": [
+    430.0,
+    430.0,
+    430.0,
+    430.0
+   ],
+   "video": [
+    1729873584.0,
+    1729873584.0,
+    1729873584.0,
+    1729880560.0
+   ],
+   "texture": [
+    1309237248.0,
+    1309237248.0,
+    1309237248.0,
+    1309237248.0
+   ],
+   "shadow": [
+    224.0,
+    224.0,
+    224.0,
+    224.0
+   ]
+  }
+ },
+ "baselinefast": {
+  "source": {
+   "counters": false,
+   "revision": "fe6bd2f323e5be49da14767e2036f9acf91f0584",
+   "route": "fast",
+   "thread": "default",
+   "gpu_profile": false,
+   "trace": false,
+   "pack": "BF68EDC769F2C02BB9218FC799AADFB649B7252B82DBCEA36167CE2C0642587D"
+  },
+  "ready_ms": 16032,
+  "peak_working_MiB": 2209,
+  "peak_private_MiB": 3919,
+  "lap0": {
+   "frames": 404,
+   "fps": 103.48,
+   "over": [
+    10,
+    0,
+    0
+   ],
+   "slowest_index": 394,
+   "wall_ms": [
+    10.171,
+    14.563,
+    20.753,
+    30.615
+   ],
+   "render_cpu_ms": [
+    2.998,
+    4.501,
+    6.119,
+    9.149
+   ],
+   "gpu_ms": [
+    6.458,
+    7.55,
+    7.991,
+    8.178
+   ],
+   "video_bytes": [
+    1729872432.0,
+    1729872432.0,
+    1729872432.0,
+    1729879408.0
+   ],
+   "draws": [
+    1968.0,
+    2186.0,
+    2231.0,
+    2241.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    947.0,
+    965.0,
+    973.0,
+    977.0
+   ],
+   "shadow_draws": [
+    1020.0,
+    1225.0,
+    1267.0,
+    1277.0
+   ],
+   "visible_objects": [
+    1119.0,
+    1135.0,
+    1146.0,
+    1150.0
+   ],
+   "shadow_objects": [
+    1182.0,
+    1403.0,
+    1450.0,
+    1468.0
+   ],
+   "primitives": [
+    1420022.0,
+    1469865.0,
+    1479561.0,
+    1482961.0
+   ],
+   "nodes": [
+    22443.0,
+    22443.0,
+    22443.0,
+    22443.0
+   ],
+   "process_ms": [
+    8.9,
+    16.278,
+    16.278,
+    16.278
+   ],
+   "physics_ms": [
+    7.916,
+    12.346,
+    12.346,
+    12.346
+   ],
+   "condition": 100.0,
+   "distance_m": 98.478271484375,
+   "end": "(3410.478, 0.838693, 302.2501)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 109.38,
+   "stream": {
+    "stream_build_ms": [
+     0.0,
+     0.0
+    ],
+    "stream_stage_steps": [
+     0.0,
+     0.0
+    ],
+    "loaded_blocks": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 286,
+   "fps": 72.87,
+   "over": [
+    54,
+    0,
+    0
+   ],
+   "slowest_index": 102,
+   "wall_ms": [
+    13.557,
+    19.749,
+    22.246,
+    25.5
+   ],
+   "render_cpu_ms": [
+    4.087,
+    7.206,
+    8.272,
+    9.428
+   ],
+   "gpu_ms": [
+    6.825,
+    8.038,
+    8.207,
+    8.552
+   ],
+   "video_bytes": [
+    1729877200.0,
+    1729877200.0,
+    1729879408.0,
+    1729884464.0
+   ],
+   "draws": [
+    1969.0,
+    2174.0,
+    2231.0,
+    2242.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    958.0,
+    969.0,
+    972.0,
+    977.0
+   ],
+   "shadow_draws": [
+    1010.0,
+    1209.0,
+    1270.0,
+    1277.0
+   ],
+   "visible_objects": [
+    1130.0,
+    1138.0,
+    1145.0,
+    1150.0
+   ],
+   "shadow_objects": [
+    1170.0,
+    1395.0,
+    1447.0,
+    1468.0
+   ],
+   "primitives": [
+    1427362.0,
+    1475148.0,
+    1485645.0,
+    1486361.0
+   ],
+   "nodes": [
+    22443.0,
+    22443.0,
+    22443.0,
+    22443.0
+   ],
+   "process_ms": [
+    15.689,
+    48.182,
+    48.182,
+    48.182
+   ],
+   "physics_ms": [
+    9.835,
+    12.323,
+    12.323,
+    12.323
+   ],
+   "condition": 100.0,
+   "distance_m": 98.478271484375,
+   "end": "(3410.478, 0.838693, 302.2501)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 109.38,
+   "stream": {
+    "stream_build_ms": [
+     0.0,
+     0.0
+    ],
+    "stream_stage_steps": [
+     0.0,
+     0.0
+    ],
+    "loaded_blocks": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "fleetpilot": {
+  "source": {
+   "trace": false,
+   "revision": "39f6c1393084b0359a7a115ed2673334d392d31c",
+   "gpu_profile": false,
+   "thread": "default",
+   "route": "drive",
+   "counters": false,
+   "pack": "EF28D1557ABC2A816DB34E7B794F65189202755B231547EA32306F40205CAFEC"
+  },
+  "ready_ms": 21504,
+  "peak_working_MiB": 4154,
+  "peak_private_MiB": 5976,
+  "lap0": {
+   "frames": 445,
+   "fps": 51.08,
+   "over": [
+    401,
+    2,
+    0
+   ],
+   "slowest_index": 421,
+   "wall_ms": [
+    18.732,
+    25.275,
+    29.902,
+    40.793
+   ],
+   "render_cpu_ms": [
+    9.118,
+    12.401,
+    14.291,
+    26.71
+   ],
+   "gpu_ms": [
+    5.892,
+    7.231,
+    7.67,
+    7.763
+   ],
+   "video_bytes": [
+    1561132960.0,
+    1564138704.0,
+    1564143472.0,
+    1564150736.0
+   ],
+   "draws": [
+    7018.0,
+    7581.0,
+    7667.0,
+    9909.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1935.0,
+    2403.0,
+    2505.0,
+    2530.0
+   ],
+   "shadow_draws": [
+    4921.0,
+    6100.0,
+    6242.0,
+    7579.0
+   ],
+   "visible_objects": [
+    2536.0,
+    3248.0,
+    3427.0,
+    3473.0
+   ],
+   "shadow_objects": [
+    8201.0,
+    9655.0,
+    9886.0,
+    11663.0
+   ],
+   "primitives": [
+    4114090.0,
+    4582691.0,
+    4635361.0,
+    4664320.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    19.583,
+    25.73,
+    25.73,
+    32.931
+   ],
+   "physics_ms": [
+    5.96,
+    6.828,
+    6.828,
+    6.828
+   ],
+   "condition": 100.0,
+   "distance_m": 127.009155273438,
+   "end": "(1.85, 0.744276, -36.00915)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     27.326,
+     7.253
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 421,
+   "fps": 48.3,
+   "over": [
+    421,
+    3,
+    0
+   ],
+   "slowest_index": 33,
+   "wall_ms": [
+    19.672,
+    27.072,
+    32.609,
+    39.348
+   ],
+   "render_cpu_ms": [
+    9.248,
+    12.511,
+    14.44,
+    16.718
+   ],
+   "gpu_ms": [
+    6.113,
+    7.376,
+    7.744,
+    8.188
+   ],
+   "video_bytes": [
+    1562495088.0,
+    1564143728.0,
+    1564143728.0,
+    1564143728.0
+   ],
+   "draws": [
+    7393.0,
+    7823.0,
+    7854.0,
+    7874.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1997.0,
+    2446.0,
+    2575.0,
+    2601.0
+   ],
+   "shadow_draws": [
+    5210.0,
+    6272.0,
+    6315.0,
+    6327.0
+   ],
+   "visible_objects": [
+    2611.0,
+    3283.0,
+    3490.0,
+    3538.0
+   ],
+   "shadow_objects": [
+    8768.0,
+    10137.0,
+    10246.0,
+    10256.0
+   ],
+   "primitives": [
+    4241885.0,
+    4650020.0,
+    4658369.0,
+    4674933.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    24.581,
+    49.601,
+    49.601,
+    49.601
+   ],
+   "physics_ms": [
+    6.54,
+    15.244,
+    15.244,
+    15.244
+   ],
+   "condition": 100.0,
+   "distance_m": 127.044723510742,
+   "end": "(1.85, 0.744276, -36.04472)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     23.242,
+     3.161
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "base1": {
+  "source": {
+   "trace": false,
+   "thread": "default",
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8",
+   "gpu_profile": false,
+   "route": "drive",
+   "counters": false,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac"
+  },
+  "ready_ms": 21608,
+  "peak_working_MiB": 4159,
+  "peak_private_MiB": 5987,
+  "lap0": {
+   "frames": 468,
+   "fps": 53.68,
+   "over": [
+    372,
+    1,
+    0
+   ],
+   "slowest_index": 398,
+   "wall_ms": [
+    17.767,
+    23.518,
+    28.48,
+    39.109
+   ],
+   "render_cpu_ms": [
+    8.654,
+    12.06,
+    14.007,
+    28.306
+   ],
+   "gpu_ms": [
+    5.682,
+    7.01,
+    7.302,
+    7.518
+   ],
+   "video_bytes": [
+    1558249376.0,
+    1564138992.0,
+    1564143472.0,
+    1564150736.0
+   ],
+   "draws": [
+    6976.0,
+    7588.0,
+    7642.0,
+    9925.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1931.0,
+    2407.0,
+    2515.0,
+    2530.0
+   ],
+   "shadow_draws": [
+    4880.0,
+    6082.0,
+    6174.0,
+    7580.0
+   ],
+   "visible_objects": [
+    2531.0,
+    3252.0,
+    3439.0,
+    3456.0
+   ],
+   "shadow_objects": [
+    8146.0,
+    9648.0,
+    9820.0,
+    11668.0
+   ],
+   "primitives": [
+    4040833.0,
+    4580108.0,
+    4614697.0,
+    4630998.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    19.811,
+    35.483,
+    35.483,
+    35.483
+   ],
+   "physics_ms": [
+    5.057,
+    6.061,
+    6.147,
+    6.147
+   ],
+   "condition": 100.0,
+   "distance_m": 127.079460144043,
+   "end": "(1.85, 0.744276, -36.07946)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.7,
+   "stream": {
+    "stream_build_ms": [
+     31.623,
+     8.991
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 411,
+   "fps": 47.27,
+   "over": [
+    410,
+    6,
+    0
+   ],
+   "slowest_index": 387,
+   "wall_ms": [
+    20.071,
+    28.032,
+    33.897,
+    39.562
+   ],
+   "render_cpu_ms": [
+    9.381,
+    13.014,
+    14.925,
+    19.373
+   ],
+   "gpu_ms": [
+    6.224,
+    7.588,
+    7.901,
+    8.346
+   ],
+   "video_bytes": [
+    1562495088.0,
+    1564143728.0,
+    1564143728.0,
+    1564143728.0
+   ],
+   "draws": [
+    7283.0,
+    7836.0,
+    7906.0,
+    7942.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2023.0,
+    2476.0,
+    2565.0,
+    2584.0
+   ],
+   "shadow_draws": [
+    5178.0,
+    6266.0,
+    6310.0,
+    6325.0
+   ],
+   "visible_objects": [
+    2633.0,
+    3317.0,
+    3476.0,
+    3496.0
+   ],
+   "shadow_objects": [
+    8738.0,
+    10135.0,
+    10244.0,
+    10256.0
+   ],
+   "primitives": [
+    4222618.0,
+    4653074.0,
+    4675043.0,
+    4680965.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    22.728,
+    48.044,
+    48.044,
+    48.044
+   ],
+   "physics_ms": [
+    6.743,
+    14.768,
+    14.768,
+    14.768
+   ],
+   "condition": 100.0,
+   "distance_m": 127.007530212402,
+   "end": "(1.85, 0.744276, -36.00753)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     21.474,
+     3.158
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "base2": {
+  "source": {
+   "trace": false,
+   "thread": "default",
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8",
+   "gpu_profile": false,
+   "route": "drive",
+   "counters": false,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac"
+  },
+  "ready_ms": 20594,
+  "peak_working_MiB": 4147,
+  "peak_private_MiB": 5975,
+  "lap0": {
+   "frames": 461,
+   "fps": 52.91,
+   "over": [
+    340,
+    2,
+    0
+   ],
+   "slowest_index": 315,
+   "wall_ms": [
+    17.885,
+    25.692,
+    31.706,
+    40.718
+   ],
+   "render_cpu_ms": [
+    8.652,
+    11.796,
+    15.634,
+    17.909
+   ],
+   "gpu_ms": [
+    5.674,
+    7.244,
+    7.611,
+    7.961
+   ],
+   "video_bytes": [
+    1558249376.0,
+    1564138992.0,
+    1564143472.0,
+    1564150736.0
+   ],
+   "draws": [
+    6952.0,
+    7588.0,
+    7674.0,
+    9892.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1941.0,
+    2403.0,
+    2508.0,
+    2532.0
+   ],
+   "shadow_draws": [
+    4878.0,
+    6114.0,
+    6174.0,
+    7552.0
+   ],
+   "visible_objects": [
+    2538.0,
+    3244.0,
+    3425.0,
+    3475.0
+   ],
+   "shadow_objects": [
+    8111.0,
+    9660.0,
+    9819.0,
+    11648.0
+   ],
+   "primitives": [
+    3987236.0,
+    4587437.0,
+    4613070.0,
+    4634838.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    19.595,
+    29.094,
+    29.094,
+    29.094
+   ],
+   "physics_ms": [
+    5.945,
+    9.928,
+    9.928,
+    9.928
+   ],
+   "condition": 100.0,
+   "distance_m": 127.168327331543,
+   "end": "(1.85, 0.744276, -36.16833)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.64,
+   "stream": {
+    "stream_build_ms": [
+     30.072,
+     7.169
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 435,
+   "fps": 49.84,
+   "over": [
+    431,
+    0,
+    0
+   ],
+   "slowest_index": 266,
+   "wall_ms": [
+    19.247,
+    25.861,
+    28.287,
+    32.508
+   ],
+   "render_cpu_ms": [
+    9.117,
+    11.763,
+    13.421,
+    17.082
+   ],
+   "gpu_ms": [
+    6.11,
+    7.451,
+    7.799,
+    8.297
+   ],
+   "video_bytes": [
+    1562494960.0,
+    1564143600.0,
+    1564143600.0,
+    1564143600.0
+   ],
+   "draws": [
+    7246.0,
+    7751.0,
+    7781.0,
+    7806.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2003.0,
+    2439.0,
+    2557.0,
+    2581.0
+   ],
+   "shadow_draws": [
+    5141.0,
+    6203.0,
+    6243.0,
+    6302.0
+   ],
+   "visible_objects": [
+    2614.0,
+    3270.0,
+    3474.0,
+    3520.0
+   ],
+   "shadow_objects": [
+    8683.0,
+    10068.0,
+    10182.0,
+    10238.0
+   ],
+   "primitives": [
+    4185651.0,
+    4617396.0,
+    4627457.0,
+    4635440.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    22.052,
+    47.991,
+    47.991,
+    47.991
+   ],
+   "physics_ms": [
+    6.121,
+    15.922,
+    15.922,
+    15.922
+   ],
+   "condition": 100.0,
+   "distance_m": 127.17724609375,
+   "end": "(1.85, 0.744276, -36.17725)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     19.665,
+     3.017
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "base3": {
+  "source": {
+   "trace": false,
+   "thread": "default",
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8",
+   "gpu_profile": false,
+   "route": "drive",
+   "counters": false,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac"
+  },
+  "ready_ms": 21146,
+  "peak_working_MiB": 4153,
+  "peak_private_MiB": 5982,
+  "lap0": {
+   "frames": 455,
+   "fps": 52.11,
+   "over": [
+    331,
+    5,
+    0
+   ],
+   "slowest_index": 384,
+   "wall_ms": [
+    17.906,
+    26.879,
+    33.572,
+    39.938
+   ],
+   "render_cpu_ms": [
+    8.7,
+    12.475,
+    15.51,
+    28.513
+   ],
+   "gpu_ms": [
+    5.681,
+    7.161,
+    7.498,
+    7.623
+   ],
+   "video_bytes": [
+    1558249376.0,
+    1564138992.0,
+    1564143472.0,
+    1564150736.0
+   ],
+   "draws": [
+    6943.0,
+    7607.0,
+    7642.0,
+    9899.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1930.0,
+    2396.0,
+    2506.0,
+    2520.0
+   ],
+   "shadow_draws": [
+    4872.0,
+    6115.0,
+    6178.0,
+    7566.0
+   ],
+   "visible_objects": [
+    2517.0,
+    3230.0,
+    3419.0,
+    3440.0
+   ],
+   "shadow_objects": [
+    8095.0,
+    9695.0,
+    9819.0,
+    11653.0
+   ],
+   "primitives": [
+    3972775.0,
+    4586753.0,
+    4611755.0,
+    4615497.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    18.887,
+    35.991,
+    35.991,
+    35.991
+   ],
+   "physics_ms": [
+    5.272,
+    11.962,
+    11.962,
+    11.962
+   ],
+   "condition": 100.0,
+   "distance_m": 127.159446716309,
+   "end": "(1.85, 0.744276, -36.15945)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     28.789,
+     6.038
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 441,
+   "fps": 50.59,
+   "over": [
+    434,
+    1,
+    0
+   ],
+   "slowest_index": 69,
+   "wall_ms": [
+    18.861,
+    24.921,
+    27.955,
+    37.392
+   ],
+   "render_cpu_ms": [
+    9.004,
+    11.952,
+    13.58,
+    18.002
+   ],
+   "gpu_ms": [
+    5.91,
+    7.121,
+    7.861,
+    8.431
+   ],
+   "video_bytes": [
+    1562494960.0,
+    1564143600.0,
+    1564143600.0,
+    1564143600.0
+   ],
+   "draws": [
+    7307.0,
+    7758.0,
+    7795.0,
+    7829.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1999.0,
+    2427.0,
+    2550.0,
+    2573.0
+   ],
+   "shadow_draws": [
+    5156.0,
+    6202.0,
+    6243.0,
+    6304.0
+   ],
+   "visible_objects": [
+    2612.0,
+    3252.0,
+    3458.0,
+    3495.0
+   ],
+   "shadow_objects": [
+    8700.0,
+    10067.0,
+    10178.0,
+    10238.0
+   ],
+   "primitives": [
+    4202428.0,
+    4617248.0,
+    4627114.0,
+    4639041.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    19.648,
+    45.699,
+    45.699,
+    45.699
+   ],
+   "physics_ms": [
+    5.652,
+    15.908,
+    15.908,
+    15.908
+   ],
+   "condition": 100.0,
+   "distance_m": 127.018074035645,
+   "end": "(1.85, 0.744276, -36.01807)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     20.405,
+     3.187
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "split1": {
+  "source": {
+   "trace": false,
+   "thread": "separate",
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8",
+   "gpu_profile": false,
+   "route": "drive",
+   "counters": false,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac"
+  },
+  "ready_ms": 11072,
+  "peak_working_MiB": 4090,
+  "peak_private_MiB": 5894,
+  "lap0": {
+   "frames": 566,
+   "fps": 65.3,
+   "over": [
+    243,
+    2,
+    0
+   ],
+   "slowest_index": 340,
+   "wall_ms": [
+    14.928,
+    22.635,
+    29.005,
+    36.131
+   ],
+   "render_cpu_ms": [
+    9.428,
+    11.617,
+    16.124,
+    17.785
+   ],
+   "gpu_ms": [
+    4.717,
+    5.612,
+    5.842,
+    6.005
+   ],
+   "video_bytes": [
+    1591810784.0,
+    1597693424.0,
+    1597697904.0,
+    1597705168.0
+   ],
+   "draws": [
+    6989.0,
+    7615.0,
+    7669.0,
+    9890.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1932.0,
+    2399.0,
+    2513.0,
+    2525.0
+   ],
+   "shadow_draws": [
+    4907.0,
+    6105.0,
+    6245.0,
+    7548.0
+   ],
+   "visible_objects": [
+    2515.0,
+    3223.0,
+    3419.0,
+    3467.0
+   ],
+   "shadow_objects": [
+    8160.0,
+    9653.0,
+    9888.0,
+    11639.0
+   ],
+   "primitives": [
+    4067172.0,
+    4588931.0,
+    4639481.0,
+    4657612.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    16.64,
+    29.174,
+    29.174,
+    29.174
+   ],
+   "physics_ms": [
+    19.577,
+    24.57,
+    24.57,
+    24.57
+   ],
+   "condition": 100.0,
+   "distance_m": 127.30973815918,
+   "end": "(1.85, 0.744276, -36.30974)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 58.02,
+   "stream": {
+    "stream_build_ms": [
+     45.965,
+     28.068
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 555,
+   "fps": 64.26,
+   "over": [
+    257,
+    0,
+    0
+   ],
+   "slowest_index": 350,
+   "wall_ms": [
+    15.244,
+    22.56,
+    26.17,
+    29.111
+   ],
+   "render_cpu_ms": [
+    9.524,
+    11.643,
+    12.827,
+    13.783
+   ],
+   "gpu_ms": [
+    5.04,
+    6.042,
+    6.306,
+    6.476
+   ],
+   "video_bytes": [
+    1596049520.0,
+    1597698160.0,
+    1597698160.0,
+    1597698160.0
+   ],
+   "draws": [
+    7313.0,
+    7828.0,
+    7980.0,
+    8029.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2007.0,
+    2460.0,
+    2573.0,
+    2582.0
+   ],
+   "shadow_draws": [
+    5181.0,
+    6271.0,
+    6311.0,
+    6324.0
+   ],
+   "visible_objects": [
+    2610.0,
+    3295.0,
+    3483.0,
+    3496.0
+   ],
+   "shadow_objects": [
+    8739.0,
+    10133.0,
+    10202.0,
+    10256.0
+   ],
+   "primitives": [
+    4218098.0,
+    4651148.0,
+    4697841.0,
+    4703751.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    15.717,
+    19.134,
+    19.134,
+    19.134
+   ],
+   "physics_ms": [
+    17.874,
+    56.191,
+    56.191,
+    56.191
+   ],
+   "condition": 100.0,
+   "distance_m": 127.005554199219,
+   "end": "(1.85, 0.744276, -36.00556)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 57.84,
+   "stream": {
+    "stream_build_ms": [
+     17.673,
+     2.911
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "split2": {
+  "source": {
+   "trace": false,
+   "thread": "separate",
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8",
+   "gpu_profile": false,
+   "route": "drive",
+   "counters": false,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac"
+  },
+  "ready_ms": 10859,
+  "peak_working_MiB": 4093,
+  "peak_private_MiB": 5895,
+  "lap0": {
+   "frames": 541,
+   "fps": 62.29,
+   "over": [
+    257,
+    1,
+    0
+   ],
+   "slowest_index": 304,
+   "wall_ms": [
+    15.761,
+    24.193,
+    30.235,
+    34.909
+   ],
+   "render_cpu_ms": [
+    9.651,
+    13.659,
+    15.427,
+    18.873
+   ],
+   "gpu_ms": [
+    4.936,
+    5.754,
+    6.155,
+    6.179
+   ],
+   "video_bytes": [
+    1566644960.0,
+    1572527312.0,
+    1572532080.0,
+    1572532080.0
+   ],
+   "draws": [
+    7007.0,
+    7596.0,
+    7628.0,
+    7647.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1920.0,
+    2395.0,
+    2498.0,
+    2513.0
+   ],
+   "shadow_draws": [
+    4911.0,
+    6082.0,
+    6204.0,
+    6249.0
+   ],
+   "visible_objects": [
+    2517.0,
+    3227.0,
+    3423.0,
+    3429.0
+   ],
+   "shadow_objects": [
+    8179.0,
+    9641.0,
+    9824.0,
+    9887.0
+   ],
+   "primitives": [
+    4098523.0,
+    4578098.0,
+    4638195.0,
+    4642038.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    17.377,
+    19.984,
+    61.279,
+    61.279
+   ],
+   "physics_ms": [
+    22.165,
+    28.357,
+    28.357,
+    28.357
+   ],
+   "condition": 100.0,
+   "distance_m": 127.154441833496,
+   "end": "(1.85, 0.744276, -36.15444)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 58.44,
+   "stream": {
+    "stream_build_ms": [
+     28.292,
+     8.793
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 535,
+   "fps": 61.85,
+   "over": [
+    254,
+    0,
+    0
+   ],
+   "slowest_index": 342,
+   "wall_ms": [
+    15.836,
+    23.635,
+    26.842,
+    32.841
+   ],
+   "render_cpu_ms": [
+    9.749,
+    12.258,
+    13.818,
+    15.712
+   ],
+   "gpu_ms": [
+    5.158,
+    6.183,
+    6.413,
+    6.5
+   ],
+   "video_bytes": [
+    1570883696.0,
+    1572532336.0,
+    1572532336.0,
+    1572532336.0
+   ],
+   "draws": [
+    7346.0,
+    7827.0,
+    7961.0,
+    8009.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1993.0,
+    2459.0,
+    2574.0,
+    2588.0
+   ],
+   "shadow_draws": [
+    5204.0,
+    6267.0,
+    6305.0,
+    6319.0
+   ],
+   "visible_objects": [
+    2610.0,
+    3285.0,
+    3494.0,
+    3497.0
+   ],
+   "shadow_objects": [
+    8758.0,
+    10138.0,
+    10228.0,
+    10237.0
+   ],
+   "primitives": [
+    4219636.0,
+    4650855.0,
+    4688487.0,
+    4691572.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    17.05,
+    20.28,
+    20.28,
+    20.28
+   ],
+   "physics_ms": [
+    19.714,
+    56.671,
+    56.671,
+    56.671
+   ],
+   "condition": 100.0,
+   "distance_m": 127.358871459961,
+   "end": "(1.85, 0.744276, -36.35887)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 57.84,
+   "stream": {
+    "stream_build_ms": [
+     19.814,
+     4.16
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "split3": {
+  "source": {
+   "trace": false,
+   "thread": "separate",
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8",
+   "gpu_profile": false,
+   "route": "drive",
+   "counters": false,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac"
+  },
+  "ready_ms": 10749,
+  "peak_working_MiB": 4101,
+  "peak_private_MiB": 5921,
+  "lap0": {
+   "frames": 576,
+   "fps": 66.39,
+   "over": [
+    250,
+    0,
+    0
+   ],
+   "slowest_index": 222,
+   "wall_ms": [
+    14.709,
+    22.468,
+    27.792,
+    32.908
+   ],
+   "render_cpu_ms": [
+    9.266,
+    11.643,
+    15.472,
+    16.354
+   ],
+   "gpu_ms": [
+    4.71,
+    5.542,
+    5.871,
+    5.893
+   ],
+   "video_bytes": [
+    1558773664.0,
+    1564663280.0,
+    1564667760.0,
+    1564667760.0
+   ],
+   "draws": [
+    6990.0,
+    7607.0,
+    7646.0,
+    9925.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1939.0,
+    2402.0,
+    2514.0,
+    2517.0
+   ],
+   "shadow_draws": [
+    4898.0,
+    6112.0,
+    6242.0,
+    7587.0
+   ],
+   "visible_objects": [
+    2539.0,
+    3235.0,
+    3429.0,
+    3449.0
+   ],
+   "shadow_objects": [
+    8147.0,
+    9647.0,
+    9884.0,
+    11657.0
+   ],
+   "primitives": [
+    4052714.0,
+    4580147.0,
+    4635547.0,
+    4646192.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    15.698,
+    20.15,
+    46.846,
+    46.846
+   ],
+   "physics_ms": [
+    17.976,
+    29.095,
+    36.404,
+    36.404
+   ],
+   "condition": 100.0,
+   "distance_m": 127.336395263672,
+   "end": "(1.85, 0.744276, -36.3364)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 57.54,
+   "stream": {
+    "stream_build_ms": [
+     37.711,
+     17.23
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 549,
+   "fps": 63.31,
+   "over": [
+    256,
+    0,
+    0
+   ],
+   "slowest_index": 62,
+   "wall_ms": [
+    14.717,
+    23.109,
+    28.106,
+    33.192
+   ],
+   "render_cpu_ms": [
+    9.631,
+    11.947,
+    15.405,
+    17.856
+   ],
+   "gpu_ms": [
+    4.943,
+    5.751,
+    6.071,
+    6.193
+   ],
+   "video_bytes": [
+    1563019376.0,
+    1564668016.0,
+    1564668016.0,
+    1564668016.0
+   ],
+   "draws": [
+    7382.0,
+    7825.0,
+    7915.0,
+    7962.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2009.0,
+    2483.0,
+    2580.0,
+    2597.0
+   ],
+   "shadow_draws": [
+    5195.0,
+    6271.0,
+    6310.0,
+    6320.0
+   ],
+   "visible_objects": [
+    2608.0,
+    3327.0,
+    3497.0,
+    3534.0
+   ],
+   "shadow_objects": [
+    8743.0,
+    10134.0,
+    10244.0,
+    10254.0
+   ],
+   "primitives": [
+    4224301.0,
+    4649442.0,
+    4672201.0,
+    4686380.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    15.544,
+    22.483,
+    22.483,
+    22.483
+   ],
+   "physics_ms": [
+    19.275,
+    60.021,
+    60.021,
+    60.021
+   ],
+   "condition": 100.0,
+   "distance_m": 127.336349487305,
+   "end": "(1.85, 0.745943, -36.33635)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 57.72,
+   "stream": {
+    "stream_build_ms": [
+     18.58,
+     3.649
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "endtrace": {
+  "source": {
+   "route": "drive",
+   "counters": true,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac",
+   "thread": "default",
+   "trace": true,
+   "gpu_profile": true,
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8"
+  },
+  "ready_ms": 21294,
+  "peak_working_MiB": 4152,
+  "peak_private_MiB": 5978,
+  "lap0": {
+   "frames": 459,
+   "fps": 52.32,
+   "over": [
+    369,
+    1,
+    0
+   ],
+   "slowest_index": 187,
+   "wall_ms": [
+    18.276,
+    25.114,
+    28.442,
+    43.356
+   ],
+   "render_cpu_ms": [
+    8.781,
+    12.622,
+    14.494,
+    25.991
+   ],
+   "gpu_ms": [
+    5.761,
+    7.188,
+    7.426,
+    7.68
+   ],
+   "video_bytes": [
+    1558256224.0,
+    1564138992.0,
+    1564143472.0,
+    1564150736.0
+   ],
+   "draws": [
+    7004.0,
+    7580.0,
+    7673.0,
+    9888.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1942.0,
+    2421.0,
+    2504.0,
+    2520.0
+   ],
+   "shadow_draws": [
+    4892.0,
+    6115.0,
+    6244.0,
+    7551.0
+   ],
+   "visible_objects": [
+    2540.0,
+    3275.0,
+    3416.0,
+    3441.0
+   ],
+   "shadow_objects": [
+    8145.0,
+    9660.0,
+    9889.0,
+    11647.0
+   ],
+   "primitives": [
+    4054676.0,
+    4588477.0,
+    4638958.0,
+    4661878.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    19.431,
+    40.006,
+    40.006,
+    40.006
+   ],
+   "physics_ms": [
+    5.107,
+    6.359,
+    6.359,
+    6.359
+   ],
+   "condition": 100.0,
+   "distance_m": 127.45255279541,
+   "end": "(1.85, 0.744276, -36.45255)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     29.131,
+     8.36
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace0": {
+   "wall": [
+    18258,
+    25123,
+    28449,
+    43303
+   ],
+   "ticks": [
+    1,
+    2,
+    2,
+    3
+   ],
+   "physics_phase": [
+    3648,
+    7852,
+    9883,
+    11272
+   ],
+   "idle_to_pre": [
+    881,
+    1877,
+    4472,
+    9164
+   ],
+   "pre_post": [
+    13135,
+    17564,
+    19779,
+    35240
+   ],
+   "post_to_start": [
+    223,
+    295,
+    1016,
+    1329
+   ],
+   "active": [
+    50.0,
+    56.0,
+    57.0,
+    57.0
+   ],
+   "pairs": [
+    319.0,
+    375.0,
+    377.0,
+    377.0
+   ],
+   "islands": [
+    50.0,
+    55.0,
+    56.0,
+    56.0
+   ],
+   "objects": [
+    26033.0,
+    27300.0,
+    27301.0,
+    27301.0
+   ],
+   "resources": [
+    3566.0,
+    3566.0,
+    3566.0,
+    3566.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    177,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     45,
+     108,
+     328
+    ],
+    "tideway_physics": [
+     809,
+     1942,
+     2595,
+     4177
+    ],
+    "tideway_world": [
+     200,
+     678,
+     913,
+     2197
+    ],
+    "traffic_control_including_headway": [
+     291,
+     647,
+     845,
+     988
+    ],
+    "traffic_headway": [
+     141,
+     303,
+     398,
+     474
+    ],
+    "traffic_move_and_slide": [
+     219,
+     508,
+     671,
+     686
+    ],
+    "world_camera": [
+     60,
+     87,
+     115,
+     265
+    ],
+    "world_civic_combat_and_wanted": [
+     77,
+     215,
+     290,
+     2871
+    ],
+    "world_pedestrians": [
+     714,
+     1707,
+     2210,
+     3448
+    ]
+   },
+   "slow": [
+    {
+     "wall": 43303,
+     "elapsed": 3264567,
+     "z": 47.1802406311035,
+     "ticks": 1,
+     "physics_phase": 3360,
+     "idle_to_pre": 4472,
+     "pre_post": 35240,
+     "post_to_start": 231,
+     "active": 50.0,
+     "pairs": 319.0,
+     "islands": 50.0,
+     "objects": 26031.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 171,
+     "layers": {
+      "tideway_physics": 609,
+      "tideway_world": 2197,
+      "traffic_control_including_headway": 275,
+      "traffic_headway": 134,
+      "traffic_move_and_slide": 168,
+      "world_camera": 265,
+      "world_civic_combat_and_wanted": 66,
+      "world_pedestrians": 531
+     }
+    },
+    {
+     "wall": 32876,
+     "elapsed": 5665172,
+     "z": 10.3994083404541,
+     "ticks": 2,
+     "physics_phase": 9221,
+     "idle_to_pre": 3112,
+     "pre_post": 20325,
+     "post_to_start": 218,
+     "active": 54.0,
+     "pairs": 355.0,
+     "islands": 53.0,
+     "objects": 26870.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 2160,
+      "tideway_world": 203,
+      "traffic_control_including_headway": 819,
+      "traffic_headway": 388,
+      "traffic_move_and_slide": 676,
+      "world_camera": 66,
+      "world_civic_combat_and_wanted": 250,
+      "world_pedestrians": 1884
+     }
+    },
+    {
+     "wall": 28547,
+     "elapsed": 8619645,
+     "z": -34.1839408874512,
+     "ticks": 2,
+     "physics_phase": 9883,
+     "idle_to_pre": 1286,
+     "pre_post": 17132,
+     "post_to_start": 246,
+     "active": 57.0,
+     "pairs": 343.0,
+     "islands": 56.0,
+     "objects": 26383.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 2368,
+      "tideway_world": 326,
+      "traffic_control_including_headway": 845,
+      "traffic_headway": 389,
+      "traffic_move_and_slide": 657,
+      "world_camera": 126,
+      "world_civic_combat_and_wanted": 270,
+      "world_pedestrians": 2071
+     }
+    },
+    {
+     "wall": 28487,
+     "elapsed": 5400445,
+     "z": 14.4549646377563,
+     "ticks": 2,
+     "physics_phase": 9179,
+     "idle_to_pre": 1877,
+     "pre_post": 17216,
+     "post_to_start": 215,
+     "active": 55.0,
+     "pairs": 341.0,
+     "islands": 54.0,
+     "objects": 26353.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "signal_visual_refresh": 60,
+      "tideway_physics": 2233,
+      "tideway_world": 777,
+      "traffic_control_including_headway": 842,
+      "traffic_headway": 398,
+      "traffic_move_and_slide": 675,
+      "world_camera": 66,
+      "world_civic_combat_and_wanted": 228,
+      "world_pedestrians": 1981
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     6,
+     9,
+     9
+    ],
+    "venue_focus": [
+     2,
+     3,
+     4,
+     4
+    ],
+    "civic_focus": [
+     2,
+     3,
+     4,
+     4
+    ],
+    "chunk_root_activation": [
+     33,
+     36,
+     36,
+     36
+    ],
+    "interior_scalar_upload": [
+     2,
+     4,
+     6,
+     6
+    ],
+    "shell_creation_and_registration": [
+     1854,
+     2545,
+     2545,
+     2545
+    ],
+    "chunk_stage": [
+     269,
+     3418,
+     8366,
+     8366
+    ],
+    "queue_chunk_evictions": [
+     23,
+     30,
+     30,
+     30
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 405,
+   "fps": 46.47,
+   "over": [
+    405,
+    3,
+    0
+   ],
+   "slowest_index": 210,
+   "wall_ms": [
+    20.283,
+    29.021,
+    32.854,
+    44.357
+   ],
+   "render_cpu_ms": [
+    9.33,
+    12.986,
+    17.497,
+    26.218
+   ],
+   "gpu_ms": [
+    6.399,
+    7.911,
+    8.638,
+    8.93
+   ],
+   "video_bytes": [
+    1562495088.0,
+    1564143728.0,
+    1564143728.0,
+    1564143728.0
+   ],
+   "draws": [
+    7333.0,
+    7832.0,
+    7912.0,
+    7953.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2002.0,
+    2429.0,
+    2557.0,
+    2583.0
+   ],
+   "shadow_draws": [
+    5176.0,
+    6273.0,
+    6307.0,
+    6319.0
+   ],
+   "visible_objects": [
+    2618.0,
+    3258.0,
+    3469.0,
+    3503.0
+   ],
+   "shadow_objects": [
+    8702.0,
+    10136.0,
+    10237.0,
+    10255.0
+   ],
+   "primitives": [
+    4162355.0,
+    4648814.0,
+    4678335.0,
+    4693430.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    27.834,
+    61.271,
+    61.271,
+    61.271
+   ],
+   "physics_ms": [
+    6.062,
+    14.901,
+    14.901,
+    14.901
+   ],
+   "condition": 100.0,
+   "distance_m": 127.249206542969,
+   "end": "(1.85, 0.745943, -36.2492)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     20.176,
+     3.004
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace1": {
+   "wall": [
+    20282,
+    29023,
+    32846,
+    44359
+   ],
+   "ticks": [
+    1,
+    2,
+    2,
+    2
+   ],
+   "physics_phase": [
+    4105,
+    9522,
+    10799,
+    15261
+   ],
+   "idle_to_pre": [
+    1005,
+    1924,
+    3861,
+    6916
+   ],
+   "pre_post": [
+    13998,
+    19241,
+    24651,
+    33682
+   ],
+   "post_to_start": [
+    227,
+    298,
+    1059,
+    1261
+   ],
+   "active": [
+    57.0,
+    57.0,
+    57.0,
+    58.0
+   ],
+   "pairs": [
+    333.0,
+    378.0,
+    378.0,
+    379.0
+   ],
+   "islands": [
+    56.0,
+    56.0,
+    56.0,
+    57.0
+   ],
+   "objects": [
+    26088.0,
+    27300.0,
+    27301.0,
+    27301.0
+   ],
+   "resources": [
+    3566.0,
+    3566.0,
+    3566.0,
+    3566.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    185,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     46,
+     162,
+     198
+    ],
+    "tideway_physics": [
+     1057,
+     2648,
+     3134,
+     4617
+    ],
+    "tideway_world": [
+     206,
+     728,
+     943,
+     1366
+    ],
+    "traffic_control_including_headway": [
+     333,
+     751,
+     925,
+     1335
+    ],
+    "traffic_headway": [
+     155,
+     358,
+     422,
+     640
+    ],
+    "traffic_move_and_slide": [
+     249,
+     561,
+     654,
+     854
+    ],
+    "world_camera": [
+     62,
+     89,
+     102,
+     132
+    ],
+    "world_civic_combat_and_wanted": [
+     104,
+     232,
+     283,
+     2858
+    ],
+    "world_pedestrians": [
+     956,
+     2400,
+     2932,
+     3528
+    ]
+   },
+   "slow": [
+    {
+     "wall": 44359,
+     "elapsed": 4264468,
+     "z": 31.5891437530518,
+     "ticks": 2,
+     "physics_phase": 9377,
+     "idle_to_pre": 1037,
+     "pre_post": 33682,
+     "post_to_start": 263,
+     "active": 57.0,
+     "pairs": 326.0,
+     "islands": 56.0,
+     "objects": 26089.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 2556,
+      "tideway_world": 196,
+      "traffic_control_including_headway": 717,
+      "traffic_headway": 326,
+      "traffic_move_and_slide": 502,
+      "world_camera": 62,
+      "world_civic_combat_and_wanted": 169,
+      "world_pedestrians": 2358
+     }
+    },
+    {
+     "wall": 43986,
+     "elapsed": 1699175,
+     "z": 70.5227813720703,
+     "ticks": 2,
+     "physics_phase": 15261,
+     "idle_to_pre": 1826,
+     "pre_post": 26561,
+     "post_to_start": 338,
+     "active": 57.0,
+     "pairs": 331.0,
+     "islands": 56.0,
+     "objects": 26088.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 3801,
+      "tideway_world": 943,
+      "traffic_control_including_headway": 1335,
+      "traffic_headway": 640,
+      "traffic_move_and_slide": 854,
+      "world_camera": 92,
+      "world_civic_combat_and_wanted": 236,
+      "world_pedestrians": 3528
+     }
+    },
+    {
+     "wall": 36429,
+     "elapsed": 5617473,
+     "z": 11.0777530670166,
+     "ticks": 2,
+     "physics_phase": 9381,
+     "idle_to_pre": 6916,
+     "pre_post": 19900,
+     "post_to_start": 232,
+     "active": 57.0,
+     "pairs": 368.0,
+     "islands": 56.0,
+     "objects": 27089.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 2360,
+      "tideway_world": 663,
+      "traffic_control_including_headway": 751,
+      "traffic_headway": 354,
+      "traffic_move_and_slide": 543,
+      "world_camera": 58,
+      "world_civic_combat_and_wanted": 252,
+      "world_pedestrians": 2077
+     }
+    },
+    {
+     "wall": 33055,
+     "elapsed": 5581044,
+     "z": 11.5741415023804,
+     "ticks": 1,
+     "physics_phase": 5140,
+     "idle_to_pre": 3007,
+     "pre_post": 24651,
+     "post_to_start": 257,
+     "active": 57.0,
+     "pairs": 358.0,
+     "islands": 56.0,
+     "objects": 26891.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 1540,
+      "tideway_world": 215,
+      "traffic_control_including_headway": 355,
+      "traffic_headway": 170,
+      "traffic_move_and_slide": 262,
+      "world_camera": 66,
+      "world_civic_combat_and_wanted": 121,
+      "world_pedestrians": 1406
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     6,
+     8,
+     8
+    ],
+    "venue_focus": [
+     2,
+     4,
+     6,
+     6
+    ],
+    "civic_focus": [
+     2,
+     4,
+     7,
+     7
+    ],
+    "chunk_root_activation": [
+     32,
+     37,
+     37,
+     37
+    ],
+    "interior_scalar_upload": [
+     2,
+     4,
+     7,
+     7
+    ],
+    "shell_creation_and_registration": [
+     1930,
+     2187,
+     2187,
+     2187
+    ],
+    "chunk_stage": [
+     236,
+     2363,
+     3006,
+     3006
+    ],
+    "queue_chunk_evictions": [
+     36,
+     40,
+     40,
+     40
+    ]
+   }
+  },
+  "hardware": {
+   "engines": {
+    "dedicated": [
+     1776451584.0,
+     1776451584.0,
+     1776451584.0,
+     1776451584.0
+    ],
+    "shared": [
+     367263744.0,
+     367263744.0,
+     367263744.0,
+     367263744.0
+    ],
+    "3D": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cuda": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VR": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Copy": [
+     0.0062,
+     0.2031,
+     0.2031,
+     0.2031
+    ],
+    "Security_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "LegacyOverlay": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoDecode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Security": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoEncode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "OFA_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Graphics_1": [
+     34.2854,
+     36.2783,
+     36.2783,
+     36.2783
+    ]
+   },
+   "nvidia": {
+    "core_MHz": [
+     1560.0,
+     1792.0,
+     1792.0,
+     1792.0
+    ],
+    "mem_MHz": [
+     7501.0,
+     7501.0,
+     7501.0,
+     7501.0
+    ],
+    "gpu_pct": [
+     37.0,
+     43.0,
+     43.0,
+     43.0
+    ],
+    "mem_activity_pct": [
+     9.0,
+     10.0,
+     10.0,
+     10.0
+    ],
+    "used_MiB": [
+     5086.0,
+     5091.0,
+     5091.0,
+     5091.0
+    ],
+    "watts": [
+     53.72,
+     65.18,
+     65.36,
+     65.36
+    ],
+    "states": [
+     "P0"
+    ]
+   },
+   "top_core_fractions": [
+    0.962,
+    0.026,
+    0.023,
+    0.021,
+    0.021,
+    0.02,
+    0.019,
+    0.019
+   ]
+  },
+  "repeat_gpu_ms": {
+   "Cull DirectionalLight3D, Split 3": [
+    0.0254,
+    0.0343,
+    0.0343,
+    0.0343
+   ],
+   "Render Depth Pre-Pass": [
+    0.9016,
+    1.023,
+    1.023,
+    1.023
+   ],
+   "Setup Shadows": [
+    0.0302,
+    0.0737,
+    0.0737,
+    0.0737
+   ],
+   "Render Directional/SpotLight Shadows": [
+    1.8539,
+    2.3367,
+    2.3367,
+    2.3367
+   ],
+   "Prepare Depth for SSAO/SSIL": [
+    0.0173,
+    0.0389,
+    0.0389,
+    0.0389
+   ],
+   "Process SSAO": [
+    0.2297,
+    0.2712,
+    0.2712,
+    0.2712
+   ],
+   "Process SSR": [
+    0.589,
+    0.6695,
+    0.6695,
+    0.6695
+   ],
+   "Pre Opaque Render": [
+    0.0208,
+    0.0489,
+    0.0489,
+    0.0489
+   ],
+   "Render Opaque Pass": [
+    1.8214,
+    2.2267,
+    2.2267,
+    2.2267
+   ],
+   "Render 3D Transparent Pass": [
+    0.0909,
+    0.2578,
+    0.2578,
+    0.2578
+   ],
+   "Copy Final Framebuffer (SSIL/SSR)": [
+    0.0647,
+    0.0999,
+    0.0999,
+    0.0999
+   ],
+   "Tonemap": [
+    0.24,
+    0.3819,
+    0.3819,
+    0.3819
+   ],
+   "Glow": [
+    0.3311,
+    0.4221,
+    0.4221,
+    0.4221
+   ],
+   "Render CanvasItems": [
+    0.0338,
+    0.0661,
+    0.0661,
+    0.0661
+   ],
+   "Pack 3D Cluster Elements": [
+    0.0154,
+    0.0154,
+    0.0154,
+    0.0154
+   ],
+   "Render Sky": [
+    0.021,
+    0.0288,
+    0.0288,
+    0.0288
+   ],
+   "Render 3D Cluster Elements": [
+    0.0102,
+    0.011,
+    0.011,
+    0.011
+   ],
+   "Cull CanvasItem Tree": [
+    0.0135,
+    0.0135,
+    0.0135,
+    0.0135
+   ]
+  }
+ },
+ "endsplit": {
+  "source": {
+   "route": "drive",
+   "counters": true,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac",
+   "thread": "separate",
+   "trace": true,
+   "gpu_profile": false,
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8"
+  },
+  "ready_ms": 10945,
+  "peak_working_MiB": 4103,
+  "peak_private_MiB": 5924,
+  "lap0": {
+   "frames": 551,
+   "fps": 63.65,
+   "over": [
+    242,
+    3,
+    0
+   ],
+   "slowest_index": 334,
+   "wall_ms": [
+    15.119,
+    23.938,
+    32.403,
+    35.896
+   ],
+   "render_cpu_ms": [
+    9.505,
+    12.879,
+    17.741,
+    17.97
+   ],
+   "gpu_ms": [
+    4.784,
+    5.927,
+    6.186,
+    6.436
+   ],
+   "video_bytes": [
+    1566637984.0,
+    1572527600.0,
+    1572532080.0,
+    1572539344.0
+   ],
+   "draws": [
+    6996.0,
+    7589.0,
+    7644.0,
+    9899.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1921.0,
+    2397.0,
+    2520.0,
+    2529.0
+   ],
+   "shadow_draws": [
+    4898.0,
+    6109.0,
+    6246.0,
+    7570.0
+   ],
+   "visible_objects": [
+    2516.0,
+    3230.0,
+    3449.0,
+    3458.0
+   ],
+   "shadow_objects": [
+    8145.0,
+    9653.0,
+    9888.0,
+    11655.0
+   ],
+   "primitives": [
+    4051808.0,
+    4578695.0,
+    4637973.0,
+    4658218.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    17.962,
+    22.057,
+    22.057,
+    70.102
+   ],
+   "physics_ms": [
+    19.646,
+    30.813,
+    30.813,
+    30.813
+   ],
+   "condition": 100.0,
+   "distance_m": 127.207748413086,
+   "end": "(1.85, 0.745943, -36.20775)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 58.02,
+   "stream": {
+    "stream_build_ms": [
+     26.061,
+     6.917
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace0": {
+   "wall": [
+    15117,
+    23818,
+    31295,
+    35895
+   ],
+   "ticks": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "active": [
+    50.0,
+    56.0,
+    57.0,
+    57.0
+   ],
+   "pairs": [
+    319.0,
+    375.0,
+    377.0,
+    377.0
+   ],
+   "islands": [
+    50.0,
+    55.0,
+    56.0,
+    56.0
+   ],
+   "objects": [
+    26035.0,
+    27300.0,
+    27304.0,
+    27305.0
+   ],
+   "resources": [
+    3566.0,
+    3566.0,
+    3566.0,
+    3566.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    177,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     43,
+     105,
+     236
+    ],
+    "tideway_physics": [
+     0,
+     2791,
+     3377,
+     9877
+    ],
+    "tideway_world": [
+     0,
+     931,
+     1132,
+     1282
+    ],
+    "traffic_control_including_headway": [
+     0,
+     851,
+     1084,
+     2019
+    ],
+    "traffic_headway": [
+     0,
+     418,
+     524,
+     1051
+    ],
+    "traffic_move_and_slide": [
+     0,
+     598,
+     805,
+     1336
+    ],
+    "world_camera": [
+     0,
+     156,
+     178,
+     213
+    ],
+    "world_civic_combat_and_wanted": [
+     0,
+     280,
+     579,
+     6599
+    ],
+    "world_pedestrians": [
+     0,
+     2419,
+     2987,
+     4092
+    ]
+   },
+   "slow": [
+    {
+     "wall": 35895,
+     "elapsed": 5168080,
+     "z": 17.3864116668701,
+     "ticks": 2,
+     "active": 56.0,
+     "pairs": 332.0,
+     "islands": 55.0,
+     "objects": 26228.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 1793,
+      "tideway_world": 898,
+      "traffic_control_including_headway": 975,
+      "traffic_headway": 572,
+      "traffic_move_and_slide": 571,
+      "world_camera": 134,
+      "world_civic_combat_and_wanted": 646,
+      "world_pedestrians": 1122
+     }
+    },
+    {
+     "wall": 34892,
+     "elapsed": 5497532,
+     "z": 12.0264139175415,
+     "ticks": 3,
+     "active": 55.0,
+     "pairs": 356.0,
+     "islands": 54.0,
+     "objects": 26717.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 2838,
+      "tideway_world": 538,
+      "traffic_control_including_headway": 1150,
+      "traffic_headway": 480,
+      "traffic_move_and_slide": 788,
+      "world_camera": 159,
+      "world_civic_combat_and_wanted": 384,
+      "world_pedestrians": 2417
+     }
+    },
+    {
+     "wall": 34013,
+     "elapsed": 5448830,
+     "z": 12.7855806350708,
+     "ticks": 2,
+     "active": 57.0,
+     "pairs": 356.0,
+     "islands": 56.0,
+     "objects": 26678.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 1902,
+      "tideway_world": 1132,
+      "traffic_control_including_headway": 677,
+      "traffic_headway": 322,
+      "traffic_move_and_slide": 521,
+      "world_camera": 161,
+      "world_civic_combat_and_wanted": 262,
+      "world_pedestrians": 1614
+     }
+    },
+    {
+     "wall": 33063,
+     "elapsed": 5215182,
+     "z": 16.3769683837891,
+     "ticks": 4,
+     "active": 56.0,
+     "pairs": 337.0,
+     "islands": 55.0,
+     "objects": 26331.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 9877,
+      "tideway_world": 469,
+      "traffic_control_including_headway": 2019,
+      "traffic_headway": 1051,
+      "traffic_move_and_slide": 1336,
+      "world_camera": 146,
+      "world_civic_combat_and_wanted": 6599,
+      "world_pedestrians": 3218
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     5,
+     8,
+     8
+    ],
+    "venue_focus": [
+     2,
+     3,
+     4,
+     4
+    ],
+    "civic_focus": [
+     2,
+     3,
+     3,
+     3
+    ],
+    "chunk_root_activation": [
+     38,
+     41,
+     41,
+     41
+    ],
+    "interior_scalar_upload": [
+     2,
+     4,
+     5,
+     5
+    ],
+    "shell_creation_and_registration": [
+     1965,
+     2193,
+     2193,
+     2193
+    ],
+    "chunk_stage": [
+     213,
+     3322,
+     6922,
+     6922
+    ],
+    "queue_chunk_evictions": [
+     32,
+     33,
+     33,
+     33
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 536,
+   "fps": 62.02,
+   "over": [
+    255,
+    3,
+    0
+   ],
+   "slowest_index": 324,
+   "wall_ms": [
+    15.584,
+    24.393,
+    31.572,
+    40.106
+   ],
+   "render_cpu_ms": [
+    9.652,
+    12.921,
+    15.68,
+    20.199
+   ],
+   "gpu_ms": [
+    5.056,
+    6.122,
+    6.631,
+    6.745
+   ],
+   "video_bytes": [
+    1570883696.0,
+    1572532336.0,
+    1572532336.0,
+    1572532336.0
+   ],
+   "draws": [
+    7279.0,
+    7825.0,
+    7892.0,
+    7930.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1990.0,
+    2453.0,
+    2574.0,
+    2583.0
+   ],
+   "shadow_draws": [
+    5175.0,
+    6268.0,
+    6298.0,
+    6308.0
+   ],
+   "visible_objects": [
+    2600.0,
+    3272.0,
+    3484.0,
+    3494.0
+   ],
+   "shadow_objects": [
+    8689.0,
+    10135.0,
+    10204.0,
+    10236.0
+   ],
+   "primitives": [
+    4153886.0,
+    4644363.0,
+    4662271.0,
+    4683404.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    16.95,
+    23.375,
+    23.375,
+    23.375
+   ],
+   "physics_ms": [
+    18.115,
+    63.126,
+    63.126,
+    63.126
+   ],
+   "condition": 100.0,
+   "distance_m": 127.25227355957,
+   "end": "(1.85, 0.745943, -36.25228)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 58.08,
+   "stream": {
+    "stream_build_ms": [
+     21.061,
+     3.76
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace1": {
+   "wall": [
+    15634,
+    24394,
+    31564,
+    40097
+   ],
+   "ticks": [
+    1,
+    2,
+    3,
+    3
+   ],
+   "active": [
+    57.0,
+    57.0,
+    59.0,
+    60.0
+   ],
+   "pairs": [
+    332.0,
+    378.0,
+    378.0,
+    379.0
+   ],
+   "islands": [
+    56.0,
+    56.0,
+    58.0,
+    59.0
+   ],
+   "objects": [
+    26091.0,
+    27300.0,
+    27304.0,
+    27305.0
+   ],
+   "resources": [
+    3566.0,
+    3566.0,
+    3566.0,
+    3566.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    185,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     43,
+     139,
+     170
+    ],
+    "tideway_physics": [
+     667,
+     3157,
+     3990,
+     6752
+    ],
+    "tideway_world": [
+     249,
+     887,
+     1247,
+     1633
+    ],
+    "traffic_control_including_headway": [
+     314,
+     916,
+     1253,
+     4157
+    ],
+    "traffic_headway": [
+     137,
+     464,
+     653,
+     2075
+    ],
+    "traffic_move_and_slide": [
+     240,
+     703,
+     907,
+     3304
+    ],
+    "world_camera": [
+     77,
+     153,
+     201,
+     416
+    ],
+    "world_civic_combat_and_wanted": [
+     67,
+     299,
+     505,
+     3140
+    ],
+    "world_pedestrians": [
+     553,
+     2786,
+     3418,
+     3942
+    ]
+   },
+   "slow": [
+    {
+     "wall": 40097,
+     "elapsed": 5140592,
+     "z": 17.5738639831543,
+     "ticks": 3,
+     "active": 60.0,
+     "pairs": 342.0,
+     "islands": 59.0,
+     "objects": 26356.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 6752,
+      "tideway_world": 1315,
+      "traffic_control_including_headway": 1085,
+      "traffic_headway": 511,
+      "traffic_move_and_slide": 803,
+      "world_camera": 171,
+      "world_civic_combat_and_wanted": 3140,
+      "world_pedestrians": 3574
+     }
+    },
+    {
+     "wall": 37385,
+     "elapsed": 5576914,
+     "z": 10.7221956253052,
+     "ticks": 3,
+     "active": 57.0,
+     "pairs": 368.0,
+     "islands": 56.0,
+     "objects": 27098.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 3113,
+      "tideway_world": 1281,
+      "traffic_control_including_headway": 1253,
+      "traffic_headway": 498,
+      "traffic_move_and_slide": 768,
+      "world_camera": 127,
+      "world_civic_combat_and_wanted": 338,
+      "world_pedestrians": 2734
+     }
+    },
+    {
+     "wall": 33825,
+     "elapsed": 4960514,
+     "z": 20.3791408538818,
+     "ticks": 2,
+     "active": 56.0,
+     "pairs": 325.0,
+     "islands": 55.0,
+     "objects": 26092.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 3163,
+      "tideway_world": 506,
+      "traffic_control_including_headway": 1457,
+      "traffic_headway": 797,
+      "traffic_move_and_slide": 670,
+      "world_camera": 157,
+      "world_civic_combat_and_wanted": 177,
+      "world_pedestrians": 2957
+     }
+    },
+    {
+     "wall": 33022,
+     "elapsed": 5087001,
+     "z": 18.3380279541016,
+     "ticks": 2,
+     "active": 57.0,
+     "pairs": 326.0,
+     "islands": 56.0,
+     "objects": 26142.0,
+     "resources": 3566.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "signal_visual_refresh": 43,
+      "tideway_physics": 5453,
+      "tideway_world": 389,
+      "traffic_control_including_headway": 677,
+      "traffic_headway": 320,
+      "traffic_move_and_slide": 501,
+      "world_camera": 126,
+      "world_civic_combat_and_wanted": 2864,
+      "world_pedestrians": 2566
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     5,
+     7,
+     7
+    ],
+    "venue_focus": [
+     2,
+     3,
+     6,
+     6
+    ],
+    "civic_focus": [
+     2,
+     3,
+     4,
+     4
+    ],
+    "chunk_root_activation": [
+     37,
+     44,
+     44,
+     44
+    ],
+    "interior_scalar_upload": [
+     2,
+     4,
+     12,
+     12
+    ],
+    "shell_creation_and_registration": [
+     1866,
+     3215,
+     3215,
+     3215
+    ],
+    "chunk_stage": [
+     202,
+     3506,
+     3762,
+     3762
+    ],
+    "queue_chunk_evictions": [
+     31,
+     49,
+     49,
+     49
+    ]
+   }
+  },
+  "hardware": {
+   "engines": {
+    "dedicated": [
+     1760374784.0,
+     1760374784.0,
+     1760374784.0,
+     1760374784.0
+    ],
+    "shared": [
+     338804736.0,
+     338804736.0,
+     338804736.0,
+     338804736.0
+    ],
+    "3D": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cuda": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VR": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Copy": [
+     0.0054,
+     0.1494,
+     0.1494,
+     0.1494
+    ],
+    "Security_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "LegacyOverlay": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoDecode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Security": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoEncode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "OFA_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Graphics_1": [
+     35.2306,
+     40.778,
+     40.778,
+     40.778
+    ]
+   },
+   "nvidia": {
+    "core_MHz": [
+     1912.0,
+     1972.0,
+     1972.0,
+     1972.0
+    ],
+    "mem_MHz": [
+     7501.0,
+     7501.0,
+     7501.0,
+     7501.0
+    ],
+    "gpu_pct": [
+     37.0,
+     43.0,
+     43.0,
+     43.0
+    ],
+    "mem_activity_pct": [
+     11.0,
+     12.0,
+     12.0,
+     12.0
+    ],
+    "used_MiB": [
+     5052.0,
+     5058.0,
+     5058.0,
+     5058.0
+    ],
+    "watts": [
+     78.37,
+     86.68,
+     88.9,
+     88.9
+    ],
+    "states": [
+     "P0"
+    ]
+   },
+   "top_core_fractions": [
+    0.888,
+    0.335,
+    0.039,
+    0.034,
+    0.031,
+    0.031,
+    0.031,
+    0.031
+   ]
+  }
+ },
+ "endsites": {
+  "source": {
+   "route": "sites",
+   "counters": false,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac",
+   "thread": "default",
+   "trace": false,
+   "gpu_profile": false,
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8"
+  },
+  "ready_ms": 20386,
+  "peak_working_MiB": 4282,
+  "peak_private_MiB": 6116,
+  "enter": {
+   "frames": 55,
+   "fps": 57.37,
+   "over": [
+    32,
+    0,
+    0
+   ],
+   "slowest_index": 4,
+   "wall": [
+    16.828,
+    20.922,
+    21.891,
+    21.891
+   ],
+   "cpu": [
+    8.049,
+    10.752,
+    11.215,
+    11.215
+   ],
+   "gpu": [
+    4.162,
+    5.099,
+    5.203,
+    5.203
+   ],
+   "draws": [
+    4618.0,
+    4892.0,
+    4893.0,
+    4893.0
+   ],
+   "objects": [
+    7430.0,
+    7733.0,
+    7740.0,
+    7740.0
+   ],
+   "video": [
+    1549832048.0,
+    1549832048.0,
+    1549832048.0,
+    1549832048.0
+   ],
+   "texture": [
+    1212697088.0,
+    1212697088.0,
+    1212697088.0,
+    1212697088.0
+   ],
+   "shadow": [
+    1474.0,
+    1572.0,
+    1574.0,
+    1574.0
+   ]
+  },
+  "exit": {
+   "frames": 73,
+   "fps": 58.4,
+   "over": [
+    44,
+    0,
+    0
+   ],
+   "slowest_index": 11,
+   "wall": [
+    16.849,
+    18.781,
+    20.949,
+    20.949
+   ],
+   "cpu": [
+    8.026,
+    9.232,
+    9.572,
+    9.572
+   ],
+   "gpu": [
+    5.02,
+    6.008,
+    6.224,
+    6.224
+   ],
+   "draws": [
+    4649.0,
+    4840.0,
+    4852.0,
+    4852.0
+   ],
+   "objects": [
+    7504.0,
+    7734.0,
+    7777.0,
+    7777.0
+   ],
+   "video": [
+    1549832048.0,
+    1549836816.0,
+    1549844080.0,
+    1549844080.0
+   ],
+   "texture": [
+    1212697088.0,
+    1212697088.0,
+    1212697088.0,
+    1212697088.0
+   ],
+   "shadow": [
+    1512.0,
+    1604.0,
+    1610.0,
+    1610.0
+   ]
+  },
+  "afterhours": {
+   "frames": 120,
+   "fps": 215.66,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 77,
+   "wall": [
+    3.781,
+    7.226,
+    7.441,
+    10.301
+   ],
+   "cpu": [
+    1.844,
+    2.219,
+    2.391,
+    2.459
+   ],
+   "gpu": [
+    2.896,
+    3.386,
+    3.538,
+    3.58
+   ],
+   "draws": [
+    1122.0,
+    1122.0,
+    1122.0,
+    1122.0
+   ],
+   "objects": [
+    1548.0,
+    1548.0,
+    1548.0,
+    1548.0
+   ],
+   "video": [
+    1563644384.0,
+    1563644384.0,
+    1563644384.0,
+    1563644384.0
+   ],
+   "texture": [
+    1228825600.0,
+    1228825600.0,
+    1228825600.0,
+    1228825600.0
+   ],
+   "shadow": [
+    1025.0,
+    1025.0,
+    1025.0,
+    1025.0
+   ]
+  },
+  "brickwater": {
+   "frames": 120,
+   "fps": 193.57,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 3,
+   "wall": [
+    4.246,
+    7.783,
+    8.232,
+    8.325
+   ],
+   "cpu": [
+    2.104,
+    2.502,
+    2.887,
+    3.244
+   ],
+   "gpu": [
+    3.187,
+    3.826,
+    3.845,
+    3.849
+   ],
+   "draws": [
+    1383.0,
+    1383.0,
+    1383.0,
+    1383.0
+   ],
+   "objects": [
+    1935.0,
+    1935.0,
+    1935.0,
+    1935.0
+   ],
+   "video": [
+    1564329104.0,
+    1564329104.0,
+    1564329104.0,
+    1564336080.0
+   ],
+   "texture": [
+    1227777024.0,
+    1227777024.0,
+    1227777024.0,
+    1227777024.0
+   ],
+   "shadow": [
+    1097.0,
+    1097.0,
+    1097.0,
+    1097.0
+   ]
+  },
+  "hq": {
+   "frames": 120,
+   "fps": 85.81,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 51,
+   "wall": [
+    12.103,
+    14.289,
+    15.225,
+    15.454
+   ],
+   "cpu": [
+    5.697,
+    7.129,
+    7.986,
+    8.563
+   ],
+   "gpu": [
+    3.727,
+    4.428,
+    4.66,
+    4.669
+   ],
+   "draws": [
+    4151.0,
+    4151.0,
+    4151.0,
+    4151.0
+   ],
+   "objects": [
+    6537.0,
+    6537.0,
+    6537.0,
+    6537.0
+   ],
+   "video": [
+    1559318160.0,
+    1559318160.0,
+    1559325136.0,
+    1559325136.0
+   ],
+   "texture": [
+    1223582720.0,
+    1223582720.0,
+    1223582720.0,
+    1223582720.0
+   ],
+   "shadow": [
+    2147.0,
+    2147.0,
+    2147.0,
+    2147.0
+   ]
+  },
+  "quay": {
+   "frames": 120,
+   "fps": 335.08,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 73,
+   "wall": [
+    2.469,
+    5.354,
+    5.775,
+    5.901
+   ],
+   "cpu": [
+    0.8,
+    1.192,
+    1.386,
+    1.396
+   ],
+   "gpu": [
+    1.762,
+    2.208,
+    2.234,
+    2.243
+   ],
+   "draws": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "objects": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "video": [
+    1548043888.0,
+    1548045040.0,
+    1548045040.0,
+    1548064432.0
+   ],
+   "texture": [
+    1212697088.0,
+    1212697088.0,
+    1212697088.0,
+    1212697088.0
+   ],
+   "shadow": [
+    19.0,
+    19.0,
+    19.0,
+    19.0
+   ]
+  }
+ },
+ "endnight": {
+  "source": {
+   "route": "night",
+   "counters": false,
+   "revision": "b2d4b135af077597f7214895073897a97f4fd7ac",
+   "thread": "default",
+   "trace": false,
+   "gpu_profile": false,
+   "pack": "76E2400243A3B160DC5F0BD3ED9666D781C865548D2CAC818422D2A26BF435C8"
+  },
+  "ready_ms": 21078,
+  "peak_working_MiB": 4148,
+  "peak_private_MiB": 5983,
+  "lap0": {
+   "frames": 566,
+   "fps": 64.97,
+   "over": [
+    112,
+    1,
+    0
+   ],
+   "slowest_index": 284,
+   "wall_ms": [
+    14.833,
+    21.242,
+    30.723,
+    35.583
+   ],
+   "render_cpu_ms": [
+    6.642,
+    9.476,
+    12.664,
+    22.561
+   ],
+   "gpu_ms": [
+    4.637,
+    5.616,
+    6.328,
+    6.816
+   ],
+   "video_bytes": [
+    1558251552.0,
+    1561257296.0,
+    1561262064.0,
+    1561269328.0
+   ],
+   "draws": [
+    5026.0,
+    5644.0,
+    5772.0,
+    5798.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1868.0,
+    2346.0,
+    2470.0,
+    2501.0
+   ],
+   "shadow_draws": [
+    3184.0,
+    3614.0,
+    3642.0,
+    3657.0
+   ],
+   "visible_objects": [
+    2459.0,
+    3176.0,
+    3379.0,
+    3436.0
+   ],
+   "shadow_objects": [
+    4740.0,
+    5207.0,
+    5266.0,
+    5286.0
+   ],
+   "primitives": [
+    2545024.0,
+    2728409.0,
+    2760715.0,
+    2775975.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    22.931,
+    27.16,
+    54.025,
+    54.025
+   ],
+   "physics_ms": [
+    4.751,
+    17.116,
+    17.116,
+    17.116
+   ],
+   "condition": 100.0,
+   "distance_m": 127.061676025391,
+   "end": "(1.85, 0.745943, -36.06168)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     29.312,
+     7.163
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 541,
+   "fps": 61.93,
+   "over": [
+    162,
+    1,
+    0
+   ],
+   "slowest_index": 250,
+   "wall_ms": [
+    15.741,
+    20.658,
+    25.031,
+    34.728
+   ],
+   "render_cpu_ms": [
+    6.838,
+    9.143,
+    10.535,
+    12.998
+   ],
+   "gpu_ms": [
+    4.925,
+    5.995,
+    6.383,
+    6.902
+   ],
+   "video_bytes": [
+    1559613552.0,
+    1561262192.0,
+    1561262192.0,
+    1561262192.0
+   ],
+   "draws": [
+    5095.0,
+    5794.0,
+    5871.0,
+    5878.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1893.0,
+    2371.0,
+    2503.0,
+    2520.0
+   ],
+   "shadow_draws": [
+    3271.0,
+    3642.0,
+    3670.0,
+    3698.0
+   ],
+   "visible_objects": [
+    2491.0,
+    3195.0,
+    3416.0,
+    3450.0
+   ],
+   "shadow_objects": [
+    4818.0,
+    5252.0,
+    5302.0,
+    5334.0
+   ],
+   "primitives": [
+    2573391.0,
+    2777958.0,
+    2828103.0,
+    2833439.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    20.537,
+    43.031,
+    43.031,
+    43.031
+   ],
+   "physics_ms": [
+    5.872,
+    13.856,
+    13.856,
+    13.856
+   ],
+   "condition": 100.0,
+   "distance_m": 127.236061096191,
+   "end": "(1.85, 0.744276, -36.23606)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.46,
+   "stream": {
+    "stream_build_ms": [
+     19.377,
+     3.093
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "endport": {
+  "source": {
+   "trace": false,
+   "revision": "354a9e146deb1905dcc962ba4afc20e20b2152cc",
+   "pack": "5CF457B10356FE618CE55D27D84585A5E68C717A0F0A1859905245D6458B9130",
+   "counters": false,
+   "route": "port",
+   "gpu_profile": false,
+   "thread": "default"
+  },
+  "ready_ms": 16726,
+  "peak_working_MiB": 2187,
+  "peak_private_MiB": 3899,
+  "ironhaven": {
+   "frames": 120,
+   "fps": 131.31,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 22,
+   "wall": [
+    7.616,
+    8.549,
+    9.514,
+    9.87
+   ],
+   "cpu": [
+    1.183,
+    1.682,
+    2.578,
+    2.814
+   ],
+   "gpu": [
+    6.644,
+    7.481,
+    7.486,
+    7.575
+   ],
+   "draws": [
+    424.0,
+    424.0,
+    424.0,
+    424.0
+   ],
+   "objects": [
+    430.0,
+    430.0,
+    430.0,
+    430.0
+   ],
+   "video": [
+    1736508256.0,
+    1736508256.0,
+    1736508256.0,
+    1736515232.0
+   ],
+   "texture": [
+    1309237248.0,
+    1309237248.0,
+    1309237248.0,
+    1309237248.0
+   ],
+   "shadow": [
+    224.0,
+    224.0,
+    224.0,
+    224.0
+   ]
+  }
+ },
+ "endfast": {
+  "source": {
+   "trace": false,
+   "revision": "354a9e146deb1905dcc962ba4afc20e20b2152cc",
+   "pack": "5CF457B10356FE618CE55D27D84585A5E68C717A0F0A1859905245D6458B9130",
+   "counters": false,
+   "route": "fast",
+   "gpu_profile": false,
+   "thread": "default"
+  },
+  "ready_ms": 16319,
+  "peak_working_MiB": 2181,
+  "peak_private_MiB": 3895,
+  "lap0": {
+   "frames": 434,
+   "fps": 111.16,
+   "over": [
+    1,
+    0,
+    0
+   ],
+   "slowest_index": 288,
+   "wall_ms": [
+    9.457,
+    12.456,
+    14.65,
+    26.998
+   ],
+   "render_cpu_ms": [
+    2.775,
+    3.963,
+    4.344,
+    24.064
+   ],
+   "gpu_ms": [
+    6.536,
+    7.565,
+    8.052,
+    8.205
+   ],
+   "video_bytes": [
+    1736507104.0,
+    1736507104.0,
+    1736507104.0,
+    1736514080.0
+   ],
+   "draws": [
+    1670.0,
+    1852.0,
+    1878.0,
+    1890.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    946.0,
+    965.0,
+    973.0,
+    977.0
+   ],
+   "shadow_draws": [
+    717.0,
+    894.0,
+    914.0,
+    926.0
+   ],
+   "visible_objects": [
+    1117.0,
+    1134.0,
+    1146.0,
+    1150.0
+   ],
+   "shadow_objects": [
+    789.0,
+    970.0,
+    989.0,
+    1001.0
+   ],
+   "primitives": [
+    1427575.0,
+    1485757.0,
+    1494381.0,
+    1501777.0
+   ],
+   "nodes": [
+    22603.0,
+    22603.0,
+    22603.0,
+    22603.0
+   ],
+   "process_ms": [
+    8.801,
+    26.89,
+    26.89,
+    26.89
+   ],
+   "physics_ms": [
+    7.177,
+    8.955,
+    8.955,
+    8.955
+   ],
+   "condition": 100.0,
+   "distance_m": 98.478271484375,
+   "end": "(3410.478, 0.838693, 302.2501)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 109.38,
+   "stream": {
+    "stream_build_ms": [
+     0.0,
+     0.0
+    ],
+    "stream_stage_steps": [
+     0.0,
+     0.0
+    ],
+    "loaded_blocks": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 433,
+   "fps": 110.7,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 374,
+   "wall_ms": [
+    9.827,
+    12.549,
+    13.39,
+    15.194
+   ],
+   "render_cpu_ms": [
+    2.768,
+    3.95,
+    4.629,
+    5.644
+   ],
+   "gpu_ms": [
+    6.591,
+    7.872,
+    8.083,
+    8.282
+   ],
+   "video_bytes": [
+    1736511872.0,
+    1736511872.0,
+    1736511872.0,
+    1736519136.0
+   ],
+   "draws": [
+    1688.0,
+    1853.0,
+    1878.0,
+    1893.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    960.0,
+    969.0,
+    973.0,
+    978.0
+   ],
+   "shadow_draws": [
+    724.0,
+    891.0,
+    917.0,
+    928.0
+   ],
+   "visible_objects": [
+    1130.0,
+    1138.0,
+    1146.0,
+    1151.0
+   ],
+   "shadow_objects": [
+    795.0,
+    959.0,
+    991.0,
+    1003.0
+   ],
+   "primitives": [
+    1436806.0,
+    1498007.0,
+    1501187.0,
+    1507579.0
+   ],
+   "nodes": [
+    22603.0,
+    22603.0,
+    22603.0,
+    22603.0
+   ],
+   "process_ms": [
+    9.156,
+    36.265,
+    36.265,
+    36.265
+   ],
+   "physics_ms": [
+    6.831,
+    7.563,
+    7.563,
+    7.563
+   ],
+   "condition": 100.0,
+   "distance_m": 98.478271484375,
+   "end": "(3410.478, 0.838693, 302.2501)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 109.38,
+   "stream": {
+    "stream_build_ms": [
+     0.0,
+     0.0
+    ],
+    "stream_stage_steps": [
+     0.0,
+     0.0
+    ],
+    "loaded_blocks": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "bake1": {
+  "source": {
+   "counters": false,
+   "pack": "79D30DCE4E35A38B60E5642C0DD75D91F7E401CFBBA65BB3D27753063A57F57B",
+   "gpu_profile": false,
+   "route": "drive",
+   "revision": "5058b7ea7ea9ef71bef4107626dc87b561c98d16",
+   "trace": false,
+   "thread": "default"
+  },
+  "ready_ms": 20664,
+  "peak_working_MiB": 4155,
+  "peak_private_MiB": 5986,
+  "lap0": {
+   "frames": 461,
+   "fps": 53.01,
+   "over": [
+    365,
+    1,
+    0
+   ],
+   "slowest_index": 305,
+   "wall_ms": [
+    18.002,
+    24.214,
+    29.227,
+    33.959
+   ],
+   "render_cpu_ms": [
+    8.701,
+    11.916,
+    14.179,
+    18.775
+   ],
+   "gpu_ms": [
+    5.571,
+    6.829,
+    7.406,
+    7.638
+   ],
+   "video_bytes": [
+    1558333840.0,
+    1564182128.0,
+    1564186608.0,
+    1564193872.0
+   ],
+   "draws": [
+    6995.0,
+    7604.0,
+    7643.0,
+    9937.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1934.0,
+    2405.0,
+    2517.0,
+    2529.0
+   ],
+   "shadow_draws": [
+    4890.0,
+    6097.0,
+    6243.0,
+    7591.0
+   ],
+   "visible_objects": [
+    2526.0,
+    3236.0,
+    3437.0,
+    3458.0
+   ],
+   "shadow_objects": [
+    8142.0,
+    9650.0,
+    9887.0,
+    11664.0
+   ],
+   "primitives": [
+    4047406.0,
+    4582978.0,
+    4638847.0,
+    4663700.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    20.084,
+    30.124,
+    30.124,
+    30.124
+   ],
+   "physics_ms": [
+    5.404,
+    7.241,
+    7.241,
+    7.241
+   ],
+   "condition": 100.0,
+   "distance_m": 127.01806640625,
+   "end": "(1.85, 0.745943, -36.01807)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     25.003,
+     3.795
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 431,
+   "fps": 49.53,
+   "over": [
+    430,
+    1,
+    0
+   ],
+   "slowest_index": 259,
+   "wall_ms": [
+    18.885,
+    26.589,
+    29.72,
+    45.795
+   ],
+   "render_cpu_ms": [
+    8.844,
+    12.296,
+    13.475,
+    26.226
+   ],
+   "gpu_ms": [
+    6.057,
+    7.499,
+    8.084,
+    8.728
+   ],
+   "video_bytes": [
+    1562538224.0,
+    1564186864.0,
+    1564186864.0,
+    1564186864.0
+   ],
+   "draws": [
+    7297.0,
+    7812.0,
+    7842.0,
+    7860.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2017.0,
+    2458.0,
+    2571.0,
+    2588.0
+   ],
+   "shadow_draws": [
+    5202.0,
+    6268.0,
+    6310.0,
+    6324.0
+   ],
+   "visible_objects": [
+    2638.0,
+    3301.0,
+    3484.0,
+    3507.0
+   ],
+   "shadow_objects": [
+    8751.0,
+    10137.0,
+    10246.0,
+    10256.0
+   ],
+   "primitives": [
+    4231849.0,
+    4646767.0,
+    4654457.0,
+    4668557.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    20.331,
+    46.593,
+    46.593,
+    46.593
+   ],
+   "physics_ms": [
+    5.786,
+    14.295,
+    14.295,
+    14.295
+   ],
+   "condition": 100.0,
+   "distance_m": 127.009162902832,
+   "end": "(1.85, 0.745943, -36.00916)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     20.143,
+     2.997
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "bake2": {
+  "source": {
+   "counters": false,
+   "pack": "79D30DCE4E35A38B60E5642C0DD75D91F7E401CFBBA65BB3D27753063A57F57B",
+   "gpu_profile": false,
+   "route": "drive",
+   "revision": "5058b7ea7ea9ef71bef4107626dc87b561c98d16",
+   "trace": false,
+   "thread": "default"
+  },
+  "ready_ms": 20987,
+  "peak_working_MiB": 4153,
+  "peak_private_MiB": 5986,
+  "lap0": {
+   "frames": 461,
+   "fps": 53.0,
+   "over": [
+    377,
+    1,
+    0
+   ],
+   "slowest_index": 89,
+   "wall_ms": [
+    18.059,
+    23.864,
+    31.611,
+    34.332
+   ],
+   "render_cpu_ms": [
+    8.761,
+    12.212,
+    13.927,
+    20.587
+   ],
+   "gpu_ms": [
+    5.567,
+    6.99,
+    7.416,
+    7.597
+   ],
+   "video_bytes": [
+    1558340816.0,
+    1564182128.0,
+    1564186608.0,
+    1564193872.0
+   ],
+   "draws": [
+    7003.0,
+    7593.0,
+    7631.0,
+    9918.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1929.0,
+    2383.0,
+    2501.0,
+    2517.0
+   ],
+   "shadow_draws": [
+    4915.0,
+    6104.0,
+    6243.0,
+    7588.0
+   ],
+   "visible_objects": [
+    2527.0,
+    3219.0,
+    3420.0,
+    3433.0
+   ],
+   "shadow_objects": [
+    8175.0,
+    9647.0,
+    9887.0,
+    11664.0
+   ],
+   "primitives": [
+    4099919.0,
+    4579015.0,
+    4636670.0,
+    4663518.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    20.623,
+    31.091,
+    31.091,
+    31.091
+   ],
+   "physics_ms": [
+    5.536,
+    6.868,
+    6.868,
+    6.868
+   ],
+   "condition": 100.0,
+   "distance_m": 127.141632080078,
+   "end": "(1.85, 0.745943, -36.14163)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     23.86,
+     3.372
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 414,
+   "fps": 47.58,
+   "over": [
+    413,
+    9,
+    0
+   ],
+   "slowest_index": 266,
+   "wall_ms": [
+    19.32,
+    28.66,
+    34.758,
+    42.947
+   ],
+   "render_cpu_ms": [
+    9.084,
+    13.104,
+    15.441,
+    22.749
+   ],
+   "gpu_ms": [
+    6.212,
+    8.02,
+    8.869,
+    9.293
+   ],
+   "video_bytes": [
+    1562538224.0,
+    1564186864.0,
+    1564186864.0,
+    1564186864.0
+   ],
+   "draws": [
+    7280.0,
+    7831.0,
+    7856.0,
+    7892.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2000.0,
+    2441.0,
+    2561.0,
+    2582.0
+   ],
+   "shadow_draws": [
+    5174.0,
+    6271.0,
+    6311.0,
+    6326.0
+   ],
+   "visible_objects": [
+    2613.0,
+    3264.0,
+    3466.0,
+    3495.0
+   ],
+   "shadow_objects": [
+    8731.0,
+    10137.0,
+    10248.0,
+    10257.0
+   ],
+   "primitives": [
+    4213021.0,
+    4647979.0,
+    4662729.0,
+    4671731.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    21.422,
+    46.54,
+    46.54,
+    46.54
+   ],
+   "physics_ms": [
+    6.156,
+    14.853,
+    14.853,
+    14.853
+   ],
+   "condition": 100.0,
+   "distance_m": 127.053649902344,
+   "end": "(1.85, 0.744276, -36.05365)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     23.707,
+     5.863
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "bake3": {
+  "source": {
+   "counters": false,
+   "pack": "79D30DCE4E35A38B60E5642C0DD75D91F7E401CFBBA65BB3D27753063A57F57B",
+   "gpu_profile": false,
+   "route": "drive",
+   "revision": "5058b7ea7ea9ef71bef4107626dc87b561c98d16",
+   "trace": false,
+   "thread": "default"
+  },
+  "ready_ms": 20829,
+  "peak_working_MiB": 4153,
+  "peak_private_MiB": 5993,
+  "lap0": {
+   "frames": 459,
+   "fps": 52.7,
+   "over": [
+    386,
+    1,
+    0
+   ],
+   "slowest_index": 341,
+   "wall_ms": [
+    18.119,
+    24.663,
+    28.173,
+    35.825
+   ],
+   "render_cpu_ms": [
+    8.786,
+    12.041,
+    13.974,
+    15.537
+   ],
+   "gpu_ms": [
+    5.662,
+    7.052,
+    7.223,
+    7.645
+   ],
+   "video_bytes": [
+    1558340816.0,
+    1564182128.0,
+    1564186608.0,
+    1564193872.0
+   ],
+   "draws": [
+    7022.0,
+    7599.0,
+    7636.0,
+    9909.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1947.0,
+    2399.0,
+    2511.0,
+    2528.0
+   ],
+   "shadow_draws": [
+    4903.0,
+    6113.0,
+    6176.0,
+    7565.0
+   ],
+   "visible_objects": [
+    2565.0,
+    3247.0,
+    3438.0,
+    3453.0
+   ],
+   "shadow_objects": [
+    8160.0,
+    9662.0,
+    9818.0,
+    11655.0
+   ],
+   "primitives": [
+    4062318.0,
+    4587113.0,
+    4613057.0,
+    4634886.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    19.708,
+    24.806,
+    24.806,
+    24.806
+   ],
+   "physics_ms": [
+    5.566,
+    11.137,
+    11.137,
+    11.137
+   ],
+   "condition": 100.0,
+   "distance_m": 127.115005493164,
+   "end": "(1.85, 0.744276, -36.11501)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     21.197,
+     3.512
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 430,
+   "fps": 49.48,
+   "over": [
+    427,
+    0,
+    0
+   ],
+   "slowest_index": 255,
+   "wall_ms": [
+    19.471,
+    25.819,
+    28.371,
+    32.212
+   ],
+   "render_cpu_ms": [
+    9.104,
+    12.1,
+    13.748,
+    17.295
+   ],
+   "gpu_ms": [
+    6.03,
+    7.384,
+    8.016,
+    8.465
+   ],
+   "video_bytes": [
+    1562538096.0,
+    1564186736.0,
+    1564186736.0,
+    1564186736.0
+   ],
+   "draws": [
+    7322.0,
+    7752.0,
+    7779.0,
+    7821.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1996.0,
+    2444.0,
+    2553.0,
+    2573.0
+   ],
+   "shadow_draws": [
+    5142.0,
+    6202.0,
+    6241.0,
+    6256.0
+   ],
+   "visible_objects": [
+    2604.0,
+    3285.0,
+    3463.0,
+    3499.0
+   ],
+   "shadow_objects": [
+    8688.0,
+    10065.0,
+    10179.0,
+    10188.0
+   ],
+   "primitives": [
+    4199841.0,
+    4616221.0,
+    4627630.0,
+    4645189.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    21.699,
+    45.021,
+    45.021,
+    45.021
+   ],
+   "physics_ms": [
+    5.725,
+    15.468,
+    15.468,
+    15.468
+   ],
+   "condition": 100.0,
+   "distance_m": 127.016334533691,
+   "end": "(1.85, 0.745943, -36.01633)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     21.157,
+     3.74
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "shorestart": {
+  "source": {
+   "trace": false,
+   "gpu_profile": false,
+   "counters": false,
+   "revision": "9212b3ebec6da2f2be60e5b6924785bf382e407c",
+   "thread": "default",
+   "route": "busy",
+   "pack": "CCDFFD2DFE46CAA0B587B07C461CB0B4388B4B7B051B73F320383AE39FCAD025"
+  },
+  "ready_ms": 20171,
+  "peak_working_MiB": 4240,
+  "peak_private_MiB": 6052,
+  "blue_hour": {
+   "frames": 120,
+   "fps": 158.2,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 42,
+   "wall": [
+    5.384,
+    8.873,
+    9.451,
+    10.3
+   ],
+   "cpu": [
+    2.215,
+    2.776,
+    3.087,
+    3.376
+   ],
+   "gpu": [
+    2.931,
+    3.57,
+    3.596,
+    3.597
+   ],
+   "draws": [
+    1279.0,
+    1300.0,
+    1300.0,
+    1300.0
+   ],
+   "objects": [
+    1676.0,
+    1702.0,
+    1702.0,
+    1702.0
+   ],
+   "video": [
+    1561119904.0,
+    1561119904.0,
+    1561119904.0,
+    1561119904.0
+   ],
+   "texture": [
+    1227383808.0,
+    1227383808.0,
+    1227383808.0,
+    1227383808.0
+   ],
+   "shadow": [
+    1012.0,
+    1013.0,
+    1013.0,
+    1013.0
+   ]
+  },
+  "north_quay": {
+   "frames": 120,
+   "fps": 73.5,
+   "over": [
+    1,
+    0,
+    0
+   ],
+   "slowest_index": 93,
+   "wall": [
+    13.9,
+    15.49,
+    16.057,
+    16.951
+   ],
+   "cpu": [
+    6.98,
+    8.208,
+    8.386,
+    8.46
+   ],
+   "gpu": [
+    4.299,
+    5.14,
+    5.348,
+    5.352
+   ],
+   "draws": [
+    5008.0,
+    5013.0,
+    5015.0,
+    5015.0
+   ],
+   "objects": [
+    7371.0,
+    7376.0,
+    7378.0,
+    7378.0
+   ],
+   "video": [
+    1540260720.0,
+    1540260720.0,
+    1540267696.0,
+    1540267696.0
+   ],
+   "texture": [
+    1207192064.0,
+    1207192064.0,
+    1207192064.0,
+    1207192064.0
+   ],
+   "shadow": [
+    2793.0,
+    2800.0,
+    2800.0,
+    2800.0
+   ]
+  },
+  "prism_club": {
+   "frames": 120,
+   "fps": 107.04,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 11,
+   "wall": [
+    10.234,
+    11.339,
+    12.137,
+    12.382
+   ],
+   "cpu": [
+    3.937,
+    4.678,
+    5.31,
+    5.729
+   ],
+   "gpu": [
+    3.36,
+    4.054,
+    4.22,
+    4.243
+   ],
+   "draws": [
+    2898.0,
+    2912.0,
+    2912.0,
+    2912.0
+   ],
+   "objects": [
+    4076.0,
+    4090.0,
+    4090.0,
+    4090.0
+   ],
+   "video": [
+    1561656608.0,
+    1561656608.0,
+    1561656608.0,
+    1561656608.0
+   ],
+   "texture": [
+    1227383808.0,
+    1227383808.0,
+    1227383808.0,
+    1227383808.0
+   ],
+   "shadow": [
+    1606.0,
+    1613.0,
+    1613.0,
+    1613.0
+   ]
+  },
+  "quay": {
+   "frames": 120,
+   "fps": 299.72,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 1,
+   "wall": [
+    2.915,
+    5.711,
+    6.116,
+    6.135
+   ],
+   "cpu": [
+    0.828,
+    1.268,
+    1.351,
+    1.404
+   ],
+   "gpu": [
+    1.967,
+    3.085,
+    3.202,
+    3.291
+   ],
+   "draws": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "objects": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "video": [
+    1540259568.0,
+    1540259568.0,
+    1540259568.0,
+    1540266544.0
+   ],
+   "texture": [
+    1207192064.0,
+    1207192064.0,
+    1207192064.0,
+    1207192064.0
+   ],
+   "shadow": [
+    19.0,
+    19.0,
+    19.0,
+    19.0
+   ]
+  },
+  "quayside": {
+   "frames": 120,
+   "fps": 43.44,
+   "over": [
+    120,
+    0,
+    0
+   ],
+   "slowest_index": 66,
+   "wall": [
+    22.274,
+    28.65,
+    31.122,
+    31.563
+   ],
+   "cpu": [
+    11.642,
+    15.833,
+    18.185,
+    19.562
+   ],
+   "gpu": [
+    5.294,
+    6.821,
+    7.182,
+    7.19
+   ],
+   "draws": [
+    5804.0,
+    5807.0,
+    5807.0,
+    5807.0
+   ],
+   "objects": [
+    9711.0,
+    9711.0,
+    9711.0,
+    9711.0
+   ],
+   "video": [
+    1540259568.0,
+    1540259568.0,
+    1540266544.0,
+    1540266544.0
+   ],
+   "texture": [
+    1207192064.0,
+    1207192064.0,
+    1207192064.0,
+    1207192064.0
+   ],
+   "shadow": [
+    1342.0,
+    1344.0,
+    1344.0,
+    1344.0
+   ]
+  },
+  "static_room": {
+   "frames": 120,
+   "fps": 147.68,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 110,
+   "wall": [
+    5.684,
+    9.122,
+    10.043,
+    10.334
+   ],
+   "cpu": [
+    2.53,
+    3.106,
+    3.774,
+    4.215
+   ],
+   "gpu": [
+    3.232,
+    3.863,
+    3.913,
+    3.916
+   ],
+   "draws": [
+    1607.0,
+    1607.0,
+    1607.0,
+    1607.0
+   ],
+   "objects": [
+    2445.0,
+    2445.0,
+    2445.0,
+    2445.0
+   ],
+   "video": [
+    1561223536.0,
+    1561223536.0,
+    1561223536.0,
+    1561223536.0
+   ],
+   "texture": [
+    1227383808.0,
+    1227383808.0,
+    1227383808.0,
+    1227383808.0
+   ],
+   "shadow": [
+    1312.0,
+    1312.0,
+    1312.0,
+    1312.0
+   ]
+  },
+  "vesper": {
+   "frames": 120,
+   "fps": 89.97,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 25,
+   "wall": [
+    11.47,
+    14.625,
+    16.393,
+    16.507
+   ],
+   "cpu": [
+    5.176,
+    7.033,
+    9.177,
+    9.623
+   ],
+   "gpu": [
+    3.163,
+    3.817,
+    3.852,
+    3.952
+   ],
+   "draws": [
+    3816.0,
+    3823.0,
+    3823.0,
+    3823.0
+   ],
+   "objects": [
+    5681.0,
+    5681.0,
+    5681.0,
+    5681.0
+   ],
+   "video": [
+    1559229264.0,
+    1559234032.0,
+    1559236528.0,
+    1559241296.0
+   ],
+   "texture": [
+    1226073088.0,
+    1226073088.0,
+    1226073088.0,
+    1226073088.0
+   ],
+   "shadow": [
+    2918.0,
+    2924.0,
+    2924.0,
+    2924.0
+   ]
+  }
+ },
+ "shoreend": {
+  "source": {
+   "trace": false,
+   "gpu_profile": false,
+   "counters": false,
+   "revision": "10ec133d489fcd4da03dc41f1930ccc4413cf243",
+   "thread": "default",
+   "route": "busy",
+   "pack": "4A21D56DB7AB5E5A305B44F4B30885B9550EBC9C3E775F40C03E37BE4CCE2199"
+  },
+  "ready_ms": 20489,
+  "peak_working_MiB": 4224,
+  "peak_private_MiB": 6041,
+  "blue_hour": {
+   "frames": 120,
+   "fps": 163.7,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 61,
+   "wall": [
+    4.951,
+    8.615,
+    8.978,
+    10.102
+   ],
+   "cpu": [
+    2.16,
+    2.42,
+    2.608,
+    3.163
+   ],
+   "gpu": [
+    2.931,
+    3.563,
+    3.593,
+    3.602
+   ],
+   "draws": [
+    1228.0,
+    1232.0,
+    1233.0,
+    1233.0
+   ],
+   "objects": [
+    1589.0,
+    1593.0,
+    1593.0,
+    1593.0
+   ],
+   "video": [
+    1564658528.0,
+    1564658528.0,
+    1564658528.0,
+    1564658528.0
+   ],
+   "texture": [
+    1227383808.0,
+    1227383808.0,
+    1227383808.0,
+    1227383808.0
+   ],
+   "shadow": [
+    963.0,
+    968.0,
+    969.0,
+    969.0
+   ]
+  },
+  "north_quay": {
+   "frames": 120,
+   "fps": 74.43,
+   "over": [
+    1,
+    0,
+    0
+   ],
+   "slowest_index": 75,
+   "wall": [
+    13.652,
+    15.474,
+    16.623,
+    21.644
+   ],
+   "cpu": [
+    6.739,
+    8.207,
+    8.984,
+    12.144
+   ],
+   "gpu": [
+    4.236,
+    5.053,
+    5.508,
+    5.516
+   ],
+   "draws": [
+    4759.0,
+    4764.0,
+    4766.0,
+    4766.0
+   ],
+   "objects": [
+    7007.0,
+    7012.0,
+    7014.0,
+    7014.0
+   ],
+   "video": [
+    1543799344.0,
+    1543799344.0,
+    1543806320.0,
+    1543806320.0
+   ],
+   "texture": [
+    1207192064.0,
+    1207192064.0,
+    1207192064.0,
+    1207192064.0
+   ],
+   "shadow": [
+    2544.0,
+    2551.0,
+    2551.0,
+    2551.0
+   ]
+  },
+  "prism_club": {
+   "frames": 120,
+   "fps": 106.27,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 105,
+   "wall": [
+    10.467,
+    11.534,
+    12.622,
+    12.82
+   ],
+   "cpu": [
+    4.022,
+    4.638,
+    5.91,
+    6.262
+   ],
+   "gpu": [
+    3.338,
+    3.963,
+    4.208,
+    4.34
+   ],
+   "draws": [
+    2855.0,
+    2862.0,
+    2862.0,
+    2862.0
+   ],
+   "objects": [
+    3998.0,
+    4005.0,
+    4005.0,
+    4005.0
+   ],
+   "video": [
+    1565195232.0,
+    1565195232.0,
+    1565195232.0,
+    1565195232.0
+   ],
+   "texture": [
+    1227383808.0,
+    1227383808.0,
+    1227383808.0,
+    1227383808.0
+   ],
+   "shadow": [
+    1562.0,
+    1571.0,
+    1571.0,
+    1571.0
+   ]
+  },
+  "quay": {
+   "frames": 120,
+   "fps": 337.04,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 109,
+   "wall": [
+    2.402,
+    5.211,
+    5.424,
+    5.451
+   ],
+   "cpu": [
+    0.783,
+    0.89,
+    0.941,
+    1.415
+   ],
+   "gpu": [
+    1.765,
+    2.818,
+    3.342,
+    3.353
+   ],
+   "draws": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "objects": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "video": [
+    1543798192.0,
+    1543798192.0,
+    1543798192.0,
+    1543798192.0
+   ],
+   "texture": [
+    1207192064.0,
+    1207192064.0,
+    1207192064.0,
+    1207192064.0
+   ],
+   "shadow": [
+    19.0,
+    19.0,
+    19.0,
+    19.0
+   ]
+  },
+  "quayside": {
+   "frames": 120,
+   "fps": 49.54,
+   "over": [
+    120,
+    0,
+    0
+   ],
+   "slowest_index": 82,
+   "wall": [
+    19.538,
+    24.169,
+    25.575,
+    25.646
+   ],
+   "cpu": [
+    10.273,
+    13.62,
+    13.959,
+    13.972
+   ],
+   "gpu": [
+    4.963,
+    6.335,
+    6.531,
+    6.54
+   ],
+   "draws": [
+    5740.0,
+    5741.0,
+    5741.0,
+    5741.0
+   ],
+   "objects": [
+    9599.0,
+    9599.0,
+    9599.0,
+    9599.0
+   ],
+   "video": [
+    1543798192.0,
+    1543798192.0,
+    1543805168.0,
+    1543805168.0
+   ],
+   "texture": [
+    1207192064.0,
+    1207192064.0,
+    1207192064.0,
+    1207192064.0
+   ],
+   "shadow": [
+    1278.0,
+    1278.0,
+    1278.0,
+    1278.0
+   ]
+  },
+  "static_room": {
+   "frames": 120,
+   "fps": 153.21,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 2,
+   "wall": [
+    5.455,
+    8.717,
+    9.108,
+    9.968
+   ],
+   "cpu": [
+    2.464,
+    2.727,
+    3.037,
+    3.49
+   ],
+   "gpu": [
+    3.23,
+    3.873,
+    3.95,
+    4.104
+   ],
+   "draws": [
+    1539.0,
+    1539.0,
+    1539.0,
+    1539.0
+   ],
+   "objects": [
+    2346.0,
+    2346.0,
+    2346.0,
+    2346.0
+   ],
+   "video": [
+    1564762160.0,
+    1564762160.0,
+    1564762160.0,
+    1564769424.0
+   ],
+   "texture": [
+    1227383808.0,
+    1227383808.0,
+    1227383808.0,
+    1227383808.0
+   ],
+   "shadow": [
+    1244.0,
+    1244.0,
+    1244.0,
+    1244.0
+   ]
+  },
+  "vesper": {
+   "frames": 120,
+   "fps": 103.53,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 9,
+   "wall": [
+    10.132,
+    12.039,
+    13.368,
+    16.167
+   ],
+   "cpu": [
+    4.578,
+    5.628,
+    7.162,
+    8.402
+   ],
+   "gpu": [
+    3.138,
+    3.779,
+    3.82,
+    3.823
+   ],
+   "draws": [
+    3205.0,
+    3205.0,
+    3205.0,
+    3205.0
+   ],
+   "objects": [
+    4774.0,
+    4774.0,
+    4774.0,
+    4774.0
+   ],
+   "video": [
+    1562767888.0,
+    1562767888.0,
+    1562767888.0,
+    1562774864.0
+   ],
+   "texture": [
+    1226073088.0,
+    1226073088.0,
+    1226073088.0,
+    1226073088.0
+   ],
+   "shadow": [
+    2306.0,
+    2306.0,
+    2306.0,
+    2306.0
+   ]
+  }
+ },
+ "finaltrace": {
+  "source": {
+   "thread": "default",
+   "route": "drive",
+   "pack": "4A21D56DB7AB5E5A305B44F4B30885B9550EBC9C3E775F40C03E37BE4CCE2199",
+   "trace": true,
+   "gpu_profile": true,
+   "revision": "10ec133d489fcd4da03dc41f1930ccc4413cf243",
+   "counters": true
+  },
+  "ready_ms": 21182,
+  "peak_working_MiB": 4147,
+  "peak_private_MiB": 5980,
+  "lap0": {
+   "frames": 438,
+   "fps": 50.24,
+   "over": [
+    384,
+    4,
+    0
+   ],
+   "slowest_index": 250,
+   "wall_ms": [
+    18.598,
+    28.146,
+    33.102,
+    42.384
+   ],
+   "render_cpu_ms": [
+    8.87,
+    12.827,
+    18.063,
+    23.33
+   ],
+   "gpu_ms": [
+    5.724,
+    7.202,
+    7.69,
+    7.934
+   ],
+   "video_bytes": [
+    1558340816.0,
+    1564182128.0,
+    1564186608.0,
+    1564193872.0
+   ],
+   "draws": [
+    6984.0,
+    7588.0,
+    7669.0,
+    9910.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    1923.0,
+    2388.0,
+    2502.0,
+    2518.0
+   ],
+   "shadow_draws": [
+    4913.0,
+    6111.0,
+    6243.0,
+    7584.0
+   ],
+   "visible_objects": [
+    2521.0,
+    3219.0,
+    3416.0,
+    3445.0
+   ],
+   "shadow_objects": [
+    8174.0,
+    9660.0,
+    9887.0,
+    11668.0
+   ],
+   "primitives": [
+    4101161.0,
+    4582947.0,
+    4636903.0,
+    4665998.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    19.602,
+    34.85,
+    34.85,
+    34.85
+   ],
+   "physics_ms": [
+    5.741,
+    7.433,
+    7.433,
+    7.433
+   ],
+   "condition": 100.0,
+   "distance_m": 127.168334960938,
+   "end": "(1.85, 0.745943, -36.16833)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     24.438,
+     4.062
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace0": {
+   "wall": [
+    18592,
+    28139,
+    33098,
+    42384
+   ],
+   "ticks": [
+    1,
+    2,
+    2,
+    2
+   ],
+   "physics_phase": [
+    3760,
+    8158,
+    10514,
+    12051
+   ],
+   "idle_to_pre": [
+    939,
+    1830,
+    3828,
+    7852
+   ],
+   "pre_post": [
+    13274,
+    18466,
+    24293,
+    32783
+   ],
+   "post_to_start": [
+    228,
+    317,
+    949,
+    1413
+   ],
+   "active": [
+    50.0,
+    56.0,
+    57.0,
+    57.0
+   ],
+   "pairs": [
+    319.0,
+    375.0,
+    377.0,
+    377.0
+   ],
+   "islands": [
+    50.0,
+    55.0,
+    56.0,
+    56.0
+   ],
+   "objects": [
+    26041.0,
+    27304.0,
+    27304.0,
+    27305.0
+   ],
+   "resources": [
+    3574.0,
+    3574.0,
+    3574.0,
+    3574.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    179,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     51,
+     106,
+     263
+    ],
+    "tideway_physics": [
+     843,
+     2019,
+     2962,
+     4170
+    ],
+    "tideway_world": [
+     205,
+     711,
+     979,
+     1159
+    ],
+    "traffic_control_including_headway": [
+     321,
+     674,
+     873,
+     1013
+    ],
+    "traffic_headway": [
+     148,
+     316,
+     431,
+     531
+    ],
+    "traffic_move_and_slide": [
+     250,
+     517,
+     619,
+     724
+    ],
+    "world_camera": [
+     60,
+     95,
+     176,
+     267
+    ],
+    "world_civic_combat_and_wanted": [
+     99,
+     211,
+     593,
+     2937
+    ],
+    "world_pedestrians": [
+     737,
+     1801,
+     2346,
+     2943
+    ]
+   },
+   "slow": [
+    {
+     "wall": 42384,
+     "elapsed": 4910193,
+     "z": 21.8419532775879,
+     "ticks": 1,
+     "physics_phase": 7526,
+     "idle_to_pre": 1777,
+     "pre_post": 32783,
+     "post_to_start": 298,
+     "active": 50.0,
+     "pairs": 321.0,
+     "islands": 49.0,
+     "objects": 26042.0,
+     "resources": 3574.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 1047,
+      "tideway_world": 323,
+      "traffic_control_including_headway": 521,
+      "traffic_headway": 254,
+      "traffic_move_and_slide": 354,
+      "world_camera": 104,
+      "world_civic_combat_and_wanted": 168,
+      "world_pedestrians": 863
+     }
+    },
+    {
+     "wall": 34398,
+     "elapsed": 4944591,
+     "z": 21.3411197662354,
+     "ticks": 2,
+     "physics_phase": 7957,
+     "idle_to_pre": 1210,
+     "pre_post": 24944,
+     "post_to_start": 287,
+     "active": 50.0,
+     "pairs": 321.0,
+     "islands": 49.0,
+     "objects": 26042.0,
+     "resources": 3574.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 1800,
+      "tideway_world": 267,
+      "traffic_control_including_headway": 582,
+      "traffic_headway": 274,
+      "traffic_move_and_slide": 457,
+      "world_camera": 85,
+      "world_civic_combat_and_wanted": 148,
+      "world_pedestrians": 1625
+     }
+    },
+    {
+     "wall": 34037,
+     "elapsed": 5040530,
+     "z": 19.8008403778076,
+     "ticks": 2,
+     "physics_phase": 9128,
+     "idle_to_pre": 1255,
+     "pre_post": 23405,
+     "post_to_start": 249,
+     "active": 54.0,
+     "pairs": 322.0,
+     "islands": 53.0,
+     "objects": 26043.0,
+     "resources": 3574.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 181,
+     "layers": {
+      "tideway_physics": 1704,
+      "tideway_world": 284,
+      "traffic_control_including_headway": 782,
+      "traffic_headway": 365,
+      "traffic_move_and_slide": 585,
+      "world_camera": 91,
+      "world_civic_combat_and_wanted": 169,
+      "world_pedestrians": 1508
+     }
+    },
+    {
+     "wall": 33901,
+     "elapsed": 4120187,
+     "z": 33.7080535888672,
+     "ticks": 1,
+     "physics_phase": 6748,
+     "idle_to_pre": 2520,
+     "pre_post": 24293,
+     "post_to_start": 340,
+     "active": 50.0,
+     "pairs": 319.0,
+     "islands": 50.0,
+     "objects": 26040.0,
+     "resources": 3574.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 179,
+     "layers": {
+      "signal_visual_refresh": 263,
+      "tideway_physics": 1711,
+      "tideway_world": 1004,
+      "traffic_control_including_headway": 458,
+      "traffic_headway": 231,
+      "traffic_move_and_slide": 263,
+      "world_camera": 80,
+      "world_civic_combat_and_wanted": 144,
+      "world_pedestrians": 1544
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     6,
+     7,
+     7
+    ],
+    "venue_focus": [
+     2,
+     3,
+     4,
+     4
+    ],
+    "civic_focus": [
+     2,
+     3,
+     4,
+     4
+    ],
+    "chunk_root_activation": [
+     28,
+     46,
+     46,
+     46
+    ],
+    "interior_scalar_upload": [
+     2,
+     6,
+     9,
+     9
+    ],
+    "shell_creation_and_registration": [
+     1957,
+     3658,
+     3658,
+     3658
+    ],
+    "chunk_stage": [
+     265,
+     3536,
+     4066,
+     4066
+    ],
+    "queue_chunk_evictions": [
+     29,
+     45,
+     45,
+     45
+    ]
+   }
+  },
+  "lap1": {
+   "frames": 423,
+   "fps": 48.6,
+   "over": [
+    423,
+    3,
+    0
+   ],
+   "slowest_index": 277,
+   "wall_ms": [
+    19.622,
+    26.15,
+    28.783,
+    37.606
+   ],
+   "render_cpu_ms": [
+    9.094,
+    12.313,
+    14.157,
+    16.68
+   ],
+   "gpu_ms": [
+    6.174,
+    7.648,
+    8.408,
+    8.55
+   ],
+   "video_bytes": [
+    1562538224.0,
+    1564186864.0,
+    1564186864.0,
+    1564186864.0
+   ],
+   "draws": [
+    7301.0,
+    7822.0,
+    7847.0,
+    7853.0
+   ],
+   "pipelines": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "visible_draws": [
+    2013.0,
+    2457.0,
+    2573.0,
+    2590.0
+   ],
+   "shadow_draws": [
+    5176.0,
+    6272.0,
+    6312.0,
+    6328.0
+   ],
+   "visible_objects": [
+    2608.0,
+    3296.0,
+    3484.0,
+    3504.0
+   ],
+   "shadow_objects": [
+    8712.0,
+    10136.0,
+    10247.0,
+    10257.0
+   ],
+   "primitives": [
+    4169318.0,
+    4647753.0,
+    4660347.0,
+    4672457.0
+   ],
+   "nodes": [
+    15028.0,
+    15962.0,
+    15962.0,
+    15962.0
+   ],
+   "process_ms": [
+    21.082,
+    55.929,
+    55.929,
+    55.929
+   ],
+   "physics_ms": [
+    6.028,
+    14.42,
+    14.42,
+    14.42
+   ],
+   "condition": 100.0,
+   "distance_m": 127.240280151367,
+   "end": "(1.85, 0.745943, -36.24028)",
+   "film": 0.74,
+   "weather": "rain",
+   "peak_kph": 56.76,
+   "stream": {
+    "stream_build_ms": [
+     19.421,
+     3.041
+    ],
+    "stream_stage_steps": [
+     29.0,
+     1.0
+    ],
+    "loaded_blocks": [
+     5.0,
+     1.0
+    ]
+   }
+  },
+  "trace1": {
+   "wall": [
+    19615,
+    26150,
+    28782,
+    37597
+   ],
+   "ticks": [
+    1,
+    2,
+    2,
+    2
+   ],
+   "physics_phase": [
+    4020,
+    8669,
+    10712,
+    15944
+   ],
+   "idle_to_pre": [
+    961,
+    1827,
+    3394,
+    6220
+   ],
+   "pre_post": [
+    13795,
+    17872,
+    19964,
+    23610
+   ],
+   "post_to_start": [
+    226,
+    300,
+    936,
+    1030
+   ],
+   "active": [
+    57.0,
+    57.0,
+    57.0,
+    58.0
+   ],
+   "pairs": [
+    332.0,
+    378.0,
+    378.0,
+    379.0
+   ],
+   "islands": [
+    56.0,
+    56.0,
+    56.0,
+    57.0
+   ],
+   "objects": [
+    26093.0,
+    27304.0,
+    27305.0,
+    27305.0
+   ],
+   "resources": [
+    3574.0,
+    3574.0,
+    3574.0,
+    3574.0
+   ],
+   "audio_latency": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "draw": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "mesh": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "surface": [
+    210,
+    210,
+    210,
+    210
+   ],
+   "spec": [
+    185,
+    185,
+    185,
+    185
+   ],
+   "layers_us": {
+    "signal_visual_refresh": [
+     0,
+     44,
+     150,
+     160
+    ],
+    "tideway_physics": [
+     1042,
+     2508,
+     3131,
+     8128
+    ],
+    "tideway_world": [
+     205,
+     689,
+     935,
+     1025
+    ],
+    "traffic_control_including_headway": [
+     331,
+     695,
+     857,
+     963
+    ],
+    "traffic_headway": [
+     153,
+     320,
+     408,
+     478
+    ],
+    "traffic_move_and_slide": [
+     250,
+     524,
+     660,
+     679
+    ],
+    "world_camera": [
+     58,
+     86,
+     99,
+     218
+    ],
+    "world_civic_combat_and_wanted": [
+     101,
+     232,
+     413,
+     2938
+    ],
+    "world_pedestrians": [
+     940,
+     2265,
+     2806,
+     7796
+    ]
+   },
+   "slow": [
+    {
+     "wall": 37597,
+     "elapsed": 5617948,
+     "z": 11.1044454574585,
+     "ticks": 2,
+     "physics_phase": 15944,
+     "idle_to_pre": 1933,
+     "pre_post": 18694,
+     "post_to_start": 1026,
+     "active": 57.0,
+     "pairs": 358.0,
+     "islands": 56.0,
+     "objects": 26747.0,
+     "resources": 3574.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 8128,
+      "tideway_world": 789,
+      "traffic_control_including_headway": 963,
+      "traffic_headway": 478,
+      "traffic_move_and_slide": 663,
+      "world_camera": 70,
+      "world_civic_combat_and_wanted": 279,
+      "world_pedestrians": 7796
+     }
+    },
+    {
+     "wall": 36743,
+     "elapsed": 5654691,
+     "z": 10.5913896560669,
+     "ticks": 2,
+     "physics_phase": 9478,
+     "idle_to_pre": 3394,
+     "pre_post": 23610,
+     "post_to_start": 261,
+     "active": 57.0,
+     "pairs": 358.0,
+     "islands": 56.0,
+     "objects": 26895.0,
+     "resources": 3574.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "signal_visual_refresh": 47,
+      "tideway_physics": 2595,
+      "tideway_world": 226,
+      "traffic_control_including_headway": 702,
+      "traffic_headway": 328,
+      "traffic_move_and_slide": 538,
+      "world_camera": 78,
+      "world_civic_combat_and_wanted": 232,
+      "world_pedestrians": 2338
+     }
+    },
+    {
+     "wall": 35004,
+     "elapsed": 5502280,
+     "z": 12.8766679763794,
+     "ticks": 2,
+     "physics_phase": 8951,
+     "idle_to_pre": 3704,
+     "pre_post": 22121,
+     "post_to_start": 228,
+     "active": 57.0,
+     "pairs": 348.0,
+     "islands": 56.0,
+     "objects": 26699.0,
+     "resources": 3574.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 2347,
+      "tideway_world": 680,
+      "traffic_control_including_headway": 714,
+      "traffic_headway": 331,
+      "traffic_move_and_slide": 530,
+      "world_camera": 68,
+      "world_civic_combat_and_wanted": 226,
+      "world_pedestrians": 2096
+     }
+    },
+    {
+     "wall": 32108,
+     "elapsed": 5686799,
+     "z": 10.0794448852539,
+     "ticks": 2,
+     "physics_phase": 8460,
+     "idle_to_pre": 6220,
+     "pre_post": 17192,
+     "post_to_start": 236,
+     "active": 57.0,
+     "pairs": 368.0,
+     "islands": 56.0,
+     "objects": 27093.0,
+     "resources": 3574.0,
+     "audio_latency": 0.0,
+     "draw": 0,
+     "mesh": 75,
+     "surface": 210,
+     "spec": 185,
+     "layers": {
+      "tideway_physics": 2156,
+      "tideway_world": 172,
+      "traffic_control_including_headway": 691,
+      "traffic_headway": 318,
+      "traffic_move_and_slide": 501,
+      "world_camera": 54,
+      "world_civic_combat_and_wanted": 212,
+      "world_pedestrians": 1918
+     }
+    }
+   ],
+   "events_us": {
+    "street_light_focus": [
+     4,
+     5,
+     6,
+     6
+    ],
+    "venue_focus": [
+     2,
+     3,
+     4,
+     4
+    ],
+    "civic_focus": [
+     2,
+     3,
+     3,
+     3
+    ],
+    "chunk_root_activation": [
+     27,
+     55,
+     55,
+     55
+    ],
+    "interior_scalar_upload": [
+     2,
+     4,
+     7,
+     7
+    ],
+    "shell_creation_and_registration": [
+     1838,
+     1911,
+     1911,
+     1911
+    ],
+    "chunk_stage": [
+     222,
+     2123,
+     3043,
+     3043
+    ],
+    "queue_chunk_evictions": [
+     30,
+     32,
+     32,
+     32
+    ]
+   }
+  },
+  "hardware": {
+   "engines": {
+    "dedicated": [
+     1775071232.0,
+     1775071232.0,
+     1775071232.0,
+     1775071232.0
+    ],
+    "shared": [
+     367263744.0,
+     367263744.0,
+     367263744.0,
+     367263744.0
+    ],
+    "3D": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Cuda": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VR": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Copy": [
+     0.0086,
+     0.1185,
+     0.1185,
+     0.1185
+    ],
+    "Security_1": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Compute_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "LegacyOverlay": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoDecode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Security": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "VideoEncode": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "OFA_0": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "Graphics_1": [
+     32.7884,
+     37.1023,
+     37.1023,
+     37.1023
+    ]
+   },
+   "nvidia": {
+    "core_MHz": [
+     1522.0,
+     1815.0,
+     1815.0,
+     1815.0
+    ],
+    "mem_MHz": [
+     7501.0,
+     7501.0,
+     7501.0,
+     7501.0
+    ],
+    "gpu_pct": [
+     37.0,
+     44.0,
+     45.0,
+     45.0
+    ],
+    "mem_activity_pct": [
+     9.0,
+     10.0,
+     10.0,
+     10.0
+    ],
+    "used_MiB": [
+     5060.0,
+     5063.0,
+     5063.0,
+     5063.0
+    ],
+    "watts": [
+     54.27,
+     66.53,
+     66.77,
+     66.77
+    ],
+    "states": [
+     "P0"
+    ]
+   },
+   "top_core_fractions": [
+    0.951,
+    0.035,
+    0.029,
+    0.028,
+    0.027,
+    0.027,
+    0.027,
+    0.026
+   ]
+  },
+  "repeat_gpu_ms": {
+   "Cull DirectionalLight3D, Split 3": [
+    0.0242,
+    0.034,
+    0.034,
+    0.034
+   ],
+   "Render Depth Pre-Pass": [
+    0.8992,
+    0.9626,
+    0.9626,
+    0.9626
+   ],
+   "Setup Shadows": [
+    0.0294,
+    0.0529,
+    0.0529,
+    0.0529
+   ],
+   "Render Directional/SpotLight Shadows": [
+    1.835,
+    2.2714,
+    2.2714,
+    2.2714
+   ],
+   "Prepare Depth for SSAO/SSIL": [
+    0.0174,
+    0.0179,
+    0.0179,
+    0.0179
+   ],
+   "Process SSAO": [
+    0.2256,
+    0.3433,
+    0.3433,
+    0.3433
+   ],
+   "Process SSR": [
+    0.5956,
+    0.6296,
+    0.6296,
+    0.6296
+   ],
+   "Render Opaque Pass": [
+    1.7948,
+    2.071,
+    2.071,
+    2.071
+   ],
+   "Render 3D Transparent Pass": [
+    0.077,
+    0.2609,
+    0.2609,
+    0.2609
+   ],
+   "Copy Final Framebuffer (SSIL/SSR)": [
+    0.0563,
+    0.0762,
+    0.0762,
+    0.0762
+   ],
+   "Tonemap": [
+    0.2186,
+    0.26,
+    0.26,
+    0.26
+   ],
+   "Glow": [
+    0.318,
+    0.4018,
+    0.4018,
+    0.4018
+   ],
+   "Render CanvasItems": [
+    0.0191,
+    0.1125,
+    0.1125,
+    0.1125
+   ],
+   "Pre Opaque Render": [
+    0.013,
+    0.013,
+    0.013,
+    0.013
+   ],
+   "Render Sky": [
+    0.0203,
+    0.0448,
+    0.0448,
+    0.0448
+   ],
+   "Render 3D Cluster Elements": [
+    0.0102,
+    0.0106,
+    0.0106,
+    0.0106
+   ],
+   "Pack 3D Cluster Elements": [
+    0.0106,
+    0.0106,
+    0.0106,
+    0.0106
+   ]
+  }
+ },
+ "finalsites": {
+  "source": {
+   "thread": "default",
+   "route": "sites",
+   "pack": "4A21D56DB7AB5E5A305B44F4B30885B9550EBC9C3E775F40C03E37BE4CCE2199",
+   "trace": false,
+   "gpu_profile": false,
+   "revision": "10ec133d489fcd4da03dc41f1930ccc4413cf243",
+   "counters": false
+  },
+  "ready_ms": 20057,
+  "peak_working_MiB": 4264,
+  "peak_private_MiB": 6110,
+  "enter": {
+   "frames": 54,
+   "fps": 56.62,
+   "over": [
+    28,
+    0,
+    0
+   ],
+   "slowest_index": 17,
+   "wall": [
+    16.961,
+    21.049,
+    24.012,
+    24.012
+   ],
+   "cpu": [
+    8.177,
+    11.316,
+    11.842,
+    11.842
+   ],
+   "gpu": [
+    3.684,
+    4.693,
+    4.892,
+    4.892
+   ],
+   "draws": [
+    4600.0,
+    4855.0,
+    4858.0,
+    4858.0
+   ],
+   "objects": [
+    7376.0,
+    7674.0,
+    7685.0,
+    7685.0
+   ],
+   "video": [
+    1549385872.0,
+    1549385872.0,
+    1549392848.0,
+    1549392848.0
+   ],
+   "texture": [
+    1212697088.0,
+    1212697088.0,
+    1212697088.0,
+    1212697088.0
+   ],
+   "shadow": [
+    1459.0,
+    1558.0,
+    1560.0,
+    1560.0
+   ]
+  },
+  "exit": {
+   "frames": 74,
+   "fps": 58.85,
+   "over": [
+    33,
+    0,
+    0
+   ],
+   "slowest_index": 68,
+   "wall": [
+    16.505,
+    20.041,
+    21.851,
+    21.851
+   ],
+   "cpu": [
+    7.817,
+    9.919,
+    11.455,
+    11.455
+   ],
+   "gpu": [
+    4.935,
+    6.074,
+    6.339,
+    6.339
+   ],
+   "draws": [
+    4638.0,
+    4841.0,
+    4848.0,
+    4848.0
+   ],
+   "objects": [
+    7467.0,
+    7692.0,
+    7726.0,
+    7726.0
+   ],
+   "video": [
+    1549385872.0,
+    1549386160.0,
+    1549393136.0,
+    1549393136.0
+   ],
+   "texture": [
+    1212697088.0,
+    1212697088.0,
+    1212697088.0,
+    1212697088.0
+   ],
+   "shadow": [
+    1504.0,
+    1592.0,
+    1619.0,
+    1619.0
+   ]
+  },
+  "afterhours": {
+   "frames": 120,
+   "fps": 215.54,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 114,
+   "wall": [
+    3.874,
+    7.177,
+    7.965,
+    8.132
+   ],
+   "cpu": [
+    1.816,
+    2.415,
+    3.082,
+    4.002
+   ],
+   "gpu": [
+    2.896,
+    3.535,
+    3.578,
+    3.714
+   ],
+   "draws": [
+    1122.0,
+    1122.0,
+    1122.0,
+    1122.0
+   ],
+   "objects": [
+    1548.0,
+    1548.0,
+    1548.0,
+    1548.0
+   ],
+   "video": [
+    1563687520.0,
+    1563687520.0,
+    1563687520.0,
+    1563687520.0
+   ],
+   "texture": [
+    1228825600.0,
+    1228825600.0,
+    1228825600.0,
+    1228825600.0
+   ],
+   "shadow": [
+    1025.0,
+    1025.0,
+    1025.0,
+    1025.0
+   ]
+  },
+  "brickwater": {
+   "frames": 120,
+   "fps": 195.13,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 92,
+   "wall": [
+    4.126,
+    7.787,
+    8.018,
+    8.209
+   ],
+   "cpu": [
+    2.073,
+    2.377,
+    2.596,
+    2.605
+   ],
+   "gpu": [
+    3.174,
+    3.623,
+    3.713,
+    3.808
+   ],
+   "draws": [
+    1383.0,
+    1383.0,
+    1383.0,
+    1383.0
+   ],
+   "objects": [
+    1935.0,
+    1935.0,
+    1935.0,
+    1935.0
+   ],
+   "video": [
+    1564372240.0,
+    1564372240.0,
+    1564372240.0,
+    1564379216.0
+   ],
+   "texture": [
+    1227777024.0,
+    1227777024.0,
+    1227777024.0,
+    1227777024.0
+   ],
+   "shadow": [
+    1097.0,
+    1097.0,
+    1097.0,
+    1097.0
+   ]
+  },
+  "hq": {
+   "frames": 120,
+   "fps": 89.71,
+   "over": [
+    1,
+    0,
+    0
+   ],
+   "slowest_index": 34,
+   "wall": [
+    11.777,
+    12.856,
+    16.296,
+    16.89
+   ],
+   "cpu": [
+    5.411,
+    6.653,
+    8.472,
+    9.845
+   ],
+   "gpu": [
+    3.567,
+    4.32,
+    4.626,
+    4.632
+   ],
+   "draws": [
+    4151.0,
+    4151.0,
+    4151.0,
+    4151.0
+   ],
+   "objects": [
+    6537.0,
+    6537.0,
+    6537.0,
+    6537.0
+   ],
+   "video": [
+    1559361296.0,
+    1559361296.0,
+    1559368272.0,
+    1559368272.0
+   ],
+   "texture": [
+    1223582720.0,
+    1223582720.0,
+    1223582720.0,
+    1223582720.0
+   ],
+   "shadow": [
+    2147.0,
+    2147.0,
+    2147.0,
+    2147.0
+   ]
+  },
+  "quay": {
+   "frames": 120,
+   "fps": 356.6,
+   "over": [
+    0,
+    0,
+    0
+   ],
+   "slowest_index": 111,
+   "wall": [
+    2.231,
+    5.458,
+    6.056,
+    6.155
+   ],
+   "cpu": [
+    0.75,
+    0.868,
+    1.186,
+    1.266
+   ],
+   "gpu": [
+    1.764,
+    2.011,
+    2.24,
+    2.24
+   ],
+   "draws": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "objects": [
+    27.0,
+    27.0,
+    27.0,
+    27.0
+   ],
+   "video": [
+    1547629984.0,
+    1547629984.0,
+    1547629984.0,
+    1547629984.0
+   ],
+   "texture": [
+    1212697088.0,
+    1212697088.0,
+    1212697088.0,
+    1212697088.0
+   ],
+   "shadow": [
+    19.0,
+    19.0,
+    19.0,
+    19.0
+   ]
+  }
+ }
+}

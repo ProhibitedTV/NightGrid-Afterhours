@@ -1,0 +1,177 @@
+{
+  "args": [
+    "--skip-studio-intro",
+    "--verify-urban",
+    "--urban-timing"
+  ],
+  "drive_discovery": [
+    [
+      1661,
+      543,
+      1118,
+      312,
+      "road cabin and coachwork"
+    ],
+    [
+      674,
+      300,
+      374,
+      864,
+      "parcel details"
+    ],
+    [
+      488,
+      200,
+      288,
+      962,
+      "HQ"
+    ],
+    [
+      454,
+      15,
+      439,
+      335,
+      "mill"
+    ],
+    [
+      401,
+      89,
+      312,
+      512,
+      "Kestrel parked"
+    ],
+    [
+      385,
+      208,
+      177,
+      410,
+      "SocialVenues"
+    ],
+    [
+      371,
+      76,
+      295,
+      244,
+      "other city detail"
+    ],
+    [
+      328,
+      81,
+      247,
+      135,
+      "SurfaceTraffic"
+    ],
+    [
+      273,
+      102,
+      171,
+      151,
+      "road wheels"
+    ],
+    [
+      253,
+      45,
+      208,
+      105,
+      "room partitions"
+    ],
+    [
+      238,
+      73,
+      165,
+      144,
+      "CityFlora"
+    ],
+    [
+      233,
+      89,
+      144,
+      892,
+      "MorrowLine"
+    ],
+    [
+      233,
+      83,
+      150,
+      47,
+      "hero shops"
+    ],
+    [
+      203,
+      43,
+      160,
+      1281,
+      "TrafficSignals"
+    ],
+    [
+      201,
+      103,
+      98,
+      79,
+      "CentralExchangeHero"
+    ],
+    [
+      179,
+      65,
+      114,
+      268,
+      "MorrowBayPerimeter"
+    ],
+    [
+      170,
+      64,
+      106,
+      468,
+      "CivicServices"
+    ],
+    [
+      165,
+      73,
+      92,
+      50,
+      "Kestrel moving or police"
+    ],
+    [
+      145,
+      38,
+      107,
+      210,
+      "structural shell"
+    ],
+    [
+      104,
+      63,
+      41,
+      12,
+      "FoundrySkate"
+    ],
+    [
+      32,
+      15,
+      17,
+      217,
+      "furnishings"
+    ],
+    [
+      32,
+      15,
+      17,
+      7,
+      "NorthSlipFleet"
+    ]
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 24994,
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {},
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true
+}
