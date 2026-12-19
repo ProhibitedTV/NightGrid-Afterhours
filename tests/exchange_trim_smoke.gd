@@ -17,6 +17,25 @@ func _faces(parent:Node,shadow:bool)->Dictionary:
 	return result
 
 func _run()->void:
+	for reason in ["motion","damage","occupy","steering","detach"]:
+		var parked:=Hero.new()
+		parked.batch_trim=true
+		parked.start_parked=true
+		root.add_child(parked)
+		parked.update_motion(0.,0.,false,false,false,.05)
+		var caster:=parked.get_node("DisplayDepth") as MeshInstance3D
+		var saved:=parked._rest_parts.duplicate()
+		assert(caster.visible and saved.size()>1)
+		match reason:
+			"damage": parked.apply_damage(Vector4(.1,0,0,0))
+			"motion": parked.update_motion(-3.,0.,false,false,false,.05)
+			"occupy": parked.update_motion(0.,0.,false,true,false,.05)
+			"steering": parked.update_motion(0.,.5,false,false,false,.05)
+			"detach": parked.detaching_parts(Vector4.ZERO,Vector4.ONE)
+		assert(not caster.visible and parked._rest_parts.is_empty())
+		for part in saved:
+			assert(part[0].visible and part[0].cast_shadow==part[1])
+		parked.free()
 	for police:bool in [false,true]:
 		var cars:=[]
 		for optimize:bool in [false,true]:

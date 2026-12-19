@@ -91,8 +91,15 @@ func _init() -> void:
 		_venue_positions[id] = _catalog_position(venue)
 
 func _ready() -> void:
+	const Depth = preload("res://scripts/rigid_depth.gd")
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
 	for venue in VENUES:
 		_build_venue(venue)
+		var id: String = venue["id"]
+		Depth.fixtures(_nodes[id],unit)
+		for patron: Node3D in _patrons[id]:
+			Depth.patron(patron.get_node("CharacterRig"))
 	for index in range(2):
 		var pool_light := OmniLight3D.new()
 		pool_light.name = "LocalVenueLight_%d" % index
