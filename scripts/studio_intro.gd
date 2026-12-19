@@ -25,6 +25,16 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(queue_redraw)
+	# Release templates enter through this scene. Only the dedicated local
+	# QA profile can attach the benchmark to the existing SceneTree.
+	if auto_handoff and "--verify-urban" in OS.get_cmdline_user_args() and get_tree().get_script() == null:
+		var output := OS.get_environment("URBAN_OUTPUT").replace("\\","/").to_lower()
+		var profile := OS.get_user_data_dir().replace("\\","/").to_lower()
+		if output.is_absolute_path() and "/qa-output/urban/" in output and profile.begins_with(output+"/roaming/"):
+			var tree := get_tree()
+			var sites := "--urban-sites" in OS.get_cmdline_user_args()
+			tree.set_script(load("res://tools/qa/pipeline_sites.gd" if sites else "res://tools/qa/pipeline_review.gd"))
+			tree.call_deferred("_review",true)
 	# Opt-in replay attaches only inside the private local QA directory.
 	# The intro, title, and campaign still use their ordinary handoff.
 	if auto_handoff and "--verify-campaign-fleet" in OS.get_cmdline_user_args() \
