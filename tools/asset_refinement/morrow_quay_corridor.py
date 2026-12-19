@@ -50,6 +50,9 @@ def validate_current_sources(root: Path) -> None:
     traffic = (root / "scripts/traffic_system.gd").read_text(encoding="utf-8")
     world = (root / "scripts/world_plan.gd").read_text(encoding="utf-8")
     perimeter = (root / "scripts/city_perimeter.gd").read_text(encoding="utf-8")
+    basin = (root / "scripts/slip_basin.gd").read_text(encoding="utf-8")
+    # The two named campaign planes meet at z = -246. The shared
+    # campaign datum is distinct from Assembly's regional -1.15 m.
     if not all((
         search(r'(?m)^const TRACK_Z = -58\.0$', rail),
         'const PIER_SETBACK = 11.1' in rail and 'Vector3(1.74, 0.44, 1.94)' in rail,
@@ -62,8 +65,12 @@ def validate_current_sources(root: Path) -> None:
         search(r'(?m)^const BLOCK_SIZE = 58\.0$', world),
         '"-1,-4": "NORTH QUAY EXCHANGE"' in world,
         '"-4,0": "PIER NINE DEPOT"' in world,
-        'Vector3(-85.0, -0.56, -658.0)' in perimeter and 'Vector2(1970.0, 824.0)' in perimeter,
-        'Vector3(-658.0, -0.56, 327.0)' in perimeter and 'Vector2(824.0, 1146.0)' in perimeter,
+        'const SlipBasin = preload("res://scripts/slip_basin.gd")' in perimeter,
+        search(r'(?m)^const SEA\s*=\s*-0?\.560*[ \t]*$', basin),
+        search(r'(?m)^\s*_water\("NorthQuay_OpenHarbor", Vector3\(-85\.0, SlipBasin\.SEA, -658\.0\),'
+               r'\s*Vector2\(1970\.0, 824\.0\)\)', perimeter),
+        search(r'(?m)^\s*_water\("WestDocks_OpenHarbor", Vector3\(-658\.0, SlipBasin\.SEA, 327\.0\),'
+               r'\s*Vector2\(824\.0, 1146\.0\)\)', perimeter),
     )):
         raise ValueError("Live anchor or waterfront source changed; resurvey before publishing overlay")
 

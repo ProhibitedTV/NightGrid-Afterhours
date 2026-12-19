@@ -10,7 +10,7 @@ var mode:=OS.get_environment("LAND_PASS")
 var viewport:RID
 var profile:=PackedStringArray(["frame_ms,cpu_ms,gpu_ms,video_bytes,draws,triangles,pipelines,x,z"])
 var poses:Dictionary={}
-var pose_path:="res://qa-output/cascadia/stations.json"
+var pose_path:=ProjectSettings.globalize_path("res://").path_join("qa-output/cascadia/stations.json")
 var record:=false
 var started:=Time.get_ticks_usec()
 var filming:=false
