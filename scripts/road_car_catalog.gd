@@ -75,7 +75,7 @@ const DATA = {
 		"body":Vector3(2.20,1.77,4.70),"tire":.365,"axles":Vector2(-1.4,1.43),"seat":Vector3(-.52,-.846,-.18)},
 	R9: {"name": "Cinder R9", "top": 79.0, "accel": 13.7, "brake": 17.5, "turn": 1.73,
 		"grip": 14.5, "mass": 1460.0, "body": Vector3(2.03, 1.31, 4.66), "tire": 0.358,
-		"axles": Vector2(-1.43, 1.44), "track": 0.858, "seat": Vector3(-0.41, -0.91, -0.26)},
+		"axles": Vector2(-1.43, 1.44), "track": 0.858, "seat": Vector3(-0.41, -1.07, -0.26)},
 }
 
 # Title catalog prices are estimated 2026 used-car anchors.

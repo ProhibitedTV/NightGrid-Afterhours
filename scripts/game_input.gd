@@ -3,7 +3,7 @@ extends RefCounted
 ## gamepads. The rest of gameplay never reads hard-coded hardware input.
 const DaylightPath = preload("res://scripts/daylight_path.gd")
 const ACTIONS = [
-	"photo_mode", "photo_down", "photo_up",
+	"photo_mode", "photo_down", "photo_up", "cinematic_hold", "cinematic_skip",
 	"move_left", "move_right", "move_forward", "move_backward",
 	"look_left", "look_right", "look_up", "look_down",
 	"skate_load", "skate_pop", "skate_left", "skate_right", "skate_slide", "skate_spin_left", "skate_spin_right", "skate_manual",
@@ -24,6 +24,10 @@ static func install(photo_key := 0) -> void:
 			InputMap.action_erase_events(action)
 			InputMap.action_set_deadzone(action, 0.18)
 	bind_photo(photo_key)
+	_key("cinematic_hold", KEY_BRACKETLEFT)
+	_button("cinematic_hold", JOY_BUTTON_LEFT_SHOULDER)
+	_key("cinematic_skip", KEY_BRACKETRIGHT)
+	_button("cinematic_skip", JOY_BUTTON_RIGHT_SHOULDER)
 	_key("photo_down", KEY_Q)
 	_key("photo_up", KEY_E)
 	_button("photo_down", JOY_BUTTON_LEFT_SHOULDER)

@@ -609,7 +609,9 @@ func _open_daylight() -> void:
 	var title := "CAR" if current_car != null else ("FOUNDRY" if skate.riding else "ON FOOT")
 	_daylight = Daylight.new()
 	add_child(_daylight)
-	if not _daylight.begin(_actor(), camera, game_menu, _camera_path, title):
+	_daylight.drive_view_changed.connect(_update_camera.bind(0.0, true))
+	var hull := current_car.get_node("CollisionShape3D") as CollisionShape3D if current_car != null else null
+	if not _daylight.begin(_actor(), camera, game_menu, _camera_path, title, hull):
 		_daylight.queue_free()
 
 func _on_menu_action(action: String) -> void:
@@ -1651,7 +1653,8 @@ func _process(delta: float) -> void:
 		interiors.call("set_mara_focus", player.global_position)
 	if not venue_panel.visible:
 		# Right stick or mouse may orbit the camera on foot, in vehicles or in transit.
-		var right_look: Vector2 = Vector2.ZERO if skate.riding else GameInput.look_vector()
+		var in_drive_take := is_instance_valid(_daylight) and _daylight.state == Daylight.State.DRIVE
+		var right_look: Vector2 = Vector2.ZERO if skate.riding or in_drive_take else GameInput.look_vector()
 		if _cinder_cockpit and _can_use_cinder_view():
 			_adjust_cockpit_look(Vector2(-right_look.x, right_look.y * (-1.0 if invert_look_y else 1.0)) * stick_sensitivity * delta)
 		else:
@@ -2190,7 +2193,8 @@ func _update_camera(delta: float, teleport: bool = false) -> void:
 	# Only the test fleet carries eye and panel hardpoints. Keep the stock
 	# Cinder's central camera intact. Restore the rider on every mode switch.
 	var station: Node3D
-	if _cinder_cockpit and _can_use_cinder_view():
+	var exterior_take := is_instance_valid(_daylight) and _daylight.state == Daylight.State.DRIVE
+	if _cinder_cockpit and not exterior_take and _can_use_cinder_view():
 		station = current_car.get("driver_station")
 	if station != _driver_view_station:
 		var rider := player.get("visual") as Node3D
@@ -2212,7 +2216,7 @@ func _update_camera(delta: float, teleport: bool = false) -> void:
 		camera.near = .032
 		_cockpit_camera_active = true
 		return
-	if _cinder_cockpit and _can_use_cinder_view():
+	if _cinder_cockpit and not exterior_take and _can_use_cinder_view():
 		var coach := current_car.get_node("RoadCarVisual/Coachwork") as Node3D
 		# Center-cabin viewpoint is clear of the seated driver mesh. This
 		# is an interior perspective rather than an exact driver-eye rig.

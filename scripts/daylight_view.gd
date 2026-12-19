@@ -46,5 +46,8 @@ func _draw() -> void:
 		_text(Vector2(252, y), str(rows[i][1]), ink if i == selected else Ui.AMBER)
 	var bottom := size.y - 108
 	draw_rect(Rect2(34, bottom, 1030, 82), Color(Ui.INK,.92))
-	_text(Vector2(54, bottom + 30), status, Ui.ACCENT)
+	var hint := status
+	if selected < rows.size() and rows[selected][0] == "Cinematic Drive":
+		hint = "Release Enter / A to drive     [ / LB   Hold shot     ] / RB   Next shot     Esc / Start   Exit"
+	_text(Vector2(54, bottom + 30), hint, Ui.ACCENT)
 	_text(Vector2(54, bottom + 61), "WASD / LS   Move     Mouse / RS   Aim     Q E / LB RB   Lift     Shift / L3   Fine     Tab / Y   Panel     Esc / Start   Exit", Ui.TEXT, 17)

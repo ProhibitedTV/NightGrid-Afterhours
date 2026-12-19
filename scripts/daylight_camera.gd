@@ -4,7 +4,12 @@ const Take = preload("res://scripts/daylight_path.gd")
 const View = preload("res://scripts/daylight_view.gd")
 const Controls = preload("res://scripts/game_input.gd")
 const SPEEDS = [0.5, 1.0, 3.0, 6.0, 12.0]
-enum State { CLOSED, EDIT, PREVIEW, LIVE, STILL }
+const Director = preload("res://scripts/cinematic_drive.gd")
+signal drive_view_changed
+enum State { CLOSED, EDIT, PREVIEW, LIVE, STILL, DRIVE }
+var drive_hull: CollisionShape3D
+var director: Director
+var waiting_drive := false
 var state := State.CLOSED
 var take: Take
 var drone := Camera3D.new()
@@ -39,12 +44,14 @@ func _init() -> void:
 	layer = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 50
+	process_physics_priority = 50
+	set_physics_process(false)
 	add_child(drone)
 	add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-func begin(actor: Node3D, camera: Camera3D, campaign_menu: CanvasLayer, path: Take, title: String) -> bool:
+func begin(actor: Node3D, camera: Camera3D, campaign_menu: CanvasLayer, path: Take, title: String, hull: CollisionShape3D = null) -> bool:
 	if not is_inside_tree() or not is_instance_valid(actor) or not actor.is_inside_tree() or not is_instance_valid(camera) or not is_instance_valid(campaign_menu):
 		return false
 	if state != State.CLOSED or path == null or camera != get_viewport().get_camera_3d() or camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
@@ -52,6 +59,7 @@ func begin(actor: Node3D, camera: Camera3D, campaign_menu: CanvasLayer, path: Ta
 	if camera.global_position.distance_to(actor.global_position) > Take.LIMIT:
 		return false
 	subject = actor
+	drive_hull = hull
 	original = camera
 	menu = campaign_menu
 	take = path
@@ -109,16 +117,21 @@ func finish() -> void:
 func _restore() -> void:
 	if state == State.CLOSED:
 		return
+	var was_driving := state == State.DRIVE
+	var external_pause := was_driving and get_tree().paused
 	state = State.CLOSED
+	set_physics_process(false)
+	if was_driving:
+		drive_view_changed.emit()
 	if is_instance_valid(original) and original.is_inside_tree():
 		original.make_current()
 	for item in layers:
-		if is_instance_valid(item):
+		if is_instance_valid(item) and not (external_pause and item == menu and item.visible):
 			item.visible = layers[item]
 	if is_instance_valid(focus) and focus.is_inside_tree() and focus.is_visible_in_tree():
 		focus.grab_focus()
-	get_tree().paused = was_paused
-	Input.mouse_mode = mouse_mode
+	get_tree().paused = was_paused or external_pause
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if external_pause and is_instance_valid(menu) and menu.visible else mouse_mode
 
 func _refresh(message := "") -> void:
 	if message:
@@ -149,6 +162,8 @@ func _refresh(message := "") -> void:
 		["Shortcut", OS.get_keycode_string(Take.KEYS[take.shortcut])],
 		["Save path + key", "Local"],
 		["Reload path", "Local"]]
+	if drive_hull != null:
+		view.rows.insert(1, ["Cinematic Drive", "Auto cuts"])
 	view.queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -159,11 +174,19 @@ func _input(event: InputEvent) -> void:
 		return
 	# Consume event-driven actions. Live movement, skating and vehicle
 	# pedals remain polled by their usual fixed-step owners.
+	if state == State.DRIVE:
+		for action in ["car_toggle", "radio_toggle", "radio_next", "record_frame_trace"]:
+			if event.is_action_pressed(action):
+				return
+		if event.is_action_pressed("cinematic_hold"):
+			director.held = not director.held
+		elif event.is_action_pressed("cinematic_skip"):
+			director.skip = true
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed("game_pause") or event.is_action_pressed("photo_mode"):
 		finish()
 		return
-	if state == State.LIVE or state == State.STILL:
+	if state in [State.LIVE, State.STILL, State.DRIVE]:
 		return
 	if event.is_action_pressed("game_back"):
 		finish()
@@ -181,7 +204,7 @@ func _input(event: InputEvent) -> void:
 		view.compact = not view.compact
 		view.queue_redraw()
 		return
-	if waiting_live:
+	if waiting_live or waiting_drive:
 		return
 	if view.compact:
 		if event.is_action_pressed("ui_accept"):
@@ -258,6 +281,9 @@ func _change(step: int, accept: bool) -> void:
 			elif accept:
 				match action:
 					"Shutter": _shutter()
+					"Cinematic Drive":
+						waiting_drive = true
+						message = "Release to drive   •   [ / LB hold   •   ] / RB skip   •   Esc / Start exit"
 					"Undo last": take.marks.pop_back()
 					"Preview": play(false)
 					"Live take":
@@ -366,6 +392,26 @@ func _edit(message: String) -> void:
 	view.show()
 	_refresh(message)
 
+func _start_drive() -> void:
+	if not is_instance_valid(drive_hull) or not drive_hull.shape is BoxShape3D or not subject is CharacterBody3D or not subject.get("occupied"):
+		finish()
+		return
+	director = Director.new()
+	director.begin(subject, drive_hull)
+	state = State.DRIVE
+	drone.attributes = original.attributes
+	drone.near = .08
+	view.hide()
+	get_tree().paused = false
+	set_physics_process(true)
+	drive_view_changed.emit()
+	if not director.frame(subject, drone, 0, 1):
+		finish()
+
+func _physics_process(delta: float) -> void:
+	if state == State.DRIVE and is_instance_valid(subject):
+		director.sample(subject.global_transform, delta)
+
 func _process(delta: float) -> void:
 	if state == State.CLOSED:
 		return
@@ -377,12 +423,23 @@ func _process(delta: float) -> void:
 		return
 	match state:
 		State.EDIT:
-			if waiting_live:
+			if waiting_drive:
+				if not Input.is_action_pressed("ui_accept"):
+					waiting_drive = false
+					_start_drive()
+			elif waiting_live:
 				if not Input.is_action_pressed("ui_accept"):
 					waiting_live = false
 					play(true)
 			else:
 				_fly(delta)
+		State.DRIVE:
+			if get_tree().paused or not subject.get("occupied") or not director.frame(subject, drone, delta, Engine.get_physics_interpolation_fraction()):
+				finish()
+				return
+			for beacon in beacons:
+				if is_instance_valid(beacon) and beacon.visible:
+					beacon.hide()
 		State.PREVIEW, State.LIVE:
 			var start := drone.global_position
 			elapsed = minf(elapsed + delta, take.seconds)

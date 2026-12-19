@@ -176,6 +176,34 @@ class Replay:
 			world._daylight.finish()
 			if not _check(world.current_car == car and world.camera.current and world.camera.global_transform == eye and world.camera.near == near_plane and station.first_person and not tree.paused, "driver restore "+id):
 				return
+			if id == Catalog.RELAY:
+				await _press(KEY_ESCAPE)
+				world.game_menu.get_buttons().daylight.pressed.emit()
+				await _press(KEY_DOWN)
+				await _press(KEY_ENTER)
+				await tree.process_frame
+				var mode = world._daylight
+				if not _check(mode != null and mode.director != null and not station.first_person and not tree.paused, "van exterior from cockpit via Pause"):
+					return
+				await _press(KEY_BRACKETLEFT)
+				await _press(KEY_BRACKETRIGHT)
+				if not _check(mode.director.held and mode.director.shot != mode.Director.Shot.HERO, "van hold and skip"):
+					return
+				# A stationary blocker at the held lens is separate from the waterfront drive.
+				var blocker := StaticBody3D.new()
+				var hit := CollisionShape3D.new()
+				hit.shape = BoxShape3D.new()
+				blocker.add_child(hit)
+				world.add_child(blocker)
+				blocker.global_position = mode.drone.global_position
+				await _wait(4)
+				if not _check(is_instance_valid(mode) and mode.director.fallback and mode.drone.global_position.distance_to(blocker.global_position) > 1, "blocked van lens returns to chase"):
+					return
+				blocker.queue_free()
+				await _press(KEY_ESCAPE)
+				if not _check(tree.paused and world.game_menu.visible and world.camera.current and station.first_person and world.camera.near == near_plane, "return to paused van cockpit"):
+					return
+				await _press(KEY_ESCAPE)
 			await _still(id+"-driver")
 			Input.action_press("drive_accelerate")
 			await _wait(80)

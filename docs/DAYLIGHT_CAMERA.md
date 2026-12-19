@@ -30,6 +30,9 @@ Readback requires a working renderer, at most 33,554,432 pixels and at least
 
 ## Foundry • 12 seconds
 
+The Foundry preset and editable marks are also available while driving. For
+automatic coverage of an occupied car, use the separate Cinematic Drive row.
+
 1. At Foundry Commons, start at the west end of the skate strip and face east.
    For a ride, mount first. Open the camera. Select the 2.39:1 guide.
 2. Choose **Foundry preset** to replace the working marks. Select **Save path + key**
@@ -53,6 +56,86 @@ needs native framing review. The Foundry test uses the source PumpStrip mesh
 and a synthetic subject traversing 26 metres. It cannot certify street clearance.
 
 ## Reuse and capture
+
+### Cinematic Drive
+
+Board a campaign car. Press **O** or choose **Pause → Photo / Video Mode**.
+Move down one row to **Cinematic Drive**, press Enter / A and release to
+resume the simulation. Steer, accelerate, reverse and brake as usual.
+
+| During the drive | Keyboard | Controller |
+| --- | --- | --- |
+| Hold the composition, or release it back to the director | [ | LB |
+| Cut to the next eligible composition | ] | RB |
+| End the take and return to the entry view | O (or assigned shortcut), Esc | Start |
+| Leave the car when stopped and a door is clear | E | Y |
+
+The opening shot looks back across the nose. The wheel-height side shot
+shows the car in profile. Steering into a turn can bring the rear
+three-quarter shot forward in the sequence. On a straight at 5–16 m/s,
+the director can plant a camera on the verge and aim at a point ahead of
+the car. Both position and aim stay fixed as the car crosses the frame.
+Holding a shot keeps it until skipped, released or unsafe. Slowing,
+turning away or travelling beyond the roadside camera's range ends a pass.
+
+The director takes body dimensions from the occupied car's collision box.
+It samples the car after the fixed step and interpolates its camera on render
+frames. A sphere sweep checks the view from the car to the lens. When a
+view is obstructed, a centerline chase can shorten behind the roof. If no
+tested position clears the collision geometry, the take ends. All checks
+stay active even if manual drone collision was disabled in the inspector.
+
+### West Docks waterfront replay
+
+Use an imported Godot 4.8 checkout. Set `APPDATA` and `LOCALAPPDATA` to
+disposable directories inside `qa-output/cinematic/`. Run from the project
+root. Each command starts the project launch scene in a fresh process.
+
+```powershell
+godot --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --script res://tests/cinematic_drive_route.gd -- --chase
+godot --fullscreen --resolution 1920x1080 --rendering-method forward_plus --rendering-driver vulkan --audio-driver Dummy --script res://tests/cinematic_drive_route.gd
+```
+
+At 16:00 the replay places the walker beside the parked stock Cinder at
+XZ (−237, −202). It boards with E and opens Daylight with O. The car pulls
+north, turns right onto the northern perimeter road, tracks east along
+Z −229.2 and brakes near X −198. The same steering and pedal inputs follow
+the waypoints in both runs. A horizontal slide contact fails the replay,
+including during braking. Adding `--frames` after the argument separator
+writes small silent viewport samples into a private per-process directory.
+Frame-time measurement uses a separate run without image readback.
+
+Run `tests/cinematic_drive_smoke.gd` headless with `--fixed-fps 60` for the
+deterministic selection, interpolation, obstruction and restore checks.
+The campaign fleet regression also enters via Pause in a Relay C8 cockpit,
+holds and skips, blocks the held lens with a stationary fixture, checks
+the chase fallback, and returns to the paused cockpit.
+
+#### Windows review, December 18, 2026
+
+Godot 4.8 stable, Forward+ Vulkan, 1920×1080, RTX 3060, driver 621.47.
+The stock Cinder completed the right turn and stopped at XZ (−198.01,
+−229.20) in both runs with full condition and zero lateral slide contacts.
+The private 13.9-second viewport sample shows the low front angle through
+4.5 s, the wheel-height profile to 6.5 s, the rear view through the turn,
+and a stationary roadside pass at about 9.1–12.4 s. The car enters from
+the right and clears the left edge before the cut back to the front angle.
+The driver sits beneath the roof in the profile. The 10 fps reference
+supports composition and cut review. Sub-frame shake and full-rate motion
+quality need a higher-rate recording.
+
+| Frame intervals during driving, image readback off | Frames | p95 | p99 |
+| --- | ---: | ---: | ---: |
+| Standard chase | 666 | 21.0 ms | 97.3 ms |
+| Cinematic Drive | 509 | 76.8 ms | 130.7 ms |
+
+Both launches reused the local shader cache. Other Godot workloads were
+active on the workstation. Cinematic Drive missed the 16.67 ms target in
+this comparison. Isolating camera cost requires another run with exclusive
+GPU access. Windows editor playback and headless regressions were exercised.
+Packaged Windows performance and citywide camera clearance remain open.
+
+### Manual paths
 
 Use **Add mark** with left/right to choose an unused name and Enter/A to append.
 **Undo last** removes the tail. **Go to mark** recalls a selected pose. Choose
