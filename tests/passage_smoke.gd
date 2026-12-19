@@ -30,6 +30,8 @@ func _run() -> void:
 	_check(sites.weather_clock == world.day_night and is_instance_valid(sites.weather_clock),"missing weather link")
 	var space:PhysicsDirectSpaceState3D = city.get_world_3d().direct_space_state
 	var checked := 0
+	var shared_paving:ShaderMaterial
+	var shared_metal:ShaderMaterial
 	for block in Row.LANES:
 		var spec:Array = Row.LANES[block]
 		var center := Vector3(block.x+.5,0,block.y+.5)*Plan.BLOCK_SIZE
@@ -44,7 +46,35 @@ func _run() -> void:
 		var left := -10.5+.5*float(Plan.lot_profile(block.x,block.y,0).width)
 		var right := 10.5-.5*float(Plan.lot_profile(block.x,block.y,1).width)
 		_check(absf(bounds.position.x-left)<.17 and absf(bounds.end.x-right)<.17,"wall anchors")
-		_check(view.mesh.get_surface_count()<=14 and view.visibility_range_end==86.,"submission budget")
+		_check(view.mesh.get_surface_count()<=13 and view.visibility_range_end==86.,"submission budget")
+		var metal_count := 0
+		var found_field := false
+		var ceramics := false
+		for i in view.mesh.get_surface_count():
+			var mat := view.mesh.surface_get_material(i)
+			if mat is StandardMaterial3D and mat.resource_name=="Tile":
+				ceramics = mat.ao_enabled and mat.normal_enabled and mat.roughness_texture!=null
+			if not mat is ShaderMaterial: continue
+			if mat.shader == Row.Metalwork:
+				metal_count += 1
+				if shared_metal==null: shared_metal=mat
+				_check(mat==shared_metal and mat.get_shader_parameter("paint")!=null,"metal reuse")
+				_check((view.mesh.surface_get_format(i)&Mesh.ARRAY_FORMAT_COLOR)!=0,"lost AO attributes")
+			if mat.shader == Row.Paving:
+				if shared_paving==null: shared_paving=mat
+				var field:Texture2D = mat.get_shader_parameter("field")
+				found_field = field!=null and field.get_size()==Vector2(512,400) and mat==shared_paving
+		_check(metal_count==1 and found_field,"missing receiver or metal split")
+		_check(ceramics==(spec[0]=="Supper"),"case finish")
+		var rig := chunk.get_node_or_null("MarketPendants") as MultiMeshInstance3D
+		if spec[0] in ["Supper","Tide"]:
+			_check(rig!=null and rig.multimesh.instance_count==2 and rig.get_child_count()==2,"missing stall fixtures")
+			if rig:
+				for light in rig.get_children():
+					_check(light is SpotLight3D and not light.shadow_enabled and light.distance_fade_enabled and
+						light.distance_fade_begin+light.distance_fade_length<=19.,"unbounded stall light")
+		else:
+			_check(rig==null,"orphan stall rig")
 		_check(view.get_instance_shader_parameter("shelter")==spec[1] or DisplayServer.get_name()=="headless","roof mask")
 		var bin := chunk.get_node("StreetPropCollision/AlleyDumpster")
 		_check(bin.has_node("Reclaim") and bin.find_children("*","CollisionShape3D",false,false).size()==2,"lost bin collision")
@@ -94,6 +124,12 @@ func _run() -> void:
 		await process_frame
 		_check(not city._loaded.has(block),"stale assembly")
 	_check(checked==4,"rain outlet count")
+	for level in [1.,0.]:
+		city.set_night_factor(level)
+		_check(shared_paving!=null and is_equal_approx(shared_paving.get_shader_parameter("night"),level),"bake clock")
+	var library = preload("res://scripts/material_library.gd")
+	var path:StandardMaterial3D = library.surface("GARDEN_PATH",Color("dbd8c9"))
+	_check(path.detail_enabled and path.detail_albedo!=null and path.detail_normal!=null and path.ao_enabled,"missing garden aggregate or joints")
 	print("PASSAGES rain=",checked," failures=",failures)
 	world.queue_free()
 	await process_frame

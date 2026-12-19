@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="192" viewBox="0 0 512 192">
+<!-- NightGrid service register. Original vector stencils, no font dependency. -->
+<path fill="#d6ceaf" d="M0 0h512v192H0z"/>
+<path fill="#eab342" d="M256 0h256v96H256z"/>
+<path fill="#1e393d" d="M0 96h256v96H0zM9 8h238v80H9z"/>
+<path fill="#ecd99b" d="M16 14h58v68H16zM90 68h137v5H90z"/>
+<path fill="#233438" d="M45 21l25 49H20zM379 10l48 75h-96z"/>
+<path fill="#efb946" d="M44 34h7l-6 13h8L39 65l4-14h-7zM380 23h13l-11 21h13l-27 32 9-24h-13z"/>
+<g fill="none" stroke="#e7dec8" stroke-width="5">
+<path d="M90 23h22v34H90V23m36 0h20v16h-20v18h20m14 0h23V23h-23v16h23m16-16h22v34h-22V23M16 109h221v70H16z"/>
+<circle cx="55" cy="144" r="24"/>
+<path d="M55 122v44m-19-12 38-20m0 20-38-20m55-4h131m-131 14h89m-89 14h114"/>
+</g>
+<g fill="#233438">
+<path d="M275 117h9v49h-9zm15 0h3v49h-3zm9 0h7v49h-7zm15 0h4v49h-4zm9 0h14v49h-14zm21 0h5v49h-5zm12 0h8v49h-8zm14 0h4v49h-4zm9 0h9v49h-9zm14 0h6v49h-6zm14 0h3v49h-3zm10 0h10v49h-10z"/>
+<path d="M451 139h37v29h-37z"/>
+</g>
+<path stroke="#233438" stroke-width="7" fill="none" d="M459 141v-13c0-17 22-17 22 0v13"/>
+</svg>

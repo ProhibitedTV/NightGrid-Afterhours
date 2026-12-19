@@ -6,6 +6,15 @@ const Returns = preload("res://assets/models/nightgrid/shop_row/returns.glb")
 const Glazing = preload("res://shaders/row_glass.gdshader")
 const Passages = preload("res://assets/models/nightgrid/shop_row/passages.glb")
 const Paving = preload("res://shaders/passage_paving.gdshader")
+const Metalwork = preload("res://shaders/passage_metal.gdshader")
+# Baked slice centre, sRGB fixture swatch and task intensity. Keep one
+# downward source per passage and reuse the clock for static receivers.
+const FIXTURES = {
+	"Rewind":[.125,Color("ffe4bb"),2.32],
+	"Supper":[.375,Color("ffb574"),2.06],
+	"Matinee":[.625,Color("ffc086"),1.93],
+	"Tide":[.875,Color("dcebee"),2.18]
+}
 # Model, roof footprint (west/east/south/north), fixture and edge collision.
 const LANES = {
 	Vector2i(-3,1): ["Rewind",Vector4(-2.4,-.9,-6,-3),Vector3(-1.51,2.99,-4.5),Vector3(.75,2.4,2.8)],
@@ -34,6 +43,7 @@ var _stacks := {}
 var _window := ShaderMaterial.new()
 var _lens := StandardMaterial3D.new()
 var _paper := StandardMaterial3D.new()
+var _night := 0.
 
 func _init() -> void:
 	_window.shader = Glazing
@@ -46,6 +56,9 @@ func _init() -> void:
 	set_night(0.)
 
 func set_night(level: float) -> void:
+	_night = level
+	if _finishes.has("Paving"):
+		_finishes["Paving"].set_shader_parameter("night",level)
 	_lens.emission_energy_multiplier = level * 1.85
 	_paper.emission_energy_multiplier = .15 + level * .57
 	_window.set_shader_parameter("night", level)
@@ -62,13 +75,27 @@ func _finish(slot: String) -> Material:
 	if slot=="Paving":
 		var mix := ShaderMaterial.new()
 		mix.shader = Paving
+		mix.set_shader_parameter("field",preload("res://assets/models/nightgrid/shop_row/passage_field.png"))
+		mix.set_shader_parameter("night",_night)
 		mix.set_shader_parameter("concrete",load(CURB+"concrete_base_1k.jpg"))
 		mix.set_shader_parameter("relief",load(CURB+"concrete_normal_1k.jpg"))
 		mix.set_shader_parameter("arm",load(CURB+"concrete_arm_1k.png"))
 		_finishes[slot] = mix
 		return mix
+	if slot=="Metalwork":
+		var metal := ShaderMaterial.new()
+		metal.shader = Metalwork
+		metal.set_shader_parameter("paint",load(SCANS+"steel_base_1k.jpg"))
+		metal.set_shader_parameter("arm",load(SCANS+"steel_arm_1k.png"))
+		metal.set_shader_parameter("relief",load(SCANS+"steel_normal_1k.jpg"))
+		_finishes[slot] = metal
+		return metal
 	var mat := StandardMaterial3D.new()
-	if slot == "Cool":
+	if slot == "Register":
+		mat.albedo_texture = preload("res://assets/models/nightgrid/shop_row/utility_marks.svg")
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		mat.roughness = .56
+	elif slot == "Cool":
 		mat.albedo_color = Color("377478")
 		mat.emission_enabled = true
 		mat.emission = Color("8bd9de")
@@ -76,12 +103,16 @@ func _finish(slot: String) -> Material:
 	elif slot == "Leaf":
 		mat.albedo_color = Color("577a39")
 		mat.roughness = .62
-	elif slot == "Walnut" or slot == "Terrazzo":
-		var prefix := ROOM+("black_walnut_veneer_02_" if slot == "Walnut" else "terrazzo_tiles_")
+	elif slot in ["Walnut","Terrazzo","Tile"]:
+		var prefix := ROOM+str({"Walnut":"black_walnut_veneer_02_","Terrazzo":"terrazzo_tiles_","Tile":"long_white_tiles_"}[slot])
 		mat.albedo_texture = load(prefix+"diff_1k.jpg")
 		mat.normal_texture = load(prefix+"nor_gl_1k.jpg")
 		mat.roughness_texture = load(prefix+"arm_1k.jpg")
 		mat.normal_scale = .43
+		if slot=="Tile":
+			mat.albedo_color=Color("b7c8be")
+			mat.roughness=.73
+			mat.uv1_scale=Vector3.ONE*1.25
 		if slot == "Terrazzo":
 			mat.uv1_triplanar = true
 			mat.uv1_world_triplanar = true
@@ -93,13 +124,22 @@ func _finish(slot: String) -> Material:
 		mat.albedo_color = Color("b33b2a")
 		mat.metallic = .29
 		mat.roughness = .33
-	elif slot == "Display":
+	elif slot == "Display" or slot == "CaseGlass":
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color = Color(.34,.49,.56,.19)
 		mat.roughness = .089
 		mat.clearcoat_enabled = true
 		mat.clearcoat = .55
 		mat.clearcoat_roughness = .12
+		if slot=="CaseGlass":
+			mat.clearcoat=.12
+			mat.clearcoat_roughness=.31
+			mat.roughness=.27
+			mat.metallic_specular=.28
+			mat.albedo_color=Color(.28,.36,.39,.112)
+			mat.roughness_texture=load(CURB+"concrete_arm_1k.png")
+			mat.roughness_texture_channel=BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+			mat.uv1_scale=Vector3.ONE*1.26
 	else:
 		var root := SCANS+"steel"
 		match slot:
@@ -125,7 +165,7 @@ func _finish(slot: String) -> Material:
 		mat.normal_texture = load(root+"_normal_1k.jpg")
 		mat.roughness_texture = load(root+"_arm_1k.png")
 		mat.normal_scale = .68 if slot == "Cast" else .39
-	if mat.roughness_texture != null:
+	if mat.roughness_texture != null and slot!="CaseGlass":
 		mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 		mat.ao_texture = mat.roughness_texture
 		mat.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
@@ -148,6 +188,8 @@ func _model(label: String) -> Mesh:
 				var model := source.duplicate() as Mesh
 				for i in model.get_surface_count():
 					var slot := source.surface_get_material(i).resource_name
+					if library == Passages and slot == "Display":
+						slot = "CaseGlass"
 					if library == Passages and slot == "Lintel":
 						slot = "Galvanized"
 					if library == Passages and slot == "Lens" and item.name != &"Tide":
@@ -171,6 +213,13 @@ func passage(chunk:Node3D, block:Vector2i, center:Vector3) -> void:
 	view.visibility_range_end_margin = 6.
 	chunk.add_child(view)
 	view.set_instance_shader_parameter("shelter",roof)
+	var source:Array = FIXTURES[spec[0]]
+	var tint:Color = source[1].srgb_to_linear()
+	view.set_instance_shader_parameter("spill",Vector4(source[0],tint.r,tint.g,tint.b))
+	var pendant := view.name in [&"Supper",&"Matinee"]
+	var lamp:Vector3 = spec[2]
+	view.set_instance_shader_parameter("fixture",Vector4(lamp.x,2.51 if pendant else 3.03,lamp.z,float(pendant)))
+	view.set_instance_shader_parameter("marine",1. if view.name==&"Tide" else 0.)
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -188,8 +237,9 @@ func passage(chunk:Node3D, block:Vector2i, center:Vector3) -> void:
 	# the solid demising wall behind the case.
 	if view.name in [&"Supper",&"Rewind"]:
 		light.look_at_from_position(light.position,center+Vector3(edge,1.25,light.position.z-center.z))
-	light.light_color = Color("ffca91") if block.y!=-4 else Color("dfefed")
-	light.light_energy = 2.6
+	light.light_color = source[1]
+	light.light_energy = source[2]
+	light.light_specular = .37
 	light.spot_range = 4.7
 	light.spot_angle = 63.
 	light.distance_fade_enabled = true

@@ -934,7 +934,40 @@ func _build_block_street(ix: int, iz: int) -> void:
 		for mark in range(4):
 			_detail(center + Vector3(0.0, 0.175, -6.0 + float(mark) * 6.0), Vector3(3.4, 0.02, 0.10), Color("62686e"))
 	_furniture(center, district)
+	if Vector2i(ix,iz) in [Vector2i(-3,-2),Vector2i(0,-4)]:
+		_market_lights(center,district=="NORTH QUAY")
 	_statistics["street_props"] += 1
+
+func _market_lights(center:Vector3,quay:bool)->void:
+	# Reuse the existing formed copper pendant, centred on each stall ridge.
+	# The scaled rose meets the underside of the 2.891 m top rail.
+	var pair := MultiMesh.new()
+	pair.transform_format=MultiMesh.TRANSFORM_3D
+	pair.mesh=HighStreet.mesh_for("Pendant",1 if quay else 0)
+	pair.instance_count=2
+	var rig := MultiMeshInstance3D.new()
+	rig.name="MarketPendants"
+	rig.multimesh=pair
+	rig.position=center+Vector3(0,.14,-18.6)
+	rig.visibility_range_end=42.
+	rig.visibility_range_end_margin=4.
+	_active_chunk.add_child(rig)
+	const SCALE := .405
+	for i in 2:
+		var mount := Vector3(-5.+10.*i,2.85,0.)
+		pair.set_instance_transform(i,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*SCALE),mount-Vector3.UP*5.07*SCALE))
+		var spot := SpotLight3D.new()
+		spot.position=mount-Vector3.UP*(1.94*SCALE+.043)
+		spot.rotation.x=-PI*.5
+		spot.light_color=HighStreet.TONES[1 if quay else 0]
+		spot.light_energy=2.45
+		spot.light_specular=.27
+		spot.spot_range=3.46
+		spot.spot_angle=64.
+		spot.distance_fade_enabled=true
+		spot.distance_fade_begin=12.
+		spot.distance_fade_length=7.
+		rig.add_child(spot)
 
 
 func _build_landmark(center: Vector3, name: String) -> void:
@@ -1018,8 +1051,9 @@ func _build_landmark(center: Vector3, name: String) -> void:
 		"HORIZON COMMONS":
 			label_color = Color("a8dfa6")
 			# Public green and walk-through health pavilion.
-			_detail(center + Vector3(0.0, 0.19, 0.0), Vector3(36.0, 0.11, 5.0), Color("a4a28e"), false, "PAVERS")
-			_detail(center + Vector3(0.0, 0.19, 0.0), Vector3(5.0, 0.11, 36.0), Color("a4a28e"), false, "PAVERS")
+			_detail(center + Vector3(0.0, 0.19, 0.0), Vector3(36.0, 0.11, 5.0), Color("dbd8c9"), false, "GARDEN_PATH")
+			for side in [-1.,1.]:
+				_detail(center+Vector3(0,.19,side*10.25),Vector3(5.,.11,15.5),Color("dbd8c9"),false,"GARDEN_PATH")
 			var garden := HorizonGarden.new()
 			garden.name = "HorizonCommonsGarden"
 			garden.position = center

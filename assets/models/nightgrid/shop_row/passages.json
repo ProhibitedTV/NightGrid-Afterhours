@@ -6,12 +6,14 @@
   "profiles": "tools/art/author_shop_row.py",
   "triangles": {
     "Reclaim": 1284,
-    "Rewind": 19232,
-    "Supper": 27700,
-    "Matinee": 19692,
-    "Tide": 14720
+    "Rewind": 20360,
+    "Supper": 33116,
+    "Matinee": 20940,
+    "Tide": 15848
   },
-  "sha256": "bee0139d49f87918cf96d918838b20d295de2e6af0613ecc87918f01b96f03c4",
+  "sha256": "811fbea9243144e168b0ac5069e4b7a43741133a33ef730b5cab28081dee26b1",
+  "bake": "tools/art/passage_bake.py",
+  "field_sha256": "efe9079aaab1d07e45dd52fa7ede9dda58d3f433a51253ab9c07f6eb05e03b70",
   "walls_roof_side": {
     "Rewind": [
       -2.4,

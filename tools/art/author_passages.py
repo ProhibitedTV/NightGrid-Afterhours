@@ -6,10 +6,35 @@ from math import sin, cos, tau
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from author_shop_row import Part, OUT, bpy, parts, materials
+from author_shop_row import Part as Stock, OUT, bpy, parts, materials
+from passage_bake import geometry, receiver, save_atlas
 
-for name in ("Leaf", "Patina", "Paving", "Cool"):
+for name in ("Leaf", "Patina", "Paving", "Cool", "Metalwork", "Register", "Tile"):
     materials[name] = bpy.data.materials.new(name)
+
+
+class Part(Stock):
+    def __init__(self, name):
+        super().__init__(name)
+        self.tags = {}
+
+    def label(self, x, sign, y, z, width, height, index):
+        first = len(self.vertices)
+        for u, v in ((0,0),(1,0),(1,1),(0,1)):
+            self.tags[len(self.vertices)] = ((index%2+.018+u*.964)/2,(1-index//2+.035+v*.93)/2)
+            self.vertices.append((x,-z+sign*width*(u-.5),y+height*(v-.5)))
+        self.faces.append(tuple(range(first,first+4)))
+        self.slots.append("Register")
+
+    def finish(self):
+        super().finish()
+        mesh = bpy.data.objects[self.name].data
+        for poly in mesh.polygons:
+            if mesh.materials[poly.material_index].name=="Porcelain" and abs(poly.normal.z)<.98:
+                poly.use_smooth = True
+        for loop in mesh.loops:
+            if loop.vertex_index in self.tags:
+                mesh.uv_layers.active.data[loop.index].uv = self.tags[loop.vertex_index]
 
 # Left and right wall faces, roof start and end along +Z, sheltered side.
 sites = {
@@ -77,6 +102,7 @@ def plant(p, x, sign, z, high):
         s("Sash",x+.26*sign,high-.07,u,.56,.07,.07)
         p.pipe("Sash",(x,high-.45,u),(x+sign*.47,high,u),.032)
     s("Lintel",x+sign*.27,high,z,.45,.78,1.24,.05)
+    p.label(x+.499*sign,sign,high+.676,z+.37,.206,.072,2)
     a = x+.5*sign
     b = high+.39
     for i in range(13):
@@ -116,6 +142,20 @@ def services(p, x, sign, z, top):
     s("Lintel",x+sign*.103,1.14,z+.72,.24,.86,.68,.032)
     s("Sash",x+sign*.232,1.53,z+.72,.027,.28,.5)
     s("Cool",x+sign*.253,1.62,z+.65,.023,.082,.24)
+    # Door gasket, folded lip, real fasteners and earthed IO block.
+    for end in (-1,1):
+        s("Sash",x+sign*.225,1.16,z+.72+end*.297,.01,.79,.009)
+        for h in (1.19,1.94):
+            u = z+.72+end*.264
+            p.pipe("Sash",(x+sign*.222,h,u),(x+sign*.24,h,u),.021,12)
+            p.pipe("Lintel",(x+sign*.24,h,u),(x+sign*.252,h,u),.014,6)
+        for h in (1.29,1.75):
+            p.pipe("Patina",(x+sign*.21,h,z+.72+end*.331),(x+sign*.21,h+.102,z+.72+end*.331),.019)
+    s("Lintel",x+sign*.144,1.991,z+.72,.312,.034,.748,.01)
+    p.label(x+sign*.227,sign,1.895,z+.72,.39,.111,0)
+    p.label(x+sign*.25,sign,1.661,z+.891,.108,.095,1)
+    for i in range(8):
+        s("Sash",x+sign*.266,1.639,z+.56+.024*i,.005,.013+.005*(i%4),.015)
     for j in range(4):
         u = z+.49+j*.136
         p.pipe("Lintel",(x+.08*sign,2,u),(x+.08*sign,3.68,u),.022)
@@ -163,6 +203,18 @@ def shelter(p, x, sign, start, end, name):
             s(key,edge,2.64,u+.5,.032,.24,.974)
             s("Shade",edge+sign*.018,2.665,u+.5,.014,.026,.974)
     p.pipe("Lintel",(edge,2.86,start),(edge,2.86,end),.05)
+    # Surface conduit ends at the wall. Each pendant stem terminates in a boot.
+    if name in ("Supper","Matinee"):
+        a = edge-sign*.27
+        p.pipe("Sash",(a,2.91,start),(a,2.91,end),.026)
+        p.pipe("Sash",(a,2.91,start),(x,3.39,start),.026)
+        for i in range(count):
+            u = start+i+.5
+            p.pipe("Lintel",(a,2.844,u),(a,2.938,u),.047)
+    else:
+        p.pipe("Sash",(x,3.33,mid),(x+sign*.89,3.18,mid),.026)
+        for off in (-.71,.71):
+            p.pipe("Lintel",(x+.89*sign,3.19,mid+off),(x+.89*sign,3.38,mid+off),.038)
     if name in ("Supper","Matinee"):
         # Ribbed amber pendants and their overhead supply.
         for i in range(count):
@@ -202,6 +254,8 @@ def shelter(p, x, sign, start, end, name):
                 s("Sash",x+sign*.472,h,u,.04,.56,.432,.01)
                 s("Lintel",x+sign*.5,h+.26,u+.143,.02,.116,.054)
                 s("Cool",x+sign*.513,h+.415,u+.143,.006,.016,.046)
+                if j==0 and i%2==0:
+                    p.label(x+sign*.496,sign,h+.44,u-.036,.211,.077,3)
         s("Cool",x+sign*.51,1.5,mid,.04,.29,.65)
         for j in range(3):
             s("Sash",x+sign*.533,1.55+j*.06,mid-.095,.011,.026,.30-j*.048)
@@ -214,7 +268,7 @@ def shelter(p, x, sign, start, end, name):
     for i in range(int(w/.12)):
         s("Sash",x+sign*.524,.23,mid-w/2+.08+i*.12,.018,.76,.014)
     s("Lintel",x+sign*.352,1.02,mid,.73,.068,w+.15,.028)
-    s("Sash",x+sign*.054,1.09,mid,.14,1.38,w)
+    s("Tile" if name=="Supper" else "Sash",x+sign*.054,1.09,mid,.14,1.38,w)
     for i in (-1,1):
         s("Walnut",x+sign*.25,1.09,mid+i*w/2,.52,1.35,.093)
     s("Walnut",x+sign*.25,2.42,mid,.52,.13,w+.12)
@@ -225,12 +279,23 @@ def shelter(p, x, sign, start, end, name):
         for i in range(8 if name=="Supper" else 5):
             u = mid-w/2+.32+i*(w-.64)/(7 if name=="Supper" else 4)
             if name=="Supper":
-                for j in range(1+i%4):
-                    y = h+.043+.054*j
+                for j in range(1+i%3):
+                    y = h+.043+.049*j
                     def ring(t, r):
-                        return [(x+sign*.30+r*cos(j*tau/14),t,u+r*sin(j*tau/14)) for j in range(14)]
-                    p.loft("Porcelain",ring(y,.059),ring(y+.094,.156))
-                    p.loft("Shade",ring(y+.094,.149),ring(y+.099,.149))
+                        return [(x+sign*.30+r*cos(n*tau/20),t,u+r*sin(n*tau/20)) for n in range(20)]
+                    # Glazed foot, rounded shoulder and rolled rim. Continuous
+                    # rings avoid internal caps where the sections meet.
+                    first = len(p.vertices)
+                    profile = [(0,.063),(.014,.064),(.035,.111),(.067,.14),(.094,.153),(.101,.149)]
+                    for dy,radius in profile:
+                        p.vertices.extend((a,-c,b) for a,b,c in ring(y+dy,radius))
+                    for k in range(len(profile)-1):
+                        for n in range(20):
+                            a = first+20*k+n
+                            b = first+20*k+(n+1)%20
+                            p.faces.append((a,a+20,b+20,b))
+                            p.slots.append("Porcelain")
+                    p.loft("Shade",ring(y+.094,.149),ring(y+.101,.149))
                 for t in (-.039,.039):
                     p.pipe("Walnut",(x+sign*.26,y+.11,u-.14+t),(x+sign*.33,y+.11,u+.21+t),.008)
                 if i%2==0:
@@ -390,15 +455,22 @@ def build(name, l, r, start, end, sign):
 
 
 reclaim()
+atlas = []
 for name, args in sites.items():
     build(name,*args)
+    tree = geometry(bpy.data.objects[name].data, materials["Metalwork"])
+    atlas.append(receiver(name,args,tree))
+    print("BAKED",name,flush=True)
+save_atlas(OUT/"passage_field.png",atlas)
 target = OUT/"passages.glb"
 bpy.ops.export_scene.gltf(filepath=str(target), export_format="GLB", export_yup=True,
-                          export_animations=False, export_tangents=True)
+                          export_animations=False, export_tangents=True,
+                          export_vertex_color="ACTIVE", export_all_vertex_colors=True)
 (OUT/"passages.json").write_text(json.dumps({
     "author":"NightGrid Afterhours", "blender":bpy.app.version_string,"units":"metres",
     "source":"tools/art/author_passages.py","profiles":"tools/art/author_shop_row.py",
     "triangles":parts,"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
+    "bake":"tools/art/passage_bake.py", "field_sha256":hashlib.sha256((OUT/"passage_field.png").read_bytes()).hexdigest(),
     "walls_roof_side":sites, "runtime":"scripts/shop_row.gd"
 },indent=2)+"\n",encoding="utf-8")
 print("PASSAGES",parts)
