@@ -10,7 +10,7 @@ from refine import sha, load
 from review_queue import scan
 
 FILES = ("lod0.glb", "lod1.glb", "lod2.glb", "collision.glb")
-VERSION = re.compile(r"^4\.7\.2(?:[.\-+]|$)")
+VERSION = re.compile(r"^4\.8(?:\.0)?\.stable(?:[.\-+]|$)")
 MARK = "ANUBIS_IMPORT_PASS "
 
 
@@ -32,7 +32,7 @@ def run(raw, refined, size, binary, output):
     binary = binary.resolve(strict=True)
     version = subprocess.check_output([str(binary),"--version"],text=True,timeout=30).strip()
     if not VERSION.match(version):
-        raise ValueError("Expected Godot 4.7.2, got "+version)
+        raise ValueError("Expected Godot 4.8 stable, got "+version)
     script = Path(__file__).with_name("validate.gd")
     engine = {"version":version,"binary_sha256":sha(binary),"script_sha256":sha(script)}
     rows = []
