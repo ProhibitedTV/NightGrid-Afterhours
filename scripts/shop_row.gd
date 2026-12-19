@@ -5,6 +5,8 @@ const Library = preload("res://assets/models/nightgrid/shop_row/row.glb")
 const Returns = preload("res://assets/models/nightgrid/shop_row/returns.glb")
 const Glazing = preload("res://shaders/row_glass.gdshader")
 const Passages = preload("res://assets/models/nightgrid/shop_row/passages.glb")
+const Linings = preload("res://assets/models/nightgrid/shop_row/passage_lining.glb")
+const RenderCoat = preload("res://shaders/passage_lining.gdshader")
 const Paving = preload("res://shaders/passage_paving.gdshader")
 const Metalwork = preload("res://shaders/passage_metal.gdshader")
 # Baked slice centre, sRGB fixture swatch and task intensity. Keep one
@@ -25,6 +27,7 @@ const LANES = {
 const SCANS = "res://assets/models/nightgrid/crane_gear/textures/"
 const CURB = "res://assets/models/nightgrid/central_exchange_curb/textures/"
 const ROOM = "res://assets/pbr/synaxis_breakroom/"
+const PLASTER = "res://assets/pbr/synaxis_architecture/white_plaster_02_"
 # Front, repeating upper course and roof plant. A second option within a block
 # follows the structural material or roof height of the actual building.
 const SECTIONS = {
@@ -60,6 +63,8 @@ func set_night(level: float) -> void:
 	_night = level
 	if _finishes.has("Paving"):
 		_finishes["Paving"].set_shader_parameter("night",level)
+	if _finishes.has("Lining"):
+		_finishes["Lining"].set_shader_parameter("night",level)
 	_lens.emission_energy_multiplier = level * 1.85
 	_paper.emission_energy_multiplier = .15 + level * .57
 	_window.set_shader_parameter("night", level)
@@ -83,6 +88,16 @@ func _finish(slot: String) -> Material:
 		mix.set_shader_parameter("arm",load(CURB+"concrete_arm_1k.png"))
 		_finishes[slot] = mix
 		return mix
+	if slot=="Lining":
+		var coat := ShaderMaterial.new()
+		coat.shader = RenderCoat
+		coat.set_shader_parameter("mineral",load(PLASTER+"diff_1k.jpg"))
+		coat.set_shader_parameter("relief",load(PLASTER+"nor_gl_1k.jpg"))
+		coat.set_shader_parameter("arm",load(PLASTER+"arm_1k.jpg"))
+		coat.set_shader_parameter("prints",preload("res://assets/models/nightgrid/shop_row/passage_print.png"))
+		coat.set_shader_parameter("night",_night)
+		_finishes[slot] = coat
+		return coat
 	if slot=="Metalwork":
 		var metal := ShaderMaterial.new()
 		metal.shader = Metalwork
@@ -182,6 +197,8 @@ func _model(label: String) -> Mesh:
 		var library := Returns if label.begins_with("Works") or label.begins_with("Office") or label in ["Outreach","Hydrant"] else Library
 		if label in ["Reclaim","Rewind","Supper","Matinee","Tide"]:
 			library = Passages
+		elif label.ends_with("Lining"):
+			library = Linings
 		var scene := library.instantiate()
 		for item in scene.get_children():
 			if item is MeshInstance3D:
@@ -221,6 +238,18 @@ func passage(chunk:Node3D, block:Vector2i, center:Vector3) -> void:
 	var lamp:Vector3 = spec[2]
 	view.set_instance_shader_parameter("fixture",Vector4(lamp.x,2.51 if pendant else 3.03,lamp.z,float(pendant)))
 	view.set_instance_shader_parameter("marine",1. if view.name==&"Tide" else 0.)
+	# Quay is an A/B station only until its dry and rainy close-ups meet budget.
+	var args := OS.get_cmdline_user_args()
+	var fitted:bool = view.name in [&"Supper",&"Matinee"] or (view.name==&"Tide" and "--lining-quay" in args)
+	if fitted and "--lining-reference" not in args:
+		var lining := MeshInstance3D.new()
+		lining.name = "Lining"
+		lining.mesh = _model(str(spec[0])+"Lining")
+		lining.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lining.visibility_range_end = view.visibility_range_end
+		lining.visibility_range_end_margin = view.visibility_range_end_margin
+		view.add_child(lining)
+		lining.set_instance_shader_parameter("spill",Vector4(source[0],tint.r,tint.g,tint.b))
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()

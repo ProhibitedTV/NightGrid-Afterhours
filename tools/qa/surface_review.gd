@@ -25,6 +25,15 @@ const STATIONS = [
 	["drain-rain",B,Vector3(.35,1.57,-12.7),Vector3(.73,.55,-8.08),18.5]
 ]
 const TIMED = ["coil","supper","pickup","shelter","supper-rain","drain-rain"]
+const WALLS = [
+	["market-day",V,Vector3(-.28,1.64,-12.7),Vector3(1.56,1.71,-8.72),12.5],
+	["menu",V,Vector3(1.92,1.63,-11.33),Vector3(3.25,1.62,-10.54),18.5],
+	["late-day",A,Vector3(.14,1.68,-8.9),Vector3(-.78,1.95,-3.3),12.5],
+	["show",A,Vector3(-.82,1.64,-6.3),Vector3(-2.5,1.74,-5.49),22.1],
+	["harbor-day",Q,Vector3(.72,1.68,-13.3),Vector3(-2.22,1.66,-8.42),12.5],
+	["wake",Q,Vector3(-1.58,1.61,-10.16),Vector3(-3.05,1.58,-9.38),22.1],
+	["wake-rain",Q,Vector3(-1.58,1.61,-10.16),Vector3(-3.05,1.58,-9.38),22.1]
+]
 var viewport:RID
 var env:Environment
 
@@ -46,9 +55,10 @@ func _drive(film:bool)->bool:
 	RenderingServer.viewport_set_measure_render_time(viewport,true)
 	world.day_night.set_weather("clear")
 	var last := Vector3.ZERO
-	for pose in STATIONS:
+	var walls := "--lining-detail" in OS.get_cmdline_user_args()
+	for pose in (WALLS if walls else STATIONS):
 		var key:String=pose[0]
-		if key=="quay-rain" and not await _rain(): return false
+		if key in ["quay-rain","wake-rain"] and not await _rain(): return false
 		var c:Vector3=pose[1]
 		world.day_night.set_hour(pose[4])
 		world.player.global_position=c+Vector3(0,1.2,-16.8)
@@ -59,7 +69,7 @@ func _drive(film:bool)->bool:
 			last=c
 		lens.global_position=c+pose[2]
 		lens.look_at(c+pose[3])
-		if not await _collect(key,key in TIMED): return false
+		if not await _collect(key,walls or key in TIMED): return false
 		if key=="supper" and not info.ssil:
 			env.ssil_enabled=true
 			if not await _collect("supper-ssil",true): return false
