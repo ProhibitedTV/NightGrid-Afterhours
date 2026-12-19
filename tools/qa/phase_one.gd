@@ -1,7 +1,7 @@
 extends "res://tools/qa/surface_review.gd"
 ## Same occupied city and camera poses on both sides. Only the optional,
 ## paused discovery run masks render groups. Never time the masked scene.
-const EXCHANGE := Vector3(1.85,1.68,40.)
+const EXCHANGE = Vector3(1.85,1.68,40.)
 const CASES = [
 	["supper",V,Vector3(-.28,1.64,-12.7),Vector3(1.56,1.71,-8.72),22.1],
 	["shelter",Q,Vector3(-.29,1.65,-13.6),Vector3(.96,1.69,-9),22.1],
