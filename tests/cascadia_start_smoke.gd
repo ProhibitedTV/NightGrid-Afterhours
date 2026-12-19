@@ -30,13 +30,11 @@ func _run() -> void:
 	if not folder.is_absolute_path() or not "/qa-output/cascadia/" in folder or not OS.get_user_data_dir().replace("\\","/").to_lower().begins_with(folder+"/roaming/"):
 		_fail("use isolated profiles")
 		return
-	var first := "res://scenes/cascadia_start.tscn"
-	if OS.has_feature("cascadia_world"):
-		first = ProjectSettings.get_setting_with_override("application/run/main_scene")
-	if change_scene_to_file(first) != OK:
-		_fail("start scene")
-		return
-	await scene_changed
+	if current_scene == null:
+		if change_scene_to_file("res://scenes/cascadia_start.tscn") != OK:
+			_fail("start scene")
+			return
+		await scene_changed
 	if current_scene.name != "CascadiaStart":
 		_fail("selector missing")
 		return

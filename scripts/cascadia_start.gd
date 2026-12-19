@@ -26,6 +26,15 @@ func _ready() -> void:
 	graph = Graph.new()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	resized.connect(queue_redraw)
+	# Release templates ignore --script. Attach the keyboard replay only to
+	# an explicitly isolated QA profile, as in the urban campaign harness.
+	if "--verify-selector" in args and get_tree().get_script() == null:
+		var folder := OS.get_environment("CASCADIA_OUT").replace("\\","/").to_lower()
+		var user := OS.get_user_data_dir().replace("\\","/").to_lower()
+		if folder.is_absolute_path() and "/qa-output/cascadia/" in folder and user.begins_with(folder+"/roaming/"):
+			var tree := get_tree()
+			tree.set_script(load("res://tests/cascadia_start_smoke.gd"))
+			tree.call_deferred("_run")
 
 func _start(regional: bool) -> void:
 	if starting:
