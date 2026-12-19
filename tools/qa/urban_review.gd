@@ -34,7 +34,7 @@ var info := {}
 func _initialize() -> void:
 	call_deferred("_review")
 
-func _review() -> void:
+func _review(in_game := false) -> void:
 	var user_dir := OS.get_user_data_dir().replace("\\","/").to_lower()
 	if not out.is_absolute_path() or not user_dir.begins_with(out.replace("\\","/").to_lower()+"/roaming/") or not "/qa-output/urban/" in user_dir:
 		push_error("Use an isolated urban review profile")
@@ -50,10 +50,11 @@ func _review() -> void:
 	root.borderless = true
 	root.size = Vector2i(1920,1080)
 	root.get_node("GameSession").set("boot_menu_shown",true)
-	if change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
+	if not in_game and change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene")) != OK:
 		quit(2)
 		return
-	await scene_changed
+	if not in_game:
+		await scene_changed
 	while current_scene == null or not current_scene.has_node("GameMenus"):
 		if Time.get_ticks_msec()-started > 120000:
 			quit(3)
@@ -101,7 +102,7 @@ func _review() -> void:
 	quit()
 
 func _rain() -> bool:
-	world.day_night.set_hour(18.5)
+	world.day_night.set_hour(22.1 if "--urban-night" in OS.get_cmdline_user_args() else 18.5)
 	world.day_night.set_weather("rain")
 	for i in 640:
 		await RenderingServer.frame_post_draw
@@ -206,6 +207,7 @@ func _drive(film: bool) -> bool:
 		start = sites[PORT]+Vector3(-88.,1.,2.25)
 		direction = Vector3.RIGHT
 	var length := 98. if regional else 127.
+	var target_speed := 30. if regional and "--urban-fast" in OS.get_cmdline_user_args() else 15.
 	var viewport := root.get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(viewport,not film)
 	if film:
@@ -237,10 +239,13 @@ func _drive(film: bool) -> bool:
 		if not film:
 			recorder.call("begin_capture",stream.loads,stream.stage_steps,stream.total_build_usec)
 		var frame := 0
+		var peak := 0.
 		var t0 := Engine.get_physics_frames()
+		_lap_started(lap)
 		var previous := Time.get_ticks_usec()
 		while (car.global_position-start).dot(direction)<length and Engine.get_physics_frames()-t0<780:
-			if car.get("speed") < 15.:
+			peak = maxf(peak,car.speed)
+			if car.get("speed") < target_speed:
 				Input.action_press("drive_accelerate")
 			else:
 				Input.action_release("drive_accelerate")
@@ -265,6 +270,7 @@ func _drive(film: bool) -> bool:
 				previous = now
 			frame += 1
 		Input.action_release("drive_accelerate")
+		_lap_finished(lap)
 		if not film:
 			recorder.call("end_capture")
 			if str(recorder.call("export_csv",out.path_join("stream%d.csv"%lap))).is_empty():
@@ -275,6 +281,8 @@ func _drive(film: bool) -> bool:
 			csv.store_string("\n".join(trace))
 			csv.close()
 		var travelled := (car.global_position-start).dot(direction)
+		info["peak_speed_kph%d"%lap] = peak * 3.6
+		info["hour%d"%lap] = world.day_night.hour
 		info["lap%d"%lap] = {"frames":frame,"distance_m":travelled,"end":str(car.global_position),
 			"condition":car.get("condition"),"weather":world.day_night.get_weather(),"film":world.day_night.surface_film()}
 		print("URBAN drive ",info["lap%d"%lap])
@@ -283,6 +291,12 @@ func _drive(film: bool) -> bool:
 		if travelled<length or world.current_car!=car:
 			return false
 	return true
+
+func _lap_started(_lap:int) -> void:
+	pass
+
+func _lap_finished(_lap:int) -> void:
+	pass
 
 # Sample the live tree outside the recorder. Active material identities are
 # an inventory, not a count of GPU descriptor changes.

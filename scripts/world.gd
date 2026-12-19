@@ -2959,6 +2959,7 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 		var hero := KestrelVisual.new()
 		hero.name = "KestrelS6HeroVisual"
 		hero.batch_trim = true
+		hero.start_parked = true
 		hero.configure(color, police)
 		car.add_child(hero)
 	if assembly:
@@ -3023,18 +3024,19 @@ func _spawn_traffic() -> void:
 			city_fleet[key] = vehicle
 	_drivable.assign(cars)
 	_drivable.append_array(city_fleet.values())
-	if not assembly:
-		# Finish overrides and wheel pivots are now in place. Keep deforming
-		# crash panels and every lens on their original rendering path.
-		var depth := preload("res://scripts/rigid_depth.gd").new()
-		for vehicle in _drivable:
-			var rig := vehicle.get_node_or_null("RoadCarVisual") as Node3D
-			if rig == null:
+	# Finish overrides and wheel pivots are now in place. Every caster
+	# inherits its own hinge, suspension or steering parent. A changed
+	# layout or unknown material keeps its original shadow surfaces.
+	const FleetDepth = preload("res://assets/models/nightgrid/motor_pool/rigid_depth.res")
+	const Depth = preload("res://scripts/rigid_depth.gd")
+	for vehicle in _drivable:
+		var rig := vehicle.get_node_or_null("RoadCarVisual") as Node3D
+		if rig == null:
+			continue
+		for part: MeshInstance3D in rig.find_children("*","MeshInstance3D",true,false):
+			if rig is RoadCarVisual and rig._crash_sources.has(part):
 				continue
-			for part: MeshInstance3D in rig.find_children("*","MeshInstance3D",true,false):
-				if part.mesh and part.mesh.resource_name in ["cinder_r9_Cabin","cinder_r9_DoorL0",
-						"cinder_r9_DoorR0","wheel_Wheel","wheel_BrakeCaliperL","wheel_BrakeCaliperR"]:
-					depth.attach(part)
+			Depth.attach_baked(part,FleetDepth)
 
 func _place_city_fleet(restore: Dictionary) -> void:
 	# Allocate once, after restoring legacy cars. Never respawn on streaming

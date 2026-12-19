@@ -1,0 +1,220 @@
+{
+ "endfilm": {
+  "base": "pipe-beforefilm",
+  "frames": 261,
+  "different": [
+   {
+    "name": "frame0055.jpg",
+    "bbox": [
+     16,
+     440,
+     24,
+     448
+    ],
+    "mae": 1.25e-05,
+    "max_delta": 1,
+    "pixels": 26,
+    "over8": 0,
+    "over32": 0
+   },
+   {
+    "name": "frame0230.jpg",
+    "bbox": [
+     16,
+     168,
+     24,
+     176
+    ],
+    "mae": 0.0001046,
+    "max_delta": 49,
+    "pixels": 57,
+    "over8": 1,
+    "over32": 1
+   }
+  ]
+ },
+ "bakefilm": {
+  "base": "pipe-beforefilm",
+  "frames": 261,
+  "different": [
+   {
+    "name": "frame0055.jpg",
+    "bbox": [
+     16,
+     440,
+     24,
+     448
+    ],
+    "mae": 1.25e-05,
+    "max_delta": 1,
+    "pixels": 26,
+    "over8": 0,
+    "over32": 0
+   },
+   {
+    "name": "frame0230.jpg",
+    "bbox": [
+     16,
+     168,
+     24,
+     176
+    ],
+    "mae": 0.0001046,
+    "max_delta": 49,
+    "pixels": 57,
+    "over8": 1,
+    "over32": 1
+   }
+  ]
+ },
+ "endsites": {
+  "base": "pipe-startsites",
+  "frames": 4,
+  "different": [
+   {
+    "name": "quay.jpg",
+    "bbox": [
+     0,
+     575,
+     1920,
+     1080
+    ],
+    "mae": 1.930086,
+    "max_delta": 54,
+    "pixels": 849902,
+    "over8": 240285,
+    "over32": 1536
+   }
+  ]
+ },
+ "finalsites": {
+  "base": "pipe-startsites",
+  "frames": 4,
+  "different": [
+   {
+    "name": "quay.jpg",
+    "bbox": [
+     0,
+     575,
+     1920,
+     1080
+    ],
+    "mae": 2.4976111,
+    "max_delta": 63,
+    "pixels": 859856,
+    "over8": 335686,
+    "over32": 9981
+   }
+  ]
+ },
+ "shoreend": {
+  "base": "pipe-shorestart",
+  "frames": 7,
+  "different": [
+   {
+    "name": "blue_hour.jpg",
+    "bbox": [
+     287,
+     352,
+     1728,
+     1080
+    ],
+    "mae": 0.0731633,
+    "max_delta": 220,
+    "pixels": 66949,
+    "over8": 2105,
+    "over32": 1180
+   },
+   {
+    "name": "prism_club.jpg",
+    "bbox": [
+     0,
+     368,
+     1696,
+     1080
+    ],
+    "mae": 0.2505602,
+    "max_delta": 207,
+    "pixels": 103105,
+    "over8": 18733,
+    "over32": 12666
+   },
+   {
+    "name": "quay.jpg",
+    "bbox": [
+     0,
+     575,
+     1920,
+     1080
+    ],
+    "mae": 2.5418316,
+    "max_delta": 68,
+    "pixels": 859146,
+    "over8": 342079,
+    "over32": 11021
+   },
+   {
+    "name": "quayside.jpg",
+    "bbox": [
+     0,
+     424,
+     1920,
+     1080
+    ],
+    "mae": 3.1539754,
+    "max_delta": 178,
+    "pixels": 1021799,
+    "over8": 394835,
+    "over32": 19546
+   },
+   {
+    "name": "static_room.jpg",
+    "bbox": [
+     232,
+     320,
+     1671,
+     1064
+    ],
+    "mae": 0.0876868,
+    "max_delta": 216,
+    "pixels": 85569,
+    "over8": 2098,
+    "over32": 1439
+   },
+   {
+    "name": "vesper.jpg",
+    "bbox": [
+     383,
+     655,
+     465,
+     689
+    ],
+    "mae": 0.0021155,
+    "max_delta": 68,
+    "pixels": 1602,
+    "over8": 80,
+    "over32": 26
+   }
+  ]
+ },
+ "endport": {
+  "base": "pipe-baselineport",
+  "frames": 1,
+  "different": [
+   {
+    "name": "ironhaven.jpg",
+    "bbox": [
+     0,
+     312,
+     1920,
+     1080
+    ],
+    "mae": 0.3333518,
+    "max_delta": 199,
+    "pixels": 176100,
+    "over8": 10076,
+    "over32": 6841
+   }
+  ]
+ }
+}

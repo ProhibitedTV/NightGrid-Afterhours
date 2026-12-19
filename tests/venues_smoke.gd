@@ -33,6 +33,22 @@ func _verify() -> void:
 	var unique_signs := {}
 	for spec in catalog.VENUES:
 		var facade: Node3D = venues.get_node(str(spec["id"]))
+		var depth := facade.get_node_or_null("FixtureDepth") as MultiMeshInstance3D
+		if not depth or depth.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			_fail("Missing frontage depth batch for "+str(spec["id"]))
+			return
+		var casters := facade.find_children("PatronDepth","MeshInstance3D",true,false)
+		if casters.size() != venues.get("_patrons")[spec["id"]].size():
+			_fail("Missing patron shadows")
+			return
+		for caster: MeshInstance3D in casters:
+			var actor := caster.get_parent() as MeshInstance3D
+			if caster.skin != actor.skin or caster.get_node(caster.skeleton) != actor.get_node(actor.skeleton) or actor.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				_fail("Patron depth lost the original bind or skeleton")
+				return
+			if caster.mesh.get_surface_count() >= actor.mesh.get_surface_count():
+				_fail("No shadow surface consolidation")
+				return
 		var pad: MeshInstance3D
 		for child in facade.get_children():
 			if child is MeshInstance3D and child.mesh is BoxMesh and child.mesh.size == Vector3(8.4, 0.09, 5.3) and child.position == Vector3(0.0, 0.19, -0.5):

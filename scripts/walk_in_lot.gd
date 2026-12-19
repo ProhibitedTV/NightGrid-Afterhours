@@ -26,6 +26,7 @@ var _width: float
 var _depth: float
 var _height: float
 var _dressed := false
+var _displays_ready := false
 var _worktop_anchors: Array[Vector3] = []
 var physical_venue_id := ""
 var home_id := ""
@@ -186,18 +187,42 @@ func dress(district: String, _accent: Color, variant: int, coffee := false) -> v
 	_flush_interior_visuals()
 
 ## Original shop dressing, with the same collision-first streamed shell.
-func dress_clothing_store(store_id:String=ClothingStore.ID) -> void:
+func prepare_clothing_store(store_id:String) -> void:
 	if _dressed or not ClothingStore.STORES.has(store_id):
 		return
 	_dressed=true
 	clothing_store_id=store_id
+	var black := _mat(Color(ClothingStore.THEMES[store_id]["base"]))
+	# All four permanent obstacles and their matching solids precede
+	# merchandise. No collision is added during the later display stage.
+	_section("Furnishing",Vector3(-3.55,.52,2.8),Vector3(1.65,1.04,1.7),black)
+	for z in [2.6,6.3,11.8]:
+		_section("Furnishing",Vector3(3.58,.45,z),Vector3(1.45,.90,1.55),black)
+	_flush_interior_visuals()
+
+func dress_clothing_store(store_id:String=ClothingStore.ID) -> void:
+	if _dressed or not ClothingStore.STORES.has(store_id):
+		return
+	prepare_clothing_store(store_id)
+	finish_displays()
+	install_clerk()
+
+func finish_displays() -> void:
+	if _displays_ready:
+		return
+	_displays_ready = true
+	if physical_venue_id == "helix_espresso":
+		HospitalityArt.dress_physical_cafe(self, _worktop_anchors)
+		_worktop_anchors.clear()
+	if clothing_store_id.is_empty():
+		return
+	var store_id := clothing_store_id
 	var store:Dictionary=ClothingStore.STORES[store_id]
 	var theme:Dictionary=ClothingStore.THEMES[store_id]
 	var black:=_mat(Color(theme["base"]))
 	var oak:=_mat(Color(theme["wood"]))
 	var brass:=_mat(Color(theme["trim"]))
 	# Counter against west wall; center route and side passages remain open.
-	_section("Furnishing",Vector3(-3.55,.52,2.8),Vector3(1.65,1.04,1.7),black)
 	_visual("Worktop",Vector3(-3.55,1.07,2.8),Vector3(1.75,.10,1.8),oak)
 	_visual("Worktop",Vector3(-3.35,1.22,2.65),Vector3(.32,.23,.22),black)
 	var display:Array=[]
@@ -211,7 +236,6 @@ func dress_clothing_store(store_id:String=ClothingStore.ID) -> void:
 	# Three collision-backed display fixtures with folded colorways.
 	var fixture_index:=0
 	for z in [2.6,6.3,11.8]:
-		_section("Furnishing",Vector3(3.58,.45,z),Vector3(1.45,.90,1.55),black)
 		_visual("Worktop",Vector3(3.58,.93,z),Vector3(1.52,.08,1.63),oak)
 		_visual("Worktop",Vector3(4.19,1.53,z),Vector3(.055,1.15,1.43),brass)
 		for i in range(3):
@@ -263,6 +287,13 @@ func dress_clothing_store(store_id:String=ClothingStore.ID) -> void:
 
 	_dress_patch_display(store["stock"],black)
 	_flush_interior_visuals()
+
+func install_clerk() -> void:
+	if clothing_store_id.is_empty() or is_instance_valid(_clothing_clerk):
+		return
+	var store_id := clothing_store_id
+	var store: Dictionary = ClothingStore.STORES[store_id]
+	var theme: Dictionary = ClothingStore.THEMES[store_id]
 	_clothing_clerk=ShopClerk.new()
 	_clothing_clerk.call("configure_staff",{"id":store_id+"_clerk","name":theme["clerk"],"role":str(store["name"])+" shopkeeper","activity":"TYPE","seated":false,"palette":theme["palette"],"phase":1.4,"outfit":"retail","hair":theme["hair"],"glasses":store_id!="nocturne","coat":Color(theme["coat"]),"height":.92,"width":.78})
 	_clothing_clerk.name="ThreadlineClerk"
@@ -459,13 +490,12 @@ func home_action(at: Vector3) -> String:
 			return action
 	return ""
 
-func bind_physical_venue(id: String) -> void:
+func bind_physical_venue(id: String, staged := false) -> void:
 	physical_venue_id = id
 	# Existing lobby furniture supplies the actual service counter on the
 	# left. A permanent label identifies the interaction from the entrance.
-	if id == "helix_espresso":
-		HospitalityArt.dress_physical_cafe(self, _worktop_anchors)
-		_worktop_anchors.clear()
+	if not staged:
+		finish_displays()
 	var label := Label3D.new()
 	label.name = "PhysicalServiceCounter"
 	label.text = "HELIX ESPRESSO / ORDER HERE"

@@ -1,0 +1,305 @@
+{
+  "settings": {
+    "driver": "vulkan",
+    "method": "forward_plus",
+    "engine": "4.8-stable (official)",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "physics_hz": 60,
+    "seed": 834726,
+    "size": "(1920, 1080)",
+    "scale": 1.0,
+    "ssao": true,
+    "ssr": true,
+    "fog": true,
+    "glow": true,
+    "shots": {
+      "security0": {
+        "camera": "[X: (-0.975222, 0.0, 0.22123), Y: (0.006988, 0.999501, 0.030806), Z: (-0.221119, 0.031589, -0.974735), O: (76.72, 1.79, -43.2)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "security1": {
+        "camera": "[X: (-0.975222, 0.0, 0.22123), Y: (0.006988, 0.999501, 0.030806), Z: (-0.221119, 0.031589, -0.974735), O: (76.72, 1.79, -43.2)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "shelter0": {
+        "camera": "[X: (-0.965006, 0.0, 0.26223), Y: (-0.0022, 0.999965, -0.008097), Z: (-0.26222, -0.008391, -0.964972), O: (28.71, 1.65, -216.6)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "shelter1": {
+        "camera": "[X: (-0.965006, 0.0, 0.26223), Y: (-0.0022, 0.999965, -0.008097), Z: (-0.26222, -0.008391, -0.964972), O: (28.71, 1.65, -216.6)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "supper0": {
+        "camera": "[X: (-0.907692, 0.0, 0.419636), Y: (-0.006698, 0.999873, -0.014489), Z: (-0.419583, -0.015962, -0.907577), O: (-145.28, 1.64, -99.7)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "supper1": {
+        "camera": "[X: (-0.907692, 0.0, 0.419636), Y: (-0.006698, 0.999873, -0.014489), Z: (-0.419583, -0.015962, -0.907577), O: (-145.28, 1.64, -99.7)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 22.1,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      }
+    },
+    "driver_sha256": "891F23D4A2282A8483DEE5DEF19BA4A4A373F28C11B1794572ADFDFE370361F8",
+    "tonemap": 2,
+    "exposure": 1.0,
+    "occlusion": true,
+    "shadow_distance": 170.0
+  },
+  "runs": [
+    {
+      "id": "phase-hq-confirmbase",
+      "occlusion": true,
+      "ready_ms": 23907,
+      "poses": {
+        "security0": {
+          "wall_ms": [
+            13.181,
+            14.638,
+            15.219,
+            15.237
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 7.3,
+          "gpu_p95": 4.855,
+          "draws": 3764,
+          "shadow": 1589,
+          "objects": 5209,
+          "static_peak_MiB": 447.25,
+          "video_peak_MiB": 1467.35,
+          "texture_peak_MiB": 1161.48
+        },
+        "security1": {
+          "wall_ms": [
+            13.503,
+            15.521,
+            20.589,
+            25.29
+          ],
+          "above_16_67": 4,
+          "render_cpu_p95": 7.41,
+          "gpu_p95": 4.72,
+          "draws": 3774,
+          "shadow": 1597,
+          "objects": 5216,
+          "static_peak_MiB": 447.26,
+          "video_peak_MiB": 1467.35,
+          "texture_peak_MiB": 1161.48
+        },
+        "shelter0": {
+          "wall_ms": [
+            15.644,
+            19.467,
+            20.587,
+            20.813
+          ],
+          "above_16_67": 24,
+          "render_cpu_p95": 9.853,
+          "gpu_p95": 5.731,
+          "draws": 5235,
+          "shadow": 2933,
+          "objects": 7354,
+          "static_peak_MiB": 442.36,
+          "video_peak_MiB": 1453.79,
+          "texture_peak_MiB": 1148.08
+        },
+        "shelter1": {
+          "wall_ms": [
+            16.393,
+            19.736,
+            21.775,
+            22.804
+          ],
+          "above_16_67": 51,
+          "render_cpu_p95": 9.679,
+          "gpu_p95": 6.093,
+          "draws": 5243,
+          "shadow": 2940,
+          "objects": 7354,
+          "static_peak_MiB": 442.37,
+          "video_peak_MiB": 1453.79,
+          "texture_peak_MiB": 1148.08
+        },
+        "supper0": {
+          "wall_ms": [
+            12.754,
+            14.641,
+            15.66,
+            16.158
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 7.316,
+          "gpu_p95": 4.586,
+          "draws": 5563,
+          "shadow": 5128,
+          "objects": 7773,
+          "static_peak_MiB": 450.46,
+          "video_peak_MiB": 1469.67,
+          "texture_peak_MiB": 1164.09
+        },
+        "supper1": {
+          "wall_ms": [
+            13.14,
+            15.877,
+            22.548,
+            23.472
+          ],
+          "above_16_67": 4,
+          "render_cpu_p95": 7.903,
+          "gpu_p95": 4.553,
+          "draws": 5565,
+          "shadow": 5130,
+          "objects": 7766,
+          "static_peak_MiB": 450.51,
+          "video_peak_MiB": 1469.68,
+          "texture_peak_MiB": 1164.09
+        }
+      },
+      "revision": "68919e1bdf23c30754963ce7ddbd90f11967da89"
+    },
+    {
+      "id": "phase-hq-confirmnew",
+      "occlusion": true,
+      "ready_ms": 21953,
+      "poses": {
+        "security0": {
+          "wall_ms": [
+            12.423,
+            13.604,
+            14.536,
+            14.984
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 6.458,
+          "gpu_p95": 4.629,
+          "draws": 3187,
+          "shadow": 1198,
+          "objects": 4740,
+          "static_peak_MiB": 444.69,
+          "video_peak_MiB": 1478.73,
+          "texture_peak_MiB": 1161.48
+        },
+        "security1": {
+          "wall_ms": [
+            12.328,
+            13.368,
+            14.128,
+            14.448
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 6.267,
+          "gpu_p95": 4.54,
+          "draws": 3200,
+          "shadow": 1207,
+          "objects": 4751,
+          "static_peak_MiB": 444.69,
+          "video_peak_MiB": 1478.73,
+          "texture_peak_MiB": 1161.48
+        },
+        "shelter0": {
+          "wall_ms": [
+            15.26,
+            16.707,
+            19.721,
+            19.774
+          ],
+          "above_16_67": 7,
+          "render_cpu_p95": 8.598,
+          "gpu_p95": 5.377,
+          "draws": 4911,
+          "shadow": 2608,
+          "objects": 6923,
+          "static_peak_MiB": 441.2,
+          "video_peak_MiB": 1465.6,
+          "texture_peak_MiB": 1148.08
+        },
+        "shelter1": {
+          "wall_ms": [
+            15.227,
+            16.048,
+            16.674,
+            17.254
+          ],
+          "above_16_67": 2,
+          "render_cpu_p95": 7.787,
+          "gpu_p95": 5.652,
+          "draws": 4918,
+          "shadow": 2613,
+          "objects": 6930,
+          "static_peak_MiB": 441.21,
+          "video_peak_MiB": 1465.6,
+          "texture_peak_MiB": 1148.08
+        },
+        "supper0": {
+          "wall_ms": [
+            12.08,
+            13.022,
+            13.738,
+            13.802
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 6.43,
+          "gpu_p95": 4.364,
+          "draws": 5013,
+          "shadow": 4577,
+          "objects": 7061,
+          "static_peak_MiB": 449.31,
+          "video_peak_MiB": 1481.48,
+          "texture_peak_MiB": 1164.09
+        },
+        "supper1": {
+          "wall_ms": [
+            12.209,
+            13.262,
+            14.089,
+            16.438
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 6.352,
+          "gpu_p95": 4.385,
+          "draws": 5010,
+          "shadow": 4574,
+          "objects": 7041,
+          "static_peak_MiB": 449.32,
+          "video_peak_MiB": 1481.48,
+          "texture_peak_MiB": 1164.09
+        }
+      },
+      "revision": "f7dd9793afe243a4e448c56f20ee3acda59984cf"
+    }
+  ]
+}

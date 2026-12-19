@@ -1,0 +1,526 @@
+{
+  "settings": {
+    "driver": "vulkan",
+    "method": "forward_plus",
+    "engine": "4.8-stable (official)",
+    "gpu": "NVIDIA GeForce RTX 3060",
+    "physics_hz": 60,
+    "seed": 834726,
+    "size": "(1920, 1080)",
+    "scale": 1.0,
+    "ssao": true,
+    "ssr": true,
+    "fog": true,
+    "glow": true,
+    "shots": {
+      "arrival": {
+        "camera": "[X: (-0.823213, 0.0, 0.567733), Y: (-0.041788, 0.997288, -0.060593), Z: (-0.566193, -0.073605, -0.82098), O: (72.5, 1.75, -49.68)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 18.5,
+        "sky": "evening_clear",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "bar": {
+        "camera": "[X: (-0.613941, 0.0, -0.789352), Y: (-0.011076, 0.999902, 0.008615), Z: (0.789275, 0.014032, -0.61388), O: (-30.5, 1.71, -53.3)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 21.2,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "exchange": {
+        "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.998545, 0.053921), Z: (0.0, -0.053921, 0.998545), O: (1.85, 1.68, 40.0)]",
+        "exposure": 1.0,
+        "film": 0.74,
+        "fov": 63.0,
+        "hour": 18.5,
+        "sky": "storm_day",
+        "ssil": false,
+        "weather": "rain"
+      },
+      "parking": {
+        "camera": "[X: (0.707106, 0.0, -0.707107), Y: (-0.065344, 0.995721, -0.065344), Z: (0.704081, 0.092411, 0.704081), O: (79.5, 1.79, -15.38)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "patrons": {
+        "camera": "[X: (-0.941742, 0.0, 0.336336), Y: (0.016383, 0.998813, 0.045873), Z: (-0.335937, 0.048711, -0.940624), O: (-41.5, 1.67, -51.9)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 21.2,
+        "sky": "moonlit_night",
+        "ssil": false,
+        "weather": "clear"
+      },
+      "security": {
+        "camera": "[X: (-0.975222, 0.0, 0.22123), Y: (0.006988, 0.999501, 0.030806), Z: (-0.221119, 0.031589, -0.974735), O: (76.72, 1.79, -43.2)]",
+        "exposure": 1.0,
+        "film": 0.0,
+        "fov": 63.0,
+        "hour": 12.5,
+        "sky": "clear_day",
+        "ssil": false,
+        "weather": "clear"
+      }
+    },
+    "driver_sha256": "192E7DFA1ED8189F7A07A73748227BEF2CF6ECE3DF17DD4582D905E3D18E503B",
+    "tonemap": 2,
+    "exposure": 1.0,
+    "occlusion": true,
+    "shadow_distance": 170.0
+  },
+  "runs": [
+    {
+      "id": "phase-hq-owners",
+      "occlusion": true,
+      "ready_ms": 22301,
+      "poses": {
+        "arrival": {
+          "wall_ms": [
+            14.443,
+            18.3,
+            20.787,
+            22.149
+          ],
+          "above_16_67": 17,
+          "render_cpu_p95": 9.33,
+          "gpu_p95": 4.803,
+          "draws": 5346,
+          "shadow": 3103,
+          "objects": 7574,
+          "static_peak_MiB": 449.39,
+          "video_peak_MiB": 1467.34,
+          "texture_peak_MiB": 1161.48
+        },
+        "bar": {
+          "wall_ms": [
+            11.969,
+            13.29,
+            13.622,
+            14.475
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 5.59,
+          "gpu_p95": 4.387,
+          "draws": 3668,
+          "shadow": 2907,
+          "objects": 5581,
+          "static_peak_MiB": 460.0,
+          "video_peak_MiB": 1469.25,
+          "texture_peak_MiB": 1161.6
+        },
+        "exchange": {
+          "wall_ms": [
+            26.095,
+            31.209,
+            33.441,
+            34.329
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 17.025,
+          "gpu_p95": 8.405,
+          "draws": 9858,
+          "shadow": 6607,
+          "objects": 14401,
+          "static_peak_MiB": 460.04,
+          "video_peak_MiB": 1468.13,
+          "texture_peak_MiB": 1161.6
+        },
+        "parking": {
+          "wall_ms": [
+            13.909,
+            15.66,
+            16.86,
+            17.433
+          ],
+          "above_16_67": 2,
+          "render_cpu_p95": 7.675,
+          "gpu_p95": 4.547,
+          "draws": 3906,
+          "shadow": 1671,
+          "objects": 5272,
+          "static_peak_MiB": 448.91,
+          "video_peak_MiB": 1467.35,
+          "texture_peak_MiB": 1161.48
+        },
+        "patrons": {
+          "wall_ms": [
+            13.235,
+            14.497,
+            15.693,
+            18.646
+          ],
+          "above_16_67": 1,
+          "render_cpu_p95": 6.721,
+          "gpu_p95": 4.455,
+          "draws": 5008,
+          "shadow": 4737,
+          "objects": 7035,
+          "static_peak_MiB": 459.51,
+          "video_peak_MiB": 1469.26,
+          "texture_peak_MiB": 1161.6
+        },
+        "security": {
+          "wall_ms": [
+            13.352,
+            14.727,
+            17.171,
+            18.563
+          ],
+          "above_16_67": 2,
+          "render_cpu_p95": 8.126,
+          "gpu_p95": 4.796,
+          "draws": 3764,
+          "shadow": 1589,
+          "objects": 5209,
+          "static_peak_MiB": 448.06,
+          "video_peak_MiB": 1467.35,
+          "texture_peak_MiB": 1161.48
+        }
+      },
+      "revision": "68919e1bdf23c30754963ce7ddbd90f11967da89",
+      "paused_draw_delta": {
+        "HQ except parking": {
+          "visible": 441,
+          "shadow": 390,
+          "nodes": 596
+        },
+        "venue patrons": {
+          "visible": 233,
+          "shadow": 376,
+          "nodes": 19
+        },
+        "lot rigid depth": {
+          "visible": 313,
+          "shadow": 204,
+          "nodes": 223
+        },
+        "S6 displays": {
+          "visible": 0,
+          "shadow": 305,
+          "nodes": 250
+        },
+        "venue fixtures and performers": {
+          "visible": 87,
+          "shadow": 176,
+          "nodes": 359
+        },
+        "parking fixtures and guard": {
+          "visible": 28,
+          "shadow": 226,
+          "nodes": 115
+        },
+        "R9 display": {
+          "visible": 0,
+          "shadow": 98,
+          "nodes": 19
+        }
+      }
+    },
+    {
+      "id": "phase-hq-lodowners",
+      "occlusion": true,
+      "ready_ms": 22572,
+      "poses": {
+        "arrival": {
+          "wall_ms": [
+            12.91,
+            14.356,
+            18.724,
+            26.109
+          ],
+          "above_16_67": 2,
+          "render_cpu_p95": 7.014,
+          "gpu_p95": 4.584,
+          "draws": 4577,
+          "shadow": 2539,
+          "objects": 6997,
+          "static_peak_MiB": 446.72,
+          "video_peak_MiB": 1469.15,
+          "texture_peak_MiB": 1161.48
+        },
+        "bar": {
+          "wall_ms": [
+            12.044,
+            13.441,
+            13.986,
+            14.944
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 5.777,
+          "gpu_p95": 4.39,
+          "draws": 3675,
+          "shadow": 2916,
+          "objects": 5581,
+          "static_peak_MiB": 457.34,
+          "video_peak_MiB": 1471.06,
+          "texture_peak_MiB": 1161.6
+        },
+        "exchange": {
+          "wall_ms": [
+            24.859,
+            30.137,
+            31.941,
+            35.473
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 16.404,
+          "gpu_p95": 7.63,
+          "draws": 9116,
+          "shadow": 5943,
+          "objects": 13690,
+          "static_peak_MiB": 457.35,
+          "video_peak_MiB": 1469.94,
+          "texture_peak_MiB": 1161.6
+        },
+        "parking": {
+          "wall_ms": [
+            13.094,
+            14.74,
+            17.353,
+            17.532
+          ],
+          "above_16_67": 4,
+          "render_cpu_p95": 7.277,
+          "gpu_p95": 4.147,
+          "draws": 3627,
+          "shadow": 1497,
+          "objects": 5146,
+          "static_peak_MiB": 446.27,
+          "video_peak_MiB": 1469.15,
+          "texture_peak_MiB": 1161.48
+        },
+        "patrons": {
+          "wall_ms": [
+            12.668,
+            14.359,
+            15.486,
+            16.472
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 6.66,
+          "gpu_p95": 4.413,
+          "draws": 5007,
+          "shadow": 4737,
+          "objects": 7028,
+          "static_peak_MiB": 456.84,
+          "video_peak_MiB": 1471.06,
+          "texture_peak_MiB": 1161.6
+        },
+        "security": {
+          "wall_ms": [
+            12.632,
+            16.31,
+            17.355,
+            18.177
+          ],
+          "above_16_67": 6,
+          "render_cpu_p95": 8.014,
+          "gpu_p95": 4.637,
+          "draws": 3291,
+          "shadow": 1300,
+          "objects": 4921,
+          "static_peak_MiB": 445.46,
+          "video_peak_MiB": 1469.15,
+          "texture_peak_MiB": 1161.48
+        }
+      },
+      "revision": "002de67a80ab84089174b6a96dab0ad27f608bd6",
+      "paused_draw_delta": {
+        "HQ except parking": {
+          "visible": 385,
+          "shadow": 280,
+          "nodes": 596
+        },
+        "venue patrons": {
+          "visible": 181,
+          "shadow": 376,
+          "nodes": 19
+        },
+        "venue fixtures and performers": {
+          "visible": 87,
+          "shadow": 176,
+          "nodes": 359
+        },
+        "lot rigid depth": {
+          "visible": 0,
+          "shadow": 204,
+          "nodes": 223
+        },
+        "parking fixtures and guard": {
+          "visible": 8,
+          "shadow": 121,
+          "nodes": 115
+        },
+        "S6 displays": {
+          "visible": 0,
+          "shadow": 7,
+          "nodes": 230
+        },
+        "R9 display": {
+          "visible": 0,
+          "shadow": 2,
+          "nodes": 20
+        }
+      }
+    },
+    {
+      "id": "phase-hq-finalowners",
+      "occlusion": true,
+      "ready_ms": 21930,
+      "poses": {
+        "arrival": {
+          "wall_ms": [
+            12.961,
+            14.752,
+            17.773,
+            24.376
+          ],
+          "above_16_67": 2,
+          "render_cpu_p95": 6.948,
+          "gpu_p95": 4.772,
+          "draws": 4353,
+          "shadow": 2316,
+          "objects": 6679,
+          "static_peak_MiB": 450.3,
+          "video_peak_MiB": 1478.73,
+          "texture_peak_MiB": 1161.48
+        },
+        "bar": {
+          "wall_ms": [
+            11.908,
+            12.782,
+            13.402,
+            13.669
+          ],
+          "above_16_67": 0,
+          "render_cpu_p95": 5.418,
+          "gpu_p95": 4.394,
+          "draws": 3487,
+          "shadow": 2728,
+          "objects": 5335,
+          "static_peak_MiB": 460.99,
+          "video_peak_MiB": 1480.64,
+          "texture_peak_MiB": 1161.6
+        },
+        "exchange": {
+          "wall_ms": [
+            24.564,
+            29.754,
+            31.098,
+            37.066
+          ],
+          "above_16_67": 120,
+          "render_cpu_p95": 15.896,
+          "gpu_p95": 8.019,
+          "draws": 8623,
+          "shadow": 5455,
+          "objects": 12936,
+          "static_peak_MiB": 460.94,
+          "video_peak_MiB": 1479.51,
+          "texture_peak_MiB": 1161.6
+        },
+        "parking": {
+          "wall_ms": [
+            13.284,
+            15.02,
+            17.541,
+            17.797
+          ],
+          "above_16_67": 2,
+          "render_cpu_p95": 7.299,
+          "gpu_p95": 3.69,
+          "draws": 3537,
+          "shadow": 1407,
+          "objects": 4977,
+          "static_peak_MiB": 449.78,
+          "video_peak_MiB": 1478.73,
+          "texture_peak_MiB": 1161.48
+        },
+        "patrons": {
+          "wall_ms": [
+            12.429,
+            14.513,
+            17.429,
+            18.801
+          ],
+          "above_16_67": 2,
+          "render_cpu_p95": 6.261,
+          "gpu_p95": 4.332,
+          "draws": 4554,
+          "shadow": 4283,
+          "objects": 6482,
+          "static_peak_MiB": 460.5,
+          "video_peak_MiB": 1480.64,
+          "texture_peak_MiB": 1161.6
+        },
+        "security": {
+          "wall_ms": [
+            12.74,
+            17.358,
+            19.616,
+            22.998
+          ],
+          "above_16_67": 9,
+          "render_cpu_p95": 7.978,
+          "gpu_p95": 4.625,
+          "draws": 3191,
+          "shadow": 1200,
+          "objects": 4744,
+          "static_peak_MiB": 448.99,
+          "video_peak_MiB": 1478.73,
+          "texture_peak_MiB": 1161.48
+        }
+      },
+      "revision": "f7dd9793afe243a4e448c56f20ee3acda59984cf",
+      "paused_draw_delta": {
+        "HQ except parking": {
+          "visible": 385,
+          "shadow": 280,
+          "nodes": 596
+        },
+        "venue patrons": {
+          "visible": 181,
+          "shadow": 132,
+          "nodes": 38
+        },
+        "lot rigid depth": {
+          "visible": 0,
+          "shadow": 204,
+          "nodes": 223
+        },
+        "venue fixtures and performers": {
+          "visible": 87,
+          "shadow": 17,
+          "nodes": 372
+        },
+        "parking fixtures and guard": {
+          "visible": 8,
+          "shadow": 36,
+          "nodes": 116
+        },
+        "S6 displays": {
+          "visible": 0,
+          "shadow": 7,
+          "nodes": 230
+        },
+        "R9 display": {
+          "visible": 0,
+          "shadow": 2,
+          "nodes": 20
+        }
+      }
+    }
+  ]
+}
