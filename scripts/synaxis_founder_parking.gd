@@ -18,6 +18,8 @@ const PLATE="SYNX1"
 const GOLD=Color("b7a06f")
 var _car:Node3D
 var _materials:Dictionary={}
+var _boxes: Dictionary[Vector3,BoxMesh] = {}
+const Depth = preload("res://scripts/rigid_depth.gd")
 
 func _material(color:Color) -> StandardMaterial3D:
 	var key:=color.to_html()
@@ -31,9 +33,11 @@ func _material(color:Color) -> StandardMaterial3D:
 func _box(id:String,at:Vector3,size:Vector3,color:Color,solid:bool=false) -> MeshInstance3D:
 	var node:=MeshInstance3D.new()
 	node.name=id
-	var mesh:=BoxMesh.new()
-	mesh.size=size
-	node.mesh=mesh
+	if not _boxes.has(size):
+		var mesh:=BoxMesh.new()
+		mesh.size=size
+		_boxes[size]=mesh
+	node.mesh=_boxes[size]
 	node.position=at
 	node.material_override=_material(color)
 	add_child(node)
@@ -104,6 +108,10 @@ func _ready() -> void:
 	_build_walkway()
 	_build_security_station()
 	_build_guard()
+	if not has_meta("bake_depth"):
+		Depth.park(_car,&"JetsonFounderR9")
+		for car in _parked:
+			Depth.park(car,&"CapitalAllocationS6")
 
 func _park_kestrel(id:String,at:Vector3,paint:Color,yaw:float) -> void:
 	var car:=Kestrel.new()

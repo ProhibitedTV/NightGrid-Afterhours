@@ -70,6 +70,7 @@ func configure(paint: Color, police: bool = false) -> void:
 func configure_parking_display(paint:Color) -> void:
 	configure(paint,false)
 	_parking_display=true
+	_reuse=true
 
 func _ready() -> void:
 	if _built:

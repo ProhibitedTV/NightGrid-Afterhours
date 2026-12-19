@@ -1183,11 +1183,16 @@ func _material(key: String,tint: Color,emissive: bool=false) -> StandardMaterial
 		_mat[key] = material
 	return _mat[key]
 
+var _shell_boxes: Dictionary[Vector3,BoxMesh] = {}
+
 func _visual(id: String,at: Vector3,size: Vector3,mat: Material) -> void:
 	var instance := MeshInstance3D.new()
 	instance.name = id
-	var mesh := BoxMesh.new()
-	mesh.size = size
+	if not _shell_boxes.has(size):
+		var box := BoxMesh.new()
+		box.size = size
+		_shell_boxes[size] = box
+	var mesh := _shell_boxes[size]
 	instance.mesh = mesh
 	instance.material_override = mat
 	instance.position = at
