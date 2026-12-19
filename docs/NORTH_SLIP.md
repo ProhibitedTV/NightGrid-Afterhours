@@ -1,6 +1,6 @@
 # North Slip campaign playtest
 
-This local wave pass builds on Cascadia preview 2 at 950ee3b8, including main bb780da6, Relay, North Slip and Daylight. Use a complete checkout with Godot 4.8 imports. The isolated development checkout used sparse checkout to conserve disk. Restore it with `git sparse-checkout disable` only after freeing space.
+Use the full Godot 4.8 checkout. The [native comparison and clip](art/north-slip/README.md) pair the integrated PR #848 baseline with the maritime pass. [Rendering and audio notes](HARBOR_WATER_SURFACE.md) describe the surface, fleet, asset sources and limits.
 
 ## Route
 
@@ -19,9 +19,17 @@ SlipBasin advances on physics ticks. Wave phase gradients give local direction a
 
 Run **tools/qa/Play North Slip.cmd verify** for isolated headless checks. The tests stage the street and pier approaches through the regular intro and use game inputs for both rides in one session. For timing use the same isolated Replay profile and run Godot 4.8 with `--path . --rendering-driver vulkan --resolution 1920x1080 --disable-vsync --audio-driver Dummy --script res://tests/slip_profile_smoke.gd`. Two eastbound skiff runs measure frame intervals without fixed FPS.
 
-December 18 development evidence on Windows Godot 4.8, before the final stall adjustment
+The 18 December 2026 Windows replay crossed the bridge and ramp, returned to shore, climbed the ladder, missed a sheltered takeoff, caught two waves 38 m apart, carved, bailed and reboarded the same board. Reverse released the second ride after 113 fixed ticks. All four boundary cases, the three motor rentals, hotel save, fresh-process restore and recall passed. See [the regression record](art/north-slip/regression.txt). These are input-driven checks with staged approaches. A manual return-to-berth maneuver from open water and final listening review remain open.
 
-* Field test observed 6 and 7 takeoff windows over 30 seconds. Surface height ranged from −1.187 to +0.393 m.
-* Headless campaign crossed the bridge, waded, swam out and back and climbed the ladder. It caught at (77.67, −307.11), carved, bailed, reboarded and caught again at (115.76, −326.65). Reverse did not release the second ride within 140 ticks. The subsequent stall change still needs replay.
-* The powered fleet maneuver and hotel save passed with zero reported contacts. The reduced checkout initially lacked a creator prop buffer. Full docking, restore, boundary and unrelated regression runs remain pending.
-* The attempted Vulkan baseline failed during asset loading. No visual, motion, export or performance acceptance. Repeat after restoring disk space and full imports.
+For the matched review, use the following commands in a fully imported checkout. Use separate run names for each revision. The capture script skips the ident and enters the regular campaign title scene. It stages the cameras and approaches, disables VSync, mutes device output and uses isolated user data. The timing case has no fixed render rate. The film case writes 900 numbered JPEG frames at a fixed 60 fps. Keep other GPU jobs idle during measurement.
+
+```powershell
+./tools/qa/slip_review.ps1 -Run candidate -Case views
+./tools/qa/slip_review.ps1 -Run candidate -Case bridge
+./tools/qa/slip_review.ps1 -Run candidate -Case timing
+./tools/qa/slip_review.ps1 -Run candidate -Case film
+python tools/qa/slip_metrics.py qa-output/north-slip/candidate
+ffmpeg -framerate 60 -i qa-output/north-slip/candidate/frame%04d.jpg -frames:v 900 -vf "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -crf 21 -preset fast -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -an qa-output/north-slip/candidate.mp4
+```
+
+Keep at least 4 GB free for review after the full import. The capture runs reject a resized window or sub-native 3D scale. For a baseline checkout without these tools, copy the same review script and harness from the candidate into a disposable worktree before measuring.

@@ -133,6 +133,8 @@ func _run() -> void:
 		await clip(114,player,Vector3(2.2,.59,2.1))
 		world.day_night.set_hour(22.)
 		set_lens(Vector3(65,.76,-311),Vector3(41,1.,-267))
+		# Let the sky radiance map settle across the staged sunset/night cut.
+		await ticks(32)
 		await clip(150)
 	else:
 		await shot("08-swim",Vector3(61,-.24,-259.7),Vector3(58.7,-.45,-262))

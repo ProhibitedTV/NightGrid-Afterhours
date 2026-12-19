@@ -1,0 +1,32 @@
+boundary -262.0 at (52.8115, -0.578032, -261.9954) collisions 0 draft 79
+boundary -249.0 at (44.30094, -0.546172, -249.0044) collisions 58 draft 0
+boundary -336.0 at (48.61594, -0.555198, -335.9724) collisions 74 draft 0
+boundary -374.0 at (61.99907, -0.544398, -378.144) collisions 118 draft 0
+NORTH SLIP BOUNDARIES PASS
+SLIP FIELD PASS windows [6, 7] height -1.21359583692594 to 0.38673902724711
+NORTH SLIP FIELD PASS
+helm jet v 12.9587607822398 yaw 1.21207749843597 wake 27 hull (54.75119, -0.514198, -295.195)
+stop jet distance 4.59020948410034 at (59.29093, -0.746241, -295.8329) contacts 0
+helm skiff v 6.94872733727824 yaw 0.37747782468796 wake 25 hull (49.95747, -0.523843, -311.6332)
+stop skiff distance 2.60208320617676 at (51.22191, -0.579323, -313.9068) contacts 0
+helm cruiser v 3.30810762186033 yaw 0.17104771733284 wake 18 hull (49.32326, -0.566608, -328.2753)
+stop cruiser distance 1.33034813404083 at (49.5566, -0.56424, -329.5851) contacts 0
+NORTH SLIP FLEET PASS
+restore cruiser (49.5566, -0.56, -329.5851) expected (49.5566, -0.56, -329.5851)
+restore jet (59.29093, -0.236961, -295.8329) expected (59.29093, -0.56, -295.8329)
+restore skiff (51.22191, -0.5569, -313.9068) expected (51.22191, -0.56, -313.9068)
+NORTH SLIP RESTORE PASS
+bridge (41.0, 1.110489, -262.532) summit 3.59213781356812
+swim (58.04516, -0.667033, -263.032) wade 143
+shore (44.84138, 1.110296, -263.032)
+ladder (47.52081, -0.701157, -281.4558) -281.0
+takeoff 0 (77.65937, -0.414718, -306.4048) t=37.8833333333325 phase=1.21381829733932
+carve (82.68904, 0.991066, -293.0423)
+takeoff 1 (115.7486, -0.528351, -328.0889) t=62.6999999999977 phase=1.15584375934336
+carve (121.9118, 0.900327, -317.5965)
+stall released after 113 ticks
+NORTH SLIP SURF PASS
+ATOMIC_SAVE PASS: replacement, rollback, staging failure, bounded validation
+AUDIO_MIX_ACTIONS_SMOKE PASS: routed stems, acoustic buses, dispatch, 4 pooled cues, mission/car/jump/land and idempotence
+COASTAL_PERIMETER_SMOKE PASS: 4 visible solid boundaries, 36 terminal roads, 2 harbor seas, 2 horizons, 7 piers, immutable save layout
+PLAYTEST_GEOMETRY_SMOKE PASS: club H exit camera, geometry occlusion, human host and unified fronts
