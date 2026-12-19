@@ -1,0 +1,46 @@
+{
+  "author": "NightGrid Afterhours",
+  "blender": "5.3.0",
+  "units": "metres",
+  "source": "tools/art/author_passages.py",
+  "profiles": "tools/art/author_shop_row.py",
+  "triangles": {
+    "Reclaim": 1284,
+    "Rewind": 19232,
+    "Supper": 27700,
+    "Matinee": 19692,
+    "Tide": 14720
+  },
+  "sha256": "bee0139d49f87918cf96d918838b20d295de2e6af0613ecc87918f01b96f03c4",
+  "walls_roof_side": {
+    "Rewind": [
+      -2.4,
+      2.1,
+      -6,
+      -3,
+      1
+    ],
+    "Supper": [
+      -2.9,
+      3.25,
+      -11,
+      -4,
+      -1
+    ],
+    "Matinee": [
+      -2.5,
+      2.25,
+      -5,
+      0,
+      1
+    ],
+    "Tide": [
+      -3.05,
+      2.4,
+      -12,
+      -6,
+      -1
+    ]
+  },
+  "runtime": "scripts/shop_row.gd"
+}

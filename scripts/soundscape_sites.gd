@@ -13,7 +13,21 @@ const SITES = [
 	{"at":Vector3(126, 1.2, -221), "sound":"HARBOR", "db":-8.0},
 	{"at":Vector3(204, 2.8, 40), "sound":"GARDEN", "db":-17.0},
 	{"at":Vector3(-23, 2.1, 196), "sound":"VENT", "db":-13.0},
-	{"at":Vector3(84, 2.3, 194), "sound":"SERVICE", "db":-15.0}
+	{"at":Vector3(84, 2.3, 194), "sound":"SERVICE", "db":-15.0},
+	# East/west fan housings, work counters and rain leaders. Short throws
+	# avoid leaking the new beds across the block or occupying a third voice.
+	{"at":Vector3(-143.45,3.17,78.72),"sound":"VENT","db":-13.,"lane":true},
+	{"at":Vector3(-146.84,1.7,82.5),"sound":"SERVICE","db":-14.,"lane":true,"day":true},
+	{"at":Vector3(-147.24,1.,89.27),"sound":"WATER","db":-10.,"lane":true,"rain":true},
+	{"at":Vector3(-142.32,1.6,-94.5),"sound":"SERVICE","db":-12.,"lane":true},
+	{"at":Vector3(-147.35,3.17,-95.28),"sound":"VENT","db":-16.,"lane":true},
+	{"at":Vector3(-147.73,1.,-98.65),"sound":"WATER","db":-10.,"lane":true,"rain":true},
+	{"at":Vector3(30.7,3.17,136.72),"sound":"VENT","db":-14.,"lane":true},
+	{"at":Vector3(27.14,1.7,142.5),"sound":"SERVICE","db":-17.,"lane":true,"night":true},
+	{"at":Vector3(26.67,1.,147.27),"sound":"WATER","db":-10.,"lane":true,"rain":true},
+	{"at":Vector3(26.5,3.17,-211.28),"sound":"VENT","db":-17.,"lane":true},
+	{"at":Vector3(30.9,1.,-209.5),"sound":"GARDEN","db":-14.,"lane":true},
+	{"at":Vector3(26.12,1.,-214.65),"sound":"WATER","db":-9.,"lane":true,"rain":true}
 ]
 const LOOP_LIMIT = 2
 const FOOT_LIMIT = 2
@@ -21,6 +35,7 @@ const PERIOD = 0.20
 const QUIET = -64.0
 
 var pedestrians: Node3D
+var weather_clock: Node
 var listener := Vector3.ZERO
 var hour := 12.0
 var indoor := false
@@ -43,7 +58,7 @@ var _site_ray := PhysicsRayQueryParameters3D.new()
 
 func _ready() -> void:
 	_site_ray.collision_mask = 1
-	for key in ["VENT", "SERVICE", "GARDEN"]:
+	for key in ["VENT", "SERVICE", "GARDEN", "WATER"]:
 		_streams[key] = Foley.sound(key)
 	var harbor := load("res://assets/audio/morrow_bay/harbor.ogg") as AudioStreamOggVorbis
 	if harbor != null:
@@ -76,13 +91,17 @@ func set_context(at: Vector3, local_hour: float, inside: bool, effects_muted: bo
 func _update_sites() -> void:
 	var available: Array[int] = []
 	var nighttime := hour >= 18.5 or hour < 6.5
+	var rain:bool = is_instance_valid(weather_clock) and weather_clock.call("get_weather") in ["rain","storm"]
 	if not indoor:
 		for index in range(SITES.size()):
 			var site: Dictionary = SITES[index]
 			var at: Vector3 = site["at"]
+			if site.get("rain",false) and not rain:
+				continue
 			if (site.get("night", false) and not nighttime) or (site.get("day", false) and nighttime):
 				continue
-			if at.distance_squared_to(listener) <= 41.0 * 41.0:
+			var reach := 15. if site.get("lane",false) else 41.
+			if at.distance_squared_to(listener) <= reach * reach:
 				available.append(index)
 		available.sort_custom(func(a: int, b: int) -> bool:
 			return (SITES[a]["at"] as Vector3).distance_squared_to(listener) < (SITES[b]["at"] as Vector3).distance_squared_to(listener))
@@ -158,6 +177,10 @@ func _process(delta: float) -> void:
 		_owners[slot] = next
 		if next >= 0:
 			var site: Dictionary = SITES[next]
+			var lane:bool = site.get("lane",false)
+			voice.bus = Mix.PASSAGE if lane else Mix.OUTSIDE_BEDS
+			voice.unit_size = 3. if lane else 6.
+			voice.max_distance = 16. if lane else 42.
 			voice.global_position = site["at"]
 			voice.stream = _streams[site["sound"]]
 			voice.play()

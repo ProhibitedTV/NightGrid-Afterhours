@@ -4,6 +4,15 @@ extends RefCounted
 const Library = preload("res://assets/models/nightgrid/shop_row/row.glb")
 const Returns = preload("res://assets/models/nightgrid/shop_row/returns.glb")
 const Glazing = preload("res://shaders/row_glass.gdshader")
+const Passages = preload("res://assets/models/nightgrid/shop_row/passages.glb")
+const Paving = preload("res://shaders/passage_paving.gdshader")
+# Model, roof footprint (west/east/south/north), fixture and edge collision.
+const LANES = {
+	Vector2i(-3,1): ["Rewind",Vector4(-2.4,-.9,-6,-3),Vector3(-1.51,2.99,-4.5),Vector3(.75,2.4,2.8)],
+	Vector2i(-3,-2): ["Supper",Vector4(.5,3.25,-11,-4),Vector3(.77,2.27,-7.5),Vector3(.75,2.4,5.02)],
+	Vector2i(0,2): ["Matinee",Vector4(-2.5,-.7,-5,0),Vector3(-.97,2.27,-2.5),Vector3(.52,2.,3.79)],
+	Vector2i(0,-4): ["Tide",Vector4(-.22,2.4,-12,-6),Vector3(1.51,2.99,-9),Vector3(.62,.99,5.52)],
+}
 const SCANS = "res://assets/models/nightgrid/crane_gear/textures/"
 const CURB = "res://assets/models/nightgrid/central_exchange_curb/textures/"
 const ROOM = "res://assets/pbr/synaxis_breakroom/"
@@ -24,16 +33,21 @@ var _finishes := {}
 var _stacks := {}
 var _window := ShaderMaterial.new()
 var _lens := StandardMaterial3D.new()
+var _paper := StandardMaterial3D.new()
 
 func _init() -> void:
 	_window.shader = Glazing
 	_lens.albedo_color = Color("e1ded1")
 	_lens.emission_enabled = true
 	_lens.emission = Color("ffe3bc")
+	_paper.albedo_color = Color("ffcf90")
+	_paper.emission_enabled = true
+	_paper.emission = Color("ff933a")
 	set_night(0.)
 
 func set_night(level: float) -> void:
 	_lens.emission_energy_multiplier = level * 1.85
+	_paper.emission_energy_multiplier = .15 + level * .57
 	_window.set_shader_parameter("night", level)
 
 func _finish(slot: String) -> Material:
@@ -41,10 +55,28 @@ func _finish(slot: String) -> Material:
 		return _window
 	if slot == "Lens":
 		return _lens
+	if slot == "Paper":
+		return _paper
 	if _finishes.has(slot):
 		return _finishes[slot]
+	if slot=="Paving":
+		var mix := ShaderMaterial.new()
+		mix.shader = Paving
+		mix.set_shader_parameter("concrete",load(CURB+"concrete_base_1k.jpg"))
+		mix.set_shader_parameter("relief",load(CURB+"concrete_normal_1k.jpg"))
+		mix.set_shader_parameter("arm",load(CURB+"concrete_arm_1k.png"))
+		_finishes[slot] = mix
+		return mix
 	var mat := StandardMaterial3D.new()
-	if slot == "Walnut" or slot == "Terrazzo":
+	if slot == "Cool":
+		mat.albedo_color = Color("377478")
+		mat.emission_enabled = true
+		mat.emission = Color("8bd9de")
+		mat.emission_energy_multiplier = .54
+	elif slot == "Leaf":
+		mat.albedo_color = Color("577a39")
+		mat.roughness = .62
+	elif slot == "Walnut" or slot == "Terrazzo":
 		var prefix := ROOM+("black_walnut_veneer_02_" if slot == "Walnut" else "terrazzo_tiles_")
 		mat.albedo_texture = load(prefix+"diff_1k.jpg")
 		mat.normal_texture = load(prefix+"nor_gl_1k.jpg")
@@ -71,6 +103,9 @@ func _finish(slot: String) -> Material:
 	else:
 		var root := SCANS+"steel"
 		match slot:
+			"Patina","Galvanized":
+				mat.albedo_color = Color("83bdb8") if slot=="Patina" else Color("d6d5c9")
+				mat.metallic = .19
 			"Cast":
 				root = CURB+"concrete"
 				mat.albedo_color = Color("d2cabb")
@@ -103,16 +138,64 @@ func _finish(slot: String) -> Material:
 
 func _model(label: String) -> Mesh:
 	if not _models.has(label):
-		var scene := (Returns if label.begins_with("Works") or label.begins_with("Office") or label in ["Outreach","Hydrant"] else Library).instantiate()
+		var library := Returns if label.begins_with("Works") or label.begins_with("Office") or label in ["Outreach","Hydrant"] else Library
+		if label in ["Reclaim","Rewind","Supper","Matinee","Tide"]:
+			library = Passages
+		var scene := library.instantiate()
 		for item in scene.get_children():
 			if item is MeshInstance3D:
 				var source: Mesh = item.mesh
 				var model := source.duplicate() as Mesh
 				for i in model.get_surface_count():
-					model.surface_set_material(i, _finish(source.surface_get_material(i).resource_name))
+					var slot := source.surface_get_material(i).resource_name
+					if library == Passages and slot == "Lintel":
+						slot = "Galvanized"
+					if library == Passages and slot == "Lens" and item.name != &"Tide":
+						slot = "Paper"
+					model.surface_set_material(i, _finish(slot))
 				_models[str(item.name)] = model
 		scene.free()
 	return _models[label]
+
+func collection_bin(body:StaticBody3D) -> void:
+	_place(body,"Reclaim",Vector3.ZERO)
+
+func passage(chunk:Node3D, block:Vector2i, center:Vector3) -> void:
+	var spec:Array = LANES[block]
+	var roof:Vector4 = spec[1]
+	var view := MeshInstance3D.new()
+	view.name = spec[0]
+	view.mesh = _model(spec[0])
+	view.position = center
+	view.visibility_range_end = 86.
+	view.visibility_range_end_margin = 6.
+	chunk.add_child(view)
+	view.set_instance_shader_parameter("shelter",roof)
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = spec[3]
+	shape.shape = box
+	var edge := roof.x+box.size.x*.5 if roof.x < -1. else roof.y-box.size.x*.5
+	body.position = center+Vector3(edge,.15+box.size.y*.5,(roof.z+roof.w)*.5)
+	body.add_child(shape)
+	chunk.add_child(body)
+	# Downward fixture stays lit inside the deep slot, including during the day.
+	var light := SpotLight3D.new()
+	light.position = center+spec[2]
+	light.rotation.x = -PI*.5
+	# Aim into the display from outside the glass. Keep the spot away from
+	# the solid demising wall behind the case.
+	if view.name in [&"Supper",&"Rewind"]:
+		light.look_at_from_position(light.position,center+Vector3(edge,1.25,light.position.z-center.z))
+	light.light_color = Color("ffca91") if block.y!=-4 else Color("dfefed")
+	light.light_energy = 2.6
+	light.spot_range = 4.7
+	light.spot_angle = 63.
+	light.distance_fade_enabled = true
+	light.distance_fade_begin = 18.
+	light.distance_fade_length = 9.
+	chunk.add_child(light)
 
 func _place(lot: Node3D, label: String, at: Vector3, size := Vector3.ONE, yaw := 0.) -> void:
 	var view := MeshInstance3D.new()

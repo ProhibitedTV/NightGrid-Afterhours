@@ -513,7 +513,7 @@ func _run_build_stage(block: Vector2i) -> bool:
 					var dock_offset := -10.5 + float(left_lot["width"]) * 0.5 + DUMPSTER_LID.x * 0.5 + 0.08
 					var service_dock := Vector3((float(block.x) + 0.5) * CELL + dock_offset, 0.15,
 						(float(block.y) + 0.5) * CELL + 10.0)
-					_build_dumpster(service_dock)
+					_build_dumpster(service_dock,ShopRow.LANES.has(block))
 				if profiled:
 					StreamProfile.end(collision_started, "shell_creation_and_registration", str(block))
 			work["phase"] = 1
@@ -927,7 +927,9 @@ func _build_block_street(ix: int, iz: int) -> void:
 	var center := Vector3((float(ix) + 0.5) * CELL, 0.0, (float(iz) + 0.5) * CELL)
 	var district := get_district_at(center)
 	# The pilot replaces the old raised decorative slab and ghost dumpster.
-	if Vector2i(ix,iz) != BrickwaterAlley.PILOT_BLOCK and not _campus_review_block(Vector2i(ix,iz)):
+	if ShopRow.LANES.has(Vector2i(ix,iz)):
+		_row.passage(_active_chunk,Vector2i(ix,iz),center)
+	elif Vector2i(ix,iz) != BrickwaterAlley.PILOT_BLOCK and not _campus_review_block(Vector2i(ix,iz)):
 		_detail(center + Vector3(0.0, 0.155, 3.0), Vector3(3.8, 0.035, 25.0), Color("353e48"))
 		for mark in range(4):
 			_detail(center + Vector3(0.0, 0.175, -6.0 + float(mark) * 6.0), Vector3(3.4, 0.02, 0.10), Color("62686e"))
@@ -1448,7 +1450,7 @@ const DUMPSTER_LID = Vector3(2.48, 0.14, 1.90)
 const DUMPSTER_BODY_Y = 0.65
 const DUMPSTER_LID_Y = 1.37
 
-func _build_dumpster(at: Vector3) -> void:
+func _build_dumpster(at: Vector3, fitted := false) -> void:
 	var props := Node3D.new()
 	props.name = "StreetPropCollision"
 	_active_chunk.add_child(props)
@@ -1461,8 +1463,12 @@ func _build_dumpster(at: Vector3) -> void:
 		shape.shape = _static_box_shape(part[1])
 		shape.position.y = part[0]
 		body.add_child(shape)
-		_dumpster_surface(body, Vector3.UP * float(part[0]), part[1], part[2])
-	_dumpster_surface(body, Vector3(-0.70, 0.5, -0.94), Vector3(0.5, 0.25, 0.1), Color("e7c56e"))
+		if not fitted:
+			_dumpster_surface(body, Vector3.UP * float(part[0]), part[1], part[2])
+	if fitted:
+		_row.collection_bin(body)
+	else:
+		_dumpster_surface(body, Vector3(-0.70, 0.5, -0.94), Vector3(0.5, 0.25, 0.1), Color("e7c56e"))
 	props.add_child(body)
 
 func _dumpster_surface(body: StaticBody3D, at: Vector3, size: Vector3, color: Color) -> void:

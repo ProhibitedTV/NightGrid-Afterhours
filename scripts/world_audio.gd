@@ -31,6 +31,7 @@ const STEPS = {
 const STEP_ROOT = "res://assets/audio/morrow_bay/steps/"
 
 var menu: CanvasLayer
+var weather_clock: Node
 var ambience_volume := 0.65
 var sfx_volume := 0.75
 var _district := ""
@@ -119,6 +120,7 @@ func _ready() -> void:
 	_traffic_audio.name = "PassingTrafficSoundfield"
 	add_child(_traffic_audio)
 	_sites = SoundscapeSites.new()
+	_sites.set("weather_clock", weather_clock)
 	_sites.name = "StreetDetailVoices"
 	add_child(_sites)
 	_sites.call("configure_steps", _step_bank["CONCRETE"])
