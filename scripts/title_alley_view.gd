@@ -143,6 +143,8 @@ func set_motion_enabled(value: bool) -> void:
 		return
 	if is_instance_valid(_steam):
 		_steam.speed_scale = 0.75 if value else 0.0
+	if is_instance_valid(_mist):
+		_mist.call("set_active", bool(_mist.get("active")), value)
 	_neon.apply(_elapsed, 1.0 - float(_clock.call("daylight_amount")), value)
 	set_process(value)
 

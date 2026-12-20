@@ -1758,6 +1758,28 @@ func _update_local_mist(at: Vector3) -> void:
 		# Streaming may have removed the active owner before this tick.
 		environment.volumetric_fog_enabled = false
 
+# Only the cinematic profile pays the volumetric pass during gameplay,
+# and only near the streamed pilot. Title preview separately leases it.
+func _update_local_mist(at: Vector3) -> void:
+	var environment := world_environment.environment
+	var distance_squared := at.distance_squared_to(Vector3(-87.0, 0.0, 87.0)) if at.is_finite() else INF
+	var wanted := LocalMist.gameplay_allowed(_render_quality.active_profile, environment.fog_enabled, RenderingServer.get_current_rendering_method() == "forward_plus" and DisplayServer.get_name() != "headless", distance_squared, is_instance_valid(_active_local_mist))
+	if wanted and not is_instance_valid(_active_local_mist):
+		var alley := city_details.find_child("BrickwaterServiceAlley", true, false) if is_instance_valid(city_details) else null
+		if alley != null:
+			_active_local_mist = alley.get_node_or_null("StreetAtmosphere/LocalDriftingMist") as Node3D
+			if is_instance_valid(_active_local_mist):
+				_active_local_mist.call("set_active", true, true)
+				environment.volumetric_fog_length = 36.0
+				environment.volumetric_fog_enabled = true
+	elif not wanted and is_instance_valid(_active_local_mist):
+		_active_local_mist.call("set_active", false, false)
+		_active_local_mist = null
+		environment.volumetric_fog_enabled = false
+	elif not is_instance_valid(_active_local_mist) and environment.volumetric_fog_enabled:
+		# Streaming may have removed the active owner before this tick.
+		environment.volumetric_fog_enabled = false
+
 func _physics_process(delta: float) -> void:
 	var tick_start := StreamProfile.begin()
 	# Gameplay mission/heat/damage timers are fixed-tick, not render-tick.
