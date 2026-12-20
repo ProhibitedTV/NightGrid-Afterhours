@@ -581,6 +581,12 @@ jobs:
           set -o pipefail
           timeout 95s godot --headless --path . --script res://tests/courier_smoke.gd 2>&1 | tee /tmp/nightgrid-courier.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-courier.log; then exit 1; fi
+      - name: Check skinned boots in every fleet footwell, including interrupted boarding
+        run: |
+          set -o pipefail
+          timeout 60s godot --headless --path . --script res://tests/driver_footwell_smoke.gd 2>&1 | tee /tmp/nightgrid-footwell.log
+          if grep -q 'SCRIPT ERROR:' /tmp/nightgrid-footwell.log; then exit 1; fi
+          grep -q 'DRIVER FOOTWELL PASS' /tmp/nightgrid-footwell.log
       - name: Validate fixed 60Hz physics and independent rendered train cadence
         run: godot --headless --path . --script res://tests/frame_pacing_smoke.gd
       - name: Validate on-device frame interval percentile and CSV capture integrity

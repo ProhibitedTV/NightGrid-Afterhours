@@ -51,6 +51,14 @@ are fixed. Plates and commercial markings are shared by model.
 
 ## Checks
 
+The seated courier uses vehicle-specific hip, knee, ankle and boot poses.
+The driving and entry clips are fitted once per seat and cached in the
+existing animation library. Floor values in scripts/driver_footwell.gd are
+local to the car. Recheck them against the body mesh after chassis changes.
+Run tests/driver_footwell_smoke.gd to skin the boot vertices on the CPU for
+both original slots and all seven street cars. Check underbody clearance at
+wheel height in the renderer as well.
+
 Use the civilian_car_coachwork, traffic_wheel_motion, vehicle_crash,
 pooled_traffic and transport smoke tests under tests/. In a connected
 campaign check the four loop roads including the central and waterfront

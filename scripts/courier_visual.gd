@@ -66,6 +66,7 @@ var _pivot_cooldown := 0.0
 var _reverse_playback := false
 var _entry_ground_y := 0.0
 var _driver_seat := DRIVER_SEAT
+var _seat_suffix := ""
 var _weapon_display: Node3D
 var _held_product: Node3D
 var _product_hand: BoneAttachment3D
@@ -432,6 +433,8 @@ func sit_in_vehicle(car: Node3D, play_entry: bool, ground_y: float) -> void:
 	if get_parent() != car:
 		reparent(car, false)
 	_driver_seat = car.call("driving_seat") if car.has_method("driving_seat") else DRIVER_SEAT
+	_seat_suffix = preload("res://scripts/driver_footwell.gd").prepare(_courier_library, skeleton,
+		str(car.get("model_id")), _driver_seat.y) if car.has_method("driving_seat") else ""
 	position = _driver_seat
 	rotation = Vector3(0.0, PI, 0.0)
 	_seat = true
@@ -451,12 +454,18 @@ func sit_in_vehicle(car: Node3D, play_entry: bool, ground_y: float) -> void:
 	_entry_ground_y = ground_y
 	if play_entry:
 		position.y = ground_y
+	current_pose = &""
 	_play(&"board_car" if play_entry else &"drive_car", 0.0, 1.15 if play_entry else 1.0)
+	# A restored driver must never render one standing frame inside the car.
+	animations.advance(0.0)
 	set_physics_process(play_entry)
 
 func _physics_process(_delta: float) -> void:
 	if absf(float(get_parent().get("speed"))) > 2.5:
-		_finish_action(&"board_car")
+		# The standing leg is still outside the sill when the car moves off.
+		# Resolve the seat and pose together instead of blending through the floor.
+		_finish_action(&"board_car", true)
+		animations.advance(0.0)
 		return
 	var progress := animations.current_animation_position / animations.current_animation_length
 	position.y = lerpf(_entry_ground_y, _driver_seat.y, smoothstep(0.25, 0.63, progress))
@@ -467,6 +476,7 @@ func return_to_player(player: Node3D) -> void:
 	position = Vector3.UP * FOOT_OFFSET
 	rotation = Vector3(0.0, facing, 0.0)
 	_seat = false
+	_seat_suffix = ""
 	if is_instance_valid(_reach):
 		_reach.call("reset")
 	reset_terrain()
@@ -478,7 +488,9 @@ func return_to_player(player: Node3D) -> void:
 	_play(&"idle", 0.0)
 	set_physics_process(false)
 
-func _finish_action(clip: StringName) -> void:
+func _finish_action(clip: StringName, immediate := false) -> void:
+	if _seat and clip == "board_car" + _seat_suffix:
+		clip = &"board_car"
 	if clip != _action:
 		return
 	if is_instance_valid(_reach):
@@ -489,6 +501,9 @@ func _finish_action(clip: StringName) -> void:
 	if _seat:
 		position = _driver_seat
 		set_physics_process(false)
+		if immediate:
+			_play(&"drive_car", 0.0)
+			return
 	_choose_pose()
 
 func _reset_gait() -> void:
@@ -556,7 +571,10 @@ func _play(clip: StringName, blend: float, rate: float = 1.0) -> void:
 		phase = Locomotion.contact_phase(current_pose,clip,phase)
 	current_pose = clip
 	_reverse_playback = backward
-	animations.play(clip, blend, -1.0 if backward else 1.0, backward)
+	var playback := clip
+	if _seat and clip in [&"board_car", &"drive_car"]:
+		playback = StringName(str(clip) + _seat_suffix)
+	animations.play(playback, blend, -1.0 if backward else 1.0, backward)
 	if preserve_phase:
 		# Align measured left/right contacts while retaining the outgoing fade.
 		animations.seek(phase*animations.get_animation(clip).length,false)
