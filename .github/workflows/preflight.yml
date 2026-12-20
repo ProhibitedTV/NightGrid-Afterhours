@@ -945,6 +945,12 @@ jobs:
         run: godot --headless --path . --script res://tests/predictive_streaming_smoke.gd
       - name: Validate staged parcel shells, deterministic completion and partial-load cancellation
         run: godot --headless --path . --script res://tests/staged_city_streaming_smoke.gd
+      - name: Check campaign billboard mounts, platform clearance and streamed material reuse
+        run: |
+          set -o pipefail
+          timeout 120s godot --headless --path . --audio-driver Dummy --script res://tests/motion_print_smoke.gd 2>&1 | tee /tmp/nightgrid-motion-print.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-motion-print.log; then exit 1; fi
+          grep -q "MOTION PRINT PASS" /tmp/nightgrid-motion-print.log
       - name: Validate RenderingServer city visual batches, teardown and deterministic reload
         run: godot --headless --path . --script res://tests/render_server_city_smoke.gd
       - name: Verify occupied-cell colliders never trigger full synchronous visual construction

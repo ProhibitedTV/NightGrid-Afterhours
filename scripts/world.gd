@@ -3193,6 +3193,7 @@ func _build_transport() -> void:
 	rail = RailSystemScript.new()
 	rail.name = "MorrowLine"
 	add_child(rail)
+	city_details.fit_platform_signs(rail, city_perimeter.get_node_or_null("Cascadia"))
 
 func _toggle_transit() -> void:
 	skate.stop()

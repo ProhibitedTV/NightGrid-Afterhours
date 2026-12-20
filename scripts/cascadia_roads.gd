@@ -303,6 +303,8 @@ func _board(p: Vector3,f: Vector3,title: String,meters: float) -> void:
 	add_child(text)
 
 const Street = preload("res://scripts/high_street.gd")
+const MotionSites = preload("res://scripts/motion_sites.gd")
+var media_roofs: Dictionary[String, Node3D] = {}
 # Shop entries are [fixed name, shell, finish]. The second rank faces
 # the service lane at -/+10.5 m along each block, never another shopping row.
 # Its entries are [shell, setback from square centre]. Keep occupied rear
@@ -354,6 +356,8 @@ func _pave(p: Vector3,f: Vector3,s: Vector3,a: float,b: float,u: float,v: float)
 func _shop(at: Vector3,f: Vector3,model: String,caption: String,tint: int) -> void:
 	var yaw := atan2(-f.x,-f.z)
 	var block := Street.put(self,model,at,yaw,tint)
+	if MotionSites.REGIONAL.has(caption) and MotionSites.REGIONAL[caption][0] == model:
+		media_roofs[caption] = block
 	_sign(caption,at-f*4.978+UP*3.678,yaw)
 	# A ceiling-mounted storefront pool for the arcade under the canopy.
 	# Centre of the entry transom tube, 6 cm below the diffuser. Avoid
