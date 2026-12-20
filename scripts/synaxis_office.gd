@@ -162,6 +162,7 @@ func _ready() -> void:
 	# Fixed upper-floor shell, not a second generic building intersecting the office.
 	_solid("TowerCore",Vector3(0,32.85,0),Vector3(17,29.2,20),_material("glass",Color("354c60")))
 	var span_started := StreamProfile.begin()
+	_opaque_shell_batch = "--glassline-hq-shell-batches" in OS.get_cmdline_user_args() and not has_meta("staff_core_preview")
 	_build_workfloor_shell(wall,floor_mat)
 	StreamProfile.end(span_started, "synaxis_hq_workfloor_shell")
 	if has_meta("staff_core_preview"):
@@ -178,6 +179,8 @@ func _ready() -> void:
 	# The curtain-wall batch owns all exterior spandrels at the slab datum.
 	span_started = StreamProfile.begin()
 	_build_roof_envelope()
+	_flush_opaque_shell()
+	_opaque_shell_batch = false
 	StreamProfile.end(span_started, "synaxis_hq_roof_envelope")
 	Brand.wall_logo(self,"TowerBrandFront",Vector3(0,48.2,-10.24),PI,11.8)
 	Brand.wall_logo(self,"TowerBrandRear",Vector3(0,48.2,10.24),0.0,11.8)
@@ -1204,8 +1207,51 @@ func _material(key: String,tint: Color,emissive: bool=false) -> StandardMaterial
 	return _mat[key]
 
 var _shell_boxes: Dictionary[Vector3,BoxMesh] = {}
+# Experimental, visual only. Reuse the original box dimensions and material
+# instead of scaling a unit cube, so UVs and tangent space stay identical.
+const OPAQUE_BATCH_IDS = ["UpperSlab","UpperSide","UpperEnd","WorkfloorCap","RoofParapetEndNorthWest","RoofParapetEndSouthEast",
+	"RoofParapetSideNorthWest","RoofParapetSideSouthEast","RoofCopingEndNorthWest","RoofCopingEndSouthEast",
+	"RoofCopingSideNorthWest","RoofCopingSideSouthEast"]
+var _opaque_shell_batch := false
+var _shell_geometry := {}
+
+func _gather_opaque_shell(id: String, at: Vector3, size: Vector3, mat: Material) -> bool:
+	if not _opaque_shell_batch or id not in OPAQUE_BATCH_IDS:
+		return false
+	var base := mat as BaseMaterial3D
+	if base == null or base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or base.emission_enabled:
+		return false
+	# Separate roof from occupied floors and keep mid-tower AABBs vertically bounded.
+	var band := 99 if id.begins_with("Roof") else floori(at.y / (Workfloor.FLOOR_HEIGHT * 2.0))
+
+	var index := "%d:%d" % [base.get_instance_id(), band]
+	if not _shell_geometry.has(index):
+		_shell_geometry[index] = {"material":mat,"parts":[]}
+	var box := BoxMesh.new()
+	box.size = size
+	_shell_geometry[index]["parts"].append([box, at])
+	return true
+
+func _flush_opaque_shell() -> void:
+	var originals := 0
+	for group: Dictionary in _shell_geometry.values():
+		var tool := SurfaceTool.new()
+		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for record: Array in group["parts"]:
+			tool.append_from(record[0], 0, Transform3D(Basis.IDENTITY, record[1]))
+			originals += 1
+		tool.set_material(group["material"])
+		var view := MeshInstance3D.new()
+		view.name = "OpaqueSynaxisShellBatch"
+		view.mesh = tool.commit()
+		add_child(view, true)
+	if _opaque_shell_batch:
+		set_meta("opaque_shell_batch_counts", Vector2i(originals, _shell_geometry.size()))
+	_shell_geometry.clear()
 
 func _visual(id: String,at: Vector3,size: Vector3,mat: Material) -> void:
+	if _gather_opaque_shell(id, at, size, mat):
+		return
 	var instance := MeshInstance3D.new()
 	instance.name = id
 	if not _shell_boxes.has(size):
