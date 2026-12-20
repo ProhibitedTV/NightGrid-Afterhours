@@ -26,13 +26,23 @@ func _verify() -> void:
 	if not check(spine>=0,"imported spine resolved"):
 		return
 	mod.call("update_posture",Vector3(0,0,4),0.0,.016,true)
+	mod.call("update_posture",Vector3(0,0,4),0.0,.016,true,Basis(Vector3.UP,PI*.5))
+	if not check((mod.get("lean") as Vector2).is_zero_approx(),"rotating reference frame does not create acceleration"):
+		return
+	mod.call("update_posture",Vector3.ZERO,0.0,.016,true)
+	if not check(mod.get("lean").x<0,"the last braking step carries through to rest"):
+		return
 	for i in 12:
 		mod.call("update_posture",Vector3(0,0,4),2.0,.016,true)
 	var before := rig.get_bone_global_pose(spine)
+	var head := rig.find_bone("Head")
+	var start_head := rig.get_bone_global_pose(head)
 	var foot := rig.find_bone("LeftFoot")
 	var foot_before := rig.get_bone_global_pose(foot)
 	mod.call("_process_modification_with_delta",.016)
 	var after := rig.get_bone_global_pose(spine)
+	if not check(start_head.basis.get_rotation_quaternion().angle_to(rig.get_bone_global_pose(head).basis.get_rotation_quaternion())>.09,"head leads the moving turn"):
+		return
 	if not check(before.basis.get_rotation_quaternion().angle_to(after.basis.get_rotation_quaternion())>.01 and before.origin.distance_to(after.origin)<.001 and foot_before.origin.distance_to(rig.get_bone_global_pose(foot).origin)<.001,"torso tilts independently of foot and translation"):
 		return
 	mod.call("update_posture",Vector3.ZERO,0.0,.016,false)

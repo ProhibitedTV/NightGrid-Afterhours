@@ -212,7 +212,3 @@ func _draw() -> void:
 	var selected_id: String = Arsenal.IDS[selected]
 	var status := "Hands free" if selected == 0 else ("Empty" if int(ammo.get(selected_id, 0)) == 0 else "%d loaded" % int(ammo.get(selected_id, 0)))
 	_text_at(status, center + Vector2(0, type_size * 1.1), small, Ui.AMBER if status == "Empty" else Ui.ACCENT, radius * 0.53)
-	var select_hint := "RIGHT STICK / D-PAD   Select" if _pad else "MOUSE / ARROWS / 1–3   Select"
-	var action_hint := "A   Equip     •     B   Cancel" if _pad else "CLICK / ENTER   Equip     •     ESC / RMB   Cancel"
-	_text_at(select_hint, center + Vector2(0, radius * 1.18), small, Ui.MUTED, size.x * 0.90)
-	_text_at(action_hint, center + Vector2(0, radius * 1.30), type_size, Ui.TEXT, size.x * 0.90)

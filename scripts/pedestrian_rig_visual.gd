@@ -40,6 +40,8 @@ var _music_phase := 0.0
 var _music_restore: Dictionary = {}
 var _attention_bone:=-1
 var _attention_goal:=0.0
+var _turn_lead := 0.0
+var _stride_phase := 0.0
 var _attention_yaw:=0.0
 var _attention_saved:=Quaternion.IDENTITY
 var _attention_applied:=false
@@ -150,8 +152,20 @@ func _apply_street_surface() -> void:
 				_resident_jacket = true
 
 func set_resident_finish(identity: int) -> void:
+	set_motion_identity(identity)
 	if _resident_jacket and not _variants.is_empty():
 		_clothing.set_surface_override_material(clothing_surface,_variants[posmod(identity,_variants.size())])
+
+func set_motion_identity(identity: int) -> void:
+	# Stagger pooled actors without touching global RNG or shared clips.
+	# Only seek on assignment and gait entry, never on every sample.
+	if not _valid or _office_pose or not _player.is_playing() or _player.current_animation != idle_clip:
+		return
+	_stride_phase = float(posmod(identity*397,997))/997.0
+	_player.seek(_stride_phase*_player.current_animation_length,true)
+
+func anticipate_turn(remaining: float) -> void:
+	_turn_lead = clampf(remaining*.44,-.42,.42)
 
 func set_crew_finish(dye: Color, trim: Color) -> void:
 	# Per-instance overrides retain UV maps, normals and roughness. Never dye
@@ -224,7 +238,8 @@ func _restore_attention() -> void:
 	_attention_applied=false
 
 func _apply_attention(delta:float) -> void:
-	_attention_yaw=move_toward(_attention_yaw,0.0 if _walking else _attention_goal,delta*2.8)
+	var gaze := _attention_goal if _office_attention_active and not _walking else _turn_lead
+	_attention_yaw=move_toward(_attention_yaw,gaze,delta*2.8)
 	var nod:=0.0
 	if _office_pose and _office_attention_active:
 		_office_nod_phase=fposmod(_office_nod_phase+delta,4.2)
@@ -268,6 +283,8 @@ func clear_music_performance() -> void:
 ## Reset pooled animation so previous occupant's stride is not inherited.
 func reset_pedestrian_visual() -> void:
 	_restore_attention()
+	_turn_lead=0.0
+	_stride_phase=0.0
 	_office_pose=false
 	_office_attention_active=false
 	_office_nod_phase=0.0
@@ -323,8 +340,11 @@ func _process(delta: float) -> void:
 		_player.advance(delta)
 		_apply_attention(delta)
 		return
-	_filtered_speed = move_toward(_filtered_speed,_measured_speed,delta*5.0)
+	var response := 10.0 if _measured_speed < STOP_SPEED else 6.5
+	_filtered_speed = move_toward(_filtered_speed,_measured_speed,delta*response)
 	var next_walk := _filtered_speed>STOP_SPEED if _walking else _filtered_speed>START_SPEED
+	if _walking and not next_walk and _player.assigned_animation == walk_clip:
+		_stride_phase = _player.current_animation_position/maxf(.001,_player.current_animation_length)
 	_walking = next_walk
 	var clip := walk_clip if _walking else idle_clip
 	if not _walking:
@@ -336,6 +356,8 @@ func _process(delta: float) -> void:
 			clip = &"wave"
 	if _player.assigned_animation != clip:
 		_player.play(clip, TRANSITION)
+		if _walking:
+			_player.seek(_stride_phase*_player.current_animation_length,false)
 	# Preserve exact float semantics and external speed changes; idle
 	# clips have an exactly representable unit scale.
 	if _walking:

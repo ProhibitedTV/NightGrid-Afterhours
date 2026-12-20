@@ -45,21 +45,21 @@ const DEFAULT_SETTINGS = {
 	"ao_enabled": true, "fog_enabled": true, "ssil_enabled": false,
 	"render_quality": "high", "render_overrides": {},
 	"vsync_enabled": true, "show_fps": false,
-	"show_control_hints": true, "show_hud_inventory": true, "title_motion": true, "bar_blur": true
+	"show_hud_inventory": true, "title_motion": true, "bar_blur": true
 }
 const HELP_SECTIONS = [
 	{"title": "ON FOOT", "keyboard": "WASD move · Mouse look · Shift sprint · Space jump",
 		"pad": "Left stick move · Right stick look · L3 sprint · A jump"},
-	{"title": "NORTH SLIP", "keyboard": "E board / leave · G ladder / recall · WASD swim / helm · Space brake / catch · H rescue",
-		"pad": "Y board / leave · X ladder / recall · LS swim / steer · RT/LT power · B brake · A catch · LB rescue"},
+	{"title": "NORTH SLIP", "keyboard": "E board / leave / ladder · G recall · WASD swim / helm · Space brake / catch · H rescue",
+		"pad": "Y board / leave / ladder · X recall · LS swim / steer · RT/LT power · B brake · A catch · LB rescue"},
 	{"title": "FOUNDRY SKATE", "keyboard": "Inventory routes to park · G loan/retry · K board · W push · A/D carve · S brake · Space ollie",
 		"pad": "Inventory routes to park · X loan/retry · D-pad Right board · Left stick ride/brake · A ollie"},
 	{"title": "WEAPONS / ON FOOT", "keyboard": "Q cycle · C equipment wheel · Hold RMB aim · LMB fire · Z reload",
 		"pad": "D-pad Left cycle · R3 equipment wheel · LT aim · RT fire · D-pad Up reload"},
-	{"title": "WORLD ACTIONS", "keyboard": "E vehicle · F bus/train · H enter/exit shop · G interact · R supplies",
-		"pad": "Y vehicle · RB bus/train · LB enter/exit shop · X interact · D-pad Down supplies"},
-	{"title": "DRIVING / NIGHTGRID FM", "keyboard": "W accelerate · S reverse · A/D steer · Space brake · B radio · N next song · V Cinder view",
-		"pad": "RT accelerate · LT reverse · Left stick steer · B brake · D-pad Right radio · D-pad Up next · D-pad Left Cinder view"},
+	{"title": "WORLD ACTIONS", "keyboard": "E use, enter or leave · G service / vehicle job · R supplies",
+		"pad": "Y use, enter or leave · X service / vehicle job · D-pad Down supplies"},
+	{"title": "DRIVING / NIGHTGRID FM", "keyboard": "W accelerate · S reverse · A/D steer · Space brake · B radio · N next song · V driver view",
+		"pad": "RT accelerate · LT reverse · Left stick steer · B brake · D-pad Right radio · D-pad Up next · D-pad Left driver view"},
 	{"title": "SHOP / CONTACTS", "keyboard": "G interact/close · 1 buy/use · 2 contract · Esc close",
 		"pad": "X interact/contract · A service · B close · D-pad navigate"},
 	{"title": "RELAY EV", "keyboard": "J route to lightning pin / charge in bay · Enter confirm or skip · Esc back",
@@ -407,7 +407,7 @@ func _normalize(legacy_graphics: bool = false) -> void:
 	settings["radio_on"] = bool(settings.get("radio_on", true))
 	settings["mouse_sensitivity"] = clampf(float(settings.get("mouse_sensitivity", 0.0032)), 0.001, 0.010)
 	settings["stick_sensitivity"] = clampf(float(settings.get("stick_sensitivity", 2.6)), 0.5, 5.0)
-	for key in ["invert_look_y", "vsync_enabled", "show_fps", "show_control_hints", "show_hud_inventory", "title_motion", "bar_blur"]:
+	for key in ["invert_look_y", "vsync_enabled", "show_fps", "show_hud_inventory", "title_motion", "bar_blur"]:
 		settings[key] = bool(settings.get(key, DEFAULT_SETTINGS[key]))
 	RenderQuality.normalize(settings, legacy_graphics)
 
@@ -790,11 +790,10 @@ func _render() -> void:
 			_check(col, "INVERT LOOK Y", "invert_look_y")
 			_divider(col)
 			_label(col, "INTERFACE", 16, Ui.AMBER)
-			_check(col, "SHOW GENERAL CONTROL REMINDERS", "show_control_hints")
 			_check(col, "SHOW INVENTORY COUNTS IN HUD", "show_hud_inventory")
 			_check(col, "ANIMATED TITLE BACKGROUND", "title_motion")
 			_check(col, "DRINK EFFECTS / CAMERA BLUR", "bar_blur")
-			_label(col, "Nearby actions, navigation and health remain visible. Review controls and status from the pause menu.", 14, Ui.MUTED)
+			_label(col, "Navigation and health stay visible.", 14, Ui.MUTED)
 			_divider(col)
 			_label(col, "DISPLAY & PERFORMANCE", 16, Ui.AMBER)
 			_quality_selector(col)
@@ -939,7 +938,6 @@ func _render() -> void:
 				destination.text = str(_world.call("navigation_text")) if is_instance_valid(_world) else "No waypoint"
 			atlas.connect("destination_changed", refresh_destination)
 			refresh_destination.call()
-			_label(col, "Click to pin  •  Arrows / D-pad move  •  Enter / A pin  •  Right click / X clear", 15, Ui.TEXT)
 			_label(col, "Purple = waypoint / route. Dotted purple = off-street access. Orange dashed = closed street. Esc / B back.", 14, Ui.MUTED)
 			_button(col, "back", "BACK TO PAUSE", "back")
 		"confirm_new":
@@ -952,15 +950,11 @@ func _render() -> void:
 			_button(col, "confirm_new", "DISCARD SESSION / NEW GAME" if replacing_session else "BEGIN CHAPTER ONE", "confirm_new")
 	if screen == "title":
 		_label(shell, "BITRIVER GAMING  /  RHYTHMICCARNAGE", 13, Ui.AMBER)
-		_label(shell, "Arrows / D-pad  ·  Enter / A", 14, Ui.MUTED)
 		if bool(settings.get("title_motion", true)):
 			shell.modulate.a = 0.68
 			var reveal := shell.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 			_title_entry_tweens.append(reveal)
 			reveal.tween_property(shell, "modulate:a", 1.0, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	else:
-		_divider(shell)
-		_label(shell, "Arrows / D-pad  Navigate   •   Enter / A  Select   •   Esc / B  Back", 16, Ui.MUTED)
 	_wire_focus()
 	_fit_menu.call_deferred()
 	if screen != "confirm_new":
@@ -1166,9 +1160,7 @@ func _render_inventory(col: VBoxContainer) -> void:
 		if _journal_data.skate_owned:
 			_button(col,"skate_equip","Unequip Switchback" if _journal_data.skate_equipped else "Equip Switchback","skate_equip")
 		_button(col,"skate_route","Route to skatepark" if _journal_data.skate_owned else "Route to skatepark   /   Loan board available","skate_route")
-		_label(col,"At the west box, K / D-pad Right starts practice before you earn the board. G / X starts a lesson.",15,Ui.ACCENT)
-		_label(col,"Load ↓ then flick ↑ or diagonally on RS. On keys, Space pops, ← / → flip, Shift + ← / → shove, Z / X spin.",15,Ui.ACCENT)
-		_label(col,"Land along steel to grind. Hold Ctrl / B for a boardslide. Hold C / R3 to manual. Roll away to score.",15,Ui.ACCENT)
+		_label(col,"Practice and lessons at the west box. Loan boards available.",15,Ui.ACCENT)
 	_section_heading(col, "CARRIED SUPPLIES")
 	var carried: Dictionary = _journal_data.get("consumables", {})
 	_value_row(col, "Pack capacity", "%d / %d" % [Consumables.count(carried), Consumables.MAX_ITEMS])
@@ -1183,7 +1175,6 @@ func _render_inventory(col: VBoxContainer) -> void:
 			_value_row(col, str(item["name"]), "×%d" % quantity, Ui.TEXT, Consumables.product_icon(id))
 	if Consumables.count(carried) == 0:
 		_label(col, "No portable food or drinks.", 15, Ui.MUTED)
-	_label(col, "Use R / D-pad Down while on foot to consume a useful supply.", 14, Ui.MUTED)
 	_section_heading(col, "EQUIPMENT & CONDITIONING")
 	_label(col, str(_journal_data.get("weapons", "No equipment data")), 16, Ui.TEXT)
 	_label(col, str(_journal_data.get("outfit", "")), 16, Ui.TEXT)
@@ -1834,7 +1825,6 @@ func _render_rhythm(col:VBoxContainer)->void:
 	_title(col,"STATIC ROOM / SHOWCASE" if showcase else "BLUE HOUR / TRIO ENCORE" if encore else "BLUE HOUR / TRIO DEBUT" if debut else "UNSIGNED TRIO / REHEARSAL" if band else "POCKETBEAT M3 / PERSONAL SET" if owned else ("POCKETBEAT M3 / PRACTICE" if practice else ("STREET SAMPLER / BUSKING" if street else "BLUE HOUR / OPENING SET")),24,Ui.AMBER)
 	_label(col,("Headline the underground showcase. Keep the trio in sync." if showcase else "Back by demand. Play a different arrangement." if encore else "First paid trio booking. Keep the rhythm tight through the whole set." if debut else "Keep the trio in time. Rhea counts in, Milo follows. No cash or cred for rehearsal." if band else "Play your own sampler for the neighborhood." if owned else ("Practice your own sampler. No cash or reputation reward." if practice else ("Borrow the neighborhood loaner sampler." if street else "Borrow Rae's three-pad sampler.")))+" Hit the indicated pad in the timing window. %d of %d required."%[_rhythm.required_hits,_rhythm.pattern.size()],16,Ui.TEXT)
 	col.add_child(MusicSetPreview.build(band or debut or encore or showcase))
-	_label(col,"1 / A: kick   2 / X: clap   3 / Y: hat",16,Ui.MUTED)
 	_rhythm_status=Label.new()
 	_rhythm_status.add_theme_font_size_override("font_size",22)
 	col.add_child(_rhythm_status)
@@ -1844,7 +1834,7 @@ func _render_rhythm(col:VBoxContainer)->void:
 	col.add_child(_rhythm_meter)
 	for lane in range(3):
 		var key:="rhythm_pad_%d"%lane
-		_button(col,key,["1 / A  KICK","2 / X  CLAP","3 / Y  HI-HAT"][lane],key)
+		_button(col,key,["KICK","CLAP","HI-HAT"][lane],key)
 	_button(col,"rhythm_claim","COLLECT $480 / +45 STREET CRED" if showcase else "COLLECT $120 / +12 STREET CRED" if encore else "COLLECT $240 / +30 STREET CRED" if debut else "RECORD BAND REHEARSAL" if band else "COLLECT $14 / +4 STREET CRED" if owned else ("RECORD PRACTICE SET" if practice else ("COLLECT $8 / +4 STREET CRED" if street else "COLLECT $45 / +12 STREET CRED")),"rhythm_claim",false)
 	_rhythm_claim=_buttons["rhythm_claim"]
 	_button(col,"rhythm_cancel","LEAVE SET","rhythm_cancel")

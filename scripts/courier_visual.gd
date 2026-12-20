@@ -390,7 +390,7 @@ func update_motion(local_velocity: Vector3, on_floor: bool, jumped: bool,
 		if pivot!=&"":
 			_pivot_cooldown = .45
 			play_action(pivot,1.3)
-	_choose_pose()
+	_choose_pose(delta)
 
 func sample_terrain(body: CharacterBody3D,delta: float) -> void:
 	if is_instance_valid(_terrain_feet):
@@ -398,7 +398,7 @@ func sample_terrain(body: CharacterBody3D,delta: float) -> void:
 
 func update_posture(world_velocity: Vector3,yaw_rate: float,delta: float) -> void:
 	if is_instance_valid(_posture):
-		_posture.call("update_posture",global_basis.inverse()*world_velocity,yaw_rate,delta,_grounded and not _seat and _action==&"" and _equipment=="holstered")
+		_posture.call("update_posture",world_velocity,yaw_rate,delta,_grounded and not _seat and _action==&"" and _equipment=="holstered",global_basis.orthonormalized().transposed())
 
 func reset_terrain() -> void:
 	if is_instance_valid(_terrain_feet):
@@ -513,7 +513,7 @@ func _reset_gait() -> void:
 	_gait_rate = 1.0
 	_moving_gait = false
 
-func _choose_pose() -> void:
+func _choose_pose(delta: float = 1.0/60.0) -> void:
 	if _action != &"":
 		return
 	if is_instance_valid(_reach) and _reach.active:
@@ -539,8 +539,11 @@ func _choose_pose() -> void:
 	var clip := &"run" if running else &"walk"
 	var natural_speed := 4.1 if running else 1.75
 	var playback_direction := 1.0
+	# A small deadband prevents rapid clip changes at analog diagonals.
+	var sideways := current_pose in [&"aim_left",&"aim_right",&"strafe_left",&"strafe_right"]
+	var lateral := absf(_horizontal.x)-absf(_horizontal.z)
 	if _aiming:
-		if absf(_horizontal.x) > absf(_horizontal.z):
+		if lateral > (-.12 if sideways else .12):
 			clip = &"aim_left" if _horizontal.x > 0.0 else &"aim_right"
 			natural_speed = 2.85
 		elif _horizontal.z < -0.3:
@@ -549,14 +552,14 @@ func _choose_pose() -> void:
 			playback_direction = -1.0
 		else:
 			clip = &"aim_run" if running else &"aim_walk"
-	elif absf(_horizontal.x) > absf(_horizontal.z) + 0.35:
+	elif lateral > (.12 if sideways else .35):
 		clip = &"strafe_left" if _horizontal.x > 0.0 else &"strafe_right"
 		natural_speed = 2.85
 	elif _horizontal.z < -0.45:
 		clip = &"walk_back"
 		natural_speed = 1.75
 	var target_rate := clampf(speed/natural_speed,.6,1.85 if _sprinting else 1.65)
-	_gait_rate = lerpf(_gait_rate,target_rate,.22)
+	_gait_rate = lerpf(_gait_rate,target_rate,1.0-exp(-15.0*delta))
 	_play(clip,.20,playback_direction*_gait_rate)
 
 func _play(clip: StringName, blend: float, rate: float = 1.0) -> void:

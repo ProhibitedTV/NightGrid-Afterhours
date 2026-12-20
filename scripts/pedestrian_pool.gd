@@ -243,9 +243,12 @@ func step(delta: float, signals: Node = null, hour: float = -1.0) -> void:
 		if lease["state"]=="ALERT" and (lease["alert_facing"] as Vector3).length_squared()>0.01:
 			facing=lease["alert_facing"]
 		var yaw := body.rotation.y
-		var next_yaw := lerp_angle(yaw, atan2(facing.x,facing.z), minf(1.0, 9.0 * delta))
+		var goal_yaw := atan2(facing.x,facing.z)
+		var next_yaw := lerp_angle(yaw, goal_yaw, minf(1.0, 9.0 * delta))
 		if next_yaw != yaw:
 			body.rotation.y = next_yaw
+			if _visuals[i].has_method("anticipate_turn"):
+				_visuals[i].call("anticipate_turn",angle_difference(next_yaw,goal_yaw))
 		if _visuals[i].has_method("set_locomotion"):
 			var v := body.get_real_velocity()
 			_visuals[i].call("set_locomotion",Vector2(v.x,v.z).length())

@@ -197,7 +197,7 @@ func restore(data: Dictionary) -> void:
 
 func inventory() -> String:
 	if stage==3:
-		return "Switchback skateboard  •  "+("Equipped" if equipped else "In pack")+"  •  K / D-pad Right to ride  •  Best line %d"%line.best_line
+		return "Switchback skateboard  •  "+("Equipped" if equipped else "In pack")+"  •  Best line %d"%line.best_line
 	return "Foundry Skate   %d/3   •   %s   •   Best line %d"%[stage,COURSES[stage],line.best_line]
 
 func can_start() -> bool:
@@ -206,22 +206,16 @@ func can_start() -> bool:
 	var p:=to_local(rider.global_position)
 	return absf(p.y-1.255)<.65 and ((retry and absf(p.x)<20 and absf(p.z)<5.8) or Vector2(p.x-START.x,p.z).length()<3.1)
 
-func prompt(pad: bool) -> String:
-	var key:="D-pad Right" if pad else "K"
+func prompt(_pad: bool) -> String:
 	if loan:
 		var trick:="Carve through" if stage==0 else "Pop at yellow, clear"
 		var task:=trick+" cyan %d/2"%gate if gate<2 else "Brake inside gold"
 		if pending:
 			task="Land straight"
-		return "LOAN %d/3  %s   %ds   •   %s   •   %s cancel"%[stage+1,task,ceili(18-elapsed),"LS ride / A jump" if pad else "WASD / Space jump",key]
+		return "LOAN %d/3  %s   %ds"%[stage+1,task,ceili(18-elapsed)]
 	if riding:
-		var help := "RS ↓ flick • A pop • B slide • R3 manual • Triggers spin" if pad else "Space pop • ← / → flip • Ctrl slide • C manual • Z / X spin"
-		if speed<.5:
-			help = "LS push, carve, brake • RS down then flick • A ollie" if pad else "W push • A / D carve • S brake • Space pop • ← / → flip"
 		var mode := "Practice  •  " if practice else ""
-		return "%s%s  •  %d km/h  •  %s step off\n%s" % [mode,line.readout(),roundi(speed*3.6),key,help]
-	if can_start():
-		return "%s  %s   •   %d/3  %s   •   %s  Free practice"%["X" if pad else "G","Retry" if retry else "Start",stage+1,COURSES[stage],key]
+		return "%s%s  •  %d km/h" % [mode,line.readout(),roundi(speed*3.6)]
 	return ""
 
 func begin(free_ride := false) -> void:
@@ -322,7 +316,7 @@ func stop() -> void:
 
 func _fail(reason: String) -> void:
 	stop()
-	world._notify(reason+"   •   G / X retry on strip")
+	world._notify(reason+"   •   Return to the strip")
 
 func _finish() -> void:
 	if not loan or gate!=2 or stage>=3:
@@ -334,7 +328,7 @@ func _finish() -> void:
 		world.progression.settle_street_activity("skate_session",1)
 		world._notify("Switchback earned! Equip in Player & inventory. Save at Lantern Court.")
 	else:
-		world._notify("Cleared! G / X for "+COURSES[stage]+".")
+		world._notify("Cleared! Next up — "+COURSES[stage]+".")
 
 func _course(before: Vector3,after: Vector3,landed: bool,impact: float) -> void:
 	if elapsed>18 or absf(after.z)>3.65 or after.x>15.2 or after.x< -15.5:

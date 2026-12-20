@@ -13,7 +13,7 @@ func _fail(reason: String) -> void:
 func _solid_count(chunk: Node3D) -> int:
 	var result := 0
 	for child in chunk.get_children():
-		if child is StaticBody3D:
+		if child is StaticBody3D and child.name != &"StreetBenchCollision":
 			result += 1
 	return result
 
@@ -46,6 +46,10 @@ func _verify() -> void:
 		_fail("Prewarm did not build exactly the collision-shell stage")
 		return
 	var original := staged[parcel]["node"] as Node3D
+	var bench := original.get_node_or_null("StreetBenchCollision") as StaticBody3D
+	if bench == null or bench.get_child_count() != 4:
+		_fail("Prewarmed parcel lacks its four-part street bench")
+		return
 	if _solid_count(original) != 2:
 		_fail("Prewarmed parcel lacks both physical building shells")
 		return

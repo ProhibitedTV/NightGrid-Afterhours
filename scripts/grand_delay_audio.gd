@@ -54,3 +54,9 @@ func stop_race() -> void:
 		engine.stop()
 	if is_instance_valid(tires):
 		tires.stop()
+
+func _exit_tree() -> void:
+	stop_race()
+	for voice in [engine, tires]:
+		if is_instance_valid(voice):
+			voice.stream = null

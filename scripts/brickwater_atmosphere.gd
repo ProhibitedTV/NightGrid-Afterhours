@@ -3,6 +3,7 @@ extends Node3D
 const PAPER = preload("res://assets/models/nightgrid/brickwater_alley/discarded_print.svg")
 const VAPOR = preload("res://assets/models/nightgrid/brickwater_alley/steam_sprite.svg")
 const Frontage = preload("res://scripts/brickwater_business_frontage.gd")
+const LocalMist = preload("res://scripts/local_drifting_mist.gd")
 var left_wall: float
 var right_wall: float
 var floor_y: float
@@ -41,6 +42,10 @@ func _ready() -> void:
 	_sign_spill("LaundrySignSpill", Vector3(right_wall - 0.64, Frontage.BLADE_HEIGHT - 0.18, Frontage.LAUNDRY_Z), Color("2faaf7"))
 	_build_vent_fixture()
 	_drain_vapor()
+	var mist := LocalMist.new()
+	mist.name = "LocalDriftingMist"
+	mist.position = Vector3((left_wall + right_wall) * 0.5 + 0.2, floor_y + 0.92, 2.3)
+	add_child(mist)
 
 func _paper_material(texture: Texture2D) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()

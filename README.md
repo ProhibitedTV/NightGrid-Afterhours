@@ -44,10 +44,10 @@ Extract the whole archive and keep `NightGrid-Afterhours.exe` beside its `.pck`.
 | Keyboard | Action |
 | --- | --- |
 | WASD / mouse | Move, drive and look |
-| E / G / H | Vehicle / interact / enter or exit interior |
+| E or controller Y | Use the nearest door, enter or leave a vehicle, take transit, talk or interact |
+| G or controller X | Secondary service or vehicle job |
 | F1 or Pause → Find a car | Look up a street-fleet car and mark it on the map |
 | V / D-pad left | Switch driver and chase views in a street-fleet vehicle |
-| F | Transit |
 | P / M / Tab | Phone / map / journal |
 | Esc | Pause |
 | B / N (in vehicle) | Radio toggle / next track |

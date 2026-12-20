@@ -434,10 +434,22 @@ func _verify() -> void:
 		return
 	for id in Round.IDS:
 		screen._show_selection()
+		# These synthetic menu transitions previously ran in one frame.
+		# Allow the audio mixer to retire the previous voice before replay.
+		await create_timer(.05,true,false,true).timeout
 		screen.selection = Round.IDS.find(id)
 		screen._start_round()
 		if not check(screen.state == "play" and screen.round.game_id == id, "catalog launches " + id):
 			return
+	screen.abort_session()
+	# The dummy mixer is asynchronous; process frames alone are not a time budget.
+	await create_timer(.25,true,false,true).timeout
+	var screen_ref:WeakRef=weakref(screen)
 	screen.queue_free()
+	await process_frame
+	await process_frame
+	if not check(screen_ref.get_ref()==null,"queued cabinet teardown completed before exit"):
+		return
+	await create_timer(.25,true,false,true).timeout
 	print("ARCADE_SMOKE: PASS")
 	quit(0)

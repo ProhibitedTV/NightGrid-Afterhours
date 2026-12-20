@@ -146,10 +146,9 @@ func _draw() -> void:
 	if not opened:
 		if not world.assembly:
 			return
-		draw_rect(Rect2(686,21,548,74),Color("081625ed"))
-		draw_rect(Rect2(686,21,5,74),AQUA)
+		draw_rect(Rect2(686,21,548,46),Color("081625ed"))
+		draw_rect(Rect2(686,21,5,46),AQUA)
 		_label(Vector2(710,52),hint,22)
-		_label(Vector2(710,80),"M   ATLAS    /    F1   FLEET    /    V   VIEW    /    F5   SAVE",16,AQUA)
 		return
 	draw_rect(Rect2(0,0,1920,1080),Color("0e2d42"))
 	for shore in graph.shores:
@@ -216,9 +215,7 @@ func _draw() -> void:
 			draw_rect(Rect2(1381,y-38,492,57),Color("1a4246"))
 		_label(Vector2(1400,y),graph.names[key],25,AQUA if i==selected else PAPER)
 		_label(Vector2(1730,y),"%.2f km" % (actor().global_position.distance_to(graph.sites[key])*.001),20)
-	_label(Vector2(1398,761),"←  →    Highlight from nearest town",21,AQUA)
 	_label(Vector2(1398,806),"Distances are direct. Roads only.",19)
 	_label(Vector2(1398,842),"Six arrival sites are blockouts.",19)
 	_label(Vector2(1398,907),"LIVE    /    Vehicle keeps moving",21,AMBER)
-	_label(Vector2(1398,961),"M    Close       Shift + M    Local map",20)
 	_label(Vector2(1398,1015),graph.revision,16,Color("91acbb"))

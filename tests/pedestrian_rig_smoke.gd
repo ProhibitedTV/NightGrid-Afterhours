@@ -93,6 +93,20 @@ func _verify() -> void:
 	# Optional clip availability follows runtime library mutation, not a
 	# one-time assumption about imported models.
 	var anim_player := rig.get_node("AnimationPlayer") as AnimationPlayer
+	rig.set_resident_finish(103)
+	var phase := anim_player.current_animation_position
+	rig.set_resident_finish(104)
+	if not _check(absf(phase-anim_player.current_animation_position)>.01,"mixed resident idle phases"):
+		return
+	rig.anticipate_turn(PI)
+	rig._process(.2)
+	if not _check(rig.get("_attention_applied") and rig.get("_attention_yaw")<=.42,"bounded turn lead"):
+		return
+	rig.reset_pedestrian_visual()
+	rig.set_resident_finish(103)
+	if not _check(is_equal_approx(phase,anim_player.current_animation_position) and rig.get("_turn_lead")==0.0,"reused rig restores deterministic phase without old gaze"):
+		return
+	rig.reset_pedestrian_visual()
 	var street_library := anim_player.get_animation_library(&"")
 	rig.set_activity("ALERT")
 	rig._process(.1)

@@ -15,6 +15,13 @@ var profile_frames: Array[Dictionary] = []
 var previous_draw_us := 0
 var _traffic_reset: Dictionary = {}
 var _signal_reset := 0.0
+var _mist_ab := false
+var _mist_gate_checks: Dictionary = {}
+
+var _prefetch_probe := false
+var _prefetch_view_review := false
+var _prefetch_city: Node3D
+var _prefetch_car: CharacterBody3D
 
 func _initialize() -> void:
 	call_deferred("_capture")
@@ -38,6 +45,27 @@ func _capture() -> void:
 		return
 	create_timer(300.0, true, false, true).timeout.connect(func() -> void: _fail("Capture timed out"))
 	var wet_night_chase := "--wet-night-chase" in arguments
+	var prefetch_default := "--prefetch-velocity" in arguments
+	var prefetch_zero := "--prefetch-zero" in arguments
+	var prefetch_corridor := "--prefetch-corridor" in arguments
+	var retain_hq := "--prefetch-corridor-retain-hq" in arguments
+	var prefetch_modes := int(prefetch_default) + int(prefetch_zero) + int(prefetch_corridor) + int(retain_hq)
+	_prefetch_probe = prefetch_modes == 1
+	_prefetch_view_review = "--prefetch-view-review" in arguments
+	if (_prefetch_probe and (wet_night_chase or "--mist-ab" in arguments)) or prefetch_modes > 1 or (_prefetch_view_review and not _prefetch_probe):
+		_fail("Select one explicit prefetch A/B mode")
+		return
+	if _prefetch_probe:
+		for required in ["--measure", "--profile", "--live-traffic", "--trace-only"]:
+			if required not in arguments:
+				_fail("Missing prefetch replay argument: " + required)
+				return
+		if ("--drive-night" in arguments) == ("--drive-noon" in arguments) or "--walk" in arguments or "--sun-shadows-off" in arguments or "--sun-two-splits" in arguments or "--ssr-off" in arguments:
+			_fail("Choose one unchanged-quality drive route for the prefetch diagnostic")
+			return
+		if RenderingServer.get_current_rendering_driver_name() != "vulkan":
+			_fail("Prefetch timing requires native Vulkan")
+			return
 	var sun_shadows_off := "--sun-shadows-off" in arguments
 	var sun_two_splits := "--sun-two-splits" in arguments
 	if (sun_shadows_off and sun_two_splits) or ((sun_shadows_off or sun_two_splits) and (not "--profile" in arguments or not "--measure" in arguments or not ("--drive-night" in arguments or "--drive-noon" in arguments))):
@@ -47,6 +75,10 @@ func _capture() -> void:
 		_fail("Wet-night chase and driving shadow diagnostics are separate capture modes")
 		return
 	measure_native = "--measure" in arguments
+	_mist_ab = "--mist-ab" in OS.get_cmdline_user_args()
+	if _mist_ab and (not measure_native or "--profile" not in OS.get_cmdline_user_args() or "--trace-only" not in OS.get_cmdline_user_args()):
+		_fail("Mist A/B requires --measure --profile --trace-only")
+		return
 	if measure_native:
 		if RenderingServer.get_current_rendering_method() != "forward_plus":
 			_fail("Frame timing mode requires Forward+; do not benchmark software compatibility captures")
@@ -87,6 +119,11 @@ func _capture() -> void:
 	var block := BLOCK
 	var origin := Vector3((float(block.x)+0.5)*58.0,0.0,(float(block.y)+0.5)*58.0)
 	var city: Node3D = world.get("city_details")
+	if _prefetch_probe:
+		_prefetch_city = city
+		city.set("diagnostic_zero_prefetch_lead", prefetch_zero)
+		city.set("diagnostic_narrow_prefetch_corridor", prefetch_corridor or retain_hq)
+		city.set("diagnostic_retain_resident_hq", retain_hq)
 	var scene_options := (world.get("world_environment") as WorldEnvironment).environment
 	if "--ssr-off" in OS.get_cmdline_user_args():
 		scene_options.ssr_enabled = false
@@ -111,17 +148,24 @@ func _capture() -> void:
 			return
 		quit(0)
 		return
+
+	if _prefetch_probe:
+		settings["prefetch_mode"] = "corridor-retain-hq" if retain_hq else ("corridor" if prefetch_corridor else ("zero" if prefetch_zero else "velocity"))
+		settings["timing_eligible"] = not _prefetch_view_review
 	if "--settled" in arguments:
 		# Sample traversal after 60 rendered frames at the spawn camera.
 		# The immediate-start run includes first-visible-frame costs.
 		for frame in range(60):
 			await RenderingServer.frame_post_draw
-	if "--walk" in OS.get_cmdline_user_args():
+	if _mist_ab:
+		if not await _mist_comparison(city, player, origin, settings):
+			return
+	elif "--walk" in OS.get_cmdline_user_args():
 		clock.call("set_hour", 22.1)
 		for pass_name in ["first", "repeat"]:
 			if not await _walk(city, player, origin, pass_name):
 				return
-	if "--drive-night" in arguments or "--drive-noon" in arguments:
+	if not _mist_ab and ("--drive-night" in arguments or "--drive-noon" in arguments):
 		clock.call("set_hour", 21.5 if "--drive-night" in arguments else 12.0)
 		# Keep the real roadway and vehicle/collision controllers. Disable the
 		# ambient traffic process only for this reproducible lane-clear fixture.
@@ -137,13 +181,15 @@ func _capture() -> void:
 			return
 		var session := root.get_node("GameSession")
 		profile.store_string(JSON.stringify({"frames": profile_frames, "spans": StreamProfile.events,
-			"runs": walk_records, "seed": session.get("world_seed"), "arguments": arguments,
+			"visual_checkpoints": records, "runs": walk_records, "mist_gate_checks": _mist_gate_checks, "seed": session.get("world_seed"), "arguments": arguments,
 			"resolution": [root.size.x, root.size.y], "settings": settings,
 			"revision": OS.get_environment("NIGHTGRID_SOURCE_REVISION"),
 			"adapter": RenderingServer.get_video_adapter_name(), "driver": RenderingServer.get_current_rendering_driver_name()}))
 		profile.close()
 	if "--trace-only" in arguments:
-		if "--drive-evidence" in arguments:
+		if _mist_ab:
+			print("BRICKWATER_MIST_AB PASS: four matched live walk passes; inspect timing and focus")
+		if not _mist_ab and "--drive-evidence" in arguments:
 			if not await _snapshot_drive():
 				return
 		quit(0)
@@ -260,7 +306,61 @@ func _capture() -> void:
 	print("BRICKWATER_CAPTURE PASS: ", records.size(), " actual framebuffer images")
 	quit(0)
 
-func _walk(city: Node3D, player: CharacterBody3D, origin: Vector3, label: String) -> bool:
+func _mist_comparison(city: Node3D, player: CharacterBody3D, origin: Vector3, settings: Dictionary) -> bool:
+	if not world.has_method("_update_local_mist") or root.size != Vector2i(1920, 1080) or not RenderingServer.get_video_adapter_name().contains("RTX 3060") or RenderingServer.get_current_rendering_driver_name() != "vulkan":
+		_fail("Mist comparison requires candidate, RTX 3060, Vulkan and 1920x1080 fullscreen")
+		return false
+	var quality: RefCounted = world.get("_render_quality")
+	var environment: Environment = world.get("world_environment").environment
+	var options: Dictionary = preload("res://scripts/game_menu.gd").DEFAULT_SETTINGS.duplicate(true)
+	options["render_quality"] = "cinematic"
+	options["render_overrides"] = {}
+	options["vsync_enabled"] = false
+	preload("res://scripts/render_quality.gd").normalize(options)
+	world.call("_apply_game_settings", options)
+	world.get("day_night").call("set_hour", 22.1)
+	settings.merge({"profile":"cinematic", "ssr":environment.ssr_enabled, "ssr_steps":environment.ssr_max_steps, "ambient_occlusion":environment.ssao_enabled, "ssil":environment.ssil_enabled, "fog":environment.fog_enabled, "glow":environment.glow_enabled, "scale":root.scaling_3d_scale, "vsync":DisplayServer.window_get_vsync_mode(), "comparison":"Only mist admission gate changes; all renderer options stay cinematic"}, true)
+	# ABBA reduces simple warm-up/order bias. Only the gate reads this field;
+	# do not reapply High renderer settings for the control case.
+	for label in ["mist-off-1", "mist-on-1", "mist-on-2", "mist-off-2"]:
+		var enabled: bool = label.begins_with("mist-on")
+		quality.set("active_profile", "cinematic" if enabled else "high")
+		world.call("_update_local_mist", Vector3.INF)
+		if not await _walk(city, player, origin, label, 90):
+			return false
+		if not bool(walk_records.back()["reached_end"]):
+			_fail("Mist comparison did not reach matched endpoint: " + label)
+			return false
+	quality.set("active_profile", "cinematic")
+	# Exercise the real admission method between draw callbacks, with the
+	# streamed owner still present. These are gate probes, not traversal timing.
+	world.call("_update_local_mist", origin)
+	_mist_gate_checks["near"] = environment.volumetric_fog_enabled
+	world.call("_update_local_mist", origin + Vector3(0, 0, 29))
+	_mist_gate_checks["retains_at_29m"] = environment.volumetric_fog_enabled
+	world.call("_update_local_mist", origin + Vector3(0, 0, 35))
+	_mist_gate_checks["releases_at_35m"] = not environment.volumetric_fog_enabled
+	world.call("_update_local_mist", origin + Vector3(0, 0, 29))
+	_mist_gate_checks["no_readmit_at_29m"] = not environment.volumetric_fog_enabled
+	world.call("_update_local_mist", origin)
+	_mist_gate_checks["readmits_near"] = environment.volumetric_fog_enabled
+	options["fog_enabled"] = false
+	world.call("_apply_game_settings", options)
+	_mist_gate_checks["fog_disabled"] = not environment.volumetric_fog_enabled
+	options["fog_enabled"] = true
+	world.call("_apply_game_settings", options)
+	world.call("_update_local_mist", origin)
+	options["render_quality"] = "high"
+	preload("res://scripts/render_quality.gd").normalize(options)
+	world.call("_apply_game_settings", options)
+	_mist_gate_checks["high_profile"] = not environment.volumetric_fog_enabled
+	for key in _mist_gate_checks:
+		if not bool(_mist_gate_checks[key]):
+			_fail("Mist gate failed: " + str(key))
+			return false
+	return true
+
+func _walk(city: Node3D, player: CharacterBody3D, origin: Vector3, label: String, settle_frames: int = 0) -> bool:
 	# Drive the actual input action and keep gameplay physics, camera and
 	# streaming active. A single position reset starts each matched pass.
 	var start := origin + Vector3(0.20, 0.85, -13.5)
@@ -272,6 +372,13 @@ func _walk(city: Node3D, player: CharacterBody3D, origin: Vector3, label: String
 	world.call("_update_camera", 0.0, true)
 	for frame in range(4):
 		await physics_frame
+	for frame in range(settle_frames):
+		await RenderingServer.frame_post_draw
+	if _mist_ab:
+		var environment: Environment = world.get("world_environment").environment
+		if environment.volumetric_fog_enabled != label.begins_with("mist-on"):
+			_fail("Unexpected mist state after warmup: " + label)
+			return false
 	var initial: Dictionary = city.call("get_streaming_stats")
 	var recorder: RefCounted = world.get("frame_time_recorder")
 	recorder.call("begin_capture", int(initial.get("loads", 0)), int(initial.get("stage_steps", 0)), int(initial.get("total_build_usec", 0)))
@@ -293,6 +400,8 @@ func _walk(city: Node3D, player: CharacterBody3D, origin: Vector3, label: String
 
 func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 	var car: CharacterBody3D = world.get("cars")[0]
+	if _prefetch_probe:
+		_prefetch_car = car
 	var start := Vector3(3.35, 0.65, 203.0)
 	car.global_position = start
 	car.rotation = Vector3.ZERO
@@ -308,6 +417,9 @@ func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 		return false
 	world.set("yaw", 0.0)
 	world.call("_snap_camera")
+	if _prefetch_probe and (root.get_camera_3d() != camera or not is_equal_approx(camera.fov, 68.0)):
+		_fail("The matching 68-degree chase camera is not active")
+		return false
 	if not _traffic_reset.is_empty():
 		world.get("traffic").call("restore", _traffic_reset)
 		world.get("signal_controller").set("elapsed", _signal_reset)
@@ -316,6 +428,9 @@ func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 	var initial: Dictionary = city.call("get_streaming_stats")
 	var recorder: RefCounted = world.get("frame_time_recorder")
 	recorder.call("begin_capture", int(initial["loads"]), int(initial["stage_steps"]), int(initial["total_build_usec"]))
+	var begin_inventory := _prefetch_inventory(city) if _prefetch_probe else {}
+	var checkpoints: Array[float] = [176.0, 116.0, 58.0, 0.0]
+	var checkpoint := 0
 	profile_pass = "drive-" + label
 	Input.action_press("drive_accelerate")
 	var road_speed := "--road-speed" in OS.get_cmdline_user_args()
@@ -328,6 +443,17 @@ func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 		var z := car.global_position.z
 		# Rotate through a full turn across the same 45 m on both revisions.
 		world.set("yaw", TAU * clampf((155.0 - z) / 45.0, 0.0, 1.0))
+		if _prefetch_view_review and checkpoint < checkpoints.size() and z <= checkpoints[checkpoint]:
+			await RenderingServer.frame_post_draw
+			var at := camera.global_position
+			var hour := float(world.get("day_night").get("hour"))
+			if not _save("prefetch-%s-%d.png" % [label, checkpoint], hour, at, at - camera.global_basis.z * 20.0):
+				Input.action_release("drive_accelerate")
+				return false
+			records.back()["planned_z"] = checkpoints[checkpoint]
+			records.back()["actual_z"] = car.global_position.z
+			records.back()["stream_state"] = city.call("get_prefetch_probe_frame", car.global_position, Vector3.FORWARD)
+			checkpoint += 1
 		var speed := int(car.call("speed_kph"))
 		peak_kph = maxi(peak_kph, speed)
 		if road_speed and accelerating and speed >= 51:
@@ -351,6 +477,13 @@ func _drive(city: Node3D, player: CharacterBody3D, label: String) -> bool:
 		"peak_kph": peak_kph, "districts": districts, "condition": car.get("condition"),
 		"traffic":world.get("traffic").call("get_counts"),
 		"pedestrians":world.get("pedestrians").call("stats") if is_instance_valid(world.get("pedestrians")) else {}})
+	if _prefetch_probe:
+		walk_records.back()["stream_begin"] = begin_inventory
+		walk_records.back()["stream_end"] = _prefetch_inventory(city)
+		walk_records.back()["checkpoints_saved"] = checkpoint
+	if _prefetch_view_review and checkpoint != checkpoints.size():
+		_fail("Incomplete fixed-checkpoint visual review")
+		return false
 	if car.global_position.z > -24.0 or peak_kph < (46 if road_speed else 125) or districts.size() < 3:
 		_fail("Drive did not qualify: " + str(walk_records.back()))
 		return false
@@ -452,6 +585,10 @@ func _wet_night_chase(clock: Node, player: CharacterBody3D, city: Node3D, with_t
 		"gpu": RenderingServer.get_video_adapter_name(), "engine": Engine.get_version_info()["string"]}, "	"))
 	return true
 
+func _prefetch_inventory(city: Node3D) -> Dictionary:
+	return {"stream": city.call("get_frame_streaming_stats"),
+		"render_batches": city.call("get_render_batch_stats")}
+
 func _snapshot_drive() -> bool:
 	# Use the same native chase camera after the timed route, with no F8
 	# readback work in the measured interval.
@@ -503,6 +640,20 @@ func _profile_frame() -> void:
 			"draw_pipelines": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
 			"specializations": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
 		})
+		if _mist_ab:
+			var environment: Environment = world.get("world_environment").environment
+			var mist: Node3D = world.get("_active_local_mist")
+			profile_frames.back()["volumetric_fog"] = environment.volumetric_fog_enabled
+			profile_frames.back()["mist_phase"] = float(mist.get("_phase")) if is_instance_valid(mist) else -1.0
+
+		if _prefetch_probe and is_instance_valid(_prefetch_car):
+			var at := _prefetch_car.global_position
+			profile_frames.back()["stream_state"] = _prefetch_city.call("get_prefetch_probe_frame", at, Vector3.FORWARD)
+			profile_frames.back()["route_x"] = at.x
+			profile_frames.back()["route_z"] = at.z
+			var eye := camera.global_position
+			var aim := -camera.global_basis.z
+			profile_frames.back()["camera"] = [eye.x, eye.y, eye.z, aim.x, aim.y, aim.z, camera.fov]
 	previous_draw_us = now
 
 func _save(name: String, hour: float, at: Vector3, look: Vector3) -> bool:

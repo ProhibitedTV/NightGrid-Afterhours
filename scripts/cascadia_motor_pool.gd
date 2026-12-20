@@ -270,8 +270,8 @@ func _draw() -> void:
 		var point: Vector3 = pool[id].global_position
 		var at: Vector3 = world._actor().global_position
 		var district: String = world.city_details.get_district_at(point)
-		_text(Vector2(150,956),"↑ ↓   Choose       ← →   Rotate       ENTER / A   Set waypoint       ESC / B   Back",23)
+		_text(Vector2(150,956),"Set waypoint",23)
 		_text(Vector2(1230,954),"%s   /   %d m" % [district,roundi(at.distance_to(point))],21,GOLD)
 		return
-	_text(Vector2(150,956),"↑ ↓   Choose       ← →   Rotate       ENTER / A   Exchange vehicles       ESC / B   Back",23)
-	_text(Vector2(1314,954),"G / X   Return to starter car",21,GOLD)
+	_text(Vector2(150,956),"Exchange vehicles",23)
+	_text(Vector2(1314,954),"Return to starter car",21,GOLD)

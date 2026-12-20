@@ -3,11 +3,14 @@ extends RefCounted
 ## addresses as the storefront collision regression.
 const Plan = preload("res://scripts/world_plan.gd")
 const Population = preload("res://scripts/sidewalk_population.gd")
+const RETAIL_LANE_X = 18.5 + 0.82
 
 static func retail_links() -> Array[Dictionary]:
 	var links: Array[Dictionary] = []
 	for side in [-1, 1]:
-		var x := float(side) * 18.5
+		# Leave the centerline free for an opposing player capsule.
+		# The 32 cm resident radius still clears the 1.42 m jamb.
+		var x := float(side) * RETAIL_LANE_X
 		links.append({"id": "central-retail-%d" % side, "district": Plan.district_at(Vector3(x, 0, 29)),
 			"start": Vector3(x, 0.25, 9.7), "end": Vector3(x, 0.25, 15.45),
 			"kind": "retail_portal", "arrival": "STOREFRONT", "priority": 0})

@@ -66,11 +66,11 @@ func _verify() -> void:
 	var status: PanelContainer = world.get_node("HUD/PlayerStatus")
 	var health: ProgressBar = world.get("hud_health")
 	var stamina: ProgressBar = world.get("hud_stamina")
-	var context: PanelContainer = world.get("hud_prompt_card")
+	var context := world.get_node_or_null("HUD/ContextCard")
 	var notice: PanelContainer = world.get("hud_notice_card")
 	if not check(status.custom_minimum_size.x == 390.0 and health.get_theme_stylebox("fill").get_minimum_size().y == 0.0 and stamina.get_theme_stylebox("fill").get_minimum_size().y == 0.0,"compact status and independent meter style"):
 		return
-	if not check(context.offset_left == -320.0 and context.offset_right == 320.0 and context.offset_bottom == -24.0 and notice.anchor_left == 1.0,"reserved context and notice positions"):
+	if not check(context == null and notice.anchor_left == 1.0,"no permanent control overlay and preserved notices"):
 		return
 	if not check(_radar_matches_atlas(world),"local snapshot retains shared atlas state without the station directory or turf overlay"):
 		return

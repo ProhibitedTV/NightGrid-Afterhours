@@ -40,13 +40,15 @@ static func install(parent:Node3D,transforms:Array[Transform3D], existing_tail_c
 	# One static body per floor; one conservative box per chair. The exact
 	# imported mesh bounds determine the footprint, rather than a guessed
 	# oversized blocker. Keep physics transforms unscaled.
+	# Existing named owners are preserved, including fully pre-collided annex chairs.
+	var count:=transforms.size()-existing_tail_colliders
+	assert(existing_tail_colliders>=0 and count>=0)
+	if count==0:
+		return 0
 	var body:=StaticBody3D.new()
 	body.name="TaskChairCollision"
 	var bounds:=mesh.get_aabb()
 	var shapes:Dictionary={}
-	# Ground analyst seats already have named, independently audited bodies.
-	var count:=transforms.size()-existing_tail_colliders
-	assert(count>=0)
 	for i in count:
 		var pose:=transforms[i]
 		var size:=bounds.size*pose.basis.get_scale()

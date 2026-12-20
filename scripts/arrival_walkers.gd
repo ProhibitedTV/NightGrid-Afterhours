@@ -87,8 +87,10 @@ func _physics_process(dt: float) -> void:
 			rest=2.4+i*2.3
 		walker.set_meta("wait",maxf(.0,rest-dt))
 		var forward:=flat.normalized()
+		var heading:=atan2(forward.x,forward.z)
 		if rest<.68:
-			walker.rotation.y=lerp_angle(walker.rotation.y,atan2(forward.x,forward.z),minf(1.,dt*6.))
+			walker.rotation.y=lerp_angle(walker.rotation.y,heading,minf(1.,dt*6.))
+		rig.anticipate_turn(angle_difference(walker.rotation.y,heading) if rest<.90 else 0.0)
 		var motion:=forward*(1.16+.13*i) if rest<=0 else Vector3.ZERO
 		var previous:=walker.position
 		walker.velocity=motion-Vector3.UP*.63

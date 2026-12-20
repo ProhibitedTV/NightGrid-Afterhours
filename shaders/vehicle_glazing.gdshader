@@ -4,6 +4,7 @@ render_mode blend_mix, cull_disabled, diffuse_burley, specular_schlick_ggx, shad
 global uniform float cinder_surface_film;
 uniform sampler2D rain_beads : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float privacy_tint : hint_range(0.0, 0.3) = 0.0;
+uniform float title_reflection_softness : hint_range(0.0, 1.0) = 0.0;
 uniform bool inside_car = false;
 uniform vec3 sweep_base;
 uniform vec3 sweep_up;
@@ -50,6 +51,11 @@ void fragment() {
 	ROUGHNESS = mix(.092, .049, film);
 	CLEARCOAT = .86;
 	CLEARCOAT_ROUGHNESS = mix(.095, .046, film);
+	// Preserve transmission; soften the reflected neon independently.
+	ROUGHNESS = mix(ROUGHNESS, max(ROUGHNESS, .36), title_reflection_softness);
+	SPECULAR = mix(SPECULAR, .23, title_reflection_softness);
+	CLEARCOAT = mix(CLEARCOAT, CLEARCOAT * .15, title_reflection_softness);
+	CLEARCOAT_ROUGHNESS = mix(CLEARCOAT_ROUGHNESS, max(CLEARCOAT_ROUGHNESS, .36), title_reflection_softness);
 	ALPHA = min(.99, mix(.57, .94, grazing) + film * .029 + privacy_tint);
 	if (inside_car) {
 		// The inner laminate is far more transmissive. Fade beads in the

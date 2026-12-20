@@ -70,6 +70,8 @@ const BrickwaterRepair = preload("res://scripts/brickwater_storefront.gd")
 const StreamProfile = preload("res://scripts/streaming_profile.gd")
 const RenderQuality = preload("res://scripts/render_quality.gd")
 var _render_quality := RenderQuality.new()
+const LocalMist = preload("res://scripts/local_drifting_mist.gd")
+var _active_local_mist: Node3D
 const PlaytestEvidence = preload("res://scripts/playtest_evidence.gd")
 const PlaytestLogger = preload("res://scripts/playtest_logger.gd")
 const BuildInfo = preload("res://scripts/build_info.gd")
@@ -186,8 +188,6 @@ var _route_target := Vector2.INF
 var hud_jobs: Label
 var hud_location: Label
 var hud_health: ProgressBar
-var hud_prompt: Label
-var hud_prompt_card: PanelContainer
 var hud_notice: Label
 var hud_notice_card: PanelContainer
 var hud_drive_card: PanelContainer
@@ -195,7 +195,6 @@ var hud_drive_name: Label
 var hud_drive_speed: Label
 var hud_drive_energy: Label
 var hud_drive_radio: Label
-var show_control_hints := true
 var show_hud_inventory := true
 var performance_label: Label
 var performance_overlay := false
@@ -818,7 +817,7 @@ func _on_menu_action(action: String) -> void:
 				var start: Vector3=skate.to_global(skate.START)
 				set_navigation_waypoint(Vector2(start.x,start.z))
 				game_menu.hide_for_game()
-				_notify("Foundry Commons   /   G or X at the west end of the skate strip.")
+				_notify("Foundry Commons   /   Skate desk at the west end.")
 		"skate_equip":
 			if not assembly and skate.stage==3:
 				skate.stop()
@@ -1225,7 +1224,6 @@ func _journal_context() -> Dictionary:
 func _apply_game_settings(options: Dictionary) -> void:
 	_bar_blur = bool(options.get("bar_blur", true))
 	_sync_bar_effects()
-	show_control_hints = bool(options.get("show_control_hints", true))
 	show_hud_inventory = bool(options.get("show_hud_inventory", true))
 	mouse_sensitivity = clampf(float(options.get("mouse_sensitivity", 0.0032)), 0.001, 0.010)
 	stick_sensitivity = clampf(float(options.get("stick_sensitivity", 2.6)), 0.5, 5.0)
@@ -1239,6 +1237,8 @@ func _apply_game_settings(options: Dictionary) -> void:
 	if bus_index >= 0:
 		AudioServer.set_bus_volume_db(bus_index, linear_to_db(maxf(0.001, float(options.get("master_volume", 0.8)))))
 	_render_quality.apply(world_environment.environment, get_viewport(), options)
+	if _render_quality.active_profile != "cinematic" or not world_environment.environment.fog_enabled:
+		_update_local_mist(Vector3.INF)
 	performance_overlay = bool(options.get("show_fps", false))
 	performance_label.visible = performance_overlay
 	if DisplayServer.get_name() != "headless":
@@ -1328,8 +1328,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				var stage: int = _opening_office.call("objective_stage", int(game_menu.get("_opening_stage")))
 				game_menu.call("open_pause", OpeningOffice.TITLES.get(stage, "EXECUTIVE PRIVILEGE"))
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed("interact"):
+		elif event.is_action_pressed("interact") or event.is_action_pressed("car_toggle"):
 			_opening_interact()
+			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("photo_mode"):
 		_open_daylight()
@@ -1360,7 +1361,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var prefs: Dictionary = game_menu.call("get_settings")
 		var enabled := not bool(prefs.get("radio_on", true))
 		game_menu.call("update_setting", "radio_on", enabled)
-		_notify("NightGrid FM tuned in. B toggle / N next." if enabled else "NightGrid FM switched off.")
+		_notify("NightGrid FM tuned in." if enabled else "NightGrid FM switched off.")
 	elif event.is_action_pressed("radio_next") and current_car != null:
 		if nightgrid_fm.call("next_car_track"):
 			_notify(str(nightgrid_fm.call("get_now_playing")))
@@ -1371,7 +1372,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_venue_action(2)
 		elif event.is_action_pressed("service_three"):
 			_venue_action(3)
-		elif event.is_action_pressed("interact"):
+		elif event.is_action_pressed("interact") or event.is_action_pressed("car_toggle"):
 			_close_venue()
 	elif event.is_action_pressed("ev_charge") and current_car!=null and charging!=null:
 		charging.request()
@@ -1380,7 +1381,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action_pressed("skate_toggle") and not assembly and current_car==null and current_transit==null:
 		skate.toggle()
-	elif event.is_action_pressed("interact") and not assembly and skate.can_start():
+	elif (event.is_action_pressed("interact") or event.is_action_pressed("car_toggle")) and current_car == null and current_transit == null and not assembly and skate.can_start():
 		skate.begin()
 	elif event.is_action_pressed("weapon_wheel") and _can_use_weapon():
 		_open_equipment_wheel()
@@ -1393,7 +1394,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if weapons.reload():
 			_play_weapon_sound("RELOAD")
 	elif event.is_action_pressed("car_toggle"):
-		_toggle_car()
+		_use_nearby()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("transit_toggle"):
 		_toggle_transit()
 	elif event.is_action_pressed("interior_toggle"):
@@ -1571,6 +1573,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	if is_instance_valid(_opening_office):
+		_update_local_mist(Vector3.INF)
 		var opening_stream:Dictionary=city_details.call("get_frame_streaming_stats")
 		frame_time_recorder.sample_frame(delta,opening_stream,player.global_position,false)
 		playtest_logger.sample_frame(delta,opening_stream,player.global_position,"synaxis_opening")
@@ -1677,6 +1680,7 @@ func _process(delta: float) -> void:
 			if actor is CharacterBody3D:
 				traversal_velocity = (actor as CharacterBody3D).velocity
 			city_details.call("request_focus", actor.global_position, traversal_velocity)
+		_update_local_mist(actor.global_position if not indoors and not in_workshop and not in_physical_room else Vector3.INF)
 		city_details.call("update_walk_in_light", actor.global_position if not indoors and current_car == null and current_transit == null else Vector3.INF)
 		var headquarters: Node3D = city_details.call("synaxis_headquarters")
 		if is_instance_valid(headquarters):
@@ -1729,6 +1733,28 @@ func _process(delta: float) -> void:
 		_hud_update_clock = 0.0
 		_update_hud()
 	StreamProfile.accumulate(tick_start,"tideway_world")
+
+# Only the cinematic profile pays the volumetric pass during gameplay,
+# and only near the streamed pilot. Title preview separately leases it.
+func _update_local_mist(at: Vector3) -> void:
+	var environment := world_environment.environment
+	var distance_squared := at.distance_squared_to(Vector3(-87.0, 0.0, 87.0)) if at.is_finite() else INF
+	var wanted := LocalMist.gameplay_allowed(_render_quality.active_profile, environment.fog_enabled, RenderingServer.get_current_rendering_method() == "forward_plus" and DisplayServer.get_name() != "headless", distance_squared, is_instance_valid(_active_local_mist))
+	if wanted and not is_instance_valid(_active_local_mist):
+		var alley := city_details.find_child("BrickwaterServiceAlley", true, false) if is_instance_valid(city_details) else null
+		if alley != null:
+			_active_local_mist = alley.get_node_or_null("StreetAtmosphere/LocalDriftingMist") as Node3D
+			if is_instance_valid(_active_local_mist):
+				_active_local_mist.call("set_active", true, true)
+				environment.volumetric_fog_length = 36.0
+				environment.volumetric_fog_enabled = true
+	elif not wanted and is_instance_valid(_active_local_mist):
+		_active_local_mist.call("set_active", false, false)
+		_active_local_mist = null
+		environment.volumetric_fog_enabled = false
+	elif not is_instance_valid(_active_local_mist) and environment.volumetric_fog_enabled:
+		# Streaming may have removed the active owner before this tick.
+		environment.volumetric_fog_enabled = false
 
 func _physics_process(delta: float) -> void:
 	var tick_start := StreamProfile.begin()
@@ -2270,7 +2296,7 @@ func _update_camera(delta: float, teleport: bool = false) -> void:
 func _snap_camera() -> void:
 	_update_camera(0.0, true)
 
-# Same reachability rule for the actual action and reduced-HUD prompt.
+# Shared candidate lookup for the primary action and final access checks.
 func _nearby_drivable_car() -> CharacterBody3D:
 	var nearest: CharacterBody3D
 	var nearest_distance := 5.0
@@ -2283,12 +2309,58 @@ func _nearby_drivable_car() -> CharacterBody3D:
 			nearest_distance = dist
 	return nearest
 
+# A single press resolves against the live collision/interaction owners.
+# Respect the current occupancy before looking for an exterior target.
+func _use_nearby() -> void:
+	if current_car != null:
+		_toggle_car()
+		return
+	if current_transit != null:
+		_toggle_transit()
+		return
+	var at: Vector3 = player.global_position
+	if interiors.is_inside():
+		if interiors.exit_reachable(at):
+			_toggle_interior()
+		else:
+			_toggle_interaction()
+		return
+	if courier_mission.gig_economy and courier_mission.mission_active() and at.distance_to(mission_position) < CourierMission.RADIUS:
+		_toggle_interaction()
+		return
+	var repair := _repair_storefront()
+	var lot := city_details.call("nearby_walk_in", at) as Node3D
+	if (repair != null and repair.door_reachable(at)) or (lot != null and lot.call("doorway_reachable", at)):
+		_toggle_interior()
+		return
+	if lot != null or (repair != null and repair.contains(at)) or _parking_guard_near():
+		_toggle_interaction()
+		return
+	var car := _nearby_drivable_car()
+	if car != null:
+		var local := car.to_local(at)
+		if absf(local.x) >= .78 and absf(local.x) <= 3.0 and absf(local.z + .18) <= 1.58 and absf(local.y) <= 1.1:
+			_toggle_car()
+			return
+	if rail.lift_at(at) != null or rail.boardable_from(at) or traffic.get_boardable_bus(at) != null:
+		_toggle_transit()
+		return
+	var venue: Dictionary = venue_system.nearest_venue(at)
+	var civic: Dictionary = civic_services.nearest_site(at)
+	if (not venue.is_empty() and venue.id != "helix_espresso") or not civic.is_empty():
+		_toggle_interior()
+		return
+	if car != null and at.distance_squared_to(car.global_position) < 12.0:
+		_toggle_car()
+		return
+	_toggle_interaction()
+
 func _toggle_car() -> void:
 	skate.stop()
 	if venue_panel != null and venue_panel.visible:
 		_close_venue()
 	if current_transit != null:
-		_notify("You're a passenger. Press F to leave at the next stop.")
+		_notify("Wait for the next stop.")
 		return
 	if current_car != null:
 		var exit_trace: int = frame_time_recorder.begin_vehicle_transition("exit",str(current_car.get("model_id")))
@@ -2334,7 +2406,7 @@ func _toggle_car() -> void:
 		return
 	var nearest := _nearby_drivable_car()
 	if nearest == null:
-		_notify("No vehicle nearby. Stand beside a parked car and press E.")
+		_notify("No vehicle nearby. Move closer to a parked car.")
 		return
 	if nearest.has_meta("city_model"):
 		var local := nearest.to_local(player.global_position)
@@ -2367,15 +2439,14 @@ func _toggle_car() -> void:
 	player.call("show_vehicle_rider", current_car, true)
 	frame_time_recorder.mark_vehicle_stage(entry_trace,"rig_reparent_animation")
 	if progression.owns_vehicle(str(current_car.get_meta("vehicle_id", ""))):
-		_notify("Your vehicle. Drive with WASD; Space is the handbrake.")
+		_notify("Your vehicle.")
 	elif not current_car.has_meta("claimed"):
 		current_car.set_meta("claimed", true)
 		# Capture the entry position before the player is hidden. Resolve the
 		# witness query in the next physics tick, not an input callback.
 		_pending_theft = {"position": player.global_position + Vector3.UP * 0.55, "car": current_car}
 		_notify("Vehicle acquired.")
-	else:
-		_notify("Drive with WASD. Space is the handbrake.")
+
 	frame_time_recorder.mark_vehicle_stage(entry_trace,"claim_hud")
 	frame_time_recorder.finish_vehicle_transition(entry_trace,"ok")
 
@@ -2828,6 +2899,8 @@ func _build_environment() -> void:
 	environment.fog_density = 0.0085
 	environment.fog_light_color = Color("2b354b")
 	environment.fog_sky_affect = 0.35
+	# Local volumes only; never fill the entire city with global volume fog.
+	environment.volumetric_fog_density = 0.0
 	world_environment.environment = environment
 	add_child(world_environment)
 	sun_light = DirectionalLight3D.new()
@@ -3127,12 +3200,12 @@ func _toggle_transit() -> void:
 	if bool(rail.call("boardable_from", player.global_position)):
 		_board_transit(rail.get_node("MorrowLineTrain"), "TRAIN")
 		_rail_platform_rider = rail.call("on_platform", player.global_position, int(rail.get("current_station")))
-		_notify("M-Line boarded. F to leave at a station.")
+		_notify("M-Line boarded.")
 		return
 	var bus: CharacterBody3D = traffic.call("get_boardable_bus", player.global_position)
 	if bus != null:
 		_board_transit(bus, "BUS")
-		_notify("City Loop boarded. F to leave at the next stop.")
+		_notify("City Loop boarded.")
 		return
 	_notify("Board a stopped vehicle or use a marked M-Line lift.")
 
@@ -3611,7 +3684,7 @@ func _toggle_interior() -> void:
 	skate.stop()
 	if interiors.call("is_inside"):
 		if not interiors.call("exit_reachable", player.global_position):
-			_notify("Return to the glowing doorway, then press H to leave.")
+			_notify("The exit is at the front door.")
 			return
 		_close_venue()
 		var previous_room := str(interiors.call("active_site_id"))
@@ -3655,7 +3728,7 @@ func _toggle_interior() -> void:
 	# Migrated café has no remote-room entry. Approach the actual hinge.
 	if str(venue.get("id","")) == "helix_espresso":
 		venue = {}
-	# Existing named shops keep H at their exact old public anchor. Their
+	# Existing named shops retain their public entrance anchor. Their
 	# service migration is separate from the generic building conversion.
 	var legacy_anchor := false
 	if str(venue.get("id", "")) == "insert_coin":
@@ -3678,7 +3751,7 @@ func _toggle_interior() -> void:
 			_notify("Return to the front door to open or close it.")
 		return
 	if venue.is_empty() and civic.is_empty():
-		_notify("Approach a marked storefront and press H to enter.")
+		_notify("No entrance within reach.")
 		return
 	var group := "VENUE"
 	var site: Dictionary = venue
@@ -3697,7 +3770,7 @@ func _toggle_interior() -> void:
 	player.velocity = Vector3.ZERO
 	_log_playtest("interior_enter", {"site_id": str(site["id"]), "group": group})
 	_snap_camera()
-	_notify("Inside %s. Approach the service counter with G; H exits at the doorway." % str(site["name"]))
+	_notify("%s" % str(site["name"]))
 
 func _toggle_interaction() -> void:
 	skate.stop()
@@ -3902,11 +3975,6 @@ func _toggle_interaction() -> void:
 	if str(shop.get("id","")) == "helix_espresso":
 		_notify("HELIX ESPRESSO: enter the actual building to order.")
 		return
-	if shop.is_empty() and service.is_empty():
-		for car in _drivable:
-			if car.global_position.distance_squared_to(player.global_position) < 12.0 \
-					and car.call("toggle_near_door", player.global_position, player.get_rid()):
-				return
 	if not service.is_empty():
 		var civic_distance: float = civic_services.call("position_for", str(service["id"])).distance_to(player.global_position)
 		var shop_distance: float = 9999.0 if shop.is_empty() else venue_system.call("venue_position", str(shop["id"])).distance_to(player.global_position)
@@ -4206,38 +4274,38 @@ func _update_civic_panel() -> void:
 		str(site["host"]), str(site["flavor"])]
 	if opened:
 		var item := _civic_service_text(site)
-		title += "[1 / A] %s ($%d)\n" % [item, int(site["price"])]
+		title += "%s ($%d)\n" % [item, int(site["price"])]
 		if civic_job_active.is_empty():
 			var offer: Dictionary = civic_services.call("order_from", civic_selected_id)
 			if not offer.is_empty() and not civic_job_completed.has(str(offer["id"])):
-				title += "[2 / X] WORK ORDER: %s (+$%d)\n" % [str(offer["title"]), int(offer["reward"])]
+				title += "WORK ORDER: %s (+$%d)\n" % [str(offer["title"]), int(offer["reward"])]
 		else:
 			var job: Dictionary = civic_services.call("order_by_id", civic_job_active)
 			if not job.is_empty() and str(job["to"]) == civic_selected_id:
-				title += "[2 / X] DELIVER: %s (+$%d)\n" % [str(job["title"]), int(job["reward"])]
+				title += "DELIVER: %s (+$%d)\n" % [str(job["title"]), int(job["reward"])]
 	else:
 		title += "Return during staffed hours.\n"
-	title += "[G / B] Close  |  CASH $%d  |  PROVISIONS %d" % [cash, ration_packs]
+	title += "CASH $%d  |  PROVISIONS %d" % [cash, ration_packs]
 	venue_label.text = title
 	if venue_service_button != null:
 		venue_service_button.disabled = not opened
-		venue_service_button.text = "1 / A  ·  %s  $%d" % [_civic_service_text(site), int(site["price"])]
+		venue_service_button.text = "%s  $%d" % [_civic_service_text(site), int(site["price"])]
 	if venue_job_button != null:
 		var offered: Dictionary = civic_services.call("order_from", civic_selected_id) if civic_job_active.is_empty() else civic_services.call("order_by_id", civic_job_active)
 		var available:bool = not offered.is_empty() and (
 			(not civic_job_active.is_empty() and str(offered["to"]) == civic_selected_id) or
 			(civic_job_active.is_empty() and not civic_job_completed.has(str(offered["id"]))))
 		venue_job_button.disabled = not opened or not available
-		venue_job_button.text = "2 / X  •  WORK ORDER"
+		venue_job_button.text = "WORK ORDER"
 	if venue_talk_button != null and TechnicalContracts.available(civic_selected_id,progression):
 		venue_talk_button.show()
 		venue_talk_button.disabled = not opened
-		venue_talk_button.text = "3 / Y  •  DIAGNOSTIC CONTRACT"
+		venue_talk_button.text = "DIAGNOSTIC CONTRACT"
 	var lead: Dictionary = investigation.current(progression)
 	if venue_talk_button != null and not lead.is_empty() and lead["site"] == civic_selected_id:
 		venue_talk_button.show()
 		venue_talk_button.disabled = not opened
-		venue_talk_button.text = "3 / Y  •  THE PAPER CITY"
+		venue_talk_button.text = "THE PAPER CITY"
 
 func _investigation_reachable() -> bool:
 	var lead: Dictionary = investigation.current(progression)
@@ -4261,13 +4329,13 @@ func _update_investigation_panel() -> void:
 		venue_label.text += "\n"+_investigation_feedback
 	venue_service_button.show()
 	venue_service_button.disabled = false
-	venue_service_button.text = "1 / A  •  Report conflicting records" if final else "1 / A  •  Record lead"
+	venue_service_button.text = "Report conflicting records" if final else "Record lead"
 	venue_job_button.show()
 	venue_job_button.disabled = not final
-	venue_job_button.text = "2 / X  •  Accuse a specific executive" if final else "2 / X  •  No conclusion yet"
+	venue_job_button.text = "Accuse a specific executive" if final else "No conclusion yet"
 	venue_talk_button.show()
 	venue_talk_button.disabled = false
-	venue_talk_button.text = "3 / Y  •  BACK"
+	venue_talk_button.text = "BACK"
 
 func _investigation_action(option: int) -> void:
 	if not _investigation_reachable():
@@ -4309,13 +4377,13 @@ func _update_technical_panel() -> void:
 		venue_label.text += "\n"+_technical_feedback
 	venue_service_button.show()
 	venue_service_button.disabled = false
-	venue_service_button.text = "1 / A  •  "+str(job["options"][0])
+	venue_service_button.text = ""+str(job["options"][0])
 	venue_job_button.show()
 	venue_job_button.disabled = false
-	venue_job_button.text = "2 / X  •  "+str(job["options"][1])
+	venue_job_button.text = ""+str(job["options"][1])
 	venue_talk_button.show()
 	venue_talk_button.disabled = false
-	venue_talk_button.text = "3 / Y  •  BACK"
+	venue_talk_button.text = "BACK"
 
 func _technical_action(option: int) -> void:
 	if not _technical_reachable():
@@ -4396,7 +4464,7 @@ func _civic_action(option: int) -> void:
 		match kind:
 			"GROCERY":
 				ration_packs += 2
-				_notify("Bought two provisions. Press R on foot to use one.")
+				_notify("Bought two provisions.")
 			"CLINIC":
 				health = minf(100.0, health + 55.0)
 				_notify("Clinic treatment complete. +55 health.")
@@ -4478,7 +4546,7 @@ func _show_drinks(venue: Dictionary, open_now: bool) -> void:
 	for index in BarState.DRINKS.size():
 		var button := venue_service_button if index == 0 else venue_job_button
 		var drink: Dictionary = BarState.DRINKS[index]
-		button.text = "%s  %s / %s  $%d" % ["1 / A" if index == 0 else "2 / X", drink.name, "light" if index == 0 else "strong", drink.cost]
+		button.text = "%s / %s  $%d" % [drink.name, "light" if index == 0 else "strong", drink.cost]
 		button.disabled = not open_now or cash < int(drink.cost)
 
 func _order_drink(index: int) -> void:
@@ -4597,10 +4665,10 @@ func _toggle_venue() -> void:
 		_notify("Enter Helix Espresso and use its physical counter.")
 		return
 	if str(venue.get("id", "")) == "insert_coin":
-		_notify("INSERT COIN: enter with H / LB to play.")
+		_notify("The arcade cabinets are inside.")
 		return
 	if venue.is_empty():
-		_notify("Find a glowing venue frontage, then press G to visit.")
+		_notify("No one is within reach.")
 		return
 	venue_selected_id = str(venue["id"])
 	mara_dialogue_line = ""
@@ -4770,13 +4838,13 @@ func _update_saved_looks() -> void:
 				info+=" / "+str(Wardrobe.PIECES[look["slots"][slot]]["name"])
 	venue_label.text="PERSONAL LOOK %d\n%s\n%s" % [_look_index+1,info,"Confirm replacement with your committed look." if _look_save_pending else "Save the look you are wearing or equip this saved combination. No charge."]
 	venue_service_button.show()
-	venue_service_button.text="1 / A  •  PREVIOUS"
+	venue_service_button.text="PREVIOUS"
 	venue_service_button.disabled=_look_index==0
 	venue_job_button.show()
-	venue_job_button.text="2 / X  •  NEXT"
+	venue_job_button.text="NEXT"
 	venue_job_button.disabled=_look_index==ProgressionLedger.LOOK_IDS.size()-1
 	venue_talk_button.show()
-	venue_talk_button.text="3 / Y  •  EQUIP LOOK"
+	venue_talk_button.text="EQUIP LOOK"
 	venue_talk_button.disabled=look.is_empty() or not preview_ok
 
 func _step_wardrobe(direction:int) -> void:
@@ -4824,22 +4892,22 @@ func _update_venue_panel() -> void:
 		contact_caption.call("clear")
 	if _tenancy_panel:
 		var price := StarterHome.move_in_price()
-		venue_label.text = "LANTERN COURT / CAPSULE TENANCY\nInitial deposit $%d  |  CASH $%d\nStarter rental access. [1 / A] Cancel  [3 / Y] Confirm" % [price,cash]
+		venue_label.text = "LANTERN COURT / CAPSULE TENANCY\nInitial deposit $%d  |  CASH $%d\nStarter rental access." % [price,cash]
 		venue_service_button.show()
-		venue_service_button.text = "1 / A  •  CANCEL"
+		venue_service_button.text = "CANCEL"
 		venue_service_button.disabled = false
 		venue_job_button.hide()
 		venue_talk_button.show()
-		venue_talk_button.text = "3 / Y  •  PAY POD DEPOSIT"
+		venue_talk_button.text = "PAY POD DEPOSIT"
 		venue_talk_button.disabled = cash < price
 		return
 	if _exchange_panel:
 		venue_label.text = "MORROW EXCHANGE / HOME TERMINAL\nUSD $%d  |  BTC %d sats\n$100 buy: +39,200 sats\n40,000 sats sell: +$98\n2%% fee each trade; fictional fixed rate." % [cash,progression.bitcoin_sats]
 		venue_service_button.show()
-		venue_service_button.text = "1 / A  •  BUY BTC ($100)"
+		venue_service_button.text = "BUY BTC ($100)"
 		venue_service_button.disabled = cash < Economy.EXCHANGE_USD or progression.bitcoin_sats > Economy.MAX_SATS-Economy.sats_for_usd(Economy.EXCHANGE_USD-Economy.EXCHANGE_FEE_USD)
 		venue_job_button.show()
-		venue_job_button.text = "2 / X  •  SELL BTC (40,000 sats)"
+		venue_job_button.text = "SELL BTC (40,000 sats)"
 		venue_job_button.disabled = progression.bitcoin_sats < Economy.sats_for_usd(Economy.EXCHANGE_USD) or cash > ProgressionLedger.MAX_CASH-(Economy.EXCHANGE_USD-Economy.EXCHANGE_FEE_USD)
 		venue_talk_button.hide()
 		return
@@ -4863,9 +4931,9 @@ func _update_venue_panel() -> void:
 			venue_service_button.show()
 			venue_job_button.show()
 			venue_talk_button.show()
-			venue_service_button.text="1 / A  •  PREVIOUS"
-			venue_job_button.text="2 / X  •  NEXT"
-			venue_talk_button.text="3 / Y  •  SELECT"
+			venue_service_button.text="PREVIOUS"
+			venue_job_button.text="NEXT"
+			venue_talk_button.text="SELECT"
 			venue_service_button.disabled=true
 			venue_job_button.disabled=true
 			venue_talk_button.disabled=true
@@ -4892,23 +4960,23 @@ func _update_venue_panel() -> void:
 		if not _wardrobe_quote_id.is_empty():
 			var cost := "$%d" % price if _wardrobe_tender == "USD" else "%d sats" % Economy.sats_for_usd(price)
 			venue_label.text = "CONFIRM CLOTHING PURCHASE\n%s / %s\nPay %s (%s)\nUSD $%d  |  BTC %d sats\nCosmetic only. Owned permanently." % [item["name"],item["rarity"],cost,_wardrobe_tender,cash,progression.bitcoin_sats]
-			venue_service_button.text = "1 / A  •  CANCEL"
+			venue_service_button.text = "CANCEL"
 			venue_service_button.disabled = false
 			venue_job_button.show()
-			venue_job_button.text = "2 / X  •  SWITCH USD / BTC"
+			venue_job_button.text = "SWITCH USD / BTC"
 			venue_job_button.disabled = false
-			venue_talk_button.text = "3 / Y  •  CONFIRM PURCHASE"
+			venue_talk_button.text = "CONFIRM PURCHASE"
 			venue_talk_button.disabled = visible_index<0 or not preview_ok or not progression.can_pay(price,_wardrobe_tender) or _clothing_owned(id)
 			return
 		var owned := _clothing_owned(id)
 		venue_label.text = (str(ClothingStore.STORES[_retail_id]["name"])+" / FITTING" if _clothing_retail else "WARDROBE")+"\n%s  ·  %s\n%s   |   CASH $%d\n%s" % [item["name"],item["type"]+" / "+item["rarity"],"EQUIPPED" if _clothing_selected(id) else ("OWNED" if owned else "$%d / %d sats" % [price,Economy.sats_for_usd(price)]),cash,"CURRENT LOOK" if _fitting_compare else ("TRY-ON ONLY • Right stick / drag RMB to rotate • zoom with stick / wheel" if _clothing_retail else "Wearing: "+str(Wardrobe.ITEMS[progression.outfit_id]["name"]))]
 		venue_label.text+="\n"+str(item.get("detail",""))
-		venue_service_button.text = "1 / A  •  PREVIOUS"
+		venue_service_button.text = "PREVIOUS"
 		venue_service_button.disabled = visible_index<=0
 		venue_job_button.show()
-		venue_job_button.text = "2 / X  •  NEXT"
+		venue_job_button.text = "NEXT"
 		venue_job_button.disabled = visible_index>=visible_ids.size()-1
-		venue_talk_button.text = ("3 / Y  •  REMOVE / RESTORE" if not Wardrobe.reset_slot(id).is_empty() else "3 / Y  •  EQUIP") if owned else "3 / Y  •  REVIEW PURCHASE"
+		venue_talk_button.text = ("REMOVE / RESTORE" if not Wardrobe.reset_slot(id).is_empty() else "EQUIP") if owned else "REVIEW PURCHASE"
 		if _clothing_retail and Wardrobe.piece_valid(id) and Wardrobe.PIECES[id]["slot"]=="patch":
 			venue_label.text+="\nBACKPACK ART / "+("CURRENT PATCH" if _fitting_compare else "ROTATE TO INSPECT")
 		venue_talk_button.disabled = not preview_ok or _clothing_selected(id) or (not owned and not progression.can_pay(price,"USD") and not progression.can_pay(price,"BTC"))
@@ -4944,22 +5012,22 @@ func _update_venue_panel() -> void:
 		return
 	if _home_panel:
 		if _storage_upgrade_quote:
-			venue_label.text = "HOME / STORAGE EXPANSION\nCapacity %d → %d provisions\nPrice $%d  |  Cash after $%d\n[1 / A] Cancel  •  [3 / Y] Confirm" % [StarterHome.MAX_STORAGE,StarterHome.EXPANDED_STORAGE,StarterHome.STORAGE_UPGRADE_PRICE,cash-StarterHome.STORAGE_UPGRADE_PRICE]
-			venue_service_button.text = "1 / A  •  CANCEL"
+			venue_label.text = "HOME / STORAGE EXPANSION\nCapacity %d → %d provisions\nPrice $%d  |  Cash after $%d" % [StarterHome.MAX_STORAGE,StarterHome.EXPANDED_STORAGE,StarterHome.STORAGE_UPGRADE_PRICE,cash-StarterHome.STORAGE_UPGRADE_PRICE]
+			venue_service_button.text = "CANCEL"
 			venue_service_button.disabled = false
 			venue_job_button.hide()
 			venue_talk_button.show()
-			venue_talk_button.text = "3 / Y  •  CONFIRM UPGRADE"
+			venue_talk_button.text = "CONFIRM UPGRADE"
 			venue_talk_button.disabled = progression.home_storage_expanded or cash < StarterHome.STORAGE_UPGRADE_PRICE
 			return
 		venue_label.text = "HOME STORAGE / %d of %d provisions\nCarrying %d / 99" % [progression.home_supplies,progression.home_capacity(),ration_packs]
-		venue_service_button.text = "1 / A  •  STORE ONE"
+		venue_service_button.text = "STORE ONE"
 		venue_service_button.disabled = ration_packs <= 0 or progression.home_supplies >= progression.home_capacity()
 		venue_job_button.show()
-		venue_job_button.text = "2 / X  •  TAKE ONE"
+		venue_job_button.text = "TAKE ONE"
 		venue_job_button.disabled = ration_packs >= 99 or progression.home_supplies <= 0
 		venue_talk_button.visible = not progression.home_storage_expanded
-		venue_talk_button.text = "3 / Y  •  REVIEW UPGRADE $%d" % StarterHome.STORAGE_UPGRADE_PRICE
+		venue_talk_button.text = "REVIEW UPGRADE $%d" % StarterHome.STORAGE_UPGRADE_PRICE
 		venue_talk_button.disabled = cash < StarterHome.STORAGE_UPGRADE_PRICE
 		return
 	if is_instance_valid(_vending_machine):
@@ -4974,42 +5042,42 @@ func _update_venue_panel() -> void:
 			buttons[i].add_theme_constant_override("icon_max_width",36)
 			buttons[i].disabled = cash < int(item["price"]) or Consumables.count(consumable_inventory) >= Consumables.MAX_ITEMS
 			buttons[i].text = "%d  •  BUY $%d" % [i+1,item["price"]]
-		venue_label.text = body+"[G / B] Close  •  R / D-pad down: use best snack"
+		venue_label.text = body
 		return
 	if _repair_panel:
 		if not _sale_quote_id.is_empty():
 			var quoted_car := _title_by_id(_sale_quote_id)
-			venue_label.text = "CONFIRM VEHICLE SALE\n%s / %s\nOffer $%d  |  Cash after $%d\nTitle transfers to dealer. Vehicle stays parked.\n[3 / Y] Confirm  •  [1 / A] Cancel" % [RoadCars.TITLES[_sale_quote_id]["name"],_sale_quote_id,_sale_quote_amount,cash+_sale_quote_amount]
-			venue_service_button.text = "1 / A  •  CANCEL"
+			venue_label.text = "CONFIRM VEHICLE SALE\n%s / %s\nOffer $%d  |  Cash after $%d\nTitle transfers to dealer. Vehicle stays parked." % [RoadCars.TITLES[_sale_quote_id]["name"],_sale_quote_id,_sale_quote_amount,cash+_sale_quote_amount]
+			venue_service_button.text = "CANCEL"
 			venue_service_button.disabled = false
 			venue_job_button.hide()
 			venue_talk_button.show()
-			venue_talk_button.text = "3 / Y  •  CONFIRM SALE"
+			venue_talk_button.text = "CONFIRM SALE"
 			venue_talk_button.disabled = _sale_value(quoted_car) != _sale_quote_amount or _sale_quote_amount > ProgressionLedger.MAX_CASH-cash
 			return
 		if not _title_quote_id.is_empty():
 			var title: Dictionary = RoadCars.TITLES[_title_quote_id]
 			var quoted_car := _title_by_id(_title_quote_id)
 			var condition := "%.0f%%" % float(quoted_car.get("condition")) if is_instance_valid(quoted_car) else "Unavailable"
-			venue_label.text = "CONFIRM VEHICLE TITLE\n%s / %s\nCondition %s   |   Price $%d\nCash $%d  →  $%d\n[2 / X] Confirm  •  [1 / A] Cancel" % [title["name"],_title_quote_id,condition,RoadCars.title_price(_title_quote_id),cash,cash-RoadCars.title_price(_title_quote_id)]
-			venue_service_button.text = "1 / A  •  CANCEL"
+			venue_label.text = "CONFIRM VEHICLE TITLE\n%s / %s\nCondition %s   |   Price $%d\nCash $%d  →  $%d" % [title["name"],_title_quote_id,condition,RoadCars.title_price(_title_quote_id),cash,cash-RoadCars.title_price(_title_quote_id)]
+			venue_service_button.text = "CANCEL"
 			venue_service_button.disabled = false
 			venue_job_button.show()
-			venue_job_button.text = "2 / X  •  CONFIRM TITLE"
+			venue_job_button.text = "CONFIRM TITLE"
 			venue_job_button.disabled = not _title_eligible(quoted_car) or cash < RoadCars.title_price(_title_quote_id)
 			venue_talk_button.hide()
 			return
-		venue_label.text = "NIGHT SHIFT REPAIRS\nLeave the vehicle outside and bring the keys to the counter.\n[1 / A] Repair parked vehicle  $%d\n[G / B] Close   |   CASH $%d" % [BrickwaterRepair.PRICE, cash]
-		venue_service_button.text = "1 / A  •  REPAIR"
+		venue_label.text = "NIGHT SHIFT REPAIRS\nLeave the vehicle outside and bring the keys to the counter.\nRepair parked vehicle  $%d\nCASH $%d" % [BrickwaterRepair.PRICE, cash]
+		venue_service_button.text = "REPAIR"
 		venue_service_button.disabled = false
 		var candidate := _nearby_title_candidate()
 		_title_offer_id = str(candidate.get_meta("vehicle_id")) if candidate != null else ""
 		venue_job_button.show()
 		venue_job_button.disabled = candidate == null
-		venue_job_button.text = "2 / X  •  REGISTER VEHICLE TITLE"
+		venue_job_button.text = "REGISTER VEHICLE TITLE"
 		if candidate != null:
 			var title: Dictionary = RoadCars.TITLES[str(candidate.get_meta("vehicle_id"))]
-			venue_job_button.text = "2 / X  •  REVIEW %s TITLE  $%d" % [title["name"], RoadCars.title_price(_title_offer_id)]
+			venue_job_button.text = "REVIEW %s TITLE  $%d" % [title["name"], RoadCars.title_price(_title_offer_id)]
 			venue_job_button.disabled = cash < RoadCars.title_price(_title_offer_id)
 		venue_label.text += "\nTitle desk: bring eligible parked stock to the shop."
 		if progression.owns_home() and not progression.owns_vehicle(StarterGarage.IDS[0]):
@@ -5018,7 +5086,7 @@ func _update_venue_panel() -> void:
 		_sale_offer_id = str(sale.get_meta("vehicle_id")) if sale != null else ""
 		venue_talk_button.visible = sale != null
 		if sale != null:
-			venue_talk_button.text = "3 / Y  •  REVIEW SALE  $%d" % _sale_value(sale)
+			venue_talk_button.text = "REVIEW SALE  $%d" % _sale_value(sale)
 			venue_talk_button.disabled = _sale_value(sale) > ProgressionLedger.MAX_CASH-cash
 		return
 	if not civic_selected_id.is_empty():
@@ -5033,7 +5101,7 @@ func _update_venue_panel() -> void:
 	var open_now: bool = venue_system.call("is_open", venue_selected_id)
 	_bar_button.visible = str(venue["kind"]) == "BAR" and _at_bar()
 	_bar_button.disabled = not open_now and not _drink_menu
-	_bar_button.text = "F / RB  •  SERVICES" if _drink_menu else "F / RB  •  DRINKS"
+	_bar_button.text = "SERVICES" if _drink_menu else "DRINKS"
 	if _drink_menu:
 		_show_drinks(venue, venue_system.call("is_open", venue_selected_id, day_night.get("hour")))
 		return
@@ -5067,33 +5135,33 @@ func _update_venue_panel() -> void:
 	venue_label.text = body
 	if venue_service_button != null:
 		venue_service_button.disabled = not open_now
-		venue_service_button.text = "1 / A  •  SERVICE"
+		venue_service_button.text = "SERVICE"
 	if venue_job_button != null:
 		var offered: Dictionary = venue_system.call("job_from", venue_selected_id) if venue_job_active.is_empty() else venue_system.call("job_by_id", venue_job_active)
 		var available:bool = not offered.is_empty() and (
 			(not venue_job_active.is_empty() and str(offered["to"]) == venue_selected_id) or
 			(venue_job_active.is_empty() and not venue_job_completed.has(str(offered["id"])) and not progression.has_receipt("venue:"+str(offered["id"])) and venue_system.call("job_unlocked",offered,progression.street_cred())))
 		venue_job_button.disabled = not open_now or not available
-		venue_job_button.text = "2 / X  ·  " + ("Turn in job" if not venue_job_active.is_empty() else "Ask for work")
+		venue_job_button.text = "" + ("Turn in job" if not venue_job_active.is_empty() else "Ask for work")
 	if venue_talk_button != null:
 		var music_set:=venue_selected_id=="blue_hour" and progression.has_receipt("venue:soundcheck_pass")
 		var busk:bool=bool(venue_selected_id in BUSKING_SITES and not interiors.call("is_inside"))
 		var recruit:bool=venue_selected_id=="dock_nine" and progression.band_recruit_available("milo") and _band_contact_reachable("dock_nine")
 		venue_talk_button.visible = is_mara or music_set or busk or recruit
 		venue_talk_button.disabled = not is_mara and not (music_set and open_now and _blue_hour_set_reachable()) and not (busk and _busking_reachable(venue_selected_id))
-		venue_talk_button.text="3 / Y  •  PLAY OPENING SET" if music_set else (("3 / Y  •  MUSIC DESK" if venue_selected_id=="copper_cup" else "3 / Y  •  BUSK WITH LOANER SAMPLER") if busk else "3 / Y  •  TALK TO MARA")
+		venue_talk_button.text="PLAY OPENING SET" if music_set else (("MUSIC DESK" if venue_selected_id=="copper_cup" else "BUSK WITH LOANER SAMPLER") if busk else "TALK TO MARA")
 
 		if music_set and progression.band_debut_available():
-			venue_talk_button.text="3 / Y  •  TRIO DEBUT / $240"
+			venue_talk_button.text="TRIO DEBUT / $240"
 		elif music_set and progression.band_encore_available():
-			venue_talk_button.text="3 / Y  •  TRIO ENCORE / $120"
+			venue_talk_button.text="TRIO ENCORE / $120"
 		if venue_selected_id=="static_room" and progression.band_showcase_available():
 			venue_talk_button.show()
 			venue_talk_button.disabled=not _band_contact_reachable("static_room")
-			venue_talk_button.text="3 / Y  •  SHOWCASE / $480"
+			venue_talk_button.text="SHOWCASE / $480"
 		if recruit:
 			venue_talk_button.disabled=false
-			venue_talk_button.text="3 / Y  •  INVITE MILO STATIC"
+			venue_talk_button.text="INVITE MILO STATIC"
 
 func _band_contact_reachable(site:String)->bool:
 	if not is_instance_valid(player) or current_car!=null or current_transit!=null or weapons.equipped!="holstered" or not venue_system.call("is_open",site):
@@ -5251,7 +5319,7 @@ func _venue_action(option: int) -> void:
 		# can contact the cabinet terminal when within anatomical reach.
 		player.get_node("Visual").call("reach_target",_vending_machine,_vending_machine.call("payment_anchor"),0)
 		_vending_machine.call("dispense_feedback")
-		_notify("Dispensed %s. R / D-pad down to consume." % item["name"])
+		_notify("Dispensed %s." % item["name"])
 		_update_venue_panel()
 		return
 	if _repair_panel:
@@ -5608,10 +5676,6 @@ func _build_hud() -> void:
 	hud_notice = _hud_text(center_notice, "Notice", 18, Ui.TEXT)
 	hud_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_notice_card.hide()
-	hud_prompt_card = _hud_card(ui, "ContextCard", 0.5, 1.0, Vector4(-320, -112, 320, -24))
-	hud_prompt_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hud_prompt = _hud_text(hud_prompt_card, "ContextActions", 16, Ui.TEXT)
-	hud_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_weapon_card = _hud_card(ui, "WeaponCard", 1.0, 1.0, Vector4(-302, -112, -24, -24))
 	_weapon_label = _hud_text(_weapon_card, "WeaponAmmo", 18, Ui.TEXT)
 	_weapon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -5689,8 +5753,7 @@ func _build_hud() -> void:
 	venue_panel.visibility_changed.connect(func() -> void:
 		minimap.visible = not venue_panel.visible
 		if venue_panel.visible:
-			hud_drive_card.hide()
-			hud_prompt_card.hide())
+			hud_drive_card.hide())
 	venue_label = Label.new()
 	venue_label.add_theme_font_size_override("font_size", 20)
 	venue_label.add_theme_color_override("font_color", Color("eadcc9"))
@@ -5703,7 +5766,7 @@ func _build_hud() -> void:
 	_wardrobe_controls.hide()
 	dialogue_layout.add_child(_wardrobe_controls)
 	var previous_category:=Button.new()
-	previous_category.text="H / LB  ‹"
+	previous_category.text="‹"
 	previous_category.pressed.connect(func()->void: _cycle_wardrobe_category(-1))
 	_wardrobe_controls.add_child(previous_category)
 	_wardrobe_category_label=Label.new()
@@ -5711,7 +5774,7 @@ func _build_hud() -> void:
 	_wardrobe_category_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	_wardrobe_controls.add_child(_wardrobe_category_label)
 	var next_category:=Button.new()
-	next_category.text="›  F / RB"
+	next_category.text="›"
 	next_category.pressed.connect(func()->void: _cycle_wardrobe_category(1))
 	_wardrobe_controls.add_child(next_category)
 	_wardrobe_compare_button=Button.new()
@@ -5727,19 +5790,19 @@ func _build_hud() -> void:
 	dialogue_layout.add_child(action_row)
 	venue_service_button = Button.new()
 	venue_service_button.name = "ServiceAction"
-	venue_service_button.text = "1 / A  •  SERVICE"
+	venue_service_button.text = "SERVICE"
 	venue_service_button.focus_mode = Control.FOCUS_ALL
 	venue_service_button.pressed.connect(func() -> void: _venue_action(1))
 	action_row.add_child(venue_service_button)
 	venue_job_button = Button.new()
 	venue_job_button.name = "JobAction"
-	venue_job_button.text = "2 / X  •  CONTRACT"
+	venue_job_button.text = "CONTRACT"
 	venue_job_button.focus_mode = Control.FOCUS_ALL
 	venue_job_button.pressed.connect(func() -> void: _venue_action(2))
 	action_row.add_child(venue_job_button)
 	venue_talk_button = Button.new()
 	venue_talk_button.name = "TalkToMara"
-	venue_talk_button.text = "3 / Y  •  TALK"
+	venue_talk_button.text = "TALK"
 	venue_talk_button.focus_mode = Control.FOCUS_ALL
 	venue_talk_button.visible = false
 	venue_talk_button.pressed.connect(func() -> void: _venue_action(3))
@@ -5751,7 +5814,7 @@ func _build_hud() -> void:
 	action_row.add_child(_bar_button)
 	venue_close_button = Button.new()
 	venue_close_button.name = "CloseDialogue"
-	venue_close_button.text = "G / B  •  BACK"
+	venue_close_button.text = "BACK"
 	venue_close_button.focus_mode = Control.FOCUS_ALL
 	venue_close_button.pressed.connect(func() -> void: _close_venue())
 	action_row.add_child(venue_close_button)
@@ -5826,8 +5889,7 @@ func _update_hud() -> void:
 		var now_playing := str(nightgrid_fm.call("get_now_playing")) if is_instance_valid(nightgrid_fm) else ""
 		hud_drive_energy.visible=charging!=null and current_car.get("ev_miles")>0
 		if hud_drive_energy.visible:
-			var relay_hint := ("   R3 Relay" if gamepad_active else "   J Relay") if show_control_hints else ""
-			hud_drive_energy.text=charging.range_text(current_car)+relay_hint
+			hud_drive_energy.text=charging.range_text(current_car)
 			var battery_tint: Color=Color("ffb35d") if current_car.get("charge")<=charging.LOW else Ui.ACCENT
 			if hud_drive_energy.get_theme_color("font_color")!=battery_tint:
 				hud_drive_energy.add_theme_color_override("font_color",battery_tint)
@@ -5872,11 +5934,15 @@ func _update_hud() -> void:
 		hud_label.text += "\n%d deliveries  ·  %d supplies  ·  %d packed" % [deliveries, ration_packs, Consumables.count(consumable_inventory)]
 	hud_objective.text = ("%s  /  %dm" % [mission, distance]) if courier_mission.mission_active() else "QUOTADROP / OFF DUTY"
 	if courier_mission.gig_economy and courier_mission.mission_active() and current_car == null and current_transit == null and not interiors.call("is_inside") and player.global_position.distance_to(mission_position) < CourierMission.RADIUS:
-		hud_objective.text += "  /  " + ("X" if gamepad_active else "G") + (" HAND OFF" if carrying else " COLLECT ORDER")
+		hud_objective.text += "  /  HAND OFF" if carrying else "  /  COLLECT ORDER"
 	hud_objective.add_theme_color_override("font_color", Ui.ACCENT if carrying else Ui.AMBER)
 	hud_navigation.visible = navigation_waypoint != null
 	hud_navigation.text = navigation_text() if navigation_waypoint != null else ""
 	var jobs: Array[String] = []
+	if skate.riding:
+		jobs.append(skate.prompt(false))
+	if harbor!=null and harbor.craft!=null:
+		jobs.append(harbor.prompt(false))
 	if crews != null:
 		var crew_goal := crews.objective()
 		if not crew_goal.is_empty():
@@ -5913,142 +5979,10 @@ func _update_hud() -> void:
 	var notice_top := quest_tracker.offset_top+maxf(92.0,quest_tracker.get_combined_minimum_size().y)+12.0
 	hud_notice_card.offset_top=notice_top
 	hud_notice_card.offset_bottom=notice_top+68.0
-	var prompts: Array[String] = []
-	var marine_prompt: String=harbor.prompt(gamepad_active) if harbor!=null and current_car==null and current_transit==null else ""
-	var interact_key := "X" if gamepad_active else "G"
-	var enter_key := "LB" if gamepad_active else "H"
-	var utility := "Start Pause  •  View Map" if gamepad_active else "Esc Pause  •  M Map  •  Tab Journal"
-	var repair := _repair_storefront()
-	if current_car != null:
-		if charging!=null:
-			var tip: String=charging.prompt(current_car,gamepad_active)
-			if not tip.is_empty():
-				prompts.append(tip)
-		if _driver_view_station==null:
-			prompts.append(("RT/LT Drive  •  B Brake  •  Y Exit" if gamepad_active else "W/S Drive  •  Space Brake  •  E Exit") if show_control_hints else ("Y Exit vehicle" if gamepad_active else "E Exit vehicle"))
-		if show_control_hints and _driver_view_station==null and current_car.has_meta("city_model"):
-			prompts.append("D-pad left  Driver view" if gamepad_active else "V  Driver view")
-		if _taxi_interaction_available() and not _driving_trial.active and not _freight.active:
-			var taxi_at:=Vector2(current_car.global_position.x,current_car.global_position.z)
-			prompts.append("%s %s"%[interact_key,("Complete fare" if TaxiJob.near(taxi_at,_taxi.route["drop"]) else "Cancel fare") if _taxi.active else "Pick up passenger / stop"])
-		elif _freight_interaction_available() and not _driving_trial.active and not _taxi.active:
-			var freight_at:=Vector2(current_car.global_position.x,current_car.global_position.z)
-			prompts.append("%s %s"%[interact_key,("Unload freight" if FreightJob.near(freight_at,_freight.route["drop"]) else "Cancel freight") if _freight.active else "Load freight / stop"])
-		if _driving_trial.active:
-			prompts.append("%s Abandon circuit"%interact_key)
-		elif not _taxi.active and not _freight.active and DrivingTrial.near_start(Vector2(current_car.global_position.x,current_car.global_position.z)):
-			prompts.append("%s %s / stop to start"%[interact_key,DrivingTrial.name_for(DrivingTrial.course_at(Vector2(current_car.global_position.x,current_car.global_position.z)))])
-		if _driver_view_station==null and is_instance_valid(nightgrid_fm) and show_control_hints:
-			prompts.append("D-pad → Radio  •  ↑ Next" if gamepad_active else "B Radio  •  N Next")
-	elif current_transit != null:
-		prompts.append("RB Leave at next stop" if gamepad_active else "F Leave at next stop")
-	elif not marine_prompt.is_empty():
-		prompts.append(marine_prompt)
-	elif not assembly and (skate.riding or skate.can_start()):
-		prompts.append(skate.prompt(gamepad_active))
-	elif _parking_guard_near():
-		prompts.append("%s  Talk to Marcus Vale  •  Synaxis security" % interact_key)
-	elif repair != null and repair.door_reachable(player.global_position):
-		prompts.append("%s %s door  •  NIGHT SHIFT REPAIRS" % [enter_key, "Close" if repair.door.is_requested_open() else "Open"])
-		if repair.door.movement_blocked:
-			prompts.append("Step clear of the door swing")
-	elif repair != null and repair.contains(player.global_position):
-		prompts.append("%s Service counter" % interact_key if repair.counter_reachable(player.global_position) else "NIGHT SHIFT REPAIRS")
-	elif interiors.call("is_inside"):
-		var site_id := str(interiors.call("active_site_id"))
-		var room_site: Dictionary = civic_services.call("site_by_id", site_id) if str(interiors.call("active_site_group")) == "CIVIC" else venue_system.call("venue_by_id", site_id)
-		prompts.append("%s  •  %s" % [str(room_site.get("name", site_id)), enter_key + " Exit" if interiors.call("exit_reachable", player.global_position) else "Return to front door"])
-		if site_id == "insert_coin":
-			var cabinet_id := str(interiors.call("arcade_cabinet_near", player.global_position))
-			if not cabinet_id.is_empty():
-				prompts.append("%s  Play %s (free)" % [interact_key, cabinet_id.replace("_", " ").capitalize()])
-			elif interiors.call("arcade_circuit_near",player.global_position):
-				prompts.append("%s  Rook's circuit (%d/8)" % [interact_key,ArcadeScores.circuit_count(_arcade_best)])
-			else:
-				var exhibit: Dictionary = interiors.call("arcade_exhibit_near",player.global_position)
-				var regular: Dictionary = interiors.call("arcade_regular_near",player.global_position)
-				if not exhibit.is_empty():
-					prompts.append("%s  Inspect %s" % [interact_key,exhibit["title"]])
-				elif not regular.is_empty():
-					prompts.append("%s  Chat with %s" % [interact_key,regular["name"]])
-				elif interiors.call("counter_reachable", player.global_position):
-					prompts.append("%s  Talk to Rook" % interact_key)
-		elif interiors.call("counter_reachable", player.global_position):
-			prompts.append("%s  Service counter" % interact_key)
-		if site_id == "lantern_cup":
-			var local_regular: Dictionary = interiors.call("patron_near", player.global_position)
-			if not local_regular.is_empty():
-				prompts.append("%s  Chat with %s" % [interact_key, str(local_regular["name"])])
-	else:
-		var trail_stop:int=city_details.call("horizon_trail_stop",player.global_position)
-		if trail_stop>=0:
-			prompts.append("%s Read garden trail / %s"%[interact_key,HorizonTrail.STOPS[trail_stop]["name"]])
-		var garage: Node3D = city_details.call("starter_garage",player.global_position)
-		if is_instance_valid(garage) and garage.call("desk_reachable",player.global_position):
-			prompts.append("%s  LANTERN GARAGE / RECOVERY" % interact_key)
-		var near: Dictionary = venue_system.call("nearest_venue", player.global_position)
-		if not near.is_empty():
-			var accessible := "OPEN" if venue_system.call("is_open", str(near["id"])) else "CLOSED"
-			prompts.append("%s  %s (%s)   •   %s Enter" % [interact_key, str(near["name"]), accessible, enter_key])
-		var nearby_service: Dictionary = civic_services.call("nearest_site", player.global_position)
-		if not nearby_service.is_empty():
-			var availability := "OPEN" if civic_services.call("is_open", str(nearby_service["id"])) else "CLOSED"
-			prompts.append("%s  %s (%s)   •   %s Enter" % [interact_key, str(nearby_service["name"]), availability, enter_key])
-		var physical_lot: Node3D = city_details.call("nearby_walk_in",player.global_position)
-		if physical_lot != null and not str(physical_lot.get("home_id")).is_empty():
-			var home_action := str(physical_lot.call("home_action",player.global_position))
-			var at_checkin := not progression.owns_home() and bool(physical_lot.call("doorway_reachable", player.global_position)) and not bool(physical_lot.call("contains", player.global_position))
-			if at_checkin or (progression.owns_home() and home_action == "save"):
-				var save_info := save_availability()
-				prompts.append(interact_key + "  Save progress / " + ("Free hotel check-in" if at_checkin else "Capsule desk") if bool(save_info["allowed"]) else str(save_info["reason"]))
-			else:
-				prompts.append("HOME / " + (interact_key + " " + home_action.capitalize() if progression.owns_home() and not home_action.is_empty() else ("Unit 01" if progression.owns_home() else "Locked — tenancy payment required")))
-		if physical_lot != null and physical_lot.call("clothing_reachable",player.global_position):
-			prompts.append("%s Browse %s clothing" % [interact_key,ClothingStore.STORES[physical_lot.get("clothing_store_id")]["name"]])
-		if physical_lot != null and physical_lot.call("service_reachable",player.global_position):
-			prompts.append("%s Order at HELIX ESPRESSO" % interact_key)
-		if physical_lot != null and physical_lot.call("doorway_reachable",player.global_position):
-			var leaf: AnimatableBody3D = physical_lot.get("door")
-			prompts.append("%s %s building door" % [enter_key,"Close" if leaf.call("is_requested_open") else "Open"])
-		if is_instance_valid(city_details.call("nearby_vending",player.global_position)):
-			prompts.append("%s  Vending machine" % interact_key)
-		if _cal_pickup_reachable():
-			prompts.append("%s  Collect Cal\u0027s prepaid gift" % interact_key)
-		var trader_near := crews != null and crews.can_talk()
-		if trader_near:
-			prompts.append(interact_key+"  Talk • "+crews.Ledger.SITES[crews.district].name)
-		if prompts.is_empty() and is_instance_valid(pedestrians) and weapons.equipped=="holstered":
-			var contact:Dictionary=pedestrians.call("nearby_contact")
-			if not contact.is_empty():
-				prompts.append("%s  Talk to %s" % [interact_key,str(contact["name"])])
-		var nearby := _nearby_drivable_car()
-		if nearby != null and nearby.has_meta("city_model"):
-			var enter_hint := ("Y  Enter %s" if gamepad_active else "E  Enter %s") % nearby.call("display_name")
-			if not trader_near:
-				enter_hint += "   •   X  Door" if gamepad_active else "   •   G  Door"
-			prompts.append(enter_hint)
-		if not show_control_hints:
-			if nearby!=null and not nearby.has_meta("city_model"):
-				prompts.append("Y Enter vehicle" if gamepad_active else "E Enter vehicle")
-			if rail.call("lift_at", player.global_position) != null or bool(rail.call("boardable_from", player.global_position)) or traffic.call("get_boardable_bus", player.global_position) != null:
-				prompts.append("RB Board transit" if gamepad_active else "F Board transit")
-		if prompts.is_empty() and show_control_hints:
-			prompts.append("Y Vehicle  •  RB Transit  •  X Interact" if gamepad_active else "E Vehicle  •  F Transit  •  G Interact")
-	if _can_use_weapon() and (show_control_hints or weapons.equipped != "holstered"):
-		prompts.append("D-pad ← Cycle • R3 Equipment" if gamepad_active else "Q Cycle • C Equipment")
-	if show_control_hints and _driver_view_station==null:
-		prompts.append(utility)
-	hud_prompt.text = "\n".join(prompts)
-	hud_prompt_card.visible = not venue_panel.visible and not prompts.is_empty()
-	# Reflow upward for long contextual text without covering the bottom inset.
-	hud_prompt_card.offset_top = -24.0 - maxf(40.0, hud_prompt_card.get_combined_minimum_size().y)
-	hud_prompt_card.offset_bottom = -24.0
 	if venue_panel.visible:
 		_update_venue_panel()
 	if is_instance_valid(ambient_caption) and ambient_caption.visible:
-		# Keep the subtitle above the actual contextual action stack, even if
-		# a future HUD layout changes its height or hides its prompts.
-		var bottom := minf(-150.0, hud_prompt_card.offset_top - 12.0) if hud_prompt_card.visible else -150.0
+		var bottom := -64.0
 		ambient_caption.offset_bottom = bottom
 		ambient_caption.offset_top = bottom - maxf(90.0, ambient_caption.get_combined_minimum_size().y)
 

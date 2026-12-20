@@ -40,6 +40,21 @@ func _check_buffer_layout() -> bool:
 			return false
 	return true
 
+func _parcel_intact(chunk: Node3D) -> bool:
+	var bench := chunk.get_node_or_null("StreetBenchCollision") as StaticBody3D
+	if bench == null or bench.get_child_count() != 4:
+		return false
+	for part in bench.get_children():
+		if not part is CollisionShape3D or part.disabled or not part.shape is BoxShape3D:
+			return false
+	var shells := 0
+	for child in chunk.get_children():
+		if child is StaticBody3D and child != bench:
+			shells += 1
+		elif child is MultiMeshInstance3D or child.name.begins_with("Detail_"):
+			return false
+	return shells == 2 and chunk.get_node_or_null("WalkInLot_0") is StaticBody3D and chunk.get_node_or_null("WalkInLot_1") is StaticBody3D
+
 func _verify() -> void:
 	if not _check_buffer_layout():
 		_fail("Bulk transform layout or native MultiMesh parity changed")
@@ -95,15 +110,8 @@ func _verify() -> void:
 	if owner.get_child_count() != 0:
 		_fail("Chunk still has a child per material bucket")
 		return
-	var physics_count := 0
-	for child in chunk.get_children():
-		if child is StaticBody3D:
-			physics_count += 1
-		elif child is MultiMeshInstance3D or child.name.begins_with("Detail_"):
-			_fail("Per-material render scene node escaped the server batching path")
-			return
-	if physics_count != 2:
-		_fail("A visual-only optimization altered physical parcel shells")
+	if not _parcel_intact(chunk):
+		_fail("Expected two walk-in shells, a four-part bench and server-owned detail batches")
 		return
 	var metrics: Dictionary = city.call("get_streaming_stats")
 	if str(metrics.get("render_batch_backend", "")) != "RenderingServer" or int(metrics.get("render_batches_created", 0)) < int(stat["batches"]):
@@ -123,6 +131,9 @@ func _verify() -> void:
 		return
 	city.call("set_focus", Vector3(203.0, 0.0, 87.0))
 	var new_chunk: Node3D = (city.get("_loaded") as Dictionary)[block]
+	if not _parcel_intact(new_chunk):
+		_fail("Parcel collisions or batch ownership changed on reload")
+		return
 	var new_owner := new_chunk.get_node_or_null("VisualBatches")
 	if new_owner == null or new_owner == owner:
 		_fail("Unloaded renderer batches were not reconstructed")

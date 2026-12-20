@@ -31,6 +31,8 @@ var _row := ShopRow.new()
 var _public_signs := {}
 const ClothingStore = preload("res://scripts/clothing_store.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
+const FoundryCourtDetails = preload("res://scripts/foundry_court_details.gd")
+const LanternCourtPilot = preload("res://scripts/lantern_court_pilot.gd")
 const StarterGarage = preload("res://scripts/starter_garage.gd")
 const SynaxisHQ = preload("res://scripts/synaxis_office.gd")
 const SynaxisForecourt = preload("res://scripts/synaxis_forecourt.gd")
@@ -106,6 +108,12 @@ const UNLOAD_RADIUS = 3
 # heavy collision/facade block may still cost a frame; never build a full 5x5
 # batch on the moving player's render loop.
 const PREFETCH_SECONDS = 1.25
+# Only the isolated Brickwater replay may set this. Not saved or exposed as
+# a game setting; collision priming, stream staging and eviction are unchanged.
+var diagnostic_zero_prefetch_lead := false
+var diagnostic_narrow_prefetch_corridor := false
+var diagnostic_retain_resident_hq := false
+const DIAGNOSTIC_HQ_RETENTION_RADIUS = UNLOAD_RADIUS + 1
 const STREAM_STAGES_PER_FRAME = 1
 const STREAM_BATCHES_PER_STAGE = 6
 # queue_free tears down scene nodes and server RIDs at frame end. Never
@@ -121,6 +129,14 @@ var _loaded: Dictionary = {}
 var _idle_office: SynaxisHQ
 var _brickwater_night := 0.0
 var _staging: Dictionary = {}
+# Quay Coffee replaces the visuals on one walk-in lot, not gameplay geometry.
+const QUAY_COFFEE_BLOCK = Vector2i(2, -2)
+const QUAY_COFFEE_LOT = 0
+const QUAY_COFFEE_ART = preload("res://assets/models/glassline/quay_coffee.glb")
+const QUAY_DOOR_ART = preload("res://assets/models/glassline/quay_pivot_door.glb")
+const QUAY_WALL_ART = preload("res://assets/models/glassline/quay_street_wall.glb")
+var _quay_coffee_pilot := "--glassline-quay-pilot" in OS.get_cmdline_user_args()
+
 var _active_chunk: Node3D
 var _lit_walk_in: Node3D
 var _current_block := Vector2i(999, 999)
@@ -195,6 +211,22 @@ func get_frame_streaming_stats() -> Dictionary:
 		"last_build_usec": _last_stream_build_usec, "peak_build_usec": _peak_stream_build_usec,
 		"occupied_collision_fallback_stages": _occupied_collision_fallback_stages
 	}
+
+func get_prefetch_probe_frame(at: Vector3, forward: Vector3) -> Dictionary:
+	# Only a few dictionary lookups from the opt-in replay; batch inventory is
+	# deliberately sampled outside the measured interval.
+	var row := get_frame_streaming_stats()
+	var occupied := _grid_cell(at)
+	var forward_step := forward.normalized() * CELL
+	row["occupied_complete"] = _loaded.has(occupied)
+	row["one_ahead_complete"] = _loaded.has(_grid_cell(at + forward_step))
+	row["two_ahead_complete"] = _loaded.has(_grid_cell(at + 2.0 * forward_step))
+	row["occupied"] = [occupied.x, occupied.y]
+	row["forecast"] = [_prefetch_cell.x, _prefetch_cell.y]
+	var hq := synaxis_headquarters()
+	row["hq_instance"] = str(hq.get_instance_id()) if is_instance_valid(hq) else ""
+	row["hq_block_complete"] = _loaded.has(SynaxisHQ.BLOCK)
+	return row
 
 func get_streaming_stats() -> Dictionary:
 	return {
@@ -347,7 +379,14 @@ func _required_blocks(focus: Vector2i, forecast: Vector2i) -> Array[Vector2i]:
 				mini(GRID_RADIUS, center.x + STREAM_RADIUS + 1)):
 			for z in range(maxi(-GRID_RADIUS, center.y - STREAM_RADIUS),
 					mini(GRID_RADIUS, center.y + STREAM_RADIUS + 1)):
-				wanted[Vector2i(x, z)] = true
+				var block := Vector2i(x, z)
+				if diagnostic_narrow_prefetch_corridor and center != focus and not wanted.has(block):
+					# Keep the whole occupied ring. Apply the corridor only to
+					# forecast-only full visual builds, not occupied collision.
+					var direction := Vector2(forecast - focus).normalized()
+					if absf(direction.cross(Vector2(block - focus))) > 1.0:
+						continue
+				wanted[block] = true
 	var result: Array[Vector2i] = []
 	for key in wanted:
 		var block: Vector2i = key
@@ -368,7 +407,8 @@ func request_focus(at: Vector3, velocity: Vector3 = Vector3.ZERO) -> void:
 	if not _initialized or _stream_locked:
 		return
 	var current := _grid_cell(at)
-	var forecast := _grid_cell(at + Vector3(velocity.x, 0.0, velocity.z) * PREFETCH_SECONDS)
+	var lead := 0.0 if diagnostic_zero_prefetch_lead else PREFETCH_SECONDS
+	var forecast := _grid_cell(at + Vector3(velocity.x, 0.0, velocity.z) * lead)
 	if current == _requested_cell and forecast == _prefetch_cell:
 		return
 	_requested_cell = current
@@ -413,6 +453,11 @@ func _prune_distant(focus: Vector2i, forecast: Vector2i, max_evictions: int = -1
 		var focus_distance := maxi(absi(block.x - focus.x), absi(block.y - focus.y))
 		var forecast_distance := maxi(absi(block.x - forecast.x), absi(block.y - forecast.y))
 		if focus_distance > UNLOAD_RADIUS and forecast_distance > UNLOAD_RADIUS and not pinned.has(block):
+			# Diagnostic only: an already-resident authored HQ may survive the
+			# immediate benchmark turnaround. No extra load is issued, exactly
+			# one block is eligible, and it is never pinned beyond four cells.
+			if diagnostic_retain_resident_hq and block == SynaxisHQ.BLOCK and focus_distance <= DIAGNOSTIC_HQ_RETENTION_RADIUS:
+				continue
 			obsolete.append(block)
 	# Recompute against the latest focus and leases every time. A reversal
 	# or new reservation can therefore rescue a block before deletion.
@@ -522,6 +567,17 @@ func _run_build_stage(block: Vector2i) -> bool:
 			if landmark.is_empty():
 				var collision_started := StreamProfile.begin()
 				_build_block_shells(block.x, block.y)
+				var street_prop_started := StreamProfile.begin()
+				# Furniture collision belongs to the same initial physical stage.
+				var furniture_center:=Vector3((float(block.x)+.5)*CELL,0,(float(block.y)+.5)*CELL)
+				var bench_offset:=_bench_offset(get_district_at(furniture_center))
+				if bench_offset.is_finite():
+					_install_bench_collision(furniture_center+bench_offset)
+				if _has_foundry_court(block):
+					var court := LanternCourtPilot.new()
+					court.name = "LanternCourtPilot"
+					court.position = LanternCourtPilot.ORIGIN
+					_active_chunk.add_child(court)
 				if block == BrickwaterAlley.PILOT_BLOCK:
 					_build_brickwater_alley(block.x, block.y)
 				elif not _campus_review_block(block):
@@ -531,8 +587,9 @@ func _run_build_stage(block: Vector2i) -> bool:
 					var dock_offset := -10.5 + float(left_lot["width"]) * 0.5 + DUMPSTER_LID.x * 0.5 + 0.08
 					var service_dock := Vector3((float(block.x) + 0.5) * CELL + dock_offset, 0.15,
 						(float(block.y) + 0.5) * CELL + 10.0)
-					_build_dumpster(service_dock,ShopRow.LANES.has(block))
+					_build_dumpster(service_dock,ShopRow.LANES.has(block), _has_foundry_court(block))
 				if profiled:
+					StreamProfile.end(street_prop_started, "shell_street_prop_activation", {"block": [block.x, block.y]})
 					StreamProfile.end(collision_started, "shell_creation_and_registration", str(block))
 			work["phase"] = 1
 		1:
@@ -828,7 +885,10 @@ func _build_block_shells(ix: int, iz: int) -> void:
 		var profile := _block_lot_profile(ix, iz, which)
 		var x := center.x + (-10.5 if which == 0 else 10.5)
 		var z: float = center.z - WorldPlan.PUBLIC_FACADE_SETBACK + float(profile["depth"]) * 0.5
+		var started := StreamProfile.begin()
 		_build_building(Vector3(x, 0.0, z), profile, district, ix, iz, which, true)
+		if started != 0:
+			StreamProfile.end(started, "parcel_shell_build_and_attach", {"block": [ix, iz], "lot": which})
 
 func _build_block_lot(ix: int, iz: int, which: int) -> void:
 	if _campus_review_block(Vector2i(ix,iz)) and which!=SynaxisHQ.LOT:
@@ -1138,13 +1198,19 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			headquarters.position = SynaxisHQ.ORIGIN
 			if _campus_review_block(Vector2i(ix,iz)):
 				headquarters.set_meta("retained_campus_review",true)
+			var attach_started := StreamProfile.begin()
 			_active_chunk.add_child(headquarters)
+			if attach_started != 0:
+				StreamProfile.end(attach_started, "synaxis_hq_scene_attach", {"block": [ix, iz], "lot": which})
 			if _campus_review_block(Vector2i(ix,iz)):
 				preload("res://scripts/synaxis_campus_review.gd").install(headquarters,_campus_review)
 			var forecourt := SynaxisForecourt.new()
 			forecourt.name = "SynaxisForecourt"
 			forecourt.position = SynaxisForecourt.ORIGIN
+			attach_started = StreamProfile.begin()
 			_active_chunk.add_child(forecourt)
+			if attach_started != 0:
+				StreamProfile.end(attach_started, "synaxis_forecourt_scene_attach", {"block": [ix, iz], "lot": which})
 		if not shell_only:
 			_statistics["buildings"] += 1
 			_statistics["storefronts"] += 1
@@ -1160,6 +1226,9 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			_statistics["buildings"] += 1
 			_statistics["storefronts"] += 1
 		return
+	var quay_coffee := _quay_coffee_pilot and Vector2i(ix, iz) == QUAY_COFFEE_BLOCK \
+			and which == QUAY_COFFEE_LOT
+
 	var back := center.z + depth / 2.0
 	var left := center.x - width / 2.0
 	var right := center.x + width / 2.0
@@ -1176,7 +1245,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	var brickwater_repair := Vector2i(ix, iz) == BrickwaterAlley.PILOT_BLOCK and which == 0
 	var authored_exposure: bool = dock_watch_exposure or dock_service_exposure or crane_gear_exposure or exchange_walk_in or brickwater_exposure
 	# Preserve the Vesper window pilot and the private starter apartment.
-	var retrofit := not authored_exposure and Vector2i(ix,iz) != Vector2i(-3,-3) and not (
+	var retrofit := not quay_coffee and not authored_exposure and Vector2i(ix,iz) != Vector2i(-3,-3) and not (
 		Vector2i(ix,iz) == StarterHome.BLOCK and which == StarterHome.LOT)
 	var shell_at := Vector3(center.x, height / 2.0 + 0.15, center.z)
 	var shell_size := Vector3(width, height, depth)
@@ -1332,11 +1401,11 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		_statistics["storefronts"] += 1
 		return
 	# Split the street-level plinth at the walk-through opening.
-	if not authored_exposure:
+	if not authored_exposure and not quay_coffee:
 		var panel_width := (width + .20 - WalkInLot.DOOR_WIDTH) * .5
 		for side in [-1.0, 1.0]:
 			_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH + panel_width) * .5, .47, front - .15), Vector3(panel_width, .80, .22), Color("313743"))
-	else:
+	elif authored_exposure:
 		_detail(Vector3(center.x, 0.47, front - 0.15), Vector3(width + 0.20, 0.80, 0.22), Color("313743"))
 	_detail(Vector3(center.x, height + 0.30, center.z), Vector3(width + 0.72, 0.54, depth + 0.72), Color("1b2634"))
 	_detail(Vector3(center.x, height + 1.26, center.z + 1.4), Vector3(width * 0.34, 1.65, depth * 0.31), Color("36404b"))
@@ -1355,6 +1424,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				_detail(Vector3(right + 0.54, step_y + 0.9, center.z + 0.5), Vector3(0.09, 1.70, 5.3), Color("819198"))
 	# Replace front window stickers on the Moon Noodles parcel with an
 	# original continuous frame/reveal/glazing assembly; retain RNG draws.
+	var court_windows := _has_foundry_court(Vector2i(ix, iz))
 	var pilot_windows := ix == -3 and iz == -3
 	var window_specs: Array[Dictionary] = []
 	# Carefully varied windows. Lit and dark windows avoid checkerboard monotony.
@@ -1370,7 +1440,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			else:
 				_detail(Vector3(wx, fy, front - 0.095), Vector3(width * 0.135, 1.48, 0.09), glass, glowing, "GLASS" if not lit else "")
 				_detail(Vector3(wx, fy - 0.81, front - 0.12), Vector3(width * 0.145, 0.12, 0.13), Color("101e2b"))
-			_detail(Vector3(wx, fy, back + 0.095), Vector3(width * 0.135, 1.48, 0.09), glass, false, "GLASS")
+			if not court_windows:
+				_detail(Vector3(wx, fy, back + 0.095), Vector3(width * 0.135, 1.48, 0.09), glass, false, "GLASS")
 		# Floor banding gives each building a perceived internal structure.
 		_detail(Vector3(center.x, fy - 1.55, front - 0.055), Vector3(width, 0.11, 0.13), Color("252d3d"))
 		for side in [-1.0, 1.0]:
@@ -1378,7 +1449,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				var wz := center.z + (float(side_window) - 0.5) * depth * 0.38
 				# Keep the replacement wall and its recesses free of legacy glazing.
 				var alley_side: bool = (which == 0 and side > 0.0) or (which == 1 and side < 0.0)
-				if mill_return or (brickwater_exposure and alley_side):
+				if mill_return or ((brickwater_exposure or court_windows) and alley_side):
 					continue
 				_detail(Vector3(center.x + side * (width / 2.0 + 0.07), fy, wz), Vector3(0.11, 1.45, 2.0), Color("426178"), false, "GLASS")
 
@@ -1391,34 +1462,54 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	# Street-level fascia must not cover the new physical passage.
 	var sign_color: Color = ACCENT[district]
 	if not authored_exposure:
-		var fascia_width := (width * .84 - WalkInLot.DOOR_WIDTH) * .5
-		for side in [-1.0, 1.0]:
-			_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH + fascia_width) * .5, 2.0, front - .12), Vector3(fascia_width, 2.75, .14), Color("182637"))
-			_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH * .5 + .08), 1.64, front - .20), Vector3(.16, 3.08, .19), Color("647e8d"))
-		_detail(Vector3(center.x, 3.20, front - .20), Vector3(WalkInLot.DOOR_WIDTH + .3, .23, .19), sign_color)
+		if not quay_coffee:
+			var fascia_width := (width * .84 - WalkInLot.DOOR_WIDTH) * .5
+			for side in [-1.0, 1.0]:
+				_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH + fascia_width) * .5, 2.0, front - .12), Vector3(fascia_width, 2.75, .14), Color("182637"))
+				_detail(Vector3(center.x + side * (WalkInLot.DOOR_WIDTH * .5 + .08), 1.64, front - .20), Vector3(.16, 3.08, .19), Color("647e8d"))
+		if quay_coffee:
+			var street_wall := QUAY_WALL_ART.instantiate() as Node3D
+			street_wall.name = "GlasslineQuayStreetWall"
+			street_wall.position = Vector3(center.x, .15, front)
+			var masonry := street_wall.get_node("Masonry") as MeshInstance3D
+			masonry.material_override = PhotoMasonry.surface(Color("bc795f"))
+			_active_chunk.add_child(street_wall)
+			var frontage := QUAY_COFFEE_ART.instantiate() as Node3D
+			frontage.name = "GlasslineQuayCoffee"
+			frontage.position = Vector3(center.x, .15, front)
+			_active_chunk.add_child(frontage)
+			for side in [-1.0, 1.0]:
+				_detail(Vector3(center.x + side * 1.46, 1.68, front - .065),
+					Vector3(.10, 3.05, .13), Color("343b37"))
+			_detail(Vector3(center.x, 3.26, front - .07), Vector3(3.02, .12, .14), Color("343b37"))
+		else:
+			_detail(Vector3(center.x, 3.20, front - .20), Vector3(WalkInLot.DOOR_WIDTH + .3, .23, .19), sign_color)
 		var lot := _active_chunk.get_node("WalkInLot_%d" % which)
 		# Interior furniture and its collision were already built in stage zero.
 		assert(lot.has_method("get_interior_batch_stats"))
+		if quay_coffee:
+			lot.call("install_fitted_entry_art", QUAY_DOOR_ART)
 	else:
 		_detail(Vector3(center.x, 2.0, front - 0.12), Vector3(width * 0.84, 2.75, 0.14), Color("182637"))
 		_detail(Vector3(center.x, 2.0, front - 0.22), Vector3(2.10, 2.55, 0.08), Color("647e8d"), false, "GLASS")
 		_detail(Vector3(center.x + 1.0, 2.0, front - 0.24), Vector3(0.07, 2.55, 0.12), Color("121b28"))
-	_detail(Vector3(center.x, 4.0, front - 0.24), Vector3(width * 0.86, 0.75, 0.22), Color("1b2636"))
-	_detail(Vector3(center.x, 4.45, front - 0.27), Vector3(width * 0.88, 0.12, 0.19), sign_color, true)
-	_detail(Vector3(center.x, 3.70, front - 0.27), Vector3(width * 0.88, 0.11, 0.19), sign_color, true)
-	var names: Array = SHOPS[district]
-	var label_text: String = "HELIX ESPRESSO" if ix == 0 and iz == -3 and which == 1 else names[abs(ix * 11 + iz * 17 + which * 3) % names.size()]
-	if Vector2i(ix,iz) == StarterHome.BLOCK and which == StarterHome.LOT:
-		label_text = StarterHome.NAME
-	elif not ClothingStore.for_lot(Vector2i(ix,iz),which).is_empty():
-		var store:Dictionary=ClothingStore.STORES[ClothingStore.for_lot(Vector2i(ix,iz),which)]
-		label_text=str(store["name"])+" / "+str(store["style"])
-	_label(label_text, Vector3(center.x, 4.08, front - 0.356), sign_color, 42, PI, false)
 	_statistics["storefronts"] += 1
-	for awning in range(4):
-		var awning_x := center.x + (float(awning) - 1.5) * width * 0.19
-		var color := sign_color if awning % 2 == 0 else Color("232c3c")
-		_detail(Vector3(awning_x, 3.15, front - 1.08), Vector3(width * 0.19, 0.12, 1.75), color)
+	if not quay_coffee:
+		_detail(Vector3(center.x, 4.0, front - 0.24), Vector3(width * 0.86, 0.75, 0.22), Color("1b2636"))
+		_detail(Vector3(center.x, 4.45, front - 0.27), Vector3(width * 0.88, 0.12, 0.19), sign_color, true)
+		_detail(Vector3(center.x, 3.70, front - 0.27), Vector3(width * 0.88, 0.11, 0.19), sign_color, true)
+		var names: Array = SHOPS[district]
+		var label_text: String = "HELIX ESPRESSO" if ix == 0 and iz == -3 and which == 1 else names[abs(ix * 11 + iz * 17 + which * 3) % names.size()]
+		if Vector2i(ix,iz) == StarterHome.BLOCK and which == StarterHome.LOT:
+			label_text = StarterHome.NAME
+		elif not ClothingStore.for_lot(Vector2i(ix,iz),which).is_empty():
+			var store:Dictionary=ClothingStore.STORES[ClothingStore.for_lot(Vector2i(ix,iz),which)]
+			label_text=str(store["name"])+" / "+str(store["style"])
+		_label(label_text, Vector3(center.x, 4.08, front - 0.356), sign_color, 42, PI, false)
+		for awning in range(4):
+			var awning_x := center.x + (float(awning) - 1.5) * width * 0.19
+			var color := sign_color if awning % 2 == 0 else Color("232c3c")
+			_detail(Vector3(awning_x, 3.15, front - 1.08), Vector3(width * 0.19, 0.12, 1.75), color)
 	# Corner rain pipes and electric conduit remain visible up close.
 	_detail(Vector3(left + 0.35, height * 0.48, front - 0.20), Vector3(0.16, height * 0.90, 0.20), Color("87949d"))
 	_detail(Vector3(right - 0.35, height * 0.48, front - 0.20), Vector3(0.16, height * 0.90, 0.20), Color("87949d"))
@@ -1486,13 +1577,13 @@ func _furniture(center: Vector3, district: String) -> void:
 			_planter(center + Vector3(-4.0, 0.0, -18.4))
 			_planter(center + Vector3(4.0, 0.0, -18.4))
 		if district == "HORIZON GARDENS":
-			_bench(center + Vector3(0.0, 0.0, 13.6))
+			_bench(center + _bench_offset(district))
 			for flower in [-10.0, -6.0, 6.0, 10.0]:
 				_detail(center + Vector3(flower, 0.60, 17.5), Vector3(1.20, 0.9, 1.10), Color("5d9879"))
 				_detail(center + Vector3(flower, 1.12, 17.5), Vector3(0.42, 0.32, 0.42), Color("e6bd9f"))
 	else:
 		_vending(center + Vector3(-3.4, 0.0, -18.2), color)
-		_bench(center + Vector3(5.4, 0.0, -18.2))
+		_bench(center + _bench_offset(district))
 	# Retire the raised rectangular grime blocks. Ground art belongs in the
 	# shared photographic materials, not floating solid-looking cuboids.
 
@@ -1518,7 +1609,10 @@ const DUMPSTER_LID = Vector3(2.48, 0.14, 1.90)
 const DUMPSTER_BODY_Y = 0.65
 const DUMPSTER_LID_Y = 1.37
 
-func _build_dumpster(at: Vector3, fitted := false) -> void:
+func _has_foundry_court(block: Vector2i) -> bool:
+	return block == LanternCourtPilot.BLOCK and "--lantern-court-pilot" in OS.get_cmdline_user_args()
+
+func _build_dumpster(at: Vector3, fitted := false, foundry_finish := false) -> void:
 	var props := Node3D.new()
 	props.name = "StreetPropCollision"
 	_active_chunk.add_child(props)
@@ -1531,9 +1625,11 @@ func _build_dumpster(at: Vector3, fitted := false) -> void:
 		shape.shape = _static_box_shape(part[1])
 		shape.position.y = part[0]
 		body.add_child(shape)
-		if not fitted:
+		if not fitted and not foundry_finish:
 			_dumpster_surface(body, Vector3.UP * float(part[0]), part[1], part[2])
-	if fitted:
+	if foundry_finish:
+		FoundryCourtDetails.dress_dumpster(body)
+	elif fitted:
 		_row.collection_bin(body)
 	else:
 		_dumpster_surface(body, Vector3(-0.70, 0.5, -0.94), Vector3(0.5, 0.25, 0.1), Color("e7c56e"))
@@ -1630,14 +1726,36 @@ func nearby_vending(at: Vector3) -> Node3D:
 		return null
 	return machine if machine.call("reachable",at) else null
 
+# One authoritative datum set for the approved primitive bench. Imported
+# bench candidates remain quarantined until visual AND physical certification.
+const BENCH_PARTS=[
+	[Vector3(0,.65,0),Vector3(3.1,.17,.72),Color("866e5a")],
+	[Vector3(0,1.15,.32),Vector3(3.1,.9,.16),Color("866e5a")],
+	[Vector3(-1.25,.32,0),Vector3(.19,.61,.7),Color("384953")],
+	[Vector3(1.25,.32,0),Vector3(.19,.61,.7),Color("384953")]
+]
+
+static func _bench_offset(district:String)->Vector3:
+	if district=="HORIZON GARDENS":
+		return Vector3(0,0,13.6)
+	if district=="AFTERHOURS":
+		return Vector3(5.4,0,-18.2)
+	return Vector3.INF
+
+func _install_bench_collision(at:Vector3)->void:
+	var body:=StaticBody3D.new()
+	body.name="StreetBenchCollision"
+	body.position=at
+	for part in BENCH_PARTS:
+		var collider:=CollisionShape3D.new()
+		collider.position=part[0]
+		collider.shape=_static_box_shape(part[1])
+		body.add_child(collider)
+	_active_chunk.add_child(body)
+
 func _bench(at: Vector3) -> void:
-	if StreetArt.place(_active_chunk,"bench",at,Vector3(3.1,1.60,.80),_street_variant(at)):
-		_statistics["street_props"] += 1
-		return
-	_detail(at + Vector3.UP * 0.65, Vector3(3.1, 0.17, 0.72), Color("866e5a"))
-	_detail(at + Vector3(0.0, 1.15, 0.32), Vector3(3.1, 0.9, 0.16), Color("866e5a"))
-	for dx in [-1.25, 1.25]:
-		_detail(at + Vector3(dx, 0.32, 0.0), Vector3(0.19, 0.61, 0.7), Color("384953"))
+	for part in BENCH_PARTS:
+		_detail(at+part[0],part[1],part[2])
 	_statistics["street_props"] += 1
 
 func _signal(at: Vector3, variant: int) -> void:

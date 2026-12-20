@@ -296,13 +296,13 @@ func refresh() -> void:
 	var second: Button = world.venue_job_button
 	var third: Button = world.venue_talk_button
 	first.show()
-	first.text = "1 / A  Cancel" if confirming else ("1 / A  Deliver $%d" % Ledger.PAY[ledger.cargo] if carrying else "1 / A  Hot coil → $45")
+	first.text = "Cancel" if confirming else ("Deliver $%d" % Ledger.PAY[ledger.cargo] if carrying else "Hot coil → $45")
 	first.disabled = not confirming and (district == ledger.origin if carrying else not offer)
 	second.visible = not carrying and not confirming
-	second.text = "2 / X  Veil $20 → $100"
+	second.text = "Veil $20 → $100"
 	second.disabled = not offer or world.cash < Ledger.COST.veil
 	third.visible = ledger.alliance.is_empty()
-	third.text = "3 / Y  Confirm pledge" if confirming else "3 / Y  Pledge"
+	third.text = "Confirm pledge" if confirming else "Pledge"
 	third.disabled = not can_pledge
 
 func action(option: int) -> void:

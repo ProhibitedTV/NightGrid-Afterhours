@@ -484,7 +484,7 @@ func handle(event: InputEvent) -> bool:
 		if boat!=null:
 			_board(boat)
 			return true
-	if event.is_action_pressed("interact") and craft==null and ladder()!=0.:
+	if (event.is_action_pressed("interact") or event.is_action_pressed("car_toggle")) and craft==null and ladder()!=0.:
 		var landing:=Vector3(45.35,1.16,ladder())
 		if _clear(landing):
 			_exit_at(landing)
@@ -648,28 +648,12 @@ func step(dt: float) -> bool:
 	_wake(dt,axis.length()*.62)
 	return true
 
-func prompt(pad: bool) -> String:
-	var board:="Y" if pad else "E"
-	var rescue:="LB patrol" if pad else "H patrol"
-	if craft!=null:
-		if craft.id=="surf":
-			if craft.riding:
-				return "SURF   •   Carve   •   "+("LS back" if pad else "S")+" stall   •   "+("A" if pad else "Space")+" bail   •   "+rescue
-			return _surf_hint()+"   •   "+("LS paddle   A stand" if pad else "W paddle   A/D turn   Space stand")+"   •   "+board+" leave   •   "+rescue
-		return craft.spec.title+"   %d km/h   •   "%roundi(absf(craft.speed)*3.6)+("RT/LT   LS turn   B brake" if pad else "W/S   A/D turn   Space brake")+"   •   "+board+" exit   •   "+rescue
-	if ladder()!=0.:
-		return ("X" if pad else "G")+" climb dock ladder   •   "+rescue
-	var missing:=_missing()
-	if missing!=null:
-		return ("X" if pad else "G")+" recall to berth   •   "+missing.spec.title
-	var target:=nearby()
-	if target!=null:
-		return board+"   Borrow / reboard   •   "+target.spec.title
-	if wet:
-		return ("SWIM" if swimming else "WADE")+"   •   "+("Left stick" if pad else "WASD")+"   •   Yellow ladders on west pier   •   "+rescue
-	if absf(rider.position.x-41.)<6. and rider.position.z< -233.:
-		return "NORTH SLIP   •   Ramp east   /   Surf, jet ski, skiff & cruiser along pier"
-	return ""
+func prompt(_pad: bool) -> String:
+	if craft==null:
+		return ""
+	if craft.id=="surf":
+		return "SURF   •   Riding" if craft.riding else _surf_hint()
+	return "%d km/h"%roundi(absf(craft.speed)*3.6)
 
 func snapshot() -> Dictionary:
 	var saved: Dictionary={}

@@ -339,16 +339,29 @@ func _verify() -> void:
 	world.call("_toggle_interaction")
 	if not check(not world.get("venue_panel").visible,"no sidewalk purchase"):
 		return
-	world.call("_toggle_interior")
+	world.get_node("GameMenus").call("hide_for_game")
+	var use_door := InputEventJoypadButton.new()
+	use_door.button_index = JOY_BUTTON_Y
+	use_door.pressed = true
+	world.call("_unhandled_input",use_door)
 	var cafe_door: AnimatableBody3D = cafe.get("door")
 	for i in 48:
 		await physics_frame
-	if not check(float(cafe_door.call("openness"))>.95 and not world.get("interiors").call("is_inside"),"H opens actual named entrance, not remote room"):
+	if not check(float(cafe_door.call("openness"))>.95 and not world.get("interiors").call("is_inside"),"Y opens actual named entrance, not remote room"):
 		return
-	for i in 52:
-		player.velocity = Vector3(0,0,5)
-		player.move_and_slide()
+	# Start grounded on the lower street plane. A high-speed scripted
+	# move can clear a lip that blocks normal analog walking input.
+	player.set("camera_yaw",PI)
+	player.set_physics_process(true)
+	Input.action_press("move_forward",.37)
+	for i in 180:
 		await physics_frame
+		if cafe.to_local(player.global_position).z>=2.75:
+			break
+	Input.action_release("move_forward")
+	player.set_physics_process(false)
+	if not check(cafe.to_local(player.global_position).z>=2.75 and player.is_on_floor(),"normal walking input crosses the open café threshold"):
+		return
 	for i in 25:
 		player.velocity = Vector3(-5,0,0)
 		player.move_and_slide()

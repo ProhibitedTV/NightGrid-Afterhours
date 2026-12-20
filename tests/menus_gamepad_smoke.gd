@@ -198,6 +198,56 @@ func _verify() -> void:
 	if hero == null or hero is CollisionObject3D or hero.get_node_or_null("Coachwork/FrontClip") == null or hero.get_node_or_null("Coachwork/LiveInstrumentCluster") != null or (world.get("cars") as Array).size() != 12:
 		_fail("Title must stage the real R9 rig without adding a gameplay car or instruments")
 		return
+	# Check that the title optics are real per-rig material overrides, not
+	# globally changed car paint or glass.
+	var hero_finishes: Dictionary = hero.get("_title_finishes")
+	if not hero_finishes.has("Paint") or not hero_finishes.has("Glazing"):
+		_fail("Title car requires separate paint and glazing finishes")
+		return
+	var bound_title_finishes := {}
+	for part in hero.get_node("Coachwork").get_children():
+		if not part is MeshInstance3D:
+			continue
+		var mesh_part := part as MeshInstance3D
+		for surface_index in range(mesh_part.mesh.get_surface_count()):
+			var label := mesh_part.mesh.surface_get_material(surface_index).resource_name
+			if label not in ["Paint", "Glazing"]:
+				continue
+			if mesh_part.get_surface_override_material(surface_index) != hero_finishes[label]:
+				_fail("Visible title surface must bind its local optical material")
+				return
+			bound_title_finishes[label] = true
+	if bound_title_finishes.size() != 2:
+		_fail("Title coachwork must bind both optical materials")
+		return
+	var ordinary := load("res://scripts/road_car_visual.gd").new() as Node3D
+	ordinary.call("configure", Color("9c2338"))
+	world.add_child(ordinary)
+	var verified_finishes := {}
+	for part in ordinary.get_node("Coachwork").get_children():
+		if not part is MeshInstance3D:
+			continue
+		var mesh_part := part as MeshInstance3D
+		for surface_index in range(mesh_part.mesh.get_surface_count()):
+			var label := mesh_part.mesh.surface_get_material(surface_index).resource_name
+			if label not in ["Paint", "Glazing"]:
+				continue
+			var material := mesh_part.get_surface_override_material(surface_index) as ShaderMaterial
+			var title_material := hero_finishes[label] as ShaderMaterial
+			if material == null or title_material == null or title_material == material:
+				_fail("Title and ordinary R9 must use distinct valid optical materials")
+				return
+			var title_softness: Variant = title_material.get_shader_parameter("title_reflection_softness")
+			var ordinary_softness: Variant = material.get_shader_parameter("title_reflection_softness")
+			if not title_softness is float or not ordinary_softness is float or not is_equal_approx(title_softness, 1.0) or not is_zero_approx(ordinary_softness):
+				_fail("Title optical treatment must not change ordinary R9 material settings")
+				return
+			verified_finishes[label] = true
+	world.remove_child(ordinary)
+	ordinary.queue_free()
+	if verified_finishes.size() != 2:
+		_fail("Ordinary R9 paint and glazing must both be checked")
+		return
 	if hero.get_node_or_null("TitleRoadContactOcclusion") == null:
 		_fail("Title R9 requires a grounded underbody shadow")
 		return
@@ -205,6 +255,10 @@ func _verify() -> void:
 	var steam: CPUParticles3D = alley.get_node_or_null("StreetAtmosphere/DrainSteam") as CPUParticles3D
 	if steam == null or steam.process_mode != Node.PROCESS_MODE_ALWAYS or not is_equal_approx(steam.speed_scale, 0.75):
 		_fail("Live title must reuse the authored drain steam")
+		return
+	var shared_mist := alley.get_node_or_null("StreetAtmosphere/LocalDriftingMist") as Node3D
+	if shared_mist == null or shared_mist.process_mode != Node.PROCESS_MODE_ALWAYS or not bool(shared_mist.get("animate")):
+		_fail("Title must lease the shared mist motion owner")
 		return
 	# Independent smooth sign faults drive actual practicals and puddle reflection.
 	var faults: RefCounted = preview.get("_neon")
@@ -272,6 +326,9 @@ func _verify() -> void:
 	if not preview.call("begin", world, false, true) or preview.is_processing() or steam.speed_scale != 0.0 or pavement.get_instance_shader_parameter("title_neon_power") != Vector2.ONE:
 		_fail("Refreshing active title must immediately honor reduced motion")
 		return
+	if bool(shared_mist.get("animate")) or shared_mist.is_processing():
+		_fail("Reduced motion must stop the shared mist lease too")
+		return
 	preview.call("_process", 1.0)
 	if title_camera != root.get_camera_3d() or title_camera.global_transform != frozen_pose or float(clock.get("hour")) != frozen_hour or float(preview.get("_elapsed")) != frozen_elapsed or world.get_node("TitleCinderR9") != hero:
 		_fail("Reduced-motion refresh must freeze the same camera, time and hero")
@@ -279,11 +336,22 @@ func _verify() -> void:
 	if not preview.call("begin", world, true, true) or not preview.is_processing() or not is_equal_approx(steam.speed_scale, 0.75):
 		_fail("Live title must resume existing environmental motion")
 		return
+	if not bool(shared_mist.get("animate")):
+		_fail("Resuming title motion must also resume the shared mist preference")
+		return
+	var previous_mist_process: int = preview.get("_saved_mist_process")
+	var previous_mist_active: bool = preview.get("_saved_mist_active")
+	var previous_mist_motion: bool = preview.get("_saved_mist_animate")
 	preview.call("_process", 0.1)
 	if float(preview.get("_elapsed")) <= frozen_elapsed or root.get_camera_3d() != title_camera:
 		_fail("Resuming title motion must continue the existing preview")
 		return
 	preview.call("finish")
+	# Streaming may release the alley during focus restoration. If retained,
+	# the owner must have exactly its pre-title state, not the menu lease.
+	if is_instance_valid(shared_mist) and (shared_mist.process_mode != previous_mist_process or bool(shared_mist.get("active")) != previous_mist_active or bool(shared_mist.get("animate")) != previous_mist_motion):
+		_fail("Title leaked shared mist state into gameplay")
+		return
 	for surface in neon_surfaces:
 		if is_instance_valid(surface["mesh"]) and surface["mesh"].get_surface_override_material(surface["surface"]) != surface["base"]:
 			_fail("Title neon material overrides leaked into gameplay")
@@ -617,34 +685,32 @@ func _verify() -> void:
 	if paused or menu.call("is_open"):
 		_fail("Resume button did not restore live player controls")
 		return
-	menu.call("update_setting", "show_control_hints", true)
 	menu.call("update_setting", "show_hud_inventory", true)
 	world.call("_update_hud")
 	var status := world.get_node_or_null("HUD/PlayerStatus")
 	var objective: Label = world.get("hud_objective")
-	var prompt: Label = world.get("hud_prompt")
+	var hud := world.get_node("HUD")
 	var health_bar: ProgressBar = world.get("hud_health")
-	if status == null or objective == null or prompt == null or health_bar == null or not world.get_node("HUD/QuestTracker").is_ancestor_of(objective):
-		_fail("Status, objective, context help and health meter must be independently readable")
+	if status == null or objective == null or hud.has_node("ContextCard") or health_bar == null or not world.get_node("HUD/QuestTracker").is_ancestor_of(objective):
+		_fail("Status, objective and health meter must be independently readable")
 		return
-	if not objective.text.contains("PACKAGE") or not prompt.text.contains("M Map") or not is_equal_approx(health_bar.value, float(world.get("health"))):
+	if not objective.text.contains("PACKAGE") or hud.has_node("ContextCard") or not is_equal_approx(health_bar.value, float(world.get("health"))):
 		_fail("New HUD did not reflect actual mission, input mode and player health")
 		return
 	world.set("gamepad_active", true)
 	world.call("_update_hud")
-	if not prompt.text.contains("View Map") or prompt.text.contains("M Map"):
+	if hud.has_node("ContextCard"):
 		_fail("Gamepad HUD retained stale keyboard instructions")
 		return
 	world.set("gamepad_active", false)
-	menu.call("update_setting", "show_control_hints", false)
 	menu.call("update_setting", "show_hud_inventory", false)
 	world.call("_update_hud")
 	var vitals: Label = world.get("hud_label")
-	if prompt.text.contains("M Map") or vitals.text.contains("snacks") or not objective.visible or not health_bar.visible:
+	if vitals.text.contains("snacks") or not objective.visible or not health_bar.visible:
 		_fail("Reduced HUD must keep objectives and vitals without generic reminders or inventory clutter")
 		return
 	var reduced_settings := ConfigFile.new()
-	if reduced_settings.load("user://settings.cfg") != OK or bool(reduced_settings.get_value("player", "show_control_hints", true)) or bool(reduced_settings.get_value("player", "show_hud_inventory", true)):
+	if reduced_settings.load("user://settings.cfg") != OK or reduced_settings.has_section_key("player","show_control_hints") or bool(reduced_settings.get_value("player", "show_hud_inventory", true)):
 		_fail("Reduced HUD preferences must persist")
 		return
 	var b_event := InputEventJoypadButton.new()
@@ -655,16 +721,16 @@ func _verify() -> void:
 	var old_position: Vector3 = player.global_position
 	player.global_position = parked[0].global_position + Vector3(2.0,0.0,0.0)
 	world.call("_update_hud")
-	if not prompt.text.contains("E Enter vehicle"):
-		_fail("Reduced HUD hid a reachable vehicle action")
+	if hud.has_node("ContextCard") or world.call("_nearby_drivable_car") != parked[0]:
+		_fail("A parked car must remain reachable without on-screen commands")
 		return
 	player.global_position = old_position
 	world.set("current_car", parked[0])
 	world.call("_update_hud")
 	var drive_card: PanelContainer = world.get("hud_drive_card")
 	var speed_label: Label = world.get("hud_drive_speed")
-	if not drive_card.visible or not speed_label.text.ends_with("km/h") or not prompt.text.contains("E Exit vehicle") or (world.get("_weapon_card") as Control).visible:
-		_fail("Driving HUD must show measured speed and exit action in the exclusive lower-right slot")
+	if not drive_card.visible or not speed_label.text.ends_with("km/h") or hud.has_node("ContextCard") or (world.get("_weapon_card") as Control).visible:
+		_fail("Driving HUD must show measured speed without key legends in the exclusive lower-right slot")
 		return
 	world.call("_unhandled_input", b_event)
 	if paused or menu.call("is_open"):
@@ -675,7 +741,6 @@ func _verify() -> void:
 	if drive_card.visible:
 		_fail("Driving HUD remains visible on foot")
 		return
-	menu.call("update_setting", "show_control_hints", saved_settings["show_control_hints"])
 	menu.call("update_setting", "show_hud_inventory", saved_settings["show_hud_inventory"])
 	# Menu interaction should enable cursor, stop movement, and have three
 	# focusable buttons suitable for both controller and mouse.
@@ -968,14 +1033,14 @@ func _verify() -> void:
 	if not office.call("arrival_active") or not player.get("input_blocked"):
 		_fail("New game begins with a controlled arrival cinematic")
 		return
-	var skip_hint: Label = office.get("_arrival_skip")
+	var skip_hint := office.find_child("ArrivalSkip",true,false)
 	office.call("tick_arrival", 0.0, player, world.get("camera"), false)
-	if skip_hint.text != "G / Esc  ·  Skip arrival":
-		_fail("Arrival must show the actual keyboard skip actions")
+	if skip_hint != null:
+		_fail("Arrival displayed a keyboard overlay")
 		return
 	office.call("tick_arrival", 0.0, player, world.get("camera"), true)
-	if skip_hint.text != "X / Start  ·  Skip arrival" or not office.call("arrival_active"):
-		_fail("Arrival must update its controller hint without advancing the shot")
+	if office.find_child("ArrivalSkip",true,false) != null or not office.call("arrival_active"):
+		_fail("Controller change must preserve the shot without adding instructions")
 		return
 	var surveillance: Control = office.get("_arrival_surveillance")
 	if surveillance.visible or not is_zero_approx(float(office.call("arrival_walk_speed"))):
@@ -1992,8 +2057,8 @@ func _verify() -> void:
 		return
 	menu.call("_choice","guard_leave")
 	world.call("_update_hud")
-	if not str(world.get("hud_prompt").text).contains("Talk to Marcus Vale"):
-		_fail("Local guard interaction has discoverable contextual prompt after prologue")
+	if not world.call("_parking_guard_near") or world.has_node("HUD/ContextCard"):
+		_fail("Guard remains available without an overlay")
 		return
 	menu.call("open_journal",world.call("_journal_context"))
 	if not (menu.call("get_buttons") as Dictionary).has("synaxis_waypoint"):
