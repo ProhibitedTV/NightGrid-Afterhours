@@ -8,10 +8,11 @@ const IDS = ["street:kestrel_01","street:cinder_01"]
 const RECOVERY_FEE = 75
 const Materials = preload("res://scripts/material_library.gd")
 const Plan = preload("res://scripts/world_plan.gd")
-const WIDTH = 9.6
+const Driveway = preload("res://scripts/lantern_driveway.gd")
+const WIDTH = Driveway.HALF_WIDTH*2.0
 const DEPTH = 17.0
 static func entry() -> Vector3:
-	return Vector3((BLOCK.x+.5)*58.0-10.5,1.15,(BLOCK.y+.5)*58.0-Plan.PUBLIC_FACADE_SETBACK-1.5)
+	return Vector3((BLOCK.x+.5)*Plan.BLOCK_SIZE+Driveway.LOT_X,1.15,(BLOCK.y+.5)*Plan.BLOCK_SIZE-Plan.PUBLIC_FACADE_SETBACK-1.5)
 
 func configure(width: float,height: float,depth: float,wall: Color,kind: String) -> void:
 	var exterior: Material = Materials.surface(kind,wall)
@@ -25,6 +26,7 @@ func configure(width: float,height: float,depth: float,wall: Color,kind: String)
 	_section(Vector3(0,(height+4.2)*.5,DEPTH*.5),Vector3(WIDTH,height-4.2,DEPTH),exterior)
 	_section(Vector3(0,3.95,.15),Vector3(WIDTH,.5,.3),metal)
 	_section(Vector3(0,-.075,DEPTH*.5),Vector3(WIDTH,.15,DEPTH),slab)
+	Driveway.install(self)
 	# Side-mounted service desk leaves both drive lanes unobstructed.
 	_section(Vector3(4.0,.55,3.0),Vector3(1.1,1.1,1.0),metal)
 	for x in [-4.65,0.0,4.65]:
@@ -32,10 +34,13 @@ func configure(width: float,height: float,depth: float,wall: Color,kind: String)
 	for z in [4.0,9.0,14.0]:
 		_mesh(Vector3(0,4.12,z),Vector3(6.0,.10,.28),stripe)
 	var label := Label3D.new()
+	label.name = "LintelLettering"
 	label.text = "LANTERN GARAGE / RECOVERY DESK"
 	label.font_size = 44
-	label.pixel_size = .007
-	label.position = Vector3(0,3.35,-.18)
+	label.pixel_size = .006
+	label.position = Vector3(0,3.95,-.006)
+	label.outline_size = 0
+	label.shaded = true
 	label.rotation.y = PI
 	add_child(label)
 

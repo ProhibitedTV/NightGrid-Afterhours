@@ -1,6 +1,5 @@
 extends SceneTree
 const GARAGE = preload("res://scripts/starter_garage.gd")
-const Driveway = preload("res://tools/qa/lantern_garage_driveway_fixture.gd")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -8,34 +7,6 @@ func _initialize() -> void:
 func _fail(why: String) -> void:
 	push_error("LANTERN_DRIVEWAY_CAPTURE: "+why)
 	quit(1)
-
-func _release_visual_slab(world: Node3D, garage: StaticBody3D) -> bool:
-	# Original swept walkway is a separate visual box, not collision.
-	# Preserve every bit outside the exact driveway rectangle. The stock
-	# curb remains unchanged; visually completing its cut is another gate.
-	var base := world.get_node_or_null("PhotographicSidewalk_-1_-3") as MeshInstance3D
-	if base == null or not base.mesh is BoxMesh or not base.position.is_equal_approx(Vector3(-29,.07,-145)):
-		return false
-	var original := base.mesh as BoxMesh
-	if not original.size.is_equal_approx(Vector3(42,.14,42)):
-		return false
-	var x0 := garage.global_position.x - 4.80
-	var x1 := garage.global_position.x + 4.80
-	var z0 := garage.global_position.z - Driveway.SPAN
-	var z1 := garage.global_position.z
-	var rects := [Rect2(-50,-166,42,z0+166),Rect2(-50,z1,42,-124-z1),
-		Rect2(-50,z0,x0+50,z1-z0),Rect2(x1,z0,-8-x1,z1-z0)]
-	for r: Rect2 in rects:
-		var box := BoxMesh.new()
-		box.size = Vector3(r.size.x,original.size.y,r.size.y)
-		var section := MeshInstance3D.new()
-		section.name = "RetainedGarageParcelVisualSlab"
-		section.mesh = box
-		section.position = Vector3(r.get_center().x,base.position.y,r.get_center().y)
-		section.material_override=base.material_override
-		world.add_child(section)
-	base.hide()
-	return true
 
 func _run() -> void:
 	var out := OS.get_environment("LANTERN_DRIVEWAY_OUT")
@@ -57,12 +28,6 @@ func _run() -> void:
 	if garage == null:
 		_fail("Actual garage not streamed")
 		return
-	var fixture := OS.get_cmdline_user_args().has("--garage-driveway-fixture")
-	if fixture:
-		if not _release_visual_slab(world,garage):
-			_fail("Could not identify exact stock visual parcel slab")
-			return
-		Driveway.stage(world,garage)
 	var clock: Node = world.get("day_night")
 	clock.call("set_hour",12.0)
 	var car: CharacterBody3D = world.call("_garage_vehicle","street:kestrel_01")
@@ -73,15 +38,40 @@ func _run() -> void:
 	camera.fov = 62.0
 	for view in [
 		["approach",Vector3(-43.93,1.76,-168.40),Vector3(-42,0.72,-158.95)],
+		["crossing",Vector3(-46.0,3.8,-171.25),Vector3(-39.5,.65,-162.0)],
 		["throat",Vector3(-44.10,1.51,-164.0),Vector3(-39.60,0.20,-159.69)]]:
 		camera.global_position = view[1]
 		camera.look_at(view[2])
 		for i in range(4):
 			await process_frame
 			await RenderingServer.frame_post_draw
-		var file := out.path_join("%s-%s.png" % ["fixture" if fixture else "stock",view[0]])
+		if view[0] == "approach":
+			await _measure(out)
+		var file := out.path_join("stock-%s.png" % view[0])
 		if root.get_texture().get_image().save_png(file)!=OK:
 			_fail("Framebuffer save failed")
 			return
 		print("LANTERN_DRIVEWAY_FRAME ",file," ",FileAccess.get_sha256(file))
 	quit(0)
+
+func _measure(out: String) -> void:
+	var viewport := root.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport,true)
+	var data := FileAccess.open(out.path_join("frame.csv"),FileAccess.WRITE)
+	if data == null:
+		_fail("Cannot save timing samples")
+		return
+	data.store_line("ms,cpu,gpu,draws,vram")
+	var last := Time.get_ticks_usec()
+	for i in 255:
+		await RenderingServer.frame_post_draw
+		var now := Time.get_ticks_usec()
+		if i>=75:
+			data.store_line("%.3f,%.3f,%.3f,%d,%d"%[(now-last)*.001,
+				RenderingServer.viewport_get_measured_render_time_cpu(viewport),
+				RenderingServer.viewport_get_measured_render_time_gpu(viewport),
+				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)])
+		last = now
+	data.close()
+	RenderingServer.viewport_set_measure_render_time(viewport,false)

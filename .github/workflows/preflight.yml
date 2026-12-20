@@ -351,6 +351,14 @@ jobs:
           timeout 75s godot --headless --path . --script res://tests/starter_garage_smoke.gd 2>&1 | tee /tmp/nightgrid-garage.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-garage.log; then exit 1; fi
           grep -q "GARAGE_SMOKE PASS:" /tmp/nightgrid-garage.log
+      - name: Drive through Lantern Garage and walk to North Quay and back
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          qa="$(mktemp -d "$RUNNER_TEMP/lantern-garage-driveway.XXXXXX")"
+          XDG_DATA_HOME="$qa" XDG_CONFIG_HOME="$qa" timeout 180s godot --headless --fixed-fps 60 --path . --script res://tools/qa/lantern_garage_driveway_smoke.gd -- --roundtrip |& tee "$qa/drive.log"
+          grep -q '^QUAY_STOCK_REVERSE_PASS' "$qa/drive.log"
+          if grep -Eq '^SCRIPT ERROR:|^ERROR:' "$qa/drive.log"; then exit 1; fi
       - name: Validate Morrow OS read-only app projections
         run: |
           set -o pipefail

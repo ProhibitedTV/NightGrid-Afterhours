@@ -2328,6 +2328,12 @@ func _use_nearby() -> void:
 	if courier_mission.gig_economy and courier_mission.mission_active() and at.distance_to(mission_position) < CourierMission.RADIUS:
 		_toggle_interaction()
 		return
+	# The recovery desk is next to bay two. Its service area takes
+	# precedence over a parked vehicle's wider interaction radius.
+	var garage := city_details.call("starter_garage",at) as Node3D
+	if garage != null and garage.call("desk_reachable",at):
+		_toggle_interaction()
+		return
 	var repair := _repair_storefront()
 	var lot := city_details.call("nearby_walk_in", at) as Node3D
 	if (repair != null and repair.door_reachable(at)) or (lot != null and lot.call("doorway_reachable", at)):
@@ -2924,7 +2930,10 @@ func _build_city() -> void:
 	for block_x in range(-GRID_RADIUS, GRID_RADIUS):
 		for block_z in range(-GRID_RADIUS, GRID_RADIUS):
 			var center := Vector3((float(block_x) + 0.5) * CELL, 0.07, (float(block_z) + 0.5) * CELL)
-			_box(self, center, Vector3(42.0, 0.14, 42.0), sidewalk, false, false, "PHOTO_SIDEWALK").name = "PhotographicSidewalk_%d_%d" % [block_x,block_z]
+			var slab := _box(self, center, Vector3(42.0, 0.14, 42.0), sidewalk, false, false, "PHOTO_SIDEWALK")
+			slab.name = "PhotographicSidewalk_%d_%d" % [block_x,block_z]
+			if Vector2i(block_x,block_z) == StarterGarage.BLOCK:
+				slab.mesh = StarterGarage.Driveway.slab()
 	city_details = CityDetailsScript.new()
 	city_details.name = "CityDetails"
 	if _campus_preview!=null:
@@ -3744,8 +3753,13 @@ func _toggle_interior() -> void:
 		if physical_lot.call("doorway_reachable",player.global_position):
 			var leaf: AnimatableBody3D = physical_lot.get("door")
 			if leaf.call("request_toggle"):
-				player.call("play_visual_action",&"interact")
-				player.get_node("Visual").call("reach_target",leaf,physical_lot.call("door_handle_anchor"),1)
+				var visual := player.get_node("Visual")
+				var opening: bool = leaf.call("is_requested_open") and is_zero_approx(leaf.rotation.y)
+				if opening and not leaf.has_node("FittedDoorArt") and visual.call("push_storefront",leaf):
+					leaf.call("wait_for_push",.19)
+				else:
+					player.call("play_visual_action",&"interact")
+					visual.call("reach_target",leaf,physical_lot.call("door_handle_anchor"),1)
 				world_audio.call("play_event","DOOR",leaf.global_position)
 		else:
 			_notify("Return to the front door to open or close it.")

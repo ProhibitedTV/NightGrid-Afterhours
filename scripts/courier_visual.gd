@@ -410,6 +410,19 @@ func reach_target(target: Node3D,anchor: Vector3,side: int) -> void:
 	if is_instance_valid(_reach) and _grounded and not _seat and _equipment=="holstered" and _action in [&"interact",&"open_door",&"purchase_item"]:
 		_reach.call("begin",target,anchor,side,animations,_action)
 
+func push_storefront(leaf: Node3D) -> bool:
+	# The High Street entrance has a continuous cross rail at 1.09 m.
+	# Pick the point under the right palm, allowing for the wrist offset.
+	if _seat or not _grounded or _equipment!="holstered" or _action!=&"" or _horizontal.length_squared()>.04 or not is_instance_valid(_reach):
+		return false
+	var at := leaf.to_local(global_position)
+	if at.z>-.32 or at.z<-.72 or at.x>-.12 or at.x< -2.46 or global_basis.z.dot(leaf.global_basis.z)<.80:
+		return false
+	var anchor := Vector3(clampf(at.x-.24,-2.47,-.24),1.11,-.17)
+	play_action(&"interact",1.75)
+	animations.seek(.12,true)
+	return _reach.call("begin",leaf,anchor,1,animations,&"interact",true)
+
 func play_action(clip: StringName, rate_override: float = 0.0) -> void:
 	if _seat or (clip == &"interact" and (_horizontal.length_squared() > 0.8 or not _grounded)):
 		return

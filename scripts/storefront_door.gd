@@ -6,6 +6,7 @@ const SWING_SPEED = 2.7
 var _leaf: CollisionShape3D
 var _query := PhysicsShapeQueryParameters3D.new()
 var _goal := 0.0
+var _lead_in := 0.0
 var art_ready := false
 var movement_blocked := false
 
@@ -30,8 +31,15 @@ func request_toggle() -> bool:
 	if not art_ready:
 		return false
 	_goal = OPEN_ANGLE if is_zero_approx(_goal) else 0.0
+	_lead_in = 0.0
 	set_physics_process(true)
 	return true
+
+func wait_for_push(seconds: float) -> void:
+	# Only a fresh, closed leaf may wait for contact. A reversal or a
+	# restored save must never inherit another interaction's delay.
+	if is_requested_open() and is_zero_approx(rotation.y):
+		_lead_in = clampf(seconds,0.0,.20)
 
 func is_requested_open() -> bool:
 	return _goal > 0.0
@@ -40,6 +48,7 @@ func openness() -> float:
 	return rotation.y / OPEN_ANGLE
 
 func restore_open(value: bool) -> void:
+	_lead_in = 0.0
 	_goal = OPEN_ANGLE if value else 0.0
 	rotation.y = _goal
 	movement_blocked = false
@@ -47,6 +56,9 @@ func restore_open(value: bool) -> void:
 	set_physics_process(false)
 
 func _physics_process(delta: float) -> void:
+	if _lead_in>0.0:
+		_lead_in = maxf(0.0,_lead_in-delta)
+		return
 	var step := move_toward(rotation.y, _goal, delta * SWING_SPEED)
 	var next := Transform3D(Basis(Vector3.UP, step), position)
 	_query.transform = get_parent_node_3d().global_transform * next * _leaf.transform
