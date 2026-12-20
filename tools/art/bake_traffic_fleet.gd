@@ -11,18 +11,21 @@ const Cast = preload("res://scripts/resident_cast.gd")
 const Trim = preload("res://shaders/traffic_hardware.gdshader")
 
 var hardware := ShaderMaterial.new()
+var stock := "--street-s6" in OS.get_cmdline_user_args()
 
 func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
-	if DisplayServer.get_name() == "headless":
+	if not stock and DisplayServer.get_name() == "headless":
 		push_error("Resident skinning requires the native renderer")
 		quit(1)
 		return
 	hardware.shader = Trim
 	var bank := Resource.new()
 	for key: String in Cars.CITY_BAYS:
+		if stock and key != Cars.S6:
+			continue
 		var rig: Node3D
 		var color := Color(Cars.POOL[key][1])
 		if key == Cars.R9:
@@ -33,9 +36,14 @@ func run() -> void:
 			rig.call("configure",key,color)
 		root.add_child(rig)
 		Finishes.mount(rig,key)
-		bank.set_meta(key, await bake(key, rig))
+		var data := await bake(key, rig)
+		if data.is_empty():
+			quit(1)
+			return
+		bank.set_meta(key, data)
 		rig.free()
-	var error := ResourceSaver.save(bank, DEST, ResourceSaver.FLAG_COMPRESS)
+	var destination := DEST.get_base_dir() + "/street_s6.res" if stock else DEST
+	var error := ResourceSaver.save(bank, destination, ResourceSaver.FLAG_COMPRESS)
 	print("Traffic fleet ", error_string(error))
 	quit(int(error != OK))
 
@@ -67,11 +75,17 @@ func bake(key: String, rig: Node3D) -> Dictionary:
 			pose.origin -= hub
 		for slot in part.mesh.get_surface_count():
 			append(wheels if rotating else panels, part, slot, pose)
-	await seat_driver(key, panels)
+	if not stock:
+		await seat_driver(key, panels)
 	var extent := bounds.position.abs().max(bounds.end.abs())
 	# Uniform fit to the established traffic footprint, with tires at road level.
 	var factor := minf(1.0, minf(1.12 / extent.x, 2.27 / extent.z))
 	var shift := Vector3.UP * (.825 * factor - .992)
+	if stock:
+		# Legacy drive slots use the full-size S6 at the player's ground
+		# datum. Leave the cabin clear for the player and taxi passenger.
+		factor = 1.0
+		shift = Vector3.ZERO
 	var body := finish(panels, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * factor), shift))
 	var wheel := finish(wheels, Transform3D.IDENTITY)
 	var transforms: Array[Transform3D] = []
@@ -137,6 +151,8 @@ func append(groups: Dictionary, part: MeshInstance3D, slot: int, pose: Transform
 		color = Color(.86,.93,1,.68)
 	elif label in ["Taillamp","LightRed","StopRail"]:
 		color = Color(.84,.07,.09,1)
+	elif stock and "Reverse" in part.name and label == "ReverseLamp":
+		color = Color(.78,.84,.90,.33)
 	var fabric: Image
 	if frozen and material is StandardMaterial3D and material.albedo_texture and uv != null:
 		fabric = Image.load_from_file(ProjectSettings.globalize_path(material.albedo_texture.resource_path))

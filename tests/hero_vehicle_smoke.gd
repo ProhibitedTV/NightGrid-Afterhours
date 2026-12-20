@@ -29,31 +29,18 @@ func _check() -> void:
 	if shell == null or not shell.mesh is ArrayMesh:
 		_fail("Missing retained Kestrel front and cabin floor")
 		return
-	var vertices: PackedVector3Array = shell.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	if vertices.size() < 220 or absf(shell.mesh.get_aabb().end.z - .77) > .002:
-		_fail("Front monocoque must meet the authored rear quarter at the original joint")
-		return
+	var source: Dictionary = hero.Stock.get_meta(hero.Cars.S6)
 	var stats: Dictionary = hero.call("get_visual_stats")
-	if int(stats.get("wheels", 0)) != 4 or int(stats.get("cabins", 0)) != 1:
-		_fail("Kestrel must have a cabin and four articulated wheel assemblies")
+	if shell.mesh != source.body or shell.mesh.surface_find_by_name("glass") < 0 or shell.mesh.surface_find_by_name("paint") < 0:
+		_fail("Drive slots must use the fleet S6 shell, cabin paint and glazing")
 		return
 	for anchor in ["SteeringLeft", "SteeringRight", "RearLeft", "RearRight"]:
-		var cap := hero.get_node(anchor + "/WheelSpin/CenterNut") as MeshInstance3D
-		var hub := cap.mesh as CylinderMesh
-		if absf(cap.position.x) + hub.height * .5 > .18:
-			_fail("Center cap protrudes beyond the wheel face")
+		var wheel := hero.get_node(anchor + "/WheelSpin/Wheel") as MeshInstance3D
+		if wheel.mesh != source.wheel or absf(wheel.get_parent_node_3d().get_parent_node_3d().position.y - source.radius + .825) > .001:
+			_fail("Wrong S6 wheel art or ground clearance")
 			return
-	if int(stats.get("transparent_glass", 0)) != 5 or int(stats.get("seats", 0)) != 4:
-		_fail("Four furnished seats and five tinted glass panels expected")
-		return
-	if int(stats.get("headlamps", 0)) != 2 or int(stats.get("brake_lamps", 0)) != 2:
-		_fail("Dual drive-responsive front/rear lights are missing")
-		return
-	if int(stats.get("door_reveals", 0)) != 4:
-		_fail("Four door handles and surrounding panel joints expected")
-		return
-	if int(stats.get("hero_components", 0)) > 220:
-		_fail("Per-vehicle detail count exceeds low-poly hero budget: %s" % stats)
+	if stats.wheels != 4 or stats.hero_components > 8:
+		_fail("Articulated wheel or batch count changed: %s" % stats)
 		return
 	if hero.get_node_or_null("OriginalElectricDrivetrain") == null:
 		_fail("Hero vehicle missing original electric drivetrain audio")
@@ -100,7 +87,7 @@ func _check() -> void:
 	# but emergency lighting should be unique to the pursuit configuration.
 	var patrol: CharacterBody3D = world.call("_create_car", Vector3(25.0, 1.0, 20.0), Color("78939d"), true)
 	var pursuit := patrol.get_node_or_null("KestrelS6HeroVisual")
-	if pursuit == null or pursuit.get_node_or_null("PursuitRoofBase") == null:
+	if pursuit == null or pursuit.get_node("KestrelMonocoque").mesh != source.body or pursuit.get_node_or_null("PursuitRoofBase") == null:
 		_fail("Pursuit fleet must use the matching high-detail emergency variant")
 		return
 	if hero.get_node_or_null("PursuitRoofBase") != null:

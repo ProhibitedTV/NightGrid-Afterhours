@@ -8,6 +8,14 @@ func check(ok: bool, label: String) -> bool:
 		push_error("VEHICLE_CRASH: " + label)
 		quit(1)
 	return ok
+func end_vertices(shell: MeshInstance3D, rear: bool) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	var verts: PackedVector3Array = shell.mesh.surface_get_arrays(shell.mesh.surface_find_by_name("paint"))[Mesh.ARRAY_VERTEX]
+	for v in verts:
+		if (v.z > 1.9 if rear else v.z < -1.9):
+			points.append(v)
+	return points
+
 func _verify() -> void:
 	var world: Node3D = load("res://scenes/main.tscn").instantiate()
 	root.add_child(world)
@@ -110,17 +118,19 @@ func _verify() -> void:
 	peer.set_physics_process(false)
 	var sedan_rig := sedan.get_node("KestrelS6HeroVisual")
 	var sedan_front := sedan_rig.get_node("KestrelMonocoque") as MeshInstance3D
-	var sedan_rear := sedan_rig.get_node("RearAssembly/RearHatchSolid") as MeshInstance3D
 	var front_source := sedan_front.mesh
-	var rear_source := sedan_rear.mesh
+	var rear_source := end_vertices(sedan_front,true)
+	var nose_source := end_vertices(sedan_front,false)
+	if not check(rear_source.size() > 20 and nose_source.size() > 20, "fleet end panels"):
+		return
 	sedan.call("receive_vehicle_impact", sedan.to_global(Vector3(0, 0, -2.3)), sedan.global_basis.z, 40.0, 1740.0)
 	var sedan_zones: Vector4 = sedan.get("damage_zones")
-	if not check(sedan_zones.x > 0.0 and sedan_front.mesh != front_source and sedan_rear.mesh == rear_source and peer.get_node("KestrelS6HeroVisual/KestrelMonocoque").mesh == front_source, "Kestrel receives collision damage without mutating fleet"):
+	if not check(sedan_zones.x > 0.0 and end_vertices(sedan_front,false) != nose_source and sedan_front.mesh != front_source and end_vertices(sedan_front,true) == rear_source and peer.get_node("KestrelS6HeroVisual/KestrelMonocoque").mesh == front_source, "Kestrel receives collision damage without mutating fleet"):
 		return
 	sedan.call("restore_damage", [0.85, 0.92, 0.95, 0.0])
 	if not check(absf(sedan_rig.get_node("SteeringLeft").rotation.z) > .01 and is_zero_approx(sedan_rig.get_node("SteeringRight").rotation.z), "side damage changes only struck-side camber"):
 		return
-	if not check(sedan_rear.mesh != rear_source, "Kestrel rear mesh deforms"):
+	if not check(end_vertices(sedan_front,true) != rear_source, "Kestrel rear mesh deforms"):
 		return
 	sedan_rig.call("update_motion", 5.0, 0.0, true, true, false, 0.1)
 	if not check(sedan_rig.call("get_motion_state")["live_beams"] == 0, "broken front lights stay off while driving"):
@@ -130,12 +140,12 @@ func _verify() -> void:
 		return
 	sedan.call("repair")
 	world.call("_apply_snapshot", snapshot)
-	if not check(sedan_front.mesh != front_source and sedan_rear.mesh != rear_source and is_equal_approx((sedan.get("damage_zones") as Vector4).y, 0.92), "Kestrel damage round-trips through actual world save"):
+	if not check(sedan_front.mesh != front_source and end_vertices(sedan_front,true) != rear_source and is_equal_approx((sedan.get("damage_zones") as Vector4).y, 0.92), "Kestrel damage round-trips through actual world save"):
 		return
 	sedan.call("repair")
 	if not check(sedan.get_node_or_null("CrashSmoke") == null and is_zero_approx(sedan_rig.get_node("SteeringLeft").rotation.z), "repair clears smoke and wheel damage"):
 		return
-	if not check(sedan_front.mesh == front_source and sedan_rear.mesh == rear_source, "Kestrel exact geometry restored"):
+	if not check(sedan_front.mesh == front_source and end_vertices(sedan_front,true) == rear_source, "Kestrel exact geometry restored"):
 		return
 	# A live threshold crossing detaches the actual part exactly once.
 	car.call("repair")

@@ -22,7 +22,21 @@ textures are stored per vertex, with no runtime skeletons. No new external
 models or textures are needed. Commit the compressed motor_pool/traffic.res
 alongside changes to those inputs. The offline tool is never run in traffic.
 
-The body combines trim, paint, glazing and registration into four surfaces.
+For the original nine S6 drive slots, police and five Synaxis displays,
+rebuild the empty full-size cabin and the matching parked shadow batch.
+
+```
+godot --headless --path . --script tools/art/bake_traffic_fleet.gd -- --street-s6
+godot --headless --path . --script tools/art/bake_exchange_depth.gd
+```
+
+Commit motor_pool/street_s6.res and shop_row/exchange_depth.res together.
+The fixed displays and the drive slots share the same imported body and
+wheel geometry. Each wheel can steer or roll independently of the body.
+The drivable S6 keeps its electric drivetrain sound and detachable splitter.
+Its seats use the same driver and passenger placement as the imported S6.
+
+The traffic body combines trim, paint, glazing and registration into four surfaces.
 One four-instance MultiMesh per car spins two wheel surfaces. Brake calipers
 stay on the body. Godot generates index LODs from each batch. The same
 source mesh is shared until impact, which deforms a private copy. Surface

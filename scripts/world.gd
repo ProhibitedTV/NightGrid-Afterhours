@@ -2967,7 +2967,6 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	else:
 		var hero := KestrelVisual.new()
 		hero.name = "KestrelS6HeroVisual"
-		hero.batch_trim = true
 		hero.start_parked = true
 		hero.configure(color, police)
 		car.add_child(hero)

@@ -58,7 +58,7 @@ func driving_seat() -> Vector3:
 	# The seat offset is the animated rider's root, not the hip bone.
 	if driver_station != null and model_id == RoadCars.R9:
 		return Vector3(-.41,-1.156,-.10)
-	return specification.get("seat", Vector3(-0.52, -0.23, -0.43))
+	return specification.get("seat", RoadCars.DATA[RoadCars.S6].seat)
 
 func toggle_near_door(point: Vector3, ignore: RID = RID()) -> bool:
 	return not model_id.is_empty() and not occupied and absf(speed) < 0.35 \

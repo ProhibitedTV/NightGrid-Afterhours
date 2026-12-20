@@ -85,8 +85,8 @@ func seat_rider(style:int,rider:String,car:Node3D)->bool:
 	var factor:float=pose["scale"]
 	scale=Vector3.ONE*factor
 	var hip:Vector3=pose["hip"]
-	# Real Kestrel front passenger cushion is centered at x=.49,z=-.43.
-	position=Vector3(.49,.405,-.43)-Basis(Vector3.UP,PI)*hip*factor
+	# Passenger hip above the fleet S6 SeatPassenger hardpoint.
+	position=Vector3(.52,-.10,-.43)-Basis(Vector3.UP,PI)*hip*factor
 	_seated=true
 	return true
 

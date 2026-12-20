@@ -650,7 +650,7 @@ jobs:
           set -o pipefail
           timeout 90s godot --headless --path . --script res://tests/vehicle_crash_smoke.gd 2>&1 | tee /tmp/nightgrid-crash.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-crash.log; then exit 1; fi
-      - name: Audit closed Kestrel rear hatch manifold, trunk bulkhead and police variant
+      - name: Check fleet Kestrel tail and roof closure, rear lights and police variant
         run: godot --headless --path . --script res://tests/kestrel_rear_closure_smoke.gd
       - name: Validate Central Exchange junction architecture and signal-safe lighting
         run: godot --headless --path . --script res://tests/hero_intersection_smoke.gd
@@ -841,7 +841,7 @@ jobs:
           set -o pipefail
           timeout 75s godot --headless --path . --script res://tests/finite_vehicle_detour_smoke.gd 2>&1 | tee /tmp/nightgrid-finite-detour.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-finite-detour.log; then exit 1; fi
-      - name: Validate original civilian car bodywork, wheel arches and fleet compatibility
+      - name: Validate all seven fleet cars in moving traffic and their tire contact
         timeout-minutes: 2
         run: |
           set -o pipefail
