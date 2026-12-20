@@ -199,7 +199,10 @@ func _check_vehicle_and_save() -> void:
 	await _ticks(2)
 	var prop := rig.get_node("RightHandEquipment/EquippedWeapon") as Node3D
 	_expect(prop.visible, "The equipment prop must be visible before vehicle entry")
-	world.call("_toggle_car")
+	var use := InputEventKey.new()
+	use.physical_keycode = KEY_E
+	use.pressed = true
+	world.call("_unhandled_input",use)
 	_expect(world.get("current_car") == car and not player.visible and visual.get_parent() == car
 		and visual.get("current_pose") == &"board_car", "Vehicle entry must seat the real rig without changing the player capsule")
 	_expect(not prop.visible, "The seated courier must stow the equipped prop")
@@ -224,7 +227,10 @@ func _check_vehicle_and_save() -> void:
 	world.call("_apply_snapshot", state)
 	_expect(visual.get_parent() == car and visual.get("current_pose") == &"drive_car",
 		"Restoring an occupied v1 slot must rebuild the seated pose")
-	world.call("_toggle_car")
+	var leave := InputEventJoypadButton.new()
+	leave.button_index = JOY_BUTTON_Y
+	leave.pressed = true
+	world.call("_unhandled_input",leave)
 	_expect(player.visible and visual.get_parent() == player and player.collision_layer == 1
 		and visual.get("current_pose") == &"alight_car", "Car exit must return the same rig and restore the capsule")
 	equipment.equip("pulse")

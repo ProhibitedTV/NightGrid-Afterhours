@@ -66,7 +66,6 @@ const CUBICLE_POINT = Vector3(4.5,1.15,2.95)
 var _arrival: RefCounted
 var _arrival_canvas: CanvasLayer
 var _arrival_caption: Label
-var _arrival_skip: Label
 var _arrival_surveillance: Control
 var _arrival_walk_speed := 0.0
 var _arrival_fade: ColorRect
@@ -1329,18 +1328,6 @@ func _build_arrival_canvas() -> void:
 	chapter.add_theme_color_override("font_color", Color("d4b4b7"))
 	chapter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_arrival_canvas.add_child(chapter)
-	_arrival_skip = Label.new()
-	_arrival_skip.name = "ArrivalSkip"
-	_arrival_skip.anchor_left=1.0
-	_arrival_skip.anchor_right=1.0
-	_arrival_skip.offset_left=-260
-	_arrival_skip.offset_right=-24
-	_arrival_skip.offset_top=22
-	_arrival_skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_arrival_skip.add_theme_font_size_override("font_size",16)
-	_arrival_skip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_arrival_canvas.add_child(_arrival_skip)
-	_update_arrival_skip(false)
 	# An actual fixed in-engine camera insert, not a second viewport or a
 	# fake recorded video. Sparse framing leaves the imported environment visible.
 	_arrival_surveillance = Control.new()
@@ -1483,11 +1470,6 @@ func _update_arrival_security(active: bool, at: Vector3) -> void:
 		GeneratedAudio.activate(_gate_audio,false)
 	_arrival_guard_tracking = active
 
-func _update_arrival_skip(gamepad: bool) -> void:
-	var prompt := "X / Start  ·  Skip arrival" if gamepad else "G / Esc  ·  Skip arrival"
-	if _arrival_skip.text != prompt:
-		_arrival_skip.text = prompt
-
 func start_arrival(player: Node3D,camera: Camera3D,gamepad: bool = false) -> void:
 	_clear_arrival_handoff()
 	_set_gate_open(false)
@@ -1508,7 +1490,6 @@ func arrival_walk_speed() -> float:
 func tick_arrival(delta: float,player: Node3D,camera: Camera3D,gamepad: bool = false) -> bool:
 	if _arrival==null:
 		return false
-	_update_arrival_skip(gamepad)
 	if not _arrival.call("advance",delta):
 		finish_arrival(player,camera,true)
 		return false
@@ -1729,7 +1710,7 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.
 	if desired!=_active_floor:
 		route+="\n"+_lift_hint(stage,local).strip_edges()
 	else:
-		route+="\n"+("Interact at the objective" if reachable(stage,at) else "%.0f m to objective (straight-line)" % local.distance_to(goal))
+		route+="\n"+("Here" if reachable(stage,at) else "%.0f m to objective (straight-line)" % local.distance_to(goal))
 	if _quest_goal.text!=TITLES[stage]:
 		_quest_goal.text=TITLES[stage]
 	if _quest_route.text!=route:
@@ -1739,10 +1720,6 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.
 	_radar.call("set_office_state",Vector2(local.x,local.z),Vector2(goal.x,goal.z) if _active_floor==objective_floor(stage) else lift_goal_pad(_active_floor,objective_floor(stage)),_active_floor,_gate_open,_staff_exit_open,reachable(stage,at))
 	if _active_floor==Basement.FLOOR:
 		_hint.text="SYNAXIS / "+Basement.TITLE
-		if reachable(stage,at):
-			_hint.text+="\n"+("X / INTERACT" if gamepad else "G / INTERACT")
-		if lift_selector_available(at):
-			_hint.text+="\n"+("X" if gamepad else "G")+" / SELECT FLOOR"
 		var eli_line:=update_staff_attention(stage,at)
 		if not eli_line.is_empty():
 			_hint.text+="\n"+eli_line
@@ -1750,8 +1727,6 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.
 	if _active_floor>0:
 		var department: String=ExecutiveFloor.TITLE if _active_floor==ExecutiveFloor.FLOOR else Workfloor.DEPARTMENTS[_active_floor-1]
 		_hint.text="SYNAXIS / LEVEL %d / %s" % [_active_floor+1,department]
-		if reachable(stage,at):
-			_hint.text+="\n"+("X / INTERACT" if gamepad else "G / INTERACT")
 		if _active_floor==ExecutiveFloor.FLOOR and is_instance_valid(_executive_floor):
 			var executive_line: String=_executive_floor.call("staff_remark",at,stage)
 			if executive_line.is_empty():
@@ -1765,15 +1740,13 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.
 			if is_instance_valid(service):
 				var service_prompt:=str(service.call("prompt",at))
 				if not service_prompt.is_empty():
-					_hint.text+="\n"+("X" if gamepad else "G")+" / "+service_prompt
+					_hint.text+="\n"+service_prompt
 			var worker_line:String=_workfloors[_active_floor-1].call("observe_worker",at)
 			if not worker_line.is_empty():
 				_hint.text+="\n"+worker_line
 		var interview:=interview_at(at,stage)
 		if not interview.is_empty() and not reachable(stage,at):
-			_hint.text+="\n"+("X" if gamepad else "G")+" / TALK TO "+str(interview["name"])
-		if lift_selector_available(at):
-			_hint.text+="\n"+("X" if gamepad else "G")+" / SELECT FLOOR"
+			_hint.text+="\n"+str(interview["name"])
 		return
 	_hint.text = "SYNAXIS / GROUND FLOOR"
 	if _exit_phase>0:
@@ -1781,23 +1754,17 @@ func update_prompt(stage: int,at: Vector3,gamepad: bool,heading:Vector3=Vector3.
 			1: _hint.text+="\nNina: Laptop and badge on the desk, please."
 			2: _hint.text+="\nNina: Your personal clothes are back at desk 04."
 			3: _hint.text+="\nSecurity: The front gate is open. Please proceed to the street."
-		if _exit_phase<3 and reachable(stage,at):
-			_hint.text+="\n"+("X / INTERACT" if gamepad else "G / INTERACT")
 		return
 	if stage==-2:
 		_hint.text += "\nMika: Take the sealed access-control request to Eli in IT."
 	elif stage==-1:
 		_hint.text += "\nEli can verify the authorization records."
-	if reachable(stage,at):
-		_hint.text += "\n"+("X / INTERACT" if gamepad else "G / INTERACT")
 	if terminal_reachable(at) and stage==-1:
-		_hint.text+="\n"+("X" if gamepad else "G")+" / OPEN WORKSTATION"
+		_hint.text+="\n"+"WORKSTATION"
 	if breakroom_reachable(at) and not _breakroom_seen:
-		_hint.text += "\n" + ("X" if gamepad else "G") + " / OPTIONAL: BREAKROOM PARTY"
-	if lift_selector_available(at):
-		_hint.text+="\n"+("X" if gamepad else "G")+" / SELECT FLOOR"
+		_hint.text += "\n" + "BREAKROOM PARTY"
 	if parking_guard_reachable(at):
-		_hint.text+="\n"+("X" if gamepad else "G")+" / TALK TO PARKING SECURITY"
+		_hint.text+="\n"+"PARKING SECURITY"
 	var remark:=update_staff_attention(stage,at)
 	if not remark.is_empty():
 		_hint.text += "\n"+remark

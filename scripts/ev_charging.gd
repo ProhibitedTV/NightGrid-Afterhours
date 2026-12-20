@@ -180,7 +180,7 @@ func request() -> void:
 	_title.text="RELAY    /    "+Station.NAMES[bay.site].to_upper()+"    •    NO FEE"
 	_detail.text="%s   →   100%%   /   %d mi\n%s  →  %s    (+%dh %02dm)"%[range_text(car),car.ev_miles,_clock(0.),_clock(1.),int(minutes/60),minutes%60]
 	_bar.value=arrival*100.
-	_help.text="Enter / A   Charge       Esc / B   Cancel"
+	_help.text="Charge   /   Cancel"
 
 func _clock(f: float) -> String:
 	var total:=floori(started*60.+minutes*f)
@@ -205,7 +205,7 @@ func _start() -> void:
 	_shot.look_at(bay.position+Vector3(.32,1.6,0.))
 	_shot.make_current()
 	_shot.reset_physics_interpolation()
-	_help.text="Enter / A   Skip to full       Esc / Start   Pause"
+	_help.text="Skip to full   /   Pause"
 	_render(0.)
 
 func _render(f: float) -> void:

@@ -276,4 +276,3 @@ func _draw() -> void:
 		var anchor := mark_center + Vector2(side * (210.0 + 50.0 * (1.0 - settle)) * unit, side * 140.0 * unit)
 		draw_line(anchor, anchor + Vector2(-side * 26 * unit, 0), Color(PINK, reveal * fade * 0.65), maxf(1.0, 2 * unit), true)
 		draw_line(anchor, anchor + Vector2(0, -side * 26 * unit), Color(PINK, reveal * fade * 0.65), maxf(1.0, 2 * unit), true)
-	_center_text("Enter / A / Click to skip", Vector2(center.x, size.y - 42 * unit), maxi(10, roundi(17 * unit)), Color(STEEL, 0.35 * reveal * fade))

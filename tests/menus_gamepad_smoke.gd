@@ -685,34 +685,32 @@ func _verify() -> void:
 	if paused or menu.call("is_open"):
 		_fail("Resume button did not restore live player controls")
 		return
-	menu.call("update_setting", "show_control_hints", true)
 	menu.call("update_setting", "show_hud_inventory", true)
 	world.call("_update_hud")
 	var status := world.get_node_or_null("HUD/PlayerStatus")
 	var objective: Label = world.get("hud_objective")
-	var prompt: Label = world.get("hud_prompt")
+	var hud := world.get_node("HUD")
 	var health_bar: ProgressBar = world.get("hud_health")
-	if status == null or objective == null or prompt == null or health_bar == null or not world.get_node("HUD/QuestTracker").is_ancestor_of(objective):
-		_fail("Status, objective, context help and health meter must be independently readable")
+	if status == null or objective == null or hud.has_node("ContextCard") or health_bar == null or not world.get_node("HUD/QuestTracker").is_ancestor_of(objective):
+		_fail("Status, objective and health meter must be independently readable")
 		return
-	if not objective.text.contains("PACKAGE") or not prompt.text.contains("M Map") or not is_equal_approx(health_bar.value, float(world.get("health"))):
+	if not objective.text.contains("PACKAGE") or hud.has_node("ContextCard") or not is_equal_approx(health_bar.value, float(world.get("health"))):
 		_fail("New HUD did not reflect actual mission, input mode and player health")
 		return
 	world.set("gamepad_active", true)
 	world.call("_update_hud")
-	if not prompt.text.contains("View Map") or prompt.text.contains("M Map"):
+	if hud.has_node("ContextCard"):
 		_fail("Gamepad HUD retained stale keyboard instructions")
 		return
 	world.set("gamepad_active", false)
-	menu.call("update_setting", "show_control_hints", false)
 	menu.call("update_setting", "show_hud_inventory", false)
 	world.call("_update_hud")
 	var vitals: Label = world.get("hud_label")
-	if prompt.text.contains("M Map") or vitals.text.contains("snacks") or not objective.visible or not health_bar.visible:
+	if vitals.text.contains("snacks") or not objective.visible or not health_bar.visible:
 		_fail("Reduced HUD must keep objectives and vitals without generic reminders or inventory clutter")
 		return
 	var reduced_settings := ConfigFile.new()
-	if reduced_settings.load("user://settings.cfg") != OK or bool(reduced_settings.get_value("player", "show_control_hints", true)) or bool(reduced_settings.get_value("player", "show_hud_inventory", true)):
+	if reduced_settings.load("user://settings.cfg") != OK or reduced_settings.has_section_key("player","show_control_hints") or bool(reduced_settings.get_value("player", "show_hud_inventory", true)):
 		_fail("Reduced HUD preferences must persist")
 		return
 	var b_event := InputEventJoypadButton.new()
@@ -723,16 +721,16 @@ func _verify() -> void:
 	var old_position: Vector3 = player.global_position
 	player.global_position = parked[0].global_position + Vector3(2.0,0.0,0.0)
 	world.call("_update_hud")
-	if not prompt.text.contains("E Enter vehicle"):
-		_fail("Reduced HUD hid a reachable vehicle action")
+	if hud.has_node("ContextCard") or world.call("_nearby_drivable_car") != parked[0]:
+		_fail("A parked car must remain reachable without on-screen commands")
 		return
 	player.global_position = old_position
 	world.set("current_car", parked[0])
 	world.call("_update_hud")
 	var drive_card: PanelContainer = world.get("hud_drive_card")
 	var speed_label: Label = world.get("hud_drive_speed")
-	if not drive_card.visible or not speed_label.text.ends_with("km/h") or not prompt.text.contains("E Exit vehicle") or (world.get("_weapon_card") as Control).visible:
-		_fail("Driving HUD must show measured speed and exit action in the exclusive lower-right slot")
+	if not drive_card.visible or not speed_label.text.ends_with("km/h") or hud.has_node("ContextCard") or (world.get("_weapon_card") as Control).visible:
+		_fail("Driving HUD must show measured speed without key legends in the exclusive lower-right slot")
 		return
 	world.call("_unhandled_input", b_event)
 	if paused or menu.call("is_open"):
@@ -743,7 +741,6 @@ func _verify() -> void:
 	if drive_card.visible:
 		_fail("Driving HUD remains visible on foot")
 		return
-	menu.call("update_setting", "show_control_hints", saved_settings["show_control_hints"])
 	menu.call("update_setting", "show_hud_inventory", saved_settings["show_hud_inventory"])
 	# Menu interaction should enable cursor, stop movement, and have three
 	# focusable buttons suitable for both controller and mouse.
@@ -1036,14 +1033,14 @@ func _verify() -> void:
 	if not office.call("arrival_active") or not player.get("input_blocked"):
 		_fail("New game begins with a controlled arrival cinematic")
 		return
-	var skip_hint: Label = office.get("_arrival_skip")
+	var skip_hint := office.find_child("ArrivalSkip",true,false)
 	office.call("tick_arrival", 0.0, player, world.get("camera"), false)
-	if skip_hint.text != "G / Esc  ·  Skip arrival":
-		_fail("Arrival must show the actual keyboard skip actions")
+	if skip_hint != null:
+		_fail("Arrival displayed a keyboard overlay")
 		return
 	office.call("tick_arrival", 0.0, player, world.get("camera"), true)
-	if skip_hint.text != "X / Start  ·  Skip arrival" or not office.call("arrival_active"):
-		_fail("Arrival must update its controller hint without advancing the shot")
+	if office.find_child("ArrivalSkip",true,false) != null or not office.call("arrival_active"):
+		_fail("Controller change must preserve the shot without adding instructions")
 		return
 	var surveillance: Control = office.get("_arrival_surveillance")
 	if surveillance.visible or not is_zero_approx(float(office.call("arrival_walk_speed"))):
@@ -2060,8 +2057,8 @@ func _verify() -> void:
 		return
 	menu.call("_choice","guard_leave")
 	world.call("_update_hud")
-	if not str(world.get("hud_prompt").text).contains("Talk to Marcus Vale"):
-		_fail("Local guard interaction has discoverable contextual prompt after prologue")
+	if not world.call("_parking_guard_near") or world.has_node("HUD/ContextCard"):
+		_fail("Guard remains available without an overlay")
 		return
 	menu.call("open_journal",world.call("_journal_context"))
 	if not (menu.call("get_buttons") as Dictionary).has("synaxis_waypoint"):
