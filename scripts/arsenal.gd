@@ -2,8 +2,10 @@ extends RefCounted
 ## Fictional, arcade-balanced equipment state. All quantities are game units.
 const IDS = ["holstered", "pulse", "arc"]
 const SPECS = {
-	"pulse": {"name": "VANTA PULSE", "capacity": 8, "reserve_max": 64, "damage": 18.0, "delay": 0.38, "reload": 1.25, "reach": 58.0},
-	"arc": {"name": "COILBREAK ARC", "capacity": 4, "reserve_max": 32, "damage": 32.0, "delay": 0.76, "reload": 1.65, "reach": 34.0}
+	"pulse": {"name": "VANTA P8", "capacity": 8, "reserve_max": 64, "damage": 18.0, "delay": 0.38, "reload": 1.25, "reach": 58.0},
+	"arc": {"name": "COILBREAK R4", "capacity": 4, "reserve_max": 32, "damage": 32.0, "delay": 0.76, "reload": 1.65, "reach": 34.0},
+	"rook": {"name": "ROOK S16", "capacity": 16, "reserve_max": 96, "damage": 13.0, "delay": 0.20, "reload": 1.45, "reach": 42.0},
+	"breaker": {"name": "BREAKER D2", "capacity": 2, "reserve_max": 24, "damage": 54.0, "delay": 0.54, "reload": 1.85, "reach": 22.0},
 }
 var equipped := "holstered"
 var ammo := {"pulse": 8, "arc": 4}
@@ -11,11 +13,32 @@ var reserve := {"pulse": 32, "arc": 16}
 var cooldown := 0.0
 var reload_left := 0.0
 
+const STARTING_RESERVE = {"rook": 32, "breaker": 12}
+const RETAIL = ["rook", "breaker"]
+var owned: Array = []
+
+static func slots_from(purchases: Variant) -> Array:
+	var slots := IDS.duplicate()
+	if purchases is Array:
+		for id in RETAIL:
+			if id in purchases:
+				slots.append(id)
+	return slots
+
+func acquire(id: String) -> bool:
+	if id not in RETAIL or id in owned:
+		return false
+	owned.append(id)
+	ammo[id] = SPECS[id].capacity
+	reserve[id] = STARTING_RESERVE[id]
+	return true
+
 func cycle() -> void:
-	equip(IDS[(IDS.find(equipped) + 1) % IDS.size()])
+	var slots := slots_from(owned)
+	equip(slots[(slots.find(equipped) + 1) % slots.size()])
 
 func equip(id: String) -> bool:
-	if not IDS.has(id):
+	if not IDS.has(id) and not owned.has(id):
 		return false
 	if equipped != id:
 		equipped = id
@@ -63,12 +86,17 @@ func status_text() -> String:
 		"RELOADING %.1fs" % reload_left if reload_left > 0.0 else ("EMPTY" if int(ammo[equipped]) == 0 else "READY")]
 
 func inventory_text() -> String:
-	return "VANTA PULSE  %d / %d   |   COILBREAK ARC  %d / %d" % [int(ammo["pulse"]), int(reserve["pulse"]), int(ammo["arc"]), int(reserve["arc"])]
+	var entries := PackedStringArray()
+	for id in slots_from(owned):
+		if id != "holstered":
+			entries.append("%s  %d / %d" % [SPECS[id].name, ammo[id], reserve[id]])
+	return "   |   ".join(entries)
 
 func snapshot() -> Dictionary:
-	return {"equipped": equipped, "ammo": ammo.duplicate(), "reserve": reserve.duplicate()}
+	return {"equipped": equipped, "owned": owned.duplicate(), "ammo": ammo.duplicate(), "reserve": reserve.duplicate()}
 
 func restore(value: Variant) -> void:
+	owned.clear()
 	equipped = "holstered"
 	ammo = {"pulse": 8, "arc": 4}
 	reserve = {"pulse": 32, "arc": 16}
@@ -77,7 +105,10 @@ func restore(value: Variant) -> void:
 	if not value is Dictionary:
 		return
 	# Always load holstered. Optional version-1 payload defaults for old saves.
-	for id in SPECS:
+	for id in slots_from(value.get("owned")):
+		if id in RETAIL:
+			acquire(id)
+	for id in ammo:
 		for key in ["ammo", "reserve"]:
 			var group: Variant = value.get(key, {})
 			if not group is Dictionary:

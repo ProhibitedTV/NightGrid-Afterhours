@@ -29,6 +29,7 @@ const Venues = preload("res://scripts/venue_system.gd")
 const Civic = preload("res://scripts/civic_services.gd")
 var _row := ShopRow.new()
 var _public_signs := {}
+const ArmsDealer = preload("res://scripts/arms_dealer.gd")
 const ClothingStore = preload("res://scripts/clothing_store.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
 const FoundryCourtDetails = preload("res://scripts/foundry_court_details.gd")
@@ -1327,6 +1328,9 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				else:
 					lot.dress_clothing_store(store_id)
 			else:
+				var dealer := ArmsDealer.for_lot(Vector2i(ix,iz),which)
+				if not dealer.is_empty():
+					lot.fit_dealer(dealer)
 				lot.call("dress",district,ACCENT[district],abs(ix * 11 + iz * 17 + which * 3),ix==0 and iz == -3 and which==1)
 			if ix == 0 and iz == -3 and which == 1:
 				lot.bind_physical_venue("helix_espresso",shell_only)
@@ -1403,7 +1407,10 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			var businesses: Array = SHOPS[district]
 			var title: String = businesses[abs(ix * 11 + iz * 17 + which * 3) % businesses.size()]
 			var retailer := ClothingStore.for_lot(Vector2i(ix,iz),which)
-			if not retailer.is_empty():
+			var arms := ArmsDealer.for_lot(Vector2i(ix,iz),which)
+			if not arms.is_empty():
+				title = ArmsDealer.STORES[arms].name.to_upper()
+			elif not retailer.is_empty():
 				var tenant: Dictionary = ClothingStore.STORES[retailer]
 				title = str(tenant.name) + " / " + str(tenant.style)
 			_label(title,Vector3(0,3.797,-1.942),ACCENT[district],39,PI,false,shop)
@@ -1511,6 +1518,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 		var label_text: String = "HELIX ESPRESSO" if ix == 0 and iz == -3 and which == 1 else names[abs(ix * 11 + iz * 17 + which * 3) % names.size()]
 		if Vector2i(ix,iz) == StarterHome.BLOCK and which == StarterHome.LOT:
 			label_text = StarterHome.NAME
+		elif not ArmsDealer.for_lot(Vector2i(ix,iz),which).is_empty():
+			label_text = ArmsDealer.STORES[ArmsDealer.for_lot(Vector2i(ix,iz),which)].name.to_upper()
 		elif not ClothingStore.for_lot(Vector2i(ix,iz),which).is_empty():
 			var store:Dictionary=ClothingStore.STORES[ClothingStore.for_lot(Vector2i(ix,iz),which)]
 			label_text=str(store["name"])+" / "+str(store["style"])

@@ -358,8 +358,7 @@ func set_weapon_pose(id: String, aiming: bool) -> void:
 	_equipment = id
 	_aiming = aiming
 	_weapon_display.visible = id != "holstered" and not _seat and not is_instance_valid(_held_product)
-	_weapon_display.get_node("Pulse").visible = id == "pulse"
-	_weapon_display.get_node("Arc").visible = id == "arc"
+	preload("res://scripts/arcade_equipment.gd").select_prop(_weapon_display, id)
 	if id == "holstered" and _action in [&"fire", &"reload"]:
 		_action = &""
 	_choose_pose()

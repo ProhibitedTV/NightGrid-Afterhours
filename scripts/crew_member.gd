@@ -47,8 +47,7 @@ func setup(id: String, crew: Dictionary, index: int, center: Vector3, along: Vec
 	rig.set_motion_identity(id.hash()+index)
 	if armed():
 		gear = Gear.attach(rig._skeleton)
-		gear.get_node("Pulse").visible = role == GUARD
-		gear.get_node("Arc").visible = role == RESPONDER
+		Gear.select_prop(gear, "pulse" if role == GUARD else "arc")
 		gear.show()
 
 func armed() -> bool:

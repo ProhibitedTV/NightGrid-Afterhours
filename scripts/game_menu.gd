@@ -1,4 +1,5 @@
 extends CanvasLayer
+const ArmsDealer = preload("res://scripts/arms_dealer.gd")
 const FashionStores=preload("res://scripts/clothing_store.gd")
 const AudioMix = preload("res://scripts/audio_mix.gd")
 const MinimapScript = preload("res://scripts/minimap.gd")
@@ -866,6 +867,9 @@ func _render() -> void:
 			_divider(col)
 			_title(col, "INVENTORY / STATUS", 18, Color("f0d1a0"))
 			_label(col, str(_journal_data.get("weapons", "No equipment data")), 16, Ui.ACCENT)
+			for shop_id in ArmsDealer.STORES:
+				var arms: Dictionary = ArmsDealer.STORES[shop_id]
+				_button(col, "arms_" + shop_id, "%s / %s" % [arms.name, arms.district], "arms_waypoint:" + shop_id)
 			_label(col, str(_journal_data.get("owned_vehicles", "VEHICLE TITLES: None")), 16, Color("c4d6da"))
 			_label(col, str(_journal_data.get("conditioning", "")), 16, Ui.ACCENT)
 			_label(col, str(_journal_data.get("outfit", "")), 16, Ui.ACCENT)
@@ -1527,6 +1531,10 @@ func _choice(action: String, native_press_sound: bool = false) -> void:
 		if screen=="street_contact" and _street_contact.get("character","")=="daddy_stanky" and suffix.is_valid_int() and int(suffix)>=0 and int(suffix)<_street_contact["topics"].size():
 			_street_contact={}
 			hide_for_game()
+			action_requested.emit(action)
+		return
+	if action.begins_with("arms_waypoint:"):
+		if screen == "journal" and ArmsDealer.STORES.has(action.trim_prefix("arms_waypoint:")):
 			action_requested.emit(action)
 		return
 	if action.begins_with("music_desk_name:"):

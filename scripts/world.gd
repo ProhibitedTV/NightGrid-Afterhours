@@ -35,6 +35,13 @@ const TaxiRider=preload("res://scripts/taxi_waiting_rider.gd")
 var _taxi_rider:Node3D
 var _taxi_visual_timer:=0.0
 const Arsenal = preload("res://scripts/arsenal.gd")
+const ArmsDealer = preload("res://scripts/arms_dealer.gd")
+const ArmsView = preload("res://scripts/arms_view.gd")
+var _arms_shop := ""
+var _arms_view: ArmsView
+var _arms_stock: Array
+var _arms_index := 0
+var _arms_review := false
 const Wanted = preload("res://scripts/wanted_system.gd")
 const PoliceDispatch = preload("res://scripts/police_dispatch.gd")
 const AmbientCivicLedger = preload("res://scripts/ambient_civic_ledger.gd")
@@ -662,6 +669,14 @@ func _on_menu_action(action: String) -> void:
 		return
 	if action == "phone":
 		_open_phone(true)
+		return
+	if action.begins_with("arms_waypoint:"):
+		var id := action.trim_prefix("arms_waypoint:")
+		if ArmsDealer.STORES.has(id):
+			var entry := ArmsDealer.entry(id)
+			set_navigation_waypoint(Vector2(entry.x, entry.z), false)
+			_notify("Route set to " + ArmsDealer.STORES[id].name)
+		game_menu.call("open_journal", _journal_context())
 		return
 	if action.begins_with("fashion_waypoint:"):
 		var id:=action.trim_prefix("fashion_waypoint:")
@@ -1706,6 +1721,8 @@ func _process(delta: float) -> void:
 			menu_position = crews.members[0].global_position
 		elif is_instance_valid(_vending_machine):
 			menu_position = _vending_machine.global_position if city_details.call("nearby_vending",player.global_position) == _vending_machine else Vector3.INF
+		elif not _arms_shop.is_empty():
+			menu_position = player.global_position if _dealer_available() else Vector3.INF
 		elif _wardrobe_panel:
 			var wardrobe_lot:Node3D=city_details.call("nearby_walk_in",player.global_position)
 			var reachable:bool=is_instance_valid(wardrobe_lot) and (wardrobe_lot.get("clothing_store_id")==_retail_id and wardrobe_lot.call("clothing_reachable",player.global_position) if _clothing_retail else progression.owns_home() and wardrobe_lot.call("home_action",player.global_position)=="wardrobe")
@@ -3593,6 +3610,8 @@ func _apply_snapshot(data: Dictionary) -> void:
 		city_details.call("set_focus", current_car.global_position if current_car != null else player.global_position)
 		var walk_in: Node3D = city_details.call("nearby_walk_in",player.global_position)
 		if is_instance_valid(walk_in) and current_car == null and current_transit == null:
+			if not str(walk_in.get("arms_id")).is_empty():
+				player.global_position = walk_in.call("safe_dealer_spawn", player.global_position)
 			walk_in.call("restore_safe_threshold",player.global_position)
 			city_details.call("update_walk_in_light",player.global_position)
 		var repair := _repair_storefront()
@@ -3881,6 +3900,22 @@ func _toggle_interaction() -> void:
 			_notify("Approach the service counter.")
 		return
 	var physical_lot: Node3D = city_details.call("nearby_walk_in",player.global_position)
+	if is_instance_valid(physical_lot) and not str(physical_lot.get("arms_id")).is_empty():
+		if not physical_lot.call("arms_reachable", player.global_position):
+			return
+		if heat > .01 or weapons.equipped != "holstered":
+			_notify("Counter closed while wanted or carrying a drawn weapon.")
+			return
+		_arms_shop = physical_lot.get("arms_id")
+		_arms_index = 0
+		_arms_stock = ArmsDealer.stock(_arms_shop, weapons)
+		_arms_view = ArmsView.new()
+		var layout := venue_label.get_parent()
+		layout.add_child(_arms_view)
+		layout.move_child(_arms_view, venue_label.get_index())
+		_show_venue_dialogue()
+		_update_venue_panel()
+		return
 	if is_instance_valid(physical_lot) and not str(physical_lot.get("clothing_store_id")).is_empty():
 		if physical_lot.call("clothing_reachable",player.global_position):
 			_clothing_retail=true
@@ -4701,6 +4736,13 @@ func _show_venue_dialogue() -> void:
 		venue_service_button.call_deferred("grab_focus")
 
 func _close_venue() -> void:
+	if is_instance_valid(_arms_view):
+		_arms_view.queue_free()
+		_arms_view = null
+		_arms_shop = ""
+		_arms_review = false
+		_arms_stock.clear()
+		venue_service_button.disabled = false
 	_drink_menu = false
 	if _bar_button != null:
 		_bar_button.hide()
@@ -4898,7 +4940,66 @@ func _preview_clothing(id:String) -> bool:
 		return visual.call("set_look",progression.outfit_id,slots)
 	return visual.call("set_look",id,{})
 
+func _dealer_available() -> bool:
+	if not venue_panel.visible or heat > .01 or weapons.equipped != "holstered" or health <= 0.0:
+		return false
+	if current_car != null or current_transit != null or interiors.is_inside():
+		return false
+	var lot: Node3D = city_details.call("nearby_walk_in", player.global_position)
+	return is_instance_valid(lot) and lot.get("arms_id") == _arms_shop and lot.call("arms_reachable", player.global_position)
+
+func _dealer_panel() -> void:
+	var id: String = _arms_stock[_arms_index]
+	var quote := ArmsDealer.quote(_arms_shop, id, weapons)
+	var spec: Dictionary = Arsenal.SPECS[id]
+	_arms_view.inspect(id)
+	var detail := "%d loaded  /  %d in reserve" % [weapons.ammo.get(id, spec.capacity), weapons.reserve.get(id, Arsenal.STARTING_RESERVE.get(id, 0))]
+	venue_label.text = "%s    /    %d of %d    /    Cash $%d\n%s     %s\n%s" % [
+		ArmsDealer.STORES[_arms_shop].name.to_upper(), _arms_index + 1, _arms_stock.size(), cash,
+		spec.name, ArmsDealer.DESCRIPTIONS[id], detail]
+	for button in [venue_service_button, venue_job_button, venue_talk_button]:
+		button.show()
+		button.disabled = false
+	venue_job_button.text = "NEXT"
+	venue_talk_button.text = "PREVIOUS"
+	var price: int = quote.price
+	var purchase := "BUY" if quote.new else "REFILL +%d" % quote.rounds
+	venue_service_button.text = "%s   $%d" % ["CONFIRM" if _arms_review else purchase, price] if price > 0 else "RESERVE FULL"
+	venue_service_button.disabled = price <= 0 or cash < price
+
+func _dealer_action(option: int) -> void:
+	if not _dealer_available():
+		_close_venue()
+		return
+	if option in [2, 3]:
+		_arms_review = false
+		_arms_index = posmod(_arms_index + (1 if option == 2 else -1), _arms_stock.size())
+		_dealer_panel()
+		return
+	var id: String = _arms_stock[_arms_index]
+	var quote := ArmsDealer.quote(_arms_shop, id, weapons)
+	if option != 1 or quote.is_empty() or quote.price <= 0 or cash < quote.price:
+		_arms_review = false
+		_dealer_panel()
+		return
+	if not _arms_review:
+		_arms_review = true
+		_dealer_panel()
+		return
+	if quote.new:
+		if not weapons.acquire(id):
+			return
+	else:
+		weapons.reserve[id] += quote.rounds
+	cash -= int(quote.price)
+	_close_venue()
+	world_audio.call("play_event", "PICKUP", player.global_position)
+	_notify("%s  /  %s" % [Arsenal.SPECS[id].name, "Added to equipment" if quote.new else "+%d reserve" % quote.rounds])
+
 func _update_venue_panel() -> void:
+	if not _arms_shop.is_empty():
+		_dealer_panel()
+		return
 	if crews != null and crews.panel:
 		crews.refresh()
 		return
@@ -5195,6 +5296,9 @@ func _mara_context() -> Dictionary:
 	}
 
 func _venue_action(option: int) -> void:
+	if not _arms_shop.is_empty():
+		_dealer_action(option)
+		return
 	if crews != null and crews.panel:
 		crews.action(option)
 		return
@@ -6135,8 +6239,7 @@ func _update_weapon_hud() -> void:
 		return
 	_weapon_card.visible = _can_use_weapon() and weapons.equipped != "holstered"
 	if _weapon_card.visible:
-		var help := "LT aim • RT fire • ↑ reload" if gamepad_active else "RMB aim • LMB fire • Z reload"
-		_weapon_label.text = weapons.status_text() + "\n" + help
+		_weapon_label.text = weapons.status_text()
 	_reticle.visible = weapon_aiming and _can_use_weapon()
 	_reticle.set("impact", _hit_feedback > 0.0)
 	if _reticle.visible:
@@ -6146,7 +6249,7 @@ func _fire_weapon() -> bool:
 	if not _can_use_weapon() or not weapon_aiming or not weapons.discharge():
 		return false
 	var spec: Dictionary = weapons.spec()
-	_play_weapon_sound("PULSE" if weapons.equipped == "pulse" else "ARC")
+	_play_weapon_sound("PULSE" if weapons.equipped in ["pulse", "rook"] else "ARC")
 	# Game-only arcade hitscan: first find the screen-center target, then
 	# check the player-to-target segment so walls block camera-peeking.
 	var screen_center := get_viewport().get_visible_rect().size * 0.5

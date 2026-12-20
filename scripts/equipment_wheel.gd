@@ -5,10 +5,8 @@ const Arsenal = preload("res://scripts/arsenal.gd")
 const Ui = preload("res://scripts/ui_style.gd")
 signal confirmed(id: String)
 signal cancelled
-const LABELS = ["Holster", "Vanta Pulse", "Coilbreak Arc"]
-const SLOT_LABELS = ["01", "02", "03"]
 const SELECT_TIME = 0.14
-const DIRECTIONS = [Vector2(0,-1), Vector2(0.866,0.5), Vector2(-0.866,0.5)]
+var _ids: Array = Arsenal.IDS.duplicate()
 var selected := 0
 var equipped := 0
 var ammo: Dictionary = {}
@@ -38,9 +36,11 @@ func _enter_tree() -> void:
 	call_deferred("_sync_processing")
 
 func present(state: Dictionary, pad: bool = false) -> void:
-	equipped = maxi(0, Arsenal.IDS.find(str(state.get("equipped", "holstered"))))
+	_ids = Arsenal.slots_from(state.get("owned"))
+	_selection_weights.resize(_ids.size())
+	equipped = maxi(0, _ids.find(str(state.get("equipped", "holstered"))))
 	selected = equipped
-	for i in range(Arsenal.IDS.size()):
+	for i in range(_ids.size()):
 		_selection_weights[i] = 1.0 if i == selected else 0.0
 	_selection_from = _selection_weights.duplicate()
 	_selection_elapsed = SELECT_TIME
@@ -57,21 +57,27 @@ func dismiss() -> void:
 func _radius() -> float:
 	return minf(minf(size.x, size.y) * 0.33, 370.0)
 
+func _direction(index: int) -> Vector2:
+	return Vector2.from_angle(-PI * 0.5 + TAU * index / _ids.size())
+
+func _label(index: int) -> String:
+	return "Holster" if index == 0 else Arsenal.SPECS[_ids[index]].name
+
 func index_for_direction(direction: Vector2) -> int:
 	if not direction.is_finite() or direction.length_squared() < 0.0001:
 		return -1
 	var d := direction.normalized()
 	var best := -1
 	var score := -INF
-	for i in range(DIRECTIONS.size()):
-		var dot: float = d.dot(DIRECTIONS[i])
+	for i in range(_ids.size()):
+		var dot: float = d.dot(_direction(i))
 		if dot > score:
 			score = dot
 			best = i
 	return best
 
 func select_index(index: int) -> void:
-	if index >= 0 and index < Arsenal.IDS.size() and selected != index:
+	if index >= 0 and index < _ids.size() and selected != index:
 		_selection_from = _selection_weights.duplicate()
 		_selection_elapsed = 0.0
 		selected = index
@@ -91,7 +97,7 @@ func _process(delta: float) -> void:
 	if _selection_elapsed < SELECT_TIME:
 		_selection_elapsed = minf(SELECT_TIME, _selection_elapsed + delta)
 		var t := smoothstep(0.0, 1.0, _selection_elapsed / SELECT_TIME)
-		for i in range(Arsenal.IDS.size()):
+		for i in range(_ids.size()):
 			_selection_weights[i] = lerpf(_selection_from[i], 1.0 if i == selected else 0.0, t)
 		queue_redraw()
 
@@ -115,7 +121,7 @@ func _input(event: InputEvent) -> void:
 		_pad = false
 		queue_redraw()
 		if mouse.button_index == MOUSE_BUTTON_LEFT and _pointer(get_global_transform_with_canvas().affine_inverse() * mouse.position):
-			confirmed.emit(Arsenal.IDS[selected])
+			confirmed.emit(_ids[selected])
 		elif mouse.button_index == MOUSE_BUTTON_RIGHT:
 			cancelled.emit()
 	elif event.is_pressed() and not event.is_echo():
@@ -126,17 +132,19 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("game_back") or event.is_action_pressed("game_pause") or event.is_action_pressed("weapon_wheel"):
 			cancelled.emit()
 		elif event.is_action_pressed("ui_accept"):
-			confirmed.emit(Arsenal.IDS[selected])
+			confirmed.emit(_ids[selected])
 		elif event.is_action_pressed("service_one"):
 			select_index(0)
 		elif event.is_action_pressed("service_two") and event is InputEventKey:
 			select_index(1)
 		elif event.is_action_pressed("service_three") and event is InputEventKey:
 			select_index(2)
+		elif event is InputEventKey and event.physical_keycode in [KEY_4, KEY_5]:
+			select_index(event.physical_keycode - KEY_1)
 		elif event.is_action_pressed("ui_left") or event.is_action_pressed("ui_down"):
-			select_index(posmod(selected - 1, Arsenal.IDS.size()))
+			select_index(posmod(selected - 1, _ids.size()))
 		elif event.is_action_pressed("ui_right") or event.is_action_pressed("ui_up"):
-			select_index(posmod(selected + 1, Arsenal.IDS.size()))
+			select_index(posmod(selected + 1, _ids.size()))
 		queue_redraw()
 	# Consume all events, even the click/trigger or B used to close the modal.
 	get_viewport().set_input_as_handled()
@@ -153,29 +161,31 @@ func _sector(center: Vector2, radius: float, direction: Vector2, tint: Color, ed
 	var points := PackedVector2Array()
 	var angle := direction.angle()
 	for i in range(33):
-		points.append(center + Vector2.from_angle(angle - PI / 3.0 + 0.025 + (TAU / 3.0 - 0.05) * float(i) / 32.0) * radius)
+		points.append(center + Vector2.from_angle(angle - PI / _ids.size() + 0.025 + (TAU / _ids.size() - 0.05) * float(i) / 32.0) * radius)
 	for i in range(32, -1, -1):
-		points.append(center + Vector2.from_angle(angle - PI / 3.0 + 0.025 + (TAU / 3.0 - 0.05) * float(i) / 32.0) * radius * 0.38)
+		points.append(center + Vector2.from_angle(angle - PI / _ids.size() + 0.025 + (TAU / _ids.size() - 0.05) * float(i) / 32.0) * radius * 0.38)
 	draw_colored_polygon(points, tint)
 	points.append(points[0])
 	draw_polyline(points, edge, 1.5, true)
 	if weight > 0.001:
-		draw_arc(center, radius + 5.0, angle - PI / 3.0 + 0.055, angle + PI / 3.0 - 0.055, 40, Color(Ui.ACCENT, weight), 3.0, true)
+		draw_arc(center, radius + 5.0, angle - PI / _ids.size() + 0.055, angle + PI / _ids.size() - 0.055, 40, Color(Ui.ACCENT, weight), 3.0, true)
 
-# Original abstract equipment marks, not external icons or real weapon art.
 func _slot_icon(index: int, at: Vector2, scale_px: float, tint: Color) -> void:
-	var shape := PackedVector2Array()
-	match index:
-		0:
-			draw_circle(at, scale_px * 0.42, tint, false, 2.0, true)
-			shape = PackedVector2Array([Vector2(-0.22, -0.22), Vector2(0, 0.04), Vector2(0.22, -0.22)])
-		1:
-			shape = PackedVector2Array([Vector2(-0.48, 0), Vector2(-0.25, 0), Vector2(-0.10, -0.36), Vector2(0.12, 0.35), Vector2(0.27, 0), Vector2(0.48, 0)])
-		2:
-			shape = PackedVector2Array([Vector2(-0.35, 0.28), Vector2(0.06, -0.39), Vector2(0.02, -0.02), Vector2(0.36, -0.02), Vector2(-0.08, 0.39), Vector2(-0.03, 0.03), Vector2(-0.35, 0.28)])
-	for i in range(shape.size()):
-		shape[i] = at + shape[i] * scale_px
-	draw_polyline(shape, tint, 2.2, true)
+	if index == 0:
+		draw_circle(at, scale_px * 0.42, tint, false, 2.0, true)
+		return
+	var id: String = _ids[index]
+	var points := PackedVector2Array()
+	for p in PROFILES[id]:
+		points.append(at + p * scale_px / 24.0)
+	draw_colored_polygon(points, tint)
+
+const PROFILES = {
+	"pulse": [Vector2(-12,-7), Vector2(12,-7), Vector2(12,-1), Vector2(1,-1), Vector2(-2,2), Vector2(-5,2), Vector2(-7,8), Vector2(-13,8), Vector2(-10,-2)],
+	"arc": [Vector2(-12,-6), Vector2(-5,-5), Vector2(-4,-7), Vector2(3,-7), Vector2(3,-5), Vector2(15,-5), Vector2(15,-1), Vector2(4,-1), Vector2(2,2), Vector2(-4,2), Vector2(-9,8), Vector2(-14,7), Vector2(-9,-2)],
+	"rook": [Vector2(-13,-5), Vector2(-9,-5), Vector2(-9,-9), Vector2(-4,-9), Vector2(-4,-5), Vector2(12,-5), Vector2(12,-3), Vector2(15,-3), Vector2(15,0), Vector2(8,0), Vector2(9,8), Vector2(4,8), Vector2(3,1), Vector2(-5,1), Vector2(-7,7), Vector2(-13,7), Vector2(-11,0)],
+	"breaker": [Vector2(-11,-7), Vector2(-7,-5), Vector2(14,-5), Vector2(14,2), Vector2(1,2), Vector2(-3,0), Vector2(-7,4), Vector2(-8,8), Vector2(-14,7), Vector2(-9,-1)],
+}
 
 func _draw() -> void:
 	if not visible:
@@ -191,16 +201,16 @@ func _draw() -> void:
 	_text_at("Equipment", center + Vector2(0, -radius * 1.20), type_size + 7, Ui.TEXT, size.x * 0.90)
 	draw_circle(center, radius + 12.0, Color(0.035, 0.055, 0.075, 0.83), true, -1.0, true)
 	draw_arc(center, radius + 12.0, 0, TAU, 120, Color("354956"), 1.0, true)
-	for i in range(Arsenal.IDS.size()):
-		var id: String = Arsenal.IDS[i]
+	for i in range(_ids.size()):
+		var id: String = _ids[i]
 		var weight := _selection_weights[i]
 		var edge := Color("435663").lerp(Ui.ACCENT, weight)
 		var tint := Color("16232e").lerp(Color("29494e"), weight)
-		var direction: Vector2 = DIRECTIONS[i]
+		var direction: Vector2 = _direction(i)
 		_sector(center, radius, direction, tint, edge, weight)
 		var pos := center + direction * radius * 0.70
 		_slot_icon(i, pos - Vector2(0, type_size * 1.45), type_size * 1.5, edge.lightened(0.18))
-		_text_at(SLOT_LABELS[i] + "  " + LABELS[i], pos, type_size, Ui.TEXT, radius * 0.69)
+		_text_at(_label(i), pos, type_size, Ui.TEXT, radius * 0.69)
 		var detail := "Unarmed" if i == 0 else "%02d  /  %02d" % [int(ammo.get(id, 0)), int(reserve.get(id, 0))]
 		_text_at(detail, pos + Vector2(0, type_size * 1.05), small, Ui.AMBER if i > 0 and int(ammo.get(id, 0)) == 0 else Ui.MUTED, radius * 0.65)
 		if i == equipped:
@@ -208,7 +218,7 @@ func _draw() -> void:
 	draw_circle(center, radius * 0.33, Ui.INK, true, -1.0, true)
 	draw_arc(center, radius * 0.33, 0, TAU, 80, Color("52616e"), 1.5, true)
 	_text_at("CURRENT" if selected == equipped else "PREVIEW", center - Vector2(0, type_size * 1.05), small, Ui.MUTED, radius * 0.55)
-	_text_at(LABELS[selected], center, type_size + 1, Ui.TEXT, radius * 0.59)
-	var selected_id: String = Arsenal.IDS[selected]
+	_text_at(_label(selected), center, type_size + 1, Ui.TEXT, radius * 0.59)
+	var selected_id: String = _ids[selected]
 	var status := "Hands free" if selected == 0 else ("Empty" if int(ammo.get(selected_id, 0)) == 0 else "%d loaded" % int(ammo.get(selected_id, 0)))
 	_text_at(status, center + Vector2(0, type_size * 1.1), small, Ui.AMBER if status == "Empty" else Ui.ACCENT, radius * 0.53)
