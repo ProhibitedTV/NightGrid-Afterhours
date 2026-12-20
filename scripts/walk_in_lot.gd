@@ -30,6 +30,12 @@ var _displays_ready := false
 var _worktop_anchors: Array[Vector3] = []
 var physical_venue_id := ""
 var home_id := ""
+const ArmsDealer = preload("res://scripts/arms_dealer.gd")
+const Gear = preload("res://scripts/arcade_equipment.gd")
+const DealerRig = preload("res://scripts/pedestrian_rig_visual.gd")
+const ResidentCast = preload("res://scripts/resident_cast.gd")
+var _dealer: DealerRig
+var arms_id := ""
 var clothing_store_id := ""
 var _clothing_clerk:Node3D
 var _clothing_greeted:=false
@@ -171,6 +177,8 @@ func dress(district: String, _accent: Color, variant: int, coffee := false) -> v
 	# The lifting ramp, vestibule swing and two cross-passages stay clear.
 	for side: float in [-1,1]:
 		for z: float in [2.8,6.2,11.,14.8]:
+			if not arms_id.is_empty() and z < 3.0:
+				continue
 			if side<0 and z>=9.:
 				continue
 			var label := "Mill"
@@ -194,6 +202,62 @@ func dress(district: String, _accent: Color, variant: int, coffee := false) -> v
 		_visual("UpperFixture",Vector3(0,UPPER_HEIGHT-.13,z),Vector3(3.0,.12,.42),_mat(Color("d8dad2"),true))
 		_fitted("Workdesk" if office or z<8 else "Files",Vector3(3.55,ROOM_HEIGHT,z),-PI*.5,variant%3)
 	_flush_interior_visuals()
+
+func fit_dealer(id: String) -> void:
+	arms_id = id
+	var site: Dictionary = ArmsDealer.STORES[id]
+	var counter := Gear.piece("counter")
+	var rack := Gear.piece("rack")
+	var lockers := Gear.piece("lockers")
+	lockers.position = Vector3(-4.72, 0, 2.98)
+	counter.position = Vector3(-3.16, 0, 2.98)
+	rack.position = Vector3(4.72, 0, 2.8)
+	rack.rotation.y = PI
+	for prop: MeshInstance3D in [counter, rack, lockers]:
+		_furniture_collision(prop.name, prop.get_aabb(), prop.transform)
+		prop.visibility_range_end = 45
+		add_child(prop)
+	var sample := Gear.piece(site.feature)
+	sample.rotation.z = PI * .5
+	sample.position = Vector3(-3.16, 1.024 - sample.get_aabb().position.x, 3.0)
+	sample.visibility_range_end = 16
+	add_child(sample)
+	for row in 3:
+		var display := Gear.piece(["pulse", site.feature, "arc"][row])
+		display.position = Vector3(4.543, .698 + row * .5 - display.get_aabb().position.y, 2.8 + (row - 1) * .48)
+		display.rotation.y = PI
+		display.visibility_range_end = 16
+		add_child(display, true)
+# Old saves can occupy a former gap against the wall. Move only a
+# capsule that would now overlap the fitted furniture into the aisle.
+func safe_dealer_spawn(at: Vector3) -> Vector3:
+	if not arms_id.is_empty():
+		for label in ["CounterCollision", "RackCollision", "LockersCollision"]:
+			var solid := get_node(label) as CollisionShape3D
+			var half := (solid.shape as BoxShape3D).size * .5
+			var p := solid.to_local(at).abs()
+			if p.y < half.y + .9 and p.x < half.x + .38 and p.z < half.z + .38:
+				return to_global(Vector3(0, to_local(at).y, 3.0))
+	return at
+
+func arms_reachable(at: Vector3) -> bool:
+	if arms_id.is_empty() or not contains(at):
+		return false
+	var p := to_local(at)
+	return p.x >= -2.79 and p.x < -1.22 and absf(p.z - 2.98) <= 1.12 and p.y < 2.0
+
+func _staff_dealer() -> void:
+	var site: Dictionary = ArmsDealer.STORES[arms_id]
+	_dealer = DealerRig.new()
+	_dealer.name = "ArmsDealer"
+	_dealer.set_pedestrian_model(ResidentCast.MODELS[2 if arms_id == "breakline" else 1])
+	_dealer.position = Vector3(-3.99, 0, 2.98)
+	_dealer.rotation.y = PI / 2
+	_dealer.set_meta("display_name", site.clerk)
+	add_child(_dealer)
+	_dealer.set_activity("IDLE")
+	_dealer.set_crew_finish(Color(site.coat), Color("282e32"))
+	_dealer.set_motion_identity(arms_id.hash())
 
 ## Original shop dressing, with the same collision-first streamed shell.
 func prepare_clothing_store(store_id:String) -> void:
@@ -545,6 +609,15 @@ func doorway_reachable(at: Vector3) -> bool:
 	return absf(p.x)<2.0 and absf(p.z)<2.0 and p.y>=-.2 and p.y<2.8
 
 func set_local_light(enabled: bool, at: Vector3 = Vector3.INF) -> void:
+	if not arms_id.is_empty():
+		if enabled and not is_instance_valid(_dealer):
+			_staff_dealer()
+		if is_instance_valid(_dealer):
+			var serving := enabled and at.is_finite() and to_local(at).y < ROOM_HEIGHT
+			if _dealer.visible != serving:
+				_dealer.visible = serving
+				_dealer.process_mode = Node.PROCESS_MODE_INHERIT if serving else Node.PROCESS_MODE_DISABLED
+			_dealer.set_attention_target(at, serving and arms_reachable(at))
 	if is_instance_valid(_clothing_clerk):
 		var occupied:=enabled and at.is_finite() and contains(at) and to_local(at).y<ROOM_HEIGHT
 		if occupied!=_clothing_visit:
@@ -559,7 +632,7 @@ func set_local_light(enabled: bool, at: Vector3 = Vector3.INF) -> void:
 		_lamp.name = "NearInteriorLight"
 		_lamp.position = Vector3(0,ROOM_HEIGHT-.45,6.3)
 		_lamp.omni_range = 12.0
-		_lamp.light_energy = .9
+		_lamp.light_energy = .9 if arms_id.is_empty() else 1.55
 		_lamp.light_color = Color(ClothingStore.THEMES[clothing_store_id]["light"]) if ClothingStore.THEMES.has(clothing_store_id) else Color("f6dfbf")
 		_lamp.shadow_enabled = false
 		add_child(_lamp)
@@ -570,7 +643,7 @@ func set_local_light(enabled: bool, at: Vector3 = Vector3.INF) -> void:
 			# active lights are allocated when the player climbs the ramp.
 			var p := to_local(at)
 			var level := ROOM_HEIGHT if p.y >= ROOM_HEIGHT+.5 else 0.0
-			_lamp.position = Vector3(0,level+ROOM_HEIGHT-.45,8.0 if level > 0.0 else 6.3)
+			_lamp.position = Vector3(0,level+ROOM_HEIGHT-.45,8.0 if level > 0.0 else (2.3 if not arms_id.is_empty() else 6.3))
 
 func restore_safe_threshold(at: Vector3) -> void:
 	var p := to_local(at)
@@ -653,6 +726,13 @@ func _fitted(label: String, bottom: Vector3, yaw: float, variant: int) -> void:
 	var mesh := Street.mesh_for(label,variant)
 	var bounds := mesh.get_aabb()
 	var pose := Transform3D(Basis(Vector3.UP,yaw),bottom)
+	_furniture_collision(label, bounds, pose)
+	var key: String=label+str(variant)+str(bottom.y>=ROOM_HEIGHT)
+	if not _pending_visuals.has(key):
+		_pending_visuals[key]={"mesh":mesh,"material":null,"transforms":[]}
+	_pending_visuals[key].transforms.append(pose)
+
+func _furniture_collision(label: String, bounds: AABB, pose: Transform3D) -> void:
 	var solid := CollisionShape3D.new()
 	var size:=bounds.size
 	if not _shapes.has(size):
@@ -663,10 +743,6 @@ func _fitted(label: String, bottom: Vector3, yaw: float, variant: int) -> void:
 	solid.transform=pose.translated_local(bounds.get_center())
 	solid.name=label+"Collision"
 	add_child(solid,true)
-	var key: String=label+str(variant)+str(bottom.y>=ROOM_HEIGHT)
-	if not _pending_visuals.has(key):
-		_pending_visuals[key]={"mesh":mesh,"material":null,"transforms":[]}
-	_pending_visuals[key].transforms.append(pose)
 
 func _flush_interior_visuals() -> void:
 	# Local-space per-material batches are owned by this streamed lot.

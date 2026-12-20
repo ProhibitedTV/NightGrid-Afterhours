@@ -549,6 +549,13 @@ jobs:
           set -o pipefail
           timeout 75s godot --headless --path . --script res://tests/combat_smoke.gd 2>&1 | tee /tmp/nightgrid-combat.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-combat.log; then exit 1; fi
+      - name: Check both arms dealers, counter access, inventory and save restoration
+        timeout-minutes: 3
+        run: |
+          set -o pipefail
+          timeout 130s godot --headless --path . --audio-driver Dummy --fixed-fps 60 --script res://tests/arms_dealer_smoke.gd 2>&1 | tee /tmp/nightgrid-dealers.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-dealers.log; then exit 1; fi
+          grep -q "ARMS_DEALER PASS" /tmp/nightgrid-dealers.log
       - name: Validate radial equipment wheel input, pause ownership and ammo preservation
         timeout-minutes: 2
         run: |

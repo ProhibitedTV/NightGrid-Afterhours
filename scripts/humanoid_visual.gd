@@ -66,8 +66,7 @@ func set_weapon_pose(id: String, aiming: bool) -> void:
 	_weapon_aiming = aiming
 	if is_instance_valid(_weapon_display):
 		_weapon_display.visible = id != "holstered"
-		_weapon_display.get_node("Pulse").visible = id == "pulse"
-		_weapon_display.get_node("Arc").visible = id == "arc"
+		preload("res://scripts/arcade_equipment.gd").select_prop(_weapon_display, id)
 
 func _build_weapon_display() -> void:
 	# Original compact sci-fi prop meshes, no real-world firearm blueprint.
@@ -75,14 +74,7 @@ func _build_weapon_display() -> void:
 	_weapon_display.name = "EquippedWeapon"
 	_arms[1].add_child(_weapon_display)
 	_weapon_display.position = Vector3(0.04, -0.73, 0.0)
-	for id in ["Pulse", "Arc"]:
-		var item := Node3D.new()
-		item.name = id
-		_weapon_display.add_child(item)
-		var tint := Color("567b83") if id == "Pulse" else Color("926f67")
-		_box(item, "Shell", Vector3(0, -0.09, 0.04), Vector3(0.105, 0.26 if id == "Pulse" else 0.39, 0.15), tint, "STEEL")
-		_box(item, "Housing", Vector3(0, 0.01, -0.045), Vector3(0.09, 0.12, 0.08), Color("26353e"), "LEATHER")
-		_box(item, "Accent", Vector3(0, -0.13, 0.12), Vector3(0.075, 0.09, 0.014), Color("81d5cd") if id == "Pulse" else Color("e3bb83"), "STEEL")
+	_weapon_display.rotation.x = PI * 0.5
 	_weapon_display.hide()
 
 func _process(delta: float) -> void:
