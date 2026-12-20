@@ -32,6 +32,9 @@ static var _wheel_sets: Dictionary = {}
 var _rim_batch: MultiMesh
 var _rim_rest: Array[Transform3D] = []
 var _wheel_phase := 0.0
+var _radius := .44
+var _braking := false
+var traffic_model := ""
 static var _body_shapes: Dictionary = {}
 var _crash_zones := Vector2.ZERO
 var _crash_condition := 100.0
@@ -70,9 +73,8 @@ func lease_ambient(path: Array[Vector3], entry: Dictionary) -> void:
 	dwell_remaining = 0.0
 	last_served = -1
 	laps = 0
-	_reset_wheel_phase()
 	_leased = true
-	_pristine_coach = CarCoachwork.mesh_for(paint)
+	_fit_fleet_car()
 	_reset_crash()
 	collision_layer = 1
 	collision_mask = 1
@@ -213,6 +215,9 @@ func _physics_process(delta: float) -> void:
 					speed = 0.0
 					velocity = Vector3.ZERO
 					return
+	if not buses and _braking != (cap < speed or is_zero_approx(cap)):
+		_braking = not _braking
+		_coach.set_instance_shader_parameter("braking", float(_braking))
 	speed = move_toward(speed, cap, (3.0 if speed < cap else 9.0) * delta)
 	rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), minf(delta * 5.5, 1.0))
 	velocity = direction * speed
@@ -268,7 +273,7 @@ func receive_vehicle_impact(world_contact: Vector3, direction: Vector3, closing:
 
 func _update_crash_visual() -> void:
 	if is_instance_valid(_coach) and _pristine_coach != null:
-		var offset := 1.8 if buses else 0.0
+		var offset := 1.8 if buses else _pristine_coach.get_aabb().size.z * .5 - 2.275
 		var mesh := Crumple.build(_pristine_coach, -1.0, _crash_zones.x, offset)
 		_coach.mesh = Crumple.build(mesh, 1.0, _crash_zones.y, offset)
 	CrashFX.sync_smoke(self, _crash_condition, Vector4(_crash_zones.x, _crash_zones.y, 0, 0), Vector3(0, -.5 if buses else .12, -3.65 if buses else -1.55))
@@ -334,30 +339,49 @@ func _build_body() -> void:
 	var hitbox := CollisionShape3D.new()
 	hitbox.shape = _body_shapes[buses]
 	add_child(hitbox)
-	var coach := BusCoachwork.build(paint) if buses else CarCoachwork.build(paint)
-	coach.name = "CityBusCoachwork" if buses else "CivilianCarCoachwork"
-	add_child(coach)
-	_coach = coach as MeshInstance3D
+	if not buses:
+		_coach = MeshInstance3D.new()
+		_coach.name = "CivilianCarCoachwork"
+		add_child(_coach)
+		var wheels := MultiMeshInstance3D.new()
+		wheels.name = "Tires"
+		_rim_batch = MultiMesh.new()
+		_rim_batch.transform_format = MultiMesh.TRANSFORM_3D
+		_rim_batch.instance_count = 4
+		wheels.multimesh = _rim_batch
+		add_child(wheels)
+		_fit_fleet_car()
+		return
+	_coach = BusCoachwork.build(paint)
+	_coach.name = "CityBusCoachwork"
+	add_child(_coach)
 	_pristine_coach = _coach.mesh as ArrayMesh
-	if not _wheel_sets.has(buses):
-		var radius := 0.44 if buses else CarCoachwork.TIRE_RADIUS
-		_wheel_sets[buses] = [
-			_wheel_batch(WheelArt.tire(radius)),
-			WheelArt.rim(radius),
-		]
+	if _wheel_sets.is_empty():
+		_wheel_sets["tires"] = _wheel_batch(WheelArt.tire(_radius))
+		_wheel_sets["rims"] = WheelArt.rim(_radius)
 	var tires := MultiMeshInstance3D.new()
 	tires.name = "Tires"
-	tires.multimesh = _wheel_sets[buses][0]
+	tires.multimesh = _wheel_sets["tires"]
 	tires.material_override = Materials.surface("ASPHALT", Color("171a20"))
 	add_child(tires)
 	var hubs := MultiMeshInstance3D.new()
 	hubs.name = "Hubs"
-	# Share immutable rim geometry, not the independently animated transforms.
-	_rim_batch = _wheel_batch(_wheel_sets[buses][1])
+	_rim_batch = _wheel_batch(_wheel_sets["rims"])
 	_rim_rest.assign(_rim_batch.get_meta("wheel_transforms"))
 	hubs.multimesh = _rim_batch
 	hubs.material_override = Materials.surface("METAL", Color("89939c"))
 	add_child(hubs)
+
+func _fit_fleet_car() -> void:
+	traffic_model = CarCoachwork.model_for(vehicle_id)
+	var data := CarCoachwork.fit(_coach, traffic_model, paint)
+	_pristine_coach = _coach.mesh
+	_radius = data.radius
+	_rim_batch.mesh = data.wheel
+	_rim_rest.assign(data.poses)
+	_braking = false
+	_coach.set_instance_shader_parameter("braking", 0.0)
+	_reset_wheel_phase()
 
 func _wheel_batch(mesh: Mesh) -> MultiMesh:
 	var batch := MultiMesh.new()
@@ -365,9 +389,9 @@ func _wheel_batch(mesh: Mesh) -> MultiMesh:
 	batch.mesh = mesh
 	batch.instance_count = 4
 	var axes := Basis(Vector3.BACK, PI * 0.5)
-	var x := 1.18 if buses else 0.94
-	var y := BusCoachwork.AXLE_Y if buses else CarCoachwork.AXLE_Y
-	var axles: Array = BusCoachwork.AXLES if buses else CarCoachwork.AXLES
+	var x := 1.18
+	var y := BusCoachwork.AXLE_Y
+	var axles: Array = BusCoachwork.AXLES
 	var wheel_transforms: Array[Transform3D] = []
 	for side in [-1.0, 1.0]:
 		for axle in axles:
@@ -388,8 +412,7 @@ func _roll_wheels(displacement: Vector3) -> void:
 	var signed_metres := displacement.dot(-global_basis.z)
 	if absf(signed_metres) < 0.0001:
 		return
-	var radius := 0.44 if buses else CarCoachwork.TIRE_RADIUS
-	_wheel_phase = fposmod(_wheel_phase + signed_metres / radius, TAU)
+	_wheel_phase = fposmod(_wheel_phase + signed_metres / _radius, TAU)
 	_apply_wheel_phase()
 
 func _reset_wheel_phase() -> void:
@@ -398,10 +421,10 @@ func _reset_wheel_phase() -> void:
 		_apply_wheel_phase()
 
 func _apply_wheel_phase() -> void:
-	# Local +Y maps onto world-local -X. Positive forward displacement
-	# moves the tire's bottom contact towards the rear of the vehicle.
-	var rotation_basis := Basis(Vector3.UP, _wheel_phase)
+	# Chassis-space rotation keeps both sides rolling in the same direction,
+	# including wheels whose outward faces are turned through 180 degrees.
+	var rotation_basis := Basis(Vector3.LEFT, _wheel_phase)
 	for i in range(_rim_rest.size()):
 		var pose := _rim_rest[i]
-		pose.basis = pose.basis * rotation_basis
+		pose.basis = rotation_basis * pose.basis
 		_rim_batch.set_instance_transform(i, pose)

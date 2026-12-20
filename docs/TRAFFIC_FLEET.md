@@ -1,0 +1,45 @@
+# Street traffic
+
+Both the 25-car population and the optional lease pool use the same seven
+street models. The route ID picks the model independently of the actor slot
+and of the seeded paint RNG. The four boardable buses, police, player cars
+and save identifiers retain their existing owners.
+
+## Source and rebuild
+
+From the imported project run Godot 4.8 with a real rendering device.
+The editor build needs the native skinning path to freeze the seated pose.
+
+```
+godot --path . --audio-driver Dummy --script tools/art/bake_traffic_fleet.gd
+```
+
+The input is the project's Cinder and imported vehicle rigs, including
+FleetFinishes, the source wheel pivots, alloy and tire geometry, registration
+atlas and cabin. Drivers use the [public resident cast](../assets/models/nightgrid/residents/SOURCE.md)
+and existing seated pose, frozen at build time. Color samples from resident
+textures are stored per vertex, with no runtime skeletons. No new external
+models or textures are needed. Commit the compressed motor_pool/traffic.res
+alongside changes to those inputs. The offline tool is never run in traffic.
+
+The body combines trim, paint, glazing and registration into four surfaces.
+One four-instance MultiMesh per car spins two wheel surfaces. Brake calipers
+stay on the body. Godot generates index LODs from each batch. The same
+source mesh is shared until impact, which deforms a private copy. Surface
+counts exclude shadows, depth and other passes.
+
+The original lane poses have y = 1 m. Fit each rig uniformly within the
+2.25 by 4.55 m collision footprint and set the tire contact to the asphalt
+at y = 0.008 m. Larger vehicles consequently look smaller than their
+drivable equivalents. Tall rooflines can extend above the existing 1.55 m
+traffic collider. No traffic physics or save schema changes. Driver poses
+are fixed. Plates and commercial markings are shared by model.
+
+## Checks
+
+Use the civilian_car_coachwork, traffic_wheel_motion, vehicle_crash,
+pooled_traffic and transport smoke tests under tests/. In a connected
+campaign check the four loop roads including the central and waterfront
+crossings. Look for vehicle contact at crosswalks, correct wheel direction
+on both sides, changing brake lamps and route lettering on the stop faces.
+The atlas is on M and the city directory is on Shift+M.

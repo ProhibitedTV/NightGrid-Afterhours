@@ -18,7 +18,6 @@ const StreetRoute = preload("res://scripts/street_route.gd")
 const DrivingTrial = preload("res://scripts/driving_trial.gd")
 var _driving_trial := DrivingTrial.new()
 var _trial_beacon: Node3D
-var _trial_beacon_label: Label3D
 var _trial_ghost: Node3D
 var _trial_rival_visual:Node3D
 const CircuitRival=preload("res://scripts/circuit_rival.gd")
@@ -5485,14 +5484,6 @@ func _create_trial_beacon() -> void:
 	ring.position.y=.18
 	ring.material_override=_make_material(Color("68e0da"),true)
 	_trial_beacon.add_child(ring)
-	_trial_beacon_label=Label3D.new()
-	_trial_beacon_label.position.y=3.6
-	_trial_beacon_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	_trial_beacon_label.font_size=42
-	_trial_beacon_label.pixel_size=.012
-	_trial_beacon_label.modulate=Color("b2fff0")
-	_trial_beacon_label.outline_size=8
-	_trial_beacon.add_child(_trial_beacon_label)
 	add_child(_trial_beacon)
 	_sync_trial_beacon()
 
@@ -5509,11 +5500,8 @@ func _sync_trial_beacon()->void:
 		selected=routed if not routed.is_empty() else (DrivingTrial.BRICK if focus.distance_squared_to(DrivingTrial.BRICK_START)<focus.distance_squared_to(DrivingTrial.START) else DrivingTrial.SOUTH)
 		target=DrivingTrial.BRICK_START if selected==DrivingTrial.BRICK else DrivingTrial.START
 	var at:=Vector3(target.x,0.0,target.y)
-	var title:="CHECKPOINT %d / %d"%[_driving_trial.index+1,_driving_trial.gates().size()] if _driving_trial.active else DrivingTrial.name_for(selected).to_upper()+" / START"
 	if _trial_beacon.position!=at:
 		_trial_beacon.position=at
-	if _trial_beacon_label.text!=title:
-		_trial_beacon_label.text=title
 	_trial_beacon.visible=is_instance_valid(player) and not is_instance_valid(_opening_office) and not interiors.call("is_inside") and _actor().global_position.distance_squared_to(at)<120.0*120.0
 
 func _create_trial_ghost()->void:
@@ -5525,14 +5513,6 @@ func _create_trial_ghost()->void:
 	_trial_rival_visual=visual
 	_trial_ghost.add_child(visual)
 	add_child(_trial_ghost)
-	var label:=Label3D.new()
-	label.text="RIVAL / NON-CONTACT"
-	label.position.y=2.0
-	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	label.font_size=28
-	label.pixel_size=.009
-	label.modulate=Color("91eaff")
-	_trial_ghost.add_child(label)
 
 func _tick_circuit_rival(delta:float)->void:
 	if not _circuit_rival.active:

@@ -165,8 +165,11 @@ func _check_bus_stop_resources(traffic: Node3D) -> bool:
 	for child in traffic.get_children():
 		if child is MeshInstance3D:
 			parts.append(child)
+			for face in child.get_children():
+				if face is Label3D:
+					labels.append(face)
 		elif child is Label3D:
-			labels.append(child)
+			return false
 	if stops.size() != 16 or parts.size() != 32 or labels.size() != 16:
 		return false
 	var directions := [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]
@@ -193,7 +196,12 @@ func _check_bus_stop_resources(traffic: Node3D) -> bool:
 				return false
 			meshes[part] = mesh
 			materials[part] = material
-		if labels[i].position != base + Vector3.UP * 3.12 or labels[i].text != ("B / OUTER CONNECTOR" if i >= 8 else "B / CITY LOOP"):
+		var panel := parts[i * 2 + 1]
+		if not panel.basis.z.is_equal_approx(Vector3(direction.z,0,-direction.x)):
+			return false
+		if labels[i].get_parent() != panel or labels[i].billboard != BaseMaterial3D.BILLBOARD_DISABLED:
+			return false
+		if not labels[i].position.is_equal_approx(Vector3(0,0,.098)) or labels[i].text != ("B / OUTER CONNECTOR" if i >= 8 else "B / CITY LOOP"):
 			return false
 	return meshes.size() == 2 and materials.size() == 2 and meshes[0] != meshes[1] and materials[0] != materials[1]
 

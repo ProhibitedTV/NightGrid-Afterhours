@@ -250,19 +250,22 @@ func _build_bus_stops() -> void:
 		var base := _stops[i] + right_side * 8.0
 		base.y = 0.24
 		_stop_box(base + Vector3.UP * 1.45, pole_mesh, pole_material)
-		_stop_box(base + Vector3.UP * 2.7, sign_mesh, sign_material)
-		var name := Label3D.new()
-		name.text = "B / OUTER CONNECTOR" if i >= 8 else "B / CITY LOOP"
-		name.font_size = 35
-		name.pixel_size = 0.008
-		name.modulate = Color("fff2c5")
-		name.position = base + Vector3.UP * 3.12
-		name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		add_child(name)
+		var sign := _stop_box(base + Vector3.UP * 2.7, sign_mesh, sign_material)
+		sign.rotation.y = atan2(-right_side.x, -right_side.z)
+		var route := Label3D.new()
+		route.text = "B / OUTER CONNECTOR" if i >= 8 else "B / CITY LOOP"
+		route.font_size = 48
+		route.pixel_size = .0021
+		route.modulate = Color("151e2b")
+		route.outline_size = 0
+		route.position.z = sign_mesh.size.z * .5 + .003
+		route.double_sided = false
+		sign.add_child(route)
 
-func _stop_box(at: Vector3, mesh: BoxMesh, material: StandardMaterial3D) -> void:
+func _stop_box(at: Vector3, mesh: BoxMesh, material: StandardMaterial3D) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
 	instance.position = at
 	instance.material_override = material
 	add_child(instance)
+	return instance

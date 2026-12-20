@@ -144,7 +144,7 @@ func _draw() -> void:
 		return
 	draw_set_transform(Vector2.ZERO,0,size/Vector2(1920,1080))
 	if not opened:
-		if not world.assembly and world.assembly_area.is_empty():
+		if not world.assembly:
 			return
 		draw_rect(Rect2(686,21,548,74),Color("081625ed"))
 		draw_rect(Rect2(686,21,5,74),AQUA)

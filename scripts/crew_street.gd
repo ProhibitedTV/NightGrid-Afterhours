@@ -29,7 +29,6 @@ var _candidate := ""
 var _links := {}
 var _nearby := {}
 var _clearance := Clearance.new()
-var _flag := Label3D.new()
 var _goods: Node3D
 
 func install(owner_world: Node3D) -> void:
@@ -48,13 +47,6 @@ func install(owner_world: Node3D) -> void:
 				if not _nearby.has(cell):
 					_nearby[cell] = []
 				_nearby[cell].append(key)
-	_flag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_flag.visibility_range_end = 39.0
-	_flag.font_size = 64
-	_flag.pixel_size = .004
-	_flag.outline_size = 14
-	_flag.hide()
-	add_child(_flag)
 
 func restore(data: Dictionary) -> void:
 	_clear()
@@ -71,16 +63,8 @@ func _clear() -> void:
 	district = ""
 	_candidate = ""
 	handover = false
-	_flag.hide()
 	if panel:
 		world._close_venue()
-
-func _banner() -> void:
-	var crew: Dictionary = Ledger.CREWS[ledger.owner(district)]
-	_flag.global_position = center+Vector3.UP*3.05
-	_flag.modulate = crew.color
-	_flag.text = crew.mark+"  "+Ledger.SITES[district].name+"  /  "+crew.name
-	_flag.show()
 
 func _stage_corner() -> void:
 	# Curb-side dressing leaves the certified 0.9 m walking lane and both
@@ -133,7 +117,6 @@ func _admit(at: Vector3) -> void:
 		center = Vector3(mid.x,TOP,mid.z)
 		axis = link.start.direction_to(link.end)
 		_stage_corner()
-		_banner()
 	_candidate = ""
 
 func _arrive(at: Vector3) -> void:
@@ -210,14 +193,12 @@ func _hit(member: CharacterBody3D, amount: float) -> void:
 			return
 		held = 0
 		remaining = LIMIT
-		_flag.text = "CONTEST  /  "+Ledger.SITES[district].name
 		for defender in members:
 			if defender.armed():
 				defender.shot_in = 2.5 if defender.role == Member.GUARD else 5.0
-				defender.tell("Guard • ready" if defender.role == Member.GUARD else "Backup inbound",true)
 			else:
 				defender.surrender()
-		world._notify("TURF / Break both defenders' resolve. Hold the sign for 5s.")
+		world._notify("TURF / Break both defenders' resolve. Hold the corner for 5s.")
 	if member.armed():
 		member.resolve -= amount
 		if member.resolve <= 0:
@@ -243,22 +224,13 @@ func _fight(delta: float, at: Vector3) -> void:
 			var query := PhysicsRayQueryParameters3D.create(start,at,1,[world.player.get_rid()])
 			if start.distance_squared_to(at) < 18.0*18.0 and get_world_3d().direct_space_state.intersect_ray(query).is_empty():
 				world.health -= 7.0 if guard else 10.0
-				member.tell("Pulse • hit" if guard else "Arc • hit",true)
-			else:
-				member.tell("No sight")
 			member.shot_in = 3.0 if guard else 4.0
-		elif member.shot_in < 1.0:
-			member.tell("Guard • aiming" if guard else "Backup • aiming",true)
 	if defenders > 0:
 		return
 	held = held+delta if at.distance_squared_to(center) < 3.5*3.5 else 0.0
-	var countdown := "HOLD  /  %ds" % ceili(maxf(0,HOLD-held))
-	if _flag.text != countdown:
-		_flag.text = countdown
 	if held >= HOLD:
 		ledger.resolve(true)
 		handover = true
-		_banner()
 		world._notify("VICTORY / "+district+" now belongs to "+Ledger.CREWS[ledger.alliance].name)
 
 func retreat() -> void:
@@ -267,16 +239,20 @@ func retreat() -> void:
 	ledger.resolve(false)
 	for member in members:
 		member.stand_down()
-	_banner()
 	world._notify("TURF LOST / "+district+" held. Regroup for 15 seconds.")
 
 func objective() -> String:
 	if not ledger.contest.is_empty():
 		var left := int(not members[Member.GUARD].yielding)+int(not members[Member.RESPONDER].yielding)
-		var goal := "%d defenders left" % left if left else "Hold under sign • %ds" % ceili(HOLD-held)
+		var goal := "%d defenders left" % left
+		if left == 0:
+			var meters := center.distance_to(world.player.global_position)
+			goal = "Hold corner • %ds" % ceili(HOLD-held) if meters < 3.5 else "Return to corner • %dm" % ceili(meters)
+		elif members.any(func(member): return not member.yielding and member.shot_in < 1.0):
+			goal += " • Taking aim"
 		return "TURF  %ds  /  %s  /  Leave 26m to retreat" % [ceili(remaining),goal]
 	if not ledger.cargo.is_empty():
-		return "%s  /  Deliver to any OTHER crew pin (M)" % Ledger.Pack.FREIGHT[ledger.cargo]
+		return "%s  /  Deliver to another crew pin on the local map" % Ledger.Pack.FREIGHT[ledger.cargo]
 	return ""
 
 func can_talk() -> bool:

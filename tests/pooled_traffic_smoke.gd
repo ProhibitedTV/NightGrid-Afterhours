@@ -51,6 +51,14 @@ func _verify() -> void:
 	var fleet: Array = traffic.get("fleet")
 	if not _check(fleet.size() == stats["leased_cars"] + 4, "registries include active leases and four persistent buses"):
 		return
+	const Coach = preload("res://scripts/civilian_car_coachwork.gd")
+	for car in fleet:
+		if car.buses:
+			continue
+		var model := Coach.model_for(car.vehicle_id)
+		var data: Dictionary = Coach.Bank.get_meta(model)
+		if not _check(car.traffic_model == model and car.get_node("CivilianCarCoachwork").mesh == data.body and car.get_node("Tires").multimesh.mesh == data.wheel, "leased car uses its own fleet body and wheels"):
+			return
 	var state: Dictionary = traffic.call("snapshot")
 	var ids := {}
 	for actor in state["vehicles"]:

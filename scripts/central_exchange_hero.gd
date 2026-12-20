@@ -343,16 +343,17 @@ func _build_signal_mount() -> void:
 		Vector3(0.48, 0.085, 0.02), "REFLECTOR", Color("e9b874"))
 	_stats["mounted_signal_heads"] = 2
 
-func _sign(text_value: String, at: Vector3, color: Color, size: int) -> void:
+func _sign(text_value: String, at: Vector3, color: Color, size: int, facing: float) -> void:
 	var sign := Label3D.new()
 	sign.text = text_value
 	sign.position = at
 	sign.font_size = size
 	sign.pixel_size = 0.0040
-	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.rotation.y = facing
+	sign.double_sided = false
 	sign.modulate = color
 	sign.outline_modulate = Color("122532")
-	sign.outline_size = 7
+	sign.outline_size = 1
 	add_child(sign)
 	_stats["crossing_signs"] += 1
 
@@ -364,8 +365,6 @@ func _build_street_furniture() -> void:
 			var corner := Vector3(sx * 11.1, 0.0, sz * 11.0)
 			if sx > 0.0 and sz > 0.0:
 				# Avoid duplicating NE signal's existing mast and cabinet.
-				_sign("M / EXCHANGE", corner + Vector3.UP * 2.8,
-					Color("9de8da"), 38)
 				continue
 			_cylinder("CrosswalkInformationPost", corner + Vector3.UP * 1.55,
 				0.078, 3.1, "METAL", Color("7b8991"))
@@ -373,20 +372,17 @@ func _build_street_furniture() -> void:
 				Vector3(1.38, 0.48, 0.10), "METAL", Color("293f52"))
 			_box("WayfindingLightBlade", corner + Vector3.UP * 2.44,
 				Vector3(1.24, 0.035, 0.16), "EMISSION", NIGHT_CYAN)
-			_sign("CROSS  /  M", corner + Vector3.UP * 2.72,
-				Color("b0e6dc"), 27)
+			_sign("CROSS  /  M", corner + Vector3(0, 2.70, -sz * .054),
+				Color("b0e6dc"), 32, PI if sz > 0 else 0.0)
 			_box("ProtectiveBollard", corner + Vector3(-sx * 1.06, 0.51, sz * 1.20),
 				Vector3(0.22, 0.94, 0.22), "METAL", Color("667884"))
 			_box("BollardReflector", corner + Vector3(-sx * 1.06, 0.86, sz * 1.20),
 				Vector3(0.245, 0.065, 0.245), "REFLECTOR", Color("d2bb8c"))
-	_box("DistrictNameBlade", Vector3(-11.2, 4.50, 11.2),
+	# Use the existing signal mast at the fourth corner.
+	_box("DistrictNameBlade", Vector3(9.2, 3.25, 9.02),
 		Vector3(3.20, 0.59, 0.16), "METAL", Color("263c4d"))
-	_sign("CENTRAL  /  EXCHANGE", Vector3(-11.2, 4.53, 11.38),
-		Color("d0e3d9"), 32)
-	# Four warm/cool contrast points without a full-scale glowing street grid.
-	for sx in [-1.0, 1.0]:
-		_sign("NIGHTGRID  06", Vector3(sx * 10.5, 1.25, -9.8),
-			Color("d1af82"), 24)
+	_sign("CENTRAL  /  EXCHANGE", Vector3(9.2, 3.25, 8.935),
+		Color("d0e3d9"), 44, PI)
 
 func _build_night_light() -> void:
 	var fixture := _box("SuspendedAreaFixture", Vector3(-9.25, 4.08, 9.18),

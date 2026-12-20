@@ -236,7 +236,7 @@ func _build_venue(venue: Dictionary) -> void:
 	if venue_id=="static_room":
 		_build_stanky_flyer(front)
 	if venue_id in ["copper_cup","dock_nine","blue_hour","static_room"]:
-		var flyer:=_make_label(front,"",Vector3(-2.65,2.7,1.30),Color("e6a8cf"),20)
+		var flyer:=_make_label(front,"",Vector3(-2.65,2.7,1.91),Color("e6a8cf"),12)
 		flyer.name="BandFlyer"
 		flyer.visible=false
 		flyer.visibility_range_end=24.0
@@ -265,12 +265,10 @@ func _build_venue(venue: Dictionary) -> void:
 	if existing_front:
 		_box(front, Vector3(0.0, 4.75, 1.55), Vector3(8.4, 0.09, 0.18), accent, "", neon)
 		_box(front, Vector3(0.0, 3.75, 1.55), Vector3(8.4, 0.10, 0.18), accent, "", neon)
-		_label(front, str(venue["name"]), Vector3(0.0, 4.24, 1.45), accent, 51)
+		_label(front, str(venue["name"]), Vector3(0.0, 4.24, 1.694), accent, 51)
 	else:
 		_label(front, str(venue["name"]), Vector3(0,3.947,.178), accent, 43)
-	_label(front, str(venue["host"]) + "  /  " + kind,
-		Vector3(0.0, 3.07, 1.46), Color("b6c8d3"), 24)
-	var hours := _make_label(front, "OPEN", Vector3(3.0, 2.32, 1.34), accent, 21)
+	var hours := _make_label(front, "OPEN", Vector3(3.42, 4.24 if existing_front else 3.947, 1.694 if existing_front else .178), accent, 17)
 	_open_labels[venue_id] = hours
 	match kind:
 		"STALL":
@@ -402,12 +400,6 @@ func _build_lantern_cup_streetfront(front: Node3D, accent: Color,
 		Vector3(3.05, 0.12, 0.18), copper, "METAL")
 	_box(cafe, Vector3(0.0, 2.82, 1.63),
 		Vector3(2.54, 0.08, 0.12), accent, "", neon)
-	_label(cafe, "LANTERN CUP  /  MARA",
-		Vector3(0.0, 3.00, 1.49), Color("e4d4b9"), 27)
-	_label(cafe, "H  /  ENTER     G  /  ORDER",
-		Vector3(0.0, 1.72, 1.45), Color("b4d9d2"), 23)
-	_label(cafe, "LAST POUR 22:00  //  VESPER",
-		Vector3(0.0, 0.66, 1.45), Color("d0b49e"), 20)
 
 func _build_bar(root: Node3D, accent: Color, neon: StandardMaterial3D) -> void:
 	_box(root, Vector3(0.0, 1.12, -0.04), Vector3(7.4, 1.06, 1.05), Color("674b56"))
@@ -474,7 +466,7 @@ func _make_label(parent: Node3D, contents: String, at: Vector3, color: Color, po
 	label.modulate = color
 	label.outline_size = 7
 	label.outline_modulate = Color("101623")
-	label.double_sided = true
+	label.double_sided = false
 	parent.add_child(label)
 	return label
 
@@ -617,7 +609,6 @@ func _build_ironwake_display(front:Node3D)->void:
 		model.position=Vector3(3.05+float(i)*0.64,0.88,1.91)
 		model.rotation.y=PI
 		_string_display.add_child(model)
-	_label(_string_display,"IRONWAKE / DISPLAY ONLY",Vector3(3.37,2.18,1.77),Color("b9a48d"),15)
 
 ## Ambient stage dressing only; one retained visual, no crowd lease, sound
 ## source, collisions, progression or extra physics body.

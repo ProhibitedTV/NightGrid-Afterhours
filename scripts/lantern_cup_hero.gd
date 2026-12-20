@@ -378,8 +378,6 @@ func _build_banquette_nooks() -> void:
 		Vector3(0.31, 0.07, 0.43), "BRASS", BRASS)
 	_box("MaraNotesScreen", Vector3(4.90, 1.12, 3.45),
 		Vector3(0.28, 0.025, 0.38), "NEON", TEAL.darkened(0.55))
-	_label("G  /  SHIFT NOTES", Vector3(5.30, 1.70, 3.51),
-		Color("bdd8c9"), 22, PI * 0.5)
 
 func _build_furniture() -> void:
 	# Six sculpted pedestal tables and coffee service; all are positioned in

@@ -20,16 +20,21 @@ func _verify()->void:
 	var tires_by_type:Dictionary={}
 	for actor in fleet:
 		var tire:MultiMeshInstance3D=actor.get_node("Tires")
-		var rim:MultiMeshInstance3D=actor.get_node("Hubs")
-		var radius:float=0.44 if actor.buses else Coach.TIRE_RADIUS
-		if not _check(rim.multimesh.mesh==Wheel.rim(radius) and tire.multimesh.mesh==Wheel.tire(radius) and rim.multimesh.instance_count==4 and tire.multimesh.instance_count==4,"two four-instance batches, shared art"):
-			return
-		if not _check(not batches.has(rim.multimesh) and rim.multimesh.mesh.get_aabb().size.y<0.30,"independent phase and bounded rim geometry"):
+		var rim:MultiMeshInstance3D=actor.get_node("Hubs") if actor.buses else tire
+		var radius:float=actor._radius
+		if actor.buses:
+			if not _check(rim.multimesh.mesh==Wheel.rim(radius) and tire.multimesh.mesh==Wheel.tire(radius) and rim.multimesh.instance_count==4 and tire.multimesh.instance_count==4,"bus wheel batches"):
+				return
+			if tires_by_type.has("bus") and not _check(tires_by_type["bus"]==tire.multimesh,"shared bus tire batch"):
+				return
+			tires_by_type["bus"]=tire.multimesh
+		else:
+			var data:Dictionary=Coach.Bank.get_meta(actor.traffic_model)
+			if not _check(rim.multimesh.mesh==data.wheel and rim.multimesh.instance_count==4 and radius==data.radius,"authored rolling wheel assembly"):
+				return
+		if not _check(not batches.has(rim.multimesh),"independent phase"):
 			return
 		batches[rim.multimesh]=true
-		if tires_by_type.has(actor.buses) and not _check(tires_by_type[actor.buses]==tire.multimesh,"stationary tire batches remain shared"):
-			return
-		tires_by_type[actor.buses]=tire.multimesh
 		actor.call("_reset_wheel_phase")
 		var forward:Vector3=-actor.global_basis.z
 		var before:Dictionary=actor.snapshot()

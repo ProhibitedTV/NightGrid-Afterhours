@@ -3,7 +3,6 @@ extends Node3D
 const Logic = preload("res://scripts/logical_traffic.gd")
 const Safety = preload("res://scripts/streaming_safety.gd")
 const Vehicle = preload("res://scripts/traffic_vehicle.gd")
-const Coachwork = preload("res://scripts/civilian_car_coachwork.gd")
 const Profile = preload("res://scripts/streaming_profile.gd")
 const PERIOD = 0.20
 const CELL = 58.0
@@ -28,8 +27,6 @@ func configure(owner: Node3D, signal_controller: Node, city_seed: int, specs: Ar
 	model.configure(city_seed, specs)
 	for spec in specs:
 		_paths[spec["id"]] = spec["path"]
-	for paint in Logic.PALETTE:
-		Coachwork.mesh_for(Color(paint))
 	var default_path: Array[Vector3] = specs[0]["path"]
 	for slot in range(Logic.MAX_ACTIVE):
 		var car := Vehicle.new()

@@ -38,7 +38,6 @@ func _ready() -> void:
 	_build_rig()
 	_build_uniform()
 	_build_face_and_hair()
-	_build_service_details()
 
 func get_character_stats() -> Dictionary:
 	return _stats.duplicate()
@@ -423,17 +422,3 @@ func _build_face_and_hair() -> void:
 		Vector3(0.038, 0.073, 0.068), "BRASS", COPPER, "hair")
 	_sphere(_head, "ServiceStatusLED", Vector3(0.248, -0.001, 0.054),
 		Vector3(0.022, 0.027, 0.013), "GLOW", GLOW, "hair")
-
-func _build_service_details() -> void:
-	# Contact label remains readable at 2-3 m in the original 3rd-person view.
-	var label := Label3D.new()
-	label.name = "MaraDialogueMarker"
-	label.text = "MARA  /  LANTERN CUP"
-	label.font_size = 28
-	label.pixel_size = 0.0031
-	label.position = Vector3(0.0, 2.40, 0.02)
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = Color("d3d8c7")
-	label.outline_size = 5
-	label.outline_modulate = Color("213340")
-	add_child(label)
