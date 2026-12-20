@@ -86,6 +86,15 @@ func configure(width: float, height: float, depth: float, wall: Color, kind: Str
 		_section("FrontWall", Vector3(side * (DOOR_WIDTH*.5+jamb*.5),ROOM_HEIGHT*.5,.13), Vector3(jamb,ROOM_HEIGHT,.26), exterior,0.,row == null)
 	_section("DoorHeader", Vector3(0,(DOOR_HEIGHT+ROOM_HEIGHT)*.5,.13), Vector3(DOOR_WIDTH,ROOM_HEIGHT-DOOR_HEIGHT,.26), exterior)
 	_section("Floor", Vector3(0,-.075,ROOM_DEPTH*.5),Vector3(ROOM_WIDTH,.15,ROOM_DEPTH),Materials.surface("CONCRETE",Color("68666a")))
+	# The visible sidewalk meets the floor, but the street collision plane
+	# is 23 cm lower. Blend into the sill behind the existing pavement.
+	# At walking speed the capsule otherwise hits the vertical slab edge.
+	const RUN = 1.35
+	const RISE = .26
+	var slope := -atan2(RISE,RUN)
+	var normal := Vector3.UP.rotated(Vector3.RIGHT,slope)
+	_section("Threshold",Vector3(0,-RISE*.5,-RUN*.5)-normal*.04,
+		Vector3(DOOR_WIDTH,.08,Vector2(RUN,RISE).length()),null,slope,false)
 	# Inward swing from the right jamb. The existing obstruction-aware
 	# storefront hinge checks characters and rigid bodies before each step.
 	door = Door.new()
