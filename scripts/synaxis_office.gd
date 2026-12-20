@@ -1,6 +1,7 @@
 extends Node3D
 ## Permanent authored headquarters ground floor, streamed by its city parcel.
 ## Only the introductory cast and mission UI are transient.
+const StreamProfile = preload("res://scripts/streaming_profile.gd")
 const BLOCK = Vector2i(1,-1)
 const LOT = 0
 const ORIGIN = Vector3(76.5,.15,-33.88)
@@ -160,7 +161,9 @@ func _ready() -> void:
 	Architecture.brand_wall(self,"EntranceBrand",Vector3(0,2.94,-10.12),.62)
 	# Fixed upper-floor shell, not a second generic building intersecting the office.
 	_solid("TowerCore",Vector3(0,32.85,0),Vector3(17,29.2,20),_material("glass",Color("354c60")))
+	var span_started := StreamProfile.begin()
 	_build_workfloor_shell(wall,floor_mat)
+	StreamProfile.end(span_started, "synaxis_hq_workfloor_shell")
 	if has_meta("staff_core_preview"):
 		_staff_core=ConnectedCore.new()
 		_staff_core.name="EastStaffCore"
@@ -173,7 +176,9 @@ func _ready() -> void:
 	parking.name="FounderParking"
 	add_child(parking)
 	# The curtain-wall batch owns all exterior spandrels at the slab datum.
+	span_started = StreamProfile.begin()
 	_build_roof_envelope()
+	StreamProfile.end(span_started, "synaxis_hq_roof_envelope")
 	Brand.wall_logo(self,"TowerBrandFront",Vector3(0,48.2,-10.24),PI,11.8)
 	Brand.wall_logo(self,"TowerBrandRear",Vector3(0,48.2,10.24),0.0,11.8)
 	_collision("SouthWall",Vector3(0,1.75,10),Vector3(17,3.5,.25))
@@ -191,11 +196,21 @@ func _ready() -> void:
 	var partition_length: float=Arrival.PARTITION_FAR_Z-Arrival.PARTITION_NEAR_Z
 	_collision("ExecutivePartition",Vector3(0,1.5,Arrival.PARTITION_NEAR_Z+partition_length*.5),Vector3(.18,3.0,partition_length))
 	_build_lobby(accent)
+	span_started = StreamProfile.begin()
 	_build_public_arrival()
+	StreamProfile.end(span_started, "synaxis_hq_public_arrival")
+	span_started = StreamProfile.begin()
 	_build_office_details(desk,accent,screen)
+	StreamProfile.end(span_started, "synaxis_hq_office_details")
+	span_started = StreamProfile.begin()
 	_build_breakroom()
+	StreamProfile.end(span_started, "synaxis_hq_breakroom")
+	span_started = StreamProfile.begin()
 	_build_ground_wayfinding(wall,accent)
+	StreamProfile.end(span_started, "synaxis_hq_ground_wayfinding")
+	span_started = StreamProfile.begin()
 	_build_corporate_relics(desk,accent,screen)
+	StreamProfile.end(span_started, "synaxis_hq_relics")
 	_restrooms=Restrooms.new()
 	_restrooms.name="Restrooms"
 	_restrooms.position=Restrooms.OFFSET
