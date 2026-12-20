@@ -31,6 +31,8 @@ var _row := ShopRow.new()
 var _public_signs := {}
 const ClothingStore = preload("res://scripts/clothing_store.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
+const FoundryCourtDetails = preload("res://scripts/foundry_court_details.gd")
+const LanternCourtPilot = preload("res://scripts/lantern_court_pilot.gd")
 const StarterGarage = preload("res://scripts/starter_garage.gd")
 const SynaxisHQ = preload("res://scripts/synaxis_office.gd")
 const SynaxisForecourt = preload("res://scripts/synaxis_forecourt.gd")
@@ -527,6 +529,11 @@ func _run_build_stage(block: Vector2i) -> bool:
 				var bench_offset:=_bench_offset(get_district_at(furniture_center))
 				if bench_offset.is_finite():
 					_install_bench_collision(furniture_center+bench_offset)
+				if _has_foundry_court(block):
+					var court := LanternCourtPilot.new()
+					court.name = "LanternCourtPilot"
+					court.position = LanternCourtPilot.ORIGIN
+					_active_chunk.add_child(court)
 				if block == BrickwaterAlley.PILOT_BLOCK:
 					_build_brickwater_alley(block.x, block.y)
 				elif not _campus_review_block(block):
@@ -536,7 +543,7 @@ func _run_build_stage(block: Vector2i) -> bool:
 					var dock_offset := -10.5 + float(left_lot["width"]) * 0.5 + DUMPSTER_LID.x * 0.5 + 0.08
 					var service_dock := Vector3((float(block.x) + 0.5) * CELL + dock_offset, 0.15,
 						(float(block.y) + 0.5) * CELL + 10.0)
-					_build_dumpster(service_dock,ShopRow.LANES.has(block))
+					_build_dumpster(service_dock,ShopRow.LANES.has(block), _has_foundry_court(block))
 				if profiled:
 					StreamProfile.end(collision_started, "shell_creation_and_registration", str(block))
 			work["phase"] = 1
@@ -1360,6 +1367,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				_detail(Vector3(right + 0.54, step_y + 0.9, center.z + 0.5), Vector3(0.09, 1.70, 5.3), Color("819198"))
 	# Replace front window stickers on the Moon Noodles parcel with an
 	# original continuous frame/reveal/glazing assembly; retain RNG draws.
+	var court_windows := _has_foundry_court(Vector2i(ix, iz))
 	var pilot_windows := ix == -3 and iz == -3
 	var window_specs: Array[Dictionary] = []
 	# Carefully varied windows. Lit and dark windows avoid checkerboard monotony.
@@ -1375,7 +1383,8 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 			else:
 				_detail(Vector3(wx, fy, front - 0.095), Vector3(width * 0.135, 1.48, 0.09), glass, glowing, "GLASS" if not lit else "")
 				_detail(Vector3(wx, fy - 0.81, front - 0.12), Vector3(width * 0.145, 0.12, 0.13), Color("101e2b"))
-			_detail(Vector3(wx, fy, back + 0.095), Vector3(width * 0.135, 1.48, 0.09), glass, false, "GLASS")
+			if not court_windows:
+				_detail(Vector3(wx, fy, back + 0.095), Vector3(width * 0.135, 1.48, 0.09), glass, false, "GLASS")
 		# Floor banding gives each building a perceived internal structure.
 		_detail(Vector3(center.x, fy - 1.55, front - 0.055), Vector3(width, 0.11, 0.13), Color("252d3d"))
 		for side in [-1.0, 1.0]:
@@ -1383,7 +1392,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				var wz := center.z + (float(side_window) - 0.5) * depth * 0.38
 				# Keep the replacement wall and its recesses free of legacy glazing.
 				var alley_side: bool = (which == 0 and side > 0.0) or (which == 1 and side < 0.0)
-				if mill_return or (brickwater_exposure and alley_side):
+				if mill_return or ((brickwater_exposure or court_windows) and alley_side):
 					continue
 				_detail(Vector3(center.x + side * (width / 2.0 + 0.07), fy, wz), Vector3(0.11, 1.45, 2.0), Color("426178"), false, "GLASS")
 
@@ -1523,7 +1532,10 @@ const DUMPSTER_LID = Vector3(2.48, 0.14, 1.90)
 const DUMPSTER_BODY_Y = 0.65
 const DUMPSTER_LID_Y = 1.37
 
-func _build_dumpster(at: Vector3, fitted := false) -> void:
+func _has_foundry_court(block: Vector2i) -> bool:
+	return block == LanternCourtPilot.BLOCK and "--lantern-court-pilot" in OS.get_cmdline_user_args()
+
+func _build_dumpster(at: Vector3, fitted := false, foundry_finish := false) -> void:
 	var props := Node3D.new()
 	props.name = "StreetPropCollision"
 	_active_chunk.add_child(props)
@@ -1536,9 +1548,11 @@ func _build_dumpster(at: Vector3, fitted := false) -> void:
 		shape.shape = _static_box_shape(part[1])
 		shape.position.y = part[0]
 		body.add_child(shape)
-		if not fitted:
+		if not fitted and not foundry_finish:
 			_dumpster_surface(body, Vector3.UP * float(part[0]), part[1], part[2])
-	if fitted:
+	if foundry_finish:
+		FoundryCourtDetails.dress_dumpster(body)
+	elif fitted:
 		_row.collection_bin(body)
 	else:
 		_dumpster_surface(body, Vector3(-0.70, 0.5, -0.94), Vector3(0.5, 0.25, 0.1), Color("e7c56e"))
