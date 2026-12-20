@@ -273,8 +273,12 @@ class Replay:
 		tree.reload_current_scene()
 		await tree.scene_changed
 		world=tree.current_scene
-		await _wait(16)
-		if not _check(world.cars[0].global_position.distance_to(Vector3(bay.x,.745,bay.y))<.1 and world.city_fleet[Catalog.KITE].global_position.distance_to(world.cars[0].global_position)>6,"old save bay conflict"):
-			return
+		for tick in 16:
+			await _wait(1)
+			var sedan: Vector3 = world.cars[0].global_position
+			var alternate: Vector3 = world.city_fleet[Catalog.KITE].global_position
+			if not _check(sedan.distance_to(Vector3(bay.x,.745,bay.y))<.1 and alternate.distance_to(sedan)>6,
+					"old save bay conflict at tick %d, sedan %s, Kite %s" % [tick,sedan,alternate]):
+				return
 		print("CAMPAIGN FLEET PASS")
 		tree.quit()

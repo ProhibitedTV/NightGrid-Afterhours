@@ -17,6 +17,47 @@ func run(controller: Control,restored: bool) -> void:
 	car = tour.world.current_car
 	output = OS.get_environment("CASCADIA_OUT")+"/"
 	var mode := OS.get_environment("CASCADIA_MODE")
+	if not tour.world.assembly:
+		var game: Node = tour.world
+		if game.harbor == null or game.harbor.boats.size()!=4 or game.crews == null or game.charging == null \
+				or game.city_fleet.size()!=7 or game.session.assembly_slot or game.session.active_save_path() != game.session.SAVE_PATH:
+			_fail("Missing campaign systems in regional world")
+			return
+		if mode == "story":
+			if game.game_menu.screen == "title":
+				await _still("title")
+				game.game_menu.get_buttons()["new"].pressed.emit()
+				await get_tree().process_frame
+				game.game_menu.get_buttons()["confirm_new"].pressed.emit()
+				return
+			for i in 45:
+				await get_tree().process_frame
+			if not is_instance_valid(game._opening_office) or game.current_car != null:
+				_fail("Story did not start at Synaxis")
+				return
+			await _still("synaxis")
+			print("STORY WORLD PASS")
+			get_tree().quit()
+			return
+		if mode == "restore":
+			if not restored:
+				if not game.session.is_valid_snapshot(game.session.read_snapshot()):
+					_fail("Missing saved campaign drive")
+					return
+				game._load_game()
+				return
+			if not game.progression.has_receipt(game.Opening.RECEIPT) or game.cash != 413:
+				_fail("Story progress lost on the road")
+				return
+		else:
+			# Fixture for the existing 3.2 km driving proof only. This is
+			# never part of New Game or of a player's save.
+			game.game_menu.hide_for_game()
+			game._accept_opening()
+			game.cash = 413
+			tour._seat_preview_driver()
+			car = game.current_car
+			tour.refresh()
 	for i in 45:
 		await get_tree().physics_frame
 	if car == null or not car.is_on_floor():
@@ -378,7 +419,7 @@ func _still(label: String) -> void:
 	for i in 4:
 		await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
-	print("STILL ",label," ",car.global_position," ",image.save_png(output+label+".png"))
+	print("STILL ",label," ",tour.actor().global_position," ",image.save_png(output+label+".png"))
 
 # Fixed-station landscape review only. Never used in drive or timing mode.
 func _habitat_views() -> void:

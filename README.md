@@ -1,11 +1,5 @@
 # NIGHTGRID: AFTERHOURS
 
-**A neon-noir open-world game about starting over in Morrow Bay, a coastal city in 2036.**
-
-Your first shift ends with a firing. After the walkout, the city opens up: take a courier job, catch the M-Line, earn a board at Foundry Commons, or head for the water at North Slip.
-
-[Published Windows playtests](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases) · [Windows development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml?query=branch%3Amain) · [Report a bug](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
-
 <!-- live-title-gallery:start -->
 ![NightGrid: Afterhours — live title screen in Brickwater at night](docs/screenshots/title/01-title-night.png)
 
@@ -13,6 +7,12 @@ Your first shift ends with a firing. After the walkout, the city opens up: take 
 
 [Dawn](docs/screenshots/title/02-title-dawn.png) · [Daylight](docs/screenshots/title/03-title-day.png) · [Neon fault](docs/screenshots/title/04-title-neon-dip.png) · [Capture provenance](docs/screenshots/title/capture.json)
 <!-- live-title-gallery:end -->
+
+**A neon-noir open-world game about starting over in Morrow Bay, a coastal city in 2036.**
+
+Your first shift ends with a firing. After the walkout, the city opens up: take a courier job, catch the M-Line, earn a board at Foundry Commons, or head for the water at North Slip.
+
+[Published Windows playtests](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases) · [Windows development builds](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml?query=branch%3Amain) · [Report a bug](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues)
 
 ## What you can play
 
@@ -34,13 +34,12 @@ The latest city update refits 98 existing walk-in storefronts across Morrow Bay 
 
 The Assembly landscape also has distinct tidal flats around Saltmere and a reworked Morrow Bay–Ironhaven approach. [See the shoreline comparisons](docs/art/cascadia-landscape/README.md#native-comparisons).
 
-## Pick a Windows build
+## Play the Cascadia campaign on Windows
 
 - **Published playtests:** Start on the [Releases page](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases). These are versioned downloads and can lag behind `main`.
 - **Current campaign development build:** Open a successful [Windows workflow run on `main`](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/workflows/windows-build.yml?query=branch%3Amain) and download `nightgrid-afterhours-windows-x64` under **Artifacts**. You may need to sign in. This is a playtest, not a new public release.
-- **Cascadia Assembly:** The [seven-settlement regional driving preview](https://github.com/ProhibitedTV/NightGrid-Afterhours/releases/tag/cascadia-preview-1) is a separate entry point from the Morrow Bay campaign. It uses a separate profile, and some arrivals are still blockouts.
 
-Extract the whole archive and keep `NightGrid-Afterhours.exe` beside its `.pck`. Check `BUILD-INFO.txt` for the source commit and `SHA256SUMS.txt` for file verification. Back up existing saves, then choose **New World** to play the opening. If your package includes **Play NightGrid.cmd**, use it for a separate local test profile.
+Extract the whole archive and keep `NightGrid-Afterhours.exe` beside its `.pck`. Check `BUILD-INFO.txt` for the source commit and `SHA256SUMS.txt` for file verification. Choose **New Game** for the Synaxis opening. Once you reach the streets, drive straight out of Morrow Bay to the six regional destinations. Press **M** for the statewide atlas or **Shift+M** for the local map. The city campaign and regional roads share one save. The arrivals are still early playtest areas. See [Cascadia travel and saves](docs/CASCADIA_ASSEMBLY.md).
 
 | Keyboard | Action |
 | --- | --- |

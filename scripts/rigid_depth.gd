@@ -6,6 +6,7 @@ const WINDOW = preload("res://shaders/row_glass.gdshader")
 const PAINT = preload("res://shaders/vehicle_paint.gdshader")
 const GLASS = preload("res://shaders/vehicle_glazing.gdshader")
 const RUBBER = preload("res://shaders/fleet_rubber.gdshader")
+const HARDWARE = preload("res://shaders/traffic_hardware.gdshader")
 const BANK = preload("res://assets/models/nightgrid/shop_row/exchange_depth.res")
 var _meshes := {}
 var _kit_depth := {}
@@ -40,7 +41,7 @@ static func opaque_slots(source: Mesh, view: MeshInstance3D = null) -> Array[int
 		elif mat is ShaderMaterial:
 			if mat.shader == GLASS:
 				continue
-			if mat.shader != WINDOW and mat.shader != PAINT and mat.shader != RUBBER:
+			if mat.shader not in [WINDOW, PAINT, RUBBER, HARDWARE]:
 				return []
 		else:
 			return []

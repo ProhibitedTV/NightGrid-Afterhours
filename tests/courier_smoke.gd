@@ -210,8 +210,12 @@ func _check_vehicle_and_save() -> void:
 	_expect(visual.get("current_pose") == &"drive_car", "The courier did not reach the seated driving loop")
 	var head := rig.get_bone_global_pose(rig.find_bone("Head")).origin
 	var seated_head := car.to_local(rig.to_global(head))
-	_expect(seated_head.x < -0.35 and seated_head.y > 0.7 and seated_head.y < 1.18,
-		"The seated head must be in the driver's side of the cabin under the roof")
+	# Compare to the actual imported eye socket, not the previous high roof.
+	var source := preload("res://scripts/imported_vehicle_visual.gd").Models["kestrel_s6"].instantiate() as Node3D
+	var eye: Vector3 = source.get_node("CameraDriver").position + Vector3.DOWN * .825
+	source.free()
+	_expect(absf(seated_head.x-eye.x) < .09 and absf(seated_head.y+.10-eye.y) < .08,
+		"The seated head must align with the fleet S6 driver eye height and lateral position")
 	evidence["seated_head_car_local"] = str(seated_head)
 	await _capture("vehicle-seated", car.global_position + Vector3(-3.0, 0.75, -1.7),
 		car.global_position + Vector3(-0.45, 0.56, -0.43))

@@ -186,12 +186,11 @@ func _build_site(site: Dictionary) -> void:
 	if existing_front:
 		_box(front, Vector3(0.0, 4.82, 1.38), Vector3(9.0, 0.09, 0.17), accent, "", neon)
 		_box(front, Vector3(0.0, 3.87, 1.38), Vector3(9.0, 0.09, 0.17), accent, "", neon)
-		_label(front, str(site["name"]), Vector3(0.0, 4.38, 1.30), accent, 46)
+		_label(front, str(site["name"]), Vector3(0.0, 4.38, 1.544), accent, 46)
 	else:
 		# 4.42 m from interaction to wall, less the 2.35 m site origin.
 		_label(front, str(site["name"]), Vector3(0,3.947,.128), accent, 43)
-	_label(front, str(site["host"]) + " / " + kind, Vector3(0.0, 3.07, 1.29), Color("b4bdc7"), 24)
-	var hours := _make_label(front, "OPEN", Vector3(3.5, 2.36, 1.21), accent, 24)
+	var hours := _make_label(front, "OPEN", Vector3(3.50, 4.36 if existing_front else 3.947, 1.544 if existing_front else .128), accent, 17)
 	_labels[id] = hours
 	match kind:
 		"GROCERY":
@@ -316,7 +315,7 @@ func _make_label(parent: Node3D, message: String, at: Vector3, tint: Color, size
 	label.modulate = tint
 	label.outline_size = 6
 	label.outline_modulate = Color("14202e")
-	label.double_sided = true
+	label.double_sided = false
 	parent.add_child(label)
 	return label
 

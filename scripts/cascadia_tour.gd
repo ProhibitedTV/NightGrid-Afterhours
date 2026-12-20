@@ -17,7 +17,7 @@ var heading := 0.0
 var hint := ""
 var _elapsed := 0.0
 var water_runs := {}
-var motor_pool := preload("res://scripts/cascadia_motor_pool.gd").new()
+var motor_pool: Control
 
 func start(restored: bool) -> void:
 	world = get_parent()
@@ -51,27 +51,39 @@ func start(restored: bool) -> void:
 			for j in range(i,mini(i+33,line.size())):
 				section.append(Graph.xy(line[j]))
 			chunks.append([Rect2(section[0],Vector2.ZERO).expand(section[-1]).grow(125),section])
-	if not restored:
-		var car: CharacterBody3D = world.get("cars")[0]
-		car.global_position = Vector3(211,1,2.25)
-		car.rotation.y = -PI*.5
-		car.set_meta("claimed",true)
-		var player: CharacterBody3D = world.get("player")
-		player.global_position = car.global_position+Vector3.BACK*1.84
-		world.get("city_details").call("set_focus",car.global_position)
-		world.get("day_night").call("set_hour",17.35)
-		world.call("_toggle_car")
-		world.set("yaw",car.rotation.y)
-		world.set("pitch",.21)
-		world.call("_snap_camera")
-	add_child(motor_pool)
-	motor_pool.setup(world)
+	if world.assembly:
+		if not restored:
+			_seat_preview_driver()
+		motor_pool = preload("res://scripts/cascadia_motor_pool.gd").new()
+		add_child(motor_pool)
+		motor_pool.setup(world)
+	else:
+		# The campaign retains its own parked cars, title and saved driver.
+		motor_pool = world.fleet_directory
 	refresh()
 	print("CASCADIA ",graph.revision," restored=",restored," at=",actor().global_position," slot=",world.get("session").call("active_save_path")," profile=",OS.get_user_data_dir())
 	if OS.get_environment("CASCADIA_QA") == "isolated" and OS.get_user_data_dir().replace("\\","/").to_lower().contains("/qa-output/cascadia/"):
 		var test := preload("res://scripts/cascadia_proof.gd").new()
 		add_child(test)
 		test.run.call_deferred(self,restored)
+
+func _seat_preview_driver() -> void:
+	var car: CharacterBody3D = world.get("cars")[0]
+	car.global_position = Vector3(211,1,2.25)
+	car.rotation.y = -PI*.5
+	car.set_meta("claimed",true)
+	var player: CharacterBody3D = world.get("player")
+	player.global_position = car.global_position+Vector3.BACK*1.84
+	world.get("city_details").call("set_focus",car.global_position)
+	world.get("day_night").call("set_hour",17.35)
+	world.call("_toggle_car")
+	world.set("yaw",car.rotation.y)
+	world.set("pitch",.21)
+	world.call("_snap_camera")
+
+func _available() -> bool:
+	return world != null and not world.game_menu.is_open() and not is_instance_valid(world._opening_office) \
+		and not world.venue_panel.visible and not world.equipment_wheel.visible and not get_tree().paused
 
 func actor() -> Node3D:
 	return world.call("_actor") as Node3D
@@ -80,7 +92,7 @@ func project(p: Vector3) -> Vector2:
 	return ORIGIN+Graph.xy(p)*SCALE
 
 func refresh() -> void:
-	if world.get("game_menu").call("is_open"):
+	if not _available():
 		opened = false
 	var subject := actor()
 	var at := subject.global_position
@@ -111,14 +123,14 @@ func _process(delta: float) -> void:
 		refresh()
 
 func _input(event: InputEvent) -> void:
-	if world == null or world.get("game_menu").call("is_open"):
+	if not _available():
 		return
 	if event.is_action_pressed("map_open") and not (event is InputEventKey and event.shift_pressed):
 		opened = not opened
 	elif opened and event.is_action_pressed("game_pause"):
 		opened = false
-	elif opened and event is InputEventKey and event.pressed and event.keycode in [KEY_LEFT,KEY_RIGHT]:
-		selected = posmod(selected+(1 if event.keycode == KEY_RIGHT else -1),graph.sites.size())
+	elif opened and (event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right")):
+		selected = posmod(selected+(1 if event.is_action_pressed("ui_right") else -1),graph.sites.size())
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -128,14 +140,16 @@ func _label(at: Vector2,text: String,px: int,color: Color=PAPER) -> void:
 	draw_string(ThemeDB.fallback_font,at,text,HORIZONTAL_ALIGNMENT_LEFT,-1,px,color)
 
 func _draw() -> void:
-	if world == null or world.get("game_menu").call("is_open"):
+	if not _available():
 		return
 	draw_set_transform(Vector2.ZERO,0,size/Vector2(1920,1080))
 	if not opened:
+		if not world.assembly:
+			return
 		draw_rect(Rect2(686,21,548,74),Color("081625ed"))
 		draw_rect(Rect2(686,21,5,74),AQUA)
 		_label(Vector2(710,52),hint,22)
-		_label(Vector2(710,80),"M   ATLAS    /    F1 • RS   POOL    /    V • ◀   VIEW    /    F5   SAVE",16,AQUA)
+		_label(Vector2(710,80),"M   ATLAS    /    F1   FLEET    /    V   VIEW    /    F5   SAVE",16,AQUA)
 		return
 	draw_rect(Rect2(0,0,1920,1080),Color("0e2d42"))
 	for shore in graph.shores:
@@ -187,10 +201,10 @@ func _draw() -> void:
 	for v: Vector2 in [Vector2(0,-14),Vector2(10,10),Vector2(0,6),Vector2(-10,10)]:
 		arrow.append(marker+v.rotated(heading))
 	draw_colored_polygon(arrow,AQUA)
-	_label(Vector2(70,78),"ASSEMBLY   /   01      +      N  ↑",19,AQUA)
+	_label(Vector2(70,78),"STATE ROUTES     /     2036      +      N  ↑",19,AQUA)
 	_label(Vector2(70,170),"Cascadia",42)
 	draw_line(Vector2(70,992),Vector2(158,992),PAPER,5)
-	_label(Vector2(70,1026),"1 km     /     Assembly scale",18)
+	_label(Vector2(70,1026),"1 km",18)
 	draw_rect(Rect2(1344,0,576,1080),INK)
 	_label(Vector2(1398,85),"AFTERHOURS    /    REGIONAL ROADS",20,AQUA)
 	_label(Vector2(1398,155),"Drive atlas",48)

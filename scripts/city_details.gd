@@ -21,6 +21,7 @@ const HorizonGarden = preload("res://scripts/horizon_commons_garden.gd")
 const MarketCounter = preload("res://scripts/market_counter.gd")
 const WalkInLot = preload("res://scripts/walk_in_lot.gd")
 const ShopRow = preload("res://scripts/shop_row.gd")
+const WorldMode = preload("res://scripts/cascadia_mode.gd")
 const HighStreet = preload("res://scripts/high_street.gd")
 const Fitted = preload("res://scripts/anubis_fitted_dressing.gd")
 const Returns = preload("res://scripts/brickwater_service_props.gd")
@@ -166,7 +167,7 @@ func generate() -> void:
 	_build_road_language()
 	_build_intersections()
 	# The old silhouette ring sits on the bay crossing at X=360.
-	if not OS.has_feature("cascadia_assembly") and not "--cascadia-assembly" in OS.get_cmdline_user_args():
+	if not WorldMode.regional:
 		_build_far_skyline()
 	_flush_instances()
 	set_focus(Vector3.ZERO)
@@ -789,7 +790,7 @@ func _build_block_base(ix: int, iz: int) -> void:
 		if not inner_x_edge:
 			_detail(center + Vector3(side * 20.8, 0.18, 0.0),
 				Vector3(0.48, 0.24, 42.0), Color("bfc0bd"), false, "PHOTO_CURB")
-		if side<0 and Vector2i(ix,iz) in [Vector2i(-4,0),Vector2i(0,3)] and not OS.has_feature("cascadia_assembly") and not "--cascadia-assembly" in OS.get_cmdline_user_args():
+		if side<0 and Vector2i(ix,iz) in [Vector2i(-4,0),Vector2i(0,3)] and not WorldMode.regional:
 			# Match the two Relay apron mouths. Keep the rest of the curb.
 			for end in [-1.,1.]:
 				_detail(center+Vector3(end*13.325,.18,-20.8),Vector3(15.35,.24,.48),Color("bfc0bd"),false,"PHOTO_CURB")
@@ -1014,7 +1015,7 @@ func _build_landmark(center: Vector3, name: String) -> void:
 				for z in [-4.0, 4.0]:
 					_detail(center + Vector3(x, 2.6, z), Vector3(0.34, 5.0, 0.34), Color("75677c"))
 				_detail(center + Vector3(x, 5.20, 0.0), Vector3(0.4, 0.23, 11.0), Color("d29364"), true)
-			_label("LANTERN COURT", center + Vector3(0.0, 6.0, 11.9), label_color, 67)
+			_label("LANTERN COURT", center + Vector3(0.0, 3.35, 12.494), label_color, 38, PI, false)
 		"HELIX TERMINAL":
 			label_color = Color("6de5ee")
 			# Civic rail canopy, structural ribs and turquoise station indicator.
@@ -1027,9 +1028,8 @@ func _build_landmark(center: Vector3, name: String) -> void:
 			for x in [-9.0, -3.0, 3.0, 9.0]:
 				_detail(center + Vector3(x, 8.0, -7.8), Vector3(0.25, 0.33, 0.22), label_color, true)
 			_detail(center + Vector3(0.0, 5.30, -8.2), Vector3(13.5, 1.85, 0.20), Color("19273c"))
-			_label("HELIX TERMINAL", center + Vector3(0.0, 5.5, -8.42), label_color, 70)
+			_label("HELIX TERMINAL", center + Vector3(0.0, 5.3, -8.306), label_color, 60, PI, false)
 		"FOUNDRY COMMONS":
-			label_color = Color("d6b987")
 			# Keep the plinth and its exact collision. The plaza now supplies
 			# the continuous walk and bevels across the former cross paths.
 			_solid(center + Vector3(0.0, 1.08, -6.0), Vector3(4.7, 1.7, 4.7), Color("5c666c"))
@@ -1040,7 +1040,6 @@ func _build_landmark(center: Vector3, name: String) -> void:
 			sculpture.position = center + Vector3.BACK*7
 			_active_chunk.add_child(sculpture)
 			kit.free()
-			_label("FOUNDRY COMMONS", center + Vector3(0.0, 4.4, 17.1), label_color, 60)
 		"NORTH QUAY EXCHANGE":
 			label_color = Color("81dace")
 			# Walk-through covered market and public board, not a solid facade.
@@ -1076,7 +1075,7 @@ func _build_landmark(center: Vector3, name: String) -> void:
 			_detail(center + Vector3(0.0, 7.4, 16.5), Vector3(28.0, 0.46, 0.55), label_color)
 			for x in [-14.0, 14.0]:
 				_detail(center + Vector3(x, 3.95, 16.5), Vector3(0.56, 7.5, 0.56), Color("7e9298"))
-			_label("PIER NINE DEPOT", center + Vector3(0.0, 5.9, 16.2), label_color, 56)
+			_label("PIER NINE DEPOT", center + Vector3(0.0, 7.4, 16.219), Color("162439"), 27, PI, false)
 		"HORIZON COMMONS":
 			label_color = Color("a8dfa6")
 			# Public green and walk-through health pavilion.
@@ -1096,7 +1095,7 @@ func _build_landmark(center: Vector3, name: String) -> void:
 			_detail(center + Vector3(0.0, 5.12, 7.05), Vector3(4.08, 0.13, 0.22),
 				Color("415355"), false, "METAL")
 			_detail(center + Vector3(0.0, 5.035, 7.05), Vector3(4.0, 0.045, 0.15), Color("e4fae2"), true)
-			_label("HORIZON COMMONS", center + Vector3(0.0, 5.8, 15.4), label_color, 54)
+			_label("HORIZON COMMONS", center + Vector3(0.0, 5.4, 6.744), label_color, 25, PI, false)
 		"SOUTHWORKS HALL":
 			label_color = Color("ebc38c")
 			# Municipal service counter, bell canopy, public benches.
@@ -1108,7 +1107,7 @@ func _build_landmark(center: Vector3, name: String) -> void:
 				for z in [-7.0, 2.0]:
 					_detail(center + Vector3(x, 0.65, z), Vector3(3.2, 1.0, 1.4), Color("798084"))
 			_detail(center + Vector3(0.0, 6.0, 9.0), Vector3(6.0, 0.14, 0.18), label_color, true)
-			_label("SOUTHWORKS HALL", center + Vector3(0.0, 4.10, 8.45), label_color, 53)
+			_label("SOUTHWORKS HALL", center + Vector3(0.0, 5.25, 8.394), label_color, 27, PI, false)
 		"SABLE SQUARE":
 			label_color = Color("fc7fcb")
 			# Permanent community stage, public plaza and overhanging marquee.
@@ -1118,7 +1117,7 @@ func _build_landmark(center: Vector3, name: String) -> void:
 				_detail(center + Vector3(x, 4.6, 15.5), Vector3(0.44, 8.8, 0.44), Color("9b6190"))
 			for stripe in range(-5, 6):
 				_detail(center + Vector3(float(stripe) * 1.77, 2.25, 6.0), Vector3(1.0, 0.17, 0.25), label_color, true)
-			_label("SABLE SQUARE", center + Vector3(0.0, 7.15, 14.8), label_color, 70)
+			_label("SABLE SQUARE", center + Vector3(0.0, 5.75, 14.944), label_color, 32, PI, false)
 	_statistics["street_props"] += 1
 
 func _build_building(center: Vector3, profile: Dictionary, district: String, ix: int, iz: int, which: int,
@@ -1414,7 +1413,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	elif not ClothingStore.for_lot(Vector2i(ix,iz),which).is_empty():
 		var store:Dictionary=ClothingStore.STORES[ClothingStore.for_lot(Vector2i(ix,iz),which)]
 		label_text=str(store["name"])+" / "+str(store["style"])
-	_label(label_text, Vector3(center.x, 4.08, front - 0.42), sign_color, 54)
+	_label(label_text, Vector3(center.x, 4.08, front - 0.356), sign_color, 42, PI, false)
 	_statistics["storefronts"] += 1
 	for awning in range(4):
 		var awning_x := center.x + (float(awning) - 1.5) * width * 0.19

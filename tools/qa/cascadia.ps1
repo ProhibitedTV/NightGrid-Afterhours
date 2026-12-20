@@ -1,8 +1,8 @@
 param(
-    [ValidateSet('export','audit','time','road','cockpit','capture','fleet','proving','recall','habitat','restore','boot')]
+    [ValidateSet('export','audit','time','road','cockpit','capture','fleet','proving','recall','habitat','restore','boot','story')]
     [string]$Mode='audit',
     [string]$Godot='godot',
-    [ValidateSet('build','coachwork','driver','city')][string]$BuildFolder='build',
+    [ValidateSet('build','coachwork','driver','city','unified')][string]$BuildFolder='build',
     [switch]$SimulationOnly,
     [ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Run='first'
 )
@@ -12,18 +12,24 @@ Set-Location $root
 $base=Join-Path $root 'qa-output/cascadia'
 $folder=Join-Path $base $BuildFolder
 if ($BuildFolder -eq 'city') {$folder=Join-Path $root 'qa-output/city/Cascadia'}
-$build=Join-Path $folder 'Cascadia.exe'
+$stem='Cascadia'
+$preset='Cascadia Assembly'
+if ($BuildFolder -eq 'unified') {
+    $stem='NightGrid-Afterhours'
+    $preset='Cascadia World'
+}
+$build=Join-Path $folder "$stem.exe"
 $out=Join-Path $base $Run
 New-Item -ItemType Directory -Force -Path $folder,$out | Out-Null
 New-Item -ItemType File -Force -Path "$base/.gdignore" | Out-Null
 if ($Mode -eq 'export') {
     # asset_refinement is intentionally .gdignored. Ship precisely its source
-    # JSON as a non-resource, only via the Assembly preset.
+    # JSON as a non-resource in the two presets with regional roads.
     Copy-Item tools/asset_refinement/regional_concept.json cascadia_region.json
-    & $Godot --headless --path . --export-release 'Cascadia Assembly' $build *> "$base/export.log"
-    if ($LASTEXITCODE -or !(Test-Path "$folder/Cascadia.pck")) {throw "See $base/export.log"}
+    & $Godot --headless --path . --export-release $preset $build *> "$base/export.log"
+    if ($LASTEXITCODE -or !(Test-Path "$folder/$stem.pck")) {throw "See $base/export.log"}
     if ($BuildFolder -eq 'city') {Copy-Item -LiteralPath "$PSScriptRoot/Play Motor Pool.cmd" -Destination "$folder/Play Cascadia.cmd"}
-    Get-FileHash "$folder/Cascadia.*"
+    Get-FileHash "$folder/$stem.*"
     exit
 }
 $env:APPDATA=Join-Path $out 'roaming'
@@ -57,6 +63,7 @@ $proc=Start-Process -FilePath $build -ArgumentList $options -WindowStyle Hidden 
 if (!$proc.WaitForExit(270000)) {throw "Verify manually, timeout PID $($proc.Id)"}
 Get-Content $log -Tail 18
 $expect=@{fleet='FLEET PASS';proving='PROVING PASS';recall='RECALL PASS';habitat='HABITAT PASS';boot='BOOT PASS';audit='AUDIT pairs=42 directed=16';time='DRIVE SAVE PASS';road='DRIVE SAVE PASS';cockpit='DRIVE SAVE PASS';capture='DRIVE SAVE PASS';restore='RESTORE PASS'}
+$expect['story']='STORY WORLD PASS'
 if (!(Select-String -Path $log -SimpleMatch $expect[$Mode])) {throw "Missing acceptance marker in $log"}
 if ($Mode -eq 'audit' -and !(Select-String -Path $log -Pattern '^AUDIT .*failures=0 ')){throw 'Road audit incomplete'}
 if ($proc.ExitCode -ne 0 -or (Select-String -Path $log -Pattern 'SCRIPT ERROR:|^ERROR:')) {throw "Check $log"}

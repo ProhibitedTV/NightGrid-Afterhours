@@ -291,12 +291,12 @@ func _build_station(index: int) -> void:
 			Vector3(0.17, 0.10, 2.92), "METAL", Color("a7aca5"))
 	_station_box(platform, Vector3(0.0, 14.75, 6.13),
 		Vector3(12.2, 0.72, 0.16), "METAL", Color("1a2a39"))
-	_station_box(platform, Vector3(0.0, 14.76, 6.23),
+	_station_box(platform, Vector3(0.0, 14.45, 6.23),
 		Vector3(11.6, 0.067, 0.048), "EMISSION", Color("5ee7d8"))
 	_station_label(platform, "M-LINE  /  " + STATION_NAMES[index],
-		Vector3(0.0, 14.78, 6.31), Color("e0eee5"), 36)
+		Vector3(0.0, 14.85, 6.216), Color("e0eee5"), 36)
 	_station_label(platform, "%02d   ALL NIGHT  //  MORROW BAY" % [index + 1],
-		Vector3(0.0, 13.44, 6.31), Color("8fd3d1"), 24)
+		Vector3(0.0, 14.60, 6.216), Color("8fd3d1"), 24)
 	# Mounted passenger information faces the waiting platform, not the road.
 	_station_box(platform, Vector3(-9.4, 14.44, 6.13),
 		Vector3(5.6, 0.83, 0.18), "METAL", Color("1a2a39"))

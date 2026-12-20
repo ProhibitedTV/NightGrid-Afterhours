@@ -1,5 +1,15 @@
 # Cascadia Assembly • local drive test
 
+## Unified Windows playtest
+
+Extract the entire ZIP and run **NightGrid-Afterhours.exe** beside its matching PCK. Choose **New Game** and **Begin Chapter One**. Follow the Synaxis opening into Morrow Bay. North Slip, city activities, the street fleet and all eight intercity roads share this campaign. Drive east for Ironhaven, north for Redwood Heights or south for Saltmere. **M** opens the live atlas. **Shift+M** opens the local map. **F1** locates the seven street fleet models. Regional arrivals are early playtest areas with limited local services.
+
+Save at Lantern Court in town. Outside Morrow Bay, stop on solid pavement with no police attention or active vehicle job and press **F5** while driving. **Continue** and **F9** use the same `%APPDATA%\NightGrid\CascadiaWorld\saves\afterhours_slot_1.json`. Earlier standalone profiles stay untouched. Old Assembly drives are separate developer snapshots and cannot supply campaign progress.
+
+To build from a clean Godot 4.8 checkout, import resources, then run `./tools/qa/cascadia.ps1 -Mode export -BuildFolder unified -Godot <godot-console>`. The Windows workflow uses the same Cascadia World preset and raw graph input. From source, use `-- --connected-campaign`. The earlier Assembly harness remains available for isolated developer comparisons. Run the unified package with `-Mode audit`, then `-Mode story` with a fresh run name. Use `-Mode capture` and `-Mode restore` with the same new run name to verify the crossing and campaign persistence. The route test sets up a post-opening fixture in an isolated QA profile. Normal gameplay uses the original prologue.
+
+## Standalone regional preview
+
 Open **Cascadia.exe** with **Cascadia.pck** in the same folder. This Windows x86-64 export boots through the studio ident, then seats you in a car in Horizon Gardens, Morrow Bay. Allow time on first boot for shaders and the world to load. Drive east across the junction onto the signed Bay Crossing. Follow the gentle right then left curve to Ironhaven. Slow down after the last tower. At the freight yard, turn left for Ashford, right for Silica Valley, or head straight for Delta Junction.
 
 - W/S accelerate and reverse, A/D steer, Space brakes. Use the right trigger, left trigger, left stick and B on controller. E exits or enters when stopped.

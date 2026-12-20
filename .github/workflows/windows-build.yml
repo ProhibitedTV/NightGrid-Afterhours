@@ -79,7 +79,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          godot --headless --path . --export-release "Windows Desktop" "dist/NightGrid-Afterhours.exe"
+          cp tools/asset_refinement/regional_concept.json cascadia_region.json
+          godot --headless --path . --export-release "Cascadia World" "dist/NightGrid-Afterhours.exe"
           test -s dist/NightGrid-Afterhours.exe
           test -s dist/NightGrid-Afterhours.pck
           cp assets/models/nightgrid/courier/SOURCE.md dist/COURIER-ASSET-CREDITS.md

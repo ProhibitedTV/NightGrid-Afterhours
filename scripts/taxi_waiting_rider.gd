@@ -5,7 +5,6 @@ extends Node3D
 const Visual=preload("res://scripts/pedestrian_rig_visual.gd")
 const MODELS = preload("res://scripts/resident_cast.gd").MODELS
 var _visual:Node3D
-var _label:Label3D
 var _style:=-1
 var _departing:=false
 var _departure_elapsed:=0.0
@@ -13,17 +12,9 @@ var _departure_goal:=Vector3.ZERO
 var _seat_parent:Node
 var _seated:=false
 func _ready()->void:
-	_label=Label3D.new()
-	_label.position.y=2.05
-	_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	_label.font_size=28
-	_label.pixel_size=.006
-	_label.modulate=Color("b2fff0")
-	_label.outline_size=6
-	add_child(_label)
 	hide()
 
-func show_rider(style:int,rider:String,point:Vector3)->void:
+func show_rider(style:int,_rider:String,point:Vector3)->void:
 	if not point.is_finite():
 		hide_rider()
 		return
@@ -44,7 +35,6 @@ func show_rider(style:int,rider:String,point:Vector3)->void:
 	_visual.call("set_activity","STOREFRONT")
 	global_position=point
 	rotation.y=PI
-	_label.text=rider+" / WAITING FOR TAXI"
 	_visual.process_mode=Node.PROCESS_MODE_INHERIT
 	show()
 
@@ -58,7 +48,6 @@ func begin_departure(style:int,rider:String,point:Vector3,goal:Vector3)->void:
 	_departing=true
 	_departure_elapsed=0.0
 	_departure_goal=goal
-	_label.text=rider+" / ARRIVED"
 	_visual.call("set_activity","WALK")
 
 func advance_departure(delta:float)->bool:
@@ -96,9 +85,8 @@ func seat_rider(style:int,rider:String,car:Node3D)->bool:
 	var factor:float=pose["scale"]
 	scale=Vector3.ONE*factor
 	var hip:Vector3=pose["hip"]
-	# Real Kestrel front passenger cushion is centered at x=.49,z=-.43.
-	position=Vector3(.49,.405,-.43)-Basis(Vector3.UP,PI)*hip*factor
-	_label.hide()
+	# Passenger hip above the fleet S6 SeatPassenger hardpoint.
+	position=Vector3(.52,-.10,-.43)-Basis(Vector3.UP,PI)*hip*factor
 	_seated=true
 	return true
 
@@ -115,7 +103,6 @@ func leave_seat()->void:
 	# waiting/departure call sets its own world position and heading.
 	transform=Transform3D.IDENTITY
 	_visual.call("resume_taxi_standing")
-	_label.show()
 	_seat_parent=null
 
 func hide_rider()->void:

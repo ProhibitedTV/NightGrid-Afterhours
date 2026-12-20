@@ -120,7 +120,6 @@ func _park_kestrel(id:String,at:Vector3,paint:Color,yaw:float) -> void:
 	var car:=Kestrel.new()
 	car.name=id
 	car.configure_parking_display(paint)
-	car.batch_trim=true
 	car.position=at+Vector3.UP*.866
 	car.rotation.y=yaw
 	add_child(car)

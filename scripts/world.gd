@@ -18,7 +18,6 @@ const StreetRoute = preload("res://scripts/street_route.gd")
 const DrivingTrial = preload("res://scripts/driving_trial.gd")
 var _driving_trial := DrivingTrial.new()
 var _trial_beacon: Node3D
-var _trial_beacon_label: Label3D
 var _trial_ghost: Node3D
 var _trial_rival_visual:Node3D
 const CircuitRival=preload("res://scripts/circuit_rival.gd")
@@ -219,7 +218,8 @@ var _music_session_site:=""
 const Instruments=preload("res://scripts/instrument_catalog.gd")
 var city_perimeter: Node3D
 var assembly_area := ""
-var assembly := OS.has_feature("cascadia_assembly") or "--cascadia-assembly" in OS.get_cmdline_user_args()
+const WorldMode = preload("res://scripts/cascadia_mode.gd")
+var assembly: bool = WorldMode.preview
 var flora: Node3D
 var day_night: Node
 var street_lights: Node3D
@@ -437,6 +437,14 @@ func _ready() -> void:
 			_resume_restored_actor_after_collision_sync(current_car if current_car != null else player)
 	if not assembly:
 		_place_city_fleet(restore)
+		# A saved sedan can occupy a new fleet bay. The displaced street car
+		# moves to a spare, but its initial physics transform lasts one tick.
+		# Hold the restored cars too, before contact recovery moves either.
+		if not restore.is_empty():
+			for legacy in cars:
+				legacy.force_update_transform()
+				if legacy != current_car:
+					_resume_restored_actor_after_collision_sync(legacy)
 		for parked: CharacterBody3D in city_fleet.values():
 			parked.force_update_transform()
 			if not restore.is_empty() and parked!=current_car:
@@ -448,9 +456,9 @@ func _ready() -> void:
 	elif DisplayServer.get_name() != "headless" and not bool(session.get("boot_menu_shown")):
 		session.set("boot_menu_shown", true)
 		game_menu.call("open_title")
-	if assembly:
+	if WorldMode.regional:
 		var tour := preload("res://scripts/cascadia_tour.gd").new()
-		tour.name = "Assembly"
+		tour.name = "CascadiaAtlas"
 		add_child(tour)
 		tour.start(not restore.is_empty())
 	_log_playtest("world_ready", {"restored": not restore.is_empty()})
@@ -1769,8 +1777,9 @@ func _physics_process(delta: float) -> void:
 	_update_taxi_waiting_rider(delta)
 	if not courier_mission.gig_economy and not indoors and current_transit == null and actor.global_position.distance_to(mission_position) < CourierMission.RADIUS:
 		_advance_mission()
-	if (actor.global_position.y < -15.0 or not assembly and not indoors and
-			(absf(actor.global_position.x) > 390.0 or absf(actor.global_position.z) > 390.0)):
+	var boundary := 9500.0 if WorldMode.regional else 390.0
+	if (actor.global_position.y < -15.0 or not indoors and
+			(absf(actor.global_position.x) > boundary or absf(actor.global_position.z) > boundary)):
 		_respawn()
 	_update_driving_trial(delta)
 	_sync_trial_beacon()
@@ -2376,7 +2385,7 @@ func _clear_car_exit(car: CharacterBody3D) -> Vector3:
 	var capsule := (player.get_node("CollisionShape3D") as CollisionShape3D).shape as CapsuleShape3D
 	var collider := car.get_node("CollisionShape3D") as CollisionShape3D
 	var body := collider.shape as BoxShape3D
-	var threshold_y := collider.global_position.y - body.size.y * .5 - (.16 if assembly else 0.0)
+	var threshold_y := collider.global_position.y - body.size.y * .5 - (.16 if WorldMode.regional else 0.0)
 	var clearance := PhysicsShapeQueryParameters3D.new()
 	clearance.shape = capsule
 	clearance.collision_mask = 1
@@ -2861,7 +2870,7 @@ func _build_world_systems() -> void:
 	# Geography and botanical infill use one permanent layout.
 	flora = FloraScript.new()
 	flora.name = "CityFlora"
-	if assembly:
+	if WorldMode.regional:
 		var landscape := city_perimeter.get_node("Cascadia/Habitat")
 		flora.set("regional_canopy",landscape.call("street_canopy"))
 	if _campus_preview!=null:
@@ -2930,7 +2939,7 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	var car := CharacterBody3D.new()
 	car.name = "PoliceCruiser" if police else "StreetVehicle"
 	car.set_script(CarScript)
-	if assembly:
+	if WorldMode.regional:
 		car.safe_margin = .006
 	car.position = where
 	car.set("is_police", police)
@@ -2958,11 +2967,10 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	else:
 		var hero := KestrelVisual.new()
 		hero.name = "KestrelS6HeroVisual"
-		hero.batch_trim = true
 		hero.start_parked = true
 		hero.configure(color, police)
 		car.add_child(hero)
-	if assembly:
+	if WorldMode.regional:
 		_fit_assembly_running_gear(car,hitbox,shape)
 	add_child(car)
 	return car
@@ -3173,7 +3181,10 @@ func save_availability() -> Dictionary:
 		return {"allowed":false,"reason":"Finish charging before saving."}
 	if _blacking_out():
 		return {"allowed":false, "reason":"Wait until you wake up."}
-	if assembly and current_car != null:
+	if current_car != null and (assembly or (WorldMode.connected and
+			maxf(absf(current_car.global_position.x),absf(current_car.global_position.z)) > 245.0)):
+		if not assembly and (heat > .01 or is_instance_valid(_opening_office) or _taxi.active or _freight.active or _driving_trial.active):
+			return {"allowed":false,"reason":"Finish active jobs and lose police attention before saving."}
 		var parked := absf(float(current_car.get("speed"))) < .35 and current_car.is_on_floor()
 		return {"allowed":parked,"reason":"Stop on solid pavement to save this drive."}
 	if _campus_preview!=null:
@@ -3203,7 +3214,7 @@ func _save_game() -> bool:
 		_log_playtest("save_blocked", {"reason": message})
 	elif bool(session.call("save_snapshot", _capture_snapshot())):
 		success = true
-		message = "Cascadia drive saved." if assembly else "Progress saved at Lantern Court."
+		message = "Cascadia drive saved." if current_car != null else "Progress saved at Lantern Court."
 		if game_menu != null:
 			game_menu.call("set_has_save", true)
 		_log_playtest("save_success", {"layout_id": "morrow-bay"})
@@ -3497,7 +3508,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 			player.velocity = Vector3.ZERO
 			city_details.call("set_focus", interiors.get("exterior_position"))
 	if not interiors.call("is_inside"):
-		city_details.call("set_focus", player.global_position)
+		city_details.call("set_focus", current_car.global_position if current_car != null else player.global_position)
 		var walk_in: Node3D = city_details.call("nearby_walk_in",player.global_position)
 		if is_instance_valid(walk_in) and current_car == null and current_transit == null:
 			walk_in.call("restore_safe_threshold",player.global_position)
@@ -3508,7 +3519,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 	_refresh_courier_target()
 	_snap_camera()
 	_log_playtest("save_restored", {"layout_id": "morrow-bay"})
-	_notify("Cascadia drive restored." if assembly else "Save loaded. Morrow Bay restored.")
+	_notify("Cascadia drive restored." if current_car != null else "Save loaded. Morrow Bay restored.")
 
 func _parking_guard_near() -> bool:
 	if current_car!=null or current_transit!=null or interiors.call("is_inside"):
@@ -4024,7 +4035,7 @@ func _recover_garage_vehicle(garage: Node3D,index: int) -> void:
 	var collider := car.get_node("CollisionShape3D") as CollisionShape3D
 	var box := collider.shape as BoxShape3D
 	var bay: Vector3 = garage.call("bay_point",index)
-	var target := bay + Vector3.UP*(box.size.y*.5-collider.position.y+.05+(.16 if assembly else 0.0))
+	var target := bay + Vector3.UP*(box.size.y*.5-collider.position.y+.05+(.16 if WorldMode.regional else 0.0))
 	var query := PhysicsShapeQueryParameters3D.new()
 	var clearance := BoxShape3D.new()
 	clearance.size = box.size + Vector3(.45,0,.45)
@@ -5472,14 +5483,6 @@ func _create_trial_beacon() -> void:
 	ring.position.y=.18
 	ring.material_override=_make_material(Color("68e0da"),true)
 	_trial_beacon.add_child(ring)
-	_trial_beacon_label=Label3D.new()
-	_trial_beacon_label.position.y=3.6
-	_trial_beacon_label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	_trial_beacon_label.font_size=42
-	_trial_beacon_label.pixel_size=.012
-	_trial_beacon_label.modulate=Color("b2fff0")
-	_trial_beacon_label.outline_size=8
-	_trial_beacon.add_child(_trial_beacon_label)
 	add_child(_trial_beacon)
 	_sync_trial_beacon()
 
@@ -5496,11 +5499,8 @@ func _sync_trial_beacon()->void:
 		selected=routed if not routed.is_empty() else (DrivingTrial.BRICK if focus.distance_squared_to(DrivingTrial.BRICK_START)<focus.distance_squared_to(DrivingTrial.START) else DrivingTrial.SOUTH)
 		target=DrivingTrial.BRICK_START if selected==DrivingTrial.BRICK else DrivingTrial.START
 	var at:=Vector3(target.x,0.0,target.y)
-	var title:="CHECKPOINT %d / %d"%[_driving_trial.index+1,_driving_trial.gates().size()] if _driving_trial.active else DrivingTrial.name_for(selected).to_upper()+" / START"
 	if _trial_beacon.position!=at:
 		_trial_beacon.position=at
-	if _trial_beacon_label.text!=title:
-		_trial_beacon_label.text=title
 	_trial_beacon.visible=is_instance_valid(player) and not is_instance_valid(_opening_office) and not interiors.call("is_inside") and _actor().global_position.distance_squared_to(at)<120.0*120.0
 
 func _create_trial_ghost()->void:
@@ -5512,14 +5512,6 @@ func _create_trial_ghost()->void:
 	_trial_rival_visual=visual
 	_trial_ghost.add_child(visual)
 	add_child(_trial_ghost)
-	var label:=Label3D.new()
-	label.text="RIVAL / NON-CONTACT"
-	label.position.y=2.0
-	label.billboard=BaseMaterial3D.BILLBOARD_ENABLED
-	label.font_size=28
-	label.pixel_size=.009
-	label.modulate=Color("91eaff")
-	_trial_ghost.add_child(label)
 
 func _tick_circuit_rival(delta:float)->void:
 	if not _circuit_rival.active:
@@ -5915,7 +5907,7 @@ func _update_hud() -> void:
 	hud_notice.text = message
 	hud_notice_card.visible = not message.is_empty()
 	var quest_tracker := hud_objective.get_parent().get_parent() as Control
-	if assembly:
+	if WorldMode.regional:
 		quest_tracker.visible = assembly_area.is_empty()
 		hud_jobs.visible = hud_jobs.visible and assembly_area.is_empty()
 	var notice_top := quest_tracker.offset_top+maxf(92.0,quest_tracker.get_combined_minimum_size().y)+12.0

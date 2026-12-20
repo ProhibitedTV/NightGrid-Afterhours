@@ -13,7 +13,6 @@ signal struck(member: CharacterBody3D, amount: float)
 var role: int
 var crew_id: String
 var rig := Rig.new()
-var tag := Label3D.new()
 var gear: Node3D
 var resolve := 36.0
 var yielding := false
@@ -21,14 +20,12 @@ var shot_in := 0.0
 var post: Vector3
 var axis: Vector3
 var patrol := 1.0
-var mark: String
 var tint: Color
 var _walking := false
 
 func setup(id: String, crew: Dictionary, index: int, center: Vector3, along: Vector3, spawn: Vector3) -> void:
 	crew_id = id
 	role = index
-	mark = crew.mark
 	tint = crew.color
 	name = ROLES[index]
 	axis = along
@@ -53,24 +50,9 @@ func setup(id: String, crew: Dictionary, index: int, center: Vector3, along: Vec
 		gear.get_node("Pulse").visible = role == GUARD
 		gear.get_node("Arc").visible = role == RESPONDER
 		gear.show()
-	tag.position.y = 2.12
-	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	tag.pixel_size = .0032
-	tag.font_size = 54
-	tag.outline_size = 12
-	tag.visibility_range_end = 25.0
-	tag.visibility_range_end_margin = 2.0
-	add_child(tag)
-	tell(ROLES[role])
 
 func armed() -> bool:
 	return role == GUARD or role == RESPONDER
-
-func tell(action: String, warning := false) -> void:
-	var text := mark+"  "+action
-	if tag.text != text:
-		tag.text = text
-		tag.modulate = Color("ff6757") if warning else tint
 
 func take_arcade_damage(amount: float) -> void:
 	if not yielding and amount > 0.0:
@@ -81,7 +63,6 @@ func surrender() -> void:
 	collision_layer = 0
 	if gear:
 		gear.hide()
-	tell("Surrender" if armed() else "Fleeing")
 	rig.set_activity("YIELD")
 
 func stand_down() -> void:
@@ -90,7 +71,6 @@ func stand_down() -> void:
 	collision_layer = TARGET
 	if gear:
 		gear.show()
-	tell(ROLES[role])
 	rig.set_activity("ALERT" if role == LOOKOUT else "IDLE")
 
 func advance(goal: Vector3, speed: float, delta: float, face: Vector3) -> void:
@@ -112,12 +92,7 @@ func idle(delta: float, at: Vector3, drawn: bool) -> void:
 	var goal := post
 	if role == LOOKOUT:
 		var alert := drawn and global_position.distance_squared_to(at) < 196.0
-		if alert:
-			if tag.modulate == tint:
-				tell("Weapon! Stand back",true)
-		else:
-			if tag.modulate != tint:
-				tell(ROLES[role])
+		if not alert:
 			goal += axis*patrol*1.7
 			if global_position.distance_squared_to(goal) < .01:
 				patrol *= -1.0

@@ -56,9 +56,13 @@ func display_name() -> String:
 
 func driving_seat() -> Vector3:
 	# The seat offset is the animated rider's root, not the hip bone.
+	# The compact sports seats must also clear the courier's weighted
+	# pelvis at the bottom of the seat, including the cockpit R9 variant.
+	if model_id == RoadCars.V2:
+		return Vector3(-.4,-.906,.15)
 	if driver_station != null and model_id == RoadCars.R9:
-		return Vector3(-.41,-1.156,-.10)
-	return specification.get("seat", Vector3(-0.52, -0.23, -0.43))
+		return Vector3(-.41,-1.066,-.10)
+	return specification.get("seat", RoadCars.DATA[RoadCars.S6].seat)
 
 func toggle_near_door(point: Vector3, ignore: RID = RID()) -> bool:
 	return not model_id.is_empty() and not occupied and absf(speed) < 0.35 \

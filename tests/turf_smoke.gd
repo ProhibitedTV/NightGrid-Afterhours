@@ -87,6 +87,7 @@ func press(key: Key) -> void:
 		var event := InputEventKey.new()
 		event.keycode = key
 		event.physical_keycode = key
+		event.shift_pressed = key == KEY_M and preload("res://scripts/cascadia_mode.gd").connected
 		event.pressed = down
 		Input.parse_input_event(event)
 		await process_frame
