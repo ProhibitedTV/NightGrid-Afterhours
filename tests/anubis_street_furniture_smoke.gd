@@ -86,6 +86,98 @@ func _verify() -> void:
 				_fail("mesh not shared across streamed parcels")
 				return
 			meshes[id] = view.mesh
-		await process_frame
+	if not (await _verify_benches(city)):
+		return
+	await process_frame
 	print("ANUBIS_STREET_FURNITURE PASS: district counts, streamed mesh identity and Southworks isolation")
 	quit(0)
+
+# Exercise both bench districts on the real streamed city, including the
+# collision-only stage of a previously unbuilt parcel.
+func _verify_benches(city:Node3D)->bool:
+	var actor:=CharacterBody3D.new()
+	var capsule:=CapsuleShape3D.new()
+	capsule.radius=.45
+	capsule.height=1.9
+	var shape:=CollisionShape3D.new()
+	shape.shape=capsule
+	actor.add_child(shape)
+	root.add_child(actor)
+	var early:=0
+	var sweeps:=0
+	for district:String in ["HORIZON GARDENS","AFTERHOURS"]:
+		var candidates:Array[Vector2i]=[]
+		for x in range(-Plan.GRID_RADIUS,Plan.GRID_RADIUS+1):
+			for z in range(-Plan.GRID_RADIUS,Plan.GRID_RADIUS+1):
+				if not Plan.is_valid_block(x,z) or not Plan.landmark_for_block(x,z).is_empty():
+					continue
+				var center:=Vector3((float(x)+.5)*Plan.BLOCK_SIZE,0,(float(z)+.5)*Plan.BLOCK_SIZE)
+				if city.call("get_district_at",center)==district:
+					candidates.append(Vector2i(x,z))
+		if candidates.is_empty():
+			_fail("No authored bench district")
+			return false
+		var block:Vector2i=candidates[0]
+		var loaded:Dictionary=city.get("_loaded")
+		var staging:Dictionary=city.get("_staging")
+		var fresh:=false
+		for candidate in candidates:
+			if not loaded.has(candidate) and not staging.has(candidate):
+				block=candidate
+				fresh=true
+				break
+		var early_body:StaticBody3D
+		if fresh:
+			city.call("_ensure_occupied_collision",block)
+			var work:Dictionary=staging[block]
+			var partial:Node3D=work["node"]
+			early_body=partial.get_node_or_null("StreetBenchCollision") as StaticBody3D
+			if int(work["phase"])!=1 or early_body==null:
+				_fail("Bench absent from initial physical stage")
+				return false
+			early+=1
+		city.call("_load_block",block)
+		var chunk:Node3D=loaded[block]
+		var body:=chunk.get_node_or_null("StreetBenchCollision") as StaticBody3D
+		if body==null or body.get_child_count()!=4 or body.collision_layer!=1 or (fresh and body!=early_body):
+			_fail("Bench collision absent or duplicated after visual streaming")
+			return false
+		for collider in body.get_children():
+			if not collider is CollisionShape3D or collider.disabled or not collider.shape is BoxShape3D:
+				_fail("Bench has invalid physical shape")
+				return false
+		await physics_frame
+		await physics_frame
+		var query:=PhysicsShapeQueryParameters3D.new()
+		query.shape=capsule
+		query.collision_mask=1
+		query.exclude=[actor.get_rid()]
+		var space:=body.get_world_3d().direct_space_state
+		var target:=body.global_position+Vector3.UP*1.16
+		query.transform=Transform3D(Basis.IDENTITY,target)
+		var found:=false
+		for hit in space.intersect_shape(query,64):
+			if hit["collider"]==body:
+				found=true
+		if not found:
+			_fail("Player capsule phases through visible bench")
+			return false
+		var blocked:=false
+		for offset:Vector3 in [Vector3(0,0,1.6),Vector3(0,0,-1.6),Vector3(2.3,0,0),Vector3(-2.3,0,0)]:
+			query.transform=Transform3D(Basis.IDENTITY,target+offset)
+			if not space.intersect_shape(query,1).is_empty():
+				continue
+			var contact:=KinematicCollision3D.new()
+			if actor.test_move(query.transform,-offset,contact) and contact.get_collider()==body:
+				blocked=true
+				break
+		if not blocked:
+			_fail("No clear player approach hits the authored bench in "+district)
+			return false
+		sweeps+=1
+	if early==0:
+		_fail("No fresh parcel exercised initial bench collision")
+		return false
+	actor.free()
+	print("CITY_BENCH_PHYSICS PASS: ",sweeps," district capsule sweeps; ",early," initial stage owners retained")
+	return true
