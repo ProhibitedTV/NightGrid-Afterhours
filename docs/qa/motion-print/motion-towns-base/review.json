@@ -1,0 +1,81 @@
+{
+  "args": [
+    "--connected-campaign",
+    "--motion-towns"
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 35058,
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {
+    "ashford": {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.87457, 0.484899), Z: (0.0, -0.484899, 0.87457), O: (4000.0, 1.63, -1805.0)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 51.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "delta-junction": {
+      "camera": "[X: (-0.328916, 0.0, 0.944359), Y: (-0.351284, 0.92824, -0.122351), Z: (-0.876592, -0.371982, -0.305313), O: (6805.0, 1.63, -793.574)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 51.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "ironhaven": {
+      "camera": "[X: (-0.927305, 0.0, 0.374306), Y: (-0.167658, 0.894076, -0.415355), Z: (-0.334658, -0.447916, -0.829081), O: (3407.744, 1.63, 305.0)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 51.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "redwood-heights": {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.922386, 0.38627), Z: (0.0, -0.38627, 0.922386), O: (-500.0, 1.63, -3205.0)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 51.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "saltmere": {
+      "camera": "[X: (0.328914, 0.0, -0.94436), Y: (0.351282, 0.928241, 0.122349), Z: (0.876594, -0.371979, 0.305311), O: (195.0, 1.63, 3693.574)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 51.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "silica-valley": {
+      "camera": "[X: (-0.944359, 0.0, -0.328916), Y: (0.154157, 0.883367, -0.442604), Z: (0.290554, -0.468682, -0.834216), O: (2493.574, 1.63, 6305.0)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 51.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    }
+  },
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true
+}

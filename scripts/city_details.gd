@@ -28,6 +28,7 @@ const Returns = preload("res://scripts/brickwater_service_props.gd")
 const Venues = preload("res://scripts/venue_system.gd")
 const Civic = preload("res://scripts/civic_services.gd")
 var _row := ShopRow.new()
+var _motion_print := preload("res://scripts/motion_print.gd").new()
 var _public_signs := {}
 const ArmsDealer = preload("res://scripts/arms_dealer.gd")
 const ClothingStore = preload("res://scripts/clothing_store.gd")
@@ -188,6 +189,11 @@ func generate() -> void:
 		_build_far_skyline()
 	_flush_instances()
 	set_focus(Vector3.ZERO)
+
+func fit_platform_signs(line: Node3D, region: Node3D) -> void:
+	_motion_print.install_concourse(line)
+	if region:
+		_motion_print.install_roofs(region.get("media_roofs"))
 
 func get_city_stats() -> Dictionary:
 	# The atlas counts all authored lots; streaming metrics count only live nodes.
@@ -679,6 +685,7 @@ func set_night_factor(value: float) -> void:
 	if brightness != _emissive_brightness:
 		_emissive_brightness = brightness
 		_row.set_night(brightness/2.35)
+		_motion_print.set_night(brightness / 2.35)
 		_emissive_updates += 1
 		for material in _emissive_materials:
 			material.emission_energy_multiplier = brightness
@@ -916,6 +923,7 @@ func _build_block_lot(ix: int, iz: int, which: int) -> void:
 	var x := center.x + (-10.5 if which == 0 else 10.5)
 	var z: float = center.z - WorldPlan.PUBLIC_FACADE_SETBACK + float(profile["depth"]) * 0.5
 	_build_building(Vector3(x, 0.0, z), profile, get_district_at(center), ix, iz, which, false, true)
+	_motion_print.install(_active_chunk, Vector3i(ix, iz, which))
 	_statistics["authored_lots"] += 1
 
 func _build_brickwater_alley(ix: int, iz: int) -> void:
