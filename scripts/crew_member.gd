@@ -21,7 +21,6 @@ var post: Vector3
 var axis: Vector3
 var patrol := 1.0
 var tint: Color
-var _walking := false
 
 func setup(id: String, crew: Dictionary, index: int, center: Vector3, along: Vector3, spawn: Vector3) -> void:
 	crew_id = id
@@ -45,6 +44,7 @@ func setup(id: String, crew: Dictionary, index: int, center: Vector3, along: Vec
 	rig.rotation.y = PI*.5*axis.z
 	rig.set_activity("ALERT" if role == LOOKOUT else "IDLE")
 	rig.set_crew_finish(tint,crew.trim)
+	rig.set_motion_identity(id.hash()+index)
 	if armed():
 		gear = Gear.attach(rig._skeleton)
 		gear.get_node("Pulse").visible = role == GUARD
@@ -83,10 +83,9 @@ func advance(goal: Vector3, speed: float, delta: float, face: Vector3) -> void:
 	elif global_position.distance_squared_to(face) < 225.0:
 		heading = atan2(face.x-global_position.x,face.z-global_position.z)
 	if not is_equal_approx(rig.rotation.y,heading):
-		rig.rotation.y = heading
-	if walking != _walking:
-		rig.set_locomotion(speed if walking else 0.0)
-		_walking = walking
+		rig.rotation.y = rotate_toward(rig.rotation.y,heading,delta*(9.0 if walking else 5.5))
+	rig.anticipate_turn(angle_difference(rig.rotation.y,heading))
+	rig.set_locomotion(motion.length()/maxf(.001,delta) if walking else 0.0)
 
 func idle(delta: float, at: Vector3, drawn: bool) -> void:
 	var goal := post

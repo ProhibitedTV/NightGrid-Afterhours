@@ -14,7 +14,7 @@ var _seated:=false
 func _ready()->void:
 	hide()
 
-func show_rider(style:int,_rider:String,point:Vector3)->void:
+func show_rider(style:int,rider:String,point:Vector3)->void:
 	if not point.is_finite():
 		hide_rider()
 		return
@@ -32,6 +32,7 @@ func show_rider(style:int,_rider:String,point:Vector3)->void:
 		_style=selected
 	_departing=false
 	_visual.call("set_locomotion",0.0)
+	_visual.call("set_motion_identity",rider.hash())
 	_visual.call("set_activity","STOREFRONT")
 	global_position=point
 	rotation.y=PI
@@ -57,10 +58,13 @@ func advance_departure(delta:float)->bool:
 	var offset:=_departure_goal-global_position
 	if offset.length()>.05:
 		var direction:=offset.normalized()
-		rotation.y=atan2(direction.x,direction.z)
+		var heading:=atan2(direction.x,direction.z)
+		rotation.y=rotate_toward(rotation.y,heading,delta*8.0)
+		_visual.call("anticipate_turn",angle_difference(rotation.y,heading))
 		_visual.call("set_locomotion",1.2)
 		global_position=global_position.move_toward(_departure_goal,1.2*delta)
 	else:
+		_visual.call("anticipate_turn",0.0)
 		_visual.call("set_locomotion",0.0)
 		_visual.call("set_activity","STOREFRONT")
 	if _departure_elapsed>=8.0:
