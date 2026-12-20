@@ -1,6 +1,6 @@
 extends SceneTree
-## Reproduce quitting from the live title with the world still owning all
-## three preview nodes. An ordinary menu transition calls finish earlier.
+## Reproduce quitting with the car and camera attached and the streamed
+## alley lending its own mist. An ordinary menu transition finishes earlier.
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -17,8 +17,14 @@ func _run() -> void:
 		quit(1)
 		return
 	var props := ["TitleCinderR9","TitleAlleyCamera"]
-	if RenderingServer.get_current_rendering_method()=="forward_plus" and world.world_environment.environment.fog_enabled:
-		props.append("TitleAlleyMist")
+	var mist: Node3D = title.get("_mist")
+	var mist_mode: int = title.get("_saved_mist_process")
+	var mist_active: bool = title.get("_saved_mist_active")
+	var mist_animate: bool = title.get("_saved_mist_animate")
+	if not is_instance_valid(mist) or mist.name!="LocalDriftingMist" or world.has_node("TitleAlleyMist"):
+		push_error("Preview must borrow the single streamed fog volume")
+		quit(1)
+		return
 	for label in props:
 		if not world.has_node(label):
 			push_error("Missing "+label)
@@ -26,6 +32,8 @@ func _run() -> void:
 			return
 	root.remove_child(world)
 	var ok:bool = not title.active
+	ok = ok and title.get("_mist")==null and is_instance_valid(mist) and mist.process_mode==mist_mode
+	ok = ok and mist.get("active")==mist_active and mist.get("animate")==mist_animate
 	for label in props:
 		var part:Node = world.get_node_or_null(label)
 		ok = ok and is_instance_valid(part) and part.is_queued_for_deletion()

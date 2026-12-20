@@ -62,7 +62,7 @@ func _run() -> void:
 	var door_art := door.get_node_or_null("FittedDoorArt") as Node3D
 	_expect((door_art != null) == enabled, "Only Quay installs the authored door leaf")
 	_expect(door.get_node("DoorLeaf").visible != enabled, "Legacy leaf is visible only without the pilot")
-	_expect(door.get_node("InteractionHandle").visible != enabled, "Legacy handle anchor is retained but hidden for Quay")
+	_expect(lot.call("door_handle_anchor").is_finite() and not (enabled and door.has_node("InteractionHandle") and door.get_node("InteractionHandle").visible), "Door handle reach remains valid without duplicate art")
 	var fitted_bounds := AABB()
 	var door_meshes := 0
 	if door_art != null:

@@ -513,14 +513,17 @@ func service_reachable(at: Vector3) -> bool:
 	return not physical_venue_id.is_empty() and contains(at) and at.distance_to(service_counter()) <= 1.65
 
 func install_fitted_entry_art(source: PackedScene) -> void:
-	# The retained hidden handle still owns the original interaction anchor.
+	# The current imported leaf includes its handle. Keep the hinge and
+	# local reach target even when swapping that leaf for Quay's model.
 	var art := source.instantiate() as Node3D
 	if art == null:
 		return
 	art.name = "FittedDoorArt"
 	door.add_child(art)
 	(door.get_node("DoorLeaf") as MeshInstance3D).hide()
-	(door.get_node("InteractionHandle") as MeshInstance3D).hide()
+	var handle := door.get_node_or_null("InteractionHandle") as MeshInstance3D
+	if handle:
+		handle.hide()
 
 
 func door_handle_anchor() -> Vector3:

@@ -3,6 +3,7 @@ extends RefCounted
 ## A certificate is short-lived, valid only for the loaded city revision.
 ## Local spawn clearance and live movement collision remain mandatory.
 const Plan = preload("res://scripts/world_plan.gd")
+const Routes = preload("res://scripts/pedestrian_routes.gd")
 const PENDING = 0
 const CLEAR = 1
 const BLOCKED = 2
@@ -52,7 +53,7 @@ static func _valid_link(entry: Dictionary) -> bool:
 	if entry.get("kind", "") == "retail_portal":
 		# Only the two explicitly modeled open portals may leave the curb strip.
 		# The sweeps and support samples below still apply to every meter.
-		return cell.y == 0 and absf(a.x - b.x) < 0.01 and absf(absf(a.x) - 18.5) < 0.01 and (
+		return cell.y == 0 and absf(a.x - b.x) < 0.01 and absf(absf(a.x) - Routes.RETAIL_LANE_X) < 0.01 and (
 			absf(a.z - 9.7) < 0.01 and absf(b.z - 15.45) < 0.01)
 	var center := Vector3((cell.x+0.5)*Plan.BLOCK_SIZE,a.y,(cell.y+0.5)*Plan.BLOCK_SIZE)
 	var x: Vector3 = a-center
