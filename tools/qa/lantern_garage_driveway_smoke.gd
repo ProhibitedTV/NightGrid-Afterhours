@@ -1,5 +1,5 @@
 extends SceneTree
-const Driveway = preload("res://tools/qa/lantern_garage_driveway_fixture.gd")
+const Driveway = preload("res://scripts/lantern_driveway.gd")
 const GARAGE = preload("res://scripts/starter_garage.gd")
 var world: Node3D
 var actor: CharacterBody3D
@@ -125,6 +125,12 @@ func _back_to_road() -> bool:
 	Input.action_release("drive_brake")
 	return car.global_position.z < -167.6 and car.is_on_floor() and float(car.get("condition")) == 100.0
 
+func _use() -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_E
+	event.pressed = true
+	world.call("_unhandled_input",event)
+
 func _run() -> void:
 	if DisplayServer.get_name() != "headless" or not OS.get_user_data_dir().contains("lantern-garage-driveway"):
 		_fail("Use headless and a disposable lantern-garage-driveway user path")
@@ -146,8 +152,10 @@ func _run() -> void:
 	if garage==null or car==null:
 		_fail("Real garage or original registered stock Kestrel unavailable")
 		return
-	if OS.get_cmdline_user_args().has("--garage-driveway-fixture"):
-		Driveway.stage(world,garage)
+	var ramp := garage.get_node_or_null("DrivewaySurface") as CollisionShape3D
+	if ramp == null or not ramp.shape is ConcavePolygonShape3D or ramp.shape.get_faces().size()!=42:
+		_fail("Expected the 14-triangle garage approach")
+		return
 	var bay: Vector3=garage.call("bay_point",0)
 	car.global_position=start
 	car.rotation.y=PI if aligned else -PI*0.5
@@ -156,7 +164,7 @@ func _run() -> void:
 	if not _test_public_band(garage):
 		_fail("Original pedestrian band obstructed or changed")
 		return
-	world.call("_toggle_car")
+	_use()
 	if world.get("current_car")!=car:
 		_fail("Normal entry did not acquire the original Kestrel")
 		return
@@ -179,7 +187,7 @@ func _run() -> void:
 		_fail("Stock controls did not reach designated bay: "+str(car.global_position)+" yaw="+str(car.rotation.y))
 		return
 	print("QUAY_STOCK_PARK actual bay=",bay," parked=",car.global_position," yaw=",car.rotation.y," speed=",car.get("speed")," condition=",car.get("condition"))
-	world.call("_toggle_car")
+	_use()
 	if world.get("current_car")!=null:
 		_fail("Normal egress couldn't clear the garage-bay sides")
 		return
@@ -199,7 +207,7 @@ func _run() -> void:
 		if not await _walk(back):
 			_fail("Normal return walk failed, abrupt threshold or obstacle at "+str(actor.global_position))
 			return
-		world.call("_toggle_car")
+		_use()
 		if world.get("current_car") != car or not await _back_to_road():
 			_fail("Normal reverse out failed")
 			return

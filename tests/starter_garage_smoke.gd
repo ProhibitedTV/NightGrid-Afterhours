@@ -27,9 +27,16 @@ func _verify() -> void:
 	if not check(is_instance_valid(garage) and garage.find_children("*","CollisionShape3D",true,false).size()>=6,"physical streamed shell"):
 		return
 	player.global_position = garage.call("desk_point")
+	# Stage a vehicle beside the player within the front-door reach zone.
+	var near_car := cars[0] as CharacterBody3D
+	var original_pose := near_car.global_transform
+	near_car.global_transform = Transform3D(Basis.IDENTITY,player.global_position+Vector3(-1.75,-.3,.18))
+	var use := InputEventJoypadButton.new()
+	use.button_index = JOY_BUTTON_Y
+	use.pressed = true
 	var ledger = world.get("progression")
-	world.call("_toggle_interaction")
-	if not check(not world.get("venue_panel").visible and not ledger.owns_vehicle(Garage.IDS[0]),"locked services"):
+	world.call("_unhandled_input",use)
+	if not check(world.get("current_car")==null and not world.get("venue_panel").visible and not ledger.owns_vehicle(Garage.IDS[0]),"locked services do not accidentally board the car"):
 		return
 	ledger.credit_once(Home.ACCESS_RECEIPT,100)
 	world.get("story_mission").restore({"version":1,"id":Home.ACCESS_RECEIPT,"status":"complete","step":3})
@@ -39,7 +46,10 @@ func _verify() -> void:
 	world.set("cash",RoadCars.title_price(Garage.IDS[0])+200)
 	world.set("heat",0.0)
 	await physics_frame
-	world.call("_toggle_interaction")
+	world.call("_unhandled_input",use)
+	if not check(world.get("current_car")==null and world.get("venue_panel").visible and world.get("_garage_panel"),"primary action at the desk takes priority over car entry"):
+		return
+	near_car.global_transform = original_pose
 	var car: CharacterBody3D = cars[0]
 	var title_button:Button=world.get("venue_service_button")
 	var title_cash:int=world.get("cash")

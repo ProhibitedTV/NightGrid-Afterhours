@@ -71,12 +71,17 @@ func _check() -> void:
 		if not material.albedo_texture.resource_path.ends_with("concrete_base_1k.jpg") or not material.normal_texture.resource_path.ends_with("concrete_normal_1k.jpg") or not material.roughness_texture.resource_path.ends_with("concrete_arm_1k.png"):
 			_fail("Expected actual bundled photographed concrete")
 			return
-		if not (slab.mesh is BoxMesh) or (slab.mesh as BoxMesh).size != Vector3(42.0,0.14,42.0) or not is_equal_approx(slab.position.y,0.07):
+		if slab.name == &"PhotographicSidewalk_-1_-3":
+			var bounds := slab.mesh.get_aabb()
+			if not slab.mesh is ArrayMesh or slab.mesh.get_surface_count()!=1 or not bounds.position.is_equal_approx(Vector3(-21.,-.15,-22.)) or not bounds.end.is_equal_approx(Vector3(21.,.23,21.)):
+				_fail("Lantern Garage must retain its parcel footprint and fitted curb returns")
+				return
+		elif not (slab.mesh is BoxMesh) or (slab.mesh as BoxMesh).size != Vector3(42.0,0.14,42.0) or not is_equal_approx(slab.position.y,0.07):
 			_fail("Existing sidewalk footprint or height changed")
 			return
 		sidewalk_count += 1
 	if sidewalk_count != 64:
-		_fail("Expected 64 unchanged parcel slabs with photo concrete")
+		_fail("Expected 64 parcel slabs with shared photo concrete")
 		return
 	var curb := library.surface("PHOTO_CURB",Color("bfc0bd")) as StandardMaterial3D
 	if curb.albedo_texture != shared.albedo_texture or curb.normal_texture != shared.normal_texture or curb.roughness_texture != shared.roughness_texture:

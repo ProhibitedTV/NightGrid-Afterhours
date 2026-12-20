@@ -847,7 +847,14 @@ func _build_block_base(ix: int, iz: int) -> void:
 		if not inner_x_edge:
 			_detail(center + Vector3(side * 20.8, 0.18, 0.0),
 				Vector3(0.48, 0.24, 42.0), Color("bfc0bd"), false, "PHOTO_CURB")
-		if side<0 and Vector2i(ix,iz) in [Vector2i(-4,0),Vector2i(0,3)] and not WorldMode.regional:
+		var garage_edge: bool = side<0 and Vector2i(ix,iz)==StarterGarage.BLOCK
+		if garage_edge:
+			var cut := StarterGarage.Driveway.HALF_WIDTH+StarterGarage.Driveway.FLARE
+			for end: float in [-1.,1.]:
+				var edge: float = StarterGarage.Driveway.LOT_X+end*cut
+				var length := 21.0-end*edge
+				_detail(center+Vector3(edge+end*length*.5,.18,-20.8),Vector3(length,.24,.48),Color("bfc0bd"),false,"PHOTO_CURB")
+		elif side<0 and Vector2i(ix,iz) in [Vector2i(-4,0),Vector2i(0,3)] and not WorldMode.regional:
 			# Match the two Relay apron mouths. Keep the rest of the curb.
 			for end in [-1.,1.]:
 				_detail(center+Vector3(end*13.325,.18,-20.8),Vector3(15.35,.24,.48),Color("bfc0bd"),false,"PHOTO_CURB")
@@ -859,6 +866,8 @@ func _build_block_base(ix: int, iz: int) -> void:
 			_detail(center + Vector3(side * 19.3, 0.151, offset), Vector3(0.065, 0.018, 3.3), Color("747c81"))
 			# Dedicated HQ forecourt replaces generic joints within its paving.
 			var joint_at := center + Vector3(offset, 0.151, side * 19.3)
+			if garage_edge and absf(offset-StarterGarage.Driveway.LOT_X)<StarterGarage.Driveway.HALF_WIDTH+StarterGarage.Driveway.FLARE+1.65:
+				continue
 			var local_x := joint_at.x - SynaxisForecourt.ORIGIN.x
 			var local_z := joint_at.z - SynaxisForecourt.ORIGIN.z
 			if Vector2i(ix,iz) != SynaxisForecourt.BLOCK or not SynaxisForecourt.FRONTAGE.grow(1.65).has_point(Vector2(local_x,local_z)):

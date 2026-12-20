@@ -9,6 +9,7 @@ var _anchor := Vector3.ZERO
 var _side := 1
 var _animation: AnimationPlayer
 var _clip: StringName
+var _push := false
 var _ready_rig := false
 
 func configure() -> bool:
@@ -26,9 +27,10 @@ func reset() -> void:
 	_target = null
 	_animation = null
 	_clip = &""
+	_push = false
 	active = false
 
-func begin(target: Node3D,anchor: Vector3,side: int,anim: AnimationPlayer,clip: StringName) -> bool:
+func begin(target: Node3D,anchor: Vector3,side: int,anim: AnimationPlayer,clip: StringName,push := false) -> bool:
 	reset()
 	if not _ready_rig or not is_instance_valid(target) or not is_instance_valid(anim) or side<0 or side>1:
 		return false
@@ -37,6 +39,7 @@ func begin(target: Node3D,anchor: Vector3,side: int,anim: AnimationPlayer,clip: 
 	_side = side
 	_animation = anim
 	_clip = clip
+	_push = push
 	active = true
 	return true
 
@@ -50,6 +53,8 @@ func _process_modification_with_delta(_delta: float) -> void:
 		return
 	var phase := _animation.current_animation_position/maxf(.001,_animation.current_animation_length)
 	var weight := smoothstep(.12,.34,phase)*(1.0-smoothstep(.65,.92,phase))
+	if _push:
+		weight = smoothstep(.08,.22,phase)*(1.0-smoothstep(.26,.31,phase))
 	if weight>.001:
 		_solve(get_skeleton(),_chains[_side],target.to_global(_anchor),weight)
 
