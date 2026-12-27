@@ -132,6 +132,7 @@ func _check_horizon_camera() -> void:
 	_expect(_ray(focus, goal) == null and swept.y < 5.0 and camera.global_position.y < 5.0,
 		"The actual chase camera and an off-edge sweep must stay below the visible canopy")
 	await _capture("horizon-chase-camera")
+	_check_canopy_orbit(camera)
 	_exit_car()
 	player.global_position = Vector3(200.0, 1.12, 46.0)
 	world.set("yaw", 0.0)
@@ -160,6 +161,44 @@ func _check_horizon_camera() -> void:
 		var snapshot:Dictionary=ledger.call("snapshot")
 		var restored:=preload("res://scripts/progression_ledger.gd").new()
 		_expect(restored.restore(ledger.get("balance"),snapshot) and restored.has_receipt("civic:horizon_garden_trail"),"Trail completion survives save/load")
+
+func _check_canopy_orbit(camera: Camera3D) -> void:
+	# Keep the actor stationary. A continuous 90 degree/s turn grazes a corner
+	# where a camera cut can be clear at both ends but skip almost nine metres.
+	var focus: Vector3 = world.call("_camera_focus")
+	world.set("pitch", .66)
+	world.call("_snap_camera")
+	var sphere := SphereShape3D.new()
+	sphere.radius = .22
+	var probe := PhysicsShapeQueryParameters3D.new()
+	probe.shape = sphere
+	probe.collision_mask = 1
+	probe.exclude = [car.get_rid(), player.get_rid()]
+	var space := world.get_world_3d().direct_space_state
+	var peak_in := 0.0
+	var shortest := INF
+	var longest := 0.0
+	var peak_step := 0.0
+	for i in range(1, 241):
+		var previous := camera.global_position
+		world.set("yaw", TAU * i / 240.0)
+		world.call("_update_camera", 1.0 / 60.0, false)
+		var current := camera.global_position
+		var arm := current.distance_to(focus)
+		shortest = minf(shortest, arm)
+		longest = maxf(longest, arm)
+		peak_in = maxf(peak_in, previous.distance_to(focus) - arm)
+		peak_step = maxf(peak_step, previous.distance_to(current))
+		probe.transform = Transform3D(Basis.IDENTITY, current)
+		if not space.intersect_shape(probe, 1).is_empty():
+			_expect(false, "Horizon Commons orbit contact at step %d, camera %s" % [i, current])
+			break
+	measurements["orbit"] = {"peak_in": peak_in, "peak_step": peak_step, "min": shortest, "max": longest}
+	_expect(peak_in < .51 and peak_step < 1.2 and shortest < 5.0 and longest > 11.0,
+		"The canopy must retract and release the camera smoothly: %s" % measurements["orbit"])
+	world.set("yaw", 0.0)
+	world.set("pitch", .88)
+	world.call("_snap_camera")
 
 func _check_market() -> void:
 	_set_driving(Vector3(-35.0, 0.65, -228.0), PI, 9.0)
