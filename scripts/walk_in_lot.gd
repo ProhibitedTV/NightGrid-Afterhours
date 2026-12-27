@@ -59,6 +59,9 @@ var _interior_instances := 0
 static var _unit := BoxMesh.new()
 static var _shapes: Dictionary = {}
 static var _materials: Dictionary = {}
+# Five immutable, lot-local sets. Only the fixed 9.6 x 17 m plan can
+# populate this cache. Every streamed lot retains its own culling bounds.
+static var _structure_batches: Dictionary = {}
 
 static func campaign_occlusion() -> bool:
 	var args := OS.get_cmdline_user_args()
@@ -751,19 +754,23 @@ func _flush_interior_visuals() -> void:
 	for key in _pending_visuals:
 		var bucket: Dictionary = _pending_visuals[key]
 		var transforms: Array = bucket["transforms"]
-		var batch := MultiMesh.new()
-		batch.transform_format = MultiMesh.TRANSFORM_3D
-		batch.mesh = bucket.get("mesh",_unit)
-		batch.instance_count = transforms.size()
-		var upload_started := StreamProfile.begin()
-		if _bulk_interior_upload:
-			batch.buffer = RenderBatchOwner.pack_transforms(transforms)
-		else:
-			for i in transforms.size():
-				batch.set_instance_transform(i,transforms[i])
-		StreamProfile.end(upload_started, "interior_bulk_upload" if _bulk_interior_upload else "interior_scalar_upload", transforms.size())
-		var view := MultiMeshInstance3D.new()
 		var structure: bool = bucket.get("structure",false)
+		var batch: MultiMesh = _structure_batches.get(key) if structure else null
+		if batch == null:
+			batch = MultiMesh.new()
+			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.mesh = bucket.get("mesh",_unit)
+			batch.instance_count = transforms.size()
+			var upload_started := StreamProfile.begin()
+			if _bulk_interior_upload:
+				batch.buffer = RenderBatchOwner.pack_transforms(transforms)
+			else:
+				for i in transforms.size():
+					batch.set_instance_transform(i,transforms[i])
+			StreamProfile.end(upload_started, "interior_bulk_upload" if _bulk_interior_upload else "interior_scalar_upload", transforms.size())
+			if structure:
+				_structure_batches[key] = batch
+		var view := MultiMeshInstance3D.new()
 		view.name = "PartitionBatch" if structure else "InteriorBatch"
 		view.multimesh = batch
 		view.material_override = bucket["material"]
@@ -777,12 +784,14 @@ func _flush_interior_visuals() -> void:
 	_pending_visuals.clear()
 
 func _visual(label: String, at: Vector3, size: Vector3, material: Material, angle: float = 0.0) -> void:
-	# Batch the fourteen matching wall and liner pieces into three local
-	# draws. These remain shadow casters at all ranges, including through
-	# the new openings. The door, ramp and original shapes stay independent.
-	var structure := label in ["InteriorWall","InteriorBack","RoomDivider","RoomLintel","RoomFront","UpperSideFinish","UpperRearFinish"]
+	# Leave collision and door motion independent. Group the shaft by
+	# surface, not centroid height (the sloping rail crosses both floors).
+	var shaft := label in ["UpperMainFloor","UpperWestFront","UpperLanding","AccessRamp",
+		"UpperGuard","UpperGuardFront","RampRail"]
+	var structure := shaft or label in ["InteriorWall","InteriorBack","RoomDivider",
+		"RoomLintel","RoomFront","UpperSideFinish","UpperRearFinish"]
 	if structure or label in ["Furnishing","Worktop","CeilingFixture","UpperFixture","UpperWorkstation"]:
-		var key := "%d:%d:%d" % [material.get_instance_id(),int(at.y >= ROOM_HEIGHT),int(structure)]
+		var key := "%d:%d:%d" % [material.get_instance_id(),int(shaft or at.y >= ROOM_HEIGHT),int(structure)]
 		if not _pending_visuals.has(key):
 			_pending_visuals[key] = {"material":material,"transforms":[],"structure":structure}
 		var transform := Transform3D(Basis(Vector3.RIGHT,angle).scaled_local(size),at)
