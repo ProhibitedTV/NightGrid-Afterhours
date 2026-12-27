@@ -122,7 +122,7 @@ func tick(delta: float, focus: Vector3, camera: Camera3D, indoors: bool, occupie
 	if _phase_clock >= PLAN_PERIOD:
 		_population.advance(_phase_clock, _pool.call("active_ids"))
 		_phase_clock = 0.0
-	_safety.observe(camera,delta)
+	_safety.observe(null if indoors else camera, delta)
 	if indoors or not is_finite(hour) or not focus.is_finite() or not is_instance_valid(camera) or not camera.current:
 		return
 	# Snapshot transforms only on planning ticks; ordinary live simulation
@@ -188,6 +188,7 @@ func restore(value: Variant) -> bool:
 	# A warm frame during the intro may have accumulated part of a tick.
 	# That time belongs to the old world, never to the restored phases.
 	_phase_clock = 0.0
+	_safety.reset()
 	_population.restore(value)
 	return true
 

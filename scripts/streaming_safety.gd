@@ -8,22 +8,31 @@ const CAMERA_TURN_RATE = 0.9
 const VEHICLE_RADIUS = 3.2
 const PEDESTRIAN_RADIUS = 0.65
 var _previous_basis: Basis = Basis.IDENTITY
+var _previous_position := Vector3.ZERO
 var _camera_id := 0
 var _settled := 0.0
 var _sampled_frame := -1
 
+func reset() -> void:
+	_camera_id = 0
+	_sampled_frame = -1
+	_settled = 0.0
+
 func observe(camera: Camera3D, delta: float) -> void:
-	if not is_instance_valid(camera) or not camera.is_inside_tree() or not camera.current or not is_finite(delta) or delta<=0.0:
-		_camera_id = 0
-		_settled = 0.0
+	if not is_instance_valid(camera) or not camera.is_inside_tree() or not camera.current or not is_finite(delta) or delta<=0.0 or delta>0.1 or not camera.global_transform.is_finite():
+		reset()
 		return
 	var id := camera.get_instance_id()
 	var basis := camera.global_basis.orthonormalized()
 	var rotation_delta := _previous_basis.get_rotation_quaternion().angle_to(basis.get_rotation_quaternion())
-	if id != _camera_id or rotation_delta > CAMERA_TURN_RATE*delta:
+	# A camera cut can translate without rotating (a lift, restore or a
+	# switch out of the cockpit). Never reuse the old view's settled time.
+	var cut := camera.global_position.distance_squared_to(_previous_position) > CAMERA_MARGIN * CAMERA_MARGIN
+	if id != _camera_id or cut or rotation_delta > CAMERA_TURN_RATE*delta:
 		_settled = 0.0
 	else:
 		_settled = minf(CAMERA_SETTLE_SECONDS,_settled+delta)
+	_previous_position = camera.global_position
 	_previous_basis = basis
 	_camera_id = id
 	_sampled_frame = Engine.get_physics_frames()
@@ -53,6 +62,8 @@ func hidden(camera: Camera3D, at: Vector3, radius: float) -> bool:
 	if not is_instance_valid(camera) or camera.get_instance_id()!=_camera_id or _sampled_frame!=Engine.get_physics_frames() or _settled<CAMERA_SETTLE_SECONDS:
 		return false
 	# If another callback moved the camera since observation, fail closed.
+	if not camera.is_inside_tree() or camera.global_position != _previous_position:
+		return false
 	if _previous_basis.get_rotation_quaternion().angle_to(camera.global_basis.orthonormalized().get_rotation_quaternion())>0.001:
 		return false
 	return outside_expanded_view(camera,at,radius)

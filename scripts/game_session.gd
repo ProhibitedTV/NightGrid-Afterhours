@@ -81,18 +81,8 @@ func is_valid_snapshot(value: Variant) -> bool:
 			return false
 		for model in street:
 			var car: Variant = street[model]
-			if not models.has(model) or not car is Dictionary or not _valid_position(car.get("position")):
+			if not models.has(model) or not _valid_car(car, true):
 				return false
-			if not _finite_number(car.get("yaw")) or not _finite_number(car.get("condition")) or not car.get("claimed") is bool:
-				return false
-			if car.condition<18 or car.condition>100:
-				return false
-			if car.has("damage"):
-				if not car.damage is Array or car.damage.size()!=4:
-					return false
-				for zone in car.damage:
-					if not _finite_number(zone) or zone<0 or zone>1:
-						return false
 		if data.has("city_driver") and (not street.has(data.city_driver) or data.get("occupied_car")!=-1 or data.get("transit_kind","")!=""):
 			return false
 	if data.has("motor_pool") or data.has("driving_loan"):
@@ -102,20 +92,20 @@ func is_valid_snapshot(value: Variant) -> bool:
 		var loans: Dictionary = data.motor_pool
 		for id in loans:
 			var item: Variant = loans[id]
-			if not stock.has(id) or not item is Dictionary or not _valid_position(item.get("position")):
-				return false
-			if not _finite_number(item.get("yaw")) or not _finite_number(item.get("condition")):
+			if not stock.has(id) or not _valid_car(item, false) or not item.has("yaw") or not item.has("condition"):
 				return false
 		if data.has("driving_loan") and (not loans.has(data.driving_loan) or data.get("occupied_car") != -1):
 			return false
 	if data["cars"].size() > 12:
 		return false
 	for car in data["cars"]:
-		if not car is Dictionary or not _valid_position(car.get("position")):
+		if not _valid_car(car, false):
 			return false
-		if not _finite_number(car.get("yaw",0.0)) or not _finite_number(car.get("condition",100.0)):
-			return false
-	if not _whole_number(data.get("occupied_car",-1), -1, 11):
+	if not _whole_number(data.get("occupied_car",-1), -1, data.cars.size() - 1):
+		return false
+	if data.get("occupied_car", -1) >= 0 and data.get("transit_kind", "") != "":
+		return false
+	if not _finite_number(data.get("heat", 0.0)) or not _finite_number(data.get("camera_yaw", 0.0)) or not _finite_number(data.get("signal_elapsed", 0.0)):
 		return false
 	if not _finite_number(data["health"]) or not _finite_number(data["hour"]):
 		return false
@@ -134,6 +124,8 @@ func is_valid_snapshot(value: Variant) -> bool:
 	if not ProgressionLedger.valid_cash(data["cash"]):
 		return false
 	if data.has("progression") and not ProgressionLedger.valid_snapshot(data["progression"]):
+		return false
+	if data.has("vehicle_job") and not _valid_vehicle_job(data):
 		return false
 	if not preload("res://scripts/turf_ledger.gd").valid(data):
 		return false
@@ -180,6 +172,66 @@ func is_valid_snapshot(value: Variant) -> bool:
 			if not _valid_position(room.get("outside")):
 				return false
 	return true
+
+static func _valid_car(car: Variant, require_full_record: bool) -> bool:
+	if not car is Dictionary or not _valid_position(car.get("position")):
+		return false
+	if require_full_record and not car.has_all(["yaw", "condition", "claimed"]):
+		return false
+	if not _finite_number(car.get("yaw", 0.0)) or not car.get("claimed", false) is bool:
+		return false
+	var condition: Variant = car.get("condition", 100.0)
+	if not _finite_number(condition) or condition < 18 or condition > 100:
+		return false
+	if car.has("damage"):
+		if not car.damage is Array or car.damage.size() != 4:
+			return false
+		for zone in car.damage:
+			if not _finite_number(zone) or zone < 0 or zone > 1:
+				return false
+	return true
+
+# Optional checkpoint, bound to a specific parked car and the next unpaid
+# catalog entry. The file never supplies a payout, route or runtime node ID.
+func _valid_vehicle_job(data: Dictionary) -> bool:
+	const Cars = preload("res://scripts/road_car_catalog.gd")
+	const Taxi = preload("res://scripts/taxi_job.gd")
+	const Freight = preload("res://scripts/freight_job.gd")
+	var job: Variant = data.vehicle_job
+	if assembly_slot or not job is Dictionary or job.get("kind") not in ["taxi", "freight"]:
+		return false
+	if not _whole_number(job.get("version"), 1, 1) or not job.get("guided") is bool:
+		return false
+	if not _finite_number(data.get("heat")) or data.heat < 0 or data.heat > .01:
+		return false
+	if data.get("transit_kind", "") != "" or data.get("interior", {}) != {}:
+		return false
+	if job.guided and (data.get("navigation_waypoint", []) != [] or data.get("order_route", false)):
+		return false
+	var index := int(data.get("occupied_car", -1))
+	if index < 0 or index >= data.cars.size() or index in Cars.R9_PAID_PARKING_SLOTS:
+		return false
+	if job.get("vehicle") != Cars.PARKED_IDS[index]:
+		return false
+	var car: Dictionary = data.cars[index]
+	var at := Vector2(car.position[0], car.position[2])
+	var taxi: bool = job.kind == "taxi"
+	if maxf(absf(at.x), absf(at.y)) > 245.0 or not _finite_number(car.get("condition")) or car.condition > 100:
+		return false
+	if not (Taxi.roadworthy(car.condition, 0) if taxi else Freight.roadworthy(car.condition, 0)):
+		return false
+	var completed := int(data.get("progression", {}).get(job.kind + "_runs", 0))
+	var offer := Taxi.offer(completed) if taxi else Freight.offer(completed)
+	if offer.is_empty() or not _whole_number(job.get("sequence"), completed + 1, completed + 1):
+		return false
+	if not _finite_number(job.get("meters")) or job.meters < 0 or job.meters > 10000000:
+		return false
+	var radius := Taxi.RADIUS if taxi else Freight.RADIUS
+	if at.distance_to(offer.pickup) > job.meters + radius + 2.0:
+		return false
+	if not _finite_number(job.get("elapsed")):
+		return false
+	return (job.elapsed >= 0 and job.elapsed < Taxi.LIMIT) if taxi else job.elapsed == 0
 
 static func _finite_number(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value))

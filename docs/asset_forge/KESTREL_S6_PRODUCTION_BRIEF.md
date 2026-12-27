@@ -1,17 +1,25 @@
 # Kestrel S6 production brief
 
-Revision A · creator review · #210 / #184
+## Current vehicle identity
 
-The Kestrel is an original Morrow Bay four-seat electric sports fastback. Keep the low, wide stance, deep metallic crimson, inclined windscreen, short tail, and dual-blade lamp signature of the [creator-approved Jade Wash direction](../art/concepts/kestrel_s6/jade_wash_approved_direction.jpg). Hard cyan reflections should follow convex surfaces. Warm shop light should reveal the graphite duct geometry and tinted cabin. The body stampings should read in daylight, with the lamps off.
+The Kestrel S6 is the upright utility vehicle seen at South Bus Works. Retain the tall cabin, rear cargo space and practical hatch. The front cover and rear closure are engineering candidates. Check their fit against the utility body and the police equipment before promoting either. The two-seat [Cinder R9](../CINDER_R9.md) owns the low sports-car silhouette and scissor doors. The [creator correction in #210](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues/210) supersedes the original fastback proposal.
 
-The [original dimensional study](../art/concepts/kestrel_s6/dimensional_study.svg) proposes the package and cutlines. The [creator's gameplay baseline](../art/references/kestrel_s6/jade_wash_gameplay_baseline.jpg) records the visual gap that prompted this pass. The direction image was supplied in the November 23, 2026 conversation. The gameplay baseline is the creator's supplied frame and its build SHA is unknown. Both originals are committed for review. The specific shapes on the dimensional study and the fit of the glTF candidate await creator approval.
+The [parking catalog](../../scripts/road_car_catalog.gd) assigns the Cinder to slots 2, 6 and 8 of the twelve original vehicles. The other nine are Kestrels. The separate [street fleet](../CAMPAIGN_FLEET.md) includes another example of each model. Keep the original parking indices and title IDs stable.
+
+## Historical Jade Wash references
+
+The [Jade Wash direction](../art/concepts/kestrel_s6/jade_wash_approved_direction.jpg) and [gameplay frame](../art/references/kestrel_s6/jade_wash_gameplay_baseline.jpg) are the creator's original JPEGs. The paths retain their historical Kestrel folder names. The direction applies to the Cinder R9. The gameplay frame has no known build SHA. The [initial dimensional study](../art/concepts/kestrel_s6/dimensional_study.svg) belongs to the superseded proposal and awaits review. The original upload names below used PNG extensions.
 
 | Creator-supplied reference | SHA-256 |
 | --- | --- |
 | Approved direction, `1000000622.png` | `cfb3ca8338a7b34aff3bafe41cefbf7348e295cd3421cdc0c0ae7071e07da119` |
 | Gameplay baseline, `1000000621.png` | `b9d6c3ecc8dffd2e32442cd80191e96a8c558333c6d6872664ac35deeacda9f6` |
 
-## Package
+## Archived Revision A component study
+
+The following measurements, proposed styling and capture instructions describe the earlier review build. Use the current identity above for new work. In particular, the old roof and paint proposals have no Kestrel design approval.
+
+### Package
 
 | Datum | Current main at `3ec2af18` | Production proposal for review |
 | --- | --- | --- |
@@ -33,7 +41,7 @@ The sketch describes the whole-car intent. The first glTF is fitted to current m
 - Use a deep red tinted basecoat, neutral clearcoat, restrained micro-normal, muted black polymer ducts and a satin grille. The candidate bakes original tangent-space microtexture and records the portable glTF clearcoat values. The Godot review fixture binds `crimson_finish.tres` to the named paint surface to hold clearcoat and normal import settings constant. Production paint should get a dedicated mask/roughness atlas and shared weather-film integration after main has the owning weather inputs. Prefer existing SSR and scene lighting. Current main's sky weather presets do not establish a car wetness signal.
 - Preserve the police bar, existing beam and lamp states, seats, actor/camera transform, saves and traffic mounting contract. A shared police fascia requires a separate pushbar fit check. Automatic fleet replacement remains subject to art and integration approval.
 
-## First component and review
+### First component and review
 
 `tools/author_kestrel_fascia.py` bakes the near and reduced LODs offline without external assets or runtime downloads. Geometry is wholly original. The UV-mapped upper cover, hole walls, shaped return ducts, recessed grille bars, core fins and lower tray are separate surfaces in one assembly. Empty nodes carry mounting, tray, cooling and tow-eye datums. The LODs preserve every opening and socket. The near asset budget is 3,200 triangles with five surfaces and one 128² normal. The reduced asset budget is 1,350 triangles. Keep the part attached to the original visual root; it adds no collision shape or lights.
 

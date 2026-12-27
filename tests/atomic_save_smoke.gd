@@ -85,6 +85,23 @@ func _verify() -> void:
 	malformed["progression"]={"version":1,"receipts":["story:night_shift_contact"],"home_supplies":1}
 	if not check(not session.call("is_valid_snapshot",malformed),"reject orphan home entitlement"):
 		return
+	# Require a real driver slot and use identical damage rules for the
+	# original street cars and later campaign fleet.
+	for patch in [{"occupied_car":0}, {"camera_yaw":NAN}, {"heat":"0"}, {"signal_elapsed":[]},
+			{"cars":[{"position":[1,1,1],"damage":[0,0,0,1.1]}]},
+			{"cars":[{"position":[1,1,1],"damage":[0,0,0]}]},
+			{"cars":[{"position":[1,1,1],"claimed":"false"}]},
+			{"cars":[{"position":[1,1,1],"condition":101}]},
+			{"cars":[{"position":[1,1,1]}],"occupied_car":0,"transit_kind":"TRAIN"}]:
+		var broken := state.duplicate(true)
+		broken.merge(patch,true)
+		if not check(not session.save_snapshot_to(broken,Path) and FileAccess.get_file_as_string(Path)==original, "invalid vehicle or simulation state leaves the good slot intact"):
+			return
+	var minimal := state.duplicate(true)
+	minimal["cars"] = [{"position":[1,1,1]}]
+	minimal["occupied_car"] = 0
+	if not check(session.is_valid_snapshot(session.make_snapshot(minimal)), "optional historical street car fields"):
+		return
 	# The indoor return anchor is a real world coordinate, not arbitrary JSON.
 	for room in [
 		{"group":"VENUE","id":"lantern_cup","outside":["0",1,0]},

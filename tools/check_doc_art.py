@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Check tracked documentation art containers without modifying original evidence.
 
-This is structural validation, not a complete image decoder or provenance check.
+Checks container structure and pins both creator-supplied Jade Wash originals.
 """
 from pathlib import Path
+import hashlib
 import struct
 import subprocess
 import sys
@@ -13,6 +14,21 @@ import zlib
 ROOT = Path(__file__).resolve().parents[1]
 PNG = b"\x89PNG\r\n\x1a\n"
 FORMATS = {".png", ".jpg", ".jpeg", ".webp"}
+
+
+# The creator supplied JPEG bytes with PNG names. Preserve those original
+# bytes and keep the historical links usable even after a clean checkout.
+ORIGINALS = {
+    "docs/art/concepts/kestrel_s6/jade_wash_approved_direction.jpg":
+        "cfb3ca8338a7b34aff3bafe41cefbf7348e295cd3421cdc0c0ae7071e07da119",
+    "docs/art/references/kestrel_s6/jade_wash_gameplay_baseline.jpg":
+        "b9d6c3ecc8dffd2e32442cd80191e96a8c558333c6d6872664ac35deeacda9f6",
+}
+
+
+def validate_original(name, data):
+    if name in ORIGINALS and hashlib.sha256(data).hexdigest() != ORIGINALS[name]:
+        raise ValueError("creator-supplied JPEG differs from its recorded SHA-256")
 
 
 def validate_png(data):
@@ -85,6 +101,9 @@ def main():
     ).split(b"\0")
     count = 0
     failures = []
+    missing = ORIGINALS.keys() - {name.decode("utf-8") for name in tracked}
+    for original in sorted(missing):
+        failures.append(f"{original} is no longer tracked")
     for name in tracked:
         if not name:
             continue
@@ -94,7 +113,9 @@ def main():
             continue
         count += 1
         try:
-            validate(extension, path.read_bytes())
+            data = path.read_bytes()
+            validate(extension, data)
+            validate_original(name.decode("utf-8"), data)
         except (OSError, ValueError) as error:
             failures.append(f"{path.relative_to(ROOT)}: {error}")
     if not count:
@@ -132,6 +153,11 @@ class IntegrityTests(unittest.TestCase):
         for ext, data in ((".png", self.png), (".jpg", self.jpeg), (".webp", self.webp)):
             with self.subTest(ext=ext), self.assertRaises(ValueError):
                 validate(ext, data[:-1])
+
+    def test_original_cannot_be_replaced_with_another_jpeg(self):
+        for name in ORIGINALS:
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                validate_original(name, self.jpeg)
 
     def test_png_crc(self):
         damaged = bytearray(self.png)

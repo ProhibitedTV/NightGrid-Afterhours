@@ -124,6 +124,8 @@ const Economy = preload("res://scripts/economy.gd")
 const Wardrobe = preload("res://scripts/wardrobe_catalog.gd")
 const StarterGarage = preload("res://scripts/starter_garage.gd")
 var _garage_panel := false
+var _garage_quote_bay := -1
+var _garage_quote_purchase := false
 # Transient quote; never serialized, never charges on selection.
 var _title_offer_id := ""
 var _title_quote_id := ""
@@ -1844,6 +1846,9 @@ func _toggle_driving_trial()->void:
 		_driving_trial.stop("ABANDONED")
 		_notify(DrivingTrial.name_for(_driving_trial.course_id)+" abandoned. Return to the start to retry.")
 		return
+	if _freight.active or _taxi.active:
+		_notify("Finish or cancel the vehicle job before racing.")
+		return
 	if current_car==null or current_transit!=null or Wanted.stars(heat)>0:
 		_notify("Driving challenge / park a roadworthy car and clear your wanted level.")
 		return
@@ -2002,17 +2007,20 @@ func _taxi_interact()->void:
 		_notify("Taxi / civilian Kestrel required, no police attention.")
 		return
 	if _taxi.begin(progression.taxi_runs,at,id,condition,speed):
-		if not is_instance_valid(_taxi_rider):
-			_taxi_rider=TaxiRider.new()
-			_taxi_rider.name="WaitingTaxiRider"
-			add_child(_taxi_rider)
-		_taxi_rider.call("seat_rider",_taxi.sequence-1,str(_taxi.route["rider"]),current_car)
+		_seat_taxi_rider()
 		ambient_caption.call("present",str(_taxi.route["rider"]),str(_taxi.route["request"]))
 		set_navigation_waypoint(_taxi.route["drop"],false)
 		_vehicle_job_waypoint_owner = "taxi"
 		_notify("TAXI / %s • passenger fare started"%_taxi.route["name"])
 	else:
 		_notify("Taxi / stop with vehicle condition of at least 50.")
+
+func _seat_taxi_rider() -> void:
+	if not is_instance_valid(_taxi_rider):
+		_taxi_rider=TaxiRider.new()
+		_taxi_rider.name="WaitingTaxiRider"
+		add_child(_taxi_rider)
+	_taxi_rider.call("seat_rider",_taxi.sequence-1,str(_taxi.route["rider"]),current_car)
 
 func _cancel_taxi(keep_departure: bool = false) -> void:
 	_clear_vehicle_job_waypoint("taxi")
@@ -2865,10 +2873,11 @@ func _respawn() -> void:
 	var lost_order := courier_mission.gig_economy and courier_mission.restart()
 	if lost_order:
 		_refresh_courier_target()
+	var previous_cash := cash
 	progression.charge_up_to(100)
 	city_details.call("set_focus", player.global_position)
 	_snap_camera()
-	_notify("Returned to the street. Emergency recovery fee: up to $100." + (" Order canceled without pay." if lost_order else "") + (" Contact mission failed; speak to Mara to retry." if failed_story else ""))
+	_notify("Back on foot. Recovery cost $%d. Balance $%d." % [previous_cash - cash, cash] + (" Order canceled without pay." if lost_order else "") + (" Contact mission failed; speak to Mara to retry." if failed_story else ""))
 
 func _notify(message: String) -> void:
 	notification = message
@@ -3286,6 +3295,13 @@ func save_availability() -> Dictionary:
 		return {"allowed":false,"reason":"Synaxis campus review: saves disabled."}
 	if is_instance_valid(_opening_office):
 		return {"allowed": false, "reason": "Finish the corporate prologue before saving."}
+	if is_instance_valid(current_car) and (_taxi.active or _freight.active):
+		if heat > .01 or _driving_trial.active or current_transit != null:
+			return {"allowed":false, "reason":"Finish the trial and lose police attention before saving."}
+		var stopped := absf(float(current_car.get("speed"))) < .35 and current_car.is_on_floor()
+		if not stopped or maxf(absf(current_car.global_position.x), absf(current_car.global_position.z)) > 245.0:
+			return {"allowed":false, "reason":"Stop on solid pavement in Morrow Bay to save this job."}
+		return {"allowed":true, "reason":"Vehicle job checkpoint ready."}
 	if not is_instance_valid(player) or current_car != null or current_transit != null:
 		return {"allowed": false, "reason": "Save on foot at Lantern Court."}
 	if interiors.call("is_inside") or venue_panel.visible or (is_instance_valid(equipment_wheel) and equipment_wheel.visible):
@@ -3322,15 +3338,20 @@ func _save_game() -> bool:
 	return success
 
 func _load_game() -> void:
+	# A missing or invalid slot must not interrupt a live session.
+	if not bool(session.call("prepare_load")):
+		_log_playtest("load_failed", {"reason": "no_valid_slot"})
+		var message := "No compatible saved game. Start a New Game in Morrow Bay."
+		_notify(message)
+		if game_menu != null and game_menu.call("is_open"):
+			game_menu.call("set_has_save", false)
+			game_menu.call("set_save_feedback", message)
+		return
 	if charging_active():
 		charging.interrupt()
 	_close_arcade()
 	if game_menu != null and game_menu.call("is_open"):
 		game_menu.call("hide_for_game")
-	if not bool(session.call("prepare_load")):
-		_log_playtest("load_failed", {"reason": "no_valid_slot"})
-		_notify("No compatible saved game. Start a New Game in Morrow Bay.")
-		return
 	_log_playtest("load_requested")
 	playtest_logger.flush()
 	get_tree().call_deferred("reload_current_scene")
@@ -3400,6 +3421,15 @@ func _capture_snapshot() -> Dictionary:
 		"civic_patrol_service": civic_patrol_service.snapshot(),
 		"wanted_last_known": [wanted.last_known.x, wanted.last_known.y, wanted.last_known.z] if Wanted.stars(heat) > 0 and wanted.last_known.is_finite() else []
 	}
+	if not assembly and current_car != null and (_taxi.active or _freight.active):
+		var kind := "taxi" if _taxi.active else "freight"
+		state["vehicle_job"] = {
+			"version": 1, "kind": kind, "vehicle": current_car.get_meta("vehicle_id", ""),
+			"sequence": _taxi.sequence if _taxi.active else _freight.sequence,
+			"meters": _taxi.meters if _taxi.active else _freight.meters,
+			"elapsed": _taxi.elapsed if _taxi.active else 0.0,
+			"guided": _vehicle_job_waypoint_owner == kind
+		}
 	if crews != null:
 		state["turf"] = crews.ledger.snapshot()
 	if not street.is_empty():
@@ -3425,6 +3455,28 @@ func _capture_snapshot() -> Dictionary:
 	if charging!=null:
 		state["ev_charges"]=charging.snapshot()
 	return state
+
+# Rebind to the newly constructed car. Only the original pickup interaction
+# presents the passenger request. Loading must not replay speech or payment.
+func _restore_vehicle_job(job: Dictionary) -> void:
+	var at := Vector2(current_car.global_position.x, current_car.global_position.z)
+	var taxi: bool = job.kind == "taxi"
+	var trip = _taxi if taxi else _freight
+	trip.sequence = int(job.sequence)
+	trip.route = TaxiJob.offer(trip.sequence - 1) if taxi else FreightJob.offer(trip.sequence - 1)
+	trip.vehicle_id = current_car.get_instance_id()
+	trip.previous = at
+	trip.meters = float(job.meters)
+	trip.failure_reason = ""
+	trip.active = true
+	if taxi:
+		_taxi.elapsed = float(job.elapsed)
+		_seat_taxi_rider()
+	else:
+		_attach_freight_case()
+	if job.guided:
+		set_navigation_waypoint(trip.route.drop, false)
+		_vehicle_job_waypoint_owner = job.kind
 
 func _apply_snapshot(data: Dictionary) -> void:
 	if charging!=null:
@@ -3617,6 +3669,8 @@ func _apply_snapshot(data: Dictionary) -> void:
 			repair.door.restore_open(data.get("night_shift_door_open", false) == true or repair.overlaps_threshold(player.global_position))
 	_refresh_courier_target()
 	_order_route = data.get("order_route", false) == true and courier_mission.mission_active() and navigation_waypoint is Vector2 and Vector2(mission_position.x, mission_position.z).is_equal_approx(navigation_waypoint)
+	if data.has("vehicle_job"):
+		_restore_vehicle_job(data.vehicle_job)
 	_snap_camera()
 	_log_playtest("save_restored", {"layout_id": "morrow-bay"})
 	_notify("Cascadia drive restored." if current_car != null else "Save loaded. Morrow Bay restored.")
@@ -4146,7 +4200,10 @@ func _recover_garage_vehicle(garage: Node3D,index: int) -> void:
 		if not owned and not progression.grant_starter_vehicle():
 			_notify("Not enough cash for the Kestrel title.")
 			return
-		_notify("Vehicle already parked in its bay.")
+		if owned:
+			_notify("Vehicle already parked in its bay.")
+		else:
+			_notify("Kestrel title registered. Paid $%d." % RoadCars.title_price(id))
 		return
 	var collider := car.get_node("CollisionShape3D") as CollisionShape3D
 	var box := collider.shape as BoxShape3D
@@ -4173,7 +4230,8 @@ func _recover_garage_vehicle(garage: Node3D,index: int) -> void:
 	car.rotation.y = 0.0
 	car.velocity = Vector3.ZERO
 	car.set("speed",0.0)
-	_notify("Vehicle returned to its reserved bay." if owned else "Starter Kestrel registered and parked. It’s yours.")
+	var fee := StarterGarage.RECOVERY_FEE if owned else RoadCars.title_price(id)
+	_notify("%s • Bay %d • Paid $%d" % ["Vehicle recovered" if owned else "Kestrel registered", index + 1, fee])
 
 func _owned_vehicle_text() -> String:
 	var names: Array[String] = []
@@ -4789,6 +4847,7 @@ func _close_venue() -> void:
 	_exchange_panel = false
 	_tenancy_panel = false
 	_garage_panel = false
+	_garage_quote_bay = -1
 	_vending_machine = null
 	for button in [venue_service_button,venue_job_button,venue_talk_button]:
 		if is_instance_valid(button):
@@ -5096,7 +5155,20 @@ func _update_venue_panel() -> void:
 		venue_talk_button.disabled = not preview_ok or _clothing_selected(id) or (not owned and not progression.can_pay(price,"USD") and not progression.can_pay(price,"BTC"))
 		return
 	if _garage_panel:
-		venue_label.text = "LANTERN GARAGE / RECOVERY\nDrive into either marked bay and leave your car there. Recovery $75; damage retained."
+		if _garage_quote_bay >= 0:
+			var quoted_id: String = StarterGarage.IDS[_garage_quote_bay]
+			var cost := RoadCars.title_price(quoted_id) if _garage_quote_purchase else StarterGarage.RECOVERY_FEE
+			var service := "Buy title" if _garage_quote_purchase else "Recover vehicle"
+			venue_label.text = "LANTERN GARAGE / %s\n%s for $%d  •  Cash after $%d\nBay %d. Existing damage stays with the car." % [RoadCars.TITLES[quoted_id].name, service, cost, cash - cost, _garage_quote_bay + 1]
+			venue_service_button.show()
+			venue_service_button.disabled = false
+			venue_service_button.text = "1 / A  •  CANCEL"
+			venue_job_button.hide()
+			venue_talk_button.show()
+			venue_talk_button.disabled = cash < cost or heat > .01
+			venue_talk_button.text = "3 / Y  •  CONFIRM $%d" % cost
+			return
+		venue_label.text = "LANTERN GARAGE / RECOVERY\nDrive into either marked bay and leave your car there. Recovery $%d. Damage retained." % StarterGarage.RECOVERY_FEE
 		var buttons := [venue_service_button,venue_job_button]
 		var garage: Node3D = city_details.call("starter_garage",player.global_position)
 		for i in range(2):
@@ -5390,8 +5462,17 @@ func _venue_action(option: int) -> void:
 		if not venue_panel.visible or not is_instance_valid(garage) or not garage.call("desk_reachable",player.global_position) or not progression.owns_home() or current_car != null or current_transit != null:
 			_close_venue()
 			return
-		if option in [1,2]:
-			_recover_garage_vehicle(garage,option-1)
+		if _garage_quote_bay >= 0:
+			var bay := _garage_quote_bay
+			_garage_quote_bay = -1
+			# A changed title must never convert a recovery fee into a purchase.
+			if option == 3 and progression.owns_vehicle(StarterGarage.IDS[bay]) != _garage_quote_purchase:
+				_recover_garage_vehicle(garage, bay)
+		elif option in [1, 2]:
+			var button := venue_service_button if option == 1 else venue_job_button
+			if not button.disabled:
+				_garage_quote_bay = option - 1
+				_garage_quote_purchase = not progression.owns_vehicle(StarterGarage.IDS[_garage_quote_bay])
 		_update_venue_panel()
 		return
 	if _home_panel:

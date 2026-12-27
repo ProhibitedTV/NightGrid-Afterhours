@@ -110,13 +110,16 @@ func snapshot() -> Dictionary:
 		phases[id] = _cars[id]["phase"]
 	return {"phases":phases}
 
+static func valid_phase(phase: Variant) -> bool:
+	return (phase is float or phase is int) and is_finite(float(phase)) and float(phase) >= 0.0 and float(phase) < 1.0
+
 func restore(value: Variant) -> void:
 	if not value is Dictionary or not value.get("phases") is Dictionary:
 		return
 	var phases: Dictionary = value["phases"]
 	for id in _cars:
 		var phase: Variant = phases.get(id)
-		if (phase is float or phase is int) and is_finite(float(phase)) and float(phase) >= 0.0 and float(phase) < 1.0:
+		if valid_phase(phase):
 			_cars[id]["phase"] = float(phase)
 
 func plan_changes(focus: Vector3, camera: Vector3, speed: float, indoors: bool,

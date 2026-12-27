@@ -18,6 +18,13 @@ Back up your save before trying a new build. The Windows campaign slot is `%APPD
 - In Morrow OS, request directions to your active order. The route follows the handoff. Choosing your own waypoint takes priority. You can also go off duty between orders.
 - Save at Lantern Court when eligible. Outside Morrow Bay you can save while stopped on solid pavement without police attention or an active vehicle job.
 
+## Vehicle jobs and recovery
+
+- In Morrow OS, open Opportunities and mark a passenger or freight pickup. Use an original parked civilian Kestrel S6. Stop and press **G / X** to take the job. Taxi fares require at least 50 condition and give you four minutes.
+- During the job, stop on solid pavement inside Morrow Bay with no police attention and press **F5**. Continue or **F9** restores the same car, passenger or case, distance traveled and remaining fare time. A custom map pin stays yours.
+- Stop at the destination and press **G / X** again to finish. Using it away from the destination or leaving the car cancels the job without pay. You can retry at the pickup.
+- At Lantern Garage, review the title or recovery cost and the remaining balance. Press **3 / Y** to confirm or **1 / A** to cancel. A blocked bay costs nothing.
+
 ## Controls
 
 | Action | Keyboard or controller |
