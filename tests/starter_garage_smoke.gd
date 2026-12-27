@@ -73,6 +73,15 @@ func _verify() -> void:
 	if not check(world.get("cash")==title_cash and not ledger.owns_vehicle(Garage.IDS[0]),"invalid bay indices cannot transact"):
 		return
 	world.call("_venue_action",1)
+	var confirm: Button = world.get("venue_talk_button")
+	if not check(confirm.visible and confirm.text.contains("$%d" % RoadCars.title_price(Garage.IDS[0])) and world.get("cash")==title_cash,"title quote before debit"):
+		return
+	world.call("_venue_action",1)
+	world.call("_venue_action",3)
+	if not check(not ledger.owns_vehicle(Garage.IDS[0]) and world.get("cash")==title_cash,"cancelled offer cannot be paid"):
+		return
+	world.call("_venue_action",1)
+	world.call("_venue_action",3)
 	if not check(ledger.owns_vehicle(Garage.IDS[0]) and garage.call("parked_at",car.global_position,0) and world.get("cash")==200 and cars.size()==12,"paid starter title uses original car, no duplicate spawn"):
 		return
 	var button: Button = world.get("venue_service_button")
@@ -98,11 +107,23 @@ func _verify() -> void:
 	blocker.global_position = bay+Vector3.UP
 	await physics_frame
 	world.call("_venue_action",1)
+	if not check(confirm.visible and confirm.text.contains("$75") and world.get("cash")==200,"recovery quote before debit"):
+		return
+	world.call("_venue_action",3)
 	if not check(world.get("cash")==200 and not garage.call("parked_at",car.global_position,0),"blocked bay cannot debit or relocate"):
 		return
 	blocker.global_position = previous
 	await physics_frame
 	world.call("_venue_action",1)
+	car.set("occupied",true)
+	world.call("_venue_action",3)
+	if not check(world.get("cash")==200,"occupancy rechecked at confirmation"):
+		return
+	car.set("occupied",false)
+	world.call("_update_venue_panel")
+	world.call("_venue_action",1)
+	world.call("_venue_action",3)
+	world.call("_venue_action",3)
 	if not check(world.get("cash")==125 and garage.call("parked_at",car.global_position,0) and car.get("condition")==45.0,"recovery preserves condition and debits once"):
 		return
 	world.call("_close_venue")

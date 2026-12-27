@@ -201,5 +201,10 @@ func _verify() -> void:
 	if save["wanted_last_known"] != [0.0, 1.0, 0.0]:
 		_fail("Save did not preserve last reported location")
 		return
+	world.set("cash", 37)
+	world.call("_respawn")
+	if world.get("cash") != 0 or world.get("heat") != 0 or world.get("current_car") != null or not player.visible or not str(world.get("notification")).contains("cost $37"):
+		_fail("Recovery must clear the pursuit, release the driver and report the actual affordable charge")
+		return
 	print("WANTED_SMOKE PASS: witnessed brandish, theft, five tiers, quiet decay, facing/range/occlusion, routine patrols and real dispatch")
 	quit(0)
