@@ -42,6 +42,7 @@ var _crash_hold := 0.0
 var _crash_cooldown := 0.0
 var _coach: MeshInstance3D
 var _pristine_coach: ArrayMesh
+var _pending_damage: Crumple
 
 func setup(path: Array[Vector3], first_index: int, position_at: Vector3, bus: bool, identifier: String, tint: Color, signal_controller: Node, owner_fleet: Node) -> void:
 	buses = bus
@@ -146,6 +147,8 @@ func _reset_detour() -> void:
 	_detour_rejoin = -1
 
 func _physics_process(delta: float) -> void:
+	if _pending_damage != null:
+		_finish_damage()
 	_crash_cooldown = maxf(0.0, _crash_cooldown - delta)
 	if _crash_hold > 0.0:
 		_crash_hold = maxf(0.0, _crash_hold - delta)
@@ -268,14 +271,42 @@ func receive_vehicle_impact(world_contact: Vector3, direction: Vector3, closing:
 	_crash_hold = maxf(_crash_hold, clampf(severity * .27, 1.0, 7.0))
 	speed = 0.0
 	velocity = Vector3.ZERO
-	_update_crash_visual()
+	var start := StreamProfile.begin()
+	_update_crash_visual(true)
+	StreamProfile.end(start,"traffic_damage",vehicle_id)
 	CrashFX.burst(self, world_contact, -direction, severity)
 
-func _update_crash_visual() -> void:
+func _outside_camera_reach() -> bool:
+	var camera := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if camera == null or camera.projection != Camera3D.PROJECTION_PERSPECTIVE:
+		return false
+	# A diagonal corner can be well beyond the axial far distance. Include
+	# another full far distance for shadows, mirrors and camera motion.
+	var extent := camera.get_camera_projection().get_far_plane_half_extents()
+	var radius := sqrt(camera.far * camera.far + extent.length_squared()) + maxf(200.0, camera.far)
+	return camera.global_position.distance_squared_to(global_position) > radius * radius
+
+func _finish_damage() -> void:
+	# A camera cut back to the city must not wait for the remaining slices.
+	var start := StreamProfile.begin()
+	var mesh := _pending_damage.advance(384 if _outside_camera_reach() else 0x7fffffff)
+	if mesh != null:
+		_coach.mesh = mesh
+		_pending_damage = null
+	StreamProfile.accumulate(start,"traffic_damage_slice")
+
+func _update_crash_visual(live := false) -> void:
+	# Restores, repairs, a new hit or a recycled slot retire any old work.
+	_pending_damage = null
 	if is_instance_valid(_coach) and _pristine_coach != null:
 		var offset := 1.8 if buses else _pristine_coach.get_aabb().size.z * .5 - 2.275
-		var mesh := Crumple.build(_pristine_coach, -1.0, _crash_zones.x, offset)
-		_coach.mesh = Crumple.build(mesh, 1.0, _crash_zones.y, offset)
+		if _crash_zones == Vector2.ZERO:
+			_coach.mesh = _pristine_coach
+		elif live and _outside_camera_reach():
+			_pending_damage = Crumple.new(_pristine_coach, _crash_zones, offset)
+		else:
+			var mesh := Crumple.build(_pristine_coach, -1.0, _crash_zones.x, offset)
+			_coach.mesh = Crumple.build(mesh, 1.0, _crash_zones.y, offset)
 	CrashFX.sync_smoke(self, _crash_condition, Vector4(_crash_zones.x, _crash_zones.y, 0, 0), Vector3(0, -.5 if buses else .12, -3.65 if buses else -1.55))
 
 func _reset_crash() -> void:

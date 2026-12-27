@@ -212,6 +212,31 @@ func _verify() -> void:
 		actor.call("apply_snapshot", damaged)
 		if not check(coach.mesh != source and actor.call("snapshot")["crash"] == damaged["crash"], "traffic crash save restores mesh and stop timer"):
 			return
+		var expected := coach.mesh
+		actor.call("apply_snapshot", initial)
+		var camera := world.get_viewport().get_camera_3d() as Camera3D
+		var origin := camera.global_position
+		camera.global_position += Vector3.RIGHT * 10000.0
+		actor.call("receive_vehicle_impact", actor.to_global(Vector3(0,0,-4.0 if actor.get("buses") else -2.2)), actor.global_basis.z, 45.0, 1740.0)
+		if not check(actor.get("_pending_damage") != null and coach.mesh == source and
+				actor.call("snapshot")["crash"] == damaged["crash"], "remote impact immediately applies gameplay damage"):
+			return
+		var slices := 0
+		while actor.get("_pending_damage") != null and slices < 1000:
+			actor.call("_finish_damage")
+			slices += 1
+		if not check(slices > 1 and slices < 1000 and coach.mesh.get_surface_count() == expected.get_surface_count(), "bounded damage work"):
+			return
+		for i in expected.get_surface_count():
+			if not check(coach.mesh.surface_get_arrays(i) == expected.surface_get_arrays(i) and
+					coach.mesh.surface_get_material(i) == expected.surface_get_material(i), "sliced and synchronous geometry match"):
+				return
+		actor.call("apply_snapshot", initial)
+		actor.call("receive_vehicle_impact", actor.global_position, actor.global_basis.z, 44.0, 1740.0)
+		camera.global_position = origin
+		actor.call("_finish_damage")
+		if not check(actor.get("_pending_damage") == null and coach.mesh != source, "camera cut completes damage immediately"):
+			return
 		actor.call("apply_snapshot", initial)
 	npc.call("receive_vehicle_impact", npc.to_global(Vector3(0,0,-2.2)), npc.global_basis.z, 40.0, 1740.0)
 	npc.call("park_ambient")
