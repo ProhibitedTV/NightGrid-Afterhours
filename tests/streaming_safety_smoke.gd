@@ -35,6 +35,17 @@ func _verify() -> void:
 		guard.observe(camera,0.1)
 	if not _check(guard.hidden(camera,behind,3.2),"settled camera"):
 		return
+	camera.global_position.x += 1.0
+	if not _check(not guard.hidden(camera,behind,3.2),"same-frame translation invalidates observation"):
+		return
+	camera.global_position.x += 20.0
+	guard.observe(camera, 1.0/60.0)
+	if not _check(not guard.hidden(camera,behind,3.2),"same-heading camera cut must settle"):
+		return
+	for i in range(5):
+		guard.observe(camera,0.1)
+	if not _check(guard.hidden(camera,behind,3.2),"new view settles after cut"):
+		return
 	camera.rotation.y = PI
 	guard.observe(camera,0.016)
 	if not _check(not guard.hidden(camera,front,3.2) and not guard.hidden(camera,behind,3.2),"rapid camera rotation guard"):

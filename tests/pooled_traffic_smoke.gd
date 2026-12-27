@@ -65,6 +65,36 @@ func _verify() -> void:
 		ids[str(actor["id"])] = true
 	if not _check(ids.size() == 29 and state["vehicles"].size() == 29 and state["logical"]["phases"].size() == 25, "v1 includes all unique logical and physical identities"):
 		return
+	# Reuse a real sampled route with an independently advanced phase.
+	# A bad or absent logical phase should fall back to its physical record.
+	var partial := state.duplicate(true)
+	var keys: Array = partial.logical.phases.keys()
+	var missing: String = keys[0]
+	var invalid: String = keys[1]
+	var kept: String = keys[2]
+	partial.logical.phases.erase(missing)
+	partial.logical.phases[invalid] = "bad"
+	partial.logical.phases[kept] = .375
+	partial.vehicles.append({"id":missing,"position":["bad",0,0],"next_index":1})
+	var bus: Node = traffic.call("bus_by_id","bus-0")
+	var slots := pool.get_children()
+	pool.model.advance(15.0, [])
+	traffic.call("restore", partial)
+	var migrated := pool.model.snapshot()
+	for id in [missing, invalid]:
+		if not _check(is_equal_approx(migrated.phases[id], state.logical.phases[id]), "missing phase recovery for " + id):
+			return
+	if not _check(migrated.phases[kept] == .375 and pool.safe_speed_cap(site,Vector3.FORWARD,10.0) == 0.0, "explicit phase priority and stale road state cleared"):
+		return
+	if not _check(not Pool.legal_lane(candidate, null) and not Pool.legal_lane(Vector3.INF, rules), "unverified lane rejected"):
+		return
+	for i in range(3):
+		traffic.call("restore", state)
+		if not _check(pool.get_children() == slots and traffic.call("bus_by_id","bus-0") == bus, "repeated restore preserves slots and bus"):
+			return
+		for slot in slots:
+			if not _check(not slot.visible and slot.collision_layer == 0 and slot.vehicle_id.is_empty() and not slot.is_physics_processing(), "dormant slot after restore"):
+				return
 	# Exercise migration from the original v1 vehicle list without a phase map.
 	state.erase("logical")
 	traffic.call("restore", state)

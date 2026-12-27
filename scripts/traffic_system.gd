@@ -75,7 +75,10 @@ func tick_pooled(delta: float, at: Vector3, speed: float, camera: Camera3D, city
 	for vehicle in buses + other_actors:
 		if is_instance_valid(vehicle) and vehicle.global_position.distance_squared_to(at) < 200.0 * 200.0:
 			occupied.append(vehicle.global_position)
-	_ambient_pool.tick(delta, at, speed, camera, city, indoors, occupied, road_rules)
+	# A bus may already have queried headway in this physics step. Even
+	# an equal-sized swap invalidates the cached slot positions.
+	if _ambient_pool.tick(delta, at, speed, camera, city, indoors, occupied, road_rules):
+		_headway_frame = -1
 
 func pooled_speed_cap(at: Vector3, heading: Vector3, cap: float) -> float:
 	return _ambient_pool.safe_speed_cap(at, heading, cap) if _ambient_pool != null else cap
@@ -193,7 +196,10 @@ func restore(data: Dictionary) -> void:
 	if _ambient_pool != null:
 		_ambient_pool.restore(data)
 	var by_id := {}
-	for entry in data.get("vehicles", []):
+	var vehicles: Variant = data.get("vehicles", [])
+	if not vehicles is Array:
+		return
+	for entry in vehicles:
 		if entry is Dictionary:
 			by_id[str(entry.get("id", ""))] = entry
 	for car in fleet:

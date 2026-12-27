@@ -37,18 +37,21 @@ func configure(owner: Node3D, signal_controller: Node, city_seed: int, specs: Ar
 		_available.append(car)
 
 func tick(delta: float, at: Vector3, speed: float, camera: Camera3D, city: Node3D,
-		indoors: bool, occupied: Array[Vector3], road_rules: RefCounted) -> void:
+		indoors: bool, occupied: Array[Vector3], road_rules: RefCounted) -> bool:
 	_city = city
 	_road_rules = road_rules
 	var started := Profile.begin()
-	_safety.observe(camera, delta)
+	if not is_finite(delta) or delta <= 0.0 or delta > 0.1:
+		_safety.reset()
+		return false
+	_safety.observe(null if indoors else camera, delta)
 	_clock += delta
 	if _clock < PERIOD:
-		return
+		return false
 	model.advance(_clock, _live.keys())
 	_clock = 0.0
-	if indoors or not is_instance_valid(camera) or not camera.current:
-		return
+	if indoors or not is_instance_valid(camera) or not camera.current or not is_instance_valid(city) or not is_instance_valid(road_rules):
+		return false
 	var positions := {}
 	for id in _live:
 		positions[id] = _live[id].global_position
@@ -67,6 +70,7 @@ func tick(delta: float, at: Vector3, speed: float, camera: Camera3D, city: Node3
 		return _safety.hidden(camera, candidate, Safety.VEHICLE_RADIUS)
 	var plan := model.plan_changes(at, camera.global_position, speed, false, positions, occupied, can_spawn, can_hide)
 	var registry: Array[CharacterBody3D] = _traffic.get("fleet")
+	var changed := false
 	for id in plan["recycle"]:
 		var car: Vehicle = _live[id]
 		if car.can_recycle() and model.capture_live(id, car.global_position, car.next_index):
@@ -74,6 +78,7 @@ func tick(delta: float, at: Vector3, speed: float, camera: Camera3D, city: Node3
 				_record_transition("ambient_traffic_recycle", id, car.global_position, at, camera)
 			_release(id, car, registry)
 			_retired += 1
+			changed = true
 	for entry in plan["activate"]:
 		if _available.is_empty():
 			break
@@ -82,10 +87,12 @@ func tick(delta: float, at: Vector3, speed: float, camera: Camera3D, city: Node3
 		_live[entry["id"]] = car
 		registry.append(car)
 		_admitted += 1
+		changed = true
 		if Profile.enabled:
 			_record_transition("ambient_traffic_admit", entry["id"], car.global_position, at, camera)
 	_peak = maxi(_peak, _live.size())
 	Profile.accumulate(started, "ambient_traffic_leases")
+	return changed
 
 func _record_transition(kind: String, id: String, position: Vector3, actor: Vector3, camera: Camera3D) -> void:
 	var started := Profile.begin()
@@ -96,7 +103,7 @@ func _record_transition(kind: String, id: String, position: Vector3, actor: Vect
 	})
 
 func safe_speed_cap(at: Vector3, heading: Vector3, cap: float) -> float:
-	if not is_instance_valid(_city):
+	if not is_instance_valid(_city) or not is_instance_valid(_road_rules):
 		return 0.0
 	var lead := at + heading * 14.0
 	if not _city.call("is_spawn_area_ready", lead, Safety.VEHICLE_RADIUS):
@@ -119,6 +126,8 @@ func _release(id: String, car: Vehicle, registry: Array[CharacterBody3D]) -> voi
 	_available.append(car)
 
 static func legal_lane(at: Vector3, road_rules: RefCounted) -> bool:
+	if not at.is_finite() or not is_instance_valid(road_rules):
+		return false
 	var junction := Vector2i(roundi(at.x / CELL), roundi(at.z / CELL))
 	var dx := absf(at.x - junction.x * CELL)
 	var dz := absf(at.z - junction.y * CELL)
@@ -137,17 +146,31 @@ func restore(data: Dictionary) -> void:
 	for id in _live.keys():
 		_release(id, _live[id], registry)
 	_clock = 0.0
+	_safety.reset()
+	_city = null
+	_road_rules = null
 	var phases: Variant = data.get("logical", {})
 	model.restore(phases)
-	if phases is Dictionary and phases.get("phases") is Dictionary:
+	# A partially written phase map should not suppress valid v1 vehicle
+	# positions. Only fill gaps, retaining priority for fresh logical phases.
+	var known: Variant = phases.get("phases") if phases is Dictionary else null
+	var vehicles: Variant = data.get("vehicles", [])
+	if not vehicles is Array:
 		return
-	for entry in data.get("vehicles", []):
+	for entry in vehicles:
 		if not entry is Dictionary:
 			continue
+		var id: Variant = entry.get("id")
+		if not id is String or (known is Dictionary and Logic.valid_phase(known.get(id))):
+			continue
 		var point: Variant = entry.get("position")
-		if point is Array and point.size() == 3:
-			model.capture_live(str(entry.get("id", "")), Vector3(float(point[0]), float(point[1]), float(point[2])),
-				int(entry.get("next_index", -1)))
+		var index: Variant = entry.get("next_index")
+		if not point is Array or point.size() != 3 or not (index is int or index is float):
+			continue
+		if not is_finite(index) or index < 0 or index > 1024 or floor(index) != index:
+			continue
+		if point.all(func(n: Variant) -> bool: return (n is int or n is float) and is_finite(n)):
+			model.capture_live(id, Vector3(point[0], point[1], point[2]), int(index))
 
 func append_snapshot(snapshot: Dictionary) -> void:
 	if _clock > 0.0:

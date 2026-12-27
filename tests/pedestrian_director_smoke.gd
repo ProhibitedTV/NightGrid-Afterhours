@@ -54,6 +54,11 @@ func _verify() -> void:
 		director.tick(1.0/60.0,focus,camera,true,occupied)
 	if not _check(director.stats()["active"]==0 and city.leases.is_empty(),"indoors prevents activation"):
 		return
+	for i in range(15):
+		await physics_frame
+		director.tick(1.0/60.0,focus,camera,false,occupied,0.0)
+	if not _check(director.stats()["active"]==0,"indoor time cannot settle the exterior camera"):
+		return
 	for i in range(150):
 		await physics_frame
 		director.tick(1.0/60.0,focus,camera,false,occupied,0.0)
