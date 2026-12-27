@@ -297,7 +297,7 @@ var _active_station_lift: Node3D
 var _rail_platform_rider := false
 # Maximum voluntary boom contraction per second at a grazing obstruction.
 # A new obstruction across the current sightline always takes priority.
-const CAMERA_RETRACT_SPEED := 30.0
+const CAMERA_RETRACT_SPEED = 30.0
 var _camera_probe := PhysicsShapeQueryParameters3D.new()
 var _camera_ray := PhysicsRayQueryParameters3D.new()
 var session: Node
