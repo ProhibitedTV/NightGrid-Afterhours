@@ -1,4 +1,4 @@
-# Use the exported Windows Desktop template and its adjacent PCK.
+# Use a Windows playtest bundle or a local export with adjacent revision.txt.
 param(
     [Parameter(Mandatory)][string]$Package,
     [Parameter(Mandatory)][ValidatePattern('^[a-zA-Z0-9_-]+$')][string]$Run,
@@ -34,7 +34,14 @@ try {
     if ($Route -eq 'fast'){$argsList+='--urban-fast'}
     if ($Route -eq 'night'){$argsList+='--urban-night'}
     if ($Trace){$argsList+='--trace-pipeline'}
-    $meta=@{revision=(Get-Content "$folder/revision.txt" -First 1);pack=(Get-FileHash $pack).Hash
+    if (Test-Path -LiteralPath "$folder/BUILD-INFO.txt") {
+        $identity=Select-String -LiteralPath "$folder/BUILD-INFO.txt" -Pattern '^Source commit: ([0-9a-f]{40})$'
+        if (@($identity).Count -ne 1) {throw 'Invalid Windows package identity'}
+        $revision=$identity.Matches[0].Groups[1].Value
+    } else {
+        $revision=Get-Content "$folder/revision.txt" -First 1
+    }
+    $meta=@{revision=$revision;pack=(Get-FileHash $pack).Hash
         route=$Route;thread=$Thread;trace=[bool]$Trace;gpu_profile=[bool]$GpuProfile;counters=[bool]$Counters}
     $meta | ConvertTo-Json | Set-Content "$dest/source.json" -Encoding UTF8
     $p=Start-Process -FilePath $exe -WorkingDirectory $folder -WindowStyle Hidden -ArgumentList $argsList -PassThru

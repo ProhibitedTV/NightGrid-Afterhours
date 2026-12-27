@@ -1,4 +1,4 @@
-"""Read-only inventory for standalone, unencrypted Godot 4.7.2 format-4 PCKs.
+"""Read-only inventory for standalone, unencrypted Godot 4.7.2 and 4.8.0 format-4 PCKs.
 
 This is an audit, not a loader or release authorization. Format pinned to
 Godot 4.7.2-stable core/io/file_access_pack.{h,cpp}, core/io/pck_packer.cpp
@@ -75,7 +75,7 @@ def inventory(path):
         require(108 <= size <= MAX_PACK_BYTES, "unsupported PCK size")
         f.seek(0)
         magic, fmt, major, minor, patch, flags, base, directory = HEADER.unpack(read_exact(f, HEADER.size))
-        require((magic, fmt, major, minor, patch) == (MAGIC, 4, 4, 7, 2),
+        require((magic, fmt, major, minor, patch) in ((MAGIC, 4, 4, 7, 2), (MAGIC, 4, 4, 8, 0)),
                 "unsupported PCK magic, format or engine revision")
         require(flags == 2, "encrypted, sparse or unsupported pack flags")
         require(104 <= base <= directory <= size-4, "invalid PCK offsets")
