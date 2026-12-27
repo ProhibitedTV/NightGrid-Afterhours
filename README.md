@@ -26,13 +26,13 @@ Your first shift ends with a firing. After the walkout, the city opens up: take 
 
 ## A city worth getting out of the car for
 
-The latest city update refits 98 existing walk-in storefronts across Morrow Bay and dresses arrival streets in six outlying settlements in the Assembly preview. Take the short way through Brickwater under the pipe bridge, duck under the food trellis in Vesper Market, or find a seat out of the rain in North Quay. Those new passages are routes through the playable city, not just backgrounds.
+The campaign connects 98 refitted walk-in storefronts in Morrow Bay to six regional settlements. [Start your first shift](docs/CASCADIA_WINDOWS_PLAYTEST.md) with Mara at Lantern Cup, then carry an order from Moon Noodles to the West Docks. Take the short way through Brickwater under the pipe bridge, duck under the food trellis in Vesper Market, or find a seat out of the rain in North Quay. Those new passages are routes through the playable city, not just backgrounds.
 
 ![Four native campaign walks through Morrow Bay’s new service passages](docs/qa/passages/hours.jpg)
 
 [See the four passages in daylight, dusk, night and rain](docs/qa/passages/README.md) · [Watch matched Morrow Bay and Ironhaven drives](docs/CASCADIA_URBAN_2036.md) · [Browse the street fleet](docs/CAMPAIGN_FLEET.md)
 
-The Assembly landscape also has distinct tidal flats around Saltmere and a reworked Morrow Bay–Ironhaven approach. [See the shoreline comparisons](docs/art/cascadia-landscape/README.md#native-comparisons).
+Cascadia also has distinct tidal flats around Saltmere and a reworked Morrow Bay–Ironhaven approach. [See the shoreline comparisons](docs/art/cascadia-landscape/README.md#native-comparisons).
 
 ## Play the Cascadia campaign on Windows
 

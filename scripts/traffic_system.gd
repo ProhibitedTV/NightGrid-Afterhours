@@ -248,6 +248,10 @@ func _build_bus_stops() -> void:
 		# A bus runs clockwise: right hand door faces the nearest sidewalk.
 		var right_side := Vector3(-directions[i].z, 0.0, directions[i].x)
 		var base := _stops[i] + right_side * 8.0
+		# The Outer Connector formerly ran a post through Moon Noodles'
+		# serving counter. Only the non-colliding timetable moves to the curb.
+		if i == 8:
+			base = Vector3(-159.89, 0, -166.23)
 		base.y = 0.24
 		_stop_box(base + Vector3.UP * 1.45, pole_mesh, pole_material)
 		var sign := _stop_box(base + Vector3.UP * 2.7, sign_mesh, sign_material)

@@ -1,0 +1,100 @@
+{
+  "args": [
+    "--connected-campaign"
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 52130,
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {
+    "cafe": {
+      "camera": "[X: (-0.868243, 0.0, 0.496139), Y: (-0.051683, 0.994559, -0.090445), Z: (-0.493439, -0.104171, -0.86352), O: (-80.1, 1.72, -168.3)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 60.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "closed": {
+      "camera": "[X: (-0.885994, 0.0, -0.463698), Y: (0.050382, 0.99408, -0.096266), Z: (0.460952, -0.108653, -0.880748), O: (-152.7, 1.68, -167.65)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 59.0,
+      "hour": 8.5,
+      "sky": "clear_day",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "counter": {
+      "camera": "[X: (-0.956352, 0.0, -0.292217), Y: (0.003881, 0.999912, -0.012702), Z: (0.292191, -0.013282, -0.956268), O: (-154.8, 1.65, -166.0)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 61.0,
+      "hour": 19.25,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "desk": {
+      "camera": "[X: (-0.956391, 0.0, -0.292089), Y: (0.006039, 0.999786, -0.019773), Z: (0.292026, -0.020674, -0.956187), O: (-212.65, 1.66, -166.1)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 60.0,
+      "hour": 21.0,
+      "sky": "moonlit_night",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "evening": {
+      "camera": "[X: (-0.960104, 0.0, 0.279642), Y: (-0.035678, 0.991828, -0.122494), Z: (-0.277357, -0.127584, -0.952258), O: (-157.0, 1.7, -167.45)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 62.0,
+      "hour": 19.25,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "freight": {
+      "camera": "[X: (-0.9442, 0.0, 0.329372), Y: (-0.021291, 0.997909, -0.061034), Z: (-0.328683, -0.064641, -0.942226), O: (-216.5, 1.69, -170.9)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 59.0,
+      "hour": 18.5,
+      "sky": "evening_clear",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "market": {
+      "camera": "[X: (-0.885994, 0.0, -0.463698), Y: (0.050382, 0.99408, -0.096266), Z: (0.460952, -0.108653, -0.880748), O: (-152.7, 1.68, -167.65)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 59.0,
+      "hour": 12.5,
+      "sky": "clear_day",
+      "ssil": false,
+      "weather": "clear"
+    },
+    "rain": {
+      "camera": "[X: (-0.877896, 0.0, 0.478852), Y: (-0.049416, 0.994661, -0.090597), Z: (-0.476295, -0.103197, -0.873208), O: (-158.5, 1.66, -167.8)]",
+      "exposure": 1.0,
+      "film": 0.74,
+      "fov": 60.0,
+      "hour": 21.5,
+      "sky": "storm_day",
+      "ssil": false,
+      "weather": "rain"
+    }
+  },
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true
+}

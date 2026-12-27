@@ -177,6 +177,11 @@ func _check_bus_stop_resources(traffic: Node3D) -> bool:
 		var direction: Vector3 = directions[floori(float(i % 8) / 2.0)]
 		var base: Vector3 = stops[i] + Vector3(-direction.z, 0, direction.x) * 8.0
 		base.y = 0.24
+		if i == 8:
+			# The sign is now beside the kitchen. Dwell and boarding stay fixed.
+			if stops[i] != Vector3(-157, 1.75, -170.75):
+				return false
+			base = Vector3(-159.89, .24, -166.23)
 		for part in range(2):
 			var node := parts[i * 2 + part]
 			var material := node.material_override as StandardMaterial3D

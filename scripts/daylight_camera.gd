@@ -67,7 +67,7 @@ func begin(actor: Node3D, camera: Camera3D, campaign_menu: CanvasLayer, path: Ta
 	was_paused = get_tree().paused
 	mouse_mode = Input.mouse_mode
 	focus = get_viewport().gui_get_focus_owner()
-	for id in ["DeliveryBeacon", "DrivingTrialBeacon"]:
+	for id in ["DrivingTrialBeacon"]:
 		var beacon := get_parent().get_node_or_null(id) as Node3D
 		if beacon:
 			beacons.append(beacon)

@@ -169,8 +169,7 @@ var _cockpit_look := Vector2.ZERO
 var _cockpit_camera_active := false
 var _driver_view_station: Node3D
 var _rider_was_visible := true
-var marker: Node3D
-var marker_light: OmniLight3D
+var _order_route := false
 var hud_label: Label
 var hud_objective: Label
 var hud_navigation: Label
@@ -330,7 +329,7 @@ var carrying: bool:
 	get:
 		return courier_mission.has_package()
 var mission_position := Vector3.ZERO
-var notification := "Morrow Bay / Find your next shift. Follow the delivery marker."
+var notification := "Morrow Bay / Find your next shift in Morrow OS."
 var notification_time := 8.0
 var police_cooldown := 4.0
 
@@ -403,7 +402,6 @@ func _ready() -> void:
 	_build_routine_patrols()
 	_create_camera()
 	enable_living_streets()
-	_create_marker()
 	_create_trial_beacon()
 	_build_hud()
 	_build_game_menu()
@@ -849,7 +847,10 @@ func _on_menu_action(action: String) -> void:
 			if story_mission.status != "complete":
 				var target := _story_target()
 				if target.is_finite():
-					set_navigation_waypoint(Vector2(target.x,target.z))
+					if story_mission.step == 1:
+						_route_order()
+					else:
+						set_navigation_waypoint(Vector2(target.x,target.z))
 			game_menu.call("open_journal", _journal_context())
 		"street_fleet":
 			if is_instance_valid(fleet_directory):
@@ -895,7 +896,6 @@ func _start_opening_office() -> void:
 	yaw = 0.0
 	player.set("camera_yaw",yaw)
 	get_node("HUD").hide()
-	marker.hide()
 	game_menu.call("open_opening",true)
 	_opening_office.call("start_arrival",player,camera,gamepad_active)
 
@@ -958,7 +958,6 @@ func _finish_opening_office() -> void:
 	player.velocity = Vector3.ZERO
 	player.call("restore_stamina",100.0)
 	get_node("HUD").show()
-	marker.show()
 	city_details.call("set_focus",player.global_position)
 	_snap_camera()
 
@@ -1103,21 +1102,15 @@ func _phone_set_duty(value: bool) -> void:
 		return
 	if not courier_mission.set_on_duty(value):
 		return
-	if not value and navigation_waypoint != null and Vector2(mission_position.x,mission_position.z).distance_to(navigation_waypoint) < 5.0:
-		clear_navigation_waypoint()
 	_refresh_courier_target()
 	game_menu.call("refresh_phone",_phone_context())
 
 func _phone_decline_order() -> void:
 	if not phone_available() or game_menu.get("screen") != "phone" or game_menu.get("_phone_app") != "work":
 		return
-	var old_target := Vector2(mission_position.x,mission_position.z)
 	if not courier_mission.decline_offer():
 		return
 	_refresh_courier_target()
-	# Keep unrelated player waypoints. Replace only a route pointing at the old offer.
-	if navigation_waypoint != null and old_target.distance_to(navigation_waypoint) < 5.0:
-		set_navigation_waypoint(Vector2(mission_position.x,mission_position.z))
 	game_menu.call("refresh_phone",_phone_context())
 
 func _phone_route(action: String) -> void:
@@ -1172,7 +1165,10 @@ func _phone_route(action: String) -> void:
 			if app == "transit":
 				destination = _phone_transit()["bus"]
 	if destination.is_finite():
-		set_navigation_waypoint(destination,not exact_stop)
+		if action == "phone_route_order":
+			_route_order()
+		else:
+			set_navigation_waypoint(destination,not exact_stop)
 		_sync_trial_beacon()
 		game_menu.call("hide_for_game")
 		_notify("Phone: route set.")
@@ -2529,7 +2525,7 @@ func _advance_mission() -> void:
 				player.call("play_visual_action",&"interact")
 				_notify("QuotaDrop: prepaid order collected. Deliver to the customer.")
 			else:
-				_notify("Package secured! Follow the cyan beacon.")
+				_notify("Package secured. Drop-off marked on your map.")
 		"delivered":
 			player.call("set_courier_conditioning",courier_mission.conditioning_rank())
 			world_audio.call("play_event", "DELIVERY", _actor().global_position)
@@ -2540,31 +2536,30 @@ func _advance_mission() -> void:
 			else:
 				_notify("Delivery done! +$%d. Next pickup marked in amber." % int(result["reward"]))
 			if story_mission.event("courier_delivered", progression) == "delivered":
+				if _order_route:
+					var cafe: Vector3 = venue_system.venue_position("lantern_cup")
+					set_navigation_waypoint(Vector2(cafe.x, cafe.z), false)
 				_notify("Delivery done! +$%d. Report back to Mara at Lantern Cup." % int(result["reward"]))
 		"blocked":
 			_notify("Cannot settle delivery. Check wallet capacity.")
 
 func _refresh_courier_target() -> void:
-	_set_mission_target(courier_mission.target() - Vector3.UP * 0.2, carrying)
+	mission_position = courier_mission.target()
+	if _order_route:
+		if courier_mission.mission_active():
+			_route_order()
+		else:
+			clear_navigation_waypoint()
 	if is_instance_valid(player):
 		var visual: Node3D = player.get("visual")
 		if is_instance_valid(visual):
 			visual.call("set_meal_bag",courier_mission.gig_economy and carrying)
 
-func _set_mission_target(pos: Vector3, has_package: bool) -> void:
-	mission_position = pos + Vector3.UP * 0.2
-	if marker == null:
-		return
-	marker.global_position = mission_position
-	marker.visible = courier_mission.mission_active()
-	var color := Color("38e5e4") if has_package else Color("ffba56")
-	for child in marker.get_children():
-		if child is MeshInstance3D:
-			var material := (child as MeshInstance3D).material_override as StandardMaterial3D
-			if material != null:
-				material.albedo_color = Color(color.r, color.g, color.b, 0.45)
-				material.emission = color
-	marker_light.light_color = color
+# Only an explicitly requested QuotaDrop route follows the order. A map pin,
+# another contract or a cleared route remains the player's choice.
+func _route_order() -> void:
+	set_navigation_waypoint(Vector2(mission_position.x, mission_position.z), false)
+	_order_route = true
 
 func _register_police_stations() -> void:
 	for site in civic_services.call("police_station_sites"):
@@ -3398,6 +3393,7 @@ func _capture_snapshot() -> Dictionary:
 		"bar": bar.snapshot(),
 		"skate": skate.snapshot(), "consumables": consumable_inventory.duplicate(), "stamina": player.get("stamina"),
 		"interior": interiors.call("snapshot"), "arcade_best": _arcade_best.duplicate(),
+		"order_route": _order_route,
 		"navigation_waypoint": [] if navigation_waypoint == null or not _vehicle_job_waypoint_owner.is_empty() else [navigation_waypoint.x, navigation_waypoint.y],
 		"weapons": weapons.snapshot(),
 		"ambient_civic": ambient_civic.snapshot(),
@@ -3467,6 +3463,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 	if is_instance_valid(pedestrians):
 		pedestrians.call("restore_world", data.get("sidewalk_population", {}))
 	_vehicle_job_waypoint_owner = ""
+	_order_route = false
 	navigation_waypoint = Nav.decode(data.get("navigation_waypoint", []))
 	# No live closures are saved until physical scene/traffic integration.
 	road_restrictions = RoadRestrictions.new()
@@ -3619,6 +3616,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 		if repair != null and (repair.contains(player.global_position) or repair.door_reachable(player.global_position)):
 			repair.door.restore_open(data.get("night_shift_door_open", false) == true or repair.overlaps_threshold(player.global_position))
 	_refresh_courier_target()
+	_order_route = data.get("order_route", false) == true and courier_mission.mission_active() and navigation_waypoint is Vector2 and Vector2(mission_position.x, mission_position.z).is_equal_approx(navigation_waypoint)
 	_snap_camera()
 	_log_playtest("save_restored", {"layout_id": "morrow-bay"})
 	_notify("Cascadia drive restored." if current_car != null else "Save loaded. Morrow Bay restored.")
@@ -5622,39 +5620,6 @@ func _create_camera() -> void:
 	camera.position = PLAYER_START + Vector3(0.0, 5.0, 8.0)
 	add_child(camera)
 
-func _create_marker() -> void:
-	marker = Node3D.new()
-	marker.name = "DeliveryBeacon"
-	var disk := MeshInstance3D.new()
-	var cylinder := CylinderMesh.new()
-	cylinder.top_radius = 2.7
-	cylinder.bottom_radius = 2.7
-	cylinder.height = 0.13
-	disk.mesh = cylinder
-	disk.position.y = 0.10
-	var disk_material := _make_material(Color("ffba56"), true)
-	disk_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	disk_material.albedo_color.a = 0.47
-	disk.material_override = disk_material
-	marker.add_child(disk)
-	var pillar := MeshInstance3D.new()
-	var beam := CylinderMesh.new()
-	beam.top_radius = 0.3
-	beam.bottom_radius = 0.3
-	beam.height = 15.0
-	pillar.mesh = beam
-	pillar.position.y = 7.5
-	var pillar_material := _make_material(Color("ffba56"), true)
-	pillar_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	pillar_material.albedo_color.a = 0.42
-	pillar.material_override = pillar_material
-	marker.add_child(pillar)
-	marker_light = OmniLight3D.new()
-	marker_light.position.y = 3.0
-	marker_light.light_energy = 1.8
-	marker_light.omni_range = 10.0
-	marker.add_child(marker_light)
-	add_child(marker)
 
 func _create_trial_beacon() -> void:
 	# One reusable, noncolliding world-space game marker; no dynamic light.
@@ -6116,6 +6081,7 @@ func _venue_job_target() -> Vector3:
 func set_navigation_waypoint(point: Vector2, snap_to_pin: bool = true) -> Vector2:
 	if not point.is_finite():
 		return Vector2.ZERO if navigation_waypoint == null else navigation_waypoint
+	_order_route = false
 	_cal_tracking=false
 	_vehicle_job_waypoint_owner = ""
 	point = Nav.clamp_point(point)
@@ -6156,6 +6122,7 @@ func set_navigation_waypoint(point: Vector2, snap_to_pin: bool = true) -> Vector
 	return selected
 
 func clear_navigation_waypoint() -> void:
+	_order_route = false
 	_vehicle_job_waypoint_owner = ""
 	_cal_tracking=false
 	navigation_waypoint = null
