@@ -124,6 +124,8 @@ func is_valid_snapshot(value: Variant) -> bool:
 		return false
 	if not data["carrying"] is bool or not CourierMission.valid_run_count(data["deliveries"]):
 		return false
+	if not data.get("order_route",false) is bool:
+		return false
 	var duty: Variant = data.get("courier_on_duty",true)
 	if not duty is bool or (data["carrying"] and not duty):
 		return false

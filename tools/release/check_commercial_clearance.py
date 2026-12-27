@@ -12,7 +12,35 @@ def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
-def verify(root, inventory, ledger):
+def windows_payload(root):
+    """Inventory the real bundle and inner archive independently of the ledger."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from dlc_inventory.inventory import inventory as inspect_pck
+
+    root = root.resolve(strict=True)
+    pack = "NightGrid-Afterhours.pck"
+    hashes = {}
+    seen = set()
+    for path in sorted(root.rglob("*")):
+        name = path.relative_to(root).as_posix()
+        if (path.is_symlink() or not path.resolve().is_relative_to(root)
+                or name.split("/")[0].casefold() == "packed"
+                or name.casefold() in seen):
+            raise ValueError("Ambiguous or linked bundle entry: " + name)
+        seen.add(name.casefold())
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError("Unexpected special file: " + name)
+        hashes[name] = digest(path)
+    if not {pack, "NightGrid-Afterhours.exe", "BUILD-INFO.txt"} <= hashes.keys():
+        raise ValueError("Expected unified Windows EXE, PCK and build identity")
+    for name, entry in inspect_pck(root / pack).items():
+        hashes["packed/" + name] = entry["sha256"]
+    return hashes
+
+
+def verify(root, inventory, ledger, *, payload=None):
     if not isinstance(inventory, dict) or inventory.get("schema") != 1:
         raise ValueError("Invalid inventory schema")
     if not isinstance(ledger, dict) or ledger.get("schema") != 1:
@@ -37,15 +65,19 @@ def verify(root, inventory, ledger):
         if rel.is_absolute() or ".." in rel.parts or "\\" in name or rel.as_posix() != name or ":" in name:
             errors.append(name + ": unsafe path")
             continue
-        path = (root / rel).resolve()
-        if not path.is_relative_to(root) or not path.is_file():
-            errors.append(name + ": missing or outside release root")
-            continue
+        if payload is None:
+            path = (root / rel).resolve()
+            if not path.is_relative_to(root) or not path.is_file():
+                errors.append(name + ": missing or outside release root")
+                continue
+            sha = digest(path)
+        else:
+            sha = payload[name]
         entry = by_path.get(name)
         if entry is None:
             errors.append(name + ": missing clearance")
             continue
-        if entry.get("sha256") != digest(path):
+        if entry.get("sha256") != sha:
             errors.append(name + ": hash mismatch")
         if entry.get("status") != "commercial-approved" or entry.get("category") not in CATEGORIES:
             errors.append(name + ": not commercially approved")
@@ -60,16 +92,35 @@ def verify(root, inventory, ledger):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    for key in ("root", "inventory", "ledger"):
-        p.add_argument("--" + key, type=Path, required=True)
+    p.add_argument("--root", type=Path, required=True)
+    mode = p.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--inventory", type=Path)
+    mode.add_argument("--windows", action="store_true", help="Enumerate the delivered bundle and PCK")
+    p.add_argument("--ledger", type=Path)
+    p.add_argument("--write-inventory", type=Path, help="Write bundle evidence outside the delivered directory")
     a = p.parse_args()
+    if not a.windows and (not a.ledger or a.write_inventory):
+        p.error("Source inventory requires --ledger and cannot write a Windows report")
+    if a.windows and not (a.ledger or a.write_inventory):
+        p.error("Provide a ledger to check or an inventory output path")
     try:
-        errors = verify(a.root, json.loads(a.inventory.read_text(encoding="utf-8")),
-                        json.loads(a.ledger.read_text(encoding="utf-8")))
+        payload = windows_payload(a.root) if a.windows else None
+        inv = ({"schema": 1, "files": sorted(payload), "sha256": payload} if a.windows
+               else json.loads(a.inventory.read_text(encoding="utf-8")))
+        if a.write_inventory:
+            if a.write_inventory.resolve().is_relative_to(a.root.resolve()):
+                raise ValueError("Write inventory outside the bundle")
+            with a.write_inventory.open("x", encoding="utf-8") as out:
+                json.dump(inv, out, indent=2, sort_keys=True)
+            print(json.dumps({"status": "inventory-only", "files": len(payload),
+                              "commercial_approval": False}))
+            if not a.ledger:
+                return 0
+        errors = verify(a.root, inv, json.loads(a.ledger.read_text(encoding="utf-8")), payload=payload)
     except (OSError, ValueError, TypeError) as exc:
         errors = [str(exc)]
     print(json.dumps({"status": "blocked" if errors else "ledger-check-passed",
-                      "scope": "supplied inventory only; not legal certification",
+                      "scope": "bundle bytes and PCK entries" if a.windows else "supplied inventory only",
                       "errors": errors}, indent=2))
     return int(bool(errors))
 

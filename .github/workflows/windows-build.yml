@@ -87,7 +87,7 @@ jobs:
           cp assets/bar/CREDITS.md dist/BAR-ASSET-CREDITS.md
           cp assets/audio/nightgrid_fm/README.md dist/NIGHTGRID-FM-CREDITS.md
           cp assets/audio/morrow_bay/SOURCE.md dist/MORROW-BAY-AUDIO-CREDITS.md
-          cp docs/PLAYTEST_MAIN_ACCEPTANCE.md dist/PLAYTEST-GUIDE.md
+          cp docs/CASCADIA_WINDOWS_PLAYTEST.md dist/PLAYTEST-GUIDE.md
           cp LICENSE.md dist/LICENSE.md
       - name: Verify candidate archive contents and SHA-256 manifest
         shell: bash
@@ -102,6 +102,13 @@ jobs:
             sha256sum --check SHA256SUMS.txt
           )
           grep -Fx "Source commit: $SOURCE_SHA" dist/BUILD-INFO.txt
+      - name: Inventory delivered files and embedded Godot assets
+        run: python3 tools/release/check_commercial_clearance.py --windows --root dist --write-inventory "$RUNNER_TEMP/windows-contents.json"
+      - name: Preserve inventory separately from the player bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-contents
+          path: ${{ runner.temp }}/windows-contents.json
       - name: Upload Windows playtest
         uses: actions/upload-artifact@v4
         with:

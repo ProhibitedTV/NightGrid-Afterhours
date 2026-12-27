@@ -2,6 +2,7 @@ extends Node3D
 ## Fixed public-services catalog and detailed street-level civic vignettes.
 ## Addresses survive all New Game seeds; only adjacent facade profiles can vary.
 const WorldPlan = preload("res://scripts/world_plan.gd")
+const FirstShift = preload("res://scripts/first_shift_fit.gd")
 const Materials = preload("res://scripts/material_library.gd")
 const CELL = 58.0
 const VISIT_RADIUS = 5.7
@@ -53,6 +54,7 @@ var _last_lighting_writes := 0
 var _focus := Vector3.ZERO
 var _tick := 0.0
 var _light_pool: Array[OmniLight3D] = []
+var _receiver: Node3D
 
 func _init() -> void:
 	# Fixed catalog; initialize even for callers querying before _ready.
@@ -63,8 +65,14 @@ func _init() -> void:
 			1.15, (float(site["iz"]) + 0.5) * CELL - 19.3)
 
 func _ready() -> void:
+	const Depth = preload("res://scripts/rigid_depth.gd")
+	var unit := BoxMesh.new()
+	unit.size = Vector3.ONE
 	for site in SITES:
 		_build_site(site)
+		# Only immutable opaque fixtures share the site's shadow submission.
+		# Keep every visible mesh and the independently clocked sign material.
+		Depth.fixtures(_entries[site["id"]],unit)
 	for index in range(2):
 		var lamp := OmniLight3D.new()
 		lamp.name = "CivicPoolLight_%d" % index
@@ -183,7 +191,25 @@ func _build_site(site: Dictionary) -> void:
 	neon.emission_energy_multiplier = 0.0
 	neon.roughness = 0.40
 	_glow[id] = neon
-	if existing_front:
+	if id == "freight_control":
+		neon.albedo_color = Color.WHITE
+		neon.emission = Color("d4e6f2")
+		FirstShift.install(front, FirstShift.FREIGHT, neon)
+		const Cast = preload("res://scripts/resident_cast.gd")
+		_receiver = preload("res://scripts/pedestrian_rig_visual.gd").new()
+		_receiver.name = "Cato"
+		_receiver.set_pedestrian_model(Cast.MODELS[Cast.RIGGER])
+		_receiver.position = Vector3(-1.19,.25,-1.06)
+		_receiver.rotation.y = PI - .55
+		front.add_child(_receiver)
+		_receiver.set_resident_finish(id.hash())
+		_receiver.set_crew_finish(Color("eaa444"), Color("324457"))
+		_receiver.reset_pedestrian_visual()
+		preload("res://scripts/rigid_depth.gd").patron(_receiver)
+		for body in _receiver.find_children("*","MeshInstance3D",true,false):
+			body.visibility_range_end = 54.
+			body.visibility_range_end_margin = 4.
+	elif existing_front:
 		_box(front, Vector3(0.0, 4.82, 1.38), Vector3(9.0, 0.09, 0.17), accent, "", neon)
 		_box(front, Vector3(0.0, 3.87, 1.38), Vector3(9.0, 0.09, 0.17), accent, "", neon)
 		_label(front, str(site["name"]), Vector3(0.0, 4.38, 1.544), accent, 46)
@@ -191,6 +217,10 @@ func _build_site(site: Dictionary) -> void:
 		# 4.42 m from interaction to wall, less the 2.35 m site origin.
 		_label(front, str(site["name"]), Vector3(0,3.947,.128), accent, 43)
 	var hours := _make_label(front, "OPEN", Vector3(3.50, 4.36 if existing_front else 3.947, 1.544 if existing_front else .128), accent, 17)
+	if id == "freight_control":
+		hours.position = Vector3(3.33,3.87,-2.31)
+		hours.font_size = 15
+		hours.outline_size = 0
 	_labels[id] = hours
 	match kind:
 		"GROCERY":
@@ -200,7 +230,8 @@ func _build_site(site: Dictionary) -> void:
 		"LIBRARY":
 			_library(front, accent)
 		"WAREHOUSE":
-			_warehouse(front, accent)
+			if id != "freight_control":
+				_warehouse(front, accent)
 		"GARAGE":
 			_garage(front, accent)
 		"CIVIC":
@@ -351,6 +382,15 @@ func _darkness() -> float:
 
 func _refresh() -> void:
 	_last_lighting_writes = 0
+	# One local employee. Use the civic clock and camera focus shared by the
+	# light pool, with no separate actor simulation or interaction target.
+	var distance := _receiver.global_position.distance_squared_to(_focus) if _receiver else INF
+	var near := distance < 24.0 * 24.0
+	if _receiver and near != _receiver.is_processing():
+		_receiver.set_process(near)
+	if near:
+		_receiver.set_attention_target(_focus, distance < 36.)
+		_receiver.set_activity("SOCIALIZE" if distance < 16. else "WAIT_CROSSING")
 	var darkness := _darkness()
 	var nearby: Array[Dictionary] = []
 	for index in range(SITES.size()):
@@ -375,7 +415,8 @@ func _refresh() -> void:
 		var point := position_for(id)
 		var gap := Vector2(point.x - _focus.x, point.z - _focus.z).length()
 		if opened and gap < 31.0 and darkness > 0.03:
-			nearby.append({"distance": gap, "position": point, "color": KIND_COLOR[str(site["kind"])]})
+			var source := point + (Vector3(-.82,1.77,1.33) if id == "freight_control" else Vector3(0,3.45,.4))
+			nearby.append({"distance": gap, "position": source, "color": Color("d4e6f2") if id == "freight_control" else KIND_COLOR[str(site["kind"])]})
 	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["distance"] < b["distance"])
 	for index in range(_light_pool.size()):
 		var lamp := _light_pool[index]
@@ -385,7 +426,7 @@ func _refresh() -> void:
 			_last_lighting_writes += 1
 		var target_energy := 0.72 * darkness if enabled else 0.0
 		if enabled:
-			var target_position: Vector3 = nearby[index]["position"] + Vector3(0.0, 3.45, 0.4)
+			var target_position: Vector3 = nearby[index]["position"]
 			var target_color: Color = nearby[index]["color"]
 			if not lamp.global_position.is_equal_approx(target_position):
 				lamp.global_position = target_position

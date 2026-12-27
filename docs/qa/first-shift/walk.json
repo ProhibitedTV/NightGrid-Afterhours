@@ -1,0 +1,27 @@
+{
+  "args": [
+    "--connected-campaign",
+    "--urban-film",
+    "--shift-walk"
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 38786,
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {},
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true,
+  "walk": {
+    "frames": 573,
+    "paid": 20,
+    "pickup": "(-155.5, 1.15, -164.3)",
+    "position": "(-212.8198, 0.870885, -165.1747)"
+  }
+}

@@ -1,4 +1,8 @@
 extends Node3D
+const FirstShift = preload("res://scripts/first_shift_fit.gd")
+var _kitchen_steam: MeshInstance3D
+var _shutter: MeshInstance3D
+var _server: Node3D
 const AudioMix = preload("res://scripts/audio_mix.gd")
 const Satire=preload("res://scripts/street_satire.gd")
 const SOUNDCHECK="soundcheck_pass"
@@ -250,7 +254,8 @@ func _build_venue(venue: Dictionary) -> void:
 	# Pad, facade, lightbox and close-up pavement details form an authored
 	# sidewalk vignette. No new collision body obstructs pedestrian movement.
 	_box(front, Vector3(0.0, 0.19, -0.5), Vector3(8.4, 0.09, 5.3), Color("3d4350"), "PAVERS")
-	var existing_front := venue_id in ["moon_noodles","furnace_skewers"]
+	var fitted := venue_id in ["moon_noodles","lantern_cup"]
+	var existing_front := venue_id == "furnace_skewers"
 	if existing_front:
 		_box(front, Vector3(0.0, 2.35, 2.12), Vector3(8.5, 4.2, 0.22), Color("243146"))
 		_box(front, Vector3(0.0, 4.25, 1.82), Vector3(8.3, 0.95, 0.24), Color("172335"))
@@ -262,20 +267,32 @@ func _build_venue(venue: Dictionary) -> void:
 	neon.metallic = 0.20
 	neon.roughness = 0.4
 	_sign_materials[venue_id] = neon
-	if existing_front:
+	if fitted:
+		neon.albedo_color = Color.WHITE
+		neon.emission = Color("ffd599")
+		var fit := FirstShift.install(front, FirstShift.MOON if venue_id == "moon_noodles" else FirstShift.COFFEE, neon)
+		if venue_id == "moon_noodles":
+			_kitchen_steam = fit.get_node("Steam")
+			_shutter = fit.get_node("Shutter")
+	elif existing_front:
 		_box(front, Vector3(0.0, 4.75, 1.55), Vector3(8.4, 0.09, 0.18), accent, "", neon)
 		_box(front, Vector3(0.0, 3.75, 1.55), Vector3(8.4, 0.10, 0.18), accent, "", neon)
 		_label(front, str(venue["name"]), Vector3(0.0, 4.24, 1.694), accent, 51)
 	else:
 		_label(front, str(venue["name"]), Vector3(0,3.947,.178), accent, 43)
 	var hours := _make_label(front, "OPEN", Vector3(3.42, 4.24 if existing_front else 3.947, 1.694 if existing_front else .178), accent, 17)
+	if fitted:
+		hours.position = Vector3(3.33,3.87,-2.31)
+		hours.font_size = 15
+		hours.outline_size = 0
 	_open_labels[venue_id] = hours
 	match kind:
 		"STALL":
-			_build_stall(front, accent, neon)
+			if not fitted:
+				_build_stall(front, accent, neon)
 		"CAFE":
 			# Physical Helix lobby replaces the visual-only sidewalk counter.
-			if venue_id != "helix_espresso":
+			if not fitted and venue_id != "helix_espresso":
 				_build_cafe(front, accent, neon)
 			if venue_id=="copper_cup":
 				_sampler_display=PocketBeat.instantiate() as Node3D
@@ -285,7 +302,7 @@ func _build_venue(venue: Dictionary) -> void:
 				front.add_child(_sampler_display)
 				_build_ironwake_display(front)
 			if venue_id == "lantern_cup":
-				_build_lantern_cup_streetfront(front, accent, neon)
+				_build_lantern_cup_streetfront(front)
 		"BAR":
 			_build_bar(front, accent, neon)
 		"CLUB":
@@ -294,13 +311,20 @@ func _build_venue(venue: Dictionary) -> void:
 	_box(front, Vector3(-3.75, 0.24, -1.55), Vector3(0.65, 0.14, 0.64), Color("6d7784"))
 	_box(front, Vector3(3.7, 0.24, -1.55), Vector3(0.64, 0.14, 0.65), Color("6d7784"))
 	var patrons: Array[Node3D] = []
-	for i in range(1 if venue_id=="lantern_cup" else 0,2 if kind != "CLUB" else (3 if venue_id in ["blue_hour","static_room"] else 4)):
+	if venue_id == "moon_noodles":
+		# One existing resident works the pass. Preserve the population budget.
+		var cook := _build_patron(front, Vector3(-.20,.3,.395), venue_id, 0)
+		_server = cook.get_node("CharacterRig")
+		patrons.append(cook)
+	for i in range(1 if fitted else 0,2 if kind != "CLUB" else (3 if venue_id in ["blue_hour","static_room"] else 4)):
 		var x := -3.2 + float(i) * 1.3
 		var patron:Node3D
 		if venue_id=="static_room" and i<2:
 			patron=_build_stanky_friend(front,Vector3(x,.3,-2.1),i)
 		else:
 			patron=_build_patron(front,Vector3(x,.3,-2.1),venue_id,i)
+			if venue_id == "moon_noodles":
+				patron.rotation.y = PI + .58
 		patrons.append(patron)
 	_patrons[venue_id] = patrons
 	var audio := AudioStreamPlayer3D.new()
@@ -344,8 +368,7 @@ func _build_cafe(root: Node3D, accent: Color, neon: StandardMaterial3D) -> void:
 	_box(root, Vector3(-3.4, 0.66, 0.75), Vector3(0.95, 1.1, 0.95), Color("3a5360"))
 	_box(root, Vector3(-3.4, 1.37, 0.75), Vector3(0.9, 0.75, 0.9), Color("548d78"))
 
-func _build_lantern_cup_streetfront(front: Node3D, accent: Color,
-		neon: StandardMaterial3D) -> void:
+func _build_lantern_cup_streetfront(front: Node3D) -> void:
 	# A recognisable piece of the real Vesper Market street, not an unplaced
 	# showcase. All artwork is static, original and safe for existing H/G input.
 	var cafe := Node3D.new()
@@ -379,27 +402,9 @@ func _build_lantern_cup_streetfront(front: Node3D, accent: Color,
 			Vector3(0.092, 3.0, 0.15), copper, "METAL")
 		_box(cafe, Vector3(side * 1.28, 1.34, 1.47),
 			Vector3(0.045, 0.27, 0.09), Color("e3c597"), "METAL")
-		# Lanterns have actual supports, warmer copper housings and lenses.
-		for z in [-1.70, -0.06]:
-			_box(cafe, Vector3(side * 3.16, 3.15, float(z)),
-				Vector3(0.075, 0.31, 0.08), copper, "METAL")
-			_box(cafe, Vector3(side * 3.16, 2.91, float(z)),
-				Vector3(0.41, 0.16, 0.41), copper, "METAL")
-			_box(cafe, Vector3(side * 3.16, 2.75, float(z)),
-				Vector3(0.29, 0.24, 0.29), accent, "", neon)
 		_box(cafe, Vector3(side * 3.55, 0.13, -1.64),
 			Vector3(0.45, 0.10, 1.0), Color("71898d"), "PAVERS")
-		# Planter frames avoid the H doorway and remain non-colliding.
-		_box(cafe, Vector3(side * 4.0, 0.47, -2.18),
-			Vector3(0.52, 0.75, 0.53), Color("53645e"), "CONCRETE")
-		_box(cafe, Vector3(side * 4.0, 1.09, -2.18),
-			Vector3(0.45, 0.71, 0.42), Color("4e8b75"))
-	# Authored double-frame doorway is deliberately passable in the room
-	# transition model, with neutral light, front-of-house words and pricing.
-	_box(cafe, Vector3(0.0, 3.41, 1.62),
-		Vector3(3.05, 0.12, 0.18), copper, "METAL")
-	_box(cafe, Vector3(0.0, 2.82, 1.63),
-		Vector3(2.54, 0.08, 0.12), accent, "", neon)
+	_box(cafe, Vector3(0.0, 3.41, 1.62), Vector3(3.05,.12,.18), copper, "METAL")
 
 func _build_bar(root: Node3D, accent: Color, neon: StandardMaterial3D) -> void:
 	_box(root, Vector3(0.0, 1.12, -0.04), Vector3(7.4, 1.06, 1.05), Color("674b56"))
@@ -440,7 +445,9 @@ func _build_patron(parent: Node3D, at: Vector3, venue_id: String, index: int) ->
 	rig.name = "CharacterRig"
 	rig.rotation.y = PI
 	var style := posmod(venue_id.hash()+index,Cast.MODELS.size())
-	if venue_id == "static_room":
+	if venue_id == "moon_noodles" and index == 0:
+		style = Cast.TECH
+	elif venue_id == "static_room":
 		style = Cast.SURVEYOR
 	elif venue_id == "blue_hour":
 		style = [Cast.AGENT,Cast.TECH,Cast.DISPATCH][index]
@@ -535,6 +542,15 @@ func _refresh() -> void:
 			_last_lighting_writes += 1
 		var patrons: Array = _patrons[venue_id]
 		var animate := open_now and venue_position(venue_id).distance_squared_to(_focus)<24.0*24.0
+		if venue_id == "moon_noodles":
+			if _kitchen_steam.visible != animate:
+				_kitchen_steam.visible = animate
+			if _shutter.visible == open_now:
+				_shutter.visible = not open_now
+			if animate:
+				var at_counter := _server.global_position.distance_squared_to(_focus) < 25.0
+				_server.set_attention_target(_focus, at_counter)
+				_server.set_activity("SOCIALIZE" if at_counter else "STOREFRONT")
 		for patron in patrons:
 			var actor := patron as Node3D
 			if actor.visible != open_now:
@@ -552,7 +568,9 @@ func _refresh() -> void:
 			ambient_player.stop()
 		if open_now and darkness > 0.02:
 			if sound_distance < 34.0:
-				nearby.append({"distance": sound_distance, "position": sound_position, "color": KIND_COLOR[str(venue["kind"])]})
+				var hood := venue_id in ["moon_noodles", "lantern_cup"]
+				var source := sound_position + (Vector3(-.82,1.77,1.27) if hood else Vector3(0,3.4,1.5))
+				nearby.append({"distance": sound_distance, "position": source, "color": Color("ffd598") if hood else KIND_COLOR[str(venue["kind"])]})
 	nearby.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["distance"] < b["distance"])
 	for index in range(_lights.size()):
 		var lamp := _lights[index]
@@ -562,7 +580,7 @@ func _refresh() -> void:
 			_last_lighting_writes += 1
 		var target_energy := 0.75 * darkness if enabled else 0.0
 		if enabled:
-			var target_position: Vector3 = nearby[index]["position"] + Vector3(0.0, 3.4, 1.5)
+			var target_position: Vector3 = nearby[index]["position"]
 			var target_color: Color = nearby[index]["color"]
 			if not lamp.global_position.is_equal_approx(target_position):
 				lamp.global_position = target_position

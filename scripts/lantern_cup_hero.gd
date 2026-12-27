@@ -293,6 +293,8 @@ func _build_material_architecture() -> void:
 		_statistics["glass_panels"] += 1
 
 func _build_cafe_bar() -> void:
+	const Fit = preload("res://scripts/first_shift_fit.gd")
+	Fit.install(self, Fit.BAR).position = Vector3(0,2.48,-5.80)
 	# Existing world room owns the functional counter and Mara's contact slot.
 	# These details are fitted ABOVE it or behind it to avoid clipping collision.
 	_box("BrewBarStoneTop", Vector3(0.0, 1.91, -5.74),
