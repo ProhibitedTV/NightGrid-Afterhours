@@ -295,6 +295,9 @@ var current_transit: Node3D
 var transit_kind := ""
 var _active_station_lift: Node3D
 var _rail_platform_rider := false
+# Maximum voluntary boom contraction per second at a grazing obstruction.
+# A new obstruction across the current sightline always takes priority.
+const CAMERA_RETRACT_SPEED := 30.0
 var _camera_probe := PhysicsShapeQueryParameters3D.new()
 var _camera_ray := PhysicsRayQueryParameters3D.new()
 var session: Node
@@ -2309,8 +2312,17 @@ func _update_camera(delta: float, teleport: bool = false) -> void:
 			_log_playtest("camera_distance_snap", {"distance_m": snappedf(distance_to_goal, 0.01)})
 		camera.global_position = _camera_clearance(focus, goal)
 	else:
-		var smoothed := camera.global_position.lerp(goal, minf(delta * 7.0, 1.0))
-		camera.global_position = _camera_clearance(focus, smoothed)
+		var previous := camera.global_position
+		var smoothed := previous.lerp(goal, minf(delta * 7.0, 1.0))
+		var safe := _camera_clearance(focus, smoothed)
+		# As the orbit grazes a roof edge the next ray can be metres shorter.
+		# Retract on the previous bearing while it is still clear. Recheck it
+		# from the current focus so a moving actor can never drag us through a wall.
+		if safe != smoothed:
+			var step := CAMERA_RETRACT_SPEED * delta
+			if previous.distance_to(focus) - safe.distance_to(focus) > step:
+				safe = _camera_clearance(focus, previous.move_toward(focus, step))
+		camera.global_position = safe
 	if camera.global_position.distance_squared_to(focus) > 0.000001:
 		camera.look_at(focus, Vector3.UP)
 
