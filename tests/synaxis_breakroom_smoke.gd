@@ -189,8 +189,9 @@ func _test() -> void:
 		_fail("Breakroom art was not restored from the basement")
 		return
 	print("SYNAXIS_BREAKROOM PASS: authored kit, photo maps, doorway, mission anchor, furniture and wall mounting")
-	office.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self,office):
+		quit(1)
+		return
 	quit(0)
 
 func _vertical_hit(office: Node3D, space: PhysicsDirectSpaceState3D, local: Vector3) -> Dictionary:

@@ -192,6 +192,10 @@ func _finish(reason: String) -> void:
 	_remaining = 0.0
 	_screen.stop()
 	_spatial.stop()
+	# The prewarm bank owns reusable clips. A stopped player otherwise
+	# keeps the last WAV alive even after the bank has been cleared.
+	_screen.stream = null
+	_spatial.stream = null
 	caption_changed.emit("", "")
 	line_ended.emit(id, reason)
 

@@ -67,20 +67,16 @@ func _verify() -> void:
 	await process_frame
 	director.tick(0.0, Vector3.ZERO)
 	check(director.current_caption().is_empty() and endings.has("npc.near:speaker_unavailable"), "streamed actor removal")
-	var clip := AudioStreamWAV.new()
-	clip.mix_rate = 8000
-	clip.format = AudioStreamWAV.FORMAT_8_BITS
-	var data := PackedByteArray()
-	data.resize(8000)
-	clip.data = data
-	check(director.cache_clip("fixture.wav", clip), "prewarm fixture")
-	director.enqueue("fixture.wav", "Fixture caption.", Director.STORY)
-	director.tick(0.0, Vector3.ZERO)
-	check(director.stats()["remaining"] >= 1.0, "clip duration")
-	director.tick(2.0, Vector3.ZERO)
-	check(endings.has("fixture.wav:complete"), "clip completion")
-	director.clear_bank()
-	check(director.stats()["cached"] == 0, "bank reset")
+	var fixture_id := await _exercise_audio(director)
+	# The mixer retires stopped playback asynchronously. Keep the director
+	# alive so a stale reference in either player fails the ownership test.
+	var deadline := Time.get_ticks_msec() + 1500
+	while is_instance_id_valid(fixture_id) and Time.get_ticks_msec() < deadline:
+		await create_timer(.025, true, false, true).timeout
+	check(not is_instance_id_valid(fixture_id), "cleared WAV retired by the mixer")
+	director.queue_free()
+	await process_frame
+	await process_frame
 	if not failures.is_empty():
 		for issue in failures:
 			push_error("DIALOGUE_DIRECTOR: " + issue)
@@ -88,3 +84,34 @@ func _verify() -> void:
 		return
 	print("DIALOGUE_DIRECTOR PASS: bounded pool, priority, pause, captions, range, despawn, skip, cache and completion")
 	quit(0)
+
+
+# Keep all temporary strong references outside the retirement check.
+func _exercise_audio(director: Node) -> int:
+	var clip := AudioStreamWAV.new()
+	clip.mix_rate = 8000
+	clip.format = AudioStreamWAV.FORMAT_8_BITS
+	var data := PackedByteArray()
+	data.resize(8000)
+	clip.data = data
+	var fixture_id := clip.get_instance_id()
+	check(director.cache_clip("fixture.wav", clip), "prewarm fixture")
+	director.enqueue("fixture.wav", "Fixture caption.", Director.STORY)
+	director.tick(0.0, Vector3.ZERO)
+	check(director.stats()["remaining"] >= 1.0, "clip duration")
+	director.tick(2.0, Vector3.ZERO)
+	check(endings.has("fixture.wav:complete"), "clip completion")
+	check(director.get_node("ScreenSpeech").stream == null, "completed screen voice releases its clip")
+	var nearby := Node3D.new()
+	root.add_child(nearby)
+	director.enqueue("fixture.wav", "Nearby clip.", Director.STORY, nearby)
+	director.tick(0.0, Vector3.ZERO)
+	await physics_frame
+	await physics_frame
+	check(director.get_node("PositionalSpeech").stream == clip, "spatial voice uses bank")
+	clip = null
+	director.clear_bank()
+	check(director.stats()["cached"] == 0, "bank reset")
+	check(director.get_node("PositionalSpeech").stream == null, "cancel releases spatial voice")
+	nearby.queue_free()
+	return fixture_id

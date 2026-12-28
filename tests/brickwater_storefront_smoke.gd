@@ -189,6 +189,9 @@ func _run() -> void:
 	await _walk("move_backward", 78)
 	if not _expect(not shop.contains(player.global_position), "reopened shop can be exited on foot after reload"):
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	print("BRICKWATER_STOREFRONT PASS: original door and window, continuous collision, blocked sweep, v1 reload, counter and exit")
 	quit(0)
 

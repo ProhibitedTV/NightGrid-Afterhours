@@ -145,5 +145,8 @@ func _verify() -> void:
 	if int(session.get("world_seed")) != world_seed or WorldPlan.manifest_signature(session.call("get_world_manifest")) != signature:
 		_fail("RenderingServer migration changed saved world")
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	print("RENDER_SERVER_CITY_SMOKE PASS: server batches, original collisions, complete RID-owner teardown, deterministic reload")
 	quit(0)

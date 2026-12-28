@@ -231,5 +231,8 @@ func _check() -> void:
 	if int(Engine.physics_ticks_per_second) != 60:
 		_fail("Courier fix changed independent 60Hz game physics")
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self,game):
+		quit(1)
+		return
 	print("SOUTHWORKS_PLAYTEST_SMOKE PASS: 10 solid props, real car contact, blocked/clear exit, unload/reload and eight avatar headings")
 	quit(0)

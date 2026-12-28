@@ -143,6 +143,9 @@ func _verify() -> void:
 	if int(session.get("world_seed")) != seed or WorldPlan.manifest_signature(session.call("get_world_manifest")) != signature:
 		_fail("Imported artwork modified world identity or persisted save contract")
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	print("WEST_DOCKS_ROOF_HVAC_SMOKE PASS: two official 1K source models,",
 		" four true photo-PBR materials, four authored UV I-profiles,",
 		" zero extra bodies/lights, fixed civic address and save identity")

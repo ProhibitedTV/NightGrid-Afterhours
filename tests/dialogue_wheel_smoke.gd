@@ -39,7 +39,9 @@ func _verify() -> void:
 	menu.get_buttons()["breakroom_decline"].pressed.emit()
 	check(menu.get("_breakroom_choice")=="breakroom_decline","party intent maps to canonical choice")
 	menu.call("_choice","breakroom_leave")
-	menu.queue_free()
+	if not await preload("res://tests/retire_fixture.gd").release(self,menu):
+		quit(1)
+		return
 	if not failures.is_empty():
 		for failure in failures:
 			push_error("DIALOGUE_WHEEL: "+failure)

@@ -164,5 +164,8 @@ func _verify() -> void:
 		return
 	for key in saved:
 		menu.call("update_setting", key, saved[key])
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	print("WORLD_AUDIO_SMOKE PASS: original cached effects, four district layers, footsteps, teleport and settings")
 	quit(0)

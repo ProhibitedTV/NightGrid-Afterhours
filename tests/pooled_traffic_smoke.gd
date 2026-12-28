@@ -103,5 +103,8 @@ func _verify() -> void:
 	var after: Dictionary = traffic.call("snapshot")
 	if not _check(after["vehicles"].size() == 29 and traffic.call("bus_by_id", "bus-0") != null, "legacy migration keeps identities and bus service"):
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	print("POOLED_TRAFFIC PASS: loaded lane admission, real camera, closed edge, capped slots and v1 migration")
 	quit(0)

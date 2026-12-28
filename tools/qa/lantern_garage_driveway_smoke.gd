@@ -229,4 +229,7 @@ func _run() -> void:
 		RenderingServer.frame_post_draw.disconnect(_sample_frame)
 		rendered_frame_ms.sort()
 		print("GARAGE_RENDER_MS n=%d median=%.2f p95=%.2f worst=%.2f" % [rendered_frame_ms.size(),rendered_frame_ms[rendered_frame_ms.size()>>1],rendered_frame_ms[floori(rendered_frame_ms.size()*.95)],rendered_frame_ms[-1]])
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	quit(0)
