@@ -473,6 +473,12 @@ jobs:
           timeout 75s godot --headless --path . --script res://tests/technical_contracts_smoke.gd 2>&1 | tee /tmp/nightgrid-technical.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-technical.log; then exit 1; fi
           grep -q "TECHNICAL_CONTRACTS PASS" /tmp/nightgrid-technical.log
+      - name: Verify the Lantern Cup tab and both circuit settlements
+        run: |
+          set -eo pipefail
+          timeout 150s godot --headless --fixed-fps 60 --path . --audio-driver Dummy --script res://tests/shift_activities_smoke.gd 2>&1 | tee /tmp/nightgrid-activities.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-activities.log; then exit 1; fi
+          grep -q "SHIFT ACTIVITIES PASS" /tmp/nightgrid-activities.log
       - name: Verify linked payroll chapters, scene choices, recovery and payouts
         run: |
           set -euo pipefail
@@ -769,6 +775,12 @@ jobs:
           if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|Parse Error:' "$RUNNER_TEMP/arcade_smoke.log"; then tail -n 100 "$RUNNER_TEMP/arcade_smoke.log"; exit 1; fi
       - name: Arcade room kit smoke
         run: timeout 30s godot --headless --path . --script res://tests/arcade_room_smoke.gd
+      - name: Check cabinet handover, restore, exit and world teardown
+        run: |
+          set -eo pipefail
+          timeout 150s godot --headless --path . --audio-driver Dummy --script res://tests/arcade_visit_smoke.gd 2>&1 | tee /tmp/nightgrid-arcade-visit.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-arcade-visit.log; then exit 1; fi
+          grep -q "ARCADE VISIT PASS" /tmp/nightgrid-arcade-visit.log
       - name: Arcade venue integration smoke
         run: |
           set -o pipefail

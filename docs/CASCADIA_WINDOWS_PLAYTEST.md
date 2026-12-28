@@ -27,12 +27,24 @@ After Mara pays you, open **Journal** with Tab or from the pause menu. Accept **
 - Delivery pays $120 once. If you abandon the case or need medical recovery, use **Retry this chapter** in the journal. You keep your signed agreement and previous pay.
 - With no other spending, severance, the first delivery, Mara and both chapters leave $385. At Lantern Court, use **E / Y** at the door and confirm the $296 deposit with **3 / Y**. Use the door again to enter. Use **G / X** at the bed, storage cabinet or save desk. The checkpoint remembers whether you left the door open.
 
+## Breaks between jobs
+
+- After the referral, visit Mara inside Lantern Cup between 06:00 and 22:00 with no local venue job active. **2 / X** offers an $18 espresso for the next courier. Check the remaining cash, then use **2 / X** again to pay or **1 / A** to cancel. The blue ticket stays on your save. Your own espresso is still available when you need a rest.
+- Visit INSERT COIN between 14:00 and 03:00. Walk to the front of any cabinet and use **G / X** for free practice. Exit with Esc or B. Unfinished rounds give no score. Check the circuit board near the repair desk or talk to Rook.
+- Inside a venue, the regional map uses the street door for your location and distances.
+
 ## Vehicle jobs and recovery
 
 - In Morrow OS, open Opportunities and mark a passenger or freight pickup. Use an original parked civilian Kestrel S6. Stop and press **G / X** to take the job. Taxi fares require at least 50 condition and give you four minutes.
 - During the job, stop on solid pavement inside Morrow Bay with no police attention and press **F5**. Continue or **F9** restores the same car, passenger or case, distance traveled and remaining fare time. A custom map pin stays yours.
 - Stop at the destination and press **G / X** again to finish. Using it away from the destination or leaving the car cancels the job without pay. You can retry at the pickup.
 - At Lantern Garage, review the title or recovery cost and the remaining balance. Press **3 / Y** to confirm or **1 / A** to cancel. A blocked bay costs nothing. Buy the Kestrel title here. Register the Cinder at Night Shift Repairs before requesting it in the second bay. Both cars keep their damage.
+
+## Driving challenges
+
+Use **Opportunities** to find Southworks Circuit or Brickwater Loop. Stop at the start with a roadworthy car and no police attention or active fare. **G / X** starts the challenge and abandons an active run. Pass the gates in order. Return to the start after a failure.
+
+Southworks pays $90 for eight gates and Brickwater pays $140 for nine. Each course pays once. A full wallet leaves the prize unclaimed. Make space and finish again. Practice runs after payment can improve your personal best.
 
 ## Controls
 

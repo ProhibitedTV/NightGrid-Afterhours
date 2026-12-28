@@ -40,6 +40,14 @@ The written journal is the canonical text source in scripts/payroll_case.gd. The
 
 No added loops, network audio, voice generation or new assets. Tests check trigger state with a dummy audio device. Listening and physical controller review remain separate.
 
+## Related activities and audio
+
+The Lantern Cup counter reads the price of an espresso from the venue catalog. The optional prepaid coffee is a separate one-time receipt. Closing time, leaving the counter, spending the balance or cancelling before confirmation must leave the tab unpaid. Mara’s new greeting and purchase reaction use the existing caption channel. Temporary caption keys are lantern.next_shift.greeting and lantern.next_shift.purchase. The original café ambience remains on its room player and is released on departure.
+
+At normal effects priority the existing PICKUP one-shot marks a confirmed prepaid coffee or a freight load. DELIVERY marks paid freight and first circuit prizes. DOOR marks taxi pickup and successful drop-off. These play at the player or active vehicle with the existing room routing. There is no additional loop. A restore reattaches the rider or cargo silently. Fare captions, navigation and wallet notices remain available without sound. Taxi passenger speech and the transitions between standing and sitting are provisional.
+
+The activities regression checks both circuits with scripted 60 Hz position samples, including gate skipping, low condition, abandonment, full-wallet retry, practice and payment after restoring the ledger. This is separate from the Glassline stock vehicle trace. The arcade regression checks cabinet ownership, stale signals, pause release on scene removal, checkpoint restore and street return. For native evidence run tests/arcade_visit_smoke.gd in an isolated profile with -- --connected-campaign --arcade-capture.
+
 ## Reproduction
 
 Run tests/payroll_case_smoke.gd, tests/lantern_checkpoint_smoke.gd and tests/starter_garage_smoke.gd with Godot 4.8 from the project root. The tests shorten travel by setting positions. The housing test uses actual mission earnings. The vehicle test supplies title funds and damage to isolate transactions. Set NIGHTGRID_PAYROLL_CAPTURE or NIGHTGRID_LANTERN_CAPTURE to an absolute output directory only for rendered runs.

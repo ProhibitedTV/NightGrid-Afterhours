@@ -4,6 +4,7 @@ extends RefCounted
 const VERSION = 1
 const MAX_CASH = 1000000000
 const MAX_RECEIPTS = 4096
+const LANTERN_TAB = "lantern:next_shift"
 const MAX_ID_LENGTH = 96
 const RoadCars = preload("res://scripts/road_car_catalog.gd")
 const StarterHome = preload("res://scripts/starter_home.gd")
@@ -112,6 +113,15 @@ func credit_once(id: String, amount: int) -> bool:
 	if not credit(amount):
 		return false
 	_receipts[id] = true
+	return true
+
+## Exactly one prepaid coffee at Mara's counter. Price comes from the venue.
+func sponsor_next_shift(price: int) -> bool:
+	if price <= 0 or not has_receipt(StarterHome.ACCESS_RECEIPT) or has_receipt(LANTERN_TAB):
+		return false
+	if _receipts.size() >= MAX_RECEIPTS or not spend(price):
+		return false
+	_receipts[LANTERN_TAB] = true
 	return true
 
 ## Only a finished gameplay attempt may call this. Personal records do
@@ -559,6 +569,8 @@ static func valid_snapshot(value: Variant) -> bool:
 		if not valid_id(id) or seen.has(id):
 			return false
 		seen[id] = true
+	if seen.has(LANTERN_TAB) and not seen.has(StarterHome.ACCESS_RECEIPT):
+		return false
 	var best:Variant=data.get("circuit_best_ms",0)
 	if not valid_cash(best) or int(best)>int(Circuit.LIMIT*1000.0):
 		return false
