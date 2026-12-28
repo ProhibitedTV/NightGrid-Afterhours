@@ -344,6 +344,12 @@ jobs:
           timeout 60s godot --headless --path . --script res://tests/wardrobe_accessories_smoke.gd 2>&1 | tee /tmp/nightgrid-wardrobe-accessories.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-wardrobe-accessories.log; then exit 1; fi
           grep -q "WARDROBE_ACCESSORIES PASS:" /tmp/nightgrid-wardrobe-accessories.log
+      - name: Verify rental, rest, storage, indoor checkpoint and return to street
+        run: |
+          set -eo pipefail
+          timeout 150s godot --headless --path . --audio-driver Dummy --fixed-fps 60 --script res://tests/lantern_checkpoint_smoke.gd 2>&1 | tee /tmp/nightgrid-lantern-checkpoint.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-lantern-checkpoint.log; then exit 1; fi
+          grep -q "LANTERN CHECKPOINT PASS" /tmp/nightgrid-lantern-checkpoint.log
       - name: Validate physical garage title grant and recovery clearance
         timeout-minutes: 2
         run: |
@@ -467,6 +473,12 @@ jobs:
           timeout 75s godot --headless --path . --script res://tests/technical_contracts_smoke.gd 2>&1 | tee /tmp/nightgrid-technical.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-technical.log; then exit 1; fi
           grep -q "TECHNICAL_CONTRACTS PASS" /tmp/nightgrid-technical.log
+      - name: Verify linked payroll chapters, scene choices, recovery and payouts
+        run: |
+          set -euo pipefail
+          timeout 150s godot --headless --path . --audio-driver Dummy --script res://tests/payroll_case_smoke.gd 2>&1 | tee /tmp/nightgrid-payroll.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-payroll.log; then exit 1; fi
+          grep -q "PAYROLL CASE PASS" /tmp/nightgrid-payroll.log
       - name: Validate Paper City investigation and receipt-backed saves
         run: |
           set -o pipefail

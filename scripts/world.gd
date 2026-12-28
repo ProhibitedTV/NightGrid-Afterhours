@@ -326,6 +326,8 @@ var health := 100.0
 var heat := 0.0
 var courier_mission := CourierMission.new()
 var story_mission := StoryMission.new()
+const PayrollCase = preload("res://scripts/payroll_case.gd")
+var payroll := PayrollCase.new()
 # Compatibility accessors for HUD and existing save fields.
 var deliveries: int:
 	get:
@@ -633,6 +635,9 @@ func _open_daylight() -> void:
 		_daylight.queue_free()
 
 func _on_menu_action(action: String) -> void:
+	if action.begins_with("payroll_"):
+		_payroll_action(action)
+		return
 	if action == "daylight":
 		_open_daylight()
 		return
@@ -1020,6 +1025,15 @@ func _phone_transit() -> Dictionary:
 # Phone browsing only exposes a destination; acceptance happens at the counter.
 func _phone_workboard() -> Array[Dictionary]:
 	var listings: Array[Dictionary] = []
+	if not assembly and story_mission.status == "complete" and not payroll.site().is_empty():
+		var next_site := payroll.site()
+		var next_point: Vector3 = civic_services.call("position_for",next_site)
+		var record: Dictionary = civic_services.call("site_by_id",next_site)
+		listings.append({"id":PayrollCase.ID,"category":"Contact file","title":payroll.chapter(),
+			"brief":PayrollCase.STEPS[payroll.step].title+" / Open Journal on arrival",
+			"reward":PayrollCase.FIRST_PAY if payroll.partner.is_empty() else PayrollCase.FINAL_PAY,
+			"site":record.name,"open":civic_services.call("is_open",next_site),"active":true,
+			"position":Vector2(next_point.x,next_point.z),"action_label":"Follow case"})
 	for category in ["local","civic"]:
 		var local: bool = category == "local"
 		var active: String = venue_job_active if local else civic_job_active
@@ -1128,6 +1142,11 @@ func _phone_route(action: String) -> void:
 		var id := action.trim_prefix("phone_route_contract:")
 		for listing in _phone_workboard():
 			if listing["id"] == id:
+				if id == PayrollCase.ID:
+					_route_payroll()
+					game_menu.hide_for_game()
+					_notify("Contact route set. Open Journal at the marker.")
+					return
 				destination = listing["position"]
 				exact_stop = id == "taxi:current" or id == "freight:current"
 				break
@@ -1178,6 +1197,94 @@ func _phone_route(action: String) -> void:
 		game_menu.call("hide_for_game")
 		_notify("Phone: route set.")
 
+func _payroll_reached() -> bool:
+	var site := payroll.site()
+	if site.is_empty() or current_car != null or current_transit != null or is_instance_valid(_opening_office) or skate.riding:
+		return false
+	if not civic_services.call("is_open",site):
+		return false
+	if interiors.call("is_inside"):
+		return interiors.call("active_site_group") == "CIVIC" and interiors.call("active_site_id") == site and interiors.call("counter_reachable",player.global_position)
+	var point: Vector3 = civic_services.call("position_for",site)
+	return player.global_position.distance_to(point) <= CivicServicesScript.VISIT_RADIUS
+
+func _payroll_page() -> Dictionary:
+	if assembly or story_mission.status != "complete":
+		return {}
+	var site := payroll.site()
+	var at_counter := _payroll_reached()
+	var pursued := Wanted.stars(heat) > 0
+	var body := payroll.note()
+	if payroll.partner != "":
+		var standing: int = SceneReputation.scores(progression)[payroll.partner]
+		var contact: Dictionary = PayrollCase.ALLIES[payroll.partner]
+		body += "\n%s / %s  •  %d / %s" % [contact.name,contact.contact,standing,SceneReputation.rank(standing)]
+		if payroll.step == "complete" and standing >= SceneReputation.RESPECTED:
+			body += "\n"+str(contact.reply)
+	if payroll.step == "choose":
+		for id in PayrollCase.ALLIES:
+			var group: Dictionary = PayrollCase.ALLIES[id]
+			body += "\n%s / %s  •  %s" % [group.name,group.contact,group.offer]
+	if not site.is_empty():
+		var record: Dictionary = civic_services.call("site_by_id",site)
+		body += "\n%s / %s" % [record.name,record.host]
+		if pursued:
+			body += "  •  Lose the police before meeting."
+		elif not civic_services.call("is_open", site):
+			body += "  •  Closed until %02d:00." % int(record.opens)
+		elif not at_counter:
+			body += "  •  Open this journal on foot at the entrance or counter."
+	return {"chapter":payroll.chapter(),"title":PayrollCase.STEPS[payroll.step].title,"step":payroll.step,
+		"note":body,"buttons":payroll.actions(at_counter,pursued)}
+
+func _route_payroll() -> void:
+	if payroll.site().is_empty():
+		if payroll.guided:
+			clear_navigation_waypoint()
+		return
+	var point: Vector3 = civic_services.call("position_for",payroll.site())
+	set_navigation_waypoint(Vector2(point.x,point.z),false)
+	payroll.guided = true
+
+func _payroll_action(key: String) -> void:
+	if assembly or game_menu.get("screen") != "journal" or story_mission.status != "complete":
+		return
+	var prefix := "payroll_"+payroll.step+"_"
+	if not key.begins_with(prefix):
+		return
+	var was_guided := payroll.guided
+	var reached := payroll.site() if _payroll_reached() else ""
+	var result := payroll.advance(key.trim_prefix(prefix),reached,Wanted.stars(heat)>0,progression)
+	if result == "invalid":
+		game_menu.open_journal(_journal_context())
+		return
+	if result == "blocked":
+		var page := _journal_context()
+		page.payroll.note = "Payment blocked. Make room in your wallet and retry.\n"+str(page.payroll.note)
+		game_menu.open_journal(page)
+		return
+	if result == "route":
+		_route_payroll()
+		game_menu.hide_for_game()
+		_notify(payroll.chapter()+" / Route set. Open Journal at the marker.")
+		return
+	if was_guided:
+		if payroll.site().is_empty():
+			clear_navigation_waypoint()
+		else:
+			_route_payroll()
+	if result in ["collect","take","pickup","stamp"]:
+		world_audio.call("play_event","PICKUP",player.global_position)
+	if result == "take":
+		# This is an attended desk. Bo witnesses the handoff and files the report.
+		_report_incident("THEFT",player.global_position,false)
+		game_menu.hide_for_game()
+		return
+	if result in ["allied","deliver"]:
+		world_audio.call("play_event","DELIVERY",player.global_position)
+		_notify("%s +$%d" % ["Wrong Package" if result == "allied" else "Loose Ends",PayrollCase.FIRST_PAY if result == "allied" else PayrollCase.FINAL_PAY])
+	game_menu.open_journal(_journal_context())
+
 func _journal_context() -> Dictionary:
 	var outside: Vector3 = interiors.get("exterior_position") if interiors.call("is_inside") else _actor().global_position
 	var district: String = city_details.call("get_district_at", outside)
@@ -1195,7 +1302,7 @@ func _journal_context() -> Dictionary:
 		"opening_goal": "QUOTADROP / POD DEPOSIT: $%d of $%d saved" % [mini(cash,StarterHome.move_in_price()),StarterHome.move_in_price()] if courier_mission.gig_economy and not progression.owns_home() else "",
 		"main_objective": ("%s  •  STEP %d/%d  •  %dm  •  $%d" % [objective["title"], objective["step"], objective["total_steps"], remaining, objective["reward"]]) if courier_mission.mission_active() else "QuotaDrop / off duty. Open Morrow OS to resume.",
 		"courier_can_restart": carrying,
-		"story_objective": story_mission.journal(),
+		"story_objective": story_mission.journal(), "payroll": _payroll_page(),
 		"conditioning": courier_mission.conditioning_text(),
 		"clothing_store": ClothingStore.directory(), "fashion_locations": ClothingStore.IDS.duplicate(),
 		"fashion_remaining": ClothingStore.remaining_stock(int(day_night.get("day_index")),progression),
@@ -2881,6 +2988,9 @@ func _respawn() -> void:
 	player.call("restore_stamina",100.0)
 	heat = 0.0
 	_reset_pursuit_runtime()
+	var case_tracked := payroll.guided
+	if payroll.interrupt("failed") and case_tracked:
+		clear_navigation_waypoint()
 	var failed_story := story_mission.interrupt("failed")
 	var lost_order := courier_mission.gig_economy and courier_mission.restart()
 	if lost_order:
@@ -3412,7 +3522,7 @@ func _capture_snapshot() -> Dictionary:
 		"camera_yaw": yaw, "cash": cash, "progression": progression.snapshot(), "health": health, "heat": heat,
 		"deliveries": deliveries, "carrying": carrying, "story_mission": story_mission.snapshot(),
 		"courier_offer_offset": courier_mission.offer_offset, "courier_on_duty":courier_mission.on_duty,
-		"investigation_stage": investigation.stage,
+		"investigation_stage": investigation.stage, "payroll_case":payroll.snapshot(),
 		"hour": day_night.get("hour"), "day_index":day_night.get("day_index"), "cars": stored_cars,
 		"occupied_car": cars.find(current_car),
 		"traffic": traffic.call("snapshot"), "rail": rail.call("snapshot"),
@@ -3427,7 +3537,7 @@ func _capture_snapshot() -> Dictionary:
 		"skate": skate.snapshot(), "consumables": consumable_inventory.duplicate(), "stamina": player.get("stamina"),
 		"interior": interiors.call("snapshot"), "arcade_best": _arcade_best.duplicate(),
 		"order_route": _order_route,
-		"navigation_waypoint": [] if navigation_waypoint == null or not _vehicle_job_waypoint_owner.is_empty() else [navigation_waypoint.x, navigation_waypoint.y],
+		"navigation_waypoint": [] if navigation_waypoint == null or payroll.guided or not _vehicle_job_waypoint_owner.is_empty() else [navigation_waypoint.x, navigation_waypoint.y],
 		"weapons": weapons.snapshot(),
 		"ambient_civic": ambient_civic.snapshot(),
 		"civic_patrol_service": civic_patrol_service.snapshot(),
@@ -3464,6 +3574,10 @@ func _capture_snapshot() -> Dictionary:
 	var repair := _repair_storefront()
 	if repair != null and (repair.contains(saved_at) or repair.door_reachable(saved_at)):
 		state["night_shift_door_open"] = repair.door.is_requested_open() or repair.overlaps_threshold(saved_at)
+	if progression.owns_home() and current_car == null and current_transit == null:
+		var home: Node3D = city_details.call("nearby_walk_in",saved_at)
+		if is_instance_valid(home) and home.get("home_id") == StarterHome.ID:
+			state["home_door_open"] = home.get("door").call("is_requested_open")
 	if charging!=null:
 		state["ev_charges"]=charging.snapshot()
 	return state
@@ -3558,6 +3672,7 @@ func _apply_snapshot(data: Dictionary) -> void:
 	courier_mission.restore_offer_offset(data.get("courier_offer_offset",0))
 	courier_mission.restore_duty(data.get("courier_on_duty",true))
 	investigation.restore(int(data.get("investigation_stage",0)),progression)
+	payroll.restore(data.get("payroll_case",{}))
 	player.call("set_courier_conditioning",courier_mission.conditioning_rank())
 	story_mission.restore(data.get("story_mission", StoryMission.new().snapshot()))
 	yaw = float(data.get("camera_yaw", 0.0))
@@ -3674,6 +3789,8 @@ func _apply_snapshot(data: Dictionary) -> void:
 		if is_instance_valid(walk_in) and current_car == null and current_transit == null:
 			if not str(walk_in.get("arms_id")).is_empty():
 				player.global_position = walk_in.call("safe_dealer_spawn", player.global_position)
+			if walk_in.get("home_id") == StarterHome.ID:
+				walk_in.get("door").call("restore_open",progression.owns_home() and data.get("home_door_open",false))
 			walk_in.call("restore_safe_threshold",player.global_position)
 			city_details.call("update_walk_in_light",player.global_position)
 		var repair := _repair_storefront()
@@ -3683,6 +3800,8 @@ func _apply_snapshot(data: Dictionary) -> void:
 	_order_route = data.get("order_route", false) == true and courier_mission.mission_active() and navigation_waypoint is Vector2 and Vector2(mission_position.x, mission_position.z).is_equal_approx(navigation_waypoint)
 	if data.has("vehicle_job"):
 		_restore_vehicle_job(data.vehicle_job)
+	if payroll.guided:
+		_route_payroll()
 	_snap_camera()
 	_log_playtest("save_restored", {"layout_id": "morrow-bay"})
 	_notify("Cascadia drive restored." if current_car != null else "Save loaded. Morrow Bay restored.")
@@ -5187,7 +5306,7 @@ func _update_venue_panel() -> void:
 			var id: String = StarterGarage.IDS[i]
 			var owned := progression.owns_vehicle(id)
 			buttons[i].show()
-			var label := "BUY KESTREL TITLE $%d" % RoadCars.title_price(id) if i==0 else "CINDER TITLE REQUIRED"
+			var label := "BUY KESTREL TITLE $%d" % RoadCars.title_price(id) if i==0 else "REGISTER CINDER AT NIGHT SHIFT REPAIRS"
 			var disabled := i!=0 or cash<RoadCars.title_price(id) or heat>.01
 			var car := _garage_vehicle(id)
 			if not owned and i==0 and (not is_instance_valid(car) or car.get("occupied") or not is_finite(float(car.get("speed"))) or absf(float(car.get("speed")))>.5):
@@ -5616,7 +5735,7 @@ func _venue_action(option: int) -> void:
 						_notify("NIGHT SHIFT CONTACT / New mission")
 					"complete":
 						mara_dialogue_line = "Mara: You made it back. Here’s a hundred for the referral. Lantern Court has a sleep pod available. Scrape together the deposit and pay at the entrance. It’s not much, but it locks."
-						_notify("NIGHT SHIFT CONTACT COMPLETE +$%d" % StoryMission.REWARD)
+						_notify("NIGHT SHIFT CONTACT COMPLETE +$%d • Open Journal for Wrong Package" % StoryMission.REWARD)
 					"blocked":
 						_notify("Wallet full. Speak to Mara again after spending some cash.")
 			_update_venue_panel()
@@ -6130,6 +6249,8 @@ func _update_hud() -> void:
 		jobs.append("POD DEPOSIT / $%d of $%d" % [mini(cash,StarterHome.move_in_price()),StarterHome.move_in_price()])
 	if story_mission.status != "complete":
 		jobs.append(story_mission.journal())
+	elif not assembly and payroll.step != "complete":
+		jobs.append("JOURNAL / "+str(PayrollCase.STEPS[payroll.step].title))
 	if _taxi.active:
 		jobs.append("TAXI / %s • %ds • $%d"%[_taxi.route["name"],ceili(TaxiJob.LIMIT-_taxi.elapsed),_taxi.route["reward"]])
 	if _freight.active:
@@ -6174,6 +6295,7 @@ func _venue_job_target() -> Vector3:
 func set_navigation_waypoint(point: Vector2, snap_to_pin: bool = true) -> Vector2:
 	if not point.is_finite():
 		return Vector2.ZERO if navigation_waypoint == null else navigation_waypoint
+	payroll.guided = false
 	_order_route = false
 	_cal_tracking=false
 	_vehicle_job_waypoint_owner = ""
@@ -6215,6 +6337,7 @@ func set_navigation_waypoint(point: Vector2, snap_to_pin: bool = true) -> Vector
 	return selected
 
 func clear_navigation_waypoint() -> void:
+	payroll.guided = false
 	_order_route = false
 	_vehicle_job_waypoint_owner = ""
 	_cal_tracking=false

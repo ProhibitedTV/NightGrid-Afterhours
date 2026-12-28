@@ -819,6 +819,15 @@ func _render() -> void:
 			_label(col, "CURRENT DISTRICT  " + str(_journal_data.get("district", "MORROW BAY")), 18, Color("8ad9d6"))
 			_label(col, "LOCAL TIME  " + str(_journal_data.get("clock", "--:--")), 16, Ui.MUTED)
 			_divider(col)
+			var contact: Dictionary = _journal_data.get("payroll",{})
+			if not contact.is_empty():
+				_title(col, str(contact.chapter), 18, Ui.AMBER)
+				_label(col, str(contact.title), 17, Ui.ACCENT)
+				_label(col, str(contact.note), 16, Ui.TEXT)
+				for id in contact.buttons:
+					var key := "payroll_"+str(contact.step)+"_"+str(id)
+					_button(col,key, str(contact.buttons[id]),key)
+				_divider(col)
 			_title(col, "ACTIVE DELIVERIES", 18, Color("f0d1a0"))
 			if not str(_journal_data.get("opening_goal","")).is_empty():
 				_label(col, str(_journal_data["opening_goal"]), 17, Ui.AMBER)
@@ -1508,6 +1517,10 @@ func _check(parent: VBoxContainer, caption: String, key: String) -> void:
 		_first_focus = toggle
 
 func _choice(action: String, native_press_sound: bool = false) -> void:
+	if action.begins_with("payroll_"):
+		if screen == "journal" and _buttons.has(action):
+			action_requested.emit(action)
+		return
 	if screen=="lift_selector":
 		if action=="lift_cancel":
 			_lift_rows.clear()
