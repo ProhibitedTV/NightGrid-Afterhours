@@ -141,5 +141,8 @@ func _verify() -> void:
 	if pinned_cell in city.call("get_loaded_blocks"):
 		_fail("Released remote parcel not collected without focus movement")
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("OCCUPIED_COLLISION_STREAMING_SMOKE PASS: pre-staged crossing, landmark collision, bounded fallback, stable save")
 	quit(0)

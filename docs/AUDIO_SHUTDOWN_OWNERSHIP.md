@@ -17,3 +17,11 @@ Run Godot 4.8 with a disposable profile. Start with `godot --headless --verbose 
 For the native probe, set APPDATA for the child process to a fresh directory with `nightgrid-reload` in the path. Run `godot --path . --rendering-method forward_plus --rendering-driver vulkan --resolution 1920x1080 --windowed --audio-driver Dummy --fixed-fps 60 --script res://tools/qa/world_reload_probe.gd`. The test writes its own slot, reloads five times and samples the active world and the state after freeing it. Compare CYCLE rows between like phases.
 
 Windows on an RTX 3060 returned to two nodes, zero orphans, 3,709 resources and 1,453,872,880 renderer-reported video bytes after every exit. Godot static memory grew from 276,034,521 to 276,104,929 bytes. The first Windows working-set sample after each freed marker rose from 1,972,527,104 to 2,102,751,232 bytes across the six visits. No ObjectDB or retained-resource warning appeared on exit. These are short measurements with the shared resource cache warm. Longer-term process memory, real audio output and other scenes still need observation.
+
+## Follow-up to the Preview 5 export
+
+[Main preflight 52206256720](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/runs/52206256720) still logged survivors in the creator cast, Cinder R9 and mix actions fixtures. The earlier [integration run](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/runs/52202638822) showed a different set, including the taxi checkpoint and crash tests. A green process status alone missed these diagnostics.
+
+The affected scene tests now use the same fixture release check. The Cinder suspension pads and independent rig, and the crash wall, are siblings of the scene, so each has its own cleanup. The cast, Cinder, mix actions and vehicle job steps additionally require their pass marker and inspect verbose output for leaked instances, retained resources and script errors. Normal gameplay has no extra timer or memory scan.
+
+Use verbose output for individual reproductions as above. A clean short run cannot rule out longer-lived retention. Keep the repeated world probe and the full session soak separate from this test shutdown diagnosis.

@@ -69,5 +69,8 @@ func _verify() -> void:
 	if speed >= Drive.CORNER_SPEED:
 		_fail("Obstacle should reduce urgent speed before collision")
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("POLICE_DRIVE_SMOKE PASS: lane route, red signal, night cap, obstruction cap, real patrol and collider")
 	quit(0)

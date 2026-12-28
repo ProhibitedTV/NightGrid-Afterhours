@@ -266,6 +266,7 @@ func _verify() -> void:
 	fixture.add_child(rig)
 	root.add_child(fixture)
 	var datum := rig.get("_knuckles") as Array
+	var pads: Array[StaticBody3D] = []
 	for item in [[0, .07], [3, -.07]]:
 		var knuckle := datum[int(item[0])] as Node3D
 		var pad := StaticBody3D.new()
@@ -276,6 +277,7 @@ func _verify() -> void:
 		pad.add_child(pad_shape)
 		pad.position = fixture.to_global(Vector3(knuckle.position.x, -.825 + float(item[1]) - .05, knuckle.position.z))
 		root.add_child(pad)
+		pads.append(pad)
 	for i in 3:
 		await physics_frame
 	rig.sample_suspension(fixture.get_rid(), true, .5)
@@ -479,6 +481,12 @@ func _verify() -> void:
 			material_count += 1
 	if material_count == 0:
 		_fail("No upholstered cabin surfaces found")
+		return
+	for pad in pads:
+		pad.queue_free()
+	fixture.queue_free()
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
 		return
 	print("CINDER_R9_SMOKE PASS")
 	quit()

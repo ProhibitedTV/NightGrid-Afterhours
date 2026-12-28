@@ -227,5 +227,8 @@ func _verify() -> void:
 	if (map.get("services", []) as Array).size() != 17 or not bool(map.get("civic_quest_active", false)):
 		_fail("Full-sized minimap lacks service or civic quest markers")
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("EXPANSION_SMOKE PASS: districts=8 blocks=64 landmarks=8 profiles=112 civic=17 fleet=",fleet," seed=",session.get("world_seed"))
 	quit(0)

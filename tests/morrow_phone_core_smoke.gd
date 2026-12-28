@@ -325,8 +325,9 @@ func _verify() -> void:
 	if not headline.visible or not headline.text.contains("HEADLINER") or not headline.text.contains("SIGNAL ROT"):
 		_fail("save restore must rebuild physical promotion from ledger")
 		return
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("MORROW_PHONE_CORE PASS")
 	quit(0)
 

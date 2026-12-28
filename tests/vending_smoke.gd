@@ -197,5 +197,8 @@ func _verify() -> void:
 		return
 	if not check(float(player.get("stamina"))==100.0 and Catalog.count(world.get("consumable_inventory"))==0,"legacy saves default safely"):
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("VENDING_SMOKE PASS: stamina, real machine, purchase, consumption, bounded save migration")
 	quit(0)

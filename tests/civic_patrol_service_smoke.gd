@@ -95,5 +95,8 @@ func _verify() -> void:
 		return
 	if not _check(float(world.get("heat")) == 0.0 and dispatch.active.is_empty() and (world.get("officers") as Array).is_empty() and (world.get("routine_patrols") as Array).size() == 2, "independent heat and stable fleet"):
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("CIVIC_PATROL_SMOKE PASS: assignment, observed arrival fixture, dwell, timeout, reload and unchanged player dispatch")
 	quit(0)

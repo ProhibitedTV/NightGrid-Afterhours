@@ -84,7 +84,8 @@ func _verify() -> void:
 	save["investigation_stage"]=3
 	if not check(not session.call("is_valid_snapshot",save),"paid receipt and stage mismatch rejected"):
 		return
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("PAPER_CITY PASS")
 	quit(0)

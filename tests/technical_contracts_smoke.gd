@@ -62,7 +62,8 @@ func _verify() -> void:
 	world.call("_civic_action",2)
 	if not check(ledger.call("has_receipt","technical:crane_interlock") and ledger.get("balance")==balance+480,"real correct choice pays once"):
 		return
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("TECHNICAL_CONTRACTS PASS")
 	quit(0)
