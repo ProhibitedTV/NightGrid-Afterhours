@@ -35,6 +35,7 @@ const Taxi=preload("res://scripts/taxi_job.gd")
 var taxi_runs:int=0
 const Circuit = preload("res://scripts/driving_trial.gd")
 var _owned_vehicles: Dictionary = {}
+var _impounded: Array = []
 var home_supplies: int = 0
 var home_storage_expanded := false
 var home_tenancy_paid := false
@@ -189,9 +190,26 @@ func buy_vehicle(id: String) -> bool:
 	_owned_vehicles[id] = true
 	return true
 
+# In-place hold on the original titled car. Only tenants have an active
+# recovery desk. The garage validates availability and bay clearance first.
+func impound_vehicle(id: String) -> bool:
+	if not owns_home() or not owns_vehicle(id) or is_impounded(id):
+		return false
+	_impounded.append(id)
+	return true
+
+func is_impounded(id: String) -> bool:
+	return id in _impounded
+
+func pay_recovery(id: String) -> bool:
+	if not owns_home() or not owns_vehicle(id) or not spend(preload("res://scripts/starter_garage.gd").RECOVERY_FEE):
+		return false
+	_impounded.erase(id)
+	return true
+
 ## Transfer title only after the catalog-derived credit succeeds.
 func sell_vehicle(id: String, condition: float) -> bool:
-	if not owns_vehicle(id):
+	if not owns_vehicle(id) or is_impounded(id):
 		return false
 	var amount := RoadCars.resale_price(id, condition)
 	if amount <= 0 or not credit(amount):
@@ -552,7 +570,7 @@ func snapshot() -> Dictionary:
 	ids.sort()
 	var instruments:Array=_instruments.keys()
 	instruments.sort()
-	return {"version": VERSION, "receipts": ids, "owned_vehicles": owned_vehicle_ids(), "home_supplies":home_supplies, "home_storage_expanded":home_storage_expanded, "home_tenancy_paid":home_tenancy_paid, "outfit_id":outfit_id, "purchased_outfits":purchased_outfit_ids(), "owned_pieces":owned_piece_ids(), "clothing_slots":clothing_slots.duplicate(), "saved_looks":_saved_looks.duplicate(true), "bitcoin_sats":bitcoin_sats, "synaxis_contact":synaxis_contact, "cal_quest":cal_quest, "street_activity_runs":_street_cred.snapshot(), "instruments":instruments, "sampler_practice":sampler_practice,"band_members":_band_members.duplicate(),"band_rehearsals":band_rehearsals,"band_name":band_name,"tape_stock":tape_stock,"tape_batches":tape_batches,"tapes_sold":tapes_sold,"circuit_best_ms":circuit_best_ms,"brickwater_best_ms":brickwater_best_ms,"freight_runs":freight_runs,"taxi_runs":taxi_runs}
+	return {"version": VERSION, "receipts": ids, "owned_vehicles": owned_vehicle_ids(), "impounded": _impounded.duplicate(), "home_supplies":home_supplies, "home_storage_expanded":home_storage_expanded, "home_tenancy_paid":home_tenancy_paid, "outfit_id":outfit_id, "purchased_outfits":purchased_outfit_ids(), "owned_pieces":owned_piece_ids(), "clothing_slots":clothing_slots.duplicate(), "saved_looks":_saved_looks.duplicate(true), "bitcoin_sats":bitcoin_sats, "synaxis_contact":synaxis_contact, "cal_quest":cal_quest, "street_activity_runs":_street_cred.snapshot(), "instruments":instruments, "sampler_practice":sampler_practice,"band_members":_band_members.duplicate(),"band_rehearsals":band_rehearsals,"band_name":band_name,"tape_stock":tape_stock,"tape_batches":tape_batches,"tapes_sold":tapes_sold,"circuit_best_ms":circuit_best_ms,"brickwater_best_ms":brickwater_best_ms,"freight_runs":freight_runs,"taxi_runs":taxi_runs}
 
 static func valid_snapshot(value: Variant) -> bool:
 	if not value is Dictionary:
@@ -695,6 +713,12 @@ static func valid_snapshot(value: Variant) -> bool:
 		if not valid_id(id) or not RoadCars.TITLES.has(id) or seen.has(id):
 			return false
 		seen[id] = true
+	var holds: Variant = data.get("impounded",[])
+	if not holds is Array or holds.size() > owned.size() or (not holds.is_empty() and not tenancy):
+		return false
+	for id in holds:
+		if not valid_id(id) or not seen.erase(id):
+			return false
 	return true
 
 ## Validate first, then replace state as a unit. Empty optional data is only
@@ -716,6 +740,7 @@ func restore(amount: Variant, data: Variant) -> bool:
 	_receipts = next
 	home_tenancy_paid = data.get("home_tenancy_paid",next.has(StarterHome.ACCESS_RECEIPT))
 	_owned_vehicles = titles
+	_impounded = data.get("impounded",[]).duplicate()
 	home_supplies = int(data.get("home_supplies",0))
 	home_storage_expanded = data.get("home_storage_expanded",false)
 	outfit_id = data.get("outfit_id",Wardrobe.DEFAULT)

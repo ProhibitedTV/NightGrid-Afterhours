@@ -48,8 +48,21 @@ At normal effects priority the existing PICKUP one-shot marks a confirmed prepai
 
 The activities regression checks both circuits with scripted 60 Hz position samples, including gate skipping, low condition, abandonment, full-wallet retry, practice and payment after restoring the ledger. This is separate from the Glassline stock vehicle trace. The arcade regression checks cabinet ownership, stale signals, pause release on scene removal, checkpoint restore and street return. For native evidence run tests/arcade_visit_smoke.gd in an isolated profile with -- --connected-campaign --arcade-capture.
 
+## Pursuit and property recovery
+
+Police launches use the existing station registry. The dispatch pass skips any launch whose vehicle envelope intersects the camera frustum and continues through the ranked stations. Existing sight, cooldown, routine patrol and response limits still apply.
+
+Tide Clinic uses the same support, capsule clearance and first-stride checks as sidewalk recovery. Loss of health ends the search and charges at most the balance, up to $100. Only losing all health during a search while driving a titled car with tenancy, more than 24 m from the garage entrance, places a hold. The ledger accepts a hold only for a unique owned title with an available garage. The original vehicle remains in place. There is no animated tow or arrest sequence.
+
+Garage clearance checks the registered fleet and the physics space before taking the $75 release and recovery payment. Refusing a sale or an entry, showing a release quote, charging, and the clinic notice use the existing text notification channel. No new spoken line or loop is introduced. The existing dispatcher, radio, vehicle door, engine and regional ambience continue through the normal world owners. If sound is muted the wanted meter, recovery notice, title status and garage controls remain usable.
+
+The pursuit recovery test uses a title and cash fixture, incident reports, real acceleration and simulated health loss. Set NIGHTGRID_PURSUIT_CAPTURE to a new absolute folder for Windows screenshots, search samples and frame intervals. Saved wanted data is checked through the test writer. Player-facing save restrictions during a search are unchanged.
+
 ## Reproduction
 
 Run tests/payroll_case_smoke.gd, tests/lantern_checkpoint_smoke.gd and tests/starter_garage_smoke.gd with Godot 4.8 from the project root. The tests shorten travel by setting positions. The housing test uses actual mission earnings. The vehicle test supplies title funds and damage to isolate transactions. Set NIGHTGRID_PAYROLL_CAPTURE or NIGHTGRID_LANTERN_CAPTURE to an absolute output directory only for rendered runs.
 
 The driveway round trip uses the stock Kestrel and normal driving and walking controls. Use a disposable user data path containing lantern-garage-driveway. Run tools/qa/lantern_garage_driveway_smoke.gd with -- --roundtrip --render-driveway for a native frame interval sample. The two flags opt into the return leg and rendered mode. The sample covers the drive, walk and return, excludes loading and reports wall time between rendered frames.
+
+
+The Windows proof harness also supports CASCADIA_MODE=payroll in a disposable isolated profile. It begins after the opening, uses the real referral and prepaid coffee actions, signs with the Sounding Board, saves at free check-in, performs a scene reload, takes the certified route, pays the deposit and saves at the desk. Expected ending balance is $71. It supplies positions and the time of day, with no currency grant.

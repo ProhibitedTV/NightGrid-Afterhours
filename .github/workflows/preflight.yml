@@ -580,6 +580,12 @@ jobs:
           set -o pipefail
           timeout 75s godot --headless --path . --script res://tests/equipment_wheel_smoke.gd 2>&1 | tee /tmp/nightgrid-wheel.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-wheel.log; then exit 1; fi
+      - name: Verify live pursuit, clinic return, held titles and garage release
+        run: |
+          set -eo pipefail
+          timeout 150s godot --headless --fixed-fps 60 --path . --audio-driver Dummy --script res://tests/pursuit_recovery_smoke.gd 2>&1 | tee /tmp/nightgrid-pursuit-recovery.log
+          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-pursuit-recovery.log; then exit 1; fi
+          grep -q "PURSUIT RECOVERY PASS" /tmp/nightgrid-pursuit-recovery.log
       - name: Validate witnessed crime, police escalation and solid sight obstruction
         timeout-minutes: 2
         run: |

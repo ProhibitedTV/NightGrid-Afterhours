@@ -23,6 +23,9 @@ func run(controller: Control,restored: bool) -> void:
 				or game.city_fleet.size()!=7 or game.session.assembly_slot or game.session.active_save_path() != game.session.SAVE_PATH:
 			_fail("Missing campaign systems in regional world")
 			return
+		if mode == "payroll":
+			await _payroll_visit(game,restored)
+			return
 		if mode == "story":
 			if game.game_menu.screen == "title":
 				await _still("title")
@@ -126,6 +129,93 @@ func run(controller: Control,restored: bool) -> void:
 		await _still("departure")
 		await _map("atlas-start")
 	await _drive(mode)
+
+# Export-only proof in the isolated campaign profile. Shorten travel between
+# addresses, use the actual menu choices and normal save eligibility. No cash
+# injection. The Synaxis opening is exercised separately in story mode.
+func _payroll_visit(game: Node,restored: bool) -> void:
+	const Home = preload("res://scripts/starter_home.gd")
+	game.game_menu.hide_for_game()
+	game.day_night.paused = true
+	game.day_night.set_hour(14.)
+	game.civic_services.set_hour(14.)
+	game.venue_system.set_hour(14.)
+	if not restored:
+		game._accept_opening()
+		for visit in 2:
+			game.player.global_position = game.venue_system.venue_position("lantern_cup")
+			game._use_nearby()
+			game.player.global_position = game.interiors.get_counter_point()+Vector3(0,0,2.2)
+			game._use_nearby()
+			game._venue_action(3)
+			if visit == 1:
+				game._venue_action(2)
+				game._venue_action(2)
+			game._close_venue()
+			game.player.global_position = game.interiors.get_exit_point()
+			game._use_nearby()
+			if visit == 0:
+				game.player.global_position = game.venue_system.venue_position("moon_noodles")
+				game._use_nearby()
+				game.player.global_position = game.civic_services.position_for("freight_control")
+				game._use_nearby()
+		if game.cash != 177 or game.story_mission.status != "complete":
+			_fail("Order, referral or coffee receipt missing")
+			return
+		if not await _case_stops(game,["start","collect","read","music","route"]):
+			return
+		game.player.global_position = Home.entry()
+		game.city_details.set_focus(Home.entry())
+		if game.cash != 247 or not game._save_game():
+			_fail("Free entrance save failed")
+			return
+		game._load_game()
+		return
+	if game.cash != 247 or game.payroll.partner!="music" or not game.payroll.guided or game.payroll.step!="commission":
+		_fail("Missing signed case after campaign reload")
+		return
+	if not await _case_stops(game,["accept","verify","stamp","pickup","deliver"]):
+		return
+	if game.cash!=367 or game.payroll.step!="complete":
+		_fail("Missing certified delivery")
+		return
+	game.game_menu.hide_for_game()
+	game.city_details.set_focus(Home.entry())
+	game.player.global_position = Home.entry()
+	game._toggle_interior()
+	await _still("rent-offer")
+	game._venue_action(3)
+	game._toggle_interior()
+	for i in 55:
+		await get_tree().physics_frame
+	var lot: Node3D=game.city_details.nearby_walk_in(Home.entry())
+	if game.cash!=71 or not game.progression.owns_home() or not is_instance_valid(lot) or not lot.door.is_requested_open():
+		_fail("Tenancy or entry failed")
+		return
+	game.player.global_position=lot.home_action_point("save")
+	if not game._save_game() or not game.session.read_snapshot().get("home_door_open",false):
+		_fail("Rented desk checkpoint failed")
+		return
+	print("PAYROLL VISIT PASS cash=",game.cash," alliance=",game.payroll.partner," chapter=",game.payroll.step)
+	get_tree().quit()
+
+func _case_stops(game: Node,actions: Array) -> bool:
+	for action in actions:
+		game.game_menu.hide_for_game()
+		var site: String=game.payroll.site()
+		if not site.is_empty():
+			game.player.global_position=game.civic_services.position_for(site)
+			game.city_details.set_focus(game.player.global_position)
+		game.game_menu.open_journal(game._journal_context())
+		var key: String="payroll_"+game.payroll.step+"_"+action
+		var button:=game.game_menu.get_buttons().get(key) as Button
+		if not is_instance_valid(button) or button.disabled:
+			_fail("Unavailable journal action "+key)
+			return false
+		button.pressed.emit()
+		if action in ["read","accept","deliver"]:
+			await _still("journal-"+action)
+	return true
 
 func _street_audit(space: PhysicsDirectSpaceState3D) -> int:
 	var network = tour.world.get_node("MorrowBayPerimeter/Cascadia")

@@ -70,6 +70,10 @@ func _run() -> void:
 	var home: Node3D = city.nearby_walk_in(Home.entry())
 	var balance: int = world.cash
 	world._toggle_interior()
+	for i in 4:
+		await process_frame
+	if not check(world.venue_panel.visible and world._tenancy_panel,"rental confirmation survives input frames"):
+		return
 	world._venue_action(3)
 	if not check(world.progression.owns_home() and world.cash==balance-Home.move_in_price(),"rent from real referral earnings"):
 		return
@@ -93,8 +97,23 @@ func _run() -> void:
 	player.global_position = home.home_action_point("storage")
 	world.ration_packs = 3
 	world._toggle_interaction()
+	for i in 4:
+		await process_frame
+	if not check(world.venue_panel.visible and world._home_panel,"storage stays available"):
+		return
 	world._venue_action(1)
 	world._close_venue()
+	player.global_position=home.home_action_point("exchange")
+	world._toggle_interaction()
+	for i in 4:
+		await process_frame
+	if not check(world.venue_panel.visible and world._exchange_panel,"exchange stays available"):
+		return
+	player.global_position=home.home_action_point("rest")
+	for i in 2:
+		await process_frame
+	if not check(not world.venue_panel.visible and not world.player.input_blocked,"release controls out of reach"):
+		return
 	if not await view_room(home,14.,"day") or not await view_room(home,23.,"night"):
 		return
 	player.global_position = home.home_action_point("save")
@@ -114,10 +133,19 @@ func _run() -> void:
 	var previous_id := home.get_instance_id()
 	var original_count := home.find_children("*","CollisionShape3D",true,false).size()
 	var fleet: int = world.cars.size()
-	world.set_process(false)
-	world.set_physics_process(false)
+	# Let the population owner release out-of-view parcel reservations
+	# before freezing the fixture. Never invalidate a live pedestrian lease.
 	player.global_position=Vector3(203,1.15,203)
 	city.set_focus(player.global_position)
+	world._snap_camera()
+	for i in 180:
+		await physics_frame
+		if city.nearby_walk_in(Home.entry())==null:
+			break
+		if i%15==14:
+			city.set_focus(player.global_position)
+	world.set_process(false)
+	world.set_physics_process(false)
 	await process_frame
 	if not check(city.nearby_walk_in(Home.entry())==null,"home streamed out"):
 		return
