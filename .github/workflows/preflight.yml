@@ -971,6 +971,12 @@ jobs:
           grep -q "TRAFFIC_WHEEL_MOTION_SMOKE PASS" /tmp/nightgrid-traffic-rim.log
       - name: Validate positional road traffic buses and cars using bounded voice pool
         run: godot --headless --path . --script res://tests/traffic_spatial_audio_smoke.gd
+      - name: Verify earned ranks, wardrobe saves and gamepad inventory
+        run: |
+          log="$RUNNER_TEMP/earned_skills.log"
+          timeout 120s godot --headless --audio-driver Dummy --verbose --path . --script res://tests/earned_skills_smoke.gd > "$log" 2>&1 || { tail -n 100 "$log"; exit 1; }
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|^ERROR:|Parse Error:' "$log"; then tail -n 100 "$log"; exit 1; fi
+          grep "EARNED SKILLS PASS" "$log"
       - name: Validate independent mix stems and all live interaction cues
         run: |
           log="$RUNNER_TEMP/audio_mix_actions.log"

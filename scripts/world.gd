@@ -1309,6 +1309,8 @@ func _journal_context() -> Dictionary:
 		"courier_can_restart": carrying,
 		"story_objective": story_mission.journal(), "payroll": _payroll_page(),
 		"conditioning": courier_mission.conditioning_text(),
+		"driving_skill": progression.driving_text(),
+		"handling_skill": weapons.handling_text(),
 		"clothing_store": ClothingStore.directory(), "fashion_locations": ClothingStore.IDS.duplicate(),
 		"fashion_remaining": ClothingStore.remaining_stock(int(day_night.get("day_index")),progression),
 		"outfit": "OUTFIT: %s / %s" % [Wardrobe.ITEMS[progression.outfit_id]["name"],Wardrobe.ITEMS[progression.outfit_id]["rarity"]],
@@ -3285,6 +3287,8 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	var car := CharacterBody3D.new()
 	car.name = "PoliceCruiser" if police else "StreetVehicle"
 	car.set_script(CarScript)
+	if not police and not assembly:
+		car.set("driver_profile", progression)
 	if WorldMode.regional:
 		car.safe_margin = .006
 	car.position = where

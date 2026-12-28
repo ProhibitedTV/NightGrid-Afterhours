@@ -20,6 +20,8 @@ var ev_miles := 0
 var charge := 1.0
 
 var occupied := false
+const DriverProgress = preload("res://scripts/progression_ledger.gd")
+var driver_profile: DriverProgress
 const BarState = preload("res://scripts/bar_state.gd")
 var bar_state: BarState
 var is_police := false
@@ -317,7 +319,7 @@ func _resolve_contacts(incoming: Vector3) -> bool:
 		if hard_closing >= 5.0 and _impact_cooldown <= 0.0:
 			var crush := 1.0 if specification.is_empty() else sqrt(1740.0 / float(specification["mass"]))
 			var damage_limit := 20.0 if specification.is_empty() else 25.0
-			take_arcade_damage(clampf((hard_closing - 4.0) * 0.62 * crush, 1.0, damage_limit))
+			_take_collision_wear(clampf((hard_closing - 4.0) * 0.62 * crush, 1.0, damage_limit))
 			_record_body_impact(impact_at, hard_closing)
 			CrashFX.burst(self, to_global(impact_at), incoming, hard_closing)
 			_impact_cooldown = 0.65
@@ -333,6 +335,13 @@ func _play_impact(stream: AudioStreamWAV, closing_speed: float, full_scale: floa
 	_impact_audio.stream = stream
 	_impact_audio.volume_db = lerpf(-22.0, -5.0, clampf(closing_speed / full_scale, 0.0, 1.0))
 	_impact_audio.play()
+
+# Only occupied collision wear benefits from driving experience.
+# Leave impulse, contact deformation and other damage sources unchanged.
+func _take_collision_wear(amount: float) -> void:
+	if occupied and not is_police and driver_profile != null:
+		amount *= 1.0 - .05 * driver_profile.driving_rank()
+	take_arcade_damage(amount)
 
 func take_arcade_damage(amount: float) -> void:
 	if not is_finite(amount):
@@ -364,7 +373,7 @@ func receive_vehicle_impact(world_contact: Vector3, direction: Vector3, closing:
 	var push := clampf(direction.dot(-global_basis.z) * closing * mass_share * 0.52, -6.0, 9.0)
 	speed += push
 	var severity := closing * lerpf(0.44, 1.0, mass_share)
-	take_arcade_damage(clampf((severity - 4.0) * 0.62, 1.0, 20.0))
+	_take_collision_wear(clampf((severity - 4.0) * 0.62, 1.0, 20.0))
 	_record_body_impact(to_local(world_contact), severity)
 	CrashFX.burst(self, world_contact, -direction, severity)
 	_impact_cooldown = 0.65
