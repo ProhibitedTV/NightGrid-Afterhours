@@ -28,6 +28,7 @@ const ProgressionLedger = preload("res://scripts/progression_ledger.gd")
 const CourierMission = preload("res://scripts/courier_mission.gd")
 const StoryMission = preload("res://scripts/story_mission.gd")
 const PayrollCase = preload("res://scripts/payroll_case.gd")
+const Cars = preload("res://scripts/road_car_catalog.gd")
 const IndependentInvestigation = preload("res://scripts/independent_investigation.gd")
 const ArcadeScores = preload("res://scripts/arcade_scores.gd")
 
@@ -126,6 +127,10 @@ func is_valid_snapshot(value: Variant) -> bool:
 		return false
 	if data.has("progression") and not ProgressionLedger.valid_snapshot(data["progression"]):
 		return false
+	for id in data.get("progression",{}).get("impounded",[]):
+		var index := Cars.PARKED_IDS.find(id)
+		if index < 0 or index >= data.cars.size() or index == data.get("occupied_car",-1):
+			return false
 	if data.has("vehicle_job") and not _valid_vehicle_job(data):
 		return false
 	if not preload("res://scripts/turf_ledger.gd").valid(data):
@@ -205,7 +210,6 @@ static func _valid_car(car: Variant, require_full_record: bool) -> bool:
 # Optional checkpoint, bound to a specific parked car and the next unpaid
 # catalog entry. The file never supplies a payout, route or runtime node ID.
 func _valid_vehicle_job(data: Dictionary) -> bool:
-	const Cars = preload("res://scripts/road_car_catalog.gd")
 	const Taxi = preload("res://scripts/taxi_job.gd")
 	const Freight = preload("res://scripts/freight_job.gd")
 	var job: Variant = data.vehicle_job

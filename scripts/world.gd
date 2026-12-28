@@ -1836,6 +1836,18 @@ func _process(delta: float) -> void:
 			menu_position = _vending_machine.global_position if city_details.call("nearby_vending",player.global_position) == _vending_machine else Vector3.INF
 		elif not _arms_shop.is_empty():
 			menu_position = player.global_position if _dealer_available() else Vector3.INF
+		elif _garage_panel:
+			var garage: Node3D = city_details.call("starter_garage",player.global_position)
+			menu_position = player.global_position if is_instance_valid(garage) and progression.owns_home() and garage.call("desk_reachable",player.global_position) else Vector3.INF
+		elif _tenancy_panel or _home_panel or _exchange_panel:
+			var home: Node3D = city_details.call("nearby_walk_in",player.global_position)
+			menu_position = Vector3.INF
+			if is_instance_valid(home) and home.get("home_id")==StarterHome.ID:
+				if _tenancy_panel:
+					if not progression.owns_home() and home.call("doorway_reachable",player.global_position) and not home.call("contains",player.global_position):
+						menu_position = player.global_position
+				elif progression.owns_home() and home.call("home_action",player.global_position)==("storage" if _home_panel else "exchange"):
+					menu_position = player.global_position
 		elif _wardrobe_panel:
 			var wardrobe_lot:Node3D=city_details.call("nearby_walk_in",player.global_position)
 			var reachable:bool=is_instance_valid(wardrobe_lot) and (wardrobe_lot.get("clothing_store_id")==_retail_id and wardrobe_lot.call("clothing_reachable",player.global_position) if _clothing_retail else progression.owns_home() and wardrobe_lot.call("home_action",player.global_position)=="wardrobe")
@@ -2569,6 +2581,9 @@ func _toggle_car() -> void:
 	if nearest == null:
 		_notify("No vehicle nearby. Move closer to a parked car.")
 		return
+	if progression.is_impounded(str(nearest.get_meta("vehicle_id",""))):
+		_notify("Impounded. Recover at Lantern Garage for $%d. Inventory has directions." % StarterGarage.RECOVERY_FEE)
+		return
 	if nearest.has_meta("city_model"):
 		var local := nearest.to_local(player.global_position)
 		var side := signf(local.x)
@@ -2916,6 +2931,16 @@ func _update_returning_units() -> void:
 			car.queue_free()
 			returning_units.remove_at(i)
 
+# A response cruiser must start fully outside the view. Test a sphere
+# enclosing its body at the finite set of station exits, only on dispatch.
+func _launch_in_view(launch: Vector3) -> bool:
+	if not is_instance_valid(camera) or not camera.is_current():
+		return false
+	for plane in camera.get_frustum():
+		if plane.distance_to(launch) > 3.5:
+			return false
+	return true
+
 func _spawn_police() -> void:
 	if not wanted.last_known.is_finite() or officers.size() + returning_units.size() >= PoliceDispatch.MAX_UNITS:
 		return
@@ -2927,6 +2952,8 @@ func _spawn_police() -> void:
 			deployed[id] = int(deployed.get(id, 0)) + 1
 	for station in dispatch.ranked(wanted.last_known, deployed):
 		var launch: Vector3 = station["launch"]
+		if _launch_in_view(launch):
+			continue
 		var clear := true
 		for vehicle in officers + returning_units + routine_patrols + _drivable + traffic.get("fleet"):
 			if is_instance_valid(vehicle) and launch.distance_to(vehicle.global_position) < 6.0:
@@ -2966,7 +2993,28 @@ func _reset_pursuit_runtime() -> void:
 	_sight_clock = 0.0
 	police_cooldown = 0.0
 
+# A medical recovery uses the fixed 24-hour clinic, never the interior
+# coordinate space. Reject obstructed or unsupported sidewalk positions.
+func _clinic_return() -> Vector3:
+	var address: Vector3 = civic_services.call("position_for","tide_clinic")
+	city_details.call("set_focus",address)
+	for dx in [0.,1.25,-1.25,2.5,-2.5]:
+		var safe := _clear_sidewalk(Vector3(address.x+dx,0,address.z))
+		if safe.is_finite():
+			return safe
+	return PLAYER_START
+
 func _respawn() -> void:
+	var medical := health <= 0.0 and not assembly and not is_instance_valid(_opening_office)
+	var held := ""
+	if medical and Wanted.stars(heat)>0 and is_instance_valid(current_car):
+		var id := str(current_car.get_meta("vehicle_id",""))
+		# Exclude the garage itself so neither bay can lock the other out.
+		if id in StarterGarage.IDS and current_car.global_position.distance_to(StarterGarage.entry())>24. and progression.impound_vehicle(id):
+			held = id
+			current_car.set("speed",0.)
+			current_car.velocity=Vector3.ZERO
+			_log_playtest("impound",{"vehicle":id,"stars":Wanted.stars(heat)})
 	if crews != null:
 		crews.retreat()
 	if harbor!=null and harbor.active():
@@ -2997,7 +3045,12 @@ func _respawn() -> void:
 	player.collision_layer = 1
 	player.collision_mask = 1
 	player.visible = true
-	player.global_position = PLAYER_START
+	_cinder_cockpit = false
+	player.global_position = _clinic_return() if medical else PLAYER_START
+	if medical and player.global_position != PLAYER_START:
+		# Put the camera over the street, clear of the adjacent vendor awning.
+		yaw = PI
+		pitch = .25
 	player.velocity = Vector3.ZERO
 	health = 100.0
 	player.call("restore_stamina",100.0)
@@ -3014,7 +3067,16 @@ func _respawn() -> void:
 	progression.charge_up_to(100)
 	city_details.call("set_focus", player.global_position)
 	_snap_camera()
-	_notify("Back on foot. Recovery cost $%d. Balance $%d." % [previous_cash - cash, cash] + (" Order canceled without pay." if lost_order else "") + (" Contact mission failed; speak to Mara to retry." if failed_story else ""))
+	var place := "Tide Clinic" if medical and player.global_position != PLAYER_START else "Back on foot"
+	var result := "%s. Recovery cost $%d. Balance $%d." % [place,previous_cash-cash,cash]
+	if held != "":
+		result += " %s impounded. Lantern Garage / $%d." % [RoadCars.TITLES[held].name,StarterGarage.RECOVERY_FEE]
+	if lost_order:
+		result += " Order canceled without pay."
+	if failed_story:
+		result += " Contact mission failed. Speak to Mara to retry."
+	_notify(result)
+	_log_playtest("recovery",{"place":place,"fee":previous_cash-cash,"vehicle":held})
 
 func _notify(message: String) -> void:
 	notification = message
@@ -4352,11 +4414,23 @@ func _recover_garage_vehicle(garage: Node3D,index: int) -> void:
 		if not owned and not progression.grant_starter_vehicle():
 			_notify("Not enough cash for the Kestrel title.")
 			return
-		if owned:
+		if owned and progression.is_impounded(id):
+			if progression.pay_recovery(id):
+				_notify("Vehicle released in its bay. Paid $%d." % StarterGarage.RECOVERY_FEE)
+			else:
+				_notify("Not enough cash to release the vehicle.")
+		elif owned:
 			_notify("Vehicle already parked in its bay.")
 		else:
 			_notify("Kestrel title registered. Paid $%d." % RoadCars.title_price(id))
 		return
+	# The registered fleet can be repositioned earlier in this same tick
+	# (for example by a restore) before the physics query sees that pose.
+	# Check its authoritative positions too, then sweep for every other body.
+	for other in _drivable:
+		if is_instance_valid(other) and other != car and garage.call("parked_at",other.global_position,index):
+			_notify("Recovery bay blocked. Clear it before requesting the vehicle.")
+			return
 	var collider := car.get_node("CollisionShape3D") as CollisionShape3D
 	var box := collider.shape as BoxShape3D
 	var bay: Vector3 = garage.call("bay_point",index)
@@ -4372,7 +4446,7 @@ func _recover_garage_vehicle(garage: Node3D,index: int) -> void:
 		_notify("Recovery bay blocked. Clear it before requesting the vehicle.")
 		return
 	if owned:
-		if not progression.spend(StarterGarage.RECOVERY_FEE):
+		if not progression.pay_recovery(id):
 			_notify("Not enough cash for recovery.")
 			return
 	elif not progression.grant_starter_vehicle():
@@ -4388,7 +4462,7 @@ func _recover_garage_vehicle(garage: Node3D,index: int) -> void:
 func _owned_vehicle_text() -> String:
 	var names: Array[String] = []
 	for id in progression.owned_vehicle_ids():
-		names.append(str(RoadCars.TITLES[id]["name"]))
+		names.append(str(RoadCars.TITLES[id]["name"])+(" / IMPOUNDED • Lantern Garage $%d"%StarterGarage.RECOVERY_FEE if progression.is_impounded(id) else ""))
 	return "VEHICLE TITLES: " + ("None" if names.is_empty() else ", ".join(names))
 
 # Actual nearby stationary pilot stock only; no new spawn or remote purchase.
@@ -4449,7 +4523,7 @@ func _sale_value(car: CharacterBody3D) -> int:
 	if not is_instance_valid(car) or heat > .01 or bool(car.get("occupied")) or absf(float(car.get("speed"))) > .28 or car.global_position.distance_to(player.global_position) >= 18.0:
 		return 0
 	var id := str(car.get_meta("vehicle_id",""))
-	if not progression.owns_vehicle(id):
+	if not progression.owns_vehicle(id) or progression.is_impounded(id):
 		return 0
 	return RoadCars.resale_price(id,float(car.get("condition")))
 
@@ -4857,6 +4931,11 @@ func _wake_point(at: Vector3) -> Vector3:
 	if at.distance_to(mission_position) < CourierMission.RADIUS + 2:
 		return Vector3.INF
 	city_details.call("set_focus", at)
+	return _clear_sidewalk(at)
+
+# Callers resolve and stream a known street address before testing the
+# footing, full capsule clearance and room for the first step.
+func _clear_sidewalk(at: Vector3) -> Vector3:
 	var space := get_world_3d().direct_space_state
 	var floor_ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP, at - Vector3.UP, 1, [player.get_rid()])
 	var ground := space.intersect_ray(floor_ray)
@@ -5312,6 +5391,8 @@ func _update_venue_panel() -> void:
 			var quoted_id: String = StarterGarage.IDS[_garage_quote_bay]
 			var cost := RoadCars.title_price(quoted_id) if _garage_quote_purchase else StarterGarage.RECOVERY_FEE
 			var service := "Buy title" if _garage_quote_purchase else "Recover vehicle"
+			if progression.is_impounded(quoted_id):
+				service = "Release and recover impounded car"
 			venue_label.text = "LANTERN GARAGE / %s\n%s for $%d  •  Cash after $%d\nBay %d. Existing damage stays with the car." % [RoadCars.TITLES[quoted_id].name, service, cost, cash - cost, _garage_quote_bay + 1]
 			venue_service_button.show()
 			venue_service_button.disabled = false
@@ -5339,6 +5420,9 @@ func _update_venue_panel() -> void:
 				if not is_instance_valid(car) or car.get("occupied") or not is_finite(float(car.get("speed"))) or absf(float(car.get("speed")))>.5:
 					label = name+" / UNAVAILABLE"
 					disabled = true
+				elif progression.is_impounded(id):
+					label = "RELEASE "+name+" $%d"%StarterGarage.RECOVERY_FEE
+					disabled = cash<StarterGarage.RECOVERY_FEE or heat>.01
 				elif is_instance_valid(garage) and garage.call("parked_at",car.global_position,i):
 					label = name+" / PARKED • NO FEE"
 					disabled = true
@@ -5547,7 +5631,7 @@ func _venue_action(option: int) -> void:
 		return
 	if _tenancy_panel:
 		var lot: Node3D = city_details.call("nearby_walk_in",player.global_position)
-		if not venue_panel.visible or not is_instance_valid(lot) or lot.get("home_id") != StarterHome.ID or not lot.call("doorway_reachable",player.global_position) or current_car != null or current_transit != null:
+		if not venue_panel.visible or not is_instance_valid(lot) or lot.get("home_id") != StarterHome.ID or not lot.call("doorway_reachable",player.global_position) or lot.call("contains",player.global_position) or current_car != null or current_transit != null:
 			_close_venue()
 			return
 		if option == 1:

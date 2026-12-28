@@ -40,6 +40,12 @@ After Mara pays you, open **Journal** with Tab or from the pause menu. Accept **
 - Stop at the destination and press **G / X** again to finish. Using it away from the destination or leaving the car cancels the job without pay. You can retry at the pickup.
 - At Lantern Garage, review the title or recovery cost and the remaining balance. Press **3 / Y** to confirm or **1 / A** to cancel. A blocked bay costs nothing. Buy the Kestrel title here. Register the Cinder at Night Shift Repairs before requesting it in the second bay. Both cars keep their damage.
 
+## Search and recovery
+
+When your health runs out you return on foot near Tide Clinic, with a fallback to the original starting point if the pavement is blocked. Recovery costs up to $100 of the cash you have. Losing your footing outside the world still uses the original safety return.
+
+If you lose all health while wanted in your own titled car, Lantern Garage places a hold on it if you rent a pod and are clear of the garage. The car stays where it stopped. You cannot drive or sell it until release. Check **Inventory** and use the garage waypoint. At the desk choose the car with **1 / A** or **2 / X**, then **3 / Y** to confirm. The $75 charge covers release and recovery together. A blocked bay or insufficient cash keeps the title on hold without charging you. You can keep earning on foot.
+
 ## Driving challenges
 
 Use **Opportunities** to find Southworks Circuit or Brickwater Loop. Stop at the start with a roadworthy car and no police attention or active fare. **G / X** starts the challenge and abandons an active run. Pass the gates in order. Return to the start after a failure.
