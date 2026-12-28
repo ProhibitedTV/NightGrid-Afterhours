@@ -71,6 +71,17 @@ func _verify() -> void:
 	var ledger = world.get("ambient_civic")
 	var dispatch = world.get("dispatch")
 	var service = world.get("civic_patrol_service")
+	# Check the final lane from both directions at every registered curb.
+	var planner = preload("res://scripts/police_drive.gd").new()
+	var sites: Array = ledger.get("_sites")
+	if not _check(not sites.is_empty(), "civic sites"):
+		return
+	for site in sites:
+		var target := Vector2(site.point.x, site.point.z)
+		for start in [Vector2(-54.75, -54.75), Vector2(170.75, 170.75), target + Vector2.RIGHT * 8, target - Vector2.RIGHT * 8]:
+			planner.route_to_civic_curb(start, target)
+			if not _check(planner.path.size() > 1 and planner.path[-1].is_equal_approx(target) and planner.path[-2].x < target.x, "wrong side at " + str(site.site_id)):
+				return
 	ledger.restore({})
 	ledger.advance(25.0)
 	world.call("_update_civic_patrols",1.0)
@@ -80,6 +91,14 @@ func _verify() -> void:
 	var goal: Vector3 = service.task["point"]
 	# Controlled fixture, not proof of native driving to the location.
 	patrol.set_physics_process(false)
+	# A stationary unit on the opposite lane cannot serve the address.
+	patrol.global_position = goal - Vector3(0,0,6.5)
+	patrol.set("speed", 0.0)
+	var opposite: Array[Vector2] = [Vector2(goal.x, goal.z - 6.5)]
+	patrol.get("drive_policy").path = opposite
+	world.call("_update_civic_patrols", 0.1)
+	if not _check(service.task["phase"] == "EN_ROUTE" and not patrol.get("civic_service_hold"), "wrong curb arrival"):
+		return
 	patrol.global_position = goal
 	patrol.set("speed",0.0)
 	var policy = patrol.get("drive_policy")

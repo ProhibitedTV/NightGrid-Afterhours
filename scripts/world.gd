@@ -2816,7 +2816,7 @@ func _update_civic_patrols(delta: float) -> void:
 		var at := Vector2(_civic_patrol.global_position.x, _civic_patrol.global_position.z)
 		var target := Vector2(goal.x, goal.z)
 		var policy = _civic_patrol.get("drive_policy")
-		var arrived: bool = at.distance_to(target) <= 7.0 and absf(float(_civic_patrol.get("speed"))) <= 1.0 and (policy.arrived(at, target) or bool(_civic_patrol.get("civic_service_hold")))
+		var arrived: bool = at.distance_to(target) <= 2.0 and absf(float(_civic_patrol.get("speed"))) <= 1.0 and (policy.arrived(at, target) or bool(_civic_patrol.get("civic_service_hold")))
 		civic_patrol_service.tick(delta, arrived)
 		if civic_patrol_service.task.is_empty():
 			_release_civic_patrol()
@@ -2842,7 +2842,9 @@ func _update_civic_patrols(delta: float) -> void:
 				_civic_patrol = patrol
 				patrol.set("police_destination", incident["point"])
 				patrol.set("police_priority", false)
-				patrol.get("drive_policy").reset()
+				var goal: Vector3 = incident["point"]
+				patrol.get("drive_policy").route_to_civic_curb(
+					Vector2(patrol.global_position.x, patrol.global_position.z), Vector2(goal.x, goal.z))
 				return
 
 func _release_civic_patrol() -> void:
