@@ -143,6 +143,23 @@ func record_circuit_time(seconds:float,course:String=Circuit.SOUTH)->bool:
 		circuit_best_ms=ms
 	return true
 
+# One mark per kind of paid work. Replays, unpaid finishes and restore
+# never grant extra marks. Old saves already have all three inputs.
+func driving_rank() -> int:
+	return int(taxi_runs > 0) + int(freight_runs > 0) + int(has_receipt(Circuit.RECEIPT) or has_receipt(Circuit.BRICK_RECEIPT))
+
+func driving_text() -> String:
+	var missing := PackedStringArray()
+	if taxi_runs == 0:
+		missing.append("taxi")
+	if freight_runs == 0:
+		missing.append("freight")
+	if not has_receipt(Circuit.RECEIPT) and not has_receipt(Circuit.BRICK_RECEIPT):
+		missing.append("circuit")
+	var rank := driving_rank()
+	var next := "MAX RANK" if missing.is_empty() else "Earn a payout in " + " / ".join(missing)
+	return "DRIVING  %d/3  |  %d%% less collision wear  |  %s" % [rank, rank * 5, next]
+
 func settle_freight(sequence:int)->bool:
 	if sequence!=freight_runs+1 or sequence>Freight.MAX_RUNS:
 		return false

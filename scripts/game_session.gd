@@ -31,6 +31,7 @@ const PayrollCase = preload("res://scripts/payroll_case.gd")
 const Cars = preload("res://scripts/road_car_catalog.gd")
 const IndependentInvestigation = preload("res://scripts/independent_investigation.gd")
 const ArcadeScores = preload("res://scripts/arcade_scores.gd")
+const Arsenal = preload("res://scripts/arsenal.gd")
 
 func start_new_game() -> int:
 	pending_restore.clear()
@@ -58,6 +59,8 @@ func is_valid_snapshot(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
 	var data: Dictionary = value
+	if not Arsenal.valid_practice(data.get("weapons")):
+		return false
 	if assembly_slot and data.get("assembly_revision") != AssemblyGraph.layout_key():
 		return false
 	if not assembly_slot and data.has("assembly_revision"):

@@ -64,6 +64,16 @@ Southworks pays $90 for eight gates and Brickwater pays $140 for nine. Each cour
 | Pause | Esc or Start |
 | Save and load | F5 and F9 where permitted |
 
+## Skills and saved outfits
+
+Open **Pause → Player & inventory** or **Mission journal** to check the three ranks. Each caps at three, with a 5% benefit per rank.
+
+- Complete 2, 5 and 10 courier deliveries to reduce sprint drain.
+- Collect your first taxi, freight and circuit payouts to reduce collision wear while driving. Either circuit counts. Repeating the same activity cannot grant another rank. Existing saves count previous payouts.
+- Finish a reload that transfers ammunition on a different equipment model for each handling rank. This reduces reload time. Switching away mid-reload cancels it. Older saves start at zero handling.
+
+Use a clothing shop or your home wardrobe to save and switch looks. Clothes and accessories are cosmetic. The Dispatch outfit is free. Tideline costs $47 and the Threadline block cap costs $32 in the game.
+
 ## Playtest reports
 
 This is a Godot 4.8 Forward+ Vulkan development build. Performance varies by location. Report the source revision, Windows version, GPU and driver, graphics settings, district, time, weather, input device and steps to reproduce. Include a screenshot or short clip when possible. Keep personal paths and unrelated desktop content private.

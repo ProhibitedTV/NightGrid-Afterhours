@@ -881,6 +881,8 @@ func _render() -> void:
 				_button(col, "arms_" + shop_id, "%s / %s" % [arms.name, arms.district], "arms_waypoint:" + shop_id)
 			_label(col, str(_journal_data.get("owned_vehicles", "VEHICLE TITLES: None")), 16, Color("c4d6da"))
 			_label(col, str(_journal_data.get("conditioning", "")), 16, Ui.ACCENT)
+			_label(col, str(_journal_data.get("driving_skill", "")), 16, Ui.ACCENT)
+			_label(col, str(_journal_data.get("handling_skill", "")), 16, Ui.ACCENT)
 			_label(col, str(_journal_data.get("outfit", "")), 16, Ui.ACCENT)
 			if _journal_data.has("fashion_locations"):
 				_title(col,"FASHION DIRECTORY",18,Color("f0d1a0"))
@@ -1192,6 +1194,8 @@ func _render_inventory(col: VBoxContainer) -> void:
 	_label(col, str(_journal_data.get("weapons", "No equipment data")), 16, Ui.TEXT)
 	_label(col, str(_journal_data.get("outfit", "")), 16, Ui.TEXT)
 	_label(col, str(_journal_data.get("conditioning", "")), 16, Ui.ACCENT)
+	_label(col, str(_journal_data.get("driving_skill", "")), 16, Ui.ACCENT)
+	_label(col, str(_journal_data.get("handling_skill", "")), 16, Ui.ACCENT)
 	_section_heading(col, "PROPERTY & VEHICLES")
 	_label(col, str(_journal_data.get("home_text", "")), 16, Ui.TEXT)
 	_button(col, "save_waypoint", "Route to Lantern Court / save point", "save_waypoint")

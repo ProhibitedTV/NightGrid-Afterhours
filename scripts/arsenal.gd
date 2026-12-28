@@ -16,6 +16,28 @@ var reload_left := 0.0
 const STARTING_RESERVE = {"rook": 32, "breaker": 12}
 const RETAIL = ["rook", "breaker"]
 var owned: Array = []
+const HANDLING_CAP = 3
+var _practiced: Array[String] = []
+
+func handling_rank() -> int:
+	return _practiced.size()
+
+func handling_text() -> String:
+	var rank := handling_rank()
+	var next := "MAX RANK" if rank == HANDLING_CAP else "Finish a reload with a new model"
+	return "HANDLING  %d/%d  |  %d%% less reload time  |  %s" % [rank, HANDLING_CAP, rank * 5, next]
+
+static func valid_practice(data: Variant) -> bool:
+	if not data is Dictionary or not data.has("practiced"):
+		return true
+	var ids: Variant = data.practiced
+	if not ids is Array or ids.size() > HANDLING_CAP:
+		return false
+	var available := slots_from(data.get("owned"))
+	for id in ids:
+		if not id is String or id == "holstered" or id not in available or ids.count(id) != 1:
+			return false
+	return true
 
 static func slots_from(purchases: Variant) -> Array:
 	var slots := IDS.duplicate()
@@ -58,7 +80,7 @@ func reload() -> bool:
 		return false
 	if int(ammo[equipped]) >= int(s["capacity"]) or int(reserve[equipped]) <= 0:
 		return false
-	reload_left = float(s["reload"])
+	reload_left = float(s["reload"]) * (1.0 - .05 * handling_rank())
 	return true
 
 func tick(delta: float) -> void:
@@ -70,6 +92,8 @@ func tick(delta: float) -> void:
 		var transfer := mini(int(spec()["capacity"]) - int(ammo[equipped]), int(reserve[equipped]))
 		ammo[equipped] = int(ammo[equipped]) + transfer
 		reserve[equipped] = int(reserve[equipped]) - transfer
+		if transfer > 0 and handling_rank() < HANDLING_CAP and equipped not in _practiced:
+			_practiced.append(equipped)
 
 func discharge() -> bool:
 	var s := spec()
@@ -93,10 +117,14 @@ func inventory_text() -> String:
 	return "   |   ".join(entries)
 
 func snapshot() -> Dictionary:
-	return {"equipped": equipped, "owned": owned.duplicate(), "ammo": ammo.duplicate(), "reserve": reserve.duplicate()}
+	var data := {"equipped": equipped, "owned": owned.duplicate(), "ammo": ammo.duplicate(), "reserve": reserve.duplicate()}
+	if not _practiced.is_empty():
+		data["practiced"] = _practiced.duplicate()
+	return data
 
 func restore(value: Variant) -> void:
 	owned.clear()
+	_practiced.clear()
 	equipped = "holstered"
 	ammo = {"pulse": 8, "arc": 4}
 	reserve = {"pulse": 32, "arc": 16}
@@ -108,6 +136,8 @@ func restore(value: Variant) -> void:
 	for id in slots_from(value.get("owned")):
 		if id in RETAIL:
 			acquire(id)
+	if valid_practice(value):
+		_practiced.assign(value.get("practiced", []))
 	for id in ammo:
 		for key in ["ammo", "reserve"]:
 			var group: Variant = value.get(key, {})
