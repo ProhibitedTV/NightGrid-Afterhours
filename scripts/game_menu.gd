@@ -10,6 +10,7 @@ const TitleAlleyView = preload("res://scripts/title_alley_view.gd")
 var _title_view: Node
 const DialogueWheel = preload("res://scripts/dialogue_wheel.gd")
 const Rhythm=preload("res://scripts/rhythm_rehearsal.gd")
+const PAD_LABELS = ["KICK  1 / A", "CLAP  2 / X", "HI-HAT  3 / Y"]
 var _rhythm=Rhythm.new()
 var _rhythm_sequence:=0
 var _rhythm_focus_set:=false
@@ -519,7 +520,7 @@ func _render() -> void:
 			reveal.tween_property(rule, "scale:x", 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
 		_label(shell, "MORROW MOBILE  ·  " + str(_phone_data.get("clock","--:--")) if screen == "phone" else "NIGHTGRID  /  MORROW BAY", 14, Ui.AMBER)
-		_title(shell, "EXECUTIVE PRIVILEGE" if staged else {"phone": "Morrow OS", "pause": "Paused", "settings": "Settings", "controls": "Controls", "map": "City atlas", "journal": "Journal", "inventory": "Player & inventory", "confirm_new": "New Game", "opening": "People operations"}.get(screen, "Afterhours"), 26 if staged or screen == "phone" else 34, Ui.TEXT)
+		_title(shell, "EXECUTIVE PRIVILEGE" if staged else {"phone": "Morrow OS", "pause": "Paused", "settings": "Settings", "controls": "Controls", "map": "City atlas", "journal": "Journal", "inventory": "Player & inventory", "blue_hour_set": "Live set", "music_desk": "Copper Cup", "confirm_new": "New Game", "opening": "People operations"}.get(screen, "Afterhours"), 26 if staged or screen == "phone" else 34, Ui.TEXT)
 		_divider(shell)
 	_body_scroll = ScrollContainer.new()
 	_body_scroll.name = "MenuScroll"
@@ -1859,7 +1860,7 @@ func _render_rhythm(col:VBoxContainer)->void:
 	col.add_child(_rhythm_meter)
 	for lane in range(3):
 		var key:="rhythm_pad_%d"%lane
-		_button(col,key,["KICK","CLAP","HI-HAT"][lane],key)
+		_button(col,key,PAD_LABELS[lane],key)
 	_button(col,"rhythm_claim","COLLECT $480 / +45 STREET CRED" if showcase else "COLLECT $120 / +12 STREET CRED" if encore else "COLLECT $240 / +30 STREET CRED" if debut else "RECORD BAND REHEARSAL" if band else "COLLECT $14 / +4 STREET CRED" if owned else ("RECORD PRACTICE SET" if practice else ("COLLECT $8 / +4 STREET CRED" if street else "COLLECT $45 / +12 STREET CRED")),"rhythm_claim",false)
 	_rhythm_claim=_buttons["rhythm_claim"]
 	_button(col,"rhythm_cancel","LEAVE SET","rhythm_cancel")
@@ -1907,7 +1908,7 @@ func _refresh_rhythm()->void:
 	var remaining:float=_rhythm.target_time()-_rhythm.elapsed
 	var lane:int=_rhythm.pattern[_rhythm.index]
 	var window:bool=absf(remaining)<=_rhythm.hit_window
-	_rhythm_status.text="%s / %s / %d of %d\n%d / %d needed  •  %s\nSTREAK %d  •  %s"%[["KICK","CLAP","HI-HAT"][lane],"HIT NOW" if window else "READY %.1fs"%maxf(0.0,remaining),_rhythm.index+1,_rhythm.pattern.size(),_rhythm.hits,_rhythm.required_hits,_rhythm.feedback,_rhythm.combo,"MISSES LEFT %d"%_rhythm.mistakes_left() if _rhythm.mistakes_left()>=0 else "PASS NO LONGER POSSIBLE"]
+	_rhythm_status.text="%s / %s / %d of %d\n%d / %d needed  •  %s\nSTREAK %d  •  %s"%[PAD_LABELS[lane],"HIT NOW" if window else "READY %.1fs"%maxf(0.0,remaining),_rhythm.index+1,_rhythm.pattern.size(),_rhythm.hits,_rhythm.required_hits,_rhythm.feedback,_rhythm.combo,"MISSES LEFT %d"%_rhythm.mistakes_left() if _rhythm.mistakes_left()>=0 else "PASS NO LONGER POSSIBLE"]
 	_rhythm_status.modulate=Ui.ACCENT if window else Ui.TEXT
 	_rhythm_meter.value=clampf(1.0-maxf(0.0,remaining)/_rhythm.beat_seconds,0.0,1.0)
 

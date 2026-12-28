@@ -75,6 +75,10 @@ Open **Pause → Player & inventory** or **Mission journal** to check the three 
 
 Use a clothing shop or your home wardrobe to save and switch looks. Clothes and accessories are cosmetic. The Dispatch outfit is free. Tideline costs $47 and the Threadline block cap costs $32 in the game.
 
+## Play a set at Copper Cup
+
+Use the Music app to route to Copper Cup during opening hours. Talk to the host on foot and choose the loaner sampler. Follow the on-screen timing prompt. Use **1 / A** for kick, **2 / X** for clap and **3 / Y** for hi-hat. Finish the set and collect the reward once. Leaving early cancels the set.
+
 ## Playtest reports
 
 This is a Godot 4.8 Forward+ Vulkan development build. Performance varies by location. Report the source revision, Windows version, GPU and driver, graphics settings, district, time, weather, input device and steps to reproduce. Include a screenshot or short clip when possible. Keep personal paths and unrelated desktop content private.
