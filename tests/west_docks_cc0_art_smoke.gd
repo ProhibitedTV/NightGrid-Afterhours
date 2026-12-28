@@ -117,6 +117,9 @@ func _verify() -> void:
 	if int(session.get("world_seed")) != before_seed or WorldPlan.manifest_signature(session.call("get_world_manifest")) != before_manifest:
 		_fail("Art change modified persistent city identity")
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("WEST_DOCKS_CC0_ART_SMOKE PASS: photo glTF shaders=", shutter_meshes,
 		" real scanned vertices=", real_source_vertices, " architectural maps=",
 		stats["cc0_photo_maps"], " geometry=", stats,

@@ -70,6 +70,9 @@ func _run() -> void:
 		world._apply_snapshot(saved)
 	_check(world.cash == state.cash and world.weapons.owned.size() == 2 and world.weapons.equipped == "holstered"
 		and world.weapons.ammo == state.weapons.ammo and world.weapons.reserve == state.weapons.reserve, "save and restore")
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	if not failures:
 		print("ARMS_DEALER PASS")
 	quit(1 if failures else 0)

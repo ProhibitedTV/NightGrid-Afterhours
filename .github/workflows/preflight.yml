@@ -570,10 +570,10 @@ jobs:
       - name: Check both arms dealers, counter access, inventory and save restoration
         timeout-minutes: 3
         run: |
-          set -o pipefail
-          timeout 130s godot --headless --path . --audio-driver Dummy --fixed-fps 60 --script res://tests/arms_dealer_smoke.gd 2>&1 | tee /tmp/nightgrid-dealers.log
-          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-dealers.log; then exit 1; fi
-          grep -q "ARMS_DEALER PASS" /tmp/nightgrid-dealers.log
+          log="$RUNNER_TEMP/arms_dealer.log"
+          timeout 130s godot --headless --path . --audio-driver Dummy --verbose --fixed-fps 60 --script res://tests/arms_dealer_smoke.gd > "$log" 2>&1 || { tail -n 100 "$log"; exit 1; }
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|^ERROR:|Parse Error:' "$log"; then tail -n 100 "$log"; exit 1; fi
+          grep "ARMS_DEALER PASS" "$log"
       - name: Validate radial equipment wheel input, pause ownership and ammo preservation
         timeout-minutes: 2
         run: |
@@ -769,7 +769,11 @@ jobs:
       - name: Validate Dock Watch scanned-cladding architectural pilot, existing civic address and save
         run: godot --headless --path . --script res://tests/dock_watch_fidelity_smoke.gd
       - name: Validate source-owned glTF/PBR service frontage and save-stable Dock Watch neighbor
-        run: godot --headless --path . --script res://tests/west_docks_cc0_art_smoke.gd
+        run: |
+          log="$RUNNER_TEMP/west_docks_cc0_art.log"
+          timeout 120s godot --headless --path . --audio-driver Dummy --verbose --script res://tests/west_docks_cc0_art_smoke.gd > "$log" 2>&1 || { tail -n 100 "$log"; exit 1; }
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|^ERROR:|Parse Error:' "$log"; then tail -n 100 "$log"; exit 1; fi
+          grep "WEST_DOCKS_CC0_ART_SMOKE PASS" "$log"
       - name: Verify West Docks realistic rooftop CC0 aircon variants and original UV steel mounts
         run: godot --headless --path . --script res://tests/west_docks_roof_hvac_smoke.gd
       - name: Validate original Crane & Gear architecture, photo PBR and permanent city streaming
