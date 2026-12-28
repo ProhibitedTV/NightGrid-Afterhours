@@ -217,5 +217,9 @@ func _verify() -> void:
 	npc.call("park_ambient")
 	if not check(npc.get("_crash_zones") == Vector2.ZERO and npc.get_node_or_null("CrashSmoke") == null and npc.get("vehicle_id") == "", "pool retirement clears prior identity damage and smoke"):
 		return
+	wall.queue_free()
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("VEHICLE_CRASH_SMOKE PASS: player and traffic crumple, crash aftermath, isolated mesh, saves, repair and pool reset")
 	quit(0)

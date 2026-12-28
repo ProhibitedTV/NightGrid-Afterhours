@@ -267,5 +267,8 @@ func _verify() -> void:
 		return
 	menu.call("hide_for_game")
 	options["music_volume"] = original_music
+	if not await preload("res://tests/retire_fixture.gd").release(self, game):
+		quit(1)
+		return
 	print("AUDIO_MIX_ACTIONS_SMOKE PASS: routed stems, acoustic buses, dispatch, 4 pooled cues, mission/car/jump/land and idempotence")
 	quit(0)

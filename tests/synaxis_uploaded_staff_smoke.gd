@@ -108,7 +108,8 @@ func _verify() -> void:
 		_fail("All four fallback role badges must be checked")
 		return
 	office.finish_prologue()
-	office.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, office):
+		quit(1)
+		return
 	print("SYNAXIS_UPLOADED_STAFF PASS: four distinct uploaded weighted rigs, active floor, no duplicate primitive allocation, fallback badges")
 	quit(0)

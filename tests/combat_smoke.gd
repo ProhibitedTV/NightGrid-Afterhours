@@ -113,5 +113,8 @@ func _verify() -> void:
 	if bool(world.get("weapon_aiming")):
 		_fail("Aim should not stay active after releasing input")
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("COMBAT_SMOKE PASS: inventory, cooldown, reload, save, real patrol damage, wall occlusion, police heat, paused/driver gates and HUD")
 	quit(0)

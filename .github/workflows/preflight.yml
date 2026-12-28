@@ -241,10 +241,10 @@ jobs:
       - name: Verify creator cast clean-checkout fallback or complete staged contract
         timeout-minutes: 3
         run: |
-          set -o pipefail
-          timeout 120s godot --headless --path . --script res://tests/synaxis_creator_cast_smoke.gd 2>&1 | tee /tmp/nightgrid-creator-cast.log
-          if grep -q "SCRIPT ERROR:" /tmp/nightgrid-creator-cast.log; then exit 1; fi
-          grep -q "SYNAXIS_CREATOR_CAST PASS:" /tmp/nightgrid-creator-cast.log
+          log="$RUNNER_TEMP/synaxis_creator_cast.log"
+          timeout 120s godot --headless --audio-driver Dummy --verbose --path . --script res://tests/synaxis_creator_cast_smoke.gd > "$log" 2>&1 || { tail -n 100 "$log"; exit 1; }
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|Parse Error:' "$log"; then tail -n 100 "$log"; exit 1; fi
+          grep "SYNAXIS_CREATOR_CAST PASS:" "$log"
       - name: Check seated character fit review tool and donor mapping
         run: |
           set -o pipefail
@@ -727,7 +727,11 @@ jobs:
       - name: Validate Kestrel S6 hero body, dynamic lights and save stability
         run: godot --headless --path . --script res://tests/hero_vehicle_smoke.gd
       - name: Validate playable Cinder R9 steering, doors, brake assembly, lights and saves
-        run: godot --headless --path . --script res://tests/cinder_r9_smoke.gd
+        run: |
+          log="$RUNNER_TEMP/cinder_r9.log"
+          timeout 120s godot --headless --audio-driver Dummy --verbose --path . --script res://tests/cinder_r9_smoke.gd > "$log" 2>&1 || { tail -n 100 "$log"; exit 1; }
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|Parse Error:' "$log"; then tail -n 100 "$log"; exit 1; fi
+          grep "CINDER_R9_SMOKE PASS" "$log"
       - name: Verify actual vehicle impact, bounded coachwork crumple, repair and disabled wreck
         timeout-minutes: 2
         run: |
@@ -968,7 +972,11 @@ jobs:
       - name: Validate positional road traffic buses and cars using bounded voice pool
         run: godot --headless --path . --script res://tests/traffic_spatial_audio_smoke.gd
       - name: Validate independent mix stems and all live interaction cues
-        run: godot --headless --path . --script res://tests/audio_mix_actions_smoke.gd
+        run: |
+          log="$RUNNER_TEMP/audio_mix_actions.log"
+          timeout 120s godot --headless --audio-driver Dummy --verbose --path . --script res://tests/audio_mix_actions_smoke.gd > "$log" 2>&1 || { tail -n 100 "$log"; exit 1; }
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|Parse Error:' "$log"; then tail -n 100 "$log"; exit 1; fi
+          grep "AUDIO_MIX_ACTIONS_SMOKE PASS:" "$log"
       - name: Verify imported Horizon Commons garden dressing
         run: timeout 30s godot --headless --path . --script res://tests/anubis_horizon_garden_smoke.gd
       - name: Validate expanded eight-district seeded world and civic gameplay
@@ -995,10 +1003,10 @@ jobs:
           grep -q "FIRST SHIFT PASS" /tmp/first-shift.log
       - name: Resume taxi and freight jobs through a new scene and the disk save reader
         run: |
-          set -euo pipefail
-          timeout 150s godot --headless --path . --audio-driver Dummy --script res://tests/vehicle_job_checkpoint_smoke.gd 2>&1 | tee /tmp/vehicle-job.log
-          if grep -q "SCRIPT ERROR:" /tmp/vehicle-job.log; then exit 1; fi
-          grep -q "VEHICLE CHECKPOINT PASS" /tmp/vehicle-job.log
+          log="$RUNNER_TEMP/vehicle_job_checkpoint.log"
+          timeout 150s godot --headless --audio-driver Dummy --verbose --path . --script res://tests/vehicle_job_checkpoint_smoke.gd > "$log" 2>&1 || { tail -n 100 "$log"; exit 1; }
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|Parse Error:' "$log"; then tail -n 100 "$log"; exit 1; fi
+          grep "VEHICLE CHECKPOINT PASS" "$log"
       - name: Validate RenderingServer city visual batches, teardown and deterministic reload
         run: godot --headless --path . --script res://tests/render_server_city_smoke.gd
       - name: Verify occupied-cell colliders never trigger full synchronous visual construction

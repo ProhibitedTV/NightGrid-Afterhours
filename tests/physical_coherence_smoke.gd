@@ -44,6 +44,9 @@ func _run() -> void:
 	await _check_station()
 	await _check_envelope()
 	print("PHYSICAL_COHERENCE_MEASUREMENTS ", JSON.stringify(measurements))
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("PHYSICAL_COHERENCE_SMOKE ", "PASS" if failures.is_empty() else "FAIL")
 	quit(0 if failures.is_empty() else 1)
 

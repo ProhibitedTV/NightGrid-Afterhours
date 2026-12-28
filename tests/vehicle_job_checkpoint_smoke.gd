@@ -62,8 +62,9 @@ func _run() -> void:
 			break
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	if not failed:
 		print("VEHICLE CHECKPOINT PASS")
 	quit(1 if failed else 0)

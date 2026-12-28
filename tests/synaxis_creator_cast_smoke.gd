@@ -106,8 +106,9 @@ func _test() -> void:
 			_fail("Dev's hand-attached cup missing")
 			return
 	office.finish_prologue()
-	office.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, office):
+		quit(1)
+		return
 	print("SYNAXIS_CREATOR_CAST PASS: " + ("all four staged actors" if staged == 4 else "clean-checkout fallback"))
 	quit(0)
 
