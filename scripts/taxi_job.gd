@@ -32,6 +32,9 @@ static func arrival_point(offer:Dictionary)->Vector3:
 	var drop:Vector2=offer["drop"]
 	return Vector3(drop.x,.16,drop.y+6.45)
 
+static func near_pickup(at: Vector2, completed: int) -> bool:
+	return completed >= 0 and completed < MAX_RUNS and near(at, ROUTES[completed % ROUTES.size()].pickup)
+
 static func near(at:Vector2,target:Vector2)->bool:
 	return at.is_finite() and at.distance_to(target)<=RADIUS
 

@@ -20,6 +20,9 @@ static func offer(completed:int)->Dictionary:
 		return {}
 	return ROUTES[completed%ROUTES.size()].duplicate()
 
+static func near_pickup(at: Vector2, completed: int) -> bool:
+	return completed >= 0 and completed < MAX_RUNS and near(at, ROUTES[completed % ROUTES.size()].pickup)
+
 static func near(at:Vector2,target:Vector2)->bool:
 	return at.is_finite() and at.distance_to(target)<=RADIUS
 
