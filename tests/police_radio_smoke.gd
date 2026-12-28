@@ -142,4 +142,4 @@ func _verify() -> void:
 		quit(1)
 		return
 	print("MBPD_RADIO_SMOKE PASS: twelve voiced clips, service lifecycle, bounded queue, real station board and independent civic request announcements")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

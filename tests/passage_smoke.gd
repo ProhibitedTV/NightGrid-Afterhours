@@ -162,6 +162,7 @@ func _run() -> void:
 	var path:StandardMaterial3D = library.surface("GARDEN_PATH",Color("dbd8c9"))
 	_check(path.detail_enabled and path.detail_albedo!=null and path.detail_normal!=null and path.ao_enabled,"missing garden aggregate or joints")
 	print("PASSAGES rain=",checked," failures=",failures)
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	quit(int(failures>0))

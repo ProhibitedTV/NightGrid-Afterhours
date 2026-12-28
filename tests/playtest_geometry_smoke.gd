@@ -177,4 +177,4 @@ func _verify() -> void:
 		_fail("Camera or lot fixes altered saved seed")
 		return
 	print("PLAYTEST_GEOMETRY_SMOKE PASS: club H exit camera, geometry occlusion, human host and unified fronts")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

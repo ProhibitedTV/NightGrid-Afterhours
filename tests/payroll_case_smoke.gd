@@ -222,7 +222,8 @@ func _run() -> void:
 	expect(world.payroll.step=="complete" and world.payroll.actions(true,false).is_empty(),"no reward replay")
 	world._apply_snapshot(legacy)
 	expect(world.payroll.step=="offer" and world.payroll.partner=="","legacy restore clears future")
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("PAYROLL CASE ","FAIL" if failed else "PASS")
 	quit(1 if failed else 0)

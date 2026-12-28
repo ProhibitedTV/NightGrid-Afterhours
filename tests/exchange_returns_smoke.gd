@@ -62,6 +62,7 @@ func _run()->void:
 			await process_frame
 			_expect(city.find_children("RearServiceElevation","Node3D",true,false).is_empty(),"stale rear meshes")
 	print("EXCHANGE RETURNS readback=",readback," fixtures=",fixtures," failures=",failures)
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	quit(int(failures>0))

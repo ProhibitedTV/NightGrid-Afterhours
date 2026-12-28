@@ -171,7 +171,8 @@ func _run() -> void:
 	world.health=0.
 	world._respawn()
 	verify(world.cash==0 and not ledger.is_impounded(id),"no debt and no hold outside pursuit")
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("PURSUIT RECOVERY ","PASS" if errors==0 else "FAIL")
 	quit(0 if errors==0 else 1)

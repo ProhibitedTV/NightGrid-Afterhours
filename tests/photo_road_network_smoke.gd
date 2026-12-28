@@ -168,4 +168,4 @@ func _verify()->void:
 			if radio.call("playback_stats").pending_loads == 0:
 				break
 	print("PHOTO_ROAD_NETWORK_SMOKE PASS: exact nonoverlapping street union, two drawables, photo PBR, UV scale, clockwise front faces and tangent basis")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

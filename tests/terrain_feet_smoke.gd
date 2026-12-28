@@ -69,4 +69,4 @@ func _verify() -> void:
 	if not check(not mod.active and int(mod.get("probe_count"))==0 and is_zero_approx(float(mod.get("_pelvis_drop"))),"airborne/action/seat gate clears terrain correction"):
 		return
 	print("TERRAIN_FEET PASS: weighted leg solve, preserved lengths, slope tilt, pelvis drop, bounded foot locking, two probes and state gate")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

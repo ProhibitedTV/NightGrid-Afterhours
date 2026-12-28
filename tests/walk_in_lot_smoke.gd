@@ -771,4 +771,4 @@ func _verify() -> void:
 	if not check(fresh.restore(world.get("cash"),retail_save) and fresh.outfit_id=="tideline" and fresh.clothing_slots==ledger.clothing_slots and fresh.saved_look("look_1")==ledger.saved_look("look_1") and not fresh.owns_home(),"pre-tenancy wardrobe save round trip"):
 		return
 	print("WALK_IN_LOT PASS: physical doors, multiple rooms, upper floor ascent/descent, bounded walls, streamed finish, world-coordinate restore and exit")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

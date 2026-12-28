@@ -199,4 +199,4 @@ func _verify() -> void:
 		return
 	print("ANUBIS_MARKET PASS: 24 counter props, 4 delivery boxes, 3 centered spill bodies")
 	print("COASTAL_PERIMETER_SMOKE PASS: 4 visible solid boundaries, 36 terminal roads, 2 harbor seas, 2 horizons, 7 piers, immutable save layout")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

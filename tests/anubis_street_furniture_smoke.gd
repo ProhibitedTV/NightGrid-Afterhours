@@ -90,7 +90,7 @@ func _verify() -> void:
 		return
 	await process_frame
 	print("ANUBIS_STREET_FURNITURE PASS: district counts, streamed mesh identity and Southworks isolation")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)
 
 # Exercise both bench districts on the real streamed city, including the
 # collision-only stage of a previously unbuilt parcel.

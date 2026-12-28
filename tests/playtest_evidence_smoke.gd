@@ -119,4 +119,4 @@ func _verify() -> void:
 		DirAccess.remove_absolute(png_path)
 		DirAccess.remove_absolute(json_path)
 	print("PLAYTEST_EVIDENCE_SMOKE PASS: F10 input, real-camera pose, metrics, atomic paired PNG/JSON filenames, no save mutation")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

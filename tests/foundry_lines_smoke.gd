@@ -188,4 +188,4 @@ func _run() -> void:
 	check(skate.line.best_line>=690 and game.progression.street_activity_runs("skate_session")==0,"best and no cred farming")
 	if failures==0:
 		print("FOUNDRY LINES PASS")
-	quit(1 if failures else 0)
+	await preload("res://tests/retire_fixture.gd").finish(self, game, 1 if failures else 0)

@@ -264,4 +264,4 @@ func _check() -> void:
 		_fail("Art upgrade silently mutated saved buildings/locations")
 		return
 	print("CENTRAL_FRONTAGES_SMOKE PASS: two modeled walk-in retail facades, safe four-wall collision, stable shop IDs and unchanged saves")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

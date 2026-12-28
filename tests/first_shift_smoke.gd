@@ -107,6 +107,7 @@ func _run() -> void:
 	if not check(world.navigation_waypoint == custom and not world._order_route, "legacy save and unrelated route"):
 		return
 	print("FIRST SHIFT PASS")
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	quit(0)

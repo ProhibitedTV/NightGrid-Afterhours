@@ -91,4 +91,4 @@ func _check() -> void:
 		_fail("Hero landmark geometry count changed across snapshot restoration")
 		return
 	print("HERO_INTERSECTION_SMOKE PASS: ", stats, " / light=", night_energy)
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

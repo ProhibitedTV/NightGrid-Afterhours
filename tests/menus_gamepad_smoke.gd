@@ -2150,4 +2150,4 @@ func _verify() -> void:
 	menu.call("hide_for_game")
 	print("MENU_GAMEPAD_SMOKE PASS: action_count=", input_spec.ACTIONS.size(),
 		" / settings saved / pause & focus / controller context / title confirmation")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

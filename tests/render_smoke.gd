@@ -116,4 +116,4 @@ func _check() -> void:
 					return
 	print("RENDER_SMOKE PASS: ", city_stats, " textures=", library.texture_count(),
 		" wet_patches=", puddles.call("patch_count"), " night_lights=", nighttime)
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

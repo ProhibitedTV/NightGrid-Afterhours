@@ -169,4 +169,4 @@ func _verify() -> void:
 		_fail("Mute control is not propagated to passing vehicle sound")
 		return
 	print("TRAFFIC_AUDIO_SMOKE PASS: original cached car/bus loops, 5-voice cap, motion, stop, indoor attenuation and SFX mute")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

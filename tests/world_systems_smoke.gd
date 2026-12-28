@@ -136,4 +136,4 @@ func _check() -> void:
 	driver_car.queue_free()
 	print("FLORA_BULK_UPLOAD PASS: global/spatial grouping, resources and counts; native readback only on graphical backend")
 	print("WORLD_SYSTEMS PASS: ", stats, " / landmarks: ", anchors.size())
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

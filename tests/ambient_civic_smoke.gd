@@ -99,4 +99,4 @@ func _verify() -> void:
 	if not _check(live.snapshot() == previous, "world save captures ledger"):
 		return
 	print("AMBIENT_CIVIC_SMOKE PASS: deterministic service lifecycle, expiration, save, pause, actual registry, independent heat")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

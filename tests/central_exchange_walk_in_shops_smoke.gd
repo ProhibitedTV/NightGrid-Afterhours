@@ -320,4 +320,4 @@ func _check() -> void:
 	print("CENTRAL_EXCHANGE_WALK_IN_SHOPS_SMOKE PASS: two genuine 3D walkable 2.84m x 3.35m retail bays,",
 		" photographed walls+steel and transparent glazing,",
 		" actual character entry/rear wall/exit and indoor save, 81 signals, deterministic stream reload")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, game)

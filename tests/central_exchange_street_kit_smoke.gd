@@ -144,4 +144,4 @@ func _check() -> void:
 		return
 	print("EXCHANGE_PHOTO_STREET_KIT_SMOKE PASS: ", stats,
 		" / 81 original controlled crossings / save identity intact")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

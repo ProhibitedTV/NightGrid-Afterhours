@@ -168,7 +168,8 @@ func _run() -> void:
 	await walk(-1.)
 	if not check(home.to_local(player.global_position).z < -1.0,"walk back to street"):
 		return
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("LANTERN CHECKPOINT PASS")
 	quit(0)

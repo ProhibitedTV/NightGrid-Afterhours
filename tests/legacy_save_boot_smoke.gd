@@ -39,4 +39,4 @@ func _verify() -> void:
 		quit(1)
 		return
 	print("CANONICAL_SAVE_BOOT PASS: v2 position survives first street physics ticks")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, current_scene)

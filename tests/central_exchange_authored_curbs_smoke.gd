@@ -192,4 +192,4 @@ func _check() -> void:
 	print("CENTRAL_AUTHORED_CURB_SMOKE PASS: 8 verified photo-PBR 36m glTF runs,",
 		" 96 beveled expansion-jointed paving sections, 48 slotted steel drains,",
 		" 24 source-photo surfaces, existing city crossings, roads and saves intact")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, game)

@@ -189,4 +189,4 @@ func _verify() -> void:
 		return
 	print("CAFE_PATRONS_SMOKE PASS: ", counts,
 		" / cast stable, G gossip, note, economy, save/load, cleanup")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

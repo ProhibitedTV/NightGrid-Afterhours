@@ -69,4 +69,4 @@ func _verify() -> void:
 		return
 	police.queue_free()
 	print("KESTREL_REAR_CLOSURE_SMOKE PASS: closed fleet tail, roof, brake and reverse states, saves and police variant")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

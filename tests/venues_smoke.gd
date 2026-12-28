@@ -575,4 +575,4 @@ func _verify() -> void:
 		await process_frame
 	print("VENUE_SMOKE PASS: ", kind_counts, " / quests=", catalog.SIDE_JOBS.size(),
 		" / saved_seed=", old_seed, " / venue_lights=", venues.call("get_active_light_count"))
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

@@ -195,7 +195,8 @@ func _run() -> void:
 	await cafe()
 	drive(Trial.SOUTH)
 	drive(Trial.BRICK)
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("SHIFT ACTIVITIES ","PASS" if failures==0 else "FAIL")
 	quit(0 if failures==0 else 1)

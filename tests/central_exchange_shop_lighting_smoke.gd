@@ -184,4 +184,4 @@ func _check() -> void:
 		" lighting exterior sidewalks and 3D interiors, 8 reused shadow-free lights,",
 		" real dusk/noon/night transitions, shop and street illumination retained,",
 		" forced city streaming and saved traffic/seed unchanged")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, game)

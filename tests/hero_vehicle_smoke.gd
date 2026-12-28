@@ -95,4 +95,4 @@ func _check() -> void:
 		return
 	patrol.queue_free()
 	print("HERO_VEHICLE_SMOKE PASS: ", stats, " / archive compatible")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

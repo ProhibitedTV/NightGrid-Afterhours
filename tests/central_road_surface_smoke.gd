@@ -76,4 +76,4 @@ func _verify() -> void:
 		_fail("Pilot displaced original working pedestrian/traffic junction")
 		return
 	print("CENTRAL_ROAD_PBR_SMOKE PASS: shared two-mesh network covers junction, no duplicate overlay, stable saves")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

@@ -180,4 +180,4 @@ func _verify() -> void:
 	if not check(garage.call("parked_at",cinder.global_position,1) and garage.call("parked_at",car.global_position,0) and cinder.get("condition")==63.0 and cinder.get("damage_zones")==Vector4(.5,.25,0,0) and car.get("condition")==45.0,"physical condition survives streaming and disk restore"):
 		return
 	print("GARAGE_SMOKE PASS: both titles, blocked bay, recovery, streaming and physical save")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

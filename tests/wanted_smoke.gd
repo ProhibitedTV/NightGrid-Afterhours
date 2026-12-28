@@ -207,4 +207,4 @@ func _verify() -> void:
 		_fail("Recovery must clear the pursuit, release the driver and report the actual affordable charge")
 		return
 	print("WANTED_SMOKE PASS: witnessed brandish, theft, five tiers, quiet decay, facing/range/occlusion, routine patrols and real dispatch")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

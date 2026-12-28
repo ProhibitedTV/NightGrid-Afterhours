@@ -11,5 +11,16 @@ static func release(tree:SceneTree, fixture:Node)->bool:
 		return false
 	var until:=Time.get_ticks_msec()+250
 	while Time.get_ticks_msec()<until:
-		await tree.create_timer(.05,true,false,true).timeout
+		# Under --fixed-fps an empty tree can otherwise consume thousands
+		# of ticks and trip a test watchdog before the mixer drains.
+		OS.delay_msec(10)
+		await tree.process_frame
 	return true
+
+## Finish a scene-backed script after its checks and reporting are complete.
+## Keep the caller's exit status, including failures accumulated by the test.
+static func finish(tree: SceneTree, fixture: Node, result: int = 0) -> void:
+	if not await release(tree, fixture):
+		tree.quit(1)
+		return
+	tree.quit(result)
