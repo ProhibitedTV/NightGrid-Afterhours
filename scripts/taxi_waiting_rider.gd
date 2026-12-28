@@ -19,10 +19,10 @@ var _end_pose:Transform3D
 var _standing:Array[Transform3D]=[]
 var _sitting:Array[Transform3D]=[]
 var _rig:Skeleton3D
-const TRANSFER_SECONDS := .85
-const STEP_SPEED := 1.55
-const DOOR := Vector3(1.75, 0, .64)
-const SWING_SECONDS := .46
+const TRANSFER_SECONDS = .85
+const STEP_SPEED = 1.55
+const DOOR = Vector3(1.75, 0, .64)
+const SWING_SECONDS = .46
 var _swing:=0.0
 
 func _ready()->void:

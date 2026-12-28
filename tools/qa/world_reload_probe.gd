@@ -1,7 +1,7 @@
 extends SceneTree
 ## Windows rendering test. Use a disposable profile containing nightgrid-reload
 ## in its path. Samples are observations, not portable memory thresholds.
-const CYCLES := 6
+const CYCLES = 6
 
 func _initialize() -> void:
 	call_deferred("_exercise")

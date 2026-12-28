@@ -8,7 +8,7 @@ const Cars = preload("res://scripts/road_car_catalog.gd")
 const Stock = preload("res://assets/models/nightgrid/motor_pool/street_s6.res")
 const Passenger = preload("res://assets/models/nightgrid/motor_pool/s6_passenger.res")
 const WHEEL_RADIUS = .365
-const DOOR_ANGLE := 1.02
+const DOOR_ANGLE = 1.02
 var _passenger_panel:MeshInstance3D
 var _passenger_time:=0.0
 var _closed_body:ArrayMesh
