@@ -1970,9 +1970,14 @@ func _physics_process(delta: float) -> void:
 		notification_time -= delta
 	StreamProfile.accumulate(tick_start,"tideway_physics")
 
+func _guide_next_gate() -> void:
+	set_navigation_waypoint(_driving_trial.gates()[_driving_trial.index], false)
+	_vehicle_job_waypoint_owner = "circuit"
+
 func _toggle_driving_trial()->void:
 	if _driving_trial.active:
 		_driving_trial.stop("ABANDONED")
+		_clear_vehicle_job_waypoint("circuit")
 		_notify(DrivingTrial.name_for(_driving_trial.course_id)+" abandoned. Return to the start to retry.")
 		return
 	if _freight.active or _taxi.active:
@@ -1985,6 +1990,8 @@ func _toggle_driving_trial()->void:
 	if _driving_trial.start(at,current_car.get_instance_id(),float(current_car.get("condition")),float(current_car.get("speed"))):
 		var origin:=DrivingTrial.BRICK_START if _driving_trial.course_id==DrivingTrial.BRICK else DrivingTrial.START
 		_circuit_rival.configure(origin,_driving_trial.gates())
+		if navigation_waypoint == null or navigation_waypoint == origin:
+			_guide_next_gate()
 		var prize := "Practice / prize claimed" if progression.has_receipt(_driving_trial.receipt()) else "First finish $%d"%_driving_trial.reward()
 		_notify("%s / %d checkpoints. %s. G / X abandons."%[DrivingTrial.name_for(_driving_trial.course_id),_driving_trial.gates().size(),prize])
 	else:
@@ -1995,12 +2002,17 @@ func _update_driving_trial(delta:float)->void:
 		return
 	if not is_instance_valid(current_car) or Wanted.stars(heat)>0:
 		_driving_trial.stop("ABANDONED")
+		_clear_vehicle_job_waypoint("circuit")
 		_notify(DrivingTrial.name_for(_driving_trial.course_id)+" abandoned.")
 		return
 	var at:=Vector2(current_car.global_position.x,current_car.global_position.z)
 	_tick_circuit_rival(delta)
 	var outcome:=_driving_trial.tick(delta,at,current_car.get_instance_id(),float(current_car.get("condition")))
+	if not _driving_trial.active:
+		_clear_vehicle_job_waypoint("circuit")
 	if outcome=="GATE":
+		if _vehicle_job_waypoint_owner == "circuit":
+			_guide_next_gate()
 		_notify("Checkpoint %d / %d • pace %+.1fs"%[_driving_trial.index,_driving_trial.gates().size(),_driving_trial.pace_split()])
 	elif outcome=="COMPLETE":
 		var course:=_driving_trial.course_id
@@ -2022,8 +2034,7 @@ func _freight_interaction_available()->bool:
 	if current_car==null:
 		return false
 	var at:=Vector2(current_car.global_position.x,current_car.global_position.z)
-	var offer:=FreightJob.offer(progression.freight_runs)
-	return _freight.active or (not offer.is_empty() and FreightJob.near(at,offer["pickup"]))
+	return _freight.active or FreightJob.near_pickup(at, progression.freight_runs)
 
 func _freight_interact()->void:
 	if not is_instance_valid(current_car) or _taxi.active or _driving_trial.active:
@@ -2108,8 +2119,7 @@ func _taxi_interaction_available()->bool:
 	if current_car==null:
 		return false
 	var at:=Vector2(current_car.global_position.x,current_car.global_position.z)
-	var offer:=TaxiJob.offer(progression.taxi_runs)
-	return _taxi.active or (not offer.is_empty() and TaxiJob.near(at,offer["pickup"]))
+	return _taxi.active or TaxiJob.near_pickup(at, progression.taxi_runs)
 
 func _taxi_interact()->void:
 	if not is_instance_valid(current_car) or _freight.active or _driving_trial.active:
@@ -3072,6 +3082,7 @@ func _respawn() -> void:
 	_cancel_freight()
 	_garden_trail_mask=0
 	_driving_trial.stop("ABANDONED")
+	_clear_vehicle_job_waypoint("circuit")
 	_cancel_street_interactions()
 	_log_playtest("respawn", {"health": health, "reason": "fall_or_boundary_or_damage"})
 	_close_venue()
@@ -6313,8 +6324,10 @@ func _build_hud() -> void:
 	ambient_caption.anchor_bottom = 1.0
 	ambient_caption.offset_left = -420.0
 	ambient_caption.offset_right = 420.0
-	ambient_caption.offset_top = -300.0
-	ambient_caption.offset_bottom = -205.0
+	# Let the container grow upward from a fixed bottom. Sampling its minimum
+	# height before the first wrap pass could stretch a short line over the HUD.
+	ambient_caption.offset_top = -154.0
+	ambient_caption.offset_bottom = -64.0
 	ambient_caption.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	ui.add_child(ambient_caption)
 	var equipment_layer := CanvasLayer.new()
@@ -6358,6 +6371,49 @@ func _hud_card(layer: CanvasLayer, node_name: String, ax: float, ay: float, boun
 	panel.add_theme_stylebox_override("panel", Ui.card(0.86, 10))
 	layer.add_child(panel)
 	return panel
+
+func _road_job_hint(at: Vector2) -> String:
+	if _driving_trial.active:
+		return "G / X abandon circuit"
+	if _taxi.active or _freight.active:
+		if _taxi_boarding():
+			return ""
+		var taxi := _taxi.active
+		var near_stop := TaxiJob.near(at, _taxi.route.drop) if taxi else FreightJob.near(at, _freight.route.drop)
+		if not near_stop:
+			return "G / X cancel fare" if taxi else "G / X cancel freight"
+		var condition: float = current_car.get("condition")
+		var speed: float = current_car.get("speed")
+		var stopped := TaxiJob.roadworthy(condition, speed) if taxi else FreightJob.roadworthy(condition, speed)
+		if not stopped:
+			return "Stop here to drop off" if taxi else "Stop here to unload"
+		return "G / X drop off passenger" if taxi else "G / X unload freight"
+	# Consult the same rotation as interaction, without duplicating offer data.
+	var pickup := TaxiJob.near_pickup(at, progression.taxi_runs)
+	if pickup or FreightJob.near_pickup(at, progression.freight_runs):
+		if Wanted.stars(heat) > 0:
+			return "Clear police attention to take a job"
+		if not FreightJob.supports_vehicle(current_car.get("model_id"), current_car.get("is_police")):
+			return "Civilian Kestrel S6 required"
+		var condition: float = current_car.get("condition")
+		var speed: float = current_car.get("speed")
+		if condition <= 18.0 or (pickup and condition < 50.0):
+			return "Repair vehicle to 50 or above" if pickup else "Repair vehicle before loading"
+		var stopped := TaxiJob.roadworthy(condition, speed) if pickup else FreightJob.roadworthy(condition, speed)
+		if not stopped:
+			return "Stop at the curb to take a job"
+		if pickup:
+			if is_instance_valid(_taxi_rider) and _taxi_rider.call("is_departing"):
+				return "Wait for the passenger to clear the door"
+			return "G / X pick up passenger"
+		return "G / X load freight"
+	if DrivingTrial.near_start(at):
+		if Wanted.stars(heat) > 0:
+			return "Clear police attention to race"
+		if current_car.get("condition") <= 18.0:
+			return "Repair vehicle before racing"
+		return "Stop here to race" if absf(current_car.get("speed")) > 2.0 else "G / X start circuit"
+	return ""
 
 func _update_hud() -> void:
 	var outdoors: Vector3 = interiors.get("exterior_position") if interiors.call("is_inside") else _actor().global_position
@@ -6434,8 +6490,13 @@ func _update_hud() -> void:
 		var crew_goal := crews.objective()
 		if not crew_goal.is_empty():
 			jobs.append(crew_goal)
-	if _driving_trial.active and current_car!=null:
-		jobs.append(_driving_trial.status(Vector2(current_car.global_position.x,current_car.global_position.z)))
+	if current_car != null:
+		var car_at := Vector2(current_car.global_position.x, current_car.global_position.z)
+		if _driving_trial.active:
+			jobs.append(_driving_trial.status(car_at))
+		var hint := _road_job_hint(car_at)
+		if not hint.is_empty():
+			jobs.append(hint)
 	if courier_mission.gig_economy and not progression.owns_home():
 		jobs.append("POD DEPOSIT / $%d of $%d" % [mini(cash,StarterHome.move_in_price()),StarterHome.move_in_price()])
 	if story_mission.status != "complete":
@@ -6472,10 +6533,6 @@ func _update_hud() -> void:
 	hud_notice_card.offset_bottom=notice_top+68.0
 	if venue_panel.visible:
 		_update_venue_panel()
-	if is_instance_valid(ambient_caption) and ambient_caption.visible:
-		var bottom := -64.0
-		ambient_caption.offset_bottom = bottom
-		ambient_caption.offset_top = bottom - maxf(90.0, ambient_caption.get_combined_minimum_size().y)
 
 func _venue_job_target() -> Vector3:
 	if venue_job_active.is_empty():
