@@ -91,11 +91,16 @@ func actor() -> Node3D:
 func project(p: Vector3) -> Vector2:
 	return ORIGIN+Graph.xy(p)*SCALE
 
+# Room coordinates live outside the street grid. Keep the atlas, HUD
+# and destination distances tied to the doorway used to enter the venue.
+func _map_position(subject: Node3D) -> Vector3:
+	return world.interiors.exterior_position if world.interiors.is_inside() else subject.global_position
+
 func refresh() -> void:
 	if not _available():
 		opened = false
 	var subject := actor()
-	var at := subject.global_position
+	var at := _map_position(subject)
 	marker = project(at)
 	heading = -subject.rotation.y
 	var nearest := INF
@@ -208,13 +213,14 @@ func _draw() -> void:
 	_label(Vector2(1398,85),"AFTERHOURS    /    REGIONAL ROADS",20,AQUA)
 	_label(Vector2(1398,155),"Drive atlas",48)
 	_label(Vector2(1398,223),"NEAREST     "+str(graph.names[origin_id]).to_upper(),20)
+	var origin := _map_position(actor())
 	for i in graph.sites.size():
 		var key: String = graph.sites.keys()[i]
 		var y := 302+i*65
 		if i==selected:
 			draw_rect(Rect2(1381,y-38,492,57),Color("1a4246"))
 		_label(Vector2(1400,y),graph.names[key],25,AQUA if i==selected else PAPER)
-		_label(Vector2(1730,y),"%.2f km" % (actor().global_position.distance_to(graph.sites[key])*.001),20)
+		_label(Vector2(1730,y),"%.2f km" % (origin.distance_to(graph.sites[key])*.001),20)
 	_label(Vector2(1398,806),"Distances are direct. Roads only.",19)
 	_label(Vector2(1398,842),"Six arrival sites are blockouts.",19)
 	_label(Vector2(1398,907),"LIVE    /    Vehicle keeps moving",21,AMBER)

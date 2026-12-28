@@ -70,6 +70,8 @@ func react_to_discovery() -> void:
 	_focused = true
 
 func greeting(context: Dictionary) -> String:
+	if bool(context.get("coffee_tab",false)):
+		return "Mara: See the little blue ticket? That’s your coffee for the next shift. Nobody has to ask who paid."
 	if float(context.get("health", 100.0)) < 42.0:
 		return "Mara: You look like you've had a hard shift. Sit down. Let me get the kettle going."
 	if float(context.get("hour", 12.0)) >= 19.0:

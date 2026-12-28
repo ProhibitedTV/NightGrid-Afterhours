@@ -50,6 +50,7 @@ func exercise(kind: String, path: String) -> bool:
 	car.set("speed", 0.0)
 	car.global_position = Vector3(offer.pickup.x, .8, offer.pickup.y)
 	world.call("_" + kind + "_interact")
+	check(world.world_audio.get("_last_event")==("DOOR" if taxi else "PICKUP"),kind+" boarding or loading cue")
 	var trip = world.get("_" + kind)
 	if not check(trip.active and world.navigation_waypoint == offer.drop, kind + " pickup"):
 		return false
@@ -106,6 +107,7 @@ func exercise(kind: String, path: String) -> bool:
 		car.global_position = Vector3(cursor.x, .8, cursor.y)
 		world.call("_update_" + kind, 1.0/60.0)
 	world.call("_" + kind + "_interact")
+	check(world.world_audio.get("_last_event")==("DOOR" if taxi else "DELIVERY"),kind+" arrival cue")
 	check(not trip.active and world.cash == before + offer.reward and
 		world.progression.get(kind + "_runs") == 1, kind + " one payment")
 	check(not world.progression.call("settle_" + kind, 1) and world.cash == before + offer.reward,

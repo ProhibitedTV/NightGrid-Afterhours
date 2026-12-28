@@ -314,6 +314,7 @@ var bar := BarState.new()
 var bar_effects: BarEffects
 var _bar_button: Button
 var _drink_menu := false
+var _lantern_quote := 0
 var _bar_blur := true
 
 # Keep the existing HUD/test/gameplay cash interface; one live wallet owns it.
@@ -485,6 +486,10 @@ func _resume_restored_actor_after_collision_sync(actor: CharacterBody3D) -> void
 		actor.set_physics_process(true)
 
 func _exit_tree() -> void:
+	# A scene change can remove the world without a modal exit event.
+	# Only release the tree pause when this world owns a cabinet or board.
+	if is_instance_valid(_arcade_layer):
+		get_tree().paused = false
 	playtest_logger.end_session()
 
 func _log_playtest(name: String, details: Dictionary = {}) -> void:
@@ -1966,7 +1971,8 @@ func _toggle_driving_trial()->void:
 	if _driving_trial.start(at,current_car.get_instance_id(),float(current_car.get("condition")),float(current_car.get("speed"))):
 		var origin:=DrivingTrial.BRICK_START if _driving_trial.course_id==DrivingTrial.BRICK else DrivingTrial.START
 		_circuit_rival.configure(origin,_driving_trial.gates())
-		_notify("%s / %d checkpoints. Rival on course. First finish $%d."%[DrivingTrial.name_for(_driving_trial.course_id),_driving_trial.gates().size(),_driving_trial.reward()])
+		var prize := "Practice / prize claimed" if progression.has_receipt(_driving_trial.receipt()) else "First finish $%d"%_driving_trial.reward()
+		_notify("%s / %d checkpoints. %s. G / X abandons."%[DrivingTrial.name_for(_driving_trial.course_id),_driving_trial.gates().size(),prize])
 	else:
 		_notify("Driving challenge / stop at the start with a roadworthy car.")
 
@@ -1985,13 +1991,18 @@ func _update_driving_trial(delta:float)->void:
 	elif outcome=="COMPLETE":
 		var course:=_driving_trial.course_id
 		var record:=progression.record_circuit_time(_driving_trial.elapsed,course)
-		var paid:=progression.credit_once(_driving_trial.receipt(),_driving_trial.reward())
+		var practice:=progression.has_receipt(_driving_trial.receipt())
+		var paid:=not practice and progression.credit_once(_driving_trial.receipt(),_driving_trial.reward())
+		var settlement:=" / practice finish" if practice else " / Unpaid. Make wallet space and retry."
+		if paid:
+			settlement=" +$%d"%_driving_trial.reward()
+			world_audio.call("play_event","DELIVERY",current_car.global_position)
 		var best:=progression.brickwater_best_ms if course==DrivingTrial.BRICK else progression.circuit_best_ms
 		var won:=not _circuit_rival.finished or _driving_trial.elapsed<=_circuit_rival.elapsed
-		_notify("%s / %.2fs / %s%s%s%s"%[DrivingTrial.name_for(course),_driving_trial.elapsed,"FIRST" if won else "SECOND"," / PERSONAL BEST" if record else ""," / PACE BEATEN" if _driving_trial.elapsed<_driving_trial.pace_time() else ""," +$%d"%_driving_trial.reward() if paid else " / practice finish"])
+		_notify("%s / %.2fs / %s%s%s%s"%[DrivingTrial.name_for(course),_driving_trial.elapsed,"FIRST" if won else "SECOND"," / PERSONAL BEST" if record else ""," / PACE BEATEN" if _driving_trial.elapsed<_driving_trial.pace_time() else "",settlement])
 		_log_playtest("driving_trial_finish",{"course":course,"seconds":_driving_trial.elapsed,"paid":paid,"personal_best":record,"best_ms":best,"pace_beaten":_driving_trial.elapsed<_driving_trial.pace_time(),"rival_finished":_circuit_rival.finished,"rival_seconds":_circuit_rival.elapsed,"rival_beaten":won})
 	elif not outcome.is_empty():
-		_notify(DrivingTrial.name_for(_driving_trial.course_id)+" / "+outcome)
+		_notify(DrivingTrial.name_for(_driving_trial.course_id)+" / "+outcome+" / Stop at start and press G / X to retry.")
 
 func _freight_interaction_available()->bool:
 	if current_car==null:
@@ -2019,6 +2030,7 @@ func _freight_interact()->void:
 			if _freight.ready_to_deliver(at,id,condition,speed):
 				var pay:=int(_freight.route["reward"])
 				if progression.settle_freight(_freight.sequence):
+					world_audio.call("play_event","DELIVERY",current_car.global_position)
 					_cancel_freight()
 					_notify("FREIGHT / cargo delivered +$%d"%pay)
 					_log_playtest("freight_finish",{"sequence":progression.freight_runs,"paid":pay})
@@ -2035,6 +2047,7 @@ func _freight_interact()->void:
 		return
 	if _freight.begin(progression.freight_runs,at,id,condition,speed):
 		_attach_freight_case()
+		world_audio.call("play_event","PICKUP",current_car.global_position)
 		var drop:Vector2=_freight.route["drop"]
 		set_navigation_waypoint(drop,false)
 		_vehicle_job_waypoint_owner = "freight"
@@ -2102,6 +2115,7 @@ func _taxi_interact()->void:
 				if progression.settle_taxi(_taxi.sequence):
 					ambient_caption.call("present",str(_taxi.route["rider"]),str(_taxi.route["arrival"]))
 					_show_taxi_arrival()
+					world_audio.call("play_event","DOOR",current_car.global_position)
 					_cancel_taxi(true)
 					_notify("TAXI / fare complete +$%d"%fare)
 					_log_playtest("taxi_finish",{"sequence":progression.taxi_runs,"paid":fare})
@@ -2118,6 +2132,7 @@ func _taxi_interact()->void:
 		return
 	if _taxi.begin(progression.taxi_runs,at,id,condition,speed):
 		_seat_taxi_rider()
+		world_audio.call("play_event","DOOR",current_car.global_position)
 		ambient_caption.call("present",str(_taxi.route["rider"]),str(_taxi.route["request"]))
 		set_navigation_waypoint(_taxi.route["drop"],false)
 		_vehicle_job_waypoint_owner = "taxi"
@@ -3881,6 +3896,12 @@ func _close_arcade() -> void:
 	# Completed results are recorded immediately; abandoned rounds do not settle.
 	# Stop the cabinet synchronously before its deferred deletion.
 	for child in _arcade_layer.get_children():
+		# A queued node still exists until the frame ends. It must not
+		# record a late score or close the next player's cabinet.
+		if child.is_connected("exit_requested",_close_arcade):
+			child.disconnect("exit_requested",_close_arcade)
+		if child.has_signal("score_recorded") and child.is_connected("score_recorded",_record_arcade_score):
+			child.disconnect("score_recorded",_record_arcade_score)
 		if child.has_method("abort_session"):
 			child.call("abort_session")
 	_arcade_layer.hide()
@@ -4932,6 +4953,7 @@ func _close_venue() -> void:
 		_arms_stock.clear()
 		venue_service_button.disabled = false
 	_drink_menu = false
+	_lantern_quote = 0
 	if _bar_button != null:
 		_bar_button.hide()
 	if crews != null:
@@ -5428,6 +5450,14 @@ func _update_venue_panel() -> void:
 		str(venue["name"]), str(venue["kind"]), status, hours_text,
 		str(venue["host"]), str(venue["flavor"])]
 	var is_mara := venue_selected_id == "lantern_cup" and bool(interiors.call("is_inside"))
+	if is_mara and _lantern_quote > 0:
+		venue_label.text = "LANTERN CUP / NEXT SHIFT\nLeave one prepaid espresso for the next courier?\n$%d once  •  Cash after $%d" % [_lantern_quote, cash-_lantern_quote]
+		venue_service_button.text = "1 / A  •  CANCEL"
+		venue_service_button.disabled = false
+		venue_job_button.text = "2 / X  •  CONFIRM $%d" % _lantern_quote
+		venue_job_button.disabled = not open_now or cash < _lantern_quote
+		venue_talk_button.hide()
+		return
 	if is_mara:
 		var introduction := str(interiors.call("mara_greeting", _mara_context()))
 		contact_caption.call("present", "Mara", mara_dialogue_line if not mara_dialogue_line.is_empty() else introduction, true)
@@ -5460,6 +5490,10 @@ func _update_venue_panel() -> void:
 			(venue_job_active.is_empty() and not venue_job_completed.has(str(offered["id"])) and not progression.has_receipt("venue:"+str(offered["id"])) and venue_system.call("job_unlocked",offered,progression.street_cred())))
 		venue_job_button.disabled = not open_now or not available
 		venue_job_button.text = "" + ("Turn in job" if not venue_job_active.is_empty() else "Ask for work")
+		if is_mara and story_mission.status == "complete" and venue_job_active.is_empty() and offered.is_empty():
+			var left := progression.has_receipt(ProgressionLedger.LANTERN_TAB)
+			venue_job_button.text = "NEXT SHIFT PAID" if left else "2 / X  •  LEAVE COFFEE $%d" % int(venue.price)
+			venue_job_button.disabled = left or not open_now or cash < int(venue.price)
 	if venue_talk_button != null:
 		var music_set:=venue_selected_id=="blue_hour" and progression.has_receipt("venue:soundcheck_pass")
 		var busk:bool=bool(venue_selected_id in BUSKING_SITES and not interiors.call("is_inside"))
@@ -5488,12 +5522,16 @@ func _band_contact_reachable(site:String)->bool:
 	var point:Vector3=venue_system.call("venue_position",site)
 	return player.global_position.distance_to(point)<=5.5
 
+func _at_lantern_counter() -> bool:
+	return current_car == null and current_transit == null and interiors.call("is_inside") and interiors.call("active_site_id") == "lantern_cup" and interiors.call("counter_reachable",player.global_position)
+
 func _mara_context() -> Dictionary:
 	return {
 		"hour": float(day_night.get("hour")),
 		"health": health, "heat": heat,
 		"shift_notes": civic_intel.has("lantern_cup_shift_notes"),
 		"job": venue_job_active,
+		"coffee_tab": progression.has_receipt(ProgressionLedger.LANTERN_TAB),
 		"outfit_tier": int(Wardrobe.ITEMS[progression.outfit_id]["tier"]) if story_mission.status == "complete" else 0
 	}
 
@@ -5682,6 +5720,25 @@ func _venue_action(option: int) -> void:
 	var venue: Dictionary = venue_system.call("venue_by_id", venue_selected_id)
 	if venue.is_empty():
 		_close_venue()
+		return
+	if _lantern_quote > 0:
+		var quoted := _lantern_quote
+		_lantern_quote = 0
+		if option == 2 and venue_selected_id == "lantern_cup" and _at_lantern_counter() and quoted == int(venue.price) and venue_system.call("is_open",venue_selected_id):
+			if progression.sponsor_next_shift(quoted):
+				mara_dialogue_line = "Mara: I’ll keep the receipt on the spike. Next courier in gets the good cup."
+				interiors.call("mara_purchase_reaction")
+				world_audio.call("play_event","PICKUP",player.global_position)
+				_notify("Lantern Cup / $%d prepaid for the next shift." % quoted)
+			else:
+				_notify("Coffee tab unchanged. No payment taken.")
+		_update_venue_panel()
+		return
+	if option == 2 and venue_selected_id == "lantern_cup" and story_mission.status == "complete" and venue_job_active.is_empty() and venue_system.call("job_from",venue_selected_id).is_empty():
+		if _at_lantern_counter() and venue_system.call("is_open",venue_selected_id) and not progression.has_receipt(ProgressionLedger.LANTERN_TAB) and cash >= int(venue.price):
+			_lantern_quote = int(venue.price)
+			_update_venue_panel()
+			venue_service_button.call_deferred("grab_focus")
 		return
 	# Dialogue is no-cost and remains accessible even near closing time.
 	if option == 3:
