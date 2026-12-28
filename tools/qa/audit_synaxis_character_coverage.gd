@@ -196,7 +196,8 @@ func _run()->void:
 	f.store_string(JSON.stringify({"schema":2,"scope":"actual HQ Staff instances and Lin; chair datums from matching authored floor builders","original_scope_count":41,"actors":rows,"private_bank_slots":Bank.ids().size(),"seated_count":seat_count,"seat_anchor_mismatches":mismatches,"chair_source":"authored pre-upload task chair transforms; not cushion/skin clearance proof","promotion_approved":false},"\t"))
 	f.close()
 	office.finish_prologue()
-	office.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self,office):
+		quit(1)
+		return
 	print("SYNAXIS_CAST_COVERAGE PASS: ",rows.size()," authored identities, ",seat_count," seated; ",mismatches," seat anchor reviews; ",Bank.ids().size()," private bank slots; review only")
 	quit(0)

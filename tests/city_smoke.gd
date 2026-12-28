@@ -166,6 +166,9 @@ func _check() -> void:
 			quit(1)
 			return
 	print("SYNAXIS_CAMPUS_SURVEY: ",survey)
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	print("CITY_SMOKE PASS: ", stats)
 	quit(0)
 

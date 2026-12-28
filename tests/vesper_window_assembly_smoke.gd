@@ -35,5 +35,8 @@ func _verify()->void:
 			bodies += 1
 	if not _check(bodies==2,"existing two parcel shell bodies retained"):
 		return
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	print("VESPER_WINDOW_ASSEMBLY_SMOKE PASS: two real lots, framed glazing, bounded surfaces and original collision")
 	quit(0)

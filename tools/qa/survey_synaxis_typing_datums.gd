@@ -134,7 +134,8 @@ func _run()->void:
 		"scope":"authored keyboard surface datums, not animation acceptance or finger collision proof"},"\t"))
 	f.close()
 	office.finish_prologue()
-	office.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self,office):
+		quit(1)
+		return
 	print("SYNAXIS_TYPING_DATUMS PASS: ",rows.size()," roles, 12 ordinary keyboard targets, Cal dynamic worktop contact, Dana keyboard candidates=",keyboards)
 	quit(0)

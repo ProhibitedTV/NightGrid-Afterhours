@@ -270,5 +270,8 @@ func _verify() -> void:
 			_fail("Exterior save/restore changed the seeded parcel layout")
 			return
 		await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	print("STAGED_CITY_SMOKE PASS: early shells, stage progress, cancellation and three deterministic exterior restores")
 	quit(0)

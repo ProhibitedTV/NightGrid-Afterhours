@@ -334,5 +334,9 @@ func _verify() -> void:
 	if not is_finite(brick.pace_split()) or ledger.balance!=230:
 		_fail("Reference split does not affect progression")
 		return
+	await process_frame
+	if is_instance_valid(rider) or is_instance_valid(seat_car) or is_instance_valid(case_view):
+		_fail("Ride or freight fixture survived teardown")
+		return
 	print("STREET_ROUTE_SMOKE PASS: 250 deterministic paired routes, bounds, turn directions, access links")
 	quit(0)

@@ -441,5 +441,8 @@ func _verify()->void:
 			var wall_return := fixture.get_node("WallReturn") as MeshInstance3D
 			if not _check((line.transform.basis * Vector3.RIGHT).y < -0.61 and wall_return.position.z == 0.0 and ((wall_return.transform.basis * Vector3.RIGHT).z > 0.05), "service pipe descends and returns into wall"):
 				return
+	if not await preload("res://tests/retire_fixture.gd").release(self,world):
+		quit(1)
+		return
 	print("BRICKWATER_ALLEY_SMOKE PASS: physical floor, authored ground props, upper facade, cable trunks, overhead escape")
 	quit(0)

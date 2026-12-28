@@ -224,7 +224,8 @@ func _run()->void:
 	annex.free()
 	actor.free()
 	office.finish_prologue()
-	office.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self,office):
+		quit(1)
+		return
 	print("SYNAXIS_CHAIR_COLLISION PASS: ",total," authored task chairs; ",sweep_count," clear-approach capsule sweeps; six floors")
 	quit(0)
