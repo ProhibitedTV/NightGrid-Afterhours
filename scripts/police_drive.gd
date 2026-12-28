@@ -17,12 +17,26 @@ var cached_clearance := INF
 static func _right(d: Vector2) -> Vector2:
 	return Vector2(-d.y, d.x) * LANE
 
-static func lane_path(start: Vector2, goal: Vector2) -> Array[Vector2]:
+func route_to_civic_curb(start: Vector2, goal: Vector2) -> void:
+	reset()
+	path = lane_path(start, goal, true)
+	destination = goal
+
+static func lane_path(start: Vector2, goal: Vector2, civic_curb: bool = false) -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	var plan := Street.plan(start, goal)
 	if plan.is_empty():
 		return result
 	var points: Array[Vector2] = plan["points"]
+	# Civic sites are on the south curb of their north road. A westbound
+	# lane endpoint is across the street, so approach from the preceding
+	# intersection instead. Use the normal junction offsets and U-turns.
+	if civic_curb and (points.size() == 1 or points[-1].x <= points[-2].x):
+		var stop: Vector2 = plan.exit
+		var corner := Vector2(floorf(stop.x / Street.STEP) * Street.STEP, stop.y)
+		points = Street.plan(start, corner).points
+		if points[-1] != stop:
+			points.append(stop)
 	if points.size() == 1:
 		result.append(points[0])
 		return result

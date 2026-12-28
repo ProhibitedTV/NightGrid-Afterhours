@@ -616,6 +616,14 @@ jobs:
           set -o pipefail
           timeout 75s godot --headless --path . --script res://tests/civic_patrol_service_smoke.gd 2>&1 | tee /tmp/nightgrid-civic-patrol.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-civic-patrol.log; then exit 1; fi
+      - name: Drive a routine patrol to a blocked civic curb and back
+        timeout-minutes: 5
+        run: |
+          log="$RUNNER_TEMP/patrol_arrival.log"
+          timeout 265s godot --headless --fixed-fps 60 --audio-driver Dummy --verbose --path . --script res://tests/patrol_arrival_smoke.gd > "$log" 2>&1 || { tail -n 100 "$log"; exit 1; }
+          if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|^ERROR:|Parse Error:' "$log"; then tail -n 100 "$log"; exit 1; fi
+          grep "^PATROL " "$log"
+          grep "PATROL ARRIVAL PASS" "$log"
       - name: Verify intent dialogue wheel and canonical choices
         timeout-minutes: 2
         run: |
