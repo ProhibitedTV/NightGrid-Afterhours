@@ -25,3 +25,7 @@ Windows on an RTX 3060 returned to two nodes, zero orphans, 3,709 resources and 
 The affected scene tests now use the same fixture release check. The Cinder suspension pads and independent rig, and the crash wall, are siblings of the scene, so each has its own cleanup. The cast, Cinder, mix actions and vehicle job steps additionally require their pass marker and inspect verbose output for leaked instances, retained resources and script errors. Normal gameplay has no extra timer or memory scan.
 
 Use verbose output for individual reproductions as above. A clean short run cannot rule out longer-lived retention. Keep the repeated world probe and the full session soak separate from this test shutdown diagnosis.
+
+### Dealer and Dock Watch fixtures
+
+Linux preflight [52211657659](https://github.com/ProhibitedTV/NightGrid-Afterhours/actions/runs/52211657659) passed the seven originally reported tests without an exit warning. The dealer visit and Dock Watch frontage tests still reported 16 and 8 live ObjectDB instances respectively. Those runs did not log instance types. Both tests quit with their entire game scene attached. They now use the same explicit scene release and mixer retirement interval, and CI requires their success markers and clean verbose exits. Keep the dealer test at fixed 60 Hz. Timing in short-lived test processes cannot establish the cause of long-session memory growth.
