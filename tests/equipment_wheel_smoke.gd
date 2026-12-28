@@ -118,4 +118,4 @@ func _verify() -> void:
 		return
 	menu.call("hide_for_game")
 	print("EQUIPMENT_WHEEL_SMOKE PASS: modal world pause, mouse dead zone, keyboard preview/cancel, controller equip, trigger gate and contexts")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

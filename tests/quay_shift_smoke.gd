@@ -69,4 +69,4 @@ func _verify() -> void:
 				_fail("Center portal obstructed")
 				return
 	print("QUAY_SHIFT PASS pilot=",pilot," cull=",A.parcel_culling()," canopy=",canopy," slot=",path)
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, current_scene)

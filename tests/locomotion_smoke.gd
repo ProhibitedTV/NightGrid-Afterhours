@@ -59,4 +59,4 @@ func _verify() -> void:
 	if not check(visual.get("current_pose")==&"idle","filtered stop returns to idle"):
 		return
 	print("LOCOMOTION_SMOKE PASS: legacy acceleration, braking, reversal, facing, hysteresis and stride phase")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

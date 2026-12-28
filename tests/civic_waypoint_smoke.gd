@@ -51,4 +51,4 @@ func _verify() -> void:
 	if not _check((world.call("_navigation_route",start) as Dictionary).is_empty(),"clear route"):
 		return
 	print("CIVIC_WAYPOINT_SMOKE PASS: real map/HUD, detour revision, closed target and expiry")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

@@ -122,4 +122,4 @@ func _verify() -> void:
 		_fail("Art substitution changed saved city seed or building manifest")
 		return
 	print("DOCK_WATCH_FIDELITY_SMOKE PASS: photographed 2K steel/roof, real apertures, unchanged civic anchor and save/collision")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

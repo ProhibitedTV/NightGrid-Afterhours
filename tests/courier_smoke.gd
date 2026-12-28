@@ -50,7 +50,7 @@ func _run() -> void:
 	await _check_integrated_rail()
 	print("COURIER_EVIDENCE ", JSON.stringify(evidence))
 	print("COURIER_SMOKE ", "PASS" if faults.is_empty() else "FAIL")
-	quit(0 if faults.is_empty() else 1)
+	await preload("res://tests/retire_fixture.gd").finish(self, world, 0 if faults.is_empty() else 1)
 
 func _check_asset() -> void:
 	var library: AnimationPlayer = visual.get("animations")

@@ -88,4 +88,4 @@ func _verify() -> void:
 	if not _check(Safety.clear_grounded_volume(city,world.get_world_3d().direct_space_state,Vector3(29,10,29),0.65,1.9,10.0),"positive actual physics fixture"):
 		return
 	print("STREAMING_SAFETY_SMOKE PASS: real frustum, turn guard, loaded vs staged parcels, body clearance and support")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

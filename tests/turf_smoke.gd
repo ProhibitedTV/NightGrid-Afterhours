@@ -258,7 +258,7 @@ func _run() -> void:
 		if errors == 0:
 			await _native_takeover()
 		print("TURF NATIVE COMPLETE peak=",peak," errors=",errors)
-		quit(int(errors>0))
+		await preload("res://tests/retire_fixture.gd").finish(self, game, int(errors>0))
 		return
 	var legacy: Dictionary = game._capture_snapshot()
 	legacy.erase("turf")
@@ -332,4 +332,4 @@ func _run() -> void:
 	check(game.venue_selected_id == "moon_noodles" and game.venue_panel.visible,"civilian counter")
 	check(peak == 4,"actor cap")
 	print("TURF COMPLETE peak=",peak," errors=",errors)
-	quit(int(errors>0))
+	await preload("res://tests/retire_fixture.gd").finish(self, game, int(errors>0))

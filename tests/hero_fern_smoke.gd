@@ -124,4 +124,4 @@ func _check() -> void:
         _fail("Visual fern changed world seed or save manifest")
         return
     print("HORIZON_FERN_SMOKE PASS: ", stats, " fixed seed=", seed)
-    quit(0)
+    await preload("res://tests/retire_fixture.gd").finish(self, world)

@@ -164,7 +164,7 @@ func _run() -> void:
 	if not output.is_empty():
 		await _capture(world, front, output)
 	print("QUAY_GAME_SMOKE ", "PASS" if failures.is_empty() else "FAIL")
-	quit(0 if failures.is_empty() else 1)
+	await preload("res://tests/retire_fixture.gd").finish(self, world, 0 if failures.is_empty() else 1)
 
 func _capture(world: Node3D, front: Vector3, output: String) -> void:
 	if DisplayServer.get_name() == "headless" or not output.is_absolute_path():

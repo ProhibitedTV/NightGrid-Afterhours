@@ -240,4 +240,4 @@ func _verify() -> void:
 		return
 	sample.free()
 	print("MARA_CHARACTER_SMOKE PASS: ", counts, " / dialogue, gestures, venue economy, save/load")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

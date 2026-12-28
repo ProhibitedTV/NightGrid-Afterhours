@@ -107,4 +107,4 @@ func _verify() -> void:
 		_fail("Pilot changed canonical grid")
 		return
 	print("HORIZON_RIDGE PASS: connected eastern terrace, continuous collision, retained approach and outer boundaries")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

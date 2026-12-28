@@ -34,4 +34,4 @@ func _verify() -> void:
 	if not check(visual.get("_action")==&"","landing completes without locking locomotion"):
 		return
 	print("TRANSITION_SMOKE PASS: directional authored pivots, interruption and impact-sensitive landing")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

@@ -184,4 +184,4 @@ func _verify() -> void:
 	print("STREAM_INTERIORS_SMOKE PASS: streamed=", initial,
 		" / unloaded=", distant["unloads"], " / recreations=", rooms.call("get_metrics"),
 		" / saved_seed=", session.get("world_seed"))
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

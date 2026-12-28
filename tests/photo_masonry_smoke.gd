@@ -118,4 +118,4 @@ func _verify()->void:
 	if not _check(reference.albedo_color.is_equal_approx(dry_tint) and is_equal_approx(reference.roughness, 1.0) and is_equal_approx(reference.normal_scale, .75) and late.albedo_color.is_equal_approx(Color.WHITE.lerp(late_tint,.38)), "drying restores original facade palette"):
 		return
 	print("PHOTO_MASONRY_SMOKE PASS: ",mapped," brick parcels preserve photo PBR, original exterior bounds and matched physical surfaces")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

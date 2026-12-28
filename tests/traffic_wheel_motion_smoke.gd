@@ -58,7 +58,8 @@ func _verify()->void:
 	if not _check(fleet.size()==29 and batches.size()==29,"existing fleet and independent transform storage"):
 		return
 	paused=false
-	world.queue_free()
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("TRAFFIC_WHEEL_MOTION_SMOKE PASS: shared rim meshes and tires, isolated rolling batches")
 	quit(0)

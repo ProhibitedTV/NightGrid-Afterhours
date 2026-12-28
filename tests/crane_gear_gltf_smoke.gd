@@ -142,4 +142,4 @@ func _verify() -> void:
 		" 3 scanned CC0 PBR families, 2 genuine loading bays,",
 		" 40 depth-modelled windows, no extra colliders or lights,",
 		" permanent address/seed and stream cycle retained; ",before)
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

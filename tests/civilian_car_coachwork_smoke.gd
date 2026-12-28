@@ -60,4 +60,4 @@ func _verify()->void:
 		if not _check(label.billboard == BaseMaterial3D.BILLBOARD_DISABLED, "floating text: "+str(label.get_path())):
 			return
 	print("CIVILIAN_CAR_COACHWORK_SMOKE PASS: 25 cars, seven authored models, shared bodies, rolling wheels, original collisions")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

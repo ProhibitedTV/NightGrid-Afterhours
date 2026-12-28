@@ -102,4 +102,4 @@ func _verify() -> void:
 	radar.queue_redraw()
 	await process_frame
 	print("HUD_RADAR_SMOKE PASS: circle segment clipping, actual HUD anchors, heading and dialogue")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

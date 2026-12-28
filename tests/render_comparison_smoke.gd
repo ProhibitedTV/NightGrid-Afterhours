@@ -132,4 +132,4 @@ func _check() -> void:
 		_fail("Visual A/B changed saved city")
 		return
 	print("RENDER_COMPARISON_SMOKE PASS: Godot 4.8 Filmic > ACES > AgX > Filmic, sky ambient, reversible fog/shadow, untouched seed/save")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

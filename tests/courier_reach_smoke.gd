@@ -75,4 +75,4 @@ func _verify() -> void:
 	if not check(not door.is_physics_processing() and not door.call("is_requested_open"),"restore clears the hinge request"):
 		return
 	print("REACH_SMOKE PASS: imported arm solve, bounded range, preserved lengths and target cleanup")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

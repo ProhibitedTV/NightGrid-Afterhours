@@ -156,4 +156,4 @@ func _check() -> void:
 		_fail("Restored room does not allow normal egress")
 		return
 	print("BLUE_HOUR_ROOM_SMOKE PASS: %.2fm deep actual walk, 8 early solids, service note and browse, desk contact, original light budget, exterior exit, canonical restore and second exit" % [service_at.z - ENTRY.z])
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, game)

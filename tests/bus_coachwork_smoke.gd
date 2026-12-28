@@ -67,4 +67,4 @@ func _verify()->void:
 	if not _check(meshes[0]==meshes[1] and meshes[2]==meshes[3] and meshes[0]!=meshes[2],"shared inner/outer livery resources"):
 		return
 	print("BUS_COACHWORK_SMOKE PASS: actual four buses, grouped shell, wheel height, shared liveries, collision and boarding")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

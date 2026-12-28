@@ -174,8 +174,8 @@ func _check() -> void:
 	if is_instance_valid(copper) or rooms.call("is_inside"):
 		_fail("Copper Cup did not release its interior on exit")
 		return
-	world.queue_free()
-	await process_frame
-	await process_frame
+	if not await preload("res://tests/retire_fixture.gd").release(self, world):
+		quit(1)
+		return
 	print("LANTERN_CUP_HERO_SMOKE PASS: ", counts, " / saved intel & purchase valid")
 	quit(0)

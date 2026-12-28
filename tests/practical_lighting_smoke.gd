@@ -186,4 +186,4 @@ func _verify() -> void:
 		_fail("Moving light pool failed to release GPU cost at noon")
 		return
 	print("PRACTICAL_LIGHT_SMOKE PASS: exact pole heads, live shop signage, eight-light budget, day/night and streaming")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

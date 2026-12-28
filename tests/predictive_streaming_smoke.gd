@@ -142,4 +142,4 @@ func _verify() -> void:
 		_fail("Incremental streaming changed the immutable saved world seed")
 		return
 	print("PREDICTIVE_STREAMING_SMOKE PASS: forward ring queued, one stage/frame, collider-first fast arrival, complete teleport and bounded idle eviction, seed=", seed_before)
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

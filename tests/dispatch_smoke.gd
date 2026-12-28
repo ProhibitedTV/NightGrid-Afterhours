@@ -103,4 +103,4 @@ func _verify() -> void:
 		_fail("Player cannot visit dispatch headquarters")
 		return
 	print("DISPATCH_SMOKE PASS: station registry, expansion registration, capacity, incident history, actual station launch, return and enterable HQ")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

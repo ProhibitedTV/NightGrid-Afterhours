@@ -455,4 +455,4 @@ func _check() -> void:
 		return
 	print("TRANSPORT_SMOKE PASS: ", fleet, " / ", trains,
 		" / saved_seed=", seed_value, " / new_seed=", session.get("world_seed"))
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

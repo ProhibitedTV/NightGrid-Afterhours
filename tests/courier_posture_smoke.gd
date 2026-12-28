@@ -49,4 +49,4 @@ func _verify() -> void:
 	if not check(not mod.active and (mod.get("lean") as Vector2).is_zero_approx(),"action gate resets inertia"):
 		return
 	print("POSTURE_SMOKE PASS: bounded acceleration/braking/turn lean, actual rig isolation and reset")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

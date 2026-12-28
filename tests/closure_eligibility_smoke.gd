@@ -43,4 +43,4 @@ func _verify() -> void:
 	if not _check(traffic.call("closure_eligibility",Vector2i.ZERO,Vector2i.RIGHT,actor)=="OCCUPIED","caller supplied real actor guard"):
 		return
 	print("CLOSURE_ELIGIBILITY_SMOKE PASS: full bus edges, bidirectional protection, lane and junction occupancy, actual fleet")
-	quit(0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world)

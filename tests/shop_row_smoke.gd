@@ -118,4 +118,4 @@ func _run() -> void:
 			and is_equal_approx(row._lens.emission_energy_multiplier,light*1.85),"clock synchronisation")
 	print("SHOP ROW cells=",cells," walk-ins=",walked," retrofits=",shop_count," stacks=",shared.size(),
 		" areas=",by_area," failures=",failures)
-	quit(1 if failures else 0)
+	await preload("res://tests/retire_fixture.gd").finish(self, world, 1 if failures else 0)

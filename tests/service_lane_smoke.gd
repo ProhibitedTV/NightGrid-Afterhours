@@ -129,4 +129,4 @@ func _run() -> void:
 				"Exterior practical out of sync")
 		_check(is_equal_approx(lamp.emission_energy_multiplier,1.32),"Interior pendant changed with exterior")
 	print("SERVICE LANE buildings=",buildings," rear=",rear_lots," probes=",probes," failures=",failures)
-	quit(int(failures>0))
+	await preload("res://tests/retire_fixture.gd").finish(self, world, int(failures>0))

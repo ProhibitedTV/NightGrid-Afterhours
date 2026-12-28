@@ -109,7 +109,7 @@ func _verify() -> void:
 		_expect(phases.get("phases", {}) == v1.get("sidewalk_population", {}).get("phases", {}),
 			"Normal world save application restores the same IDs and phases")
 	print("LIVING_STREETS_SMOKE ", "PASS" if faults == 0 else "FAIL")
-	quit(0 if faults == 0 else 1)
+	await preload("res://tests/retire_fixture.gd").finish(self, restored, 0 if faults == 0 else 1)
 
 func _check_imports(director: Node3D) -> void:
 	var imported := 0
