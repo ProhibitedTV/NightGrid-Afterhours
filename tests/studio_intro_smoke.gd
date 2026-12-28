@@ -87,6 +87,11 @@ func _verify() -> void:
 			if current_scene.get_node_or_null("GameMenus") == null:
 				_fail("World did not build its existing menu")
 				return
+			# The shipping handoff replaced the ident. Retire the resulting
+			# game scene and its audio players before leaving the test.
+			if not await preload("res://tests/retire_fixture.gd").release(self, current_scene):
+				quit(1)
+				return
 			print("STUDIO_INTRO_SMOKE PASS: duration, one-shot skip, deterministic sting, headless world handoff")
 			quit(0)
 			return
