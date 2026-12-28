@@ -5,12 +5,22 @@ var world: Node3D
 var actor: CharacterBody3D
 var car: CharacterBody3D
 
+var rendered_frame_ms: Array[float] = []
+var previous_tick := 0
+
+func _sample_frame() -> void:
+	var now := Time.get_ticks_usec()
+	if previous_tick > 0:
+		rendered_frame_ms.append((now-previous_tick)/1000.0)
+	previous_tick = now
+
 func _initialize() -> void:
 	call_deferred("_run")
 
 func _fail(why: String) -> void:
 	for action: StringName in ["move_left","move_right","move_forward","drive_accelerate","drive_brake"]:
-		Input.action_release(action)
+		if InputMap.has_action(action):
+			Input.action_release(action)
 	push_error("QUAY_STOCK_GARAGE: "+why)
 	quit(1)
 
@@ -132,8 +142,9 @@ func _use() -> void:
 	world.call("_unhandled_input",event)
 
 func _run() -> void:
-	if DisplayServer.get_name() != "headless" or not OS.get_user_data_dir().contains("lantern-garage-driveway"):
-		_fail("Use headless and a disposable lantern-garage-driveway user path")
+	var native := OS.get_cmdline_user_args().has("--render-driveway")
+	if not OS.get_user_data_dir().contains("lantern-garage-driveway") or (DisplayServer.get_name() != "headless" and not native):
+		_fail("Use a disposable lantern-garage-driveway user path and opt in with --render-driveway for native captures")
 		return
 	world=(load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(world)
@@ -161,6 +172,8 @@ func _run() -> void:
 	car.rotation.y=PI if aligned else -PI*0.5
 	for i in range(20):
 		await physics_frame
+	if DisplayServer.get_name() != "headless":
+		RenderingServer.frame_post_draw.connect(_sample_frame)
 	if not _test_public_band(garage):
 		_fail("Original pedestrian band obstructed or changed")
 		return
@@ -212,4 +225,8 @@ func _run() -> void:
 			_fail("Normal reverse out failed")
 			return
 		print("QUAY_STOCK_REVERSE_PASS ", car.global_position)
+	if not rendered_frame_ms.is_empty():
+		RenderingServer.frame_post_draw.disconnect(_sample_frame)
+		rendered_frame_ms.sort()
+		print("GARAGE_RENDER_MS n=%d median=%.2f p95=%.2f worst=%.2f" % [rendered_frame_ms.size(),rendered_frame_ms[rendered_frame_ms.size()>>1],rendered_frame_ms[floori(rendered_frame_ms.size()*.95)],rendered_frame_ms[-1]])
 	quit(0)

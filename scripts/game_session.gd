@@ -27,6 +27,7 @@ const WorldPlan = preload("res://scripts/world_plan.gd")
 const ProgressionLedger = preload("res://scripts/progression_ledger.gd")
 const CourierMission = preload("res://scripts/courier_mission.gd")
 const StoryMission = preload("res://scripts/story_mission.gd")
+const PayrollCase = preload("res://scripts/payroll_case.gd")
 const IndependentInvestigation = preload("res://scripts/independent_investigation.gd")
 const ArcadeScores = preload("res://scripts/arcade_scores.gd")
 
@@ -144,6 +145,10 @@ func is_valid_snapshot(value: Variant) -> bool:
 		if board.cleared==3 and data.get("progression",{}).get("street_activity_runs",{}).get("skate_session",0)<1:
 			return false
 	var paid: Array = data.get("progression", {}).get("receipts", [])
+	if not data.get("home_door_open",false) is bool or not data.get("night_shift_door_open",false) is bool:
+		return false
+	if data.get("home_door_open",false) and not data.get("progression",{}).get("home_tenancy_paid",false):
+		return false
 	var case_stage: Variant = data.get("investigation_stage",0)
 	if not _whole_number(case_stage,0,IndependentInvestigation.STAGES.size()):
 		return false
@@ -157,6 +162,12 @@ func is_valid_snapshot(value: Variant) -> bool:
 		if (data["story_mission"]["status"] == "complete") != paid.has(StoryMission.ID):
 			return false
 	elif paid.has(StoryMission.ID):
+		return false
+	var payroll: Variant = data.get("payroll_case",{"version":1,"step":"offer","partner":"","guided":false})
+	if not PayrollCase.valid(payroll,paid,paid.has(StoryMission.ID)):
+		return false
+	if payroll.guided and (data.get("order_route",false) or data.get("navigation_waypoint",[]) != [] or
+			(data.has("vehicle_job") and data.vehicle_job is Dictionary and data.vehicle_job.get("guided",false))):
 		return false
 	if not ArcadeScores.valid(data.get("arcade_best", {})):
 		return false

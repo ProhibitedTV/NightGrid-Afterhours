@@ -1,7 +1,10 @@
 extends RefCounted
 ## Scene reputation is a read-only projection of successful gameplay, not cash,
 ## purchases, elapsed time or a second mutable XP ledger.
+const Payroll = preload("res://scripts/payroll_case.gd")
 const MAX_CRED = 100
+const RESPECTED = 50
+const RECOGNIZED = 20
 const SCENES = ["music","community","underground"]
 const LABELS = {"music":"Music scene","community":"Community","underground":"Underground"}
 const COMMUNITY_RECEIPTS = ["civic:cold_chain","civic:lifeline","civic:after_sparks","civic:grid_audit","technical:crane_interlock","technical:grid_telemetry","venue:midnight_thermos","venue:last_shift_recipe","street:compatibility_patch"]
@@ -29,14 +32,20 @@ static func scores(wallet: RefCounted) -> Dictionary:
 	for id in UNDERGROUND_RECEIPTS:
 		if wallet.call("has_receipt",id):
 			underground += 40 if id=="investigation:paper_city" else 20
-	return {"music":mini(music,MAX_CRED),"community":mini(community,MAX_CRED),"underground":mini(underground,MAX_CRED)}
+	var totals := {"music":music,"community":community,"underground":underground}
+	for scene in SCENES:
+		var earned := RECOGNIZED if wallet.call("has_receipt",Payroll.receipt(scene,false)) else 0
+		if wallet.call("has_receipt",Payroll.receipt(scene,true)):
+			earned += RESPECTED - RECOGNIZED
+		totals[scene] = mini(MAX_CRED, int(totals[scene])+earned)
+	return totals
 
 static func rank(score: int) -> String:
 	if score>=85:
 		return "Scene icon"
-	if score>=50:
+	if score>=RESPECTED:
 		return "Respected"
-	if score>=20:
+	if score>=RECOGNIZED:
 		return "Recognized"
 	if score>0:
 		return "New face"

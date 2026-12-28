@@ -18,12 +18,21 @@ Back up your save before trying a new build. The Windows campaign slot is `%APPD
 - In Morrow OS, request directions to your active order. The route follows the handoff. Choosing your own waypoint takes priority. You can also go off duty between orders.
 - Save at Lantern Court when eligible. Outside Morrow Bay you can save while stopped on solid pavement without police attention or an active vehicle job.
 
+## Wrong Package and Loose Ends
+
+After Mara pays you, open **Journal** with Tab or from the pause menu. Accept **Wrong Package** and select **Follow this case**. You can also route from Opportunities on the phone. At each marker, get out of your vehicle and reopen the journal at the entrance or counter during business hours. Use the arrow keys or D-pad and Enter or A to choose.
+
+- Check the returned waybill at Freight Control against Penny’s copy at the Harbor Reading Room. Read all three offers. **Your signature is permanent** and pays $70.
+- Meet your partner to start **Loose Ends**. At Dock Watch, a release stamp gives you a lawful way to collect the packet. Taking it without permission brings a police search. Lose the search before delivery.
+- Delivery pays $120 once. If you abandon the case or need medical recovery, use **Retry this chapter** in the journal. You keep your signed agreement and previous pay.
+- With no other spending, severance, the first delivery, Mara and both chapters leave $385. At Lantern Court, use **E / Y** at the door and confirm the $296 deposit with **3 / Y**. Use the door again to enter. Use **G / X** at the bed, storage cabinet or save desk. The checkpoint remembers whether you left the door open.
+
 ## Vehicle jobs and recovery
 
 - In Morrow OS, open Opportunities and mark a passenger or freight pickup. Use an original parked civilian Kestrel S6. Stop and press **G / X** to take the job. Taxi fares require at least 50 condition and give you four minutes.
 - During the job, stop on solid pavement inside Morrow Bay with no police attention and press **F5**. Continue or **F9** restores the same car, passenger or case, distance traveled and remaining fare time. A custom map pin stays yours.
 - Stop at the destination and press **G / X** again to finish. Using it away from the destination or leaving the car cancels the job without pay. You can retry at the pickup.
-- At Lantern Garage, review the title or recovery cost and the remaining balance. Press **3 / Y** to confirm or **1 / A** to cancel. A blocked bay costs nothing.
+- At Lantern Garage, review the title or recovery cost and the remaining balance. Press **3 / Y** to confirm or **1 / A** to cancel. A blocked bay costs nothing. Buy the Kestrel title here. Register the Cinder at Night Shift Repairs before requesting it in the second bay. Both cars keep their damage.
 
 ## Controls
 

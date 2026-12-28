@@ -135,5 +135,49 @@ func _verify() -> void:
 	world.call("_apply_snapshot",saved)
 	if not check(garage.call("parked_at",car.global_position,0) and car.get("condition")==45.0 and ledger.owns_vehicle(Garage.IDS[0]) and cars.size()==12,"same vehicle and damage restore"):
 		return
-	print("GARAGE_SMOKE PASS: title, blocked bay, recovery and physical save")
+	var cinder: CharacterBody3D = world.call("_garage_vehicle",Garage.IDS[1])
+	if not check(is_instance_valid(cinder) and cinder != car,"original alternate"):
+		return
+	world.set("cash",RoadCars.title_price(Garage.IDS[1])+200)
+	world.call("_unhandled_input",use)
+	if not check(world.get("venue_job_button").disabled and not ledger.owns_vehicle(Garage.IDS[1]),"garage cannot grant alternate title"):
+		return
+	world.call("_close_venue")
+	# Place the buyer beside the stationary stock car for the title quote.
+	player.global_position=cinder.global_position+Vector3(2,0,0)
+	world.set("_title_offer_id",Garage.IDS[1])
+	world.call("_open_title_quote")
+	world.call("_confirm_title_quote")
+	world.call("_confirm_title_quote")
+	if not check(ledger.owns_vehicle(Garage.IDS[1]) and world.get("cash")==200,"alternate title paid once"):
+		return
+	cinder.set("condition",63.0)
+	cinder.call("restore_damage",[.5,.25,0,0])
+	player.global_position=garage.call("desk_point")
+	await physics_frame
+	world.call("_unhandled_input",use)
+	world.call("_venue_action",2)
+	world.call("_venue_action",3)
+	world.call("_close_venue")
+	if not check(world.get("cash")==125 and garage.call("parked_at",cinder.global_position,1) and garage.call("parked_at",car.global_position,0),"second bay recovery independent of first"):
+		return
+	var path := "user://tests/two-bays-%d.json"%OS.get_process_id()
+	if not check(session.call("save_snapshot_to",world.call("_capture_snapshot"),path),"two-car disk checkpoint"):
+		return
+	var both: Dictionary = session.call("read_snapshot_from",path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	player.global_position=Vector3(203,1.15,203)
+	city.call("set_focus",player.global_position)
+	await process_frame
+	if not check(city.call("starter_garage",Garage.entry())==null,"garage unloaded"):
+		return
+	cinder.global_position=Garage.entry()
+	cinder.call("restore_damage",[])
+	world.call("_apply_snapshot",both)
+	garage=city.call("starter_garage",Garage.entry())
+	if not check(is_instance_valid(garage) and world.call("_garage_vehicle",Garage.IDS[1])==cinder and world.call("_garage_vehicle",Garage.IDS[0])==car and cars.size()==12 and ledger.owned_vehicle_ids().size()==2,"streamed garage keeps original fleet and titles"):
+		return
+	if not check(garage.call("parked_at",cinder.global_position,1) and garage.call("parked_at",car.global_position,0) and cinder.get("condition")==63.0 and cinder.get("damage_zones")==Vector4(.5,.25,0,0) and car.get("condition")==45.0,"physical condition survives streaming and disk restore"):
+		return
+	print("GARAGE_SMOKE PASS: both titles, blocked bay, recovery, streaming and physical save")
 	quit(0)
