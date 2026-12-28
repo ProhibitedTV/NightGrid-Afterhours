@@ -35,7 +35,7 @@ After Mara pays you, open **Journal** with Tab or from the pause menu. Accept **
 
 ## Vehicle jobs and recovery
 
-- In Morrow OS, open Opportunities and mark a passenger or freight pickup. Use an original parked civilian Kestrel S6. Stop and press **G / X** to take the job. Taxi fares require at least 50 condition and give you four minutes.
+- In Morrow OS, open Opportunities and mark a passenger or freight pickup. Use an original parked civilian Kestrel S6. Stop and press **G / X** to take the job. Taxi fares require at least 50 condition. Leave space at the passenger door. Stay parked until the rider sits down and the four-minute timer starts. Pulling away early or pressing **G / X** again cancels boarding. At drop-off, move a little if the rider’s path is blocked.
 - During the job, stop on solid pavement inside Morrow Bay with no police attention and press **F5**. Continue or **F9** restores the same car, passenger or case, distance traveled and remaining fare time. A custom map pin stays yours.
 - Stop at the destination and press **G / X** again to finish. Using it away from the destination or leaving the car cancels the job without pay. You can retry at the pickup.
 - At Lantern Garage, review the title or recovery cost and the remaining balance. Press **3 / Y** to confirm or **1 / A** to cancel. A blocked bay costs nothing. Buy the Kestrel title here. Register the Cinder at Night Shift Repairs before requesting it in the second bay. Both cars keep their damage.

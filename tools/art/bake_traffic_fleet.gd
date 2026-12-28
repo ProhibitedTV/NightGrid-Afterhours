@@ -11,7 +11,8 @@ const Cast = preload("res://scripts/resident_cast.gd")
 const Trim = preload("res://shaders/traffic_hardware.gdshader")
 
 var hardware := ShaderMaterial.new()
-var stock := "--street-s6" in OS.get_cmdline_user_args()
+var passenger := "--passenger-s6" in OS.get_cmdline_user_args()
+var stock := passenger or "--street-s6" in OS.get_cmdline_user_args()
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -43,11 +44,17 @@ func run() -> void:
 		bank.set_meta(key, data)
 		rig.free()
 	var destination := DEST.get_base_dir() + "/street_s6.res" if stock else DEST
+	if passenger:
+		destination=DEST.get_base_dir()+"/s6_passenger.res"
 	var error := ResourceSaver.save(bank, destination, ResourceSaver.FLAG_COMPRESS)
 	print("Traffic fleet ", error_string(error))
 	quit(int(error != OK))
 
 func bake(key: String, rig: Node3D) -> Dictionary:
+	var door:Dictionary={}
+	var hinge:Node3D
+	if passenger:
+		hinge=rig.get("_shell").get_node("DoorHingeR")
 	var mounts := {}
 	var bounds := AABB()
 	var panels := {}
@@ -73,8 +80,12 @@ func bake(key: String, rig: Node3D) -> Dictionary:
 				continue
 			assert(hub.x < 0 and hub.z < 0)
 			pose.origin -= hub
+		var target:=wheels if rotating else panels
+		if passenger and hinge.is_ancestor_of(part):
+			target=door
+			pose.origin-=hinge.global_position
 		for slot in part.mesh.get_surface_count():
-			append(wheels if rotating else panels, part, slot, pose)
+			append(target, part, slot, pose)
 	if not stock:
 		await seat_driver(key, panels)
 	var extent := bounds.position.abs().max(bounds.end.abs())
@@ -87,6 +98,12 @@ func bake(key: String, rig: Node3D) -> Dictionary:
 		factor = 1.0
 		shift = Vector3.ZERO
 	var body := finish(panels, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * factor), shift))
+	if passenger:
+		if not door.has("paint"):
+			push_error("S6 passenger door assembly is missing")
+			return {}
+		print("Passenger hinge ",hinge.global_position," body ",panels.keys()," door ",door.keys())
+		return {"body":body,"door":finish(door,Transform3D.IDENTITY),"pivot":hinge.global_position}
 	var wheel := finish(wheels, Transform3D.IDENTITY)
 	var transforms: Array[Transform3D] = []
 	for position: Vector3 in mounts.values():

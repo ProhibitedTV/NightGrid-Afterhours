@@ -1,6 +1,6 @@
 extends RefCounted
 ## Independent taxi fares on fixed street approaches to known venues.
-## Caption-only passenger interaction until boarding and seated rigs are authored.
+## Rider transitions belong to the world. The trip clock starts once seated.
 const MAX_RUNS=100000
 const RADIUS=5.5
 const ROUTES=[
