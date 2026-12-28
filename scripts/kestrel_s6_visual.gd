@@ -6,7 +6,12 @@ const Crumple = preload("res://scripts/vehicle_crumple.gd")
 const VehicleAudio = preload("res://scripts/kestrel_vehicle_audio.gd")
 const Cars = preload("res://scripts/road_car_catalog.gd")
 const Stock = preload("res://assets/models/nightgrid/motor_pool/street_s6.res")
+const Passenger = preload("res://assets/models/nightgrid/motor_pool/s6_passenger.res")
 const WHEEL_RADIUS = .365
+const DOOR_ANGLE = 1.02
+var _passenger_panel:MeshInstance3D
+var _passenger_time:=0.0
+var _closed_body:ArrayMesh
 static var _boxes := {}
 static var _materials := {}
 static var _paints := {}
@@ -113,7 +118,62 @@ func detaching_parts(previous: Vector4, zones: Vector4) -> Array[MeshInstance3D]
 		parts.append(_splitter)
 	return parts
 
+# The normal traffic and parking batches keep a single closed shell.
+# Only the player's active fare needs a moving door.
+func passenger_clear(ignore:RID)->bool:
+	var pivot:Vector3=Passenger.get_meta(Cars.S6).pivot
+	var car:=get_parent() as CollisionObject3D
+	var sphere:=SphereShape3D.new()
+	sphere.radius=.18
+	var query:=PhysicsShapeQueryParameters3D.new()
+	query.shape=sphere
+	query.collision_mask=1
+	query.exclude=[car.get_rid(),ignore]
+	var space:=get_world_3d().direct_space_state
+	for fraction in [.25,.5,.75,1.0]:
+		var direction:=Vector3.BACK.rotated(Vector3.UP,DOOR_ANGLE*fraction)
+		for reach in [.62,1.3]:
+			query.transform=Transform3D(Basis.IDENTITY,to_global(pivot+direction*reach))
+			if not space.intersect_shape(query,1).is_empty():
+				return false
+	return true
+
+func cycle_passenger_door()->void:
+	_wake_shadow_parts()
+	var data:Dictionary=Passenger.get_meta(Cars.S6)
+	if not is_instance_valid(_passenger_panel):
+		_passenger_panel=MeshInstance3D.new()
+		_passenger_panel.name="PassengerDoor"
+		_passenger_panel.mesh=data.door
+		_passenger_panel.position=data.pivot
+		_passenger_panel.set_instance_shader_parameter("panel_origin_y",.825+data.pivot.y)
+		_passenger_panel.set_surface_override_material(data.door.surface_find_by_name("paint"),_paints[_paint])
+		add_child(_passenger_panel)
+	if _closed_body==null:
+		_closed_body=_shell.mesh
+		_shell.mesh=Crumple.build(Crumple.build(data.body,-1,_damage.x,.12),1,_damage.y,.12)
+		_shell.set_surface_override_material(data.body.surface_find_by_name("paint"),_paints[_paint])
+	_passenger_panel.show()
+	_passenger_time=1.84
+
+func _close_passenger_door()->void:
+	_passenger_time=0.0
+	_passenger_panel.hide()
+	_shell.mesh=_closed_body
+	_shell.set_surface_override_material(_source.surface_find_by_name("paint"),_paints[_paint])
+	_closed_body=null
+
+func _advance_passenger_door(delta:float)->void:
+	_passenger_time=maxf(0.0,_passenger_time-delta)
+	if _passenger_time<=0.0:
+		_close_passenger_door()
+		return
+	var fraction:=minf(1.84-_passenger_time,_passenger_time)
+	_passenger_panel.rotation.y=DOOR_ANGLE*smoothstep(0.0,.46,fraction)
+
 func apply_damage(zones: Vector4) -> void:
+	if _closed_body!=null:
+		_close_passenger_door()
 	if zones != Vector4.ZERO:
 		_wake_shadow_parts()
 	if zones.x != _damage.x or zones.y != _damage.y:
@@ -139,6 +199,8 @@ func update_motion(speed: float, steer: float, braking: bool,
 		occupied: bool, police: bool, delta: float) -> void:
 	if not _rest_parts.is_empty() and (occupied or speed != 0.0 or steer != 0.0 or braking or police):
 		_wake_shadow_parts()
+	if _passenger_time>0.0:
+		_advance_passenger_door(delta)
 	# Animation is driven by actual vehicle motion, not synthetic movement.
 	var acceleration := (absf(speed) - absf(_speed)) / maxf(delta, 0.001)
 	_motor_active = occupied or police

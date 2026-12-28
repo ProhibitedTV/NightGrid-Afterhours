@@ -65,3 +65,12 @@ campaign check the four loop roads including the central and waterfront
 crossings. Look for vehicle contact at crosswalks, correct wheel direction
 on both sides, changing brake lamps and route lettering on the stop faces.
 The atlas is on M and the city directory is on Shift+M.
+
+### Taxi door
+
+The original parked S6 uses the closed mesh until a passenger boards or leaves.
+Run `godot --headless --path . --script tools/art/bake_traffic_fleet.gd -- --passenger-s6`
+to regenerate `motor_pool/s6_passenger.res` from the same original S6 rig, finishes,
+hinge and mesh LOD process. This split preserves the right front panel
+and its hinge. It never replaces the stock fleet or its parked shadow bake.
+The vehicle job checkpoint test exercises the swing and restores the closed shell.

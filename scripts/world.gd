@@ -2121,12 +2121,20 @@ func _taxi_interact()->void:
 	var condition:=float(current_car.get("condition"))
 	var speed:=float(current_car.get("speed"))
 	if _taxi.active:
+		if _taxi_boarding():
+			_cancel_taxi()
+			_notify("Taxi fare cancelled. Return to pickup to retry.")
+			return
 		if TaxiJob.near(at,_taxi.route["drop"]):
 			if _taxi.ready_to_arrive(at,id,condition,speed):
+				var exit_path:=_taxi_path(TaxiJob.arrival_point(_taxi.route))
+				if exit_path.is_empty() or not is_instance_valid(_taxi_rider) or not _taxi_rider.call("is_seated"):
+					_notify("Taxi / leave room for the passenger door and a clear path to the curb.")
+					return
 				var fare:=int(_taxi.route["reward"])
 				if progression.settle_taxi(_taxi.sequence):
 					ambient_caption.call("present",str(_taxi.route["rider"]),str(_taxi.route["arrival"]))
-					_show_taxi_arrival()
+					_show_taxi_arrival(exit_path)
 					world_audio.call("play_event","DOOR",current_car.global_position)
 					_cancel_taxi(true)
 					_notify("TAXI / fare complete +$%d"%fare)
@@ -2142,21 +2150,48 @@ func _taxi_interact()->void:
 	if Wanted.stars(heat)>0 or not FreightJob.supports_vehicle(str(current_car.get("model_id")),bool(current_car.get("is_police"))):
 		_notify("Taxi / civilian Kestrel required, no police attention.")
 		return
-	if _taxi.begin(progression.taxi_runs,at,id,condition,speed):
-		_seat_taxi_rider()
-		world_audio.call("play_event","DOOR",current_car.global_position)
-		ambient_caption.call("present",str(_taxi.route["rider"]),str(_taxi.route["request"]))
-		set_navigation_waypoint(_taxi.route["drop"],false)
-		_vehicle_job_waypoint_owner = "taxi"
-		_notify("TAXI / %s • passenger fare started"%_taxi.route["name"])
-	else:
+	if is_instance_valid(_taxi_rider) and _taxi_rider.call("is_departing"):
+		_notify("Taxi / wait for the last passenger to reach the sidewalk.")
+		return
+	if not _taxi.begin(progression.taxi_runs,at,id,condition,speed):
 		_notify("Taxi / stop with vehicle condition of at least 50.")
+		return
+	var point:=TaxiJob.waiting_point(_taxi.route)
+	var path:=_taxi_path(point)
+	if path.is_empty():
+		_taxi.cancel()
+		_notify("Taxi / leave room for the passenger door and a clear path to the curb.")
+		return
+	_ensure_taxi_rider()
+	_taxi_rider.call("begin_boarding",_taxi.sequence-1,str(_taxi.route["rider"]),point,current_car,path)
+	_notify("TAXI / stay parked while boarding. G / X cancels.")
 
-func _seat_taxi_rider() -> void:
+# Validate a bounded set of short walking segments before accepting money
+# or committing a trip. Do not poll the physics space while cruising.
+func _taxi_path(kerb:Vector3)->Array[Vector3]:
+	if not current_car.get("hero_visual").call("passenger_clear",player.get_rid()):
+		return []
+	var path:=TaxiRider.door_path(current_car,kerb)
+	var space:=get_world_3d().direct_space_state
+	var at:=kerb
+	for target in path:
+		var ray:=PhysicsRayQueryParameters3D.create(at+Vector3.UP*.8,target+Vector3.UP*.8,1,[current_car.get_rid(),player.get_rid()])
+		if not space.intersect_ray(ray).is_empty():
+			return []
+		at=target
+	return path
+
+func _taxi_boarding()->bool:
+	return is_instance_valid(_taxi_rider) and _taxi_rider.call("is_boarding")
+
+func _ensure_taxi_rider()->void:
 	if not is_instance_valid(_taxi_rider):
 		_taxi_rider=TaxiRider.new()
 		_taxi_rider.name="WaitingTaxiRider"
 		add_child(_taxi_rider)
+
+func _seat_taxi_rider() -> void:
+	_ensure_taxi_rider()
 	_taxi_rider.call("seat_rider",_taxi.sequence-1,str(_taxi.route["rider"]),current_car)
 
 func _cancel_taxi(keep_departure: bool = false) -> void:
@@ -2173,11 +2208,26 @@ func _update_taxi(delta:float)->void:
 		_notify("Taxi fare cancelled.")
 		return
 	var at:=Vector2(current_car.global_position.x,current_car.global_position.z)
+	if _taxi_boarding():
+		if current_car.get_instance_id()!=_taxi.vehicle_id or not TaxiJob.roadworthy(current_car.get("condition"),current_car.get("speed")) or not _taxi_rider.call("parked_for_boarding",current_car):
+			_cancel_taxi()
+			_notify("Taxi / stay parked until boarding completes. Retry at pickup.")
+		elif not _taxi_rider.call("advance_boarding",delta,current_car,player.get_rid()):
+			_cancel_taxi()
+			_notify("Taxi / boarding unavailable. Retry at pickup.")
+		elif _taxi_rider.call("is_seated"):
+			_taxi.previous=at
+			world_audio.call("play_event","DOOR",current_car.global_position)
+			ambient_caption.call("present",str(_taxi.route["rider"]),str(_taxi.route["request"]))
+			set_navigation_waypoint(_taxi.route["drop"],false)
+			_vehicle_job_waypoint_owner = "taxi"
+			_notify("TAXI / %s • passenger fare started"%_taxi.route["name"])
+		return
 	if not _taxi.tick(at,current_car.get_instance_id(),float(current_car.get("condition")),delta):
 		_cancel_taxi()
 		_notify("TAXI / "+_taxi.failure_reason+" Retry at pickup.")
 
-func _show_taxi_arrival()->void:
+func _show_taxi_arrival(path:Array[Vector3])->void:
 	var point:=TaxiJob.arrival_point(_taxi.route)
 	# Select the short sidewalk segment toward the block center, away
 	# from the nearest crossing. Do not move the rider through a fixture.
@@ -2188,14 +2238,11 @@ func _show_taxi_arrival()->void:
 	var ray:=PhysicsRayQueryParameters3D.create(point+Vector3.UP*.8,goal+Vector3.UP*.8,1,[current_car.get_rid(),player.get_rid()])
 	if not space.intersect_ray(ray).is_empty():
 		goal=point
-	if not is_instance_valid(_taxi_rider):
-		_taxi_rider=TaxiRider.new()
-		_taxi_rider.name="WaitingTaxiRider"
-		add_child(_taxi_rider)
-	_taxi_rider.call("begin_departure",_taxi.sequence-1,str(_taxi.route["rider"]),point,goal)
+	path.push_front(point)
+	_taxi_rider.call("step_out",path,goal)
 
 func _update_taxi_waiting_rider(delta:float)->void:
-	if _taxi.active and is_instance_valid(_taxi_rider) and _taxi_rider.call("is_seated"):
+	if _taxi.active:
 		return
 	if not _taxi.active and is_instance_valid(_taxi_rider) and _taxi_rider.call("is_seated"):
 		_taxi_rider.call("hide_rider")
@@ -2220,10 +2267,7 @@ func _update_taxi_waiting_rider(delta:float)->void:
 		if is_instance_valid(_taxi_rider):
 			_taxi_rider.call("hide_rider")
 		return
-	if not is_instance_valid(_taxi_rider):
-		_taxi_rider=TaxiRider.new()
-		_taxi_rider.name="WaitingTaxiRider"
-		add_child(_taxi_rider)
+	_ensure_taxi_rider()
 	_taxi_rider.call("show_rider",progression.taxi_runs,str(offer["rider"]),point)
 
 func _actor() -> Node3D:
@@ -3494,6 +3538,8 @@ func save_availability() -> Dictionary:
 		return {"allowed":false,"reason":"Synaxis campus review: saves disabled."}
 	if is_instance_valid(_opening_office):
 		return {"allowed": false, "reason": "Finish the corporate prologue before saving."}
+	if _taxi.active and _taxi_boarding():
+		return {"allowed":false,"reason":"Wait for the passenger to take their seat."}
 	if is_instance_valid(current_car) and (_taxi.active or _freight.active):
 		if heat > .01 or _driving_trial.active or current_transit != null:
 			return {"allowed":false, "reason":"Finish the trial and lose police attention before saving."}
@@ -6392,7 +6438,9 @@ func _update_hud() -> void:
 		jobs.append(story_mission.journal())
 	elif not assembly and payroll.step != "complete":
 		jobs.append("JOURNAL / "+str(PayrollCase.STEPS[payroll.step].title))
-	if _taxi.active:
+	if _taxi.active and _taxi_boarding():
+		jobs.append("TAXI / Stay parked • G / X cancel")
+	elif _taxi.active:
 		jobs.append("TAXI / %s • %ds • $%d"%[_taxi.route["name"],ceili(TaxiJob.LIMIT-_taxi.elapsed),_taxi.route["reward"]])
 	if _freight.active:
 		jobs.append("FREIGHT / %s • $%d"%[_freight.route["name"],_freight.route["reward"]])

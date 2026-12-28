@@ -156,11 +156,16 @@ func _capture_all() -> void:
 	if not await _screenshot("26-courier-street-view.png"):
 		return
 	clock.call("set_hour", 20.18)
-	_stage_street(Vector3(-155.5, 1.15, -164.3), Vector3(-155.5, 4.0, -156.3), Vector3(-155.5, 2.0, -164.3), true)
+	# Face the shops from the street. The old rear boom ended inside
+	# the awning, which does not obstruct gameplay physics rays.
+	var vesper := Vector3(-155.5, 1.15, -166.5)
+	_stage_street(vesper, vesper + Vector3(0, 3, -8), vesper, true)
+	game.set("yaw", PI)
 	game.call("_snap_camera")
 	await _settle()
 	if not await _screenshot("27-vesper-player-view.png"):
 		return
+	game.set("yaw", 0.0)
 	# Two dedicated, reproducible real-fleet art views. Stage existing traffic
 	# actors on their own outer loop lanes, never substitute showcase meshes.
 	var traffic: Node = game.get("traffic")
