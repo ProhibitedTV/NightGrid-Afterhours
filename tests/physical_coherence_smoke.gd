@@ -38,6 +38,8 @@ func _run() -> void:
 		_expect(false, "Gameplay evidence requires a new absolute directory and native renderer")
 		quit(1)
 		return
+	_check_rail_clearance()
+	await _check_west_docks_drive()
 	await _check_rail_corridor()
 	await _check_horizon_camera()
 	await _check_market()
@@ -82,6 +84,61 @@ func _exit_car() -> void:
 	car.velocity = Vector3.ZERO
 	if world.get("current_car") == car:
 		world.call("_toggle_car")
+
+func _check_rail_clearance() -> void:
+	for x in range(-203,204,58):
+		for prefix in ["MLinePier_", "PierFooting_", "PierGirder_"]:
+			var support := rail.get_node_or_null(prefix+str(x)) as StaticBody3D
+			_expect(support != null, "Missing structural member "+prefix+str(x))
+			if support == null:
+				continue
+			var shape := support.find_children("*","CollisionShape3D",false,false)[0] as CollisionShape3D
+			var skin := support.find_children("*","MeshInstance3D",false,false)[0] as MeshInstance3D
+			var size := (shape.shape as BoxShape3D).size
+			var bounds := shape.global_transform * AABB(-size*.5,size)
+			_expect(bounds.is_equal_approx(skin.global_transform * skin.get_aabb()),"Pier render and collider must match")
+			_expect(bounds.position.y > 5 or (bounds.position.z > Rail.TRACK_Z+7 and absf(bounds.get_center().x-x)<.01),
+				"Pier inside a traffic lane or intersection")
+	for i in Rail.STATIONS.size():
+		var entry: Vector3 = rail.call("station_entrance",i)
+		var lift := rail.get_node("MLineStation_%02d/AccessibleLift"%i) as Node3D
+		_expect(entry.x-Rail.STATIONS[i]>7 and entry.z-Rail.TRACK_Z>7,"Boarding point inside intersection")
+		for collider: CollisionShape3D in lift.find_children("*","CollisionShape3D",true,false):
+			if collider.disabled or not collider.shape is BoxShape3D:
+				continue
+			var size := (collider.shape as BoxShape3D).size
+			var bounds := collider.global_transform * AABB(-size*.5,size)
+			if bounds.position.y>5 or bounds.end.y<=.24:
+				continue # Above the vehicle envelope or a flush curb ramp.
+			_expect(bounds.position.z>Rail.TRACK_Z+7 and bounds.position.x>Rail.STATIONS[i]+7,
+				"Station entrance impedes a through lane at "+str(i))
+
+func _check_west_docks_drive() -> void:
+	var clock: Node = world.get("day_night")
+	var initial: float = clock.get("hour")
+	for hour in [12.0,22.0]:
+		clock.call("set_hour",hour)
+		_set_driving(Vector3(-221,.65,Rail.TRACK_Z+5.25),-PI*.5,30.0)
+		world.set("yaw",-PI*.5)
+		world.set("pitch",.20)
+		world.call("_snap_camera")
+		await _wait_ticks(2)
+		var recorder: RefCounted = world.get("frame_time_recorder")
+		var stream: Dictionary = city.call("get_streaming_stats")
+		if not capture_dir.is_empty():
+			recorder.call("begin_capture",int(stream.loads),int(stream.stage_steps),int(stream.total_build_usec))
+		Input.action_press("drive_accelerate")
+		await _wait_ticks(68)
+		Input.action_release("drive_accelerate")
+		var key := "west-docks-"+str(int(hour))
+		measurements[key] = [car.global_position.x,car.get("condition")]
+		_expect(world.get("current_car")==car and car.global_position.x > -191 and car.get("condition")==100.0,
+			"West Docks through lane must clear the pier without contact")
+		if not capture_dir.is_empty():
+			recorder.call("end_capture")
+			_expect(not str(recorder.call("export_csv",capture_dir.path_join(key+".csv"))).is_empty(),"Native F8 trace")
+			await _capture(key)
+	clock.call("set_hour",initial)
 
 func _check_rail_corridor() -> void:
 	_set_driving(Vector3(175, 0.65, Rail.TRACK_Z + 5.25), -PI * 0.5, 30.0)
@@ -340,6 +397,21 @@ func _check_envelope() -> void:
 	measurements["warehouse_normals"] = [str(normals[0]), str(walls[0])]
 	_expect(normals[0].dot(Vector3.UP) > 0.999 and walls[0].dot(Vector3.FORWARD) > 0.999,
 		"Pier Storage's roof and front must be outward-facing")
+	var cladding := facade.get_node("MeasuredArchitecture_METAL") as MeshInstance3D
+	var sides: PackedVector3Array = cladding.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+	var vertices: PackedVector3Array = cladding.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for normal in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK]:
+		var extent := float(facade.get("building_depth" if normal == Vector3.BACK else "building_width"))*.5
+		var found := false
+		for index in vertices.size():
+			if vertices[index].y<.1 and absf(vertices[index].dot(normal)-extent)<.001 and sides[index].dot(normal)>.999:
+				found = true
+				break
+		_expect(found,"Warehouse wall must face outside "+str(normal))
+	var sign := facade.get_node("DockNineServiceIdentity") as Label3D
+	var distance := -sign.position.z - float(facade.get("building_depth"))*.5
+	_expect(not sign.double_sided and sign.basis.z.dot(Vector3.FORWARD)>.999 and distance>0 and distance<.01,
+		"Service lettering must meet the exterior brick plane")
 	var dumpster := facade.get_parent().get_node_or_null("StreetPropCollision/AlleyDumpster") as StaticBody3D
 	if dumpster == null:
 		_expect(false, "Missing the West Docks alley dumpster")

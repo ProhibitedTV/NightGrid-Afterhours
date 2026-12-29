@@ -178,6 +178,22 @@ func _run() -> void:
 				doc.walk_candidates.append([candidate.id,_xyz(candidate.start),_xyz(candidate.end)])
 			city.set_focus(center)
 			var chunk: Node3D = city._loaded[block]
+			for child in chunk.get_children():
+				if child is Label3D:
+					_expect(not child.double_sided and child.global_basis.z.dot(Vector3.FORWARD) > .999,
+						"Mirrored street sign "+child.text)
+					_expect(not child.text.begins_with("NIGHTGRID "), "Detached utility label "+child.text)
+					if child.text == "HORIZON COMMONS":
+						_expect(child.global_position.is_equal_approx(center + Vector3(0,5.4,6.744)), "Horizon canopy face")
+			if block == Vector2i(-1,-4):
+				var board := chunk.get_node("NorthQuayCanopySign") as MeshInstance3D
+				var signs := board.find_children("*","Label3D",false,false)
+				_expect(signs.size()==2,"Both North Quay approaches")
+				for sign: Label3D in signs:
+					var offset := absf(sign.position.z)-board.get_aabb().size.z*.5
+					_expect(not sign.double_sided and sign.basis.z.z*sign.position.z > 0 and offset>0 and offset<.02,
+						"North Quay text must face away from its own panel")
+
 			_expect(Plan.block_signature(x,z,17) == Plan.block_signature(x,z,9385),"Seed-dependent block")
 			if name.is_empty():
 				for slot in 2:

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = ROOT / "docs/world"
 ATLAS = HERE / "atlas-v1.json"
 CAPTURE = ROOT / "qa-output/city-survey.json"
-SOURCES = ("world_plan", "morrow_street_graph", "shop_row", "sidewalk_population",
+SOURCES = ("world_plan", "west_docks_service_frontage", "morrow_street_graph", "shop_row", "sidewalk_population",
            "walk_in_lot", "city_details", "brickwater_storefront", "rail_system",
            "venue_system", "civic_services", "starter_home", "starter_garage")
 TABLES = ("blocks", "parcels", "streets", "walk_candidates", "stations")

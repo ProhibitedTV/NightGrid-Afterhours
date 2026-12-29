@@ -309,7 +309,10 @@ func _build() -> void:
 	identity.text = "PIER STORAGE / NIGHT SERVICES"
 	identity.font_size = 50
 	identity.pixel_size = 0.009
-	identity.position = Vector3(0.0, 4.33, -building_depth * 0.5 - 0.20)
+	# Paint on the brick lintel between the top of the shutters and the
+	# metal reveal. Keep the face just clear of the actual masonry plane.
+	identity.position = Vector3(0.0, (3.56 + GROUND - .16) * .5, -building_depth * .5 - .006)
+	identity.double_sided = false
 	identity.rotation.y = PI
 	identity.modulate = Color("d9cbc0")
 	identity.outline_size = 4
