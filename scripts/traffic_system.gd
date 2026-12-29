@@ -174,7 +174,7 @@ func get_boardable_bus(at: Vector3) -> CharacterBody3D:
 	var nearest: CharacterBody3D
 	var min_distance := 10.0
 	for bus in buses:
-		if not bus.call("is_boardable"):
+		if not bus.call("is_boardable") or absf(bus.global_position.y - at.y) > 1.75:
 			continue
 		var dist := Vector2(at.x - bus.global_position.x, at.z - bus.global_position.z).length()
 		if dist < min_distance:
