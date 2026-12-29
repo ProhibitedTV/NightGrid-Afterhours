@@ -138,6 +138,10 @@ func _run() -> void:
 	await ticks(10)
 	if not check(not slip.active() and player.is_on_floor() and player.position.x<46,"ladder exit"):
 		return
+	if "--quay-access" in OS.get_cmdline_user_args():
+		print("NORTH_SLIP_ACCESS PASS")
+		await preload("res://tests/retire_fixture.gd").finish(self,world,0)
+		return
 	await surf()
 
 func surf() -> void:

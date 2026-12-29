@@ -64,7 +64,10 @@ func _ready() -> void:
 		for x in range(44,149,6):
 			_girder(GOLD,Vector3(x,-.62,z),Vector3(x+.65,-.62,z),.255,.538)
 	_girder(SIGNAL,Vector3(148,-.56,-246),Vector3(148,-.56,-255),.19,.56)
-	var stations: Array[Vector3]=[Vector3(41,-.079,-236),Vector3(41,2.63,-244.7),Vector3(41,2.63,-246.65),Vector3(41,.16,-254)]
+	# Keep both protective posts and the lower handrail outside the
+	# westbound bus sweep. The crest, seawall and water access stay fixed.
+	var approach := Vector3(41,-.079,-237.5)
+	var stations: Array[Vector3]=[approach,Vector3(41,2.63,-244.7),Vector3(41,2.63,-246.65),Vector3(41,.16,-254)]
 	for i in 3:
 		var a:=stations[i]
 		var b:=stations[i+1]
@@ -79,7 +82,8 @@ func _ready() -> void:
 	for s: float in [-1.,1.]:
 		var x:=41.+s*1.39
 		_girder(CONCRETE,Vector3(x,Bay.BED,-249),Vector3(x,1.71,-249),.22,.31)
-		_girder(GOLD,Vector3(41+s*.81,-.07,-236),Vector3(41+s*.81,.89,-236),.099,.099)
+		var bollard:=approach+Vector3.RIGHT*s*.81
+		_girder(GOLD,bollard,bollard+UP*.96,.099,.099)
 	_slab(Vector3(l,.16,Bay.RAMP_Z),Vector3(Bay.RAMP_END,Bay.BED,Bay.RAMP_Z),Vector3.BACK*3.)
 	for s: float in [-1.,1.]:
 		_girder(GOLD,Vector3(l,.16,Bay.RAMP_Z+s*2.89),Vector3(Bay.RAMP_END,Bay.BED,Bay.RAMP_Z+s*2.89),.07,.03)

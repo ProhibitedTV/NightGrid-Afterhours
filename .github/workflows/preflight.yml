@@ -756,6 +756,15 @@ jobs:
         run: godot --headless --path . --script res://tests/city_smoke.gd
       - name: Validate physical world edges, coast and saved city layout
         run: godot --headless --path . --script res://tests/coastal_perimeter_smoke.gd
+      - name: Walk from North Quay across the bridge and return by ladder
+        timeout-minutes: 3
+        run: |
+          set -eo pipefail
+          profile="$RUNNER_TEMP/qa-output/north-slip/profile"
+          mkdir -p "$profile"
+          XDG_DATA_HOME="$profile" XDG_CONFIG_HOME="$profile" timeout 140s godot --headless --path . --audio-driver Dummy --fixed-fps 60 --script res://tests/north_slip_smoke.gd -- --quay-access 2>&1 | tee "$profile/access.log"
+          grep -q '^NORTH_SLIP_ACCESS PASS' "$profile/access.log"
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked' "$profile/access.log"; then exit 1; fi
       - name: Validate lighting, authored world and flora
         run: godot --headless --path . --script res://tests/world_systems_smoke.gd
       - name: Validate imported coastal botanical tiers and unchanged street collision
