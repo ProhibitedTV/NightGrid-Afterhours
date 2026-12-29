@@ -65,6 +65,7 @@ func _verify() -> void:
 	var venues: Node3D = game.get("venue_system")
 	var cafe: Dictionary = venues.call("venue_by_id", "lantern_cup")
 	var exterior := player.global_position
+	_expect(not cafe.is_empty(), "Indoor witness regression requires the real Lantern Cup")
 	if not cafe.is_empty():
 		player.global_position = interiors.call("enter", cafe, "VENUE", exterior)
 		var before_room: Dictionary = director.call("stats")
@@ -72,15 +73,18 @@ func _verify() -> void:
 		var in_room: Dictionary = director.call("stats")
 		_expect(interiors.call("is_inside") and before_room["activations"] == in_room["activations"] and
 			before_room["releases"] == in_room["releases"], "Actual indoor entry suppresses exterior population changes")
+		var leased: Array[RID] = director.call("camera_exclusions")
+		for candidate in game.call("_witness_candidates",exterior):
+			_expect(candidate.get("rid",RID()) not in leased,"No outside pedestrian can witness an indoor event")
 		player.global_position = interiors.call("leave")
 	var state: Dictionary = game.call("_capture_snapshot")
 	var session := root.get_node("GameSession")
-	var v1: Dictionary = session.call("make_snapshot", state)
-	_expect(session.call("is_valid_snapshot", JSON.parse_string(JSON.stringify(v1))) and
-		v1.get("sidewalk_population", {}).get("phases", {}).size() == 128, "v1 JSON keeps optional logical phases")
-	var legacy := v1.duplicate(true)
+	var v2: Dictionary = session.call("make_snapshot", state)
+	_expect(session.call("is_valid_snapshot", JSON.parse_string(JSON.stringify(v2))) and
+		v2.get("sidewalk_population", {}).get("phases", {}).size() == 128, "v2 JSON keeps optional logical phases")
+	var legacy := v2.duplicate(true)
 	legacy.erase("sidewalk_population")
-	_expect(session.call("is_valid_snapshot", legacy), "Older v1 saves still validate")
+	_expect(session.call("is_valid_snapshot", legacy), "Earlier v2 slots may omit optional population state")
 	director.call("shutdown")
 	_expect(director.call("active_positions").is_empty() and city.call("get_streaming_stats")["pedestrian_reservations"] == 0,
 		"Teardown releases all retained parcels")
@@ -97,16 +101,29 @@ func _verify() -> void:
 	_expect(certified >= 1, "At least one documented real shop portal is walkable")
 	game.queue_free()
 	await process_frame
+	_expect(not is_instance_valid(director),"The previous pool is gone before Continue")
 	var restored := Game.instantiate()
 	root.add_child(restored)
 	await process_frame
 	restored.set_process(false)
 	_expect(restored.call("enable_living_streets"), "Fresh world creates the same seeded pool for reload")
-	restored.call("_apply_snapshot", v1)
+	var slot := "user://tests/living_streets_smoke.json"
+	_expect(session.call("save_snapshot_to",state,slot),"Write a real isolated campaign slot")
+	var disk: Dictionary = session.call("read_snapshot_from",slot)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(slot))
+	_expect(not disk.is_empty(),"Read the stored campaign")
+	if disk.is_empty():
+		await preload("res://tests/retire_fixture.gd").finish(self,restored,1)
+		return
+	restored.call("_apply_snapshot",disk)
 	var restored_director: Node3D = restored.get("pedestrians")
 	if is_instance_valid(restored_director):
 		var phases: Dictionary = restored_director.call("snapshot")
-		_expect(phases.get("phases", {}) == v1.get("sidewalk_population", {}).get("phases", {}),
+		var written: Dictionary = disk.get("sidewalk_population",{}).get("phases",{})
+		_expect(written.size() == 128,"The disk slot keeps all identities")
+		for id in v2.sidewalk_population.phases:
+			_expect(absf(float(written.get(id,-1.0))-float(v2.sidewalk_population.phases[id])) < .0000001,"JSON phase precision for "+str(id))
+		_expect(phases.get("phases", {}) == written,
 			"Normal world save application restores the same IDs and phases")
 	print("LIVING_STREETS_SMOKE ", "PASS" if faults == 0 else "FAIL")
 	await preload("res://tests/retire_fixture.gd").finish(self, restored, 0 if faults == 0 else 1)
@@ -143,6 +160,10 @@ func _check_witness(director: Node3D, camera: Camera3D, active: Dictionary) -> v
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return (a["eye"] as Vector3).distance_squared_to(at) < (b["eye"] as Vector3).distance_squared_to(at))
 	var specific: Array[Dictionary] = [candidates[0]]
+	var scene_witnesses: Array[Dictionary] = director.get_parent().call("_witness_candidates",target)
+	var live: Array[RID] = director.call("camera_exclusions")
+	_expect(specific[0]["rid"] in live and scene_witnesses.any(func(row: Dictionary) -> bool: return row.get("rid",RID()) == specific[0]["rid"]),
+		"World receives the same live leased witness RID")
 	var eye: Vector3 = specific[0]["eye"]
 	var blocker := StaticBody3D.new()
 	var collider := CollisionShape3D.new()
