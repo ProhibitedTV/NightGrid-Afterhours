@@ -307,6 +307,16 @@ func _verify() -> void:
 	world.call("_apply_snapshot",threshold_save)
 	if not check(float(door.call("openness"))>.95,"threshold restore leaves safe passage"):
 		return
+	var doors: Dictionary = world.call("_capture_snapshot")
+	if not check(doors.get("open_doors",{}).get("3,1:0",false),"ordinary open door keyed by permanent address"):
+		return
+	city.call("restore_doors",{})
+	if not check(not door.call("is_requested_open"),"fresh game forgets prior door state"):
+		return
+	city.call("restore_doors",doors)
+	city.call("restore_doors",doors)
+	if not check(door.call("is_requested_open") and lot.get_node_or_null("NearInteriorLight") != null,"repeat restore keeps the existing door and light"):
+		return
 	# A named café has been migrated into its real lot. Walk in and buy
 	# from its existing service catalog without activating remote interiors.
 	var venues: Node = world.get("venue_system")

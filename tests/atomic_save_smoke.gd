@@ -24,6 +24,22 @@ func _verify() -> void:
 	session.call("start_new_game")
 	if not check(session.call("get_world_manifest") == baseline and session.get("world_seed") == 834726, "new game keeps canonical layout"):
 		return
+	session.call("start_new_game",111)
+	var first: Dictionary = session.call("make_snapshot",state)
+	session.call("start_new_game",222)
+	var second: Dictionary = session.call("make_snapshot",state)
+	if not check(first.simulation_seed == 111 and second.simulation_seed == 222 and first.layout_digest == second.layout_digest and session.call("get_world_manifest")==baseline,"independent simulation seeds and one layout"):
+		return
+	var previous := first.duplicate(true)
+	previous.erase("simulation_seed")
+	previous.erase("layout_digest")
+	if not check(session.call("is_valid_snapshot",previous),"previous v2 save remains readable"):
+		return
+	for invalid in [{"simulation_seed":0},{"simulation_seed":2.5},{"simulation_seed":2147483648},{"layout_digest":"stale"},{"open_doors":{"9,1:0":true}},{"open_doors":{"-2,1:0":true}},{"open_doors":{"-2,-3:0":true}},{"open_doors":{"3,1:0":1}},{"open_doors":{"3,1:0":false}},{"open_doors":[]},{"open_doors":{"-2,-2:1":true}}]:
+		var malformed := first.duplicate(true)
+		malformed.merge(invalid,true)
+		if not check(not session.call("is_valid_snapshot",malformed),"reject malformed stamps or doors "+str(invalid)):
+			return
 	var incompatible: Dictionary = session.call("make_snapshot", state)
 	incompatible["seed"] = 12345
 	if not check(not session.call("is_valid_snapshot", incompatible), "reject variable-layout legacy save"):

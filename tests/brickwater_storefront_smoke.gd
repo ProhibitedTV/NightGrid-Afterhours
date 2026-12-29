@@ -189,10 +189,29 @@ func _run() -> void:
 	await _walk("move_backward", 78)
 	if not _expect(not shop.contains(player.global_position), "reopened shop can be exited on foot after reload"):
 		return
+	var open_id := shop.get_instance_id()
+	player.global_position = Vector3(145,1.15,-145)
+	city.call("set_focus",player.global_position)
+	if not _expect(city.call("repair_storefront") == null,"distant shop was actually released"):
+		return
+	var remote: Dictionary = session.call("make_snapshot",world.call("_capture_snapshot"))
+	if not _expect(remote.get("night_shift_door_open",false) and session.call("is_valid_snapshot",remote),"open door retained in distant save"):
+		return
+	city.call("restore_doors",save)
+	city.call("set_focus",saved_at)
+	shop = city.call("repair_storefront") as Shop
+	if not _expect(shop.get_instance_id()!=open_id and shop.door.openness()<.02,"other slot restores closed door"):
+		return
+	city.call("set_focus",player.global_position)
+	city.call("restore_doors",remote)
+	city.call("set_focus",saved_at)
+	shop = city.call("repair_storefront") as Shop
+	if not _expect(shop.door.openness()>.98 and shop.counter_reachable(saved_at),"open shop restored on first collision pass"):
+		return
 	if not await preload("res://tests/retire_fixture.gd").release(self,world):
 		quit(1)
 		return
-	print("BRICKWATER_STOREFRONT PASS: original door and window, continuous collision, blocked sweep, v1 reload, counter and exit")
+	print("BRICKWATER_STOREFRONT PASS: original door and window, continuous collision, blocked sweep, v2 reload, counter and exit")
 	quit(0)
 
 func _ticks(count: int) -> void:

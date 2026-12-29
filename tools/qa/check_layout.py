@@ -86,6 +86,11 @@ def validate(doc, source, index):
             {k: b["landmark"] for k, b in blocks.items() if b["landmark"]}, "Registry coverage")
     core, outer = (constant(source, k) for k in ("LOT_PROFILES", "OUTER_PROFILES"))
     parcels = {p["id"]: p for p in doc["parcels"]}
+    excluded = constant(source, "NO_WALK_IN")
+    require(sorted(excluded) == sorted(k for k, row in parcels.items()
+            if not row["access"] or row["access"][0] != "walk-in"), "Door address drift")
+    require(len(parcels) - len(excluded) == 101 and constant(source, "HOME_DOOR") in parcels and
+            parcels[constant(source, "REPAIR_DOOR")]["priority"] == "pilot", "Door count or owner")
     sidewalks = {key: (a, b) for key, a, b in doc["walk_candidates"]}
     directions = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     for key, block in blocks.items():

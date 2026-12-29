@@ -142,6 +142,11 @@ const PARCEL_CODES = {
 const LAYOUT_DIGEST = "3dab235f315fbe1e77cf55ed72bb55efc6fe3cd4196c13bc76ec417a1e0c9525"
 const LOT_OFFSET = 10.5
 const BRICKWATER = Vector2i(-2,1)
+# The two historical flags have dedicated wire keys. All other swing
+# doors are keyed by parcel ID. CI joins this list to the live atlas.
+const HOME_DOOR = "-2,-3:0"
+const REPAIR_DOOR = "-2,1:0"
+const NO_WALK_IN = ["-4,-2:1", "-4,-1:0", "-4,-1:1", "-2,1:0", "-2,1:1", "-1,-3:0", "-1,0:1", "-1,1:0", "-1,1:1", "0,0:0", "1,-1:0"]
 const DOCK_WATCH = Vector3i(-4,-1,0)
 const DOCK_SERVICE = Vector3i(-4,-1,1)
 const CRANE_GEAR = Vector3i(-4,-2,1)
@@ -238,6 +243,17 @@ static func parcel_id(block: Vector2i, slot: int) -> String:
 	if slot not in [0,1] or not is_valid_block(block.x,block.y) or not landmark_for_block(block.x,block.y).is_empty():
 		return ""
 	return "%d,%d:%d" % [block.x,block.y,slot]
+
+static func valid_open_doors(value: Variant) -> bool:
+	if not value is Dictionary or value.size() > 100:
+		return false
+	for key in value:
+		if not key is String or key == HOME_DOOR or key in NO_WALK_IN or not value[key] is bool or not value[key]:
+			return false
+		var parts: PackedStringArray = key.split(":")
+		if parts.size() != 2 or parts[1] not in ["0","1"] or not PARCEL_CODES.has(parts[0]) or LANDMARK_BLOCKS.has(parts[0]):
+			return false
+	return true
 
 static func parcel_center(center: Vector3, which: int, depth: float) -> Vector3:
 	var x := center.x + (-LOT_OFFSET if which == 0 else LOT_OFFSET)

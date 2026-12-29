@@ -148,9 +148,12 @@ func _parcel(chunk: Node3D, block: Vector2i, slot: int, center: Vector3, distric
 	return row
 
 func _run() -> void:
+	var simulation := 128733 if OS.get_cmdline_user_args().has("--alternate") else 834726
+	root.get_node("GameSession").set("simulation_seed",simulation)
 	world = load("res://scenes/main.tscn").instantiate()
 	root.add_child(world)
 	await process_frame
+	_expect(world.rng.seed == simulation,"simulation seed did not reach traffic")
 	var city: Node3D = world.city_details
 	var doc := {"schema":1,"layout":Plan.LAYOUT_ID,"revision":Plan.WORLD_LAYOUT_VERSION,
 		"sections":City.ShopRow.SECTIONS,
