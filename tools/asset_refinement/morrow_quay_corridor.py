@@ -54,11 +54,21 @@ def validate_current_sources(root: Path) -> None:
     # The two named campaign planes meet at z = -246. The shared
     # campaign datum is distinct from Assembly's regional -1.15 m.
     if not all((
-        search(r'(?m)^const TRACK_Z = -58\.0$', rail),
+        search(r'(?m)^const TRACK_ROW = -1$', rail),
+        search(r'(?m)^const TRACK_Z = TRACK_ROW \* Plan\.BLOCK_SIZE$', rail),
+        search(r'(?m)^const GRID_RADIUS = 4$', world),
+        'const Plan = preload("res://scripts/world_plan.gd")' in rail,
+        'const Road = preload("res://scripts/morrow_street_graph.gd")' in rail,
         'const PIER_SETBACK = 11.1' in rail and 'Vector3(1.74, 0.44, 1.94)' in rail,
-        '[-203.0, -145.0, -87.0, -29.0, 29.0, 87.0, 145.0, 203.0]' in rail,
+        # Re-surveyed eight 58 m street midpoints from -203 to +203.
+        'for column in range(-Plan.GRID_RADIUS,Plan.GRID_RADIUS):' in rail,
+        'var start := Vector2i(column,TRACK_ROW)' in rail,
+        'var edge := Road.legacy_edge_id(start,start+Vector2i.RIGHT)' in rail,
+        'var street: Dictionary = Road.streets()[edge]' in rail,
+        'var x: float = (street.start.x+street.end.x)*.5' in rail,
+        'Vector3(x, 0.22, TRACK_Z + PIER_SETBACK)' in rail,
         'const LIFT_X = 11.25' in rail and 'const LIFT_Z = 12.02' in rail,
-        '[-232.0, -116.0, 0.0, 116.0, 232.0]' in rail,
+        '[-4*Plan.BLOCK_SIZE, -2*Plan.BLOCK_SIZE, 0.0, 2*Plan.BLOCK_SIZE, 4*Plan.BLOCK_SIZE]' in rail,
         '"BRICKWATER CROSSING", "CENTRAL EXCHANGE", "HELIX TERMINAL"' in rail,
         'Vector3(-41.0, 1.75, -112.75)' in traffic,
         'Vector3(-157.0, 1.75, -170.75)' in traffic,
