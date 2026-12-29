@@ -37,7 +37,7 @@ STREET_PILOT = {
     "service_staff_02": "Service staff 02"
 }
 ACTORS = {**CORE_CAST, **REMAINING_STAFF, **STREET_PILOT}
-BATCHES = {"core": tuple(CORE_CAST), "remaining-staff": tuple(REMAINING_STAFF), "street-pilot": tuple(STREET_PILOT), "all": tuple(ACTORS)}
+BATCHES = {"standing": ("dev_rao", "rina_vale"), "core": tuple(CORE_CAST), "remaining-staff": tuple(REMAINING_STAFF), "street-pilot": tuple(STREET_PILOT), "all": tuple(ACTORS)}
 ANIMATIONS = {
     "dev_rao": ("idle", "walk", "carry_idle", "talk_gestures"),
     "rina_vale": ("idle", "walk", "talk_gestures"),

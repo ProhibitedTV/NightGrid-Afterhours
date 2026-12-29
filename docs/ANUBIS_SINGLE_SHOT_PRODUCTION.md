@@ -49,6 +49,36 @@ For future authored world integration, #200 waives historical pre-alpha save mig
 The final evidence index now independently hashes reviewed refined meshes and material derivatives in both visual catalogs, as well as the 48 music WAVs, not just their metadata ZIPs. A resumed completed run revalidates the evidence index and compares it to the persisted index. This is byte integrity, not technical/visual/rights certification. Existing-only mode can still omit incomplete candidates; partial production is not full catalog coverage. Local execution remains required.
 
 
+## Review the original Night 1 interruption
+
+Use the archived, independently recorded ledger hash with the original
+run directory. Run the offline reader from this revision. Keep the report
+outside the old directory.
+
+    python tools/asset_refinement/night1_review.py PATH/TO/cascadia-night1 --ledger-sha256 HASH
+
+The reader requires the exact source and stage order, twelve completed
+stages and an unsuccessful ground bake. Compare its log hashes against
+the operator archive and inspect the failed log before classifying the
+failure. A missing log or a changed ledger stops the review. A report
+alone never authorizes a job or establishes a lighting rejection.
+
+For a separately authorized recovery use the **original** clean
+`075b4ee59d87efa6edfb6b28ef4b06462975c31e` checkout. Inspect the
+non-executing dispatcher plan with the recorded Linux Godot path and
+visual mode. Verify the mount, free space, environment, absence of
+competing work and all original preflight and resource guards. Resolve
+global failures first. Preserve the dispatch lock and factory GPU lease.
+Review only the independent visual and visual_detail jobs, in that order.
+Use their original factory launcher, existing candidate reuse, projection,
+AO and preview settings, with audio skipped. The first uses visual-001 and
+the default catalog. The second uses visual-coastal-detail-001 and
+`tools/visual_studio/catalog_coastal_detail.json`. A failed visual step
+halts dependent review. Record source, settings, original ledger and log
+hashes, per-job results and output hashes in separate recovery evidence.
+Keep the original run partial. Never retarget its signature or promote
+a candidate from these receipts.
+
 ## Operator handoff — unattended gaps, no Codex dispatch
 
 A native witness rejection is deferred so the independent visual, inventory and review stages can finish. The terminal status is partial, with exit code 42 and an explicit incomplete lighting stage in the integrity index. Capture setup errors, safety violations and failed visual jobs still stop the queue. Resuming the same source and settings retries deferred lighting and rebuilds the evidence and dashboard while reusing completed prop work. Older ledgers remain bound to their original sources. For Night 1, use the existing standalone visual factory lanes and their catalog-specific settings from revision `075b4ee` with separate recovery evidence.
