@@ -17,6 +17,41 @@ func _walk_meshes(node: Node, output: Array[MeshInstance3D]) -> void:
 	for child in node.get_children():
 		_walk_meshes(child, output)
 
+func _mounted_signs(hero: Node3D) -> bool:
+	var crossings := 0
+	var blades := 0
+	for node in hero.find_children("*", "Label3D", true, false):
+		var label := node as Label3D
+		var panel := label.get_parent() as MeshInstance3D
+		if not panel or not panel.mesh is BoxMesh or label.double_sided or label.no_depth_test:
+			return false
+		if label.billboard != BaseMaterial3D.BILLBOARD_DISABLED:
+			return false
+		var span := (panel.mesh as BoxMesh).size
+		var normal := Vector3.BACK if panel.global_position.z < 0 else Vector3.FORWARD
+		if not label.basis.z.is_equal_approx(normal):
+			return false
+		var delta := label.position - normal * span.z * .5
+		if not delta.is_equal_approx(normal * delta.length()) or delta.length() < .003 or delta.length() > .006:
+			return false
+		var rect := label.get_aabb().size
+		if rect.x > span.x or rect.y > span.y:
+			return false
+		match label.text:
+			"CROSS  /  M":
+				var post := panel.get_parent() as MeshInstance3D
+				if not post or not post.mesh is CylinderMesh:
+					return false
+				var contact := (post.mesh as CylinderMesh).top_radius + span.z * .5
+				if not is_equal_approx(panel.position.dot(normal), contact):
+					return false
+				crossings += 1
+			"CENTRAL  /  EXCHANGE":
+				blades += 1
+			_:
+				return false
+	return crossings == 3 and blades == 1
+
 func _check_site(site: Node3D, kind: String, rust: bool) -> bool:
 	if site == null:
 		_fail("Missing scanned " + kind + " source street placement")
@@ -84,6 +119,9 @@ func _check() -> void:
 	var signals := world.get_node_or_null("TrafficSignals")
 	if hero == null or session == null or city == null or signals == null:
 		_fail("Source street kit must live inside actual playable central junction")
+		return
+	if not _mounted_signs(hero):
+		_fail("Expected four depth-tested signs mounted on their own inward-facing panels")
 		return
 	var seed := int(session.get("world_seed"))
 	var manifest := WorldPlan.manifest_signature(session.call("get_world_manifest"))
