@@ -21,6 +21,23 @@ class CharacterCandidateTests(unittest.TestCase):
                 proc.assert_not_called()
             self.assertFalse(out.exists())
 
+    def test_standing_only(self):
+        pair = BATCHES["standing"]
+        self.assertEqual(pair, ("dev_rao", "rina_vale"))
+        self.assertTrue(set(pair) < set(BATCHES["core"]))
+        with tempfile.TemporaryDirectory() as root:
+            out = Path(root) / "standing"
+            with patch("character_candidates.subprocess.run") as proc, patch("builtins.print") as report:
+                run(out, list(pair))
+            proc.assert_not_called()
+            self.assertFalse(out.exists())
+            rows = [json.loads(args.args[0]) for args in report.call_args_list]
+            self.assertEqual([row["actor"] for row in rows], list(pair))
+            for row in rows:
+                actor = row["actor"]
+                self.assertEqual(row["profile_sha256"], hashlib.sha256(profile(actor)).hexdigest())
+                self.assertTrue({"idle", "walk", "talk_gestures"} <= set(ANIMATIONS[actor]))
+
     def test_staff_batch_does_not_repeat_core_cast(self):
         core, remaining = BATCHES["core"], BATCHES["remaining-staff"]
         self.assertEqual(len(core), 4)

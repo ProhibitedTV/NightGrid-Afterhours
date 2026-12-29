@@ -1,3 +1,6 @@
+import hashlib
+import tempfile
+from pathlib import Path
 import json
 import math
 import struct
@@ -55,6 +58,26 @@ class Gen2GrateTests(unittest.TestCase):
                             continue
                         values=[orient(p,q,(0,0,z)) for p,q in ((a,b),(b,c),(c,a))]
                         self.assertFalse(min(values)>=-1e-12 or max(values)<=1e-12)
+
+    def test_candidate_package(self):
+        from gen2_grate import produce
+        with tempfile.TemporaryDirectory() as temp:
+            manifests = []
+            for name in ("first", "repeat"):
+                out = Path(temp) / name
+                produce(out)
+                manifest = json.loads((out / "candidate.json").read_bytes())
+                self.assertEqual(manifest["status"], "candidate-only")
+                self.assertEqual(manifest["dimensions_m"], [WIDTH, DEPTH, LENGTH])
+                self.assertEqual(manifest["slots"], 14)
+                self.assertEqual(set(manifest["outputs"]), {"lod0.glb", "lod1.glb", "lod2.glb"})
+                for filename, info in manifest["outputs"].items():
+                    payload = (out / filename).read_bytes()
+                    self.assertEqual(info["sha256"], hashlib.sha256(payload).hexdigest())
+                    self.assertEqual(info["bytes"], len(payload))
+                self.assertRaises(FileExistsError, produce, out)
+                manifests.append(manifest)
+            self.assertEqual(*manifests)
 
     def test_deterministic_embedded_glb(self):
         maps=texture_data(SOURCE)

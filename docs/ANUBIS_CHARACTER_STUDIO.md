@@ -1,5 +1,11 @@
 # Anubis standing character pilot
 
+Select `--batch standing` to review only Dev Rao and Rina Vale with the
+existing candidate exporter. The default four-person queue is unchanged.
+A dry run prints both profile hashes and commands. Use a separate candidate
+directory and check for existing exact-profile exports before generation.
+Rig, materials, rights, clip retargeting and native review remain separate.
+
 Separate from static props: humans need coherent skinned geometry, texture maps and joint-preserving animation. Do not decimate skinned humans with the prop refinement pipeline. The four Codex staff imports in #464 use Ara 0.13.0 with MakeHuman assets and Idle/Walk; this candidate-only pilot follows that documented route. It does not alter those four binaries.
 
 The profile catalog includes the standing cast Dev Rao and Rina Vale, and the executive-floor seated cast Dana Mercer and Jetson Wang. Each candidate keeps its existing gameplay identity and uses an original fictional appearance profile. The revised Dev and Rina profiles use separate hair, tailoring and accessories. The seated profiles add chair entry, idle and stand clips from the existing Ara library.
