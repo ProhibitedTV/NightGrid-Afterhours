@@ -40,6 +40,9 @@ func _verify() -> void:
 	var collider := car.get_node("CollisionShape3D") as CollisionShape3D
 	var shape := collider.shape
 	# Real CharacterBody3D contact against a solid wall in an isolated airspace.
+	var notifications := [0]
+	car.set("occupied",true)
+	car.connect("hard_impact",func()->void: notifications[0]+=1)
 	car.global_position = Vector3(0, 100, 0)
 	car.rotation = Vector3.ZERO
 	var wall := StaticBody3D.new()
@@ -58,6 +61,9 @@ func _verify() -> void:
 		if car.get_slide_collision_count() > 0:
 			car.call("_resolve_contacts", Vector3(0, 0, -30))
 			break
+	car.set("occupied",false)
+	if not check(notifications[0]==1,"one hard impact for the occupied car"):
+		return
 	var zones: Vector4 = car.get("damage_zones")
 	if not check(zones.x > 0.5 and zones.y == 0.0 and float(car.get("condition")) < 100.0 and absf(float(car.get("speed"))) < 1.0, "real impact produces front damage and momentum loss"):
 		return
