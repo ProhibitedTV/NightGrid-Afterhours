@@ -16,6 +16,35 @@ const Civic = preload("res://scripts/civic_services.gd")
 const OUTPUT_FILE = "city-survey.json"
 var world
 var failed := false
+var _swept := {}
+
+# Sweep a bus-sized lane across both directions of every live atlas edge.
+# Only permanent road obstructions count, not occupants or moving traffic.
+func _check_lane(edge: String) -> void:
+	if _swept.has(edge):
+		return
+	_swept[edge] = true
+	var street: Dictionary = Road.streets()[edge]
+	var a: Vector2 = street.start
+	var b: Vector2 = street.end
+	var along := (b-a).normalized()
+	var across := Vector2(-along.y,along.x)
+	var width := 2.70
+	var length := a.distance_to(b)
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(length,2.85,width) if absf(along.x)>.5 else Vector3(width,2.85,length)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	for side in [-1.0,1.0]:
+		var mid: Vector2 = (a+b)*.5 + across*side*3.25
+		query.transform = Transform3D(Basis.IDENTITY,Vector3(mid.x,1.75,mid.y))
+		var hits: Array = world.get_world_3d().direct_space_state.intersect_shape(query,64)
+		_expect(hits.size()<64,"Lane query overflow "+edge)
+		for hit in hits:
+			if hit.collider is StaticBody3D:
+				_expect(false,"Road obstruction "+edge+" "+str(side)+" "+str(hit.collider.get_path()))
+
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -198,7 +227,11 @@ func _run() -> void:
 			if name.is_empty():
 				for slot in 2:
 					doc.parcels.append(_parcel(chunk,block,slot,center,district))
+			await physics_frame
+			for edge in links:
+				_check_lane(edge)
 			await process_frame
+	_expect(_swept.size()==144,"Incomplete street clearance census")
 	var folder := ProjectSettings.globalize_path("res://").path_join("qa-output")
 	DirAccess.make_dir_recursive_absolute(folder)
 	var file := FileAccess.open(folder.path_join(OUTPUT_FILE),FileAccess.WRITE)

@@ -1,11 +1,14 @@
 extends Node3D
 ## Fixed elevated transit corridor with accessible lifts and solid platforms.
-const STATIONS = [-232.0, -116.0, 0.0, 116.0, 232.0]
+const Plan = preload("res://scripts/world_plan.gd")
+const Road = preload("res://scripts/morrow_street_graph.gd")
+const TRACK_ROW = -1
+const STATIONS = [-4*Plan.BLOCK_SIZE, -2*Plan.BLOCK_SIZE, 0.0, 2*Plan.BLOCK_SIZE, 4*Plan.BLOCK_SIZE]
 const TrainVisual = preload("res://scripts/m_line_train_visual.gd")
 const Materials = preload("res://scripts/material_library.gd")
 const StationLift = preload("res://scripts/m_line_station_lift.gd")
 const STATION_NAMES = ["WEST QUAY GATE", "BRICKWATER CROSSING", "CENTRAL EXCHANGE", "HELIX TERMINAL", "EAST GARDENS"]
-const TRACK_Z = -58.0
+const TRACK_Z = TRACK_ROW * Plan.BLOCK_SIZE
 const TRAIN_LEVEL = 12.7
 const PLATFORM_FLOOR = 12.2825
 const PIER_SETBACK = 11.1
@@ -162,7 +165,7 @@ func can_alight() -> bool:
 	return doors_open()
 
 func station_entrance(index: int) -> Vector3:
-	return Vector3(STATIONS[clampi(index, 0, STATIONS.size() - 1)] + 9.0, 1.15, -48.0)
+	return Vector3(STATIONS[clampi(index, 0, STATIONS.size() - 1)] + 9.0, 1.15, TRACK_Z + 10.0)
 
 func alight_position(platform: bool = false) -> Vector3:
 	if platform:
@@ -221,7 +224,13 @@ func _build_track_and_stations() -> void:
 		_box(Vector3(0.0, 11.86, TRACK_Z + float(offset)),
 			Vector3(520.0, 0.11, 0.36), Color("46515d"), false, null, "METAL")
 	_build_sleepers()
-	for x in [-203.0, -145.0, -87.0, -29.0, 29.0, 87.0, 145.0, 203.0]:
+	# Each curb support belongs to a surveyed street, halfway between
+	# cross streets. The setback leaves both traffic lanes clear.
+	for column in range(-Plan.GRID_RADIUS,Plan.GRID_RADIUS):
+		var start := Vector2i(column,TRACK_ROW)
+		var edge := Road.legacy_edge_id(start,start+Vector2i.RIGHT)
+		var street: Dictionary = Road.streets()[edge]
+		var x: float = (street.start.x+street.end.x)*.5
 		_station_box(self, Vector3(x, 5.20, TRACK_Z + PIER_SETBACK),
 			Vector3(1.48, 10.4, 1.58), "CONCRETE", Color("63717c"), "MLinePier_%d" % int(x))
 		_station_box(self, Vector3(x, 0.22, TRACK_Z + PIER_SETBACK),

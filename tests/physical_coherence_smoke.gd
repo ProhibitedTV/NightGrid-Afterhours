@@ -85,6 +85,22 @@ func _exit_car() -> void:
 	if world.get("current_car") == car:
 		world.call("_toggle_car")
 
+func _check_bus_sweep(bounds: AABB) -> void:
+	# The half diagonal contains the complete 2.7 by 8.3 m coach for
+	# every heading, including while it turns around a loop corner.
+	var radius := Vector2(1.35,4.15).length()
+	var obstacle := Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
+	for bus in world.get_node("SurfaceTraffic").get("buses"):
+		var route: Array = bus.get("route")
+		_expect(route.size()>=4,"Missing live coach route")
+		for i in route.size():
+			var a: Vector3 = route[i]
+			var b: Vector3 = route[(i+1)%route.size()]
+			var lo := Vector2(minf(a.x,b.x),minf(a.z,b.z))
+			var hi := Vector2(maxf(a.x,b.x),maxf(a.z,b.z))
+			var gap := (lo-obstacle.end).max(obstacle.position-hi).max(Vector2.ZERO)
+			_expect(gap.length()>radius, "Coach sweep meets M-Line structure "+str(bus.name))
+
 func _check_rail_clearance() -> void:
 	for x in range(-203,204,58):
 		for prefix in ["MLinePier_", "PierFooting_", "PierGirder_"]:
@@ -96,6 +112,8 @@ func _check_rail_clearance() -> void:
 			var skin := support.find_children("*","MeshInstance3D",false,false)[0] as MeshInstance3D
 			var size := (shape.shape as BoxShape3D).size
 			var bounds := shape.global_transform * AABB(-size*.5,size)
+			if bounds.position.y <= 5:
+				_check_bus_sweep(bounds)
 			_expect(bounds.is_equal_approx(skin.global_transform * skin.get_aabb()),"Pier render and collider must match")
 			_expect(bounds.position.y > 5 or (bounds.position.z > Rail.TRACK_Z+7 and absf(bounds.get_center().x-x)<.01),
 				"Pier inside a traffic lane or intersection")
@@ -110,6 +128,7 @@ func _check_rail_clearance() -> void:
 			var bounds := collider.global_transform * AABB(-size*.5,size)
 			if bounds.position.y>5 or bounds.end.y<=.24:
 				continue # Above the vehicle envelope or a flush curb ramp.
+			_check_bus_sweep(bounds)
 			_expect(bounds.position.z>Rail.TRACK_Z+7 and bounds.position.x>Rail.STATIONS[i]+7,
 				"Station entrance impedes a through lane at "+str(i))
 

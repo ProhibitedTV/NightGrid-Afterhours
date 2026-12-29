@@ -1,0 +1,189 @@
+{
+	"adapter": "NVIDIA GeForce RTX 3060",
+	"driver": "vulkan",
+	"renderer": "forward_plus",
+	"revision": "b41727925811b2c0af8d2cd9dfee02924c9e06c2",
+	"seed": 834726,
+	"shots": [
+		{
+			"camera": "(-193.0, 3.0, -54.0)",
+			"file": "dock-front.png",
+			"fov": 70.0,
+			"hour": 12.0,
+			"look": "(-192.5, 4.3, -43.88)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "5ed0d48ab99af9c45053b5d44817eae84316e51bd06b02c2a25551bb5f7c59b5"
+		},
+		{
+			"camera": "(-175.0, 5.0, -46.0)",
+			"file": "dock-east.png",
+			"fov": 70.0,
+			"hour": 12.0,
+			"look": "(-192.5, 6.0, -34.0)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "fb429adebb9550da76854bb5143907747410246bfae5652d847e2e4ef160f9f6"
+		},
+		{
+			"camera": "(-211.0, 32.0, -55.0)",
+			"file": "dock-roof.png",
+			"fov": 70.0,
+			"hour": 12.0,
+			"look": "(-192.5, 10.0, -34.0)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "5008d921b8ea3d1495e1894f2333f31f403103f93c8ee37c19b9c75119027c6c"
+		},
+		{
+			"camera": "(-192.0, 6.0, -5.0)",
+			"file": "dock-back.png",
+			"fov": 70.0,
+			"hour": 12.0,
+			"look": "(-192.5, 7.0, -25.0)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "56daeb8805240ca7a211c26d38db42dad7bf7f138772468edecc4be0ebf82327"
+		},
+		{
+			"camera": "(-202.9, 3.0, -46.0)",
+			"file": "dock-west.png",
+			"fov": 70.0,
+			"hour": 12.0,
+			"look": "(-198.4, 4.0, -35.0)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "9c893475953bcadbfb199f743fefe5c726eb199f149897db65542b939ff8fbcd"
+		},
+		{
+			"camera": "(-193.0, 3.0, -54.0)",
+			"file": "dock-night.png",
+			"fov": 70.0,
+			"hour": 22.0,
+			"look": "(-192.5, 4.3, -43.88)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "f85f3e1b015c5267afd559a658409b22a33d8e947b2e6b55fa3ffb1bda7631fe"
+		},
+		{
+			"camera": "(121.0, 1.6, -125.7)",
+			"file": "glassline-west.png",
+			"fov": 70.0,
+			"hour": 19.6667,
+			"look": "(125.3, 1.0, -125.2)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "5455ebc4cefb652d268a9fb42c2662ea7d1687fe05b893946cf60d431d9d849d"
+		},
+		{
+			"camera": "(128.0, 1.6, -125.7)",
+			"file": "glassline-east.png",
+			"fov": 70.0,
+			"hour": 19.6667,
+			"look": "(125.3, 1.0, -125.2)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "e84dbdd36cc66b94e344c9f1ca93bfe8b8f8e7ab7b434144461d9c6f3312608a"
+		},
+		{
+			"camera": "(125.3, 1.6, -129.0)",
+			"file": "glassline-north.png",
+			"fov": 70.0,
+			"hour": 12.0,
+			"look": "(125.3, 1.0, -125.2)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "63738bcbc7830007d778f07226ffe9ddb694a236a36d7c6ffc7f69e2830ddd0b"
+		},
+		{
+			"camera": "(125.3, 1.6, -121.0)",
+			"file": "glassline-south.png",
+			"fov": 70.0,
+			"hour": 22.0,
+			"look": "(125.3, 1.0, -125.2)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "51293cb2bf3422af496ca4f18f04c4b9dd5ad30506a468105d68a382964c8a9d"
+		},
+		{
+			"camera": "(109.0, 1.7, -121.0)",
+			"file": "glassline-outreach.png",
+			"fov": 70.0,
+			"hour": 19.6667,
+			"look": "(107.6, 1.2, -124.6)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "0fadc0963b7d634338294ace08b68f397638c40c376b8746b8c4b48d15063ab8"
+		},
+		{
+			"camera": "(203.0, 3.0, 28.0)",
+			"file": "commons-face.png",
+			"fov": 70.0,
+			"hour": 12.0,
+			"look": "(203.0, 5.4, 35.74)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "d1743a3f030815b17c1a3a31e670ccdcddac7c0cae4b61f4ec8b4c52c7660939"
+		},
+		{
+			"camera": "(203.0, 3.0, 52.0)",
+			"file": "commons-reverse.png",
+			"fov": 70.0,
+			"hour": 22.0,
+			"look": "(203.0, 5.4, 35.74)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "bce802e90b4ad659b20d2c32da1f988981b3c37b12d2c4ad554524d697d7fb67"
+		},
+		{
+			"camera": "(121.0, 1.6, -125.7)",
+			"file": "glassline-revisit.png",
+			"fov": 70.0,
+			"hour": 19.6667,
+			"look": "(125.3, 1.0, -125.2)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "4129144f969f1e3e3709e4d39b9f7dc9bffa9e9e0f7d4bfeb90c23adf383afa7"
+		},
+		{
+			"camera": "(203.0, 4.871914, 41.78042)",
+			"file": "horizon-gameplay-camera.png",
+			"fov": 70.0,
+			"hour": 2.02,
+			"look": "(203.0, 2.395103, 38.0)",
+			"resolution": [
+				1886,
+				1061
+			],
+			"sha256": "437503a24f9fbe441278190571a283d7178547ca3fe6a67d802290841aec1ce1"
+		}
+	]
+}
