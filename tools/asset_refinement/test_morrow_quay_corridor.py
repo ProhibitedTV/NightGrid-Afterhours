@@ -21,6 +21,10 @@ class QuayCorridorTests(unittest.TestCase):
                 source = root / "scripts" / (file + ".gd")
                 (folder / source.name).write_bytes(source.read_bytes())
             for file, original, moved in [
+                ("rail_system.gd", "const TRACK_ROW = -1", "const TRACK_ROW = -2"),
+                ("rail_system.gd", "street.end.x)*.5", "street.end.x)*.4"),
+                ("rail_system.gd", "2*Plan.BLOCK_SIZE", "3*Plan.BLOCK_SIZE"),
+                ("world_plan.gd", "const GRID_RADIUS = 4", "const GRID_RADIUS = 5"),
                 ("slip_basin.gd", "const SEA = -.56", "const SEA = -1.15"),
                 ("city_perimeter.gd", "SlipBasin.SEA, -658.0", "SlipBasin.SEA, -654.0"),
                 ("city_perimeter.gd", "824.0, 1146.0", "824.0, 1142.0"),
