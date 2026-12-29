@@ -1,0 +1,475 @@
+{
+  "schema": 1,
+  "main": "98d75cebe3e589bc31c59e2f0e6c0aacaf214b9e",
+  "campaign_head": "c6d7f4a8e3433595d989fc2b9678258e2e9a4fa0",
+  "save_version": 2,
+  "unit": "m",
+  "axes": "X width, Y height, Z length, nose at negative Z",
+  "world": "scripts/world.gd",
+  "constructors": [
+    "_spawn_traffic",
+    "_create_car",
+    "_build_routine_patrols",
+    "_spawn_police"
+  ],
+  "controller": "scripts/car.gd",
+  "catalog": "scripts/road_car_catalog.gd",
+  "save": "scripts/game_session.gd",
+  "origin": "NightGrid original vehicle families. See family manifests for dependencies.",
+  "art_status": "candidate, human and commercial approval not implied",
+  "history": [
+    {
+      "pr": 218,
+      "head": "2f9bef61ad4f8fb3cfea5f41487ce4e1ce2ec2ed",
+      "merged": false,
+      "state": "closed"
+    },
+    {
+      "pr": 219,
+      "head": "cc8b2ee128f0ecc475956c5aeb687ecac9cc3ca6",
+      "merged": false,
+      "state": "closed"
+    },
+    {
+      "pr": 220,
+      "head": "d14e0268e951c89e0e4c90d77a9b1d6ccd701796",
+      "merged": false,
+      "state": "closed"
+    }
+  ],
+  "models": {
+    "cinder_r9": {
+      "address": "city:cinder_r9",
+      "ambient": [
+        "outer-06",
+        "inner-01",
+        "core-00"
+      ],
+      "axles_z_m": [
+        -1.43,
+        1.44
+      ],
+      "bay": [
+        -5,
+        18
+      ],
+      "box_m": [
+        2.03,
+        1.31,
+        4.66
+      ],
+      "name": "Cinder R9",
+      "parking": [
+        [
+          2,
+          "street:cinder_01"
+        ],
+        [
+          6,
+          "street:cinder_02"
+        ],
+        [
+          8,
+          "street:cinder_03"
+        ]
+      ],
+      "radius_m": 0.358,
+      "traffic_z_m": [
+        -1.361,
+        1.3706
+      ],
+      "role": "Low two-seat supercar",
+      "issues": [
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        230
+      ],
+      "body": "assets/models/nightgrid/road_cars/cinder_r9.gltf",
+      "manifest": "assets/models/nightgrid/road_cars/source.json",
+      "recipe": "tools/art/author_cinder_r9.py",
+      "rig": "scripts/road_car_visual.gd",
+      "doors": "scissor",
+      "audio": "scripts/road_car_audio.gd",
+      "lights": "headlamps and rear lighting",
+      "playable": true,
+      "traffic_derivative": true,
+      "police": false
+    },
+    "kestrel_s6": {
+      "address": "city:kestrel_s6",
+      "ambient": [
+        "perimeter-03",
+        "perimeter-07",
+        "outer-01",
+        "outer-05",
+        "inner-00",
+        "inner-03",
+        "core-02"
+      ],
+      "axles_z_m": [
+        -1.4,
+        1.43
+      ],
+      "bay": [
+        -5,
+        -27
+      ],
+      "box_m": [
+        2.2,
+        1.77,
+        4.7
+      ],
+      "name": "Kestrel S6",
+      "parking": [
+        [
+          0,
+          "street:kestrel_01"
+        ],
+        [
+          1,
+          "street:kestrel_02"
+        ],
+        [
+          3,
+          "street:kestrel_03"
+        ],
+        [
+          4,
+          "street:kestrel_04"
+        ],
+        [
+          5,
+          "street:kestrel_05"
+        ],
+        [
+          7,
+          "street:kestrel_06"
+        ],
+        [
+          9,
+          "street:kestrel_07"
+        ],
+        [
+          10,
+          "street:kestrel_08"
+        ],
+        [
+          11,
+          "street:kestrel_09"
+        ]
+      ],
+      "radius_m": 0.365,
+      "traffic_z_m": [
+        -1.2351,
+        1.2616
+      ],
+      "role": "Upright utility and service vehicle",
+      "issues": [
+        20,
+        184,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217
+      ],
+      "body": "assets/models/nightgrid/kestrel_s6_utility/kestrel_s6_utility.glb",
+      "manifest": "assets/models/nightgrid/kestrel_s6_utility/source.json",
+      "recipe": "tools/art/author_kestrel_utility.py",
+      "rig": "scripts/imported_vehicle_visual.gd",
+      "doors": "hinged",
+      "audio": "scripts/road_car_audio.gd",
+      "lights": "headlamps and rear lighting",
+      "playable": true,
+      "traffic_derivative": true,
+      "police": true
+    },
+    "kite_rs": {
+      "address": "city:kite_rs",
+      "ambient": [
+        "perimeter-01",
+        "perimeter-06",
+        "outer-04",
+        "inner-02",
+        "core-01"
+      ],
+      "axles_z_m": [
+        -1.24,
+        1.235
+      ],
+      "bay": [
+        5,
+        34
+      ],
+      "box_m": [
+        1.79,
+        1.445,
+        3.86
+      ],
+      "name": "Kite RS",
+      "parking": [],
+      "radius_m": 0.308,
+      "traffic_z_m": [
+        -1.24,
+        1.235
+      ],
+      "role": "City hatch",
+      "issues": [
+        234
+      ],
+      "body": "assets/models/nightgrid/motor_pool/kite_rs.glb",
+      "manifest": "assets/models/nightgrid/motor_pool/source.json",
+      "recipe": "tools/art/author_cascadia_fleet.py",
+      "rig": "scripts/imported_vehicle_visual.gd",
+      "doors": "hinged",
+      "audio": "scripts/road_car_audio.gd",
+      "lights": "headlamps and rear lighting",
+      "playable": true,
+      "traffic_derivative": true,
+      "police": false
+    },
+    "regent_lx": {
+      "address": "city:regent_lx",
+      "ambient": [
+        "perimeter-05",
+        "outer-03",
+        "inner-04",
+        "core-03"
+      ],
+      "axles_z_m": [
+        -1.55,
+        1.46
+      ],
+      "bay": [
+        -53,
+        -35
+      ],
+      "box_m": [
+        1.954,
+        1.477,
+        5.08
+      ],
+      "name": "Regent LX",
+      "parking": [],
+      "radius_m": 0.354,
+      "traffic_z_m": [
+        -1.3397,
+        1.2619
+      ],
+      "role": "Executive saloon",
+      "issues": [
+        234
+      ],
+      "body": "assets/models/nightgrid/motor_pool/regent_lx.glb",
+      "manifest": "assets/models/nightgrid/motor_pool/source.json",
+      "recipe": "tools/art/author_cascadia_fleet.py",
+      "rig": "scripts/imported_vehicle_visual.gd",
+      "doors": "hinged",
+      "audio": "scripts/road_car_audio.gd",
+      "lights": "headlamps and rear lighting",
+      "playable": true,
+      "traffic_derivative": true,
+      "police": false
+    },
+    "relay_c8": {
+      "address": "city:relay_c8",
+      "ambient": [
+        "perimeter-00",
+        "inner-05"
+      ],
+      "axles_z_m": [
+        -1.756,
+        1.661
+      ],
+      "bay": [
+        -63,
+        26
+      ],
+      "box_m": [
+        2.054,
+        2.358,
+        5.512
+      ],
+      "name": "Relay C8",
+      "parking": [],
+      "radius_m": 0.361,
+      "traffic_z_m": [
+        -1.405,
+        1.329
+      ],
+      "role": "Panel van",
+      "issues": [
+        234
+      ],
+      "body": "assets/models/nightgrid/motor_pool/relay_c8.glb",
+      "manifest": "assets/models/nightgrid/motor_pool/source.json",
+      "recipe": "tools/art/author_cascadia_fleet.py",
+      "rig": "scripts/imported_vehicle_visual.gd",
+      "doors": "hinged",
+      "audio": "scripts/road_car_audio.gd",
+      "lights": "headlamps and rear lighting",
+      "playable": true,
+      "traffic_derivative": true,
+      "police": false
+    },
+    "tor_t4": {
+      "address": "city:tor_t4",
+      "ambient": [
+        "perimeter-02",
+        "outer-00"
+      ],
+      "axles_z_m": [
+        -1.682,
+        1.568
+      ],
+      "bay": [
+        63,
+        -27
+      ],
+      "box_m": [
+        2.118,
+        1.873,
+        5.382
+      ],
+      "name": "Tor T4",
+      "parking": [],
+      "radius_m": 0.408,
+      "traffic_z_m": [
+        -1.3429,
+        1.2519
+      ],
+      "role": "Trail pickup",
+      "issues": [
+        234
+      ],
+      "body": "assets/models/nightgrid/motor_pool/tor_t4.glb",
+      "manifest": "assets/models/nightgrid/motor_pool/source.json",
+      "recipe": "tools/art/author_cascadia_fleet.py",
+      "rig": "scripts/imported_vehicle_visual.gd",
+      "doors": "hinged",
+      "audio": "scripts/road_car_audio.gd",
+      "lights": "headlamps and rear lighting",
+      "playable": true,
+      "traffic_derivative": true,
+      "police": false
+    },
+    "vesper_v2": {
+      "address": "city:vesper_v2",
+      "ambient": [
+        "perimeter-04",
+        "outer-02"
+      ],
+      "axles_z_m": [
+        -1.38,
+        1.33
+      ],
+      "bay": [
+        5,
+        -18
+      ],
+      "box_m": [
+        2.01,
+        1.35,
+        4.52
+      ],
+      "name": "Vesper V2",
+      "parking": [],
+      "radius_m": 0.365,
+      "traffic_z_m": [
+        -1.3655,
+        1.316
+      ],
+      "role": "Open roadster",
+      "issues": [
+        237
+      ],
+      "body": "assets/models/nightgrid/vesper_v2/vesper_v2_lod0.glb",
+      "manifest": "assets/models/nightgrid/vesper_v2/source.json",
+      "recipe": "tools/vehicles/author_vesper_v2_blender.py",
+      "rig": "scripts/imported_vehicle_visual.gd",
+      "doors": "hinged",
+      "audio": "scripts/road_car_audio.gd",
+      "lights": "headlamps and rear lighting",
+      "playable": true,
+      "traffic_derivative": true,
+      "police": false
+    }
+  },
+  "original_s6": {
+    "box_m": [
+      2.35,
+      1.65,
+      4.7
+    ],
+    "rig": "scripts/kestrel_s6_visual.gd",
+    "body": "assets/models/nightgrid/motor_pool/street_s6.res",
+    "passenger": "assets/models/nightgrid/motor_pool/s6_passenger.res",
+    "doors": "taxi passenger animation",
+    "audio": "scripts/kestrel_vehicle_audio.gd",
+    "lights": "headlamps, patrol kit on police variant",
+    "routine_patrols": 2,
+    "dispatch_cap_including_returning": 5,
+    "dispatch": "scripts/police_dispatch.gd"
+  },
+  "ambient": {
+    "family": "commuter",
+    "controller": "scripts/traffic_vehicle.gd",
+    "spawner": "scripts/traffic_system.gd",
+    "rig": "scripts/civilian_car_coachwork.gd",
+    "recipe": "tools/art/bake_traffic_fleet.gd",
+    "body": "assets/models/nightgrid/motor_pool/traffic.res",
+    "box_m": [
+      2.25,
+      1.55,
+      4.55
+    ],
+    "routes": {
+      "perimeter": 8,
+      "outer": 7,
+      "inner": 6,
+      "core": 4
+    },
+    "playable": false,
+    "pooled_cap": 16,
+    "pooled": "scripts/ambient_traffic_pool.gd",
+    "doors": "fixed closed",
+    "lights": "braking shader",
+    "audio": "scripts/traffic_spatial_audio.gd"
+  },
+  "bus": {
+    "family": "city_bus",
+    "ids": [
+      "bus-0",
+      "bus-1",
+      "bus-2",
+      "bus-3"
+    ],
+    "controller": "scripts/traffic_vehicle.gd",
+    "spawner": "scripts/traffic_system.gd",
+    "rig": "scripts/bus_coachwork.gd",
+    "wheels": "scripts/traffic_wheel_mesh.gd",
+    "box_m": [
+      2.7,
+      2.85,
+      8.3
+    ],
+    "axles_z_m": [
+      -2.55,
+      2.55
+    ],
+    "playable": false,
+    "rideable": true,
+    "stops": 16,
+    "doors": "boarding via dwell state",
+    "audio": "scripts/traffic_spatial_audio.gd",
+    "lights": "coachwork material, no added lights"
+  }
+}
