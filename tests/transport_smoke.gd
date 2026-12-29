@@ -210,6 +210,172 @@ func _check_bus_stop_resources(traffic: Node3D) -> bool:
 			return false
 	return meshes.size() == 2 and materials.size() == 2 and meshes[0] != meshes[1] and materials[0] != materials[1]
 
+func _check_landing(world, at: Vector3, id: String) -> bool:
+	var player: CharacterBody3D = world.player
+	if world.current_transit != null or not player.global_position.is_equal_approx(at) or not player.visible or player.collision_layer != 1:
+		_fail("Alighting failed at " + id)
+		return false
+	var shape := player.get_node("CollisionShape3D") as CollisionShape3D
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape.shape
+	query.collision_mask = 1
+	query.exclude = [player.get_rid()]
+	query.transform = shape.global_transform
+	var space := player.get_world_3d().direct_space_state
+	var hits := space.intersect_shape(query)
+	if not hits.is_empty():
+		_fail("Blocked passenger landing " + id + " " + str(at) + " " + str(hits[0].collider.get_path()))
+		return false
+	var floor_check := PhysicsRayQueryParameters3D.create(at, at - Vector3.UP * 2., 1, [player.get_rid()])
+	var floor_hit := space.intersect_ray(floor_check)
+	if floor_hit.is_empty() or floor_hit.normal.y < .72:
+		_fail("Unsupported passenger landing " + id)
+		return false
+	return true
+
+func _check_passenger(world, session: Node, vehicle: Node3D, kind: String, id: String, save: bool) -> bool:
+	world._toggle_transit()
+	if world.current_transit != vehicle or world.transit_kind != kind:
+		_fail("Wrong boarding target " + id)
+		return false
+	if save:
+		var data: Dictionary = session.call("make_snapshot", world._capture_snapshot())
+		if not session.call("is_valid_snapshot", data):
+			_fail("Invalid passenger snapshot " + id)
+			return false
+		world._toggle_transit()
+		world._apply_snapshot(data)
+		if world.current_transit != vehicle or world.transit_kind != kind:
+			_fail("Wrong restored passenger " + id)
+			return false
+	world._toggle_transit()
+	return true
+
+func _check_blocked_curb(world, bus: CharacterBody3D) -> bool:
+	var wall := StaticBody3D.new()
+	var collider := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(.25, 3., 12.)
+	collider.shape = box
+	wall.add_child(collider)
+	wall.transform = bus.global_transform
+	wall.position += bus.global_basis.x * 4.
+	world.add_child(wall)
+	world._toggle_transit()
+	world._toggle_transit()
+	var held: bool = world.current_transit == bus and not world.player.visible and world.player.collision_layer == 0
+	wall.free()
+	if not held:
+		_fail("Passenger exited through a blocked curb")
+		return false
+	world._toggle_transit()
+	if world.current_transit != null:
+		_fail("No retry after curb cleared")
+		return false
+	return true
+
+func _check_delivery(world, session: Node) -> bool:
+	var opening = preload("res://scripts/opening_story.gd")
+	world.progression.credit_once(opening.RECEIPT, opening.SEVERANCE)
+	world.courier_mission.gig_economy = true
+	world.venue_system.set_hour(12.)
+	world._refresh_courier_target()
+	var start: Vector3 = world.venue_system.venue_position("moon_noodles")
+	var finish: Vector3 = world.civic_services.position_for("freight_control")
+	var runs: int = world.deliveries
+	var cash: int = world.cash
+	var reward: int = world.courier_mission.payout()
+	if not world.mission_position.is_equal_approx(start) or start.distance_to(finish) < 5.3:
+		_fail("QuotaDrop pickup detached from Moon Noodles")
+		return false
+	world.city_details.set_focus(start)
+	world.player.global_position = start
+	world._advance_mission()
+	if not world.carrying or not world.mission_position.is_equal_approx(finish):
+		_fail("QuotaDrop pickup did not bind to Freight Control")
+		return false
+	var data: Dictionary = session.call("make_snapshot", world._capture_snapshot())
+	if not session.call("is_valid_snapshot", data):
+		_fail("Invalid in-progress courier save")
+		return false
+	world._apply_snapshot(data)
+	if not world.carrying or not world.mission_position.is_equal_approx(finish):
+		_fail("Restored order lost its customer")
+		return false
+	world.city_details.set_focus(finish)
+	world.player.global_position = finish
+	world._advance_mission()
+	if world.carrying or world.deliveries != runs + 1 or reward <= 0 or world.cash != cash + reward:
+		_fail("Restored delivery failed to settle the canonical order")
+		return false
+	return true
+
+func _check_network(world, session: Node) -> bool:
+	var stops := {}
+	var traffic = world.traffic
+	var rail = world.rail
+	var roads = preload("res://scripts/morrow_street_graph.gd")
+	var before: Dictionary = world._capture_snapshot()
+	for bus in traffic.buses:
+		bus.dwell_remaining = 0.
+	for bus in traffic.buses:
+		# Exercise one coach at a time. The second coach on this loop
+		# initially occupies one of the same eight stops.
+		for other in traffic.buses:
+			other.collision_layer = 1 if other == bus else 0
+		var original: Dictionary = bus.snapshot()
+		for i in bus.stop_points.size():
+			var at: Vector3 = bus.stop_points[i]
+			var leg := floori(i / 2.0)
+			var direction: Vector3 = bus.route[leg].direction_to(bus.route[(leg+1)%4])
+			var id := "%s/%d" % [bus.vehicle_id, i]
+			var right := Vector3(-direction.z, 0., direction.x)
+			var start := at - direction * 17. - right * 3.25
+			var junction := Vector2i((Vector2(start.x, start.z) / traffic.CELL).round())
+			var edge: String = roads.legacy_edge_id(junction, junction + Vector2i(direction.x, direction.z))
+			if edge.is_empty() or not roads.streets().has(edge) or not roads.legacy_position(junction).is_equal_approx(Vector2(start.x, start.z)):
+				_fail("Bus stop detached from its directed street " + id)
+				return false
+			var state := original.duplicate()
+			state.merge({"position":[at.x,at.y,at.z],"yaw":atan2(-direction.x,-direction.z),
+				"next_index":(leg+1)%4,"speed":0.,"dwell":6.,"last_served":i}, true)
+			bus.apply_snapshot(state)
+			var curb: Vector3 = bus.alight_position()
+			world.city_details.set_focus(curb)
+			var landing: Vector3 = world._clear_bus_exit(bus)
+			if not landing.is_finite() or landing.distance_to(curb) > 3.01:
+				_fail("No reachable curb for " + id + " " + str(curb))
+				return false
+			if traffic.get_boardable_bus(landing + Vector3.UP * 6.) != null:
+				_fail("Bus reachable from overhead platform " + id)
+				return false
+			world.player.global_position = landing
+			if not _check_passenger(world,session,bus,"BUS",id,i==0) or not _check_landing(world,landing,id):
+				return false
+			if i == 0 and not _check_blocked_curb(world, bus):
+				return false
+			stops[Vector2(at.x,at.z)] = true
+		bus.apply_snapshot(original)
+	for bus in traffic.buses:
+		bus.collision_layer = 1
+	if stops.size()!=16 or not stops.has_all(traffic.get_map_stops()):
+		_fail("Phone stops and served routes disagree")
+		return false
+	for i in rail.STATIONS.size():
+		var step := -1 if i==rail.STATIONS.size()-1 else 1
+		rail.restore({"x":rail.STATIONS[i],"current_station":i,"next_station":i+step,"direction":step,"speed":0.,"dwell":6.})
+		var platform: Vector3 = rail.alight_position(true)
+		var id := "m-line:%d" % i
+		world.city_details.set_focus(platform)
+		world.player.global_position = platform
+		if not _check_passenger(world,session,rail.get_node("MorrowLineTrain"),"TRAIN",id,true) or not _check_landing(world,platform,id):
+			return false
+	if not _check_delivery(world,session):
+		return false
+	world._apply_snapshot(session.call("make_snapshot",before))
+	print("NETWORK PASS 4 buses / 16 stops / 5 platforms / Moon Noodles to Freight Control")
+	return true
+
 func _check() -> void:
 	var scene: PackedScene = load("res://scenes/main.tscn")
 	if scene == null:
@@ -218,6 +384,7 @@ func _check() -> void:
 	var world: Node3D = scene.instantiate()
 	root.add_child(world)
 	await process_frame
+	world.get_node("GameMenus").call("hide_for_game")
 	var signals := world.get_node_or_null("TrafficSignals")
 	var traffic := world.get_node_or_null("SurfaceTraffic")
 	var rail := world.get_node_or_null("MorrowLine")
@@ -456,6 +623,8 @@ func _check() -> void:
 		return
 	if road_sample.global_position.distance_to(old_car_position) < 0.4:
 		_fail("NPC car did not move on a scheduled road lane")
+		return
+	if not _check_network(world, session):
 		return
 	session.call("start_new_game")
 	if int(session.get("world_seed")) != seed_value:

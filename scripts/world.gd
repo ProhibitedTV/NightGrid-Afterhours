@@ -3478,6 +3478,37 @@ func _build_transport() -> void:
 	add_child(rail)
 	city_details.fit_platform_signs(rail, city_perimeter.get_node_or_null("Cascadia"))
 
+func _clear_bus_exit(bus: CharacterBody3D) -> Vector3:
+	# Probe the actual loaded stop only when the rider asks to leave. Some
+	# canonical drop points overlap street trees or a building entrance.
+	var space := get_world_3d().direct_space_state
+	var shape := player.get_node("CollisionShape3D") as CollisionShape3D
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape.shape
+	query.collision_mask = 1
+	query.exclude = [player.get_rid(), bus.get_rid()]
+	var curb: Vector3 = bus.call("alight_position")
+	var axis := bus.global_basis
+	for offset in [Vector2.ZERO, Vector2(-.8, 0), Vector2(0, -1), Vector2(0, 1),
+			Vector2(-.8, -1), Vector2(-.8, 1), Vector2(0, -2), Vector2(0, 2),
+			Vector2(-.8, -2), Vector2(-.8, 2), Vector2(0, -3), Vector2(0, 3)]:
+		var at: Vector3 = curb + axis.z * offset.y + axis.x * offset.x
+		var floor_ray := PhysicsRayQueryParameters3D.create(at, at - Vector3.UP * 1.8, 1, query.exclude)
+		var support := space.intersect_ray(floor_ray)
+		if support.is_empty() or support.normal.y < .72 or absf(support.position.y) > .4:
+			continue
+		query.motion = Vector3.ZERO
+		query.transform = Transform3D(Basis.IDENTITY, at + shape.position)
+		if not space.intersect_shape(query, 1).is_empty():
+			continue
+		# Check a corridor from the curbside of the coach. Reject points
+		# behind opaque walls, even if the capsule itself fits there.
+		query.transform.origin -= axis.x * 4.7
+		query.motion = axis.x * 4.7
+		if space.intersect_shape(query, 1).is_empty() and space.cast_motion(query)[0] >= 1.:
+			return at
+	return Vector3.INF
+
 func _toggle_transit() -> void:
 	skate.stop()
 	if current_car != null:
@@ -3492,7 +3523,10 @@ func _toggle_transit() -> void:
 			if not bool(current_transit.call("is_boardable")):
 				_notify("Wait for the bus to stop before alighting.")
 				return
-			exit_pos = current_transit.call("alight_position")
+			exit_pos = _clear_bus_exit(current_transit as CharacterBody3D)
+			if not exit_pos.is_finite():
+				_notify("The curb is blocked. Stay aboard and try again at a clear stop.")
+				return
 		else:
 			if not bool(rail.call("can_alight")):
 				_notify("M-Line is moving. Wait for the next station.")
