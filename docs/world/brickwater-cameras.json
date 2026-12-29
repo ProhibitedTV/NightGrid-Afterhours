@@ -1,0 +1,88 @@
+{
+  "args": [
+    "--forge-pair"
+  ],
+  "driver": "vulkan",
+  "engine": "4.8-stable (official)",
+  "fog": true,
+  "glow": true,
+  "gpu": "NVIDIA GeForce RTX 3060",
+  "method": "forward_plus",
+  "physics_hz": 60,
+  "ready_ms": 29737,
+  "scale": 1.0,
+  "seed": 834726,
+  "shots": {
+    "north-night": {
+      "camera": "[X: (-1.0, 0.0, 0.0), Y: (-0.0, 0.999953, -0.009722), Z: (-0.0, -0.009722, -0.999953), O: (-86.8, 1.72, 68.2)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 65.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "ssil": false,
+      "weather": "clear",
+      "jpg_sha256": "53690ef0584ea49ccc5a8d05770210285f88a72c789f96e8f6f2895a487b459b"
+    },
+    "north-noon": {
+      "camera": "[X: (-1.0, 0.0, 0.0), Y: (-0.0, 0.999953, -0.009722), Z: (-0.0, -0.009722, -0.999953), O: (-86.8, 1.72, 68.2)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 65.0,
+      "hour": 12.0,
+      "sky": "clear_day",
+      "ssil": false,
+      "weather": "clear",
+      "jpg_sha256": "9dee85c27cea56e721a58a6d05634cbac1c1493eead369cfec844df8ab1a386c"
+    },
+    "south-night": {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.999953, 0.009722), Z: (0.0, -0.009722, 0.999953), O: (-86.8, 1.72, 105.8)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 65.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "ssil": false,
+      "weather": "clear",
+      "jpg_sha256": "d0de431ee33780a08740c3a032a3192ad8bbe68f93db723cb822086a725fe536"
+    },
+    "south-noon": {
+      "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.999953, 0.009722), Z: (0.0, -0.009722, 0.999953), O: (-86.8, 1.72, 105.8)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 65.0,
+      "hour": 12.0,
+      "sky": "clear_day",
+      "ssil": false,
+      "weather": "clear",
+      "jpg_sha256": "87b3349c8f7593cb568accfd39f6ff7a64f052df8b2b03e3a9dda777ddc98e80"
+    },
+    "street-night": {
+      "camera": "[X: (-0.780869, 0.0, -0.624695), Y: (0.01463, 0.999726, -0.018288), Z: (0.624524, -0.02342, -0.780654), O: (-74.0, 1.72, 58.0)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 65.0,
+      "hour": 22.1,
+      "sky": "moonlit_night",
+      "ssil": false,
+      "weather": "clear",
+      "jpg_sha256": "413b44c2d12924be7b0c6db7d87f8cb0e39eb525b406a0e386e856fbc65ab656"
+    },
+    "street-noon": {
+      "camera": "[X: (-0.780869, 0.0, -0.624695), Y: (0.01463, 0.999726, -0.018288), Z: (0.624524, -0.02342, -0.780654), O: (-74.0, 1.72, 58.0)]",
+      "exposure": 1.0,
+      "film": 0.0,
+      "fov": 65.0,
+      "hour": 12.0,
+      "sky": "clear_day",
+      "ssil": false,
+      "weather": "clear",
+      "jpg_sha256": "2d30158f88cf4f8fdf5001637401aeca4a92a43953f22024cf0e75c0a3ef8c69"
+    }
+  },
+  "size": "(1920, 1080)",
+  "ssao": true,
+  "ssr": true,
+  "base": "84c5fff9dbe7543fb16dbed7b67881e4479128da",
+  "script_sha256": "62ca3b9d072a6cc39d7b2f41f0d7785e4234110ca6c59b0035574c3cffa73cff"
+}

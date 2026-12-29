@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "units": ["proposed_near_triangles", "proposed_far_triangles", "material_slots", "texture_edge_px"],
+  "budgets": {
+    "row": [54000, 8500, 8, 2048],
+    "special": [76000, 11000, 12, 2048],
+    "background": [32000, 4000, 6, 2048]
+  },
+  "classes": {
+    "Marine": "row", "Civic": "row", "Garden": "row", "Hotel": "row",
+    "Curtain": "row", "Freight": "row", "Loft": "row", "Mercantile": "row",
+    "garage": "special", "office": "special", "legacy": "background",
+    "brickwater": "special", "docks": "special", "photo": "special"
+  },
+  "districts": {
+    "BRICKWATER": ["Steel", "Loft", "Stair"],
+    "GLASSLINE": ["Gallery", "Curtain", "Plant"],
+    "VESPER MARKET": ["Textile", "Mercantile", "Stair"],
+    "NORTH QUAY": ["Gallery", "Marine", "Plant"],
+    "WEST DOCKS": ["Steel", "Freight", "Monitor"],
+    "AFTERHOURS": ["Textile", "Hotel", "Stair"],
+    "HORIZON GARDENS": ["Textile", "Garden", "Plant"],
+    "SOUTHWORKS": ["Steel", "Civic", "Stair"]
+  }
+}
