@@ -87,6 +87,11 @@ func _ready() -> void:
 		_courier_library = animations.get_animation_library(&"").duplicate(true) as AnimationLibrary
 		_prepare_library()
 		_prepare_product_clips()
+		# Fit the two street seats before binding the library to the mixer.
+		# Other seat variants still prepare on demand and share this cache.
+		var catalog := preload("res://scripts/road_car_catalog.gd")
+		for model: String in [catalog.S6,catalog.R9]:
+			preload("res://scripts/driver_footwell.gd").prepare(_courier_library,skeleton,model,catalog.DATA[model].seat.y)
 	animations.remove_animation_library(&"")
 	animations.add_animation_library(&"", _courier_library)
 	animations.animation_finished.connect(_finish_action)
