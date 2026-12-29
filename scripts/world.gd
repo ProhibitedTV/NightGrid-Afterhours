@@ -2892,6 +2892,13 @@ func _witness_at(at: Vector3, extra: CollisionObject3D = null) -> Dictionary:
 		ignore.append(extra.get_rid())
 	return wanted.witnesses(get_world_3d().direct_space_state, at, _witness_candidates(at), ignore)
 
+func _on_street_impact(car: CharacterBody3D) -> void:
+	# A crash startles nearby residents. It never creates a police report.
+	if car != current_car or not is_instance_valid(pedestrians):
+		return
+	var ignore: Array[RID] = [player.get_rid(), car.get_rid()]
+	pedestrians.call("react_to_incident", car.global_position, 15.0, ignore, true)
+
 func _report_incident(reason: String, at: Vector3, officer: bool) -> void:
 	var previous: int = Wanted.stars(heat)
 	heat = wanted.report(heat, reason, at, officer)
@@ -2900,8 +2907,12 @@ func _report_incident(reason: String, at: Vector3, officer: bool) -> void:
 	if Wanted.stars(heat) > previous:
 		police_cooldown = minf(police_cooldown, 1.0)
 	_notify("REPORTED • %s • %d STAR%s" % [reason, Wanted.stars(heat), "" if Wanted.stars(heat) == 1 else "S"])
-	if is_instance_valid(pedestrians) and officer:
+	# Shots already raise an urgent alert at discharge. For theft the car
+	# encloses the reported point, so exclude it just as the witness ray does.
+	if is_instance_valid(pedestrians) and reason == "THEFT" and not interiors.call("is_inside"):
 		var ignore: Array[RID] = [player.get_rid()]
+		if is_instance_valid(current_car):
+			ignore.append(current_car.get_rid())
 		pedestrians.call("react_to_incident", at, 18.0, ignore)
 
 func _update_wanted(delta: float) -> void:
@@ -2925,7 +2936,13 @@ func _update_wanted(delta: float) -> void:
 		if not indoors and (weapons.equipped != "holstered" or Wanted.stars(heat) > 0):
 			sight = _witness_at(at, actor as CollisionObject3D)
 		var old_heat := heat
+		var can_report: bool = wanted.report_cooldown <= elapsed
 		heat = wanted.observe(heat, at, sight, not indoors and current_car == null and current_transit == null and weapons.equipped != "holstered", elapsed)
+		# The sight timer crosses the reporting threshold even at maximum
+		# heat. Do not repeat a ray sweep on every tick of a drawn weapon.
+		if can_report and wanted.report_cooldown > 0.0 and is_instance_valid(pedestrians):
+			var ignore: Array[RID] = [player.get_rid()]
+			pedestrians.call("react_to_incident", at, 18.0, ignore)
 		if heat > old_heat:
 			dispatch.report("BRANDISH", at, Wanted.stars(heat))
 			_log_playtest("wanted_report", {"reason": "BRANDISH", "officer": bool(sight["police"]), "stars": Wanted.stars(heat)})
@@ -3300,6 +3317,8 @@ func _create_car(where: Vector3, color: Color, police: bool = false, model_id: S
 	var car := CharacterBody3D.new()
 	car.name = "PoliceCruiser" if police else "StreetVehicle"
 	car.set_script(CarScript)
+	if not police:
+		car.connect("hard_impact", _on_street_impact.bind(car))
 	if not police and not assembly:
 		car.set("driver_profile", progression)
 	if WorldMode.regional:

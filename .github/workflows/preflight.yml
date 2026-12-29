@@ -888,6 +888,13 @@ jobs:
           timeout 75s godot --headless --path . --script res://tests/pedestrian_director_smoke.gd 2>&1 | tee /tmp/nightgrid-pedestrian-director.log
           timeout 90s godot --headless --path . --script res://tests/living_streets_smoke.gd 2>&1 | tee /tmp/nightgrid-living-streets.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-pedestrian-{director,pool}.log /tmp/nightgrid-living-streets.log; then exit 1; fi
+      - name: Check street alerts and recovery across a full pedestrian pool
+        timeout-minutes: 4
+        run: |
+          set -o pipefail
+          timeout 200s godot --headless --audio-driver Dummy --path . --script res://tests/street_response_smoke.gd 2>&1 | tee /tmp/nightgrid-response.log
+          grep -q "STREET RESPONSE PASS" /tmp/nightgrid-response.log
+          if grep -Eq "SCRIPT ERROR:|^ERROR:" /tmp/nightgrid-response.log; then exit 1; fi
       - name: Verify crew trade, pledges, contested streets and hotel reload
         timeout-minutes: 4
         shell: bash

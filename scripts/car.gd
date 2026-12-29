@@ -6,6 +6,9 @@ const Mix = preload("res://scripts/audio_mix.gd")
 const RoadCars = preload("res://scripts/road_car_catalog.gd")
 const CrashFX = preload("res://scripts/vehicle_crash_fx.gd")
 
+## One notification per damage event, independent of effects volume.
+signal hard_impact
+
 const MAX_SPEED = 36.0
 const MAX_REVERSE = 14.0
 const ACCEL = 23.0
@@ -323,6 +326,8 @@ func _resolve_contacts(incoming: Vector3) -> bool:
 			_record_body_impact(impact_at, hard_closing)
 			CrashFX.burst(self, to_global(impact_at), incoming, hard_closing)
 			_impact_cooldown = 0.65
+			if occupied:
+				hard_impact.emit()
 			_play_impact(_hard_impact_sound, hard_closing, 30.0)
 			if impacted_vehicle != null and impacted_vehicle.has_method("receive_vehicle_impact"):
 				impacted_vehicle.call("receive_vehicle_impact", to_global(impact_at), incoming.normalized(),
