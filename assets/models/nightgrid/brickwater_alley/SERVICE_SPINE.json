@@ -5,19 +5,22 @@
     "tools/art/shift_fabrication.py",
     "tools/art/shift_enamel.py",
     "tools/qa/shift_review.gd",
-    "tools/qa/receiver_survey.gd"
+    "tools/qa/receiver_survey.gd",
+    "tools/art/clean_shift_glb.py"
   ],
   "basis": "Godot metres relative to (-87,0,87), X east, Y up. Shell planes at -2.65 and +3.05.",
   "textures": "Existing Poly Haven blue_metal_plate and brick_wall_001, CC0 1.0, file hashes and URLs in assets/pbr/polyhaven/SOURCE.json. Existing pavement triplet in assets/models/nightgrid/central_exchange_curb. Signs are original raster lettering made with the installed Arial Bold face. No font distributed.",
   "outputs": [
     {
       "file": "service_spine.glb",
-      "sha256": "513748ff75f37502f41c88499abcbd045405005266f2e1c5426527e751bd9b91",
+      "sha256": "914dabee5fe8b71a9880b97baf906d6f1fbbebf0b0386221d507cf3c524de751",
       "vertices": 45720,
-      "triangles": 22622,
+      "triangles": 22562,
       "surfaces": 1,
       "uv": "UV0 metre projection or label atlas, UV1.x finish ID, UV1.y cavity (flipped from Blender), COLOR_0 substrate swatch",
-      "lod": "Godot import LOD and shadow mesh generation. No extra collision. Lowest crossing clears 4.72 m in the central camera corridor."
+      "lod": "Godot import LOD and shadow mesh generation. No extra collision. Lowest crossing clears 4.72 m in the central camera corridor.",
+      "pre_cleanup_sha256": "513748ff75f37502f41c88499abcbd045405005266f2e1c5426527e751bd9b91",
+      "cleanup": "Removed 60 exactly zero-area index triples after export. Vertex streams and surviving index order are unchanged."
     },
     {
       "file": "shift_receivers.png",

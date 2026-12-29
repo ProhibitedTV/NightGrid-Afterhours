@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      forge_proof:
+        type: boolean
+        default: false
+        description: Rebuild the bracket twice and render a Blender preview on main
 
 # A newer PR head replaces obsolete validation; main revisions stay independent.
 concurrency:
@@ -14,10 +19,48 @@ permissions:
   contents: read
 
 jobs:
+  forge-rebuild:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.forge_proof
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify pinned Blender 4.5.0 LTS and rebuild the bracket twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 2 -o blender.tar.xz https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz
+          echo '1188b95cc12321c770b631939f7c25a096910b6f884a990bf9c0f62d52b38aec  blender.tar.xz' | sha256sum --check -
+          mkdir blender
+          tar -xf blender.tar.xz --strip-components=1 -C blender
+          cd "$GITHUB_WORKSPACE"
+          exe="$RUNNER_TEMP/blender/blender"
+          python3 tools/asset_forge/build.py --pin 4.5.0 --blender "$exe"
+          candidates=(qa-output/asset-forge/*/service-bracket.glb)
+          test "${#candidates[@]}" = 1
+          out="$RUNNER_TEMP/forge-proof"
+          mkdir "$out"
+          cp "$(dirname "${candidates[0]}")/receipt.json" "$out/"
+          "$exe" --background --factory-startup --disable-autoexec --python-exit-code 1 \
+            --python tools/asset_forge/preview.py -- "$GITHUB_WORKSPACE/${candidates[0]}" "$out/blender-preview.jpg"
+          test -s "$out/blender-preview.jpg"
+          test "$(du -sb "$out" | cut -f1)" -lt 1048576
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-preview-and-rebuild-receipt
+          path: ${{ runner.temp }}/forge-proof/
+          retention-days: 7
+          if-no-files-found: error
+
   structure:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -25,6 +68,13 @@ jobs:
         run: |
           python tools/asset_forge/catalog.py
           python -m unittest discover -s tools/asset_forge -v
+          python tools/asset_forge/review.py "$RUNNER_TEMP/forge-review"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge-review
+          path: ${{ runner.temp }}/forge-review/
+          retention-days: 7
+          if-no-files-found: error
       - name: Test local creator build runner guards
         run: python -m unittest discover -s tools -p test_build_creator_playtest.py -v
       - name: Verify native opening evidence and side-by-side review contracts

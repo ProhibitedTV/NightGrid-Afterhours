@@ -8,7 +8,7 @@ Each entry has one dotted family ID, a positive integer build, a type (architect
 
 The checker confines reads to tools, docs, assets/models, assets/pbr, scripts and scenes. Source origins are recorded for review. It never follows URLs. Each file belongs to exactly one source. Original project work requires a repository record and retains the project's distribution restrictions. Poly Haven CC0 material sets require their recorded URLs, declared license and every local texture hash. The shared Poly Haven record itself is counted once. An unknown authority needs a reviewed adapter before use.
 
-Geometry uses metres, Y up, an explicit forward axis and local pivot. Specify collision ownership (none, host or separate), authored or imported LODs, near and far triangle targets, surfaces, materials and maximum texture edge in pixels. The far target is a planning limit until measured. The existing host owns collision for the service spine. No collision is added to its lamps or trim.
+Geometry uses metres, Y up, an explicit forward axis and local pivot. Specify collision ownership (none, host or separate), authored or imported LODs, near and far triangle targets, surfaces, materials and maximum texture edge in pixels. The [geometry and review checks](VALIDATION.md) measure the imported service mesh against the far limit. The existing host owns collision for the service spine. No collision is added to its lamps or trim.
 
 ## Review stages
 

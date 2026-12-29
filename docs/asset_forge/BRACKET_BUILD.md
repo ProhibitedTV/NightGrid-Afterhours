@@ -16,4 +16,4 @@ Check the saved GLB and receipt under `qa-output/asset-forge/<receipt digest>/`.
 
 ## Workstation result
 
-Two exports on Windows using Blender 5.3.0, build 02f0899d78e3, produced the same 153,252 bytes and SHA-256 `2a779de7ca9145fbf90a1ddd24f03211013132ff8fe0c01e0a4da1401288357a`. The structural check found 1,536 triangles, 2,970 vertices, one material, the expected wall and pipe sockets and matching bounds. See [the receipt](service-bracket-receipt.json). These observations cover the workstation pin. They leave artistic selection, deployment and native approval open.
+Two exports on Windows using Blender 5.3.0, build 02f0899d78e3, produced the same 153,272 bytes and SHA-256 `361d657e8b602de49c2a1335d7a72115abf33a53360b4affe306b187143e47c9`. The structural check found 1,536 triangles, 2,970 vertices, one material, the expected wall and pipe sockets and matching bounds. The runner also checks the exported alloy roughness and metallic factors against the recipe. See [the receipt](service-bracket-receipt.json). These observations cover the workstation pin. They leave artistic selection, deployment and native approval open.

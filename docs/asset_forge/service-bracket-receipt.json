@@ -23,17 +23,17 @@
     "segments": 64
   },
   "recipe_sha256": "c45f982fa30785eacf11205047982ad47283d6caf4e5871233d2625b8b8ea8ed",
-  "author_sha256": "45f50c4aeff297879ee113a26236f9713c38c3f264b3d1577a36e368e46df982",
+  "author_sha256": "72c03337eec1bb21e1489808905052e0b42aaf169efb874576f41e36b6f7a39f",
   "outputs": [
     {
       "file": "service-bracket.glb",
-      "sha256": "2a779de7ca9145fbf90a1ddd24f03211013132ff8fe0c01e0a4da1401288357a",
-      "bytes": 153252
+      "sha256": "361d657e8b602de49c2a1335d7a72115abf33a53360b4affe306b187143e47c9",
+      "bytes": 153272
     }
   ],
   "geometry": {
     "path": "service-bracket.glb",
-    "sha256": "2a779de7ca9145fbf90a1ddd24f03211013132ff8fe0c01e0a4da1401288357a",
+    "sha256": "361d657e8b602de49c2a1335d7a72115abf33a53360b4affe306b187143e47c9",
     "triangles": 1536,
     "vertices": 2970,
     "bounds_min": [

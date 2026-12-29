@@ -56,6 +56,12 @@ def build(recipe, output):
     mat.diffuse_color = (0.22, 0.25, 0.28, 1)
     mat.roughness = .38 + (recipe["seed"] % 9) * .01
     mat.metallic = .84
+    if not mat.use_nodes:
+        mat.use_nodes = True
+    shader = next(node for node in mat.node_tree.nodes if node.type == "BSDF_PRINCIPLED")
+    shader.inputs["Base Color"].default_value = mat.diffuse_color
+    shader.inputs["Roughness"].default_value = mat.roughness
+    shader.inputs["Metallic"].default_value = mat.metallic
     mesh.materials.append(mat)
     for name, y in (("SocketWall", 0), ("SocketPipe", -depth)):
         socket = bpy.data.objects.new(name, None)
