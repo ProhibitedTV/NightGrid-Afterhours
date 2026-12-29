@@ -20,6 +20,7 @@ var _steel := StandardMaterial3D.new()
 var _casing := BoxMesh.new()
 var _lens := CylinderMesh.new()
 var _mounts := MultiMesh.new()
+var _head_depth: Dictionary = {}
 var _mount_transforms: Array[Transform3D] = []
 # Immutable shape resources shared by identical fixed signal components.
 # Each collider retains its own transform and body attachment.
@@ -136,6 +137,27 @@ func _make_mast(ix: int, iz: int, side: float) -> void:
 	_install_mast_member(mast, at + Vector3.UP * 3.51, Vector3(0.27, ARM_Y - 0.12, 0.27))
 	_make_head(mast, ix, iz, "NS", ns - at, Vector3(0.0, 0.0, -side))
 	_make_head(mast, ix, iz, "EW", ew - at, Vector3(-side, 0.0, 0.0))
+	_batch_head_depth(mast, side)
+
+func _batch_head_depth(mast: StaticBody3D, side: float) -> void:
+	# All four finishes are opaque. Signal changes affect albedo and
+	# emission only. Each of the two layouts shares one immutable surface
+	# with the original casing and lens triangles, culled per corner.
+	if not _head_depth.has(side):
+		var builder := SurfaceTool.new()
+		builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for head in [mast.get_node("NS"), mast.get_node("EW")]:
+			for part: MeshInstance3D in head.get_children():
+				builder.append_from(part.mesh, 0, head.transform * part.transform)
+		_head_depth[side] = builder.commit()
+	var caster := MeshInstance3D.new()
+	caster.name = "HeadsDepth"
+	caster.mesh = _head_depth[side]
+	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	mast.add_child(caster)
+	for head in [mast.get_node("NS"), mast.get_node("EW")]:
+		for part: MeshInstance3D in head.get_children():
+			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _install_mast_member(mast: StaticBody3D, at: Vector3, dimensions: Vector3) -> void:
 	_mount_transforms.append(Transform3D(Basis.from_scale(dimensions), at))

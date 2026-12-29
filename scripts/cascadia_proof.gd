@@ -10,6 +10,37 @@ var engine := PackedFloat64Array()
 var xs := PackedFloat32Array()
 var last := 0
 var driving := false
+const Profile = preload("res://scripts/streaming_profile.gd")
+var _tracing := false
+var _phase: Array = []
+var _first_tick := 0
+var _tick_count := 0
+
+func _on_tick() -> void:
+	if not _tick_count:
+		_first_tick = Time.get_ticks_usec()
+	_tick_count += 1
+
+func _probe(start: bool) -> void:
+	if OS.get_environment("CASCADIA_TRACE") != "1":
+		return
+	_tracing = start
+	Profile.enabled = start
+	if start:
+		Profile.take_frame_totals()
+		Profile.events.clear()
+		get_tree().physics_frame.connect(_on_tick)
+	else:
+		get_tree().physics_frame.disconnect(_on_tick)
+		var file := FileAccess.open(output+"phase.json",FileAccess.WRITE)
+		if file == null:
+			_fail("Could not write route profile")
+			return
+		file.store_string(JSON.stringify({"columns":["x","wall_us","ticks","physics_to_idle_us","layers_us"],
+			"rows":_phase,"events":Profile.events}))
+		file.close()
+		Profile.take_frame_totals()
+		Profile.events.clear()
 
 func run(controller: Control,restored: bool) -> void:
 	tour = controller
@@ -383,6 +414,12 @@ func _process(delta: float) -> void:
 			wall.append((now-last)*.001)
 			engine.append(delta*1000)
 			xs.append(car.global_position.x)
+		if _tracing:
+			var totals := Profile.take_frame_totals()
+			if last != 0 and _phase.size() < 12400:
+				_phase.append([car.global_position.x,now-last,_tick_count,
+					now-_first_tick if _tick_count else 0,totals])
+			_tick_count = 0
 		last = now
 
 func _drive(mode: String) -> void:
@@ -397,6 +434,7 @@ func _drive(mode: String) -> void:
 	var road_test := mode in ["road","cockpit"]
 	var stopping := false
 	driving = mode in ["time","road","cockpit"]
+	_probe(true)
 	for tick in 11000:
 		await get_tree().physics_frame
 		var p := car.global_position
@@ -443,6 +481,7 @@ func _drive(mode: String) -> void:
 				phase += 1
 		if remaining<18 and absf(car.speed)<.1:
 			driving = false
+			_probe(false)
 			for action in ["move_left","move_right","drive_accelerate","drive_brake"]:
 				Input.action_release(action)
 			print("ARRIVAL ",p," ticks=",tick+1," grounded=",grounded," wall_ms=",Time.get_ticks_msec()-start," lateral_m=",max_offset," marker_m=",error," condition=",car.condition)

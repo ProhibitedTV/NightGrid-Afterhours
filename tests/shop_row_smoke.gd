@@ -9,6 +9,7 @@ var by_area := {}
 var shop_count := 0
 var shared := {}
 var profiles := {}
+var structure_buffers := {}
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -35,7 +36,14 @@ func _check_lot(site: Vector3i, lot: Node3D, district: String, front: Vector3, p
 	var solid_front := 0
 	var leaders := 0
 	var partitions := 0
+	var batches := 0
+	var shaft: Array[Transform3D] = []
+	var solids: Array[Transform3D] = []
 	for child in lot.get_children():
+		if child is CollisionShape3D and child.name in [&"UpperMainFloorCollision",&"UpperWestFrontCollision",
+				&"UpperLandingCollision",&"AccessRampCollision",&"UpperGuardCollision",
+				&"UpperGuardFrontCollision",&"RampRailCollision"]:
+			solids.append(child.transform.scaled_local(child.shape.size))
 		if child is CollisionShape3D and str(child.name).begins_with("FrontWall"):
 			solid_front += 1
 			var size: Vector3 = child.shape.size
@@ -69,7 +77,15 @@ func _check_lot(site: Vector3i, lot: Node3D, district: String, front: Vector3, p
 				_expect(absf(pipe.position.y)<.01 and absf(pipe.end.y-profile.height)<.01
 					and absf(pipe.get_center().x)>5.,desc+" drainage")
 		if child is MultiMeshInstance3D and str(child.name).begins_with("PartitionBatch"):
+			batches += 1
 			partitions += child.multimesh.instance_count
+			var material := child.material_override as StandardMaterial3D
+			var key := [material,batches]
+			_expect(structure_buffers.get(key,child.multimesh) == child.multimesh,desc+" duplicate partition buffer")
+			structure_buffers[key] = child.multimesh
+			if material.albedo_color in [Color("747b80"),Color("47555d")]:
+				for i in child.multimesh.instance_count:
+					shaft.append(child.multimesh.get_instance_transform(i))
 			_expect(child.visibility_range_end == 0. and child.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON,
 				desc+" opaque interior batch")
 		elif child is MultiMeshInstance3D and not str(child.name).begins_with("InteriorBatch"):
@@ -81,7 +97,12 @@ func _check_lot(site: Vector3i, lot: Node3D, district: String, front: Vector3, p
 			_expect(shared.get(key,batch) == batch,desc+" duplicate material/mesh stack")
 			shared[key] = batch
 			profiles[label] = true
-	_expect(partitions == 14,desc+" retained wall panels")
+	_expect(partitions == 21 and batches == 5,desc+" fourteen wall panels and seven shaft parts")
+	_expect(shaft.size() == 7 and solids.size() == 7,desc+" complete ramp")
+	# Dummy RenderingServer returns identity for every instance transform.
+	if DisplayServer.get_name() != "headless":
+		for pose in solids:
+			_expect(shaft.any(func(t: Transform3D) -> bool: return t.is_equal_approx(pose)),desc+" visible shaft matches collision")
 	_expect(solid_front == 2 and displays == 2 and roofs == 1 and levels == 1 and leaders == 2,
 		desc+" jambs %d, displays %d, roofs %d, stacks %d, drains %d"%[solid_front,displays,roofs,levels,leaders])
 

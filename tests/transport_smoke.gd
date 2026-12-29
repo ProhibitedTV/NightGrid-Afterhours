@@ -11,12 +11,30 @@ func _check_signal_shape_reuse(signals: Node3D) -> bool:
 	# All 160 masts retain eight independently positioned attachments.
 	# Exact shape dimensions are the cache key; collision geometry is unchanged.
 	var by_size: Dictionary = {}
+	var layouts := {}
 	var attachments := 0
 	var mast_count := 0
 	for mast in signals.get_children():
 		if not mast is StaticBody3D:
 			continue
 		mast_count += 1
+		var caster := mast.get_node_or_null("HeadsDepth") as MeshInstance3D
+		if not caster or caster.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			return false
+		layouts[caster.mesh] = true
+		var depth := caster.mesh.get_faces()
+		var cursor := 0
+		for head in [mast.get_node("NS"),mast.get_node("EW")]:
+			for part: MeshInstance3D in head.get_children():
+				if part.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+					return false
+				var pose: Transform3D = head.transform * part.transform
+				for point: Vector3 in part.mesh.get_faces():
+					if cursor >= depth.size() or not depth[cursor].is_equal_approx(pose * point):
+						return false
+					cursor += 1
+		if cursor == 0 or cursor != depth.size():
+			return false
 		var count := 0
 		for child in mast.get_children():
 			if not child is CollisionShape3D:
@@ -31,7 +49,7 @@ func _check_signal_shape_reuse(signals: Node3D) -> bool:
 		if count != 8:
 			return false
 		attachments += count
-	return mast_count == 160 and attachments == 1280 and by_size.size() == 6 and by_size == signals.get("_collider_shapes")
+	return layouts.size() == 2 and mast_count == 160 and attachments == 1280 and by_size.size() == 6 and by_size == signals.get("_collider_shapes")
 
 func _check_signal_grid(signals: Node3D) -> bool:
 	# All 80 ordinary intersections have two solid corner masts; the authored

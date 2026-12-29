@@ -26,16 +26,19 @@ static func valid_charges(value: Variant) -> bool:
 # Separate physical cars. The twelve legacy indexes, including the earlier
 # Kestrel and Cinder variants, keep their title and garage meaning.
 # X/Z road shoulder, heading in radians. A vehicle faces down its own lane.
+# Inside the clockwise loops, the 3.25 m traffic line passes a curb at
+# 7.96 m. Park 6.4 m from the road centre so both bodies clear each other
+# even as traffic straightens after the turn. Saved poses take precedence.
 const CITY_BAYS = {
 	KITE: Vector3(5,34,0), V2: Vector3(5,-18,0), R9: Vector3(-5,18,PI),
-	LX: Vector3(-53,-35,0), S6: Vector3(-5,-27,PI), TOR: Vector3(63,-27,0),
+	LX: Vector3(-51.6,-35,0), S6: Vector3(-5,-27,PI), TOR: Vector3(63,-27,0),
 	RELAY: Vector3(-63,26,PI),
 }
 # Old saves can already have a parked car or player in a new space.
-const SPARES = [Vector3(53,18,PI),Vector3(-53,34,0),Vector3(5,-43,0),
+const SPARES = [Vector3(51.6,18,PI),Vector3(-51.6,34,0),Vector3(5,-43,0),
 	Vector3(-5,42,PI),Vector3(-63,-43,PI),Vector3(63,76,0),Vector3(-5,76,PI),
-	Vector3(5,-76,0),Vector3(121,26,0),Vector3(-121,18,PI),Vector3(111,-43,PI),
-	Vector3(121,-35,0),Vector3(-111,-27,0),Vector3(-111,34,0)]
+	Vector3(5,-76,0),Vector3(121,26,0),Vector3(-121,18,PI),Vector3(109.6,-43,PI),
+	Vector3(121,-35,0),Vector3(-109.6,-27,0),Vector3(-109.6,34,0)]
 # Shared vehicle definitions. Order is showroom order, never save identity.
 const POOL = {
 	KITE: ["City hatch", "f98617", 9.0, 1.14, "Short wheelbase and a tight turning circle"],
