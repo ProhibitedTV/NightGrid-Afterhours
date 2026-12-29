@@ -20,7 +20,7 @@ func _verify()->void:
 	await physics_frame
 	var chunk:Node3D=city.get("_loaded")[block]
 	var alley:Node3D=chunk.get_node_or_null("BrickwaterServiceAlley")
-	if not _check(alley!=null,"fixed authored parcel"):
+	if not _check(alley!=null and alley.scene_file_path=="res://scenes/brickwater_service_alley.tscn" and alley.global_position.is_equal_approx(center),"fixed authored parcel"):
 		return
 	var install := alley.get_node_or_null("NightShiftServiceSpine") as Node3D
 	if not _check(install!=null and install.find_children("*","CollisionObject3D",true,false).is_empty(),"no new collision in the service installation"):

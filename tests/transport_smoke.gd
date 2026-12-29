@@ -366,8 +366,16 @@ func _check() -> void:
 		_fail("Fixed network route sampling is not repeatable")
 		return
 	var world_plan = load("res://scripts/world_plan.gd")
+	var manifest: Dictionary = world_plan.build_manifest(42)
+	if not world_plan.valid_manifest(manifest) or world_plan.parcel_id(Vector2i(-2,1),0) != "-2,1:0":
+		_fail("Authored address resolution failed")
+		return
+	manifest.blocks["-2,1"][0].height += 1
+	if world_plan.valid_manifest(manifest):
+		_fail("Displaced profile accepted")
+		return
 	var changed_profiles := 0
-	for key in world_plan.VARIANT_PARCELS:
+	for key in world_plan.PARCEL_CODES:
 		var coordinates: PackedStringArray = str(key).split(",")
 		var bx := int(coordinates[0])
 		var bz := int(coordinates[1])

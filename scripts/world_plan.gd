@@ -32,16 +32,6 @@ const BLOCK_SIZE = 58.0
 # fake storefront signs, visibly separating the signs from the buildings.
 const PUBLIC_FACADE_SETBACK = 14.88
 
-# Each two-building parcel has an explicit design picked by the world artist.
-# Columns ix=-3..2, rows iz=-3..2; major world blocks replace their entries.
-const LOT_ROWS = [
-	"V1/V3,V2/V4,V3/V1,G1/G2,G4/G3,G2/G1",
-	"V4/V2,V1/V2,V2/V3,G3/G4,G1/G3,G4/G2",
-	"V2/V1,V3/V4,V4/V1,G2/G3,G3/G1,G1/G4",
-	"B1/B2,B4/B3,B3/B1,A2/A1,A4/A3,A1/A3",
-	"B2/B4,B3/B2,B1/B4,A4/A2,A1/A4,A3/A2",
-	"B4/B1,B2/B3,B4/B2,A1/A3,A2/A4,A4/A1"
-]
 const LOT_PROFILES = {
 	"V1": {"height": 18.0, "width": 16.0, "depth": 23.0, "offset_z": -1.2, "wall": "766070", "material": "BRICK"},
 	"V2": {"height": 24.0, "width": 14.5, "depth": 21.0, "offset_z": 0.8, "wall": "665e6c", "material": "CONCRETE"},
@@ -59,20 +49,6 @@ const LOT_PROFILES = {
 	"A2": {"height": 27.0, "width": 15.0, "depth": 23.0, "offset_z": 0.4, "wall": "4a425b", "material": "BRICK"},
 	"A3": {"height": 46.0, "width": 16.0, "depth": 24.0, "offset_z": -1.0, "wall": "344258", "material": "METAL"},
 	"A4": {"height": 32.0, "width": 15.5, "depth": 22.0, "offset_z": 1.0, "wall": "624d66", "material": "CONCRETE"}
-}
-
-# Eight fixed parcels retain the historical authored composition selected
-# by the permanent layout key. Gameplay never selects a different composition.
-# Roads, transit paths, foundations and all four story landmarks stay immutable.
-const VARIANT_PARCELS = {
-	"-3,-3": ["V3/V1", "V4/V2"],
-	"-1,-2": ["V1/V4", "V2/V3"],
-	"1,-3": ["G3/G1", "G4/G2"],
-	"2,-1": ["G2/G4", "G1/G3"],
-	"-3,1": ["B4/B1", "B2/B3"],
-	"-1,2": ["B2/B4", "B1/B3"],
-	"0,2": ["A2/A4", "A3/A1"],
-	"2,0": ["A4/A2", "A1/A3"]
 }
 
 # Four authored archetype families fill the expanded edge neighborhoods. These
@@ -95,45 +71,83 @@ const OUTER_PROFILES = {
 	"S3": {"height": 31.0, "width": 16.0, "depth": 22.0, "offset_z": 0.6, "wall": "78655b", "material": "CONCRETE"},
 	"S4": {"height": 18.0, "width": 16.2, "depth": 25.0, "offset_z": -1.1, "wall": "877563", "material": "BRICK"}
 }
-const DISTRICT_ARCHETYPES = {
-	"NORTH QUAY": ["N1", "N2", "N3", "N4"],
-	"WEST DOCKS": ["W1", "W2", "W3", "W4"],
-	"HORIZON GARDENS": ["H1", "H2", "H3", "H4"],
-	"SOUTHWORKS": ["S1", "S2", "S3", "S4"]
+# West and east slots for every 58 m cell. Landmark slots are reserved
+# for compatibility with geometry queries, never streamed as shop rows.
+const PARCEL_CODES = {
+	"-4,-4": ["N3", "N4"],
+	"-3,-4": ["N4", "N1"],
+	"-2,-4": ["N1", "N2"],
+	"-1,-4": ["N2", "N3"],
+	"0,-4": ["N3", "N4"],
+	"1,-4": ["N4", "N1"],
+	"2,-4": ["N1", "N2"],
+	"3,-4": ["N2", "N3"],
+	"-4,-3": ["W4", "W1"],
+	"-3,-3": ["V1", "V3"],
+	"-2,-3": ["V2", "V4"],
+	"-1,-3": ["V3", "V1"],
+	"0,-3": ["G1", "G2"],
+	"1,-3": ["G3", "G1"],
+	"2,-3": ["G2", "G1"],
+	"3,-3": ["H3", "H4"],
+	"-4,-2": ["W1", "W2"],
+	"-3,-2": ["V4", "V2"],
+	"-2,-2": ["V1", "V2"],
+	"-1,-2": ["V2", "V3"],
+	"0,-2": ["G3", "G4"],
+	"1,-2": ["G1", "G3"],
+	"2,-2": ["G4", "G2"],
+	"3,-2": ["H4", "H1"],
+	"-4,-1": ["W2", "W3"],
+	"-3,-1": ["V2", "V1"],
+	"-2,-1": ["V3", "V4"],
+	"-1,-1": ["V4", "V1"],
+	"0,-1": ["G2", "G3"],
+	"1,-1": ["G3", "G1"],
+	"2,-1": ["G2", "G4"],
+	"3,-1": ["H1", "H2"],
+	"-4,0": ["W3", "W4"],
+	"-3,0": ["B1", "B2"],
+	"-2,0": ["B4", "B3"],
+	"-1,0": ["B3", "B1"],
+	"0,0": ["A2", "A1"],
+	"1,0": ["A4", "A3"],
+	"2,0": ["A1", "A3"],
+	"3,0": ["H2", "H3"],
+	"-4,1": ["W4", "W1"],
+	"-3,1": ["B4", "B1"],
+	"-2,1": ["B3", "B2"],
+	"-1,1": ["B1", "B4"],
+	"0,1": ["A4", "A2"],
+	"1,1": ["A1", "A4"],
+	"2,1": ["A3", "A2"],
+	"3,1": ["H3", "H4"],
+	"-4,2": ["W1", "W2"],
+	"-3,2": ["B4", "B1"],
+	"-2,2": ["B2", "B3"],
+	"-1,2": ["B2", "B4"],
+	"0,2": ["A3", "A1"],
+	"1,2": ["A2", "A4"],
+	"2,2": ["A4", "A1"],
+	"3,2": ["H4", "H1"],
+	"-4,3": ["S2", "S3"],
+	"-3,3": ["S3", "S4"],
+	"-2,3": ["S4", "S1"],
+	"-1,3": ["S1", "S2"],
+	"0,3": ["S2", "S3"],
+	"1,3": ["S3", "S4"],
+	"2,3": ["S4", "S1"],
+	"3,3": ["S1", "S2"]
 }
+const LAYOUT_DIGEST = "3dab235f315fbe1e77cf55ed72bb55efc6fe3cd4196c13bc76ec417a1e0c9525"
+const LOT_OFFSET = 10.5
+const BRICKWATER = Vector2i(-2,1)
+const DOCK_WATCH = Vector3i(-4,-1,0)
+const DOCK_SERVICE = Vector3i(-4,-1,1)
+const CRANE_GEAR = Vector3i(-4,-2,1)
+const EXCHANGE_SHOPS = [Vector3i(-1,0,1),Vector3i(0,0,0)]
 
-# Frozen from the historical default city to retain its current silhouette.
-# Edit these authored parcel assignments directly, never a random seed.
-const CANONICAL_OUTER_LOTS = {
-	"-4,-4": "N3/N4",
-	"-3,-4": "N4/N1",
-	"-2,-4": "N1/N2",
-	"-1,-4": "N2/N3",
-	"0,-4": "N3/N4",
-	"1,-4": "N4/N1",
-	"2,-4": "N1/N2",
-	"3,-4": "N2/N3",
-	"-4,-3": "W4/W1",
-	"3,-3": "H3/H4",
-	"-4,-2": "W1/W2",
-	"3,-2": "H4/H1",
-	"-4,-1": "W2/W3",
-	"3,-1": "H1/H2",
-	"-4,0": "W3/W4",
-	"3,0": "H2/H3",
-	"-4,1": "W4/W1",
-	"3,1": "H3/H4",
-	"-4,2": "W1/W2",
-	"3,2": "H4/H1",
-	"-4,3": "S2/S3",
-	"-3,3": "S3/S4",
-	"-2,3": "S4/S1",
-	"-1,3": "S1/S2",
-	"0,3": "S2/S3",
-	"1,3": "S3/S4",
-	"2,3": "S4/S1",
-	"3,3": "S1/S2"
-}
+# Historical counters only. These indices no longer select any geometry.
 const CANONICAL_CORE_VARIANTS = {
 	"-3,-3": 0,
 	"-1,-2": 0,
@@ -157,8 +171,7 @@ static func city_bounds() -> float:
 static func outer_variant_code(ix: int, iz: int, which: int, _world_seed: int) -> String:
 	assert(is_valid_block(ix, iz))
 	assert(not is_core_block(ix, iz))
-	var codes: PackedStringArray = str(CANONICAL_OUTER_LOTS["%d,%d" % [ix, iz]]).split("/")
-	return codes[which]
+	return PARCEL_CODES["%d,%d" % [ix, iz]][which]
 
 static func block_signature(ix: int, iz: int, world_seed: int) -> String:
 	if not is_valid_block(ix, iz):
@@ -185,9 +198,11 @@ static func build_manifest(world_seed: int) -> Dictionary:
 static func valid_manifest(manifest: Variant) -> bool:
 	if not manifest is Dictionary:
 		return false
-	if not manifest.has("blocks") or not manifest["blocks"] is Dictionary:
+	if manifest.get("version") != WORLD_LAYOUT_VERSION or not manifest.get("blocks") is Dictionary:
 		return false
 	var blocks: Dictionary = manifest["blocks"]
+	if blocks.size() != PARCEL_CODES.size()-LANDMARK_BLOCKS.size():
+		return false
 	for ix in range(-GRID_RADIUS, GRID_RADIUS):
 		for iz in range(-GRID_RADIUS, GRID_RADIUS):
 			if not landmark_for_block(ix, iz).is_empty():
@@ -195,13 +210,8 @@ static func valid_manifest(manifest: Variant) -> bool:
 			var key := "%d,%d" % [ix, iz]
 			if not blocks.has(key) or not blocks[key] is Array or blocks[key].size() != 2:
 				return false
-			for entry in blocks[key]:
-				if not entry is Dictionary:
-					return false
-				for field in ["height", "width", "depth", "offset_z", "wall", "material"]:
-					if not entry.has(field):
-						return false
-				if float(entry["height"]) < 5.0 or float(entry["height"]) > 120.0:
+			for slot in 2:
+				if blocks[key][slot] != lot_profile(ix,iz,slot):
 					return false
 	return true
 
@@ -218,18 +228,20 @@ static func manifest_signature(manifest: Dictionary) -> String:
 static func lot_variant_index(ix: int, iz: int, _world_seed: int) -> int:
 	return int(CANONICAL_CORE_VARIANTS.get("%d,%d" % [ix, iz], 0))
 
-static func lot_profile(ix: int, iz: int, building_index: int, world_seed: int = 0) -> Dictionary:
+static func lot_profile(ix: int, iz: int, building_index: int, _world_seed: int = 0) -> Dictionary:
 	assert(is_valid_block(ix, iz))
 	assert(building_index == 0 or building_index == 1)
-	if not is_core_block(ix, iz):
-		var code := outer_variant_code(ix, iz, building_index, world_seed)
-		return OUTER_PROFILES[code].duplicate()
-	var codes: PackedStringArray = LOT_ROWS[iz + 3].split(",")[ix + 3].split("/")
-	var variant := lot_variant_index(ix, iz, world_seed)
-	if variant > 0:
-		var options: Array = VARIANT_PARCELS["%d,%d" % [ix, iz]]
-		codes = str(options[variant - 1]).split("/")
-	return LOT_PROFILES[codes[building_index]].duplicate()
+	var code: String = PARCEL_CODES["%d,%d" % [ix, iz]][building_index]
+	return (LOT_PROFILES if is_core_block(ix,iz) else OUTER_PROFILES)[code].duplicate()
+
+static func parcel_id(block: Vector2i, slot: int) -> String:
+	if slot not in [0,1] or not is_valid_block(block.x,block.y) or not landmark_for_block(block.x,block.y).is_empty():
+		return ""
+	return "%d,%d:%d" % [block.x,block.y,slot]
+
+static func parcel_center(center: Vector3, which: int, depth: float) -> Vector3:
+	var x := center.x + (-LOT_OFFSET if which == 0 else LOT_OFFSET)
+	return Vector3(x, 0.0, center.z - PUBLIC_FACADE_SETBACK + depth * 0.5)
 
 static func landmark_for_block(ix: int, iz: int) -> String:
 	return LANDMARK_BLOCKS.get("%d,%d" % [ix, iz], "")

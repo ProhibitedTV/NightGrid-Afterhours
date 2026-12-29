@@ -11,6 +11,7 @@ const CraneGearWarehouse = preload("res://scripts/crane_gear_warehouse.gd")
 const RenderBatchOwner = preload("res://scripts/render_batch_owner.gd")
 const VesperWindows = preload("res://scripts/vesper_window_assembly.gd")
 const BrickwaterAlley = preload("res://scripts/brickwater_alley.gd")
+const ServiceAlley = preload("res://scenes/brickwater_service_alley.tscn")
 const BrickwaterArchitecture = preload("res://scripts/brickwater_alley_architecture.gd")
 const BrickwaterEnvelope = preload("res://scripts/brickwater_envelope.gd")
 const BrickwaterRepair = preload("res://scripts/brickwater_storefront.gd")
@@ -900,10 +901,9 @@ func _build_block_shells(ix: int, iz: int) -> void:
 	var district := get_district_at(center)
 	for which in range(2):
 		var profile := _block_lot_profile(ix, iz, which)
-		var x := center.x + (-10.5 if which == 0 else 10.5)
-		var z: float = center.z - WorldPlan.PUBLIC_FACADE_SETBACK + float(profile["depth"]) * 0.5
+		var at := WorldPlan.parcel_center(center,which,profile.depth)
 		var started := StreamProfile.begin()
-		_build_building(Vector3(x, 0.0, z), profile, district, ix, iz, which, true)
+		_build_building(at, profile, district, ix, iz, which, true)
 		if started != 0:
 			StreamProfile.end(started, "parcel_shell_build_and_attach", {"block": [ix, iz], "lot": which})
 
@@ -920,19 +920,16 @@ func _build_block_lot(ix: int, iz: int, which: int) -> void:
 	var profile := _block_lot_profile(ix, iz, which)
 	if (not WorldPlan.is_core_block(ix, iz)) or WorldPlan.lot_variant_index(ix, iz, world_seed) > 0:
 		_statistics["variant_lots"] += 1
-	var x := center.x + (-10.5 if which == 0 else 10.5)
-	var z: float = center.z - WorldPlan.PUBLIC_FACADE_SETBACK + float(profile["depth"]) * 0.5
-	_build_building(Vector3(x, 0.0, z), profile, get_district_at(center), ix, iz, which, false, true)
+	var at := WorldPlan.parcel_center(center,which,profile.depth)
+	_build_building(at, profile, get_district_at(center), ix, iz, which, false, true)
 	_motion_print.install(_active_chunk, Vector3i(ix, iz, which))
 	_statistics["authored_lots"] += 1
 
 func _build_brickwater_alley(ix: int, iz: int) -> void:
 	var left := _block_lot_profile(ix,iz,0)
 	var right := _block_lot_profile(ix,iz,1)
-	var alley := BrickwaterAlley.new()
-	alley.name = "BrickwaterServiceAlley"
-	alley.position = Vector3((float(ix)+0.5)*CELL,0.0,(float(iz)+0.5)*CELL)
-	alley.configure(-10.5+float(left["width"])*0.5,10.5-float(right["width"])*0.5)
+	var alley := ServiceAlley.instantiate() as BrickwaterAlley
+	alley.configure(-WorldPlan.LOT_OFFSET+float(left["width"])*0.5,WorldPlan.LOT_OFFSET-float(right["width"])*0.5)
 	_active_chunk.add_child(alley)
 
 func synaxis_headquarters() -> Node3D:
@@ -1253,10 +1250,11 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 	# Preserve the save-stable collider but do not render an opaque block
 	# behind the recessed photo-material architecture. West Docks Dock Watch
 	# is the real civic storefront at (-4,-1), left (west) lot.
-	var dock_watch_exposure := ix == -4 and iz == -1 and which == 0
-	var dock_service_exposure := ix == -4 and iz == -1 and which == 1
-	var crane_gear_exposure := ix == -4 and iz == -2 and which == 1
-	var exchange_walk_in: bool = (ix == -1 and iz == 0 and which == 1) or (ix == 0 and iz == 0 and which == 0)
+	var address := Vector3i(ix,iz,which)
+	var dock_watch_exposure := address == WorldPlan.DOCK_WATCH
+	var dock_service_exposure := address == WorldPlan.DOCK_SERVICE
+	var crane_gear_exposure := address == WorldPlan.CRANE_GEAR
+	var exchange_walk_in: bool = address in WorldPlan.EXCHANGE_SHOPS
 	var blue_hour_preview: bool = exchange_walk_in and ix == 0 and BlueHourRoom.enabled() and BlueHourRoom.accommodates(width, height, depth)
 	var dock_9_preview: bool = exchange_walk_in and ix == -1 and Dock9Room.dock_enabled() and BlueHourRoom.accommodates(width, height, depth)
 	var brickwater_exposure := Vector2i(ix, iz) in [BrickwaterAlley.PILOT_BLOCK, BrickwaterArchitecture.NEIGHBOR_BLOCK]
