@@ -9,7 +9,7 @@
   "gpu": "NVIDIA GeForce RTX 3060",
   "method": "forward_plus",
   "physics_hz": 60,
-  "ready_ms": 25573,
+  "ready_ms": 29737,
   "scale": 1.0,
   "seed": 834726,
   "shots": {
@@ -22,7 +22,7 @@
       "sky": "moonlit_night",
       "ssil": false,
       "weather": "clear",
-      "jpg_sha256": "e11e9767dd68f7af0c63f9f638bcdb12489dea450330be8e1fc42df09eea45d9"
+      "jpg_sha256": "53690ef0584ea49ccc5a8d05770210285f88a72c789f96e8f6f2895a487b459b"
     },
     "north-noon": {
       "camera": "[X: (-1.0, 0.0, 0.0), Y: (-0.0, 0.999953, -0.009722), Z: (-0.0, -0.009722, -0.999953), O: (-86.8, 1.72, 68.2)]",
@@ -33,7 +33,7 @@
       "sky": "clear_day",
       "ssil": false,
       "weather": "clear",
-      "jpg_sha256": "6f0957bf762e9c254cadf23f6450dcf5fa1d24a217a60f7c4e7994d6a91f3525"
+      "jpg_sha256": "9dee85c27cea56e721a58a6d05634cbac1c1493eead369cfec844df8ab1a386c"
     },
     "south-night": {
       "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.999953, 0.009722), Z: (0.0, -0.009722, 0.999953), O: (-86.8, 1.72, 105.8)]",
@@ -44,7 +44,7 @@
       "sky": "moonlit_night",
       "ssil": false,
       "weather": "clear",
-      "jpg_sha256": "ba1282e93f49f51ed2243cfc5af4b92c2627bdaca3af342aaba5ef810b69dc16"
+      "jpg_sha256": "d0de431ee33780a08740c3a032a3192ad8bbe68f93db723cb822086a725fe536"
     },
     "south-noon": {
       "camera": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.999953, 0.009722), Z: (0.0, -0.009722, 0.999953), O: (-86.8, 1.72, 105.8)]",
@@ -55,7 +55,7 @@
       "sky": "clear_day",
       "ssil": false,
       "weather": "clear",
-      "jpg_sha256": "233ee2f3b42525321da69c54c40628bc244b8b98123eeae74da010a5873b2a88"
+      "jpg_sha256": "87b3349c8f7593cb568accfd39f6ff7a64f052df8b2b03e3a9dda777ddc98e80"
     },
     "street-night": {
       "camera": "[X: (-0.780869, 0.0, -0.624695), Y: (0.01463, 0.999726, -0.018288), Z: (0.624524, -0.02342, -0.780654), O: (-74.0, 1.72, 58.0)]",
@@ -66,7 +66,7 @@
       "sky": "moonlit_night",
       "ssil": false,
       "weather": "clear",
-      "jpg_sha256": "313585f855cf035d3c94cafa97b91a5b63df737788454693467b3eee6c53379e"
+      "jpg_sha256": "413b44c2d12924be7b0c6db7d87f8cb0e39eb525b406a0e386e856fbc65ab656"
     },
     "street-noon": {
       "camera": "[X: (-0.780869, 0.0, -0.624695), Y: (0.01463, 0.999726, -0.018288), Z: (0.624524, -0.02342, -0.780654), O: (-74.0, 1.72, 58.0)]",
@@ -77,12 +77,12 @@
       "sky": "clear_day",
       "ssil": false,
       "weather": "clear",
-      "jpg_sha256": "0a882562764cf1c2f6274e806af003be482c29d54a7ee279235f0bcd2cb13f57"
+      "jpg_sha256": "2d30158f88cf4f8fdf5001637401aeca4a92a43953f22024cf0e75c0a3ef8c69"
     }
   },
   "size": "(1920, 1080)",
   "ssao": true,
   "ssr": true,
-  "base": "3530d58eb7e578f9ed01efe0b8af53b41197858d",
-  "script_sha256": "e1cf350b1d61df95873028e963f426d6aae94a907d7854d83a6b703568b0b2aa"
+  "base": "84c5fff9dbe7543fb16dbed7b67881e4479128da",
+  "script_sha256": "62ca3b9d072a6cc39d7b2f41f0d7785e4234110ca6c59b0035574c3cffa73cff"
 }

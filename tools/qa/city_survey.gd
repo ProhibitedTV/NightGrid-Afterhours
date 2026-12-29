@@ -13,7 +13,7 @@ const Home = preload("res://scripts/starter_home.gd")
 const Repair = preload("res://scripts/brickwater_storefront.gd")
 const Venues = preload("res://scripts/venue_system.gd")
 const Civic = preload("res://scripts/civic_services.gd")
-const Output = "res://qa-output/city-survey.json"
+const OUTPUT_FILE = "city-survey.json"
 var world
 var failed := false
 
@@ -180,8 +180,9 @@ func _run() -> void:
 				for slot in 2:
 					doc.parcels.append(_parcel(chunk,block,slot,center,district))
 			await process_frame
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://qa-output"))
-	var file := FileAccess.open(Output,FileAccess.WRITE)
+	var folder := ProjectSettings.globalize_path("res://").path_join("qa-output")
+	DirAccess.make_dir_recursive_absolute(folder)
+	var file := FileAccess.open(folder.path_join(OUTPUT_FILE),FileAccess.WRITE)
 	if file == null:
 		_expect(false,"No survey output")
 	else:

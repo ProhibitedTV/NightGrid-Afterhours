@@ -1,5 +1,5 @@
 extends "res://tools/qa/surface_review.gd"
-const SITE := Vector3(-87,0,87)
+const SITE = Vector3(-87,0,87)
 func _drive(_film: bool) -> bool:
 	world.city_details.set_focus(SITE)
 	world.player.global_position = SITE + Vector3(1.4,.85,-14)
