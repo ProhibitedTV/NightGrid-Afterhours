@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "block_scenes": {
+    "-2,1": [
+      "res://scenes/brickwater_service_alley.tscn",
+      "res://assets/models/nightgrid/brickwater_alley/service_spine.glb"
+    ]
+  },
+  "assets": {
+    "res://assets/models/nightgrid/brickwater_alley/service_spine.glb": {
+      "sha256": "914dabee5fe8b71a9880b97baf906d6f1fbbebf0b0386221d507cf3c524de751",
+      "license": "project geometry",
+      "evidence": "assets/models/nightgrid/brickwater_alley/SERVICE_SPINE.json",
+      "evidence_sha256": "8eaa97aa3906b21d9d822817fd58d68c4f3b0b2cf53c8bed1dd88e50a88211bc"
+    },
+    "res://assets/models/nightgrid/central_exchange_storefront/afterhours_repair.gltf": {
+      "sha256": "32b1e0a277636784e64197978df8f62456bdd0f71ad55b5de936bfc4b996cb3d",
+      "license": "project geometry",
+      "evidence": "assets/models/nightgrid/central_exchange_storefront/SOURCE.json",
+      "evidence_sha256": "a7fb788bc220fe4af9661da53564902ef1511e5b1e0ba17db9b029ba8a7252fb"
+    },
+    "res://assets/models/nightgrid/central_exchange_storefront/brickwater_retail.gltf": {
+      "sha256": "7649c4d812ae47dd96d5be0981c01fde0aa53c28b0429187cbcd5437cb8b6128",
+      "license": "project geometry",
+      "evidence": "assets/models/nightgrid/central_exchange_storefront/SOURCE.json",
+      "evidence_sha256": "a7fb788bc220fe4af9661da53564902ef1511e5b1e0ba17db9b029ba8a7252fb"
+    },
+    "res://assets/models/nightgrid/crane_gear/crane_gear_warehouse.gltf": {
+      "sha256": "4cf642aee4705497ea81b601393bd462258a6611be0b75fa22ab1474a171fa58",
+      "license": "project geometry",
+      "evidence": "assets/models/nightgrid/crane_gear/SOURCE.json",
+      "evidence_sha256": "48b9fb0de0318fbbf58dee57cd9f38cda2f958071ef9a2ba2faf1d1ebf3433bc"
+    },
+    "res://assets/models/nightgrid/night_shift_repairs/workshop.gltf": {
+      "sha256": "c1bc05a9f0e1c32476c8c09542fd9e87e91979e8e8af8a1073f7d8f57af82867",
+      "license": "project geometry",
+      "evidence": "assets/models/nightgrid/night_shift_repairs/SOURCE.json",
+      "evidence_sha256": "287ea460b03582a8405af5cdb6b9f55fc8c4594bd759b240acc75916d46f298b"
+    },
+    "res://assets/models/nightgrid/shop_row/row.glb": {
+      "sha256": "c74413355dd6636a6b7113f5cd9c31b2f07fb4e2d4f1e52d584a0505b0356651",
+      "license": "project geometry",
+      "evidence": "assets/models/nightgrid/shop_row/source.json",
+      "evidence_sha256": "8077a6c553b1db52d568c09b4cfa0cb4b88652c83d496b1a067671ebe6357563"
+    },
+    "res://assets/models/polyhaven/modular_urban_apartments_facade/modular_urban_apartments_facade.gltf": {
+      "sha256": "1a5a17dffd27fb9e1236dea7e51c4e0393a9d88ed0885a0621e67a37f80b27eb",
+      "license": "CC0 1.0",
+      "evidence": "assets/models/polyhaven/modular_urban_apartments_facade/SOURCE.json",
+      "evidence_sha256": "e14efb5da89914b73b64502edb84dd705a802e7d056ee01114ff0fee7562d27e"
+    },
+    "res://assets/models/polyhaven/rollershutter_window_01/rollershutter_window_01.gltf": {
+      "sha256": "fc80494f223d65c4c62ff3b163f8e51dd8d4d769ae1ad183383c0b6139495f42",
+      "license": "CC0 1.0",
+      "evidence": "assets/models/polyhaven/rollershutter_window_01/SOURCE.json",
+      "evidence_sha256": "482da4623168a99fe52e7cf3beb31386f918cc02d41c57aca049536fe8565e5a"
+    },
+    "res://scenes/brickwater_service_alley.tscn": {
+      "sha256": "158240692e516ccccde9087144424c0fe76ddfaaa9007639bd5965392a85296d",
+      "license": "project",
+      "evidence": "LICENSE.md",
+      "evidence_sha256": "2259c4b735b87d4d13b31f31628712e89e5a065e2c49eb6e7aafb149f075e2a3"
+    },
+    "res://scenes/synaxis/ground_envelope.tscn": {
+      "sha256": "9366380d251c242228f2311c84cea1d72a88ec776474bb8f6f78f1eb1aafd2f6",
+      "license": "project",
+      "evidence": "LICENSE.md",
+      "evidence_sha256": "2259c4b735b87d4d13b31f31628712e89e5a065e2c49eb6e7aafb149f075e2a3"
+    }
+  }
+}

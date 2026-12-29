@@ -1,6 +1,6 @@
 extends Node3D
 ## Fixed first service-alley vertical slice, at the existing two-building parcel.
-const PILOT_BLOCK = Vector2i(-2,1)
+const PILOT_BLOCK = preload("res://scripts/world_plan.gd").BRICKWATER
 const Frontage = preload("res://scripts/brickwater_business_frontage.gd")
 const Atmosphere = preload("res://scripts/brickwater_atmosphere.gd")
 const SurfacePass = preload("res://scripts/brickwater_surface_pass.gd")
