@@ -343,18 +343,19 @@ func _build_signal_mount() -> void:
 		Vector3(0.48, 0.085, 0.02), "REFLECTOR", Color("e9b874"))
 	_stats["mounted_signal_heads"] = 2
 
-func _sign(text_value: String, at: Vector3, color: Color, size: int, facing: float) -> void:
+func _sign(panel: MeshInstance3D, text_value: String, color: Color, size: int, side: float, gap: float) -> void:
 	var sign := Label3D.new()
 	sign.text = text_value
-	sign.position = at
+	var depth := (panel.mesh as BoxMesh).size.z
+	sign.position = Vector3.BACK * side * (depth * .5 + gap)
 	sign.font_size = size
 	sign.pixel_size = 0.0040
-	sign.rotation.y = facing
+	sign.rotation.y = PI if side < 0 else 0.0
 	sign.double_sided = false
 	sign.modulate = color
 	sign.outline_modulate = Color("122532")
 	sign.outline_size = 1
-	add_child(sign)
+	panel.add_child(sign)
 	_stats["crossing_signs"] += 1
 
 func _build_street_furniture() -> void:
@@ -366,23 +367,24 @@ func _build_street_furniture() -> void:
 			if sx > 0.0 and sz > 0.0:
 				# Avoid duplicating NE signal's existing mast and cabinet.
 				continue
-			_cylinder("CrosswalkInformationPost", corner + Vector3.UP * 1.55,
-				0.078, 3.1, "METAL", Color("7b8991"))
-			_box("ReflectiveWayfindingPlate", corner + Vector3.UP * 2.70,
-				Vector3(1.38, 0.48, 0.10), "METAL", Color("293f52"))
-			_box("WayfindingLightBlade", corner + Vector3.UP * 2.44,
-				Vector3(1.24, 0.035, 0.16), "EMISSION", NIGHT_CYAN)
-			_sign("CROSS  /  M", corner + Vector3(0, 2.70, -sz * .054),
-				Color("b0e6dc"), 32, PI if sz > 0 else 0.0)
+			var radius := .078
+			var post := _cylinder("CrosswalkInformationPost", corner + Vector3.UP * 1.55,
+				radius, 3.1, "METAL", Color("7b8991"))
+			# The old post pierced the plate and hid the middle of the lettering.
+			var size := Vector3(1.38, 0.48, 0.10)
+			var plate := _box("ReflectiveWayfindingPlate",
+				Vector3(0, 1.15, -sz * (radius + size.z * .5)), size, "METAL", Color("293f52"), post)
+			_box("WayfindingLightBlade", Vector3(0, -.2575, -sz * .03),
+				Vector3(1.24, 0.035, 0.16), "EMISSION", NIGHT_CYAN, plate)
+			_sign(plate, "CROSS  /  M", Color("b0e6dc"), 32, -sz, .004)
 			_box("ProtectiveBollard", corner + Vector3(-sx * 1.06, 0.51, sz * 1.20),
 				Vector3(0.22, 0.94, 0.22), "METAL", Color("667884"))
 			_box("BollardReflector", corner + Vector3(-sx * 1.06, 0.86, sz * 1.20),
 				Vector3(0.245, 0.065, 0.245), "REFLECTOR", Color("d2bb8c"))
 	# Use the existing signal mast at the fourth corner.
-	_box("DistrictNameBlade", Vector3(9.2, 3.25, 9.02),
+	var blade := _box("DistrictNameBlade", Vector3(9.2, 3.25, 9.02),
 		Vector3(3.20, 0.59, 0.16), "METAL", Color("263c4d"))
-	_sign("CENTRAL  /  EXCHANGE", Vector3(9.2, 3.25, 8.935),
-		Color("d0e3d9"), 44, PI)
+	_sign(blade, "CENTRAL  /  EXCHANGE", Color("d0e3d9"), 44, -1.0, .005)
 
 func _build_night_light() -> void:
 	var fixture := _box("SuspendedAreaFixture", Vector3(-9.25, 4.08, 9.18),
