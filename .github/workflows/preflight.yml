@@ -986,12 +986,14 @@ jobs:
           grep -F 'FORGE MATERIALS PASS maps=6' /tmp/forge-maps.log
           python3 tools/asset_forge/verify_maps.py --live
       - name: Compare the loaded campaign with all 64 surveyed blocks
-        timeout-minutes: 5
+        timeout-minutes: 9
         run: |
-          set -o pipefail
-          timeout 240s godot --headless --path . --script res://tools/qa/city_survey.gd 2>&1 | tee /tmp/city-survey.log
-          if grep -Eq 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked' /tmp/city-survey.log; then exit 1; fi
-          python3 tools/qa/check_city_survey.py --live
+          set -eo pipefail
+          for mode in --baseline --alternate; do
+            timeout 240s godot --headless --path . --script res://tools/qa/city_survey.gd -- "$mode" 2>&1 | tee /tmp/city-survey.log
+            if grep -Eq 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked' /tmp/city-survey.log; then exit 1; fi
+            python3 tools/qa/check_city_survey.py --live
+          done
       - name: Validate Brickwater alley layout, collision and art
         timeout-minutes: 2
         run: |

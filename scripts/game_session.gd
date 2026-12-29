@@ -4,7 +4,8 @@ const SAVE_VERSION = 2
 const SAVE_PATH = "user://saves/afterhours_slot_1.json"
 const CREATOR_QA_SAVE_PATH = "user://saves/afterhours_creator_qa_slot.json"
 const CREATOR_QA_SAVE_FLAG = "--creator-qa-save"
-const DEFAULT_SEED = 834726 # Fixed diagnostic/scenery reproducibility key, never saved.
+const DEFAULT_SEED = 834726 # Fixed diagnostic/scenery key and original v2 simulation default.
+var simulation_seed: int = DEFAULT_SEED
 const MAX_SAVE_BYTES = 16 * 1024 * 1024
 
 var world_seed: int:
@@ -33,7 +34,9 @@ const IndependentInvestigation = preload("res://scripts/independent_investigatio
 const ArcadeScores = preload("res://scripts/arcade_scores.gd")
 const Arsenal = preload("res://scripts/arsenal.gd")
 
-func start_new_game() -> int:
+func start_new_game(replay_seed: int = 0) -> int:
+	# Replay tools may supply a seed. The player never chooses a city.
+	simulation_seed = replay_seed if replay_seed > 0 and replay_seed <= 2147483647 else randi_range(1,2147483647)
 	pending_restore.clear()
 	opening_pending = true
 	world_manifest.clear()
@@ -52,6 +55,8 @@ func make_snapshot(state: Dictionary) -> Dictionary:
 	data.erase("seed")
 	data.erase("world_manifest")
 	data["layout_id"] = WorldPlan.LAYOUT_ID
+	data["layout_digest"] = WorldPlan.LAYOUT_DIGEST
+	data["simulation_seed"] = simulation_seed
 	data["layout_revision"] = WorldPlan.WORLD_LAYOUT_VERSION
 	return data
 
@@ -67,6 +72,13 @@ func is_valid_snapshot(value: Variant) -> bool:
 		return false
 	var version: Variant = data.get("version")
 	if not _whole_number(version, SAVE_VERSION, SAVE_VERSION):
+		return false
+	# Prior v2 slots have neither field. Reject partial or malformed stamps.
+	if data.has("simulation_seed") != data.has("layout_digest"):
+		return false
+	if not data.get("layout_digest","") is String or data.get("layout_digest",WorldPlan.LAYOUT_DIGEST) != WorldPlan.LAYOUT_DIGEST or not _whole_number(data.get("simulation_seed",DEFAULT_SEED),1,2147483647):
+		return false
+	if not WorldPlan.valid_open_doors(data.get("open_doors",{})):
 		return false
 	if data.has("seed") or data.has("world_manifest") or data.get("layout_id") != WorldPlan.LAYOUT_ID or not _whole_number(data.get("layout_revision"), WorldPlan.WORLD_LAYOUT_VERSION, WorldPlan.WORLD_LAYOUT_VERSION):
 		return false
@@ -337,6 +349,7 @@ func prepare_load() -> bool:
 	if decoded.is_empty():
 		return false
 	world_manifest = WorldPlan.build_manifest(DEFAULT_SEED)
+	simulation_seed = int(decoded.get("simulation_seed",DEFAULT_SEED))
 	pending_restore = decoded
 	return true
 

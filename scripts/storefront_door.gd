@@ -1,5 +1,6 @@
 extends AnimatableBody3D
 ## Local hinge, fitted leaf and obstruction check shared by walk-in storefronts.
+signal requested(open: bool)
 const OPEN_ANGLE = 1.48
 const SWING_SPEED = 2.7
 
@@ -33,6 +34,7 @@ func request_toggle() -> bool:
 	_goal = OPEN_ANGLE if is_zero_approx(_goal) else 0.0
 	_lead_in = 0.0
 	set_physics_process(true)
+	requested.emit(is_requested_open())
 	return true
 
 func wait_for_push(seconds: float) -> void:
@@ -54,6 +56,7 @@ func restore_open(value: bool) -> void:
 	movement_blocked = false
 	reset_physics_interpolation()
 	set_physics_process(false)
+	requested.emit(value)
 
 func _physics_process(delta: float) -> void:
 	if _lead_in>0.0:

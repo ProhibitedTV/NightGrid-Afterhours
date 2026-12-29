@@ -925,12 +925,50 @@ func _build_block_lot(ix: int, iz: int, which: int) -> void:
 	_motion_print.install(_active_chunk, Vector3i(ix, iz, which))
 	_statistics["authored_lots"] += 1
 
+# Changes belong to this city instance. No polling and no references
+# keeping a streamed-out room, its lights or its audio alive.
+var _open_doors := {}
+var _door_refs := {}
+
+func _remember_door(open: bool, key: String) -> void:
+	if open:
+		_open_doors[key] = true
+	else:
+		_open_doors.erase(key)
+
+func _bind_door(key: String, door: Node) -> void:
+	_door_refs[key] = weakref(door)
+	door.connect("requested", _remember_door.bind(key))
+	if _open_doors.has(key):
+		door.call("restore_open",true)
+
+func capture_doors(state: Dictionary, owns_home: bool) -> void:
+	var ordinary := _open_doors.duplicate()
+	if ordinary.erase(WorldPlan.HOME_DOOR) and owns_home:
+		state["home_door_open"] = true
+	if ordinary.erase(WorldPlan.REPAIR_DOOR):
+		state["night_shift_door_open"] = true
+	if not ordinary.is_empty():
+		state["open_doors"] = ordinary
+
+func restore_doors(state: Dictionary) -> void:
+	_open_doors = state.get("open_doors",{}).duplicate()
+	_remember_door(state.get("home_door_open",false),WorldPlan.HOME_DOOR)
+	_remember_door(state.get("night_shift_door_open",false),WorldPlan.REPAIR_DOOR)
+	# Restore already staged collision shells too, including an in-place
+	# load that switches back to a save with no door changes.
+	for key in _door_refs:
+		var door: Node = _door_refs[key].get_ref()
+		if is_instance_valid(door) and door.is_inside_tree():
+			door.call("restore_open", _open_doors.has(key))
+
 func _build_brickwater_alley(ix: int, iz: int) -> void:
 	var left := _block_lot_profile(ix,iz,0)
 	var right := _block_lot_profile(ix,iz,1)
 	var alley := ServiceAlley.instantiate() as BrickwaterAlley
 	alley.configure(-WorldPlan.LOT_OFFSET+float(left["width"])*0.5,WorldPlan.LOT_OFFSET-float(right["width"])*0.5)
 	_active_chunk.add_child(alley)
+	_bind_door(WorldPlan.REPAIR_DOOR,alley.get_node("NightShiftRepairs").get("door"))
 
 func synaxis_headquarters() -> Node3D:
 	var chunk: Node3D = _loaded.get(SynaxisHQ.BLOCK)
@@ -1343,6 +1381,7 @@ func _build_building(center: Vector3, profile: Dictionary, district: String, ix:
 				if not shell_only:
 					_row.fit_cafe(lot)
 			(_active_chunk if _active_chunk != null else self).add_child(lot)
+			_bind_door(WorldPlan.parcel_id(Vector2i(ix,iz),which),lot.door)
 	if shell_only:
 		return
 	var mill_return := Vector2i(ix,iz)==BrickwaterArchitecture.NEIGHBOR_BLOCK and which==1

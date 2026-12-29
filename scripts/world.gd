@@ -386,7 +386,9 @@ func _ready() -> void:
 		})
 		if not path.is_empty():
 			print("NIGHTGRID_PLAYTEST_LOG: ", path)
-	rng.seed = int(session.get("world_seed"))
+	if assembly and not session.get("boot_menu_shown"):
+		session.call("prepare_load")
+	rng.seed = int(session.get("simulation_seed"))
 	_build_environment()
 	_build_city()
 	_build_city_perimeter()
@@ -429,8 +431,6 @@ func _ready() -> void:
 	for line in StreetSatire.LINES:
 		dialogue_director.call("prewarm",str(line["id"]))
 	if assembly:
-		if not session.get("boot_menu_shown"):
-			session.call("prepare_load")
 		session.set("boot_menu_shown",true)
 		session.set("opening_pending",false)
 	var restore: Dictionary = session.call("take_pending_restore")
@@ -2796,7 +2796,7 @@ func _configure_ambient_civic() -> void:
 			continue
 		sites.append({"site_id":id, "point":point, "station_id":ranked[0]["id"],
 			"district":str(city_details.call("get_district_at", address))})
-	ambient_civic.configure(int(session.get("world_seed")), sites)
+	ambient_civic.configure(int(session.get("simulation_seed")), sites)
 
 func _update_ambient_civic(delta: float) -> void:
 	if not bool(day_night.get("paused")):
@@ -3730,6 +3730,7 @@ func _capture_snapshot() -> Dictionary:
 		var tuning: Dictionary = nightgrid_fm.call("snapshot")
 		if not tuning.is_empty():
 			state["nightgrid_radio"] = tuning
+	city_details.call("capture_doors",state,progression.owns_home())
 	var repair := _repair_storefront()
 	if repair != null and (repair.contains(saved_at) or repair.door_reachable(saved_at)):
 		state["night_shift_door_open"] = repair.door.is_requested_open() or repair.overlaps_threshold(saved_at)
@@ -3764,6 +3765,7 @@ func _restore_vehicle_job(job: Dictionary) -> void:
 		_vehicle_job_waypoint_owner = job.kind
 
 func _apply_snapshot(data: Dictionary) -> void:
+	city_details.call("restore_doors",data)
 	if charging!=null:
 		charging.restore(data.get("ev_charges",{}))
 	skate.restore(data.get("skate",{}))
