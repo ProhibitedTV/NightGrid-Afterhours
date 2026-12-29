@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "brickwater.service-spine",
+      "build": 1,
+      "type": "architecture",
+      "status": "integrated",
+      "approval": null,
+      "depends": [],
+      "model": "assets/models/nightgrid/brickwater_alley/service_spine.glb",
+      "target": "res://assets/models/nightgrid/brickwater_alley/service_spine.glb",
+      "receipt": "assets/models/nightgrid/brickwater_alley/SERVICE_SPINE.json",
+      "owner": "scripts/brickwater_shift.gd",
+      "inputs": [
+        "tools/art/shift_fabrication.py",
+        "tools/art/shift_enamel.py",
+        "tools/qa/shift_review.gd",
+        "tools/qa/receiver_survey.gd"
+      ],
+      "materials": [
+        "assets/models/nightgrid/brickwater_alley/shift_receivers.png",
+        "assets/models/nightgrid/brickwater_alley/shift_plates.png",
+        "scripts/shaders/shift_spine.gdshader",
+        "scripts/shaders/shift_masonry.gdshader",
+        "assets/pbr/polyhaven/blue_metal_plate_diffuse_2k.jpg",
+        "assets/pbr/polyhaven/blue_metal_plate_nor_gl_2k.png",
+        "assets/pbr/polyhaven/blue_metal_plate_rough_2k.png",
+        "assets/pbr/polyhaven/brick_wall_001_diffuse_2k.jpg",
+        "assets/pbr/polyhaven/brick_wall_001_nor_gl_2k.png",
+        "assets/pbr/polyhaven/brick_wall_001_rough_2k.png"
+      ],
+      "geometry": {
+        "units": "m",
+        "up": "+Y",
+        "forward": "-Z",
+        "pivot": [
+          0,
+          0,
+          0
+        ]
+      },
+      "collision": "host",
+      "lod": "godot-import",
+      "budget": {
+        "near_triangles": 23000,
+        "far_triangles": 11500,
+        "surfaces": 1,
+        "materials": 2,
+        "texture_px": 2048
+      },
+      "sources": [
+        {
+          "license": "LicenseRef-NightGrid-Original",
+          "origin": "https://github.com/ProhibitedTV/NightGrid-Afterhours/blob/main/assets/models/nightgrid/brickwater_alley/SERVICE_SPINE.json",
+          "evidence": "assets/models/nightgrid/brickwater_alley/SERVICE_SPINE.json",
+          "files": [
+            "assets/models/nightgrid/brickwater_alley/SERVICE_SPINE.json",
+            "scripts/brickwater_shift.gd",
+            "assets/models/nightgrid/brickwater_alley/service_spine.glb",
+            "tools/art/shift_fabrication.py",
+            "tools/art/shift_enamel.py",
+            "tools/qa/shift_review.gd",
+            "tools/qa/receiver_survey.gd",
+            "assets/models/nightgrid/brickwater_alley/shift_receivers.png",
+            "assets/models/nightgrid/brickwater_alley/shift_plates.png",
+            "scripts/shaders/shift_spine.gdshader",
+            "scripts/shaders/shift_masonry.gdshader"
+          ]
+        },
+        {
+          "license": "CC0-1.0",
+          "origin": "https://polyhaven.com/a/blue_metal_plate",
+          "evidence": "assets/pbr/polyhaven/SOURCE.json",
+          "id": "blue_metal_plate",
+          "files": [
+            "assets/pbr/polyhaven/blue_metal_plate_diffuse_2k.jpg",
+            "assets/pbr/polyhaven/blue_metal_plate_nor_gl_2k.png",
+            "assets/pbr/polyhaven/blue_metal_plate_rough_2k.png",
+            "assets/pbr/polyhaven/SOURCE.json"
+          ]
+        },
+        {
+          "license": "CC0-1.0",
+          "origin": "https://polyhaven.com/a/brick_wall_001",
+          "evidence": "assets/pbr/polyhaven/SOURCE.json",
+          "id": "brick_wall_001",
+          "files": [
+            "assets/pbr/polyhaven/brick_wall_001_diffuse_2k.jpg",
+            "assets/pbr/polyhaven/brick_wall_001_nor_gl_2k.png",
+            "assets/pbr/polyhaven/brick_wall_001_rough_2k.png"
+          ]
+        }
+      ],
+      "files": [
+        {
+          "path": "assets/models/nightgrid/brickwater_alley/SERVICE_SPINE.json",
+          "bytes": 2121,
+          "sha256": "ecb2cfc740e1bde8ee5943105401121bffba1a7e7d633eaf0b63d29d9abb4793"
+        },
+        {
+          "path": "scripts/brickwater_shift.gd",
+          "bytes": 4125,
+          "sha256": "9b086a712860763529b3add5d823995c67ea334615a56404940b04dab9cd3bc8"
+        },
+        {
+          "path": "assets/models/nightgrid/brickwater_alley/service_spine.glb",
+          "bytes": 2331656,
+          "sha256": "513748ff75f37502f41c88499abcbd045405005266f2e1c5426527e751bd9b91"
+        },
+        {
+          "path": "tools/art/shift_fabrication.py",
+          "bytes": 14224,
+          "sha256": "9ace1adbdfb46eb05fe61864e4cf26ee25998d55e72cacc6bc3927448ba80eef"
+        },
+        {
+          "path": "tools/art/shift_enamel.py",
+          "bytes": 1473,
+          "sha256": "b27617f569b05e0952048638a2b61edbd490a742247b7ccffd60a0b0c04efcf4"
+        },
+        {
+          "path": "tools/qa/shift_review.gd",
+          "bytes": 3778,
+          "sha256": "e0a05f28df98a9676dbee15ae9b650044e03c213bde77d1867721126e02dfed4"
+        },
+        {
+          "path": "tools/qa/receiver_survey.gd",
+          "bytes": 4896,
+          "sha256": "8dba4e927a9f25ab5af27b4b527865453bb33b13e5aef867bcc8c5cdb26d426e"
+        },
+        {
+          "path": "assets/models/nightgrid/brickwater_alley/shift_receivers.png",
+          "bytes": 114541,
+          "sha256": "e70c1b8a64979bd179501aa6f3f9a479279d148b4cec511eee16a40d1bd215ed"
+        },
+        {
+          "path": "assets/models/nightgrid/brickwater_alley/shift_plates.png",
+          "bytes": 132822,
+          "sha256": "ca005568f191318005cccca290b6056bac4cfcdd73b9af7dcb63c555fe179fea"
+        },
+        {
+          "path": "scripts/shaders/shift_spine.gdshader",
+          "bytes": 2193,
+          "sha256": "b09ad186f73edd9485be9d3ddc66c2c821bb8216cd850edaaf3d1a55d0f100e1"
+        },
+        {
+          "path": "scripts/shaders/shift_masonry.gdshader",
+          "bytes": 1939,
+          "sha256": "70919a6cc2f03f369f5db5a1a062286a44da45223629e19108aeffef0b293614"
+        },
+        {
+          "path": "assets/pbr/polyhaven/blue_metal_plate_diffuse_2k.jpg",
+          "bytes": 1518621,
+          "sha256": "82855f6297ad07ea7ea4d1c501e6b56ed4c9c758653ca126bda9fd0ebba63c59"
+        },
+        {
+          "path": "assets/pbr/polyhaven/blue_metal_plate_nor_gl_2k.png",
+          "bytes": 16225127,
+          "sha256": "8c5701c09d71bbc7dffe97b45fde3c57b132c5fca8d39851695f7566f54b02e9"
+        },
+        {
+          "path": "assets/pbr/polyhaven/blue_metal_plate_rough_2k.png",
+          "bytes": 6763019,
+          "sha256": "5f6a97dafe6d6d81f7511e9eaa029a73edbc5206e5f1943a14fa9e86a1a35f18"
+        },
+        {
+          "path": "assets/pbr/polyhaven/SOURCE.json",
+          "bytes": 4089,
+          "sha256": "d0e257906789d780c27aff4292e42510afe39580b560ecc71f2deccfc78ad742"
+        },
+        {
+          "path": "assets/pbr/polyhaven/brick_wall_001_diffuse_2k.jpg",
+          "bytes": 2043756,
+          "sha256": "aefa7f3743282de2c7df4e4282c868de204239ac3c94e818b1ef74f2a2d74f1a"
+        },
+        {
+          "path": "assets/pbr/polyhaven/brick_wall_001_nor_gl_2k.png",
+          "bytes": 10160813,
+          "sha256": "186647594418f425a3bb757f444144c01a1eda7a9f109c49b9a09400b3ff8607"
+        },
+        {
+          "path": "assets/pbr/polyhaven/brick_wall_001_rough_2k.png",
+          "bytes": 1599157,
+          "sha256": "4b0056816b438068e52c472ce8bf99fae37c167dadacd2883999c0d18c090e2a"
+        }
+      ]
+    }
+  ]
+}
