@@ -2,6 +2,8 @@
 
 Run `python tools/asset_forge/catalog.py` and `python -m unittest discover -s tools/asset_forge -v` at the repository root. Both operate offline. No installation, downloads, automatic rehashing or runtime hooks are needed. [The catalog](../../tools/asset_forge/catalog.json) is the worked fixture. Its first model is the existing Brickwater service spine at (-87, 0, 87) on parcel (-2, 1).
 
+See [material preparation](MATERIALS.md) for the two shared Brickwater surfaces and their native comparisons.
+
 ## Registration
 
 Each entry has one dotted family ID, a positive integer build, a type (architecture, prop, character or vehicle) and an acyclic list of dependency IDs. List one canonical GLB or glTF and its matching res:// target. Register every input, material, local license record, output, integration owner and external buffer once in files, with its repository path, byte count and SHA-256. Use exact bytes for binary payloads. Python, GDScript, shaders, scene text, JSON and Markdown normalize CRLF to LF before measurement. Use catalog.fingerprint to inspect a file. Review changes against the original provenance record before editing any hash.
