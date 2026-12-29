@@ -128,6 +128,8 @@ func _job(kind: String, run: int) -> void:
 		return
 	if not check(world.navigation_waypoint == offer.drop, "exact destination " + prefix):
 		return
+	world._update_hud()
+	check(world.hud_objective.text.begins_with("DROP OFF" if taxi else "UNLOAD"), "driving objective " + prefix)
 	await _view(prefix + "-loaded")
 	var at: Vector2 = offer.pickup
 	var route: Array = Roads.plan(at, world.navigation_waypoint).points
@@ -176,7 +178,11 @@ func _race(brick: bool) -> void:
 	check(world._capture_snapshot().navigation_waypoint.is_empty(), "no stale gate in save")
 	var manual := Vector2(58, 0)
 	world.set_navigation_waypoint(manual, false)
+	world._update_hud()
+	check(world.hud_objective.text.begins_with("GATE 1/") and world.hud_objective.text.ends_with("29m E"),"next gate independent of custom pin")
 	_press()
+	world._update_hud()
+	check(not world.hud_objective.text.begins_with("GATE"), "restore normal objective")
 	check(not trial.active and world.navigation_waypoint == manual, "manual route after abandon")
 	world.clear_navigation_waypoint()
 	_press()
@@ -196,6 +202,8 @@ func _race(brick: bool) -> void:
 			world._update_driving_trial(DT)
 		car.speed = 0.0
 		if trial.index == 1:
+			world._update_hud()
+			check(world.hud_objective.text.begins_with("GATE 2/"),"advance objective on first split")
 			var split: float = trial.pace_split()
 			for i in 120:
 				world._update_driving_trial(DT)
