@@ -6393,6 +6393,30 @@ func _hud_card(layer: CanvasLayer, node_name: String, ax: float, ay: float, boun
 	layer.add_child(panel)
 	return panel
 
+func _driving_objective() -> String:
+	if current_car == null:
+		return ""
+	var label: String
+	var target: Vector2
+	if _driving_trial.active:
+		var gates: Array = _driving_trial.gates()
+		target = gates[_driving_trial.index]
+		label = "GATE %d/%d" % [_driving_trial.index + 1, gates.size()]
+	elif _taxi.active:
+		if _taxi_boarding():
+			return "WAIT FOR PASSENGER"
+		target = _taxi.route.drop
+		label = "DROP OFF"
+	elif _freight.active:
+		target = _freight.route.drop
+		label = "UNLOAD"
+	else:
+		return ""
+	# The chosen map pin can be unrelated. Always derive the active
+	# objective from the live contract and leave that pin alone.
+	var at := Vector2(current_car.global_position.x, current_car.global_position.z)
+	return "%s  /  %dm %s" % [label, roundi(at.distance_to(target)), Nav.bearing(at, target)]
+
 func _road_job_hint(at: Vector2) -> String:
 	if _driving_trial.active:
 		return "G / X abandon circuit"
@@ -6496,7 +6520,10 @@ func _update_hud() -> void:
 	hud_stamina.value = float(player.get("stamina"))
 	if show_hud_inventory:
 		hud_label.text += "\n%d deliveries  ·  %d supplies  ·  %d packed" % [deliveries, ration_packs, Consumables.count(consumable_inventory)]
-	hud_objective.text = ("%s  /  %dm" % [mission, distance]) if courier_mission.mission_active() else "QUOTADROP / OFF DUTY"
+	var objective := _driving_objective()
+	if objective.is_empty():
+		objective = ("%s  /  %dm" % [mission, distance]) if courier_mission.mission_active() else "QUOTADROP / OFF DUTY"
+	hud_objective.text = objective
 	if courier_mission.gig_economy and courier_mission.mission_active() and current_car == null and current_transit == null and not interiors.call("is_inside") and player.global_position.distance_to(mission_position) < CourierMission.RADIUS:
 		hud_objective.text += "  /  HAND OFF" if carrying else "  /  COLLECT ORDER"
 	hud_objective.add_theme_color_override("font_color", Ui.ACCENT if carrying else Ui.AMBER)

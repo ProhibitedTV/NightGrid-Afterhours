@@ -1000,6 +1000,13 @@ jobs:
           timeout 120s godot --headless --audio-driver Dummy --verbose --path . --script res://tests/venue_set_smoke.gd > "$log" 2>&1 || { tail -n 100 "$log"; exit 1; }
           if grep -Ei 'ObjectDB instances were leaked|resources still in use at exit|SCRIPT ERROR:|^ERROR:|Parse Error:' "$log"; then tail -n 100 "$log"; exit 1; fi
           grep "VENUE SET PASS" "$log"
+      - name: Drive both circuits twice at the fixed physics rate
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          timeout 260s godot --headless --fixed-fps 60 --audio-driver Dummy --path . --script res://tests/circuit_drive_smoke.gd 2>&1 | tee /tmp/nightgrid-drive.log
+          grep -q "CIRCUIT DRIVE errors=0" /tmp/nightgrid-drive.log
+          if grep -Eq "SCRIPT ERROR:|^ERROR:" /tmp/nightgrid-drive.log; then exit 1; fi
       - name: Verify six rotating road jobs and both circuit routes
         run: |
           log="$RUNNER_TEMP/road_contracts.log"

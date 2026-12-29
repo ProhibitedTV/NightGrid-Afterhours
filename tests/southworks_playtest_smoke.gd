@@ -65,6 +65,60 @@ func _verify_southworks(city: Node3D, block: Vector2i) -> bool:
 	assert(checked == 10)
 	return true
 
+# The collision layer, capsule and Kestrel shape are the actual game bodies.
+# Sweep from the street, then across the same face with the long side of
+# the car. A return value of true alone could mean an unrelated curb.
+func _sweeps(game: Node3D, phase: String) -> bool:
+	var car: CharacterBody3D = game.get("cars")[0]
+	var walker: CharacterBody3D = game.get("player")
+	var targets := [
+		Vector3(67.5,.45,190.2), Vector3(106.5,.45,190.2),
+		Vector3(85,.52,184.5), Vector3(86.2,.52,184.5),
+		Vector3(93,.52,184.5), Vector3(94.2,.52,184.5),
+		Vector3(78,1.2,185.5), Vector3(96,1.2,185.5)]
+	var checked := 0
+	var failures := 0
+	for point: Vector3 in targets:
+		var half_width := .4 if point.y < .5 else (.5 if point.y < .6 else .15)
+		# Take the clear face of each stack. The taller crate uses the
+		# same footprint, and the second crate sits 1.2 m along X.
+		var side := 1.0 if point.x in [85.0,93.0,96.0] else -1.0
+		var radial := Vector3.BACK
+		if point.y < .5 or point.x==96.0:
+			radial=Vector3.RIGHT if point.x < 87 else Vector3.LEFT
+		for angle in [0.0, .32*side]:
+			var approach := radial.rotated(Vector3.UP,angle)
+			var from := point - 4.6*approach
+			from.y=1.05
+			for kind in ["walker","front","side"]:
+				var body := walker if kind=="walker" else car
+				var rotation := atan2(-approach.x,-approach.z) + (PI*.5 if kind=="side" else 0.0)
+				var witness := KinematicCollision3D.new()
+				var matched := false
+				if body.test_move(Transform3D(Basis(Vector3.UP,rotation),from),approach*4.6,witness,.001,false,12):
+					for i in witness.get_collision_count():
+						var solid := witness.get_collider(i) as StaticBody3D
+						if solid and solid.global_position.distance_to(point)<.03:
+							matched = true
+							break
+				if not matched:
+					print("SWEEP MISS ",phase," ",point," ",kind," ",angle," first ",witness.get_collider().global_position if witness.get_collision_count()>0 else Vector3.INF)
+					failures+=1
+				elif angle==0.0:
+					var reach := .45 if kind=="walker" else (2.35 if kind=="front" else 1.175)
+					if absf((4.6-witness.get_travel().length())-(reach+half_width))>.04:
+						print("BOUNDS ",phase," ",point," ",kind," ",witness.get_travel())
+						failures+=1
+				checked+=1
+			var focus := point-approach*2.0
+			var clamped: Vector3 = game.call("_camera_clearance",focus,point+approach)
+			if clamped.distance_to(focus)>=2.0-half_width:
+				print("CAMERA MISS ",point," ",angle)
+				failures+=1
+			checked+=1
+	print("SOUTHWORKS SWEEPS ",phase," count=",checked," failed=",failures)
+	return failures==0
+
 func _capture_vehicle_check(game: Node3D, label: String) -> bool:
 	var output := OS.get_environment("NIGHTGRID_SOUTHWORKS_CAPTURE_DIR")
 	if output.is_empty():
@@ -76,7 +130,7 @@ func _capture_vehicle_check(game: Node3D, label: String) -> bool:
 	game.get_node("HUD").hide()
 	var clock: Node = game.get("day_night")
 	clock.set("paused", true)
-	clock.call("set_hour", 13.4)
+	clock.call("set_hour", 21.5)
 	var camera: Camera3D = game.get("camera")
 	camera.global_position = Vector3(82.5, 3.8, 175.9)
 	camera.look_at(Vector3(85, .76, 182.04), Vector3.UP)
@@ -131,6 +185,8 @@ func _check_vehicle(game: Node3D, player: CharacterBody3D) -> bool:
 		_fail("The Kestrel must stop against the original cargo collider at street scale")
 		return false
 	var hit_x := car.global_position.x
+	if not await _capture_vehicle_check(game,"cargo-contact"):
+		return false
 	car.global_position = Vector3(85.22, .975, 182.56)
 	car.velocity = Vector3.ZERO
 	car.set("speed", 0.0)
@@ -187,6 +243,9 @@ func _check() -> void:
 	if hit.is_empty() or not (hit.get("collider") is StaticBody3D):
 		_fail("Actual Godot physics ray passes through Southworks crate")
 		return
+	if not _sweeps(game,"entry"):
+		_fail("Southworks approach contact")
+		return
 	# Leave its streaming radius and return. All ten colliders must be
 	# reconstructed correctly without changing the save manifest/seed.
 	city.call("set_focus", Vector3(-203.0, 0.0, -203.0))
@@ -201,6 +260,22 @@ func _check() -> void:
 		return
 	game.get_node("GameMenus").call("hide_for_game")
 	game.set_process(false)
+	await physics_frame
+	if not _sweeps(game,"streamed"):
+		_fail("Reloaded Southworks approach")
+		return
+	player.global_position=Vector3(82,1.15,177)
+	var snapshot: Dictionary = session.call("make_snapshot",game.call("_capture_snapshot"))
+	var restored: Dictionary = JSON.parse_string(JSON.stringify(snapshot))
+	if not session.call("is_valid_snapshot",restored):
+		_fail("Southworks v1 save contract")
+		return
+	game.call("_apply_snapshot",restored)
+	await physics_frame
+	await physics_frame
+	if not _sweeps(game,"restored"):
+		_fail("Restored Southworks approach")
+		return
 	if not await _check_vehicle(game, player):
 		return
 
