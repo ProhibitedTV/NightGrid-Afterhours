@@ -75,6 +75,8 @@ jobs:
           path: ${{ runner.temp }}/forge-review/
           retention-days: 7
           if-no-files-found: error
+      - name: Validate the canonical survey and reject conflicting parcel records
+        run: python -m unittest discover -s tools/qa -p test_city_survey.py -v
       - name: Test local creator build runner guards
         run: python -m unittest discover -s tools -p test_build_creator_playtest.py -v
       - name: Verify native opening evidence and side-by-side review contracts
@@ -973,6 +975,13 @@ jobs:
           set -o pipefail
           timeout 75s godot --headless --path . --script res://tests/logical_traffic_smoke.gd 2>&1 | tee /tmp/nightgrid-logical-traffic.log
           if grep -q "SCRIPT ERROR:" /tmp/nightgrid-logical-traffic.log; then exit 1; fi
+      - name: Compare the loaded campaign with all 64 surveyed blocks
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          timeout 240s godot --headless --path . --script res://tools/qa/city_survey.gd 2>&1 | tee /tmp/city-survey.log
+          if grep -Eq 'SCRIPT ERROR:|^ERROR:|ObjectDB instances were leaked' /tmp/city-survey.log; then exit 1; fi
+          python3 tools/qa/check_city_survey.py --live
       - name: Validate Brickwater alley layout, collision and art
         timeout-minutes: 2
         run: |
