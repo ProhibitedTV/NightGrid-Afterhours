@@ -1,0 +1,57 @@
+{
+  "status": "candidate",
+  "engine": "Blender 5.3.0",
+  "options": [
+    "--background",
+    "--factory-startup",
+    "--disable-autoexec",
+    "--python-exit-code",
+    "1"
+  ],
+  "recipe": {
+    "schema": 1,
+    "id": "service-bracket",
+    "blender": "5.3.0",
+    "seed": 834726,
+    "dimensions_m": [
+      0.38,
+      0.24,
+      0.09
+    ],
+    "bore_m": 0.096,
+    "lip_m": 0.006,
+    "segments": 64
+  },
+  "recipe_sha256": "c45f982fa30785eacf11205047982ad47283d6caf4e5871233d2625b8b8ea8ed",
+  "author_sha256": "45f50c4aeff297879ee113a26236f9713c38c3f264b3d1577a36e368e46df982",
+  "outputs": [
+    {
+      "file": "service-bracket.glb",
+      "sha256": "2a779de7ca9145fbf90a1ddd24f03211013132ff8fe0c01e0a4da1401288357a",
+      "bytes": 153252
+    }
+  ],
+  "geometry": {
+    "path": "service-bracket.glb",
+    "sha256": "2a779de7ca9145fbf90a1ddd24f03211013132ff8fe0c01e0a4da1401288357a",
+    "triangles": 1536,
+    "vertices": 2970,
+    "bounds_min": [
+      -0.1899999976158142,
+      -0.11999999731779099,
+      -0.0
+    ],
+    "bounds_max": [
+      0.1899999976158142,
+      0.11999999731779099,
+      0.09000000357627869
+    ],
+    "node_count": 3,
+    "material_count": 1
+  },
+  "sockets": [
+    "SocketWall",
+    "SocketPipe"
+  ],
+  "identical_builds": 2
+}

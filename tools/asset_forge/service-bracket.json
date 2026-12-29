@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "service-bracket",
+  "blender": "5.3.0",
+  "seed": 834726,
+  "dimensions_m": [
+    0.38,
+    0.24,
+    0.09
+  ],
+  "bore_m": 0.096,
+  "lip_m": 0.006,
+  "segments": 64
+}
