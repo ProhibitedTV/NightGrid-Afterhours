@@ -61,6 +61,19 @@ func _run() -> void:
 	var rig := visual.skeleton
 	var anim := visual.animations
 	_load_boots(visual,rig)
+	var library := anim.get_animation_library(&"")
+	for model: String in [Cars.S6,Cars.R9]:
+		var suffix := "_%s_%d" % [model,roundi(-Cars.DATA[model].seat.y*1000.)]
+		for action in ["drive_car","board_car"]:
+			if not library.has_animation(action+suffix):
+				push_error("Street seat was not fitted during courier initialization")
+				quit(1)
+				return
+		var fitted := library.get_animation("drive_car"+suffix)
+		if Fit.prepare(library,rig,model,Cars.DATA[model].seat.y)!=suffix or library.get_animation("drive_car"+suffix)!=fitted:
+			push_error("Seat fit was rebuilt on entry")
+			quit(1)
+			return
 	print("BOOT VERTICES ",boots.size())
 	var cockpit := false
 	for key: String in ["",Cars.R9,Cars.KITE,Cars.V2,Cars.R9,Cars.LX,Cars.S6,Cars.TOR,Cars.RELAY]:
