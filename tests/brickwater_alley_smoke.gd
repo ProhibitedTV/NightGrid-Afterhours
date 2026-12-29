@@ -25,6 +25,8 @@ func _verify()->void:
 	var install := alley.get_node_or_null("NightShiftServiceSpine") as Node3D
 	if not _check(install!=null and install.find_children("*","CollisionObject3D",true,false).is_empty(),"no new collision in the service installation"):
 		return
+	if not _check(install.scene_file_path == "res://assets/models/nightgrid/brickwater_alley/service_spine.glb", "registered service scene"):
+		return
 	var service_mesh := install as MeshInstance3D
 	if not service_mesh:
 		var fitted := install.find_children("*","MeshInstance3D",true,false)
@@ -34,6 +36,18 @@ func _verify()->void:
 		return
 	var streams := service_mesh.mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = streams[Mesh.ARRAY_VERTEX]
+	if not _check(streams[Mesh.ARRAY_TANGENT] != null and streams[Mesh.ARRAY_TANGENT].size() == vertices.size() * 4, "imported tangent frame"):
+		return
+	var surfaces: Array = service_mesh.mesh.call("_get_surfaces")
+	var lods: Array = surfaces[0].get("lods", [])
+	if not _check(lods.size() >= 2 and lods.size() % 2 == 0, "generated service LODs"):
+		return
+	var stride := 2 if vertices.size() < 65536 else 4
+	var last_indices: PackedByteArray = lods.back()
+	var far_faces := last_indices.size() / (3.0 * stride)
+	if not _check(far_faces >= 1 and far_faces <= 11500, "distant service mesh budget"):
+		return
+	print("BRICKWATER SERVICE LODs ", lods.size() / 2, " far triangles ", far_faces)
 	for slot in [Mesh.ARRAY_TEX_UV,Mesh.ARRAY_TEX_UV2,Mesh.ARRAY_COLOR]:
 		if not _check(streams[slot]!=null and streams[slot].size()==vertices.size(),"trim, secondary finish coordinates and tint"): return
 	for v in vertices:
@@ -441,6 +455,19 @@ func _verify()->void:
 			var wall_return := fixture.get_node("WallReturn") as MeshInstance3D
 			if not _check((line.transform.basis * Vector3.RIGHT).y < -0.61 and wall_return.position.z == 0.0 and ((wall_return.transform.basis * Vector3.RIGHT).z > 0.05), "service pipe descends and returns into wall"):
 				return
+	# Traverse the lit corridor with the campaign capsule. Suppress live input
+	# and automatic streaming while this test advances the player explicitly.
+	var player := world.get("player") as CharacterBody3D
+	player.set_physics_process(false)
+	world.set_physics_process(false)
+	world.set_process(false)
+	player.global_position = center + Vector3(x, Alley.FLOOR_Y + 0.02, -5.0)
+	for step in 75:
+		await physics_frame
+		player.velocity = Vector3(0, -1.0, 4.0)
+		player.move_and_slide()
+	if not _check(player.global_position.z >= center.z - 0.1 and player.is_on_floor(), "walk beneath service spine"):
+		return
 	if not await preload("res://tests/retire_fixture.gd").release(self,world):
 		quit(1)
 		return

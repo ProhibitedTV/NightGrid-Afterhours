@@ -252,9 +252,15 @@ bevel.use_clamp_overlap=True
 weighted=frame.modifiers.new("Area weighted panel normals","WEIGHTED_NORMAL")
 weighted.keep_sharp=True
 bpy.ops.wm.save_as_mainfile(filepath=str(source/'fabrication.blend'),compress=True)
-bpy.ops.export_scene.gltf(filepath=str(OUT/'service_spine.glb'),export_format='GLB',
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from clean_shift_glb import clean
+raw_export = source/'service_spine.raw.glb'
+bpy.ops.export_scene.gltf(filepath=str(raw_export),export_format='GLB',
     export_apply=True,export_yup=True,export_materials='NONE',export_vertex_color='ACTIVE',
     export_all_vertex_colors=True,export_texcoords=True,export_normals=True)
+payload, removed = clean(raw_export.read_bytes())
+print("Collapsed service triangles removed", removed)
+(OUT/'service_spine.glb').write_bytes(payload)
 # R local visibility, G indirect task response, B rain shelter, A drainage
 # residue. Pixel centres are in metres. Do not include sunlight or exposure.
 def bake():

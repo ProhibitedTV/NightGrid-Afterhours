@@ -3,7 +3,7 @@
   "assets": [
     {
       "id": "brickwater.service-spine",
-      "build": 1,
+      "build": 2,
       "type": "architecture",
       "status": "integrated",
       "approval": null,
@@ -16,7 +16,8 @@
         "tools/art/shift_fabrication.py",
         "tools/art/shift_enamel.py",
         "tools/qa/shift_review.gd",
-        "tools/qa/receiver_survey.gd"
+        "tools/qa/receiver_survey.gd",
+        "tools/art/clean_shift_glb.py"
       ],
       "materials": [
         "assets/models/nightgrid/brickwater_alley/shift_receivers.png",
@@ -65,7 +66,8 @@
             "assets/models/nightgrid/brickwater_alley/shift_receivers.png",
             "assets/models/nightgrid/brickwater_alley/shift_plates.png",
             "scripts/shaders/shift_spine.gdshader",
-            "scripts/shaders/shift_masonry.gdshader"
+            "scripts/shaders/shift_masonry.gdshader",
+            "tools/art/clean_shift_glb.py"
           ]
         },
         {
@@ -95,8 +97,8 @@
       "files": [
         {
           "path": "assets/models/nightgrid/brickwater_alley/SERVICE_SPINE.json",
-          "bytes": 2121,
-          "sha256": "ecb2cfc740e1bde8ee5943105401121bffba1a7e7d633eaf0b63d29d9abb4793"
+          "bytes": 2386,
+          "sha256": "8eaa97aa3906b21d9d822817fd58d68c4f3b0b2cf53c8bed1dd88e50a88211bc"
         },
         {
           "path": "scripts/brickwater_shift.gd",
@@ -105,13 +107,13 @@
         },
         {
           "path": "assets/models/nightgrid/brickwater_alley/service_spine.glb",
-          "bytes": 2331656,
-          "sha256": "513748ff75f37502f41c88499abcbd045405005266f2e1c5426527e751bd9b91"
+          "bytes": 2331296,
+          "sha256": "914dabee5fe8b71a9880b97baf906d6f1fbbebf0b0386221d507cf3c524de751"
         },
         {
           "path": "tools/art/shift_fabrication.py",
-          "bytes": 14224,
-          "sha256": "9ace1adbdfb46eb05fe61864e4cf26ee25998d55e72cacc6bc3927448ba80eef"
+          "bytes": 14497,
+          "sha256": "f4672200d01d2a5c0dd91ba740f34c253d4706255f44c251825777ba86cd819d"
         },
         {
           "path": "tools/art/shift_enamel.py",
@@ -182,6 +184,11 @@
           "path": "assets/pbr/polyhaven/brick_wall_001_rough_2k.png",
           "bytes": 1599157,
           "sha256": "4b0056816b438068e52c472ce8bf99fae37c167dadacd2883999c0d18c090e2a"
+        },
+        {
+          "path": "tools/art/clean_shift_glb.py",
+          "bytes": 2452,
+          "sha256": "acda4a817a6676a736b215659e6f381cb8e3eac57f14fb0371594e0c0cd54b6e"
         }
       ]
     }

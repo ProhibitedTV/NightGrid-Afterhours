@@ -13,7 +13,8 @@ from pathlib import Path
 
 from catalog import HERE, ROOT, read, require
 sys.path.insert(0, str(ROOT / "tools"))
-from vehicles.validate_gltf import inspect
+from vehicles.validate_gltf import inspect, _load_asset
+from geometry import profile
 
 RECIPE = HERE / "service-bracket.json"
 SCRIPT = HERE / "bracket_blender.py"
@@ -65,6 +66,18 @@ def build(executable, recipe, base):
         digest = sha(files[0])
         require(sha(files[1]) == digest, "Rebuilds differ")
         stats = inspect(files[0], max_triangles=3200, required_nodes=SOCKETS)
+        profile(files[0], {"near_triangles": 3200, "surfaces": 1, "materials": 1,
+                           "texture_px": 1024}, sockets=SOCKETS)
+        doc, _ = _load_asset(files[0])
+        pbr = doc["materials"][0]["pbrMetallicRoughness"]
+        require(abs(pbr["metallicFactor"] - .84) < 1e-5
+                and abs(pbr["roughnessFactor"] - (.38 + recipe["seed"] % 9 * .01)) < 1e-5,
+                "Brushed alloy finish lost during export")
+        nodes = {n["name"]: n for n in doc["nodes"]}
+        for name, depth in zip(SOCKETS, (0, recipe["dimensions_m"][2])):
+            pos = nodes[name].get("translation", [0, 0, 0])
+            require(math.dist(pos, (0, 0, depth)) < 1e-5 and "mesh" not in nodes[name],
+                    "Wrong attachment")
         stats["path"] = files[0].name
         require(stats["triangles"] == recipe["segments"]*24, "Lost faces")
         low, high = stats["bounds_min"], stats["bounds_max"]
