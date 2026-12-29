@@ -1,4 +1,6 @@
 # NightGrid Afterhours — Automotive Studio Inventory & Art Production Standard
+> For the current campaign roster, see the [vehicle register](VEHICLE_REGISTER.md). The counts below describe the historical baseline.
+
 **Audit date:** 2026-11-23  
 **Base reviewed:** `main` at `3ec2af18b7f371f2b0adfb8ccff5209be58019b0`; draft work `#218`, `#219`, `#220`  
 **Issue of record:** [#228](https://github.com/ProhibitedTV/NightGrid-Afterhours/issues/228)
